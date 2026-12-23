@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/adapters/chaos/fault_injection_registry.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
+import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:aegistill_mpos/core/utils/pan_masker.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';

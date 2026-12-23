@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/adapters/chaos/fault_injection_registry.dart';
 import 'package:aegistill_mpos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
-import 'package:aegistill_mpos/adapters/lifecycle/staging_process_lifecycle_adapter.dart';
-import 'package:aegistill_mpos/adapters/network/simulated_connectivity_adapter.dart';
+import 'package:aegistill_mpos/adapters/gateway/simulated_connectivity_adapter.dart';
 import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
+import 'package:aegistill_mpos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
+import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
