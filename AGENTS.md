@@ -33,9 +33,9 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app
 4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units) or `MoneyIdr`. Zero `double`/`num` money types and zero USD (`$`) currency strings.
 5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero `DateTime.now()` in `lib/domain/fsm/`).
 
-## Enforced Rule Registry (48 Rules)
+## Enforced Rule Registry (49 Rules)
 
-- **Architecture (`verifications/checklists/architecture.yaml`)**: `ARCH-01`, `ARCH-02`, `ARCH-03`, `ARCH-04`, `ARCH-05`, `ARCH-06`, `ARCH-07`, `ARCH-08`
+- **Architecture (`verifications/checklists/architecture.yaml`)**: `ARCH-01`, `ARCH-02`, `ARCH-03`, `ARCH-04`, `ARCH-05`, `ARCH-06`, `ARCH-07`, `ARCH-08`, `ARCH-09`
 - **Design Tokens (`verifications/checklists/design-tokens.yaml`)**: `TOK-01`, `TOK-02`, `TOK-03`, `TOK-04`, `TOK-05`, `TOK-06`, `TOK-07`, `TOK-08`
 - **Financial Invariants (`verifications/checklists/financial-invariants.yaml`)**: `FIN-01`, `FIN-02`, `FIN-03`, `FIN-04`, `FIN-05`, `FIN-06`, `FIN-07`
 - **Database & HAL (`verifications/checklists/db-hal.yaml`)**: `DB-01`, `DB-02`, `DB-03`, `DB-04`, `DB-05`
