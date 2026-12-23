@@ -1,5 +1,5 @@
+import 'package:aegistill_mpos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/time/system_dual_clock.dart';
 import 'package:aegistill_mpos/core/utils/pan_masker.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
