@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06B - Staging Cockpit: Double-Entry Ledger Live Viewer — AegisTill mPOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Guard Banner (Persistent, full width, 40px height) -->
+    <header class="sticky top-0 z-20 w-full h-10 bg-warning-container border-b border-warning/40 px-4 flex items-center justify-between gap-4 shrink-0">
+      <div class="inline-flex items-center gap-2 min-w-0">
+        <span class="material-symbols-outlined text-[16px] text-warning shrink-0" aria-hidden="true">warning</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-on-warning-container truncate">
+          STAGING / CHAOS MODE ONLY — DISABLED IN PRODUCTION
+        </span>
+      </div>
+      <span class="shrink-0 px-2 py-0.5 rounded-sm bg-warning/20 text-on-warning-container font-mono text-[11px] font-semibold">
+        staging_mock · MOCK_HAL_V2
+      </span>
+    </header>
+
+    <!-- Main 2-Column Workspace (50% Left / 50% Right, 16px gap, 16px padding) -->
+    <main class="flex-1 w-full p-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+      <!-- Left Column: Grouped Chaos Injectors -->
+      <section aria-label="Chaos fault injectors" class="flex flex-col gap-4">
+
+        <!-- Group 1: NETWORK & API -->
+        <div class="flex flex-col gap-1.5">
+          <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">NETWORK &amp; API</h2>
+          <div class="bg-surface-container border border-outline-variant rounded divide-y divide-outline-variant/60">
+            <!-- Row 1 (ON) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Charge Timeout (Unknown Outcome)</span>
+                <span class="text-[11px] text-on-surface-variant">Drop ACK packet post-gateway debit</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Charge Timeout (Unknown Outcome)" class="w-11 h-6 rounded-full bg-warning p-0.5 flex items-center justify-end shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 2 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Duplicate Retry Race</span>
+                <span class="text-[11px] text-on-surface-variant">Send concurrent duplicate idempotency keys</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Duplicate Retry Race" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 3 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Out-of-Order PENDING after PAID</span>
+                <span class="text-[11px] text-on-surface-variant">Inject delayed status callback payload</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Out-of-Order PENDING after PAID" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 4 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Late QRIS Webhook (+15s)</span>
+                <span class="text-[11px] text-on-surface-variant">Hold inbound settlement payload</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Late QRIS Webhook (+15s)" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 2: HARDWARE (SIMULATED HAL) -->
+        <div class="flex flex-col gap-1.5">
+          <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">HARDWARE (SIMULATED HAL)</h2>
+          <div class="bg-surface-container border border-outline-variant rounded divide-y divide-outline-variant/60">
+            <!-- Row 1 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Early Chip Pull</span>
+                <span class="text-[11px] text-on-surface-variant">Simulate EMV contact lost mid-APDU exchange</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Early Chip Pull" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 2 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Multi-Card NFC Clash</span>
+                <span class="text-[11px] text-on-surface-variant">Simulate dual ISO/IEC 14443 PICC response</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Multi-Card NFC Clash" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 3 (ON) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Jam Printer Post-Approval</span>
+                <span class="text-[11px] text-on-surface-variant">Raise ESC/POS paper-empty error after card debit</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Jam Printer Post-Approval" class="w-11 h-6 rounded-full bg-warning p-0.5 flex items-center justify-end shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 4 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="flex flex-col">
+                <span class="text-[13px] font-semibold text-on-surface">Kill App Before EDC Ack</span>
+                <span class="text-[11px] text-on-surface-variant">Force SIGKILL before terminal writes local WAL</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Kill App Before EDC Ack" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: LEDGER & SECURITY -->
+        <div class="flex flex-col gap-1.5">
+          <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">LEDGER &amp; SECURITY</h2>
+          <div class="bg-surface-container border border-outline-variant rounded divide-y divide-outline-variant/60">
+            <!-- Row 1 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <span class="text-[13px] font-semibold text-on-surface">Split-Tender Leg 2 Decline</span>
+              <button type="button" role="switch" aria-checked="false" aria-label="Split-Tender Leg 2 Decline" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 2 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <span class="text-[13px] font-semibold text-on-surface">EOD Batch Mismatch</span>
+              <button type="button" role="switch" aria-checked="false" aria-label="EOD Batch Mismatch" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 3 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <span class="text-[13px] font-semibold text-on-surface">Clock Skew (+2h)</span>
+              <button type="button" role="switch" aria-checked="false" aria-label="Clock Skew (+2h)" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+
+            <!-- Row 4 (OFF) -->
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <span class="text-[13px] font-semibold text-on-surface">Rooted / SIM Swap Signal</span>
+              <button type="button" role="switch" aria-checked="false" aria-label="Rooted / SIM Swap Signal" class="w-11 h-6 rounded-full bg-outline p-0.5 flex items-center justify-start shrink-0 transition-colors">
+                <span class="w-5 h-5 rounded-full bg-surface-container shadow-sm"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Double-Entry Ledger Live Viewer Inspector Pane -->
+      <section aria-label="Double-Entry Ledger Live Viewer" class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col justify-between gap-3 text-on-surface">
+
+        <div class="flex flex-col gap-3">
+          <!-- Pane Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Segmented Toggle -->
+            <div class="inline-flex bg-outline-variant p-1 rounded-sm gap-1" role="tablist" aria-label="Inspector view">
+              <button type="button" role="tab" aria-selected="false" class="px-3 py-1 rounded-sm text-on-surface/80 hover:text-on-surface text-[12px] font-medium transition-colors">
+                FSM Stream
+              </button>
+              <button type="button" role="tab" aria-selected="true" class="px-3 py-1 rounded-sm bg-surface-container text-on-surface text-[12px] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+                Double-Entry Ledger
+              </button>
+            </div>
+
+            <!-- Ledger Head Metadata -->
+            <div class="font-mono text-[11px] font-semibold text-on-surface-variant tabular-nums">
+              LEDGER_HEAD: block_height #18,942
+            </div>
+          </div>
+
+          <!-- Monospaced Audit Table -->
+          <div class="bg-surface border border-outline-variant rounded-sm overflow-x-auto">
+            <table class="w-full border-collapse font-mono text-[11px] leading-normal tabular-nums text-left">
+              <thead>
+                <tr class="border-b border-outline-variant text-on-surface bg-surface-subtle">
+                  <th scope="col" class="py-2 px-2.5 font-semibold whitespace-nowrap">Seq</th>
+                  <th scope="col" class="py-2 px-2.5 font-semibold whitespace-nowrap">Account (Dr -&gt; Cr)</th>
+                  <th scope="col" class="py-2 px-2.5 font-semibold text-right whitespace-nowrap">Amount</th>
+                  <th scope="col" class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">Status</th>
+                  <th scope="col" class="py-2 px-2.5 font-semibold whitespace-nowrap">Cryptographic Hash</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="h-9 bg-surface-container">
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">00842</td>
+                  <td class="px-2.5 text-on-surface whitespace-nowrap">1010 (Clearing) -&gt; 4000 (Rev)</td>
+                  <td class="px-2.5 text-right text-on-surface font-semibold whitespace-nowrap">$48.50</td>
+                  <td class="px-2.5 text-center whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container border border-success/40 text-[10px] font-semibold tracking-wide">COMMITTED</span>
+                  </td>
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">sha256:9b2e...c104</td>
+                </tr>
+                <tr class="h-9 bg-surface">
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">00843</td>
+                  <td class="px-2.5 text-on-surface whitespace-nowrap">1010 (Clearing) -&gt; 2100 (Tax)</td>
+                  <td class="px-2.5 text-right text-on-surface font-semibold whitespace-nowrap">$1.45</td>
+                  <td class="px-2.5 text-center whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container border border-success/40 text-[10px] font-semibold tracking-wide">COMMITTED</span>
+                  </td>
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">sha256:3a8f...e77b</td>
+                </tr>
+                <tr class="h-9 bg-surface-container">
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">00844</td>
+                  <td class="px-2.5 text-on-surface whitespace-nowrap">1010 (Clearing) -&gt; 4000 (Rev)</td>
+                  <td class="px-2.5 text-right text-on-surface font-semibold whitespace-nowrap">$12.00</td>
+                  <td class="px-2.5 text-center whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning/40 text-[10px] font-semibold tracking-wide">PENDING_ACK</span>
+                  </td>
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">sha256:7d12...4a9c</td>
+                </tr>
+                <tr class="h-9 bg-surface">
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">00845</td>
+                  <td class="px-2.5 text-on-surface whitespace-nowrap">4000 (Rev) -&gt; 1010 (Clearing)</td>
+                  <td class="px-2.5 text-right text-on-surface font-semibold whitespace-nowrap">$12.00</td>
+                  <td class="px-2.5 text-center whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container border border-primary/30 text-[10px] font-semibold tracking-wide">REVERSED</span>
+                  </td>
+                  <td class="px-2.5 text-on-surface-variant whitespace-nowrap">sha256:1f04...88d2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Verification Indicator -->
+        <div class="flex items-center gap-2 pt-2 border-t border-outline-variant">
+          <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-mono text-[11px] font-semibold text-on-success-container">WAL Verified: Zero Unbalanced Journals Across Shards</span>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Action Bar (Full width, sticky bottom, 56px height) -->
+    <footer class="sticky bottom-0 z-20 w-full h-14 bg-surface-container border-t border-outline-variant px-4 flex items-center justify-between gap-4 shrink-0">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warning-container border border-warning/40">
+        <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+        <span class="text-[12px] font-semibold text-on-warning-container">2 Faults Active (Charge Timeout, Jam Printer)</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" class="h-9 px-3.5 rounded-sm bg-surface-container border border-outline text-on-surface text-[13px] font-semibold hover:bg-surface transition-colors">
+          Clear All Faults
+        </button>
+        <button type="button" class="h-9 px-3.5 rounded-sm bg-error-container border border-error/30 text-on-error-container text-[13px] font-semibold hover:bg-error-container/80 transition-colors">
+          Reset Sandbox DB
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

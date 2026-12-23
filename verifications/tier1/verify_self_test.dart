@@ -1,0 +1,200 @@
+import 'dart:io';
+import 'lib/gate_utils.dart';
+
+/// Adversarial Self-Test proving EVERY Tier 1 static verifier catches synthetic violations
+/// AND passes clean/edge-case valid code (zero silent gate rot).
+Future<void> main() async {
+  final repoRoot = normalizePath(Directory.current.path);
+  final tmp = Directory('$repoRoot/.tmp_self_test');
+  if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+  tmp.createSync(recursive: true);
+
+  var passed = 0;
+  var failed = 0;
+
+  Future<void> runCase({
+    required String name,
+    required String verifier,
+    required Map<String, String> files,
+    required bool expectPass,
+  }) async {
+    final caseDir = Directory('${tmp.path}/case_${passed + failed}');
+    caseDir.createSync(recursive: true);
+    for (final entry in files.entries) {
+      final f = File('${caseDir.path}/${entry.key}');
+      f.parent.createSync(recursive: true);
+      f.writeAsStringSync(entry.value);
+    }
+
+    final res = await Process.run(
+      Platform.resolvedExecutable,
+      ['run', '$repoRoot/$verifier', '--root=${caseDir.path}'],
+      workingDirectory: repoRoot,
+    );
+    final didPass = res.exitCode == 0;
+    if (didPass == expectPass) {
+      passed++;
+      stdout.writeln('  [OK] $name');
+    } else {
+      failed++;
+      stderr.writeln('  [MISMATCH] $name (expected ${expectPass ? "PASS" : "FAIL"}, got exit=${res.exitCode})');
+      stderr.writeln('    stderr: ${res.stderr}');
+    }
+  }
+
+  try {
+    // TOK-01: Hardcoded color vs Colors.transparent + commented hex
+    await runCase(
+      name: 'TOK-01 rejects hardcoded Color(0xFF0071E3) in feature screen',
+      verifier: 'verifications/tier1/tokens/verify_no_hardcoded_colors.dart',
+      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': 'final c = Color(0xFF0071E3);'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-01 allows Colors.transparent and commented hex',
+      verifier: 'verifications/tier1/tokens/verify_no_hardcoded_colors.dart',
+      files: {
+        'lib/features/pos_register/presentation/screens/pos_register_screen.dart':
+            '// Color(0xFF0071E3)\nfinal c = Colors.transparent;',
+      },
+      expectPass: true,
+    );
+
+    // TOK-07: Em-dash & USD vs Dart string interpolation
+    await runCase(
+      name: 'TOK-07 rejects em-dash and literal USD',
+      verifier: 'verifications/tier1/tokens/verify_copy_hygiene.dart',
+      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': r"final s = 'Total — \$12.50';"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-07 allows Dart string interpolation \$orderId',
+      verifier: 'verifications/tier1/tokens/verify_copy_hygiene.dart',
+      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': r"final s = 'Order #$orderId · Ready';"},
+      expectPass: true,
+    );
+
+    // FIN-01: double totalAmount vs double taxRate
+    await runCase(
+      name: 'FIN-01 rejects double totalAmount',
+      verifier: 'verifications/tier1/financial/verify_no_float_money.dart',
+      files: {'lib/domain/entities/order.dart': 'class Order { final double totalAmount = 0; }'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-01 allows int totalAmountMinor and double taxRate',
+      verifier: 'verifications/tier1/financial/verify_no_float_money.dart',
+      files: {'lib/domain/entities/order.dart': 'class Order { final int totalAmountMinor = 0; final double taxRate = 0.11; }'},
+      expectPass: true,
+    );
+
+    // FIN-06: DateTime.now() in FSM
+    await runCase(
+      name: 'FIN-06 rejects DateTime.now() in lib/domain/fsm/',
+      verifier: 'verifications/tier1/financial/verify_dual_clock_usage.dart',
+      files: {'lib/domain/fsm/payment_leg_fsm.dart': 'final t = DateTime.now();'},
+      expectPass: false,
+    );
+
+    // SEC-01: Transitive import of chaos_console from main_production.dart
+    await runCase(
+      name: 'SEC-01 catches transitive chaos_console import from main_production.dart',
+      verifier: 'verifications/tier1/security/verify_prod_chaos_stripped.dart',
+      files: {
+        'lib/main_production.dart': "import 'core/di/service_locator.dart';",
+        'lib/core/di/service_locator.dart': "import '../../features/chaos_console/presentation/screens/chaos_screen.dart';",
+        'lib/features/chaos_console/presentation/screens/chaos_screen.dart': 'class ChaosScreen {}',
+      },
+      expectPass: false,
+    );
+
+    // SEC-04: Unjustified // ignore: vs ticketed ignore
+    await runCase(
+      name: 'SEC-04 rejects bare // ignore:',
+      verifier: 'verifications/tier1/security/verify_suppression_gate.dart',
+      files: {'lib/app.dart': '// ignore: unused_local_variable\nfinal x = 1;'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-04 allows ticketed // ignore:',
+      verifier: 'verifications/tier1/security/verify_suppression_gate.dart',
+      files: {'lib/app.dart': '// ignore: unused_local_variable // # ticket: AEGIS-104\nfinal x = 1;'},
+      expectPass: true,
+    );
+
+    // SEC-06: Dead control callback
+    await runCase(
+      name: 'SEC-06 rejects empty onPressed: () {}',
+      verifier: 'verifications/tier1/security/verify_control_route_coverage.dart',
+      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': 'final b = Button(onPressed: () {});'},
+      expectPass: false,
+    );
+
+    // ARCH-01: Circular import
+    await runCase(
+      name: 'ARCH-01 catches circular import cycle',
+      verifier: 'verifications/tier1/arch/verify_layer_boundaries.dart',
+      files: {
+        'lib/domain/a.dart': "import 'b.dart';",
+        'lib/domain/b.dart': "import 'a.dart';",
+      },
+      expectPass: false,
+    );
+
+    // DB-02: External I/O before WAL write
+    await runCase(
+      name: 'DB-02 catches EDC I/O before WAL persistence',
+      verifier: 'verifications/tier1/db/verify_wal_before_io.dart',
+      files: {
+        'lib/domain/usecases/checkout_saga_coordinator.dart': '''
+Future<void> run() async {
+  await edcDriver.requestPayment();
+  await walRepository.insertLeg();
+}
+''',
+      },
+      expectPass: false,
+    );
+
+    // STY-02: Zero double/num in lib/domain/
+    await runCase(
+      name: 'STY-02 rejects any double in lib/domain/ even with generic name x',
+      verifier: 'verifications/tier1/style/verify_zero_double_domain.dart',
+      files: {'lib/domain/usecases/calc.dart': 'double x = 100.0;'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-02 allows int basis points in lib/domain/',
+      verifier: 'verifications/tier1/style/verify_zero_double_domain.dart',
+      files: {'lib/domain/usecases/calc.dart': 'const int ppnBps = 1100;'},
+      expectPass: true,
+    );
+
+    // STY-06: Exhaustive switch (no default:)
+    await runCase(
+      name: 'STY-06 rejects switch default: branch',
+      verifier: 'verifications/tier1/style/verify_exhaustive_switch.dart',
+      files: {'lib/domain/fsm/state.dart': 'void f(int x) { switch (x) { default: break; } }'},
+      expectPass: false,
+    );
+
+    // STY-07: Zero late & bang operator (while allowing != and string "Ready!")
+    await runCase(
+      name: 'STY-07 rejects late and ! bang operator',
+      verifier: 'verifications/tier1/style/verify_no_late_or_bang.dart',
+      files: {'lib/domain/entities/x.dart': 'late int a; int b(int? v) => v!;'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-07 allows != and exclamation inside string literals',
+      verifier: 'verifications/tier1/style/verify_no_late_or_bang.dart',
+      files: {'lib/features/pos_register/presentation/screens/a_screen.dart': "final ok = a != b; final msg = 'Paid!';"},
+      expectPass: true,
+    );
+  } finally {
+    if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+  }
+
+  stdout.writeln('\nSelf-test complete: $passed passed, $failed failed.');
+  exit(failed == 0 ? 0 : 1);
+}

@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Console — AegisTill mPOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Fixed Bar (64px height, 0 24px padding) -->
+    <header class="sticky top-0 z-20 bg-surface-container/95 backdrop-blur-sm border-b border-outline-variant/60">
+      <div class="w-full max-w-[1180px] mx-auto h-16 px-6 grid grid-cols-3 items-center">
+        <!-- Left: Back Touch Target -->
+        <div class="flex items-center justify-start">
+          <button type="button" class="inline-flex items-center gap-0.5 text-[15px] font-semibold text-primary hover:text-primary/80 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+            <span>Register</span>
+          </button>
+        </div>
+
+        <!-- Center: Screen Title -->
+        <h1 class="text-[17px] font-semibold text-on-surface tracking-tight text-center">Supervisor Console</h1>
+
+        <!-- Right: Batch Status Pill -->
+        <div class="flex items-center justify-end">
+          <div class="inline-flex items-center gap-1.5 bg-success-container border border-success/30 rounded-full px-3 py-1">
+            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span class="text-[12px] font-bold text-on-success-container tabular-nums">Batch #402 · Open</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Segmented Control (40px height, 480px width) -->
+    <div class="w-full px-6 pt-5 flex justify-center">
+      <nav aria-label="Console sections" class="w-full max-w-[480px] h-10 bg-outline-variant p-1 rounded-sm grid grid-cols-3 gap-1">
+        <button type="button" class="text-on-surface/80 font-medium text-[13px] rounded-sm hover:text-on-surface transition-colors">
+          Exceptions (3)
+        </button>
+        <button type="button" aria-current="page" class="bg-surface-container text-on-surface font-bold text-[13px] rounded-sm shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+          History &amp; Reversals
+        </button>
+        <button type="button" class="text-on-surface/80 font-medium text-[13px] rounded-sm hover:text-on-surface transition-colors">
+          End of Day
+        </button>
+      </nav>
+    </div>
+
+    <!-- Main Content Area (Max 1060px content width, centered) -->
+    <main class="flex-1 w-full max-w-[1108px] mx-auto px-6 pt-6 pb-10 flex flex-col">
+
+      <!-- Search & Filter Header Bar -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-3 mb-4">
+        <!-- Search Input Box (520px wide, 40px height) -->
+        <div class="w-full lg:w-[520px] h-10 bg-surface-container border border-outline-variant rounded-sm px-3 flex items-center gap-2 focus-within:border-primary transition-colors">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0" aria-hidden="true">search</span>
+          <input type="text" aria-label="Search transactions" placeholder="Search Order ID, RRN, Auth Code, or Card •••• 1234" class="w-full bg-transparent border-0 p-0 text-[13px] text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+          <button type="button" aria-label="Scan barcode or QR code" class="inline-flex items-center justify-center text-primary hover:text-primary/80 transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">qr_code_scanner</span>
+          </button>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Transaction status filters">
+          <button type="button" aria-pressed="true" class="h-7 px-3 rounded-full bg-on-surface text-surface-container text-[12px] font-semibold transition-colors">
+            All
+          </button>
+          <button type="button" aria-pressed="false" class="h-7 px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-medium hover:bg-surface transition-colors">
+            Unsettled
+          </button>
+          <button type="button" aria-pressed="false" class="h-7 px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-medium hover:bg-surface transition-colors">
+            Settled
+          </button>
+          <button type="button" aria-pressed="false" class="h-7 px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-medium hover:bg-surface transition-colors">
+            Partially Refunded
+          </button>
+          <button type="button" aria-pressed="false" class="h-7 px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-medium hover:bg-surface transition-colors">
+            Voided
+          </button>
+        </div>
+      </div>
+
+      <!-- Transaction Data Table -->
+      <div class="w-full bg-surface-container border border-outline-variant rounded overflow-hidden">
+        <table class="w-full table-fixed border-collapse text-left">
+          <colgroup>
+            <col class="w-[24%]">
+            <col class="w-[25%]">
+            <col class="w-[19%]">
+            <col class="w-[19%]">
+            <col class="w-[13%]">
+          </colgroup>
+          <thead>
+            <tr class="h-9 bg-surface border-b border-outline-variant">
+              <th scope="col" class="px-4 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Order ID &amp; Time</th>
+              <th scope="col" class="px-4 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Payment Method</th>
+              <th scope="col" class="px-4 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Amount</th>
+              <th scope="col" class="px-4 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Batch State</th>
+              <th scope="col" class="px-4 text-right text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">Detail Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant bg-surface-container">
+            <!-- Row 1 -->
+            <tr class="h-14 hover:bg-surface/60 transition-colors cursor-pointer">
+              <td class="px-4">
+                <span class="text-[13px] font-bold text-on-surface tabular-nums">Order #1042</span>
+                <span class="text-[12px] text-on-surface-variant tabular-nums"> · 14:18</span>
+              </td>
+              <td class="px-4">
+                <div class="inline-flex items-center gap-2 text-[13px] text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">qr_code_2</span>
+                  <span>QRIS · ShopeePay</span>
+                </div>
+              </td>
+              <td class="px-4 text-[13px] font-bold tabular-nums text-on-surface">Rp 85.000</td>
+              <td class="px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container border border-warning/30 text-[12px] font-semibold text-on-warning-container">
+                  Exception Attached
+                </span>
+              </td>
+              <td class="px-4 text-right">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </td>
+            </tr>
+
+            <!-- Row 2 (Target Row for Inspection) -->
+            <tr class="h-14 bg-primary-container/30 hover:bg-primary-container/40 transition-colors cursor-pointer">
+              <td class="px-4">
+                <span class="text-[13px] font-bold text-on-surface tabular-nums">Order #1040</span>
+                <span class="text-[12px] text-on-surface-variant tabular-nums"> · 14:02</span>
+              </td>
+              <td class="px-4">
+                <div class="inline-flex items-center gap-2 text-[13px] text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">credit_card</span>
+                  <span>Visa •••• 1234</span>
+                </div>
+              </td>
+              <td class="px-4 text-[13px] font-bold tabular-nums text-on-surface">Rp 140.000</td>
+              <td class="px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container border border-success/30 text-[12px] font-semibold text-on-success-container">
+                  Settled
+                </span>
+              </td>
+              <td class="px-4 text-right">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </td>
+            </tr>
+
+            <!-- Row 3 -->
+            <tr class="h-14 hover:bg-surface/60 transition-colors cursor-pointer">
+              <td class="px-4">
+                <span class="text-[13px] font-bold text-on-surface tabular-nums">Order #1038</span>
+                <span class="text-[12px] text-on-surface-variant tabular-nums"> · 13:30</span>
+              </td>
+              <td class="px-4">
+                <div class="inline-flex items-center gap-2 text-[13px] text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">credit_card</span>
+                  <span>Mastercard •••• 5590</span>
+                </div>
+              </td>
+              <td class="px-4 text-[13px] font-bold tabular-nums text-on-surface">Rp 320.000</td>
+              <td class="px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container border border-primary/25 text-[12px] font-semibold text-on-primary-container">
+                  Open Batch
+                </span>
+              </td>
+              <td class="px-4 text-right">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </td>
+            </tr>
+
+            <!-- Row 4 -->
+            <tr class="h-14 hover:bg-surface/60 transition-colors cursor-pointer">
+              <td class="px-4">
+                <span class="text-[13px] font-bold text-on-surface tabular-nums">Order #1035</span>
+                <span class="text-[12px] text-on-surface-variant tabular-nums"> · 12:45</span>
+              </td>
+              <td class="px-4">
+                <div class="inline-flex items-center gap-2 text-[13px] text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">payments</span>
+                  <span>Cash</span>
+                </div>
+              </td>
+              <td class="px-4 text-[13px] font-bold tabular-nums text-on-surface">Rp 65.000</td>
+              <td class="px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container border border-primary/25 text-[12px] font-semibold text-on-primary-container">
+                  Open Batch
+                </span>
+              </td>
+              <td class="px-4 text-right">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </td>
+            </tr>
+
+            <!-- Row 5 -->
+            <tr class="h-14 hover:bg-surface/60 transition-colors cursor-pointer">
+              <td class="px-4">
+                <span class="text-[13px] font-bold text-on-surface tabular-nums">Order #1031</span>
+                <span class="text-[12px] text-on-surface-variant tabular-nums"> · 12:10</span>
+              </td>
+              <td class="px-4">
+                <div class="inline-flex items-center gap-2 text-[13px] text-on-surface">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">credit_card</span>
+                  <span>Visa •••• 9921</span>
+                </div>
+              </td>
+              <td class="px-4 text-[13px] font-bold tabular-nums text-on-surface">Rp 215.000</td>
+              <td class="px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface-variant">
+                  Voided
+                </span>
+              </td>
+              <td class="px-4 text-right">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Pagination / Count Footer -->
+      <div class="w-full pt-3 flex items-center justify-between">
+        <p class="text-[12px] text-on-surface-variant tabular-nums">Showing 5 of 84 shift transactions</p>
+      </div>
+
+    </main>
+
+    <!-- Right-Side Transaction Detail Slide-Over Sheet -->
+    <div class="fixed inset-0 z-30 bg-black/30 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <aside class="w-full max-w-[480px] h-full bg-surface-container shadow-[-4px_0_24px_rgba(0,0,0,0.12)] flex flex-col">
+
+        <!-- 1. Top Navigation Bar (56px height) -->
+        <div class="h-14 px-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+          <button type="button" aria-label="Close transaction details" class="inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">cancel</span>
+          </button>
+
+          <h2 id="sheet-title" class="text-[16px] font-semibold text-on-surface tracking-tight">Order #1040 Details</h2>
+
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-sm bg-success-container border border-success/30 text-[11px] font-bold text-on-success-container">
+            Settled
+          </span>
+        </div>
+
+        <!-- Sheet Body -->
+        <div class="flex-1 flex flex-col">
+          <!-- 2. Summary Overview Block -->
+          <div class="p-5">
+            <p class="text-[32px] font-bold tabular-nums text-on-surface leading-tight">Rp 140.000</p>
+            <p class="text-[12px] text-on-surface-variant mt-1 tabular-nums">
+              Processed on Today at 14:02:18 WIB · Cashier: Dimas R.
+            </p>
+
+            <!-- Key Value Metadata List -->
+            <dl class="border-t border-outline-variant mt-4 pt-3 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-[12px] text-on-surface-variant">Card Scheme</dt>
+                <dd class="inline-flex items-center gap-1.5 text-[12px] font-semibold text-on-surface">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-primary text-on-primary text-[10px] font-bold tracking-wider">VISA</span>
+                  <span>Visa Credit</span>
+                </dd>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-[12px] text-on-surface-variant">Masked PAN</dt>
+                <dd class="text-[12px] font-semibold tabular-nums text-on-surface">•••• •••• •••• 1234</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-[12px] text-on-surface-variant">Retrieval Ref No (RRN)</dt>
+                <dd class="text-[12px] font-semibold tabular-nums text-on-surface">482910384920</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-[12px] text-on-surface-variant">Authorization Code</dt>
+                <dd class="text-[12px] font-semibold tabular-nums text-on-surface">88219A</dd>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-[12px] text-on-surface-variant">Terminal TID</dt>
+                <dd class="text-[12px] font-semibold tabular-nums text-on-surface">EDC-PAX-01 (Counter 1)</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- 3. Refund Balance Ledger Strip -->
+          <div class="mx-5 px-4 py-3 bg-surface rounded-sm border border-outline-variant/60 grid grid-cols-3 gap-3">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-on-surface-variant">Original</span>
+              <span class="text-[13px] font-semibold tabular-nums text-on-surface">Rp 140.000</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-on-surface-variant">Refunded</span>
+              <span class="text-[13px] font-semibold tabular-nums text-on-error-container">- Rp 40.000</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[11px] text-on-surface-variant">Available</span>
+              <span class="text-[13px] font-bold tabular-nums text-on-success-container">Rp 100.000</span>
+            </div>
+          </div>
+
+          <!-- 4. Apple-Style Disclosure Group — Double-Entry Ledger -->
+          <div class="mx-5 mt-4 flex flex-col gap-2">
+            <button type="button" aria-expanded="true" class="inline-flex items-center gap-1.5 text-left text-[12px] font-semibold text-on-surface">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+              <span>Double-Entry Verification (Balanced)</span>
+            </button>
+
+            <div class="bg-surface border border-outline-variant rounded-sm px-3 py-2.5 font-mono text-[11px] text-on-surface flex flex-col gap-1 tabular-nums">
+              <div class="flex items-center justify-between gap-2">
+                <span>DR  1010-01 Merchant Checking</span>
+                <span>Rp 137.900</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span>DR  5010-02 Gateway Interchange Fee</span>
+                <span>Rp   2.100</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span>CR  4010-01 Gross POS Sales</span>
+                <span>Rp 140.000</span>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-on-surface-variant font-mono tabular-nums">
+              Ledger status: In Balance (Rp 0 Delta) · Hash: a7f8...93e1
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. Sticky Bottom Action Drawer -->
+        <div class="mt-auto px-5 py-4 border-t border-outline-variant bg-surface-container flex flex-col items-center shrink-0">
+          <button type="button" class="w-full h-12 bg-red-600 hover:bg-red-700 text-white text-[14px] font-bold rounded-sm transition-colors">
+            Issue Refund (Up to Rp 100.000)
+          </button>
+          <p class="text-[11px] text-on-surface-variant text-center mt-2 leading-relaxed">
+            Settled transaction requires terminal refund. For transactions in Open Batch, this button switches to zero-fee &#39;Void Transaction&#39;.
+          </p>
+        </div>
+
+      </aside>
+    </div>
+
+  </div>
+
+
+</body></html>

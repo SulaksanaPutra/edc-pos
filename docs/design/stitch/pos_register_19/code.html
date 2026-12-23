@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Console — AegisTill mPOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Fixed Bar (64px height, 0 24px padding) -->
+    <header class="sticky top-0 z-20 bg-surface-container/95 backdrop-blur-sm border-b border-outline-variant/60">
+      <div class="w-full max-w-[1180px] mx-auto h-16 px-6 grid grid-cols-3 items-center">
+        <!-- Left: Back Touch Target -->
+        <div class="flex items-center justify-start">
+          <button type="button" class="inline-flex items-center gap-0.5 text-[15px] font-semibold text-primary hover:text-primary/80 transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+            <span>Register</span>
+          </button>
+        </div>
+
+        <!-- Center: Screen Title -->
+        <h1 class="text-[17px] font-semibold text-on-surface tracking-tight text-center">Supervisor Console</h1>
+
+        <!-- Right: Batch Status Pill -->
+        <div class="flex items-center justify-end">
+          <div class="inline-flex items-center gap-1.5 bg-success-container border border-success/30 rounded-full px-3 py-1">
+            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span class="text-[12px] font-bold text-on-success-container tabular-nums">Batch #402 · Open</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Segmented Control (40px height, 480px width) -->
+    <div class="w-full px-6 pt-5 flex justify-center">
+      <nav aria-label="Console sections" class="w-full max-w-[480px] h-10 bg-outline-variant p-1 rounded-sm grid grid-cols-3 gap-1">
+        <button type="button" class="text-on-surface/80 font-medium text-[13px] rounded-sm hover:text-on-surface transition-colors">
+          Exceptions (3)
+        </button>
+        <button type="button" class="text-on-surface/80 font-medium text-[13px] rounded-sm hover:text-on-surface transition-colors">
+          History &amp; Reversals
+        </button>
+        <button type="button" aria-current="page" class="bg-surface-container text-on-surface font-bold text-[13px] rounded-sm shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+          End of Day
+        </button>
+      </nav>
+    </div>
+
+    <!-- Main Content Area (Consistent 1060px content width across Supervisor Console tabs) -->
+    <main class="flex-1 w-full max-w-[1108px] mx-auto px-6 pt-5 pb-10 flex flex-col">
+
+      <!-- 1. Section Header -->
+      <h2 class="text-[13px] font-bold uppercase tracking-wider text-on-surface-variant mb-3">
+        Shift Settlement &amp; 3-Way Reconciliation
+      </h2>
+
+      <!-- 2. Top 3-Way Reconciliation Summary Strip -->
+      <section aria-label="3-Way Reconciliation Summary" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Card 1: Local Register (WAL) -->
+        <div class="bg-surface-container border border-outline-variant rounded p-4 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-[13px] font-semibold text-on-surface">Local Register (WAL)</h3>
+            <span class="text-[13px] text-on-surface-variant tabular-nums">84 txns</span>
+          </div>
+          <p class="text-[18px] font-bold tabular-nums text-on-surface">Rp 12.450.000</p>
+          <div class="inline-flex items-center gap-1 pt-0.5">
+            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>
+            <span class="text-[12px] font-semibold text-on-success-container">Synced</span>
+          </div>
+        </div>
+
+        <!-- Card 2: EDC Terminal Batch -->
+        <div class="bg-surface-container border border-outline-variant rounded p-4 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-[13px] font-semibold text-on-surface">EDC Terminal Batch</h3>
+            <span class="text-[13px] text-on-surface-variant tabular-nums">84 txns</span>
+          </div>
+          <p class="text-[18px] font-bold tabular-nums text-on-surface">Rp 12.450.000</p>
+          <div class="inline-flex items-center gap-1 pt-0.5">
+            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>
+            <span class="text-[12px] font-semibold text-on-success-container">Batch Balanced</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Acquirer Settlement -->
+        <div class="bg-surface-container border border-outline-variant rounded p-4 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-[13px] font-semibold text-on-surface">Acquirer Settlement</h3>
+            <span class="text-[13px] text-on-surface-variant tabular-nums">84 txns</span>
+          </div>
+          <p class="text-[18px] font-bold tabular-nums text-on-surface">Rp 12.450.000</p>
+          <div class="inline-flex items-center gap-1 pt-0.5">
+            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>
+            <span class="text-[12px] font-semibold text-on-success-container">Captured</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Reconciliation Clearance Banner -->
+      <section aria-label="Reconciliation Status" class="mt-4 bg-success-container border border-success/40 rounded px-4 py-3.5 flex items-center gap-3">
+        <span class="material-symbols-outlined text-[22px] text-success shrink-0" aria-hidden="true">check_circle</span>
+        <div class="flex flex-col gap-0.5">
+          <p class="text-[14px] font-bold text-on-success-container tabular-nums">3-Way Match Verified · Rp 0 Net Variance</p>
+          <p class="text-[12px] text-on-success-container/90">
+            All local SQLite events reconcile with terminal batch logs and cloud acquirer settlement records. Batch is clear for closure.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. Physical Cash Drawer Declaration Card -->
+      <section aria-label="Cash Drawer Verification" class="mt-4 bg-surface-container border border-outline-variant rounded p-5 flex flex-col gap-4">
+        <h3 class="text-[15px] font-semibold text-on-surface">Cash Drawer Verification</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div class="flex flex-col gap-1">
+            <span class="text-[12px] text-on-surface-variant">Expected Cash (System)</span>
+            <p class="text-[16px] font-semibold tabular-nums text-on-surface">Rp 2.150.000</p>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="actual-counted-cash" class="text-[12px] text-on-surface-variant">Actual Counted Cash</label>
+            <input id="actual-counted-cash" type="text" value="Rp 2.150.000" class="h-10 w-full bg-surface border border-outline rounded-sm px-3 text-[16px] font-semibold tabular-nums text-on-surface focus:border-primary focus:ring-0">
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="text-[12px] text-on-surface-variant">Drawer Discrepancy</span>
+            <p class="text-[16px] font-bold tabular-nums text-on-success-container">Rp 0 (Balanced)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Action Footer Container -->
+      <div class="mt-6 flex flex-col items-center">
+        <button type="button" class="w-full h-14 bg-primary hover:bg-primary/90 text-on-primary text-[15px] font-bold rounded shadow-[0_2px_6px_rgba(0,113,227,0.25)] transition-colors">
+          Settle Batch #402 &amp; Close Shift
+        </button>
+        <p class="text-[11px] text-on-surface-variant text-center mt-2">
+          This action transmits the final settlement packet to EDC terminals and locks shift records.
+        </p>
+      </div>
+
+    </main>
+
+  </div>
+
+
+</body></html>

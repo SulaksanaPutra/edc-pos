@@ -1,0 +1,72 @@
+aspect: coding-style
+schema_version: "1.0"
+spec_anchor: "docs/09-flutter-bootstrap-and-verification-gate.md#part-4"
+path_triggers:
+  - "lib/**/*.dart"
+  - "verifications/tier1/style/**"
+  - "analysis_options.yaml"
+
+criteria:
+  - id: STY-01
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_explicit_types.dart
+    question: "Are lib/domain/**, lib/ports/**, and lib/features/** free of dynamic types and untyped member fields?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_explicit_types.dart"
+    anti_gaming_note: "Eliminates type-inference hiding so static gates can always see exact declared types."
+
+  - id: STY-02
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_zero_double_domain.dart
+    question: "Is lib/domain/** 100% free of double and num types (using int minor units and integer basis points like 1100 bps for 11% PPN)?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_zero_double_domain.dart"
+    anti_gaming_note: "Closes arbitrary-variable-name float evasion (e.g. double x = 100.0) by banning double/num outright in domain."
+
+  - id: STY-03
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_strict_immutability.dart
+    question: "Are domain entities, value objects, BLoC states/events strictly immutable (final fields only) and *_screen.dart free of setState()?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_strict_immutability.dart"
+    anti_gaming_note: "Eliminates mutable entity leaks and shadow local UI state outside BLoC."
+
+  - id: STY-04
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_file_modularity.dart
+    question: "Does every file in lib/features/** and lib/domain/** stay <= 300 non-blank lines with at most 1 top-level public type (except sealed unions)?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_file_modularity.dart"
+    anti_gaming_note: "Prevents god-files and hidden helper classes that evade naming/layer checks."
+
+  - id: STY-05
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_named_params.dart
+    question: "Are positional bool parameters banned across lib/domain/**, lib/ports/**, and lib/core/ui/**?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_named_params.dart"
+    anti_gaming_note: "Eliminates cryptic positional boolean flags like charge(true, false)."
+
+  - id: STY-06
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_exhaustive_switch.dart
+    question: "Are lib/domain/** and lib/features/** free of default: branches in switch statements so Dart 3 enforces exhaustiveness?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_exhaustive_switch.dart"
+    anti_gaming_note: "Forces compile-time failures whenever a new PaymentLegState or TenderType is added."
+
+  - id: STY-07
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_no_late_or_bang.dart
+    question: "Are lib/domain/** and lib/features/** free of late variables and ! null-assertion bang operators?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_no_late_or_bang.dart"
+    anti_gaming_note: "Eliminates LateInitializationError and Null check operator crashes on PAX A920 terminals."
+
+  - id: STY-08
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:dart format --output=none --set-exit-if-changed --line-length=100 lib test verifications"
+    question: "Does all Dart code adhere to canonical dart format (--line-length=100) with zero formatting drift?"
+    evidence_required: "Exit code 0 from dart format --output=none --set-exit-if-changed --line-length=100 lib test verifications"
+    anti_gaming_note: "Normalizes whitespace/line breaks so agents cannot hide patterns with creative formatting."

@@ -1,0 +1,68 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    missing_required_param: error
+    missing_return: error
+    invalid_use_of_protected_member: error
+    todo: error
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - ".tmp_self_test/**"
+
+linter:
+  rules:
+    public_member_api_docs: false
+    always_use_package_imports: true
+    avoid_print: true
+    avoid_dynamic_calls: true
+    avoid_positional_boolean_parameters: true
+    no_default_cases: true
+    prefer_const_constructors: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    cancel_subscriptions: true
+    close_sinks: true
+    unawaited_futures: true
+
+# Unidirectional Hexagonal + Feature-First Boundary Enforcement (ARCH-01..04, SEC-01)
+import_lint:
+  rules:
+    domain_purity:
+      target_file_path: "lib/domain/**/*.dart"
+      not_allowed_dependencies:
+        - "package:flutter/**"
+        - "package:drift/**"
+        - "package:dio/**"
+        - "lib/adapters/**"
+        - "lib/features/**"
+    ports_purity:
+      target_file_path: "lib/ports/**/*.dart"
+      not_allowed_dependencies:
+        - "package:flutter/**"
+        - "lib/adapters/**"
+        - "lib/features/**"
+    primitives_isolation:
+      target_file_path: "lib/core/ui/primitives/**/*.dart"
+      not_allowed_dependencies:
+        - "lib/features/**"
+        - "lib/adapters/**"
+        - "lib/ports/**"
+        - "package:flutter_bloc/**"
+        - "package:get_it/**"
+    adapters_isolation:
+      target_file_path: "lib/adapters/**/*.dart"
+      not_allowed_dependencies:
+        - "lib/features/**"
+        - "lib/core/ui/**"
+    production_chaos_strip:
+      target_file_path: "lib/main_production.dart"
+      not_allowed_dependencies:
+        - "lib/features/chaos_console/**"
+        - "lib/adapters/**/simulated_*.dart"
+        - "lib/adapters/**/mock_*.dart"

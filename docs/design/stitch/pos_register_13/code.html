@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Execution — AegisTill mPOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.92); opacity: 0.55; }
+      70% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Top Bar -->
+    <header class="w-full max-w-[1180px] mx-auto h-14 px-6 flex items-center justify-between">
+      <button type="button" disabled aria-disabled="true" class="inline-flex items-center gap-1.5 text-[14px] font-medium text-on-surface-variant opacity-60 cursor-not-allowed select-none">
+        <span aria-hidden="true">←</span>
+        <span>Back</span>
+      </button>
+
+      <h1 class="text-[15px] font-medium text-on-surface tracking-tight">Payment Execution</h1>
+
+      <span class="text-[13px] font-medium text-on-surface-variant tabular-nums">Step 2 of 2</span>
+    </header>
+
+    <!-- Main Centered Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 pb-8 gap-5 sm:gap-6">
+
+      <!-- Saga Split-Tender Progress Stepper (Stacked on 390px PAX A920, Horizontal on Desktop) -->
+      <nav aria-label="Split-tender compensation progress" class="w-full max-w-[358px] sm:max-w-none flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-2.5">
+        <!-- Pill 1: Compensating -->
+        <div class="inline-flex items-center justify-center gap-2 bg-warning-container border border-warning/40 rounded-full px-4 py-2">
+          <span class="material-symbols-outlined text-[16px] text-on-warning-container animate-spin shrink-0" aria-hidden="true">sync</span>
+          <span class="text-[12px] font-bold text-on-warning-container tabular-nums">Leg 1 · QRIS · Rp 100.000 · Releasing Hold...</span>
+        </div>
+
+        <!-- Connector -->
+        <span class="w-6 h-px bg-outline hidden sm:inline-block" aria-hidden="true"></span>
+
+        <!-- Pill 2: Failed -->
+        <div class="inline-flex items-center justify-center gap-2 bg-error-container border border-error/40 rounded-full px-4 py-2">
+          <span class="material-symbols-outlined text-[16px] text-on-error-container shrink-0" aria-hidden="true">cancel</span>
+          <span class="text-[12px] font-semibold text-on-error-container tabular-nums">Leg 2 · EDC Card · Rp 50.000 · Declined</span>
+        </div>
+      </nav>
+
+      <!-- Centered Hero Card (560px Desktop / 358px on 390px Handheld) -->
+      <section aria-label="Automatic compensation rollback" class="w-full max-w-[560px] bg-surface-container rounded-3xl border border-outline-variant shadow-[0_12px_32px_rgba(0,0,0,0.04)] p-6 sm:p-8 flex flex-col items-center text-center">
+
+        <!-- Minimalist Card Declined / Rollback Emblem -->
+        <div class="w-16 h-16 rounded-full bg-error-container border border-error/25 flex items-center justify-center" aria-hidden="true">
+          <span class="material-symbols-outlined text-[32px] text-on-error-container">credit_card_off</span>
+        </div>
+
+        <!-- Hero Status Headline & Subtitle -->
+        <h2 class="text-[20px] font-bold tracking-tight text-on-surface mt-4 leading-snug">Card Declined — Reversing Leg 1 Automatically</h2>
+        <p class="text-[13px] text-on-surface-variant mt-1.5 max-w-[440px] leading-relaxed">
+          Issuer rejected transaction: Insufficient Funds. Restoring previous payment.
+        </p>
+
+        <!-- Tabular Refund Amount Summary -->
+        <div class="mt-4 flex flex-col items-center">
+          <p class="text-[26px] sm:text-[28px] font-bold tabular-nums tracking-tight text-on-surface leading-tight">Rp 100.000</p>
+          <p class="text-[12px] text-on-surface-variant tabular-nums mt-0.5">Refunding Leg 1 · Total Order: Rp 150.000</p>
+        </div>
+
+        <!-- Self-Healing Progress Checklist Box -->
+        <div class="w-full mt-5 bg-surface border border-outline-variant rounded-xl p-3.5 flex flex-col gap-3 text-left" role="status" aria-live="polite">
+          <!-- Row 1: Voided -->
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-success-container shrink-0" aria-hidden="true">check_circle</span>
+            <span class="text-[13px] font-medium text-on-success-container">Leg 2: EDC Card Voided</span>
+          </div>
+
+          <!-- Row 2: Refunding -->
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-warning-container animate-spin shrink-0" aria-hidden="true">sync</span>
+            <span class="text-[13px] font-bold text-on-warning-container tabular-nums">Leg 1: Refunding Rp 100.000 to Customer QRIS...</span>
+          </div>
+
+          <!-- Row 3: Pending -->
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant/70 shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            <span class="text-[13px] text-on-surface-variant">Restore inventory hold &amp; return to tender selection</span>
+          </div>
+        </div>
+
+        <!-- Bottom Action Area -->
+        <div class="w-full mt-6">
+          <button type="button" disabled aria-disabled="true" class="w-full h-12 rounded-xl bg-outline-variant text-on-surface-variant text-[14px] font-semibold inline-flex items-center justify-center cursor-not-allowed opacity-75 select-none">
+            Return to Cart
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

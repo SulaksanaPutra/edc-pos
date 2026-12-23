@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Confirmed — AegisTill mPOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (56px height, 24px horizontal padding) -->
+    <header class="w-full max-w-[1180px] mx-auto h-14 px-6 flex items-center justify-between border-b border-outline-variant/60">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-outline" aria-hidden="true"></span>
+        <p class="text-[13px] font-medium text-on-surface-variant tabular-nums">Terminal AGT-9942 · Cashier: Sarah K.</p>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 bg-success-container border border-success/30 rounded-xl px-3 py-1">
+        <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+        <span class="text-[12px] font-semibold text-on-success-container">Online</span>
+      </div>
+    </header>
+
+    <!-- Main Workspace (2-Column Balanced Equal-Height Grid, 24px gap, 24px margins) -->
+    <main class="flex-1 w-full max-w-[1180px] mx-auto px-6 py-6 flex items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+        <!-- Left Column: Payment Confirmation & Peripheral Status -->
+        <div class="flex flex-col gap-3">
+
+          <!-- Emerald Hero Confirmation Card -->
+          <section aria-label="Payment confirmation" class="flex-1 bg-success-container border border-success/35 rounded-md p-6 flex flex-col items-center justify-center text-center">
+            <!-- Centered 48px Circular Checkmark Badge -->
+            <div class="w-12 h-12 rounded-full bg-on-success-container flex items-center justify-center shadow-sm" aria-hidden="true">
+              <span class="material-symbols-outlined text-[26px] text-surface-container">check</span>
+            </div>
+
+            <h1 class="text-[18px] font-semibold text-on-success-container mt-4">Payment Confirmed</h1>
+            <p class="text-[32px] font-bold text-on-success-container tracking-tight tabular-nums mt-1 leading-tight">Rp 175.000</p>
+
+            <!-- Clean 2x2 Metadata Grid with Subtle Divider Lines -->
+            <dl class="w-full mt-6 pt-5 border-t border-success/25 grid grid-cols-2 gap-y-4 gap-x-4 text-left">
+              <div class="pr-3 border-r border-success/20">
+                <dt class="text-[11px] font-semibold uppercase tracking-wider text-on-success-container">Method</dt>
+                <dd class="text-[14px] font-semibold text-on-success-container tabular-nums mt-0.5">Visa •••• 8821</dd>
+              </div>
+              <div class="pl-3">
+                <dt class="text-[11px] font-semibold uppercase tracking-wider text-on-success-container">Approval</dt>
+                <dd class="text-[14px] font-semibold text-on-success-container tabular-nums mt-0.5">482910</dd>
+              </div>
+              <div class="pr-3 pt-3 border-t border-r border-success/20">
+                <dt class="text-[11px] font-semibold uppercase tracking-wider text-on-success-container">Order</dt>
+                <dd class="text-[14px] font-semibold text-on-success-container tabular-nums mt-0.5">#ORD-1043</dd>
+              </div>
+              <div class="pl-3 pt-3 border-t border-success/20">
+                <dt class="text-[11px] font-semibold uppercase tracking-wider text-on-success-container">Timestamp</dt>
+                <dd class="text-[14px] font-semibold text-on-success-container tabular-nums mt-0.5">14:32:08</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Compact Printer Status Card -->
+          <section aria-label="Receipt printer status" class="bg-surface-container border border-outline-variant rounded-md px-5 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">print</span>
+              <span class="text-[14px] font-medium text-on-surface">Receipt Printed</span>
+              <span class="material-symbols-outlined text-[16px] text-on-success-container" aria-hidden="true">check_circle</span>
+            </div>
+
+            <button type="button" id="reprint-btn" class="h-8 px-3.5 rounded-sm border border-outline-variant bg-surface-container hover:bg-surface text-[13px] font-medium text-on-surface transition-colors">
+              Reprint
+            </button>
+          </section>
+
+        </div>
+
+        <!-- Right Column: Instant Digital Receipt Delivery -->
+        <section aria-label="Digital receipt delivery" class="bg-surface-container border border-outline-variant rounded-md p-6 flex flex-col justify-between">
+          <div>
+            <h2 class="text-[18px] font-semibold text-on-surface">Digital Receipt</h2>
+            <p class="text-[13px] text-on-surface-variant mt-0.5">Customer scans for instant receipt</p>
+          </div>
+
+          <!-- Center QR Code (160x160) inside Soft Rounded Inset -->
+          <div class="my-5 p-4 bg-surface border border-outline-variant rounded-md flex items-center justify-center self-center">
+            <svg viewBox="0 0 160 160" width="160" height="160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Digital receipt QR code for order ORD-1043">
+              <rect width="160" height="160" rx="4" fill="#FFFFFF"></rect>
+              <!-- Finder Patterns -->
+              <rect x="8" y="8" width="42" height="42" stroke="#1D1D1F" stroke-width="6"></rect>
+              <rect x="20" y="20" width="18" height="18" fill="#1D1D1F"></rect>
+              <rect x="110" y="8" width="42" height="42" stroke="#1D1D1F" stroke-width="6"></rect>
+              <rect x="122" y="20" width="18" height="18" fill="#1D1D1F"></rect>
+              <rect x="8" y="110" width="42" height="42" stroke="#1D1D1F" stroke-width="6"></rect>
+              <rect x="20" y="122" width="18" height="18" fill="#1D1D1F"></rect>
+              <!-- Data Modules -->
+              <g fill="#1D1D1F">
+                <rect x="60" y="8" width="8" height="8"></rect><rect x="76" y="8" width="16" height="8"></rect><rect x="96" y="16" width="8" height="8"></rect>
+                <rect x="60" y="24" width="16" height="8"></rect><rect x="84" y="24" width="8" height="8"></rect><rect x="68" y="40" width="16" height="8"></rect><rect x="92" y="40" width="8" height="8"></rect>
+                <rect x="8" y="60" width="8" height="8"></rect><rect x="24" y="60" width="16" height="8"></rect><rect x="48" y="60" width="16" height="8"></rect>
+                <rect x="72" y="60" width="8" height="8"></rect><rect x="88" y="60" width="16" height="8"></rect><rect x="112" y="60" width="16" height="8"></rect><rect x="136" y="60" width="16" height="8"></rect>
+                <rect x="16" y="76" width="8" height="8"></rect><rect x="32" y="76" width="16" height="8"></rect><rect x="60" y="76" width="16" height="8"></rect>
+                <rect x="84" y="76" width="8" height="8"></rect><rect x="104" y="76" width="16" height="8"></rect><rect x="128" y="76" width="8" height="8"></rect><rect x="144" y="76" width="8" height="8"></rect>
+                <rect x="8" y="92" width="16" height="8"></rect><rect x="40" y="92" width="8" height="8"></rect><rect x="60" y="92" width="8" height="8"></rect>
+                <rect x="76" y="92" width="16" height="8"></rect><rect x="100" y="92" width="8" height="8"></rect><rect x="120" y="92" width="16" height="8"></rect>
+                <rect x="60" y="110" width="8" height="8"></rect><rect x="76" y="110" width="16" height="8"></rect><rect x="104" y="110" width="16" height="8"></rect>
+                <rect x="68" y="126" width="16" height="8"></rect><rect x="92" y="126" width="8" height="8"></rect><rect x="118" y="118" width="22" height="22" stroke="#1D1D1F" stroke-width="6" fill="none"></rect>
+                <rect x="126" y="126" width="6" height="6"></rect>
+                <rect x="60" y="144" width="16" height="8"></rect><rect x="84" y="144" width="16" height="8"></rect><rect x="144" y="144" width="8" height="8"></rect>
+              </g>
+            </svg>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <!-- Apple-Style Segmented Channel Switcher -->
+            <div class="bg-surface border border-outline-variant/60 p-1 rounded-sm grid grid-cols-3 gap-1" role="tablist" aria-label="Digital receipt channel">
+              <button type="button" role="tab" aria-selected="true" data-channel="whatsapp" class="channel-tab bg-surface-container text-on-surface font-semibold shadow-sm rounded-sm py-1.5 text-[13px] transition-all">
+                WhatsApp
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-channel="sms" class="channel-tab text-on-surface-variant font-medium rounded-sm py-1.5 text-[13px] hover:text-on-surface transition-all">
+                SMS
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-channel="email" class="channel-tab text-on-surface-variant font-medium rounded-sm py-1.5 text-[13px] hover:text-on-surface transition-all">
+                Email
+              </button>
+            </div>
+
+            <!-- Dispatch Input Field + Inline Send Button -->
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-2 h-10 bg-surface border border-outline-variant rounded-sm px-3 focus-within:ring-2 focus-within:ring-primary">
+                <span id="channel-prefix" class="text-[12px] font-semibold text-on-surface-variant shrink-0 select-none">ID</span>
+                <input id="receipt-contact-input" type="text" value="+62 812-3456-7890" aria-label="Customer contact for digital receipt" class="w-full bg-transparent border-0 p-0 text-[13px] font-medium text-on-surface tabular-nums focus:outline-none focus:ring-0">
+              </div>
+              <button type="button" id="send-receipt-btn" class="h-10 px-4 rounded-sm bg-primary hover:bg-primary/90 text-on-primary text-[13px] font-semibold transition-colors shrink-0">
+                Send
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Action Bar (72px container, 24px horizontal padding) -->
+    <footer class="sticky bottom-0 w-full bg-surface-container/95 backdrop-blur-sm border-t border-outline-variant py-2.5 px-6">
+      <div class="w-full max-w-[1180px] mx-auto">
+        <button type="button" class="w-full h-14 rounded-xl bg-primary hover:bg-primary/90 text-on-primary text-[15px] font-bold shadow-sm transition-colors">
+          Start New Sale
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const channelConfig = {
+      whatsapp: { prefix: 'ID', value: '+62 812-3456-7890' },
+      sms: { prefix: 'ID', value: '+62 812-3456-7890' },
+      email: { prefix: '@', value: 'customer@example.com' }
+    };
+
+    document.querySelectorAll('.channel-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.channel-tab').forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.className = 'channel-tab text-on-surface-variant font-medium rounded-sm py-1.5 text-[13px] hover:text-on-surface transition-all';
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.className = 'channel-tab bg-surface-container text-on-surface font-semibold shadow-sm rounded-sm py-1.5 text-[13px] transition-all';
+
+        const cfg = channelConfig[tab.dataset.channel];
+        document.getElementById('channel-prefix').textContent = cfg.prefix;
+        document.getElementById('receipt-contact-input').value = cfg.value;
+      });
+    });
+
+    document.getElementById('send-receipt-btn').addEventListener('click', function () {
+      const btn = this;
+      btn.textContent = 'Sent ✓';
+      setTimeout(() => { btn.textContent = 'Send'; }, 2000);
+    });
+  </script>
+
+
+</body></html>

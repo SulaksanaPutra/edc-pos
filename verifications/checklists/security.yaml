@@ -1,0 +1,56 @@
+aspect: security
+schema_version: "1.0"
+spec_anchor: "docs/08-sandbox-hal-integration-guide.md"
+path_triggers:
+  - "lib/**"
+  - "verifications/tier1/security/**"
+  - "verifications/tier2/**"
+
+criteria:
+  - id: SEC-01
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_prod_chaos_stripped.dart
+    question: "Is lib/main_production.dart transitively free of lib/features/chaos_console/ and Simulated*/Mock* adapters?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_prod_chaos_stripped.dart (plus Tier 2 APK scan)"
+    anti_gaming_note: "Traverses the full transitive import/export graph from main_production.dart so indirect imports are caught."
+
+  - id: SEC-02
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_no_raw_pan_logs.dart
+    question: "Are debugPrint, log, FSM streams, and SQLite audit logs free of unmasked PAN, CVV, Track-2, or PIN blocks?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_no_raw_pan_logs.dart"
+    anti_gaming_note: "Blocks raw cardNumber/pan/cvv/track2/pinBlock interpolation in logging calls and requires PanMasker.sanitize in FSM log viewer."
+
+  - id: SEC-03
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_no_hardcoded_secrets.dart
+    question: "Is the repository free of hardcoded gateway keys (xnd_, SB-Mid-, sk_live_, sk_test_), raw SQLCipher passphrases, and private keys?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_no_hardcoded_secrets.dart"
+    anti_gaming_note: "Scans lib/ and config files; excludes test/ fixtures explicitly marked as synthetic."
+
+  - id: SEC-04
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_suppression_gate.dart
+    question: "Are all // ignore: and // ignore_for_file: suppressions accompanied by an explicit # ticket: justification?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_suppression_gate.dart"
+    anti_gaming_note: "Prevents AI agents from silencing analyzer lints to pass ARCH-06."
+
+  - id: SEC-05
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_production_stub_scan.dart
+    question: "Is lib/ free of TODO, FIXME, UnimplementedError, and placeholder stub returns?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_production_stub_scan.dart"
+    anti_gaming_note: "Catches half-finished feature stubs before merge."
+
+  - id: SEC-06
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_control_route_coverage.dart
+    question: "Are interactive UI controls free of empty no-op callbacks (onPressed: () {}, onTap: () {})?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_control_route_coverage.dart"
+    anti_gaming_note: "Enforces Anti-Slop C-2 (zero dead controls across all 26 screens)."

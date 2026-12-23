@@ -1,0 +1,67 @@
+aspect: financial-invariants
+schema_version: "1.0"
+spec_anchor: "docs/07-drift-sqlcipher-wal-fsm-blueprint.md"
+path_triggers:
+  - "lib/domain/**"
+  - "lib/core/utils/idr_formatter.dart"
+  - "lib/core/clock/**"
+  - "lib/core/constants/**"
+  - "test/unit/**"
+  - "verifications/tier1/financial/**"
+
+criteria:
+  - id: FIN-01
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/financial/verify_no_float_money.dart
+    question: "Are all monetary fields and parameters typed strictly as int (int64 minor units) or MoneyIdr with zero double/num money types?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_no_float_money.dart"
+    anti_gaming_note: "Flags double/num declarations whose identifiers contain amount, price, total, tax, subtotal, discount, float, refunded, balance, fee, or mdr (excluding *Rate/*Percent/*Ratio)."
+
+  - id: FIN-02
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/unit/tax_rounding_pbt_test.dart"
+    question: "Does PPN 11% apply deterministic Banker's Rounding with subtotal - discount + tax == total across 1,000+ random carts?"
+    evidence_required: "Exit code 0 from glados PBT test/unit/tax_rounding_pbt_test.dart"
+    anti_gaming_note: "Property-based test prevents off-by-1-rupiah drift on half-even boundaries."
+
+  - id: FIN-03
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/unit/ledger_conservation_pbt_test.dart"
+    question: "Does every generated double-entry journal batch conserve SUM(debit_minor) == SUM(credit_minor)?"
+    evidence_required: "Exit code 0 from glados PBT test/unit/ledger_conservation_pbt_test.dart"
+    anti_gaming_note: "Tests sales, split-tenders, voids, partial refunds, and MDR fee postings."
+
+  - id: FIN-04
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/unit/payment_fsm_test.dart"
+    question: "Does PaymentLegFsm enforce strictly monotonic forward-only transitions and reject stale out-of-order PENDING webhooks after PAID?"
+    evidence_required: "Exit code 0 from flutter test test/unit/payment_fsm_test.dart"
+    anti_gaming_note: "Guards against late gateway callbacks rolling back a completed sale."
+
+  - id: FIN-05
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/unit/idempotency_test.dart"
+    question: "Does every payment intent generate a UUIDv7 idempotency_key and coalesce duplicate taps within 750ms?"
+    evidence_required: "Exit code 0 from flutter test test/unit/idempotency_test.dart"
+    anti_gaming_note: "Prevents double-charge storms on double-tap or network retry."
+
+  - id: FIN-06
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/financial/verify_dual_clock_usage.dart
+    question: "Are lib/domain/fsm/** and TTL/expiry evaluators free of DateTime.now(), using DualClock.monotonicMs instead?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_dual_clock_usage.dart"
+    anti_gaming_note: "Prevents NTP jumps or manual device clock tampering from bypassing QRIS 5-min expiry or offline 4h TTL."
+
+  - id: FIN-07
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/unit/refund_void_guard_test.dart"
+    question: "Does OPEN batch force zero-fee Void and SETTLED batch cap Issue Refund at refundable_remaining_minor >= 0?"
+    evidence_required: "Exit code 0 from flutter test test/unit/refund_void_guard_test.dart"
+    anti_gaming_note: "Prevents over-refunds and unnecessary MDR charges on unsettled transactions."

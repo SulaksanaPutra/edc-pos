@@ -1,0 +1,426 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Shift — AegisTill mPOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col max-w-[1180px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Bar (52px height, padded 24px horizontally) -->
+    <header class="min-h-[52px] w-full px-6 py-3 flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant bg-surface">
+      <div class="flex items-center gap-2.5">
+        <h1 data-design-text-token="label-md" class="font-label text-label-md font-semibold text-on-surface">Jakarta Grand Central · #104</h1>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface bg-outline-variant rounded-sm px-2 py-0.5 tabular-nums">AGT-9942</span>
+      </div>
+
+      <nav aria-label="Hardware readiness" class="flex items-center gap-2">
+        <!-- System Ready Pill -->
+        <button type="button" onclick="openDiagnostics()" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="min-h-[32px] px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">System Ready</span>
+          <span class="material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <!-- EDC Pill -->
+        <button type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="min-h-[32px] px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">EDC</span>
+        </button>
+
+        <!-- Printer Pill -->
+        <button type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="min-h-[32px] px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Printer</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- 2. Main Body (Padded 24px all around, horizontal two-column split with 20px gap) -->
+    <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- Left Card (45% -> 5 cols on 12-col grid) -->
+      <section aria-label="Shift setup" class="lg:col-span-5 flex flex-col">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="flex-1 bg-surface-container border border-outline-variant rounded-md p-7 flex flex-col justify-between gap-6">
+          <div class="flex flex-col">
+            <!-- Header -->
+            <header class="flex flex-col gap-1">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Open Shift</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Select operator and confirm drawer float.</p>
+            </header>
+
+            <!-- Cashier Selector -->
+            <div class="mt-6 relative">
+              <button id="cashier-selector-btn" type="button" onclick="cycleCashier()" aria-label="Select cashier operator" class="w-full bg-surface-subtle border border-outline-variant rounded px-3.5 py-3 flex items-center justify-between gap-3 hover:border-primary transition-colors duration-state-change ease-state-change text-left">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div id="cashier-avatar" class="w-9 h-9 rounded-full bg-primary text-on-primary font-label text-label-sm font-bold flex items-center justify-center shrink-0">SK</div>
+                  <div class="flex flex-col min-w-0">
+                    <span id="cashier-name" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-on-surface truncate">Sarah Kusuma</span>
+                    <span id="cashier-role" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface truncate">Senior Cashier</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+                  <span role="button" tabindex="0" aria-label="Scan operator badge" onclick="event.stopPropagation(); showToast(&#39;Ready to scan operator badge&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();event.stopPropagation();showToast(&#39;Ready to scan operator badge&#39;)}" class="w-7 h-7 rounded-sm text-primary hover:bg-primary-container inline-flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Opening Cash Float Section -->
+            <div class="mt-6 flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold uppercase tracking-wide text-on-surface-variant">Opening Cash Float</span>
+              <div class="mt-1.5 bg-surface-subtle border border-outline-variant rounded px-4 py-3.5 flex items-center justify-between">
+                <span id="float-display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">Rp 1.500.000</span>
+              </div>
+
+              <!-- Quick-preset horizontal pill chips -->
+              <div class="mt-2.5 flex flex-wrap items-center gap-2" role="group" aria-label="Cash float presets">
+                <button id="preset-default" type="button" onclick="selectFloatPreset(&#39;default&#39;)" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="min-h-[36px] px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-sm">Default Rp 1.5M</span>
+                </button>
+                <button id="preset-prior" type="button" onclick="selectFloatPreset(&#39;prior&#39;)" data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="min-h-[36px] px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-sm hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-sm">Prior Drop</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Right Card (55% -> 7 cols on 12-col grid) -->
+      <section aria-label="Passcode entry" class="lg:col-span-7 flex flex-col">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="flex-1 bg-surface-container border border-outline-variant rounded-md p-8 flex flex-col justify-between gap-6">
+          <!-- PIN Entry Status -->
+          <div class="flex flex-col items-center pt-2">
+            <p data-design-text-token="label-md" class="font-label text-label-md font-semibold text-on-surface-variant">Enter 6-Digit Passcode</p>
+            <div id="pin-dots" class="mt-3.5 flex items-center justify-center gap-3" role="status" aria-label="3 of 6 digits entered">
+              <span class="w-3 h-3 rounded-full bg-on-surface"></span>
+              <span class="w-3 h-3 rounded-full bg-on-surface"></span>
+              <span class="w-3 h-3 rounded-full bg-on-surface"></span>
+              <span class="w-3 h-3 rounded-full border-2 border-outline bg-transparent"></span>
+              <span class="w-3 h-3 rounded-full border-2 border-outline bg-transparent"></span>
+              <span class="w-3 h-3 rounded-full border-2 border-outline bg-transparent"></span>
+            </div>
+          </div>
+
+          <!-- Numeric Keypad (3x4 grid, centered, max-w 320px) -->
+          <div class="w-full max-w-[320px] mx-auto grid grid-cols-3 gap-3.5 place-items-center">
+            <button type="button" onclick="enterPin(&#39;1&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">1</button>
+            <button type="button" onclick="enterPin(&#39;2&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">2</button>
+            <button type="button" onclick="enterPin(&#39;3&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">3</button>
+            <button type="button" onclick="enterPin(&#39;4&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">4</button>
+            <button type="button" onclick="enterPin(&#39;5&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">5</button>
+            <button type="button" onclick="enterPin(&#39;6&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">6</button>
+            <button type="button" onclick="enterPin(&#39;7&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">7</button>
+            <button type="button" onclick="enterPin(&#39;8&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">8</button>
+            <button type="button" onclick="enterPin(&#39;9&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">9</button>
+
+            <button type="button" onclick="clearPin()" class="w-16 h-16 rounded-full bg-transparent text-on-surface-variant font-label text-label-md font-semibold inline-flex items-center justify-center hover:bg-surface-subtle transition-colors duration-state-change">Clear</button>
+            <button type="button" onclick="enterPin(&#39;0&#39;)" class="w-16 h-16 rounded-full bg-surface-subtle text-on-surface font-headline text-headline-lg tabular-nums inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.97] transition-all duration-state-change">0</button>
+            <button type="button" onclick="backspacePin()" aria-label="Backspace" class="w-16 h-16 rounded-full bg-transparent text-on-surface inline-flex items-center justify-center hover:bg-surface-subtle transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">backspace</span>
+            </button>
+          </div>
+
+          <!-- Bottom Action Button -->
+          <button id="btn-open-shift" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="submitShift()" class="min-h-[56px] w-full px-6 py-3 rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 active:scale-[0.99] transition-all duration-state-change">
+            <span data-design-text-token="label-lg">Open Shift</span>
+          </button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- System Diagnostics Modal Sheet -->
+  <div id="diagnostics-modal" hidden role="dialog" aria-modal="true" aria-labelledby="diagnostics-title" class="fixed inset-0 z-40 bg-on-surface/25 backdrop-blur-[20px] flex items-center justify-center p-6">
+    <div class="w-full max-w-[480px] bg-surface-container border border-outline-variant rounded-lg shadow-2xl overflow-hidden flex flex-col">
+      <!-- Sheet Header -->
+      <header class="px-5 py-4 border-b border-outline-variant flex items-center justify-between gap-4">
+        <h2 id="diagnostics-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Terminal Health</h2>
+        <button type="button" onclick="closeDiagnostics()" class="min-h-[36px] px-2 rounded-sm font-label text-label-md font-semibold text-primary hover:bg-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Done</span>
+        </button>
+      </header>
+
+      <!-- Sheet Content -->
+      <div class="p-5 flex flex-col">
+        <!-- 1. Core Integrity Checks -->
+        <h3 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant mb-1.5 px-1">Core Integrity Checks</h3>
+        <div class="bg-surface rounded border border-outline-variant divide-y divide-outline-variant">
+          <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-on-success-container shrink-0" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Device Integrity</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Verified</span>
+              <span class="material-symbols-outlined text-[18px] text-on-success-container" aria-hidden="true">check</span>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-on-success-container shrink-0" aria-hidden="true">memory</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Hardware &amp; SIM Binding</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Matched</span>
+              <span class="material-symbols-outlined text-[18px] text-on-success-container" aria-hidden="true">check</span>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-on-success-container shrink-0" aria-hidden="true">schedule</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Server Clock Sync</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Synced · ±0.2s</span>
+              <span class="material-symbols-outlined text-[18px] text-on-success-container" aria-hidden="true">check</span>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-on-success-container shrink-0" aria-hidden="true">hard_drive</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Transaction Journal (WAL)</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Clean · 0 pending</span>
+              <span class="material-symbols-outlined text-[18px] text-on-success-container" aria-hidden="true">check</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Peripheral Status Section -->
+        <h3 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant mt-4 mb-1.5 px-1">Hardware Peripherals</h3>
+        <div class="bg-surface rounded border border-outline-variant divide-y divide-outline-variant">
+          <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">point_of_sale</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">EDC Terminal</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container shrink-0">PAX A920 (Connected)</span>
+          </div>
+
+          <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0" aria-hidden="true">print</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Receipt Printer</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container shrink-0">ESC/POS (Paper OK)</span>
+          </div>
+        </div>
+
+        <!-- Footer Note -->
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant text-center mt-3">Attestation token valid for 23 hours</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightweight Toast -->
+  <div id="shift-toast" hidden class="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-on-surface text-surface px-5 py-3 rounded-full font-label text-label-md inline-flex items-center gap-2 shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+    <span id="shift-toast-text">Shift opened</span>
+  </div>
+
+  <script>
+    const CASHIERS = [
+      { initials: 'SK', name: 'Sarah Kusuma', role: 'Senior Cashier' },
+      { initials: 'BS', name: 'Budi Santoso', role: 'Shift Lead' },
+      { initials: 'MP', name: 'Maya Putri', role: 'Cashier' }
+    ];
+    let cashierIndex = 0;
+    let pinLength = 3;
+
+    function cycleCashier() {
+      cashierIndex = (cashierIndex + 1) % CASHIERS.length;
+      const c = CASHIERS[cashierIndex];
+      document.getElementById('cashier-avatar').textContent = c.initials;
+      document.getElementById('cashier-name').textContent = c.name;
+      document.getElementById('cashier-role').textContent = c.role;
+    }
+
+    function selectFloatPreset(preset) {
+      const defBtn = document.getElementById('preset-default');
+      const priBtn = document.getElementById('preset-prior');
+      const display = document.getElementById('float-display');
+
+      if (preset === 'default') {
+        display.textContent = 'Rp 1.500.000';
+        defBtn.setAttribute('aria-pressed', 'true');
+        priBtn.setAttribute('aria-pressed', 'false');
+        defBtn.className = 'min-h-[36px] px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-sm transition-colors duration-state-change ease-state-change';
+        priBtn.className = 'min-h-[36px] px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-sm hover:bg-surface-subtle transition-colors duration-state-change ease-state-change';
+      } else {
+        display.textContent = 'Rp 2.250.000';
+        defBtn.setAttribute('aria-pressed', 'false');
+        priBtn.setAttribute('aria-pressed', 'true');
+        priBtn.className = 'min-h-[36px] px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-sm transition-colors duration-state-change ease-state-change';
+        defBtn.className = 'min-h-[36px] px-3.5 py-1.5 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-sm hover:bg-surface-subtle transition-colors duration-state-change ease-state-change';
+      }
+    }
+
+    function renderPinDots() {
+      const dots = document.getElementById('pin-dots');
+      dots.setAttribute('aria-label', `${pinLength} of 6 digits entered`);
+      dots.innerHTML = Array.from({ length: 6 }, (_, i) =>
+        i < pinLength
+          ? '<span class="w-3 h-3 rounded-full bg-on-surface"></span>'
+          : '<span class="w-3 h-3 rounded-full border-2 border-outline bg-transparent"></span>'
+      ).join('');
+    }
+
+    function enterPin() {
+      if (pinLength >= 6) return;
+      pinLength += 1;
+      renderPinDots();
+    }
+
+    function backspacePin() {
+      if (pinLength <= 0) return;
+      pinLength -= 1;
+      renderPinDots();
+    }
+
+    function clearPin() {
+      pinLength = 0;
+      renderPinDots();
+    }
+
+    function submitShift() {
+      const name = document.getElementById('cashier-name').textContent;
+      const amount = document.getElementById('float-display').textContent;
+      showToast(`Shift opened for ${name} (${amount})`);
+    }
+
+    function openDiagnostics() {
+      document.getElementById('diagnostics-modal').hidden = false;
+    }
+
+    function closeDiagnostics() {
+      document.getElementById('diagnostics-modal').hidden = true;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('shift-toast');
+      document.getElementById('shift-toast-text').textContent = msg;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,58 @@
+aspect: ui-ux
+schema_version: "1.0"
+spec_anchor: "docs/00-design-system.md"
+path_triggers:
+  - "lib/features/**"
+  - "lib/core/ui/**"
+  - "test/widget/**"
+  - "test/goldens/**"
+  - "test/flutter_test_config.dart"
+
+criteria:
+  - id: UI-01
+    constraint: must_have
+    tier: 2
+    verifier: verifications/tier2/golden_audit_runner.dart
+    question: "Do all 26 screen artboards pass Alchemist 1:1 golden parity at 1180x820 (dpr: 1.0) with real bundled fonts?"
+    evidence_required: "Exit code 0 from dart run verifications/tier2/golden_audit_runner.dart"
+    anti_gaming_note: "Verifies test/flutter_test_config.dart loads AegisSans & AegisMono with obscureText: false and forbids --update-goldens in CI."
+
+  - id: UI-02
+    constraint: must_have
+    tier: 2
+    verifier: verifications/tier2/golden_audit_runner.dart
+    question: "Do handheld Smart EDC 390x844 portrait adaptations pass goldens with zero RenderFlex overflow exceptions?"
+    evidence_required: "Exit code 0 from dart run verifications/tier2/golden_audit_runner.dart"
+    anti_gaming_note: "Locks PAX A920 / Sunmi V2s portrait viewport parity."
+
+  - id: UI-03
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/widget/payment_lock_guard_test.dart"
+    question: "Are Cancel/Back hard-disabled during READING_CHIP/AUTHORIZING and are 01C/03C modals non-dismissible (PopScope(canPop: false))?"
+    evidence_required: "Exit code 0 from flutter test test/widget/payment_lock_guard_test.dart"
+    anti_gaming_note: "Prevents cashiers from backing out mid-chip-read and causing phantom charges."
+
+  - id: UI-04
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/widget/printer_decoupling_test.dart"
+    question: "Does Start New Sale on 04B remain enabled when ReceiptPrinterPort emits PAPER_OUT, LID_OPEN, or BLUETOOTH_TIMEOUT?"
+    evidence_required: "Exit code 0 from flutter test test/widget/printer_decoupling_test.dart"
+    anti_gaming_note: "Guarantees a paper jam never halts checkout throughput."
+
+  - id: UI-05
+    constraint: must_have
+    tier: 1
+    verifier: "cmd:flutter test test/widget/accessibility_semantics_test.dart"
+    question: "Do all screens and modals pass Flutter AccessibilityGuideline (tap target, contrast, labeled tap target)?"
+    evidence_required: "Exit code 0 from flutter test test/widget/accessibility_semantics_test.dart"
+    anti_gaming_note: "Runtime accessibility verification complementing static TOK-06."
+
+  - id: UI-06
+    constraint: must_have
+    tier: 3
+    verifier: verifications/tier3/chaos_e2e_harness_template.dart
+    question: "Do all 19 Spec 00 Failure Modes self-heal deterministically with zero double-charges in staging E2E?"
+    evidence_required: "Pass report from verifications/tier3/chaos_e2e_harness_template.dart"
+    anti_gaming_note: "Release-graduation gate covering hardware disconnect, mid-auth crash, and network partition."

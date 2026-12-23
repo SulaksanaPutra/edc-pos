@@ -1,0 +1,937 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Register — Apple HIG Modern POS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col p-page-margin gap-gutter-lg max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Status Bar -->
+    <header class="bg-surface-container border border-outline-variant rounded-lg px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-11 h-11 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">point_of_sale</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kala Roastery</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface bg-surface-subtle px-2.5 py-0.5 rounded-full">Reg 01</span>
+          </div>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Cashier: Rina S. · Shift Morning</p>
+        </div>
+      </div>
+
+      <!-- Compact Hardware & Exception Status Pills -->
+      <nav aria-label="Terminal status" class="flex flex-wrap items-center gap-2 relative">
+        <!-- System Ready Pill -->
+        <button id="pill-system" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="toggleStatusPopover(&#39;system&#39;)" class="min-h-[32px] px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">System Ready</span>
+          <span class="material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <!-- EDC Offline Pill -->
+        <button id="pill-edc" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="toggleStatusPopover(&#39;edc&#39;)" class="min-h-[32px] px-3 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="material-symbols-outlined text-[15px] text-on-surface-variant shrink-0" aria-hidden="true">credit_card_off</span>
+          <span data-design-text-token="label-sm">EDC Offline</span>
+        </button>
+
+        <!-- Printer Pill -->
+        <button id="pill-printer" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="toggleStatusPopover(&#39;printer&#39;)" class="min-h-[32px] px-3 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-subtle transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">Printer</span>
+        </button>
+
+        <!-- Exception Pill -->
+        <button id="pill-exceptions" data-component-id="chip-status-caution" data-component-type="chip" data-component-variant="with-icon" type="button" onclick="toggleStatusPopover(&#39;exceptions&#39;)" class="min-h-[32px] px-3 rounded-full bg-warning-container border border-warning/40 text-on-warning-container font-label text-label-sm inline-flex items-center gap-1.5 hover:opacity-90 transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">1 Exception</span>
+        </button>
+
+        <!-- On-demand Status Popover (Tucked Diagnostics) -->
+        <div id="status-popover" hidden role="dialog" aria-label="Device status details" class="absolute right-0 top-[56px] z-30 w-80 bg-surface-container border border-outline-variant rounded-lg p-gutter-lg shadow-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="popover-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">EDC Terminal</h2>
+            <button type="button" onclick="closeStatusPopover()" aria-label="Close status details" class="min-w-[36px] min-h-[36px] rounded-full bg-surface-subtle text-on-surface-variant inline-flex items-center justify-center hover:text-on-surface">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <p id="popover-body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Card and QRIS reader is paired and ready for tap, dip, or scan.
+          </p>
+          <button id="popover-action" type="button" onclick="closeStatusPopover()" class="min-h-[44px] px-4 py-2 rounded-md bg-surface-subtle text-on-surface font-label text-label-md hover:bg-outline-variant transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Run Quick Check</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Split-Pane Register Workspace -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+      <!-- LEFT PANE (60% -> 7 cols): Catalog & Custom Keypad -->
+      <section aria-label="Product catalog and keypad" class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+        <!-- Search + Mode Switcher Row -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md">
+          <!-- COMPONENT: searchbar-standard -->
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="event.preventDefault()" class="flex-1 flex items-center gap-2 min-h-[60px] px-4 rounded-md bg-surface-container border border-outline-variant focus-within:border-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px] text-on-surface-variant shrink-0" aria-hidden="true">search</span>
+            <input id="catalog-search" type="search" aria-label="Search items or scan barcode" placeholder="Search item, SKU, or scan..." oninput="handleSearch(this.value)" class="w-full border-0 bg-transparent p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+            <button type="button" onclick="simulateScan()" aria-label="Scan barcode" title="Simulate barcode scan" class="min-w-[44px] min-h-[44px] rounded text-primary hover:bg-primary-container inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_scanner</span>
+            </button>
+          </form>
+
+          <!-- Mode Switcher: Catalog vs Keypad -->
+          <div class="inline-flex p-1 rounded-md bg-surface-subtle border border-outline-variant shrink-0 gap-1" role="tablist" aria-label="Entry mode">
+            <button id="tab-catalog" type="button" role="tab" aria-selected="true" onclick="switchMode(&#39;catalog&#39;)" class="min-h-[52px] px-5 rounded bg-surface-container text-primary border border-outline-variant shadow-sm font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span>
+              <span data-design-text-token="label-md">Catalog</span>
+            </button>
+            <button id="tab-keypad" type="button" role="tab" aria-selected="false" onclick="switchMode(&#39;keypad&#39;)" class="min-h-[52px] px-5 rounded bg-transparent text-on-surface border border-transparent hover:bg-surface-container/60 font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dialpad</span>
+              <span data-design-text-token="label-md">Keypad</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CATALOG VIEW -->
+        <div id="view-catalog" class="flex-1 flex flex-col gap-gutter-lg">
+          <!-- Category Filter Chips -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Product categories">
+            <!-- COMPONENT: chip-action -->
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" data-category="all" onclick="filterCategory(&#39;all&#39;)" class="category-chip min-h-[52px] px-5 py-2 rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">All Items</span>
+            </button>
+
+            <!-- COMPONENT: chip-filter-inactive -->
+            <button data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-category="coffee" onclick="filterCategory(&#39;coffee&#39;)" class="category-chip min-h-[52px] px-5 py-2 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change hover:bg-surface-subtle">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_cafe</span>
+              <span data-design-text-token="label-md">Coffee &amp; Tea</span>
+            </button>
+
+            <button data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-category="pastry" onclick="filterCategory(&#39;pastry&#39;)" class="category-chip min-h-[52px] px-5 py-2 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change hover:bg-surface-subtle">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bakery_dining</span>
+              <span data-design-text-token="label-md">Pastries</span>
+            </button>
+
+            <button data-component-id="chip-filter-inactive" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-category="beans" onclick="filterCategory(&#39;beans&#39;)" class="category-chip min-h-[52px] px-5 py-2 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change hover:bg-surface-subtle">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+              <span data-design-text-token="label-md">Beans &amp; Merch</span>
+            </button>
+          </div>
+
+          <!-- Product Grid -->
+          <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-md items-stretch">
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p1&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p1&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">local_cafe</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">BEV</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Iced Oat Latte</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 45.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p2&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p2&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">coffee</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">BEV</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Kopi Susu Gula Aren</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 32.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p3&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p3&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">local_cafe</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">BEV</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Matcha Cream Cold</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 48.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p4&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p4&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bakery_dining</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">PST</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Butter Croissant</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 35.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p5&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p5&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bakery_dining</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">PST</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Almond Danish</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 42.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p6&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p6&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">bakery_dining</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">PST</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Pain au Chocolat</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 38.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p7&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p7&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inventory_2</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">MRC</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Single Origin 250g</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 145.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p8&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p8&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">local_drink</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">MRC</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Cold Brew Bottle</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 95.000</p>
+          </div>
+        </div>
+      
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" onclick="addToCart(&#39;p9&#39;)" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();addToCart(&#39;p9&#39;)}" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">coffee_maker</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">MRC</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Ceramic Tumbler</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">Rp 185.000</p>
+          </div>
+        </div>
+      </div>
+        </div>
+
+        <!-- CUSTOM KEYPAD VIEW -->
+        <div id="view-keypad" hidden class="flex-1 bg-surface-container border border-outline-variant rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Custom Item Amount</span>
+              <button type="button" onclick="clearKeypad()" class="min-h-[40px] px-3 rounded text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">Clear</span>
+              </button>
+            </div>
+            <div class="bg-surface border border-outline-variant rounded-md px-gutter-xl py-gutter-lg flex items-baseline justify-between gap-4">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface-variant">Rp</span>
+              <span id="keypad-display" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">0</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-md">
+            <button type="button" onclick="pressKey(&#39;1&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">1</button>
+            <button type="button" onclick="pressKey(&#39;2&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">2</button>
+            <button type="button" onclick="pressKey(&#39;3&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">3</button>
+            <button type="button" onclick="pressKey(&#39;4&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">4</button>
+            <button type="button" onclick="pressKey(&#39;5&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">5</button>
+            <button type="button" onclick="pressKey(&#39;6&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">6</button>
+            <button type="button" onclick="pressKey(&#39;7&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">7</button>
+            <button type="button" onclick="pressKey(&#39;8&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">8</button>
+            <button type="button" onclick="pressKey(&#39;9&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">9</button>
+            <button type="button" onclick="pressKey(&#39;000&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">000</button>
+            <button type="button" onclick="pressKey(&#39;0&#39;)" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface font-headline text-headline-md hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">0</button>
+            <button type="button" onclick="backspaceKey()" aria-label="Backspace" class="min-h-[60px] rounded-md bg-surface-subtle text-on-surface inline-flex items-center justify-center hover:bg-outline-variant active:scale-[0.98] transition-all duration-state-change">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">backspace</span>
+            </button>
+          </div>
+
+          <button id="btn-add-custom" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="addCustomToCart()" class="min-h-[56px] w-full px-6 py-3 rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg">Add Custom Item to Order</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE (40% -> 5 cols): Live Order Cart & Totals -->
+      <aside aria-label="Current order cart" class="lg:col-span-5 flex flex-col">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="flex-1 bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <!-- Cart Header -->
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-2 pb-gutter-md border-b border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Current Order</h2>
+                
+                <button type="button" onclick="showToast(&#39;2 orders currently on hold&#39;)" class="min-h-[28px] px-2.5 py-0.5 rounded-full bg-surface-subtle border border-outline-variant text-on-surface font-label text-label-sm font-semibold hover:bg-outline-variant/60 transition-colors duration-state-change tabular-nums">Held (2)</button>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#ORD-4092</span>
+                <button type="button" onclick="clearCart()" aria-label="Clear order" class="min-w-[44px] min-h-[44px] rounded text-on-surface-variant hover:text-on-error-container hover:bg-error-container inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Line Items -->
+            <div id="cart-items" class="flex flex-col divide-y divide-outline-variant max-h-[360px] overflow-y-auto pr-1">
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col min-w-0 flex-1">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Iced Oat Latte</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Rp 45.000</span>
+            </div>
+            <div role="group" aria-label="Quantity for Iced Oat Latte" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center rounded bg-surface-subtle border border-outline-variant p-0.5 gap-0.5 shrink-0">
+              <button type="button" aria-label="Decrease quantity" onclick="updateQty(&#39;p1&#39;, -1)" class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+              </button>
+              <span class="w-8 text-center font-label text-label-md text-on-surface tabular-nums">2</span>
+              <button type="button" aria-label="Increase quantity" onclick="updateQty(&#39;p1&#39;, 1)" class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold w-28 text-right shrink-0">Rp 90.000</span>
+          </div>
+        
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col min-w-0 flex-1">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Kopi Susu Gula Aren</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Rp 32.000</span>
+            </div>
+            <div role="group" aria-label="Quantity for Kopi Susu Gula Aren" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center rounded bg-surface-subtle border border-outline-variant p-0.5 gap-0.5 shrink-0">
+              <button type="button" aria-label="Decrease quantity" onclick="updateQty(&#39;p2&#39;, -1)" class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+              </button>
+              <span class="w-8 text-center font-label text-label-md text-on-surface tabular-nums">1</span>
+              <button type="button" aria-label="Increase quantity" onclick="updateQty(&#39;p2&#39;, 1)" class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold w-28 text-right shrink-0">Rp 32.000</span>
+          </div>
+        
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col min-w-0 flex-1">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Almond Danish</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Rp 42.000</span>
+            </div>
+            <div role="group" aria-label="Quantity for Almond Danish" data-component-id="stepper-standard" data-component-type="stepper" data-component-variant="standard" class="inline-flex items-center rounded bg-surface-subtle border border-outline-variant p-0.5 gap-0.5 shrink-0">
+              <button type="button" aria-label="Decrease quantity" onclick="updateQty(&#39;p5&#39;, -1)" class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+              </button>
+              <span class="w-8 text-center font-label text-label-md text-on-surface tabular-nums">1</span>
+              <button type="button" aria-label="Increase quantity" onclick="updateQty(&#39;p5&#39;, 1)" class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold w-28 text-right shrink-0">Rp 42.000</span>
+          </div>
+        </div>
+          </div>
+
+          <!-- Discount, Tax & Total Summary + Actions -->
+          <div class="flex flex-col gap-gutter-lg pt-gutter-md border-t border-outline-variant">
+
+            <!-- Discount Control Row -->
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Discount</span>
+              <div class="flex items-center gap-gutter-xs">
+                <button id="disc-0" type="button" onclick="setDiscount(0)" class="min-h-[36px] px-3.5 rounded-full font-label text-label-sm border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">None</button>
+                <button id="disc-10" type="button" onclick="setDiscount(0.10)" class="min-h-[36px] px-3.5 rounded-full font-label text-label-sm bg-primary-container text-on-primary-container border border-primary inline-flex items-center gap-1 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">percent</span>
+                  <span>Member 10%</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Totals Breakdown -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Subtotal</span>
+                <span id="summary-subtotal" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">Rp 164.000</span>
+              </div>
+              <div id="summary-discount-row" class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Member Discount (10%)</span>
+                <span id="summary-discount" data-design-text-token="label-lg" class="font-label text-label-lg text-on-success-container tabular-nums">-Rp 16.400</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant inline-flex items-center gap-1">
+                  <span>PPN 11%</span>
+                  <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">info</span>
+                </span>
+                <span id="summary-tax" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">Rp 16.236</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-sm border-t border-outline-variant">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Total</span>
+                <span id="summary-total" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">Rp 163.836</span>
+              </div>
+            </div>
+
+            <!-- Action Dock -->
+            <div class="flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <!-- COMPONENT: button-secondary -->
+                <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="showToast(&#39;Order #ORD-4092 placed on hold&#39;)" class="min-h-[52px] px-4 py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg inline-flex items-center justify-center gap-2 hover:bg-surface-subtle active:scale-[0.99] transition-all duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">pause_circle</span>
+                  <span data-design-text-token="label-lg">Hold Order</span>
+                </button>
+
+                <!-- COMPONENT: button-with-icon -->
+                <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openPaymentModal(&#39;Split Payment&#39;)" class="min-h-[52px] px-4 py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg inline-flex items-center justify-center gap-2 hover:bg-surface-subtle active:scale-[0.99] transition-all duration-state-change">
+                  <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">call_split</span>
+                  <span data-design-text-token="label-lg">Split Payment</span>
+                </button>
+              </div>
+
+              <!-- COMPONENT: button-primary -->
+              <button id="btn-charge" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="openPaymentModal(&#39;Charge Order&#39;)" class="min-h-[56px] w-full px-6 py-3.5 rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all duration-state-change disabled:opacity-40 disabled:pointer-events-none">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+                <span id="btn-charge-label" data-design-text-token="label-lg" class="tabular-nums">Charge Rp 163.836</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Split Payment Sheet Modal (EDC Offline Exception) -->
+  <div id="payment-modal" class="fixed inset-0 z-40 bg-on-surface/30 backdrop-blur-[10px] flex items-center justify-center p-page-margin" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-surface-container border border-outline-variant rounded-lg w-full max-w-[560px] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Sheet Header -->
+      <header class="px-6 py-4 border-b border-outline-variant flex items-center justify-between gap-4">
+        <h2 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold">Split Payment</h2>
+        <button type="button" onclick="closePaymentModal()" aria-label="Close split payment sheet" class="w-9 h-9 rounded-full bg-surface-subtle text-on-surface-variant inline-flex items-center justify-center hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Hero Allocation Card -->
+      <div class="mx-6 mt-5 p-4 bg-surface border border-outline-variant rounded-md flex flex-col gap-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Remaining to Allocate</span>
+        <span id="split-remaining" data-design-text-token="display-lg" class="font-display text-display-lg font-bold text-on-surface tabular-nums">Rp 30.000</span>
+        <span id="modal-amount" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Order Total: Rp 163.836</span>
+      </div>
+
+      <!-- Allocated Tender Legs List -->
+      <div class="px-6 mt-4 flex flex-col gap-2.5">
+        <!-- Leg 1: QRIS Dynamic -->
+        <div class="p-3 rounded-md bg-surface-container border border-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_2</span>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface font-semibold truncate">QRIS Dynamic</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <input type="text" aria-label="QRIS Dynamic amount" value="Rp 100.000" class="w-32 px-3 py-2 rounded bg-surface border border-primary text-right font-label text-label-md text-on-surface tabular-nums font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant font-label text-label-sm text-on-surface-variant">Pending</span>
+            <button type="button" aria-label="Remove QRIS Dynamic tender" class="w-9 h-9 rounded-full text-error hover:bg-error-container inline-flex items-center justify-center transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Leg 2: EDC Card (BCA) - Disabled / Terminal Unavailable -->
+        <div class="p-3 rounded-md bg-surface-container border border-dashed border-outline opacity-40 flex items-center justify-between gap-3 pointer-events-none" aria-disabled="true">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded bg-surface-subtle text-on-surface-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">credit_card_off</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface font-semibold truncate">EDC Card (BCA)</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Rp 33.836</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-sm font-medium shrink-0">Terminal Unavailable</span>
+        </div>
+
+        <!-- Inline Amber Callout Card -->
+        <div role="alert" class="px-3 py-2.5 rounded bg-warning-container border border-warning/40 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-on-warning-container shrink-0 mt-0.5" aria-hidden="true">warning</span>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-warning-container leading-snug">
+            EDC terminal disconnected. Reconnect Bluetooth terminal or select QRIS / Cash to proceed without delay.
+          </p>
+        </div>
+      </div>
+
+      <!-- Add Payment Method Pill Strip -->
+      <div class="px-6 mt-5 flex flex-col gap-2.5">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Add Remaining Tender</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:bg-surface-subtle transition-colors duration-state-change">+ Cash</button>
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:bg-surface-subtle transition-colors duration-state-change">+ QRIS</button>
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:bg-surface-subtle transition-colors duration-state-change">+ EDC Card</button>
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:bg-surface-subtle transition-colors duration-state-change">+ Loyalty Points</button>
+        </div>
+      </div>
+
+      <!-- Sheet Footer -->
+      <footer class="px-6 py-5 mt-5 border-t border-outline-variant bg-surface-container">
+        <button type="button" disabled class="min-h-[52px] w-full px-6 py-3 rounded-md bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 opacity-50 cursor-not-allowed tabular-nums">
+          <span data-design-text-token="label-lg">Lock &amp; Pay Rp 163.836</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Lightweight Toast -->
+  <div id="pos-toast" hidden class="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-on-surface text-surface px-5 py-3 rounded-full font-label text-label-md inline-flex items-center gap-2 shadow-lg">
+    <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+    <span id="pos-toast-text">Ready</span>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      { id: 'p1', name: 'Iced Oat Latte', category: 'coffee', tag: 'BEV', price: 45000, icon: 'local_cafe' },
+      { id: 'p2', name: 'Kopi Susu Gula Aren', category: 'coffee', tag: 'BEV', price: 32000, icon: 'coffee' },
+      { id: 'p3', name: 'Matcha Cream Cold', category: 'coffee', tag: 'BEV', price: 48000, icon: 'local_cafe' },
+      { id: 'p4', name: 'Butter Croissant', category: 'pastry', tag: 'PST', price: 35000, icon: 'bakery_dining' },
+      { id: 'p5', name: 'Almond Danish', category: 'pastry', tag: 'PST', price: 42000, icon: 'bakery_dining' },
+      { id: 'p6', name: 'Pain au Chocolat', category: 'pastry', tag: 'PST', price: 38000, icon: 'bakery_dining' },
+      { id: 'p7', name: 'Single Origin 250g', category: 'beans', tag: 'MRC', price: 145000, icon: 'inventory_2' },
+      { id: 'p8', name: 'Cold Brew Bottle', category: 'beans', tag: 'MRC', price: 95000, icon: 'local_drink' },
+      { id: 'p9', name: 'Ceramic Tumbler', category: 'beans', tag: 'MRC', price: 185000, icon: 'coffee_maker' }
+    ];
+
+    let cart = [
+      { id: 'p1', name: 'Iced Oat Latte', price: 45000, qty: 2 },
+      { id: 'p2', name: 'Kopi Susu Gula Aren', price: 32000, qty: 1 },
+      { id: 'p5', name: 'Almond Danish', price: 42000, qty: 1 }
+    ];
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let discountRate = 0.10;
+    let keypadValue = '';
+
+    function formatIDR(amount) {
+      const rounded = Math.round(amount);
+      return 'Rp ' + rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = activeCategory === 'all' || p.category === activeCategory;
+        const matchSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      grid.innerHTML = filtered.map(p => `
+        <div
+          role="button"
+          tabindex="0"
+          data-component-id="card-interactive-2"
+          data-component-type="card"
+          data-component-variant="interactive"
+          onclick="addToCart('${p.id}')"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addToCart('${p.id}')}"
+          class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg min-h-[132px] flex flex-col justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-primary-container/30 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <header class="flex items-start justify-between gap-2">
+            <div class="w-11 h-11 rounded bg-surface-subtle text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">${p.icon}</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">${p.tag}</span>
+          </header>
+          <div class="flex flex-col gap-1">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">${p.name}</h3>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold">${formatIDR(p.price)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById('cart-count-badge').textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'}`;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 flex flex-col items-center justify-center gap-2 text-center">
+            <span class="material-symbols-outlined text-[36px] text-on-surface-variant" aria-hidden="true">shopping_bag</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tap an item on the left to start an order</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = cart.map(item => `
+          <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col min-w-0 flex-1">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">${item.name}</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">${formatIDR(item.price)}</span>
+            </div>
+            <div
+              role="group"
+              aria-label="Quantity for ${item.name}"
+              data-component-id="stepper-standard"
+              data-component-type="stepper"
+              data-component-variant="standard"
+              class="inline-flex items-center rounded bg-surface-subtle border border-outline-variant p-0.5 gap-0.5 shrink-0"
+            >
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onclick="updateQty('${item.id}', -1)"
+                class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+              </button>
+              <span class="w-8 text-center font-label text-label-md text-on-surface tabular-nums">${item.qty}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onclick="updateQty('${item.id}', 1)"
+                class="min-w-[40px] min-h-[40px] rounded-sm bg-surface-container text-on-surface inline-flex items-center justify-center hover:bg-surface"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums font-semibold w-28 text-right shrink-0">${formatIDR(item.price * item.qty)}</span>
+          </div>
+        `).join('');
+      }
+
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const discount = Math.round(subtotal * discountRate);
+      const taxable = subtotal - discount;
+      const tax = Math.round(taxable * 0.11);
+      const grandTotal = taxable + tax;
+
+      document.getElementById('summary-subtotal').textContent = formatIDR(subtotal);
+      document.getElementById('summary-discount').textContent = `-${formatIDR(discount)}`;
+      document.getElementById('summary-discount-row').hidden = discountRate === 0;
+      document.getElementById('summary-tax').textContent = formatIDR(tax);
+      document.getElementById('summary-total').textContent = formatIDR(grandTotal);
+      document.getElementById('btn-charge-label').textContent = `Charge ${formatIDR(grandTotal)}`;
+      document.getElementById('modal-amount').textContent = `Order Total: ${formatIDR(grandTotal)}`;
+      document.getElementById('btn-charge').disabled = cart.length === 0;
+    }
+
+    function addToCart(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(c => c.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function setDiscount(rate) {
+      discountRate = rate;
+      const d0 = document.getElementById('disc-0');
+      const d10 = document.getElementById('disc-10');
+      if (rate === 0) {
+        d0.className = 'min-h-[36px] px-3.5 rounded-full font-label text-label-sm bg-primary-container text-on-primary-container border border-primary transition-colors duration-state-change';
+        d10.className = 'min-h-[36px] px-3.5 rounded-full font-label text-label-sm border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-subtle inline-flex items-center gap-1 transition-colors duration-state-change';
+      } else {
+        d0.className = 'min-h-[36px] px-3.5 rounded-full font-label text-label-sm border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-subtle transition-colors duration-state-change';
+        d10.className = 'min-h-[36px] px-3.5 rounded-full font-label text-label-sm bg-primary-container text-on-primary-container border border-primary inline-flex items-center gap-1 transition-colors duration-state-change';
+      }
+      renderCart();
+    }
+
+    function filterCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.category-chip').forEach(btn => {
+        const isSelected = btn.dataset.category === cat;
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        btn.className = isSelected
+          ? 'category-chip min-h-[52px] px-5 py-2 rounded-full bg-primary-container text-on-primary-container border border-primary font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change'
+          : 'category-chip min-h-[52px] px-5 py-2 rounded-full bg-surface-container text-on-surface border border-outline-variant font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change hover:bg-surface-subtle';
+      });
+      renderCatalog();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderCatalog();
+    }
+
+    function simulateScan() {
+      addToCart('p1');
+      showToast('Scanned Iced Oat Latte');
+    }
+
+    function switchMode(mode) {
+      const catView = document.getElementById('view-catalog');
+      const keyView = document.getElementById('view-keypad');
+      const tabCat = document.getElementById('tab-catalog');
+      const tabKey = document.getElementById('tab-keypad');
+
+      if (mode === 'catalog') {
+        catView.hidden = false;
+        keyView.hidden = true;
+        tabCat.setAttribute('aria-selected', 'true');
+        tabKey.setAttribute('aria-selected', 'false');
+        tabCat.className = 'min-h-[52px] px-5 rounded bg-surface-container text-primary border border-outline-variant shadow-sm font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change';
+        tabKey.className = 'min-h-[52px] px-5 rounded bg-transparent text-on-surface border border-transparent hover:bg-surface-container/60 font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change';
+      } else {
+        catView.hidden = true;
+        keyView.hidden = false;
+        tabCat.setAttribute('aria-selected', 'false');
+        tabKey.setAttribute('aria-selected', 'true');
+        tabKey.className = 'min-h-[52px] px-5 rounded bg-surface-container text-primary border border-outline-variant shadow-sm font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change';
+        tabCat.className = 'min-h-[52px] px-5 rounded bg-transparent text-on-surface border border-transparent hover:bg-surface-container/60 font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors duration-state-change ease-state-change';
+      }
+    }
+
+    function pressKey(k) {
+      if (keypadValue.length >= 9) return;
+      if (keypadValue === '' && (k === '0' || k === '000')) return;
+      keypadValue += k;
+      updateKeypadDisplay();
+    }
+
+    function backspaceKey() {
+      keypadValue = keypadValue.slice(0, -1);
+      updateKeypadDisplay();
+    }
+
+    function clearKeypad() {
+      keypadValue = '';
+      updateKeypadDisplay();
+    }
+
+    function updateKeypadDisplay() {
+      const num = parseInt(keypadValue || '0', 10);
+      document.getElementById('keypad-display').textContent = num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function addCustomToCart() {
+      const num = parseInt(keypadValue || '0', 10);
+      if (num <= 0) return;
+      cart.push({ id: 'custom-' + Date.now(), name: 'Custom Item', price: num, qty: 1 });
+      clearKeypad();
+      renderCart();
+      showToast(`Added ${formatIDR(num)} custom item`);
+    }
+
+    let currentPopover = null;
+    function toggleStatusPopover(kind) {
+      const pop = document.getElementById('status-popover');
+      if (currentPopover === kind && !pop.hidden) {
+        pop.hidden = true;
+        currentPopover = null;
+        return;
+      }
+      currentPopover = kind;
+      const title = document.getElementById('popover-title');
+      const body = document.getElementById('popover-body');
+      const action = document.getElementById('popover-action');
+
+      if (kind === 'system') {
+        title.textContent = 'System Ready';
+        body.textContent = 'Device integrity, SIM binding, clock sync, and transaction journal are all verified.';
+        action.querySelector('span').textContent = 'Run Health Check';
+      } else if (kind === 'edc') {
+        title.textContent = 'EDC Terminal Ready';
+        body.textContent = 'Card & QRIS reader is connected and ready for tap, chip, or QR scan.';
+        action.querySelector('span').textContent = 'Ping Terminal';
+      } else if (kind === 'printer') {
+        title.textContent = 'Receipt Printer Ready';
+        body.textContent = 'Thermal paper loaded and auto-cut enabled for customer receipts.';
+        action.querySelector('span').textContent = 'Test Print';
+      } else {
+        title.textContent = '1 Pending Exception';
+        body.textContent = '1 offline receipt from 08:14 is queued for automatic cloud sync.';
+        action.querySelector('span').textContent = 'Retry Sync Now';
+      }
+      pop.hidden = false;
+    }
+
+    function closeStatusPopover() {
+      document.getElementById('status-popover').hidden = true;
+      currentPopover = null;
+    }
+
+    function openPaymentModal(titleText) {
+      document.getElementById('modal-title').textContent = titleText;
+      document.getElementById('payment-modal').hidden = false;
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').hidden = true;
+    }
+
+    function completePayment(method) {
+      closePaymentModal();
+      cart = [];
+      renderCart();
+      showToast(`Paid via ${method}`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('pos-toast');
+      document.getElementById('pos-toast-text').textContent = msg;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+    }
+
+    renderCatalog();
+    renderCart();
+  </script>
+
+
+</body></html>

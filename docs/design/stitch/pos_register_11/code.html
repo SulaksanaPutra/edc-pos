@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Execution — AegisTill mPOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0071E3',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#ECF0FF',
+        'on-primary-container': '#001B3F',
+        'surface': '#F5F5F7',
+        'on-surface': '#1D1D1F',
+        'on-surface-variant': '#6E6E73',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#1D1D1F',
+        'surface-subtle': '#EFEFF4',
+        'on-surface-subtle': '#1D1D1F',
+        'outline': '#C7C7CC',
+        'outline-variant': '#E5E5EA',
+        'success': '#34C759',
+        'on-success': '#052E16',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#FF9500',
+        'on-warning': '#2B1700',
+        'warning-container': '#FFF7ED',
+        'on-warning-container': '#7C2D12',
+        'error': '#FF3B30',
+        'on-error': '#1D1D1F',
+        'error-container': '#FFF1F0',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.92); opacity: 0.55; }
+      70% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Top Bar -->
+    <header class="w-full max-w-[1180px] mx-auto h-14 px-6 flex items-center justify-between">
+      <button type="button" disabled aria-disabled="true" class="inline-flex items-center gap-1.5 text-[14px] font-medium text-on-surface-variant opacity-60 cursor-not-allowed select-none">
+        <span aria-hidden="true">←</span>
+        <span>Back</span>
+      </button>
+
+      <h1 class="text-[15px] font-medium text-on-surface tracking-tight">Payment Execution</h1>
+
+      <span class="text-[13px] font-medium text-on-surface-variant tabular-nums">Step 2 of 2</span>
+    </header>
+
+    <!-- Main Centered Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 pb-8">
+
+      <!-- Centered 560px Hero Payment Card: Dynamic QRIS Mode -->
+      <section aria-label="Dynamic QRIS payment" class="w-full max-w-[560px] bg-surface-container rounded-3xl border border-outline-variant shadow-[0_12px_32px_rgba(0,0,0,0.04)] p-7 flex flex-col items-center text-center">
+
+        <!-- Top Row Header: QRIS Badge & Countdown Pill -->
+        <div class="w-full flex items-center justify-between gap-4">
+          <!-- Official Rectangular QRIS Badge Logo -->
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm border border-outline-variant bg-surface-container">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="2" width="6.5" height="6.5" rx="1" stroke="#1D1D1F" stroke-width="1.6"></rect>
+              <rect x="4" y="4" width="2.5" height="2.5" fill="#1D1D1F"></rect>
+              <rect x="11.5" y="2" width="6.5" height="6.5" rx="1" stroke="#1D1D1F" stroke-width="1.6"></rect>
+              <rect x="13.5" y="4" width="2.5" height="2.5" fill="#D9381E"></rect>
+              <rect x="2" y="11.5" width="6.5" height="6.5" rx="1" stroke="#1D1D1F" stroke-width="1.6"></rect>
+              <rect x="4" y="13.5" width="2.5" height="2.5" fill="#1D1D1F"></rect>
+              <path d="M12 12H14.5V14.5H12V12ZM15.5 12H18V14.5H15.5V12ZM12 15.5H14.5V18H12V15.5ZM15.5 15.5H18V18H15.5V15.5Z" fill="#1D1D1F"></path>
+            </svg>
+            <span class="text-[13px] font-bold tracking-wider text-on-surface">QRIS</span>
+          </div>
+
+          <!-- Live Countdown Pill -->
+          <div class="inline-flex items-center gap-1.5 bg-error-container border border-error/25 rounded-full px-3 py-1.5">
+            <span class="material-symbols-outlined text-[15px] text-on-error-container" aria-hidden="true">schedule</span>
+            <span class="text-[13px] font-bold text-on-error-container tabular-nums">Expires in 04:42</span>
+          </div>
+        </div>
+
+        <!-- Center QR Presentation Zone (24px pure white quiet-zone padding) -->
+        <div class="mt-5 p-6 bg-surface-container rounded-md border border-outline-variant/70 flex items-center justify-center">
+          <div class="relative w-[240px] h-[240px] flex items-center justify-center">
+            <svg viewBox="0 0 210 210" width="240" height="240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dynamic QRIS payment code for Rp 150.000">
+              <rect width="210" height="210" fill="#FFFFFF"></rect>
+              <!-- Finder Pattern: Top-Left -->
+              <rect x="5" y="5" width="60" height="60" stroke="#1D1D1F" stroke-width="10"></rect>
+              <rect x="23" y="23" width="24" height="24" fill="#1D1D1F"></rect>
+              <!-- Finder Pattern: Top-Right -->
+              <rect x="145" y="5" width="60" height="60" stroke="#1D1D1F" stroke-width="10"></rect>
+              <rect x="163" y="23" width="24" height="24" fill="#1D1D1F"></rect>
+              <!-- Finder Pattern: Bottom-Left -->
+              <rect x="5" y="145" width="60" height="60" stroke="#1D1D1F" stroke-width="10"></rect>
+              <rect x="23" y="163" width="24" height="24" fill="#1D1D1F"></rect>
+
+              <!-- Timing & Data Modules (Crisp High-Contrast Grid) -->
+              <g fill="#1D1D1F">
+                <!-- Top timing & upper data -->
+                <rect x="80" y="0" width="10" height="10"></rect><rect x="100" y="0" width="10" height="10"></rect><rect x="120" y="0" width="10" height="10"></rect>
+                <rect x="80" y="20" width="10" height="10"></rect><rect x="110" y="20" width="10" height="10"></rect>
+                <rect x="90" y="30" width="20" height="10"></rect><rect x="120" y="30" width="10" height="10"></rect>
+                <rect x="80" y="40" width="10" height="10"></rect><rect x="110" y="40" width="20" height="10"></rect>
+                <rect x="80" y="60" width="10" height="10"></rect><rect x="100" y="60" width="10" height="10"></rect><rect x="120" y="60" width="10" height="10"></rect>
+
+                <!-- Left timing & mid-left data -->
+                <rect x="0" y="80" width="10" height="10"></rect><rect x="20" y="80" width="20" height="10"></rect><rect x="50" y="80" width="20" height="10"></rect>
+                <rect x="10" y="90" width="10" height="10"></rect><rect x="40" y="90" width="10" height="10"></rect><rect x="60" y="90" width="10" height="10"></rect>
+                <rect x="0" y="100" width="10" height="10"></rect><rect x="30" y="100" width="20" height="10"></rect><rect x="60" y="100" width="10" height="10"></rect>
+                <rect x="10" y="110" width="20" height="10"></rect><rect x="50" y="110" width="10" height="10"></rect>
+                <rect x="0" y="120" width="10" height="10"></rect><rect x="20" y="120" width="10" height="10"></rect><rect x="40" y="120" width="20" height="10"></rect>
+
+                <!-- Center-top & center-bottom data around emblem -->
+                <rect x="80" y="70" width="20" height="10"></rect><rect x="110" y="70" width="10" height="10"></rect><rect x="130" y="70" width="10" height="10"></rect>
+                <rect x="150" y="80" width="20" height="10"></rect><rect x="180" y="80" width="10" height="10"></rect><rect x="200" y="80" width="10" height="10"></rect>
+                <rect x="140" y="90" width="10" height="10"></rect><rect x="170" y="90" width="20" height="10"></rect>
+                <rect x="150" y="100" width="10" height="10"></rect><rect x="180" y="100" width="20" height="10"></rect>
+                <rect x="140" y="110" width="20" height="10"></rect><rect x="170" y="110" width="10" height="10"></rect><rect x="190" y="110" width="20" height="10"></rect>
+                <rect x="150" y="120" width="10" height="10"></rect><rect x="180" y="120" width="10" height="10"></rect><rect x="200" y="120" width="10" height="10"></rect>
+
+                <!-- Lower data & alignment pattern -->
+                <rect x="80" y="140" width="10" height="10"></rect><rect x="100" y="140" width="20" height="10"></rect><rect x="130" y="140" width="10" height="10"></rect>
+                <rect x="90" y="150" width="10" height="10"></rect><rect x="120" y="150" width="10" height="10"></rect>
+                <rect x="80" y="160" width="20" height="10"></rect><rect x="110" y="160" width="20" height="10"></rect>
+                <rect x="80" y="180" width="10" height="10"></rect><rect x="100" y="180" width="10" height="10"></rect><rect x="120" y="180" width="20" height="10"></rect>
+                <rect x="90" y="190" width="20" height="10"></rect><rect x="130" y="190" width="10" height="10"></rect>
+                <rect x="80" y="200" width="10" height="10"></rect><rect x="110" y="200" width="20" height="10"></rect><rect x="140" y="200" width="10" height="10"></rect>
+
+                <!-- Bottom-right alignment block + modules -->
+                <rect x="155" y="155" width="30" height="30" stroke="#1D1D1F" stroke-width="10" fill="none"></rect>
+                <rect x="165" y="165" width="10" height="10"></rect>
+                <rect x="140" y="140" width="10" height="10"></rect><rect x="190" y="140" width="20" height="10"></rect>
+                <rect x="200" y="160" width="10" height="10"></rect><rect x="190" y="180" width="10" height="10"></rect>
+                <rect x="160" y="200" width="20" height="10"></rect><rect x="190" y="200" width="20" height="10"></rect>
+              </g>
+            </svg>
+
+            <!-- Center Indonesian Payment Network Emblem Badge -->
+            <div class="absolute w-10 h-10 rounded-sm bg-surface-container border border-outline-variant shadow-sm flex items-center justify-center" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2.5L20 6.5V12.5C20 16.9 16.6 20.6 12 21.8C7.4 20.6 4 16.9 4 12.5V6.5L12 2.5Z" fill="#ECF0FF" stroke="#001B3F" stroke-width="1.5"></path>
+                <path d="M12 5.5L16.5 8V12.2C16.5 15 14.6 17.5 12 18.4C9.4 17.5 7.5 15 7.5 12.2V8L12 5.5Z" fill="#D9381E"></path>
+                <path d="M9.5 12L11.2 13.7L14.8 10.1" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Detail Section -->
+        <div class="mt-5 flex flex-col items-center">
+          <p class="text-[32px] font-bold tabular-nums tracking-tight text-on-surface leading-tight">Rp 150.000</p>
+          <p class="text-[14px] font-normal text-on-surface-variant mt-1.5">Scan with any QRIS or e-wallet app</p>
+
+          <!-- Faint Grayscale Accepted Provider Micro-Icons -->
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2" aria-label="Accepted QRIS providers">
+            <span class="px-2.5 py-1 rounded-sm bg-surface border border-outline-variant text-[11px] font-semibold text-on-surface-variant">GoPay</span>
+            <span class="px-2.5 py-1 rounded-sm bg-surface border border-outline-variant text-[11px] font-semibold text-on-surface-variant">OVO</span>
+            <span class="px-2.5 py-1 rounded-sm bg-surface border border-outline-variant text-[11px] font-semibold text-on-surface-variant">ShopeePay</span>
+            <span class="px-2.5 py-1 rounded-sm bg-surface border border-outline-variant text-[11px] font-semibold text-on-surface-variant">BCA</span>
+            <span class="px-2.5 py-1 rounded-sm bg-surface border border-outline-variant text-[11px] font-semibold text-on-surface-variant">Dana</span>
+          </div>
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="w-full mt-6 flex flex-col items-center gap-2">
+          <button type="button" class="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-on-primary text-[14px] font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync</span>
+            <span>Check Payment Status</span>
+          </button>
+          <button type="button" class="text-[14px] font-medium text-primary hover:text-primary/80 py-2 px-4 rounded-sm transition-colors">
+            Cancel
+          </button>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>
