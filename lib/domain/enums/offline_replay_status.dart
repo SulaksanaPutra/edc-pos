@@ -10,13 +10,9 @@ enum OfflineReplayStatus {
   final String wireValue;
 
   static OfflineReplayStatus fromWireValue(String value) {
-    return switch (value) {
-      'queued' => OfflineReplayStatus.queued,
-      'syncing' => OfflineReplayStatus.syncing,
-      'settled' => OfflineReplayStatus.settled,
-      'declinedOnReplay' => OfflineReplayStatus.declinedOnReplay,
-      'expired' => OfflineReplayStatus.expired,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown OfflineReplayStatus'),
-    };
+    return OfflineReplayStatus.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown OfflineReplayStatus'),
+    );
   }
 }

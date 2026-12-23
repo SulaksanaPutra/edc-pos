@@ -12,13 +12,9 @@ enum TenderType {
   bool get isOfflineEligible => this == TenderType.cash || this == TenderType.edcCard;
 
   static TenderType fromWireValue(String value) {
-    return switch (value) {
-      'edcCard' => TenderType.edcCard,
-      'qris' => TenderType.qris,
-      'ewallet' => TenderType.ewallet,
-      'loyaltyWallet' => TenderType.loyaltyWallet,
-      'cash' => TenderType.cash,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown TenderType'),
-    };
+    return TenderType.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown TenderType'),
+    );
   }
 }

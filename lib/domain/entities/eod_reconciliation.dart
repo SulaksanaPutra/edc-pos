@@ -22,26 +22,26 @@ class EodReconciliation extends Equatable {
     this.approvedBySupervisorId,
   });
 
-  factory EodReconciliation.fromJson(Map<String, dynamic> json) {
+  factory EodReconciliation.fromJson(Map<String, Object?> json) {
     final rawReason = json['overrideReasonCode'] as String?;
     return EodReconciliation(
-      id: json['id'] as String,
-      shiftId: json['shiftId'] as String,
-      batchNumber: json['batchNumber'] as int,
-      cardWalTotalMinor: json['cardWalTotalMinor'] as int,
-      cardEdcTotalMinor: json['cardEdcTotalMinor'] as int,
-      cardAcquirerTotalMinor: json['cardAcquirerTotalMinor'] as int,
-      cardVarianceMinor: json['cardVarianceMinor'] as int,
-      qrisWalletWalTotalMinor: json['qrisWalletWalTotalMinor'] as int,
-      qrisWalletAcquirerTotalMinor: json['qrisWalletAcquirerTotalMinor'] as int,
-      qrisWalletVarianceMinor: json['qrisWalletVarianceMinor'] as int,
-      expectedCashMinor: json['expectedCashMinor'] as int,
-      countedCashMinor: json['countedCashMinor'] as int,
-      cashVarianceMinor: json['cashVarianceMinor'] as int,
+      id: _req<String>(json, 'id'),
+      shiftId: _req<String>(json, 'shiftId'),
+      batchNumber: _req<int>(json, 'batchNumber'),
+      cardWalTotalMinor: _req<int>(json, 'cardWalTotalMinor'),
+      cardEdcTotalMinor: _req<int>(json, 'cardEdcTotalMinor'),
+      cardAcquirerTotalMinor: _req<int>(json, 'cardAcquirerTotalMinor'),
+      cardVarianceMinor: _req<int>(json, 'cardVarianceMinor'),
+      qrisWalletWalTotalMinor: _req<int>(json, 'qrisWalletWalTotalMinor'),
+      qrisWalletAcquirerTotalMinor: _req<int>(json, 'qrisWalletAcquirerTotalMinor'),
+      qrisWalletVarianceMinor: _req<int>(json, 'qrisWalletVarianceMinor'),
+      expectedCashMinor: _req<int>(json, 'expectedCashMinor'),
+      countedCashMinor: _req<int>(json, 'countedCashMinor'),
+      cashVarianceMinor: _req<int>(json, 'cashVarianceMinor'),
       overrideReasonCode: rawReason == null ? null : StructuredReasonCode.fromWireValue(rawReason),
       approvedBySupervisorId: json['approvedBySupervisorId'] as String?,
-      auditPackHash: json['auditPackHash'] as String,
-      closedAtServerMs: json['closedAtServerMs'] as int,
+      auditPackHash: _req<String>(json, 'auditPackHash'),
+      closedAtServerMs: _req<int>(json, 'closedAtServerMs'),
     );
   }
 
@@ -104,7 +104,7 @@ class EodReconciliation extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'shiftId': shiftId,
@@ -127,23 +127,33 @@ class EodReconciliation extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    shiftId,
-    batchNumber,
-    cardWalTotalMinor,
-    cardEdcTotalMinor,
-    cardAcquirerTotalMinor,
-    cardVarianceMinor,
-    qrisWalletWalTotalMinor,
-    qrisWalletAcquirerTotalMinor,
-    qrisWalletVarianceMinor,
-    expectedCashMinor,
-    countedCashMinor,
-    cashVarianceMinor,
-    overrideReasonCode,
-    approvedBySupervisorId,
-    auditPackHash,
-    closedAtServerMs,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      shiftId,
+      batchNumber,
+      cardWalTotalMinor,
+      cardEdcTotalMinor,
+      cardAcquirerTotalMinor,
+      cardVarianceMinor,
+      qrisWalletWalTotalMinor,
+      qrisWalletAcquirerTotalMinor,
+      qrisWalletVarianceMinor,
+      expectedCashMinor,
+      countedCashMinor,
+      cashVarianceMinor,
+      overrideReasonCode,
+      approvedBySupervisorId,
+      auditPackHash,
+      closedAtServerMs,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

@@ -14,16 +14,16 @@ class OfflineQueueItem extends Equatable {
     this.lastError,
   });
 
-  factory OfflineQueueItem.fromJson(Map<String, dynamic> json) {
+  factory OfflineQueueItem.fromJson(Map<String, Object?> json) {
     return OfflineQueueItem(
-      id: json['id'] as String,
-      paymentLegId: json['paymentLegId'] as String,
-      payloadJson: json['payloadJson'] as String,
+      id: _req<String>(json, 'id'),
+      paymentLegId: _req<String>(json, 'paymentLegId'),
+      payloadJson: _req<String>(json, 'payloadJson'),
       maskedCardHash: json['maskedCardHash'] as String?,
-      queuedAtMonotonicMs: json['queuedAtMonotonicMs'] as int,
-      ttlMs: json['ttlMs'] as int,
-      retryCount: json['retryCount'] as int,
-      replayStatus: OfflineReplayStatus.fromWireValue(json['replayStatus'] as String),
+      queuedAtMonotonicMs: _req<int>(json, 'queuedAtMonotonicMs'),
+      ttlMs: _req<int>(json, 'ttlMs'),
+      retryCount: _req<int>(json, 'retryCount'),
+      replayStatus: OfflineReplayStatus.fromWireValue(_req<String>(json, 'replayStatus')),
       lastError: json['lastError'] as String?,
     );
   }
@@ -62,7 +62,7 @@ class OfflineQueueItem extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'paymentLegId': paymentLegId,
@@ -77,15 +77,25 @@ class OfflineQueueItem extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    paymentLegId,
-    payloadJson,
-    maskedCardHash,
-    queuedAtMonotonicMs,
-    ttlMs,
-    retryCount,
-    replayStatus,
-    lastError,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      paymentLegId,
+      payloadJson,
+      maskedCardHash,
+      queuedAtMonotonicMs,
+      ttlMs,
+      retryCount,
+      replayStatus,
+      lastError,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

@@ -7,10 +7,9 @@ enum DiscountMode {
   final String wireValue;
 
   static DiscountMode fromWireValue(String value) {
-    return switch (value) {
-      'none' => DiscountMode.none,
-      'member10' => DiscountMode.member10,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown DiscountMode'),
-    };
+    return DiscountMode.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown DiscountMode'),
+    );
   }
 }

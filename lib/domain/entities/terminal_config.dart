@@ -10,13 +10,13 @@ class TerminalConfig extends Equatable {
     this.inventoryTrackingEnabled = false,
   });
 
-  factory TerminalConfig.fromJson(Map<String, dynamic> json) {
+  factory TerminalConfig.fromJson(Map<String, Object?> json) {
     return TerminalConfig(
-      terminalId: json['terminalId'] as String,
-      storeName: json['storeName'] as String,
-      branchCode: json['branchCode'] as String,
-      registerLabel: json['registerLabel'] as String,
-      defaultFloatMinor: json['defaultFloatMinor'] as int,
+      terminalId: _req<String>(json, 'terminalId'),
+      storeName: _req<String>(json, 'storeName'),
+      branchCode: _req<String>(json, 'branchCode'),
+      registerLabel: _req<String>(json, 'registerLabel'),
+      defaultFloatMinor: _req<int>(json, 'defaultFloatMinor'),
       inventoryTrackingEnabled: (json['inventoryTrackingEnabled'] as bool?) ?? false,
     );
   }
@@ -46,7 +46,7 @@ class TerminalConfig extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'terminalId': terminalId,
       'storeName': storeName,
@@ -58,12 +58,22 @@ class TerminalConfig extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    terminalId,
-    storeName,
-    branchCode,
-    registerLabel,
-    defaultFloatMinor,
-    inventoryTrackingEnabled,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      terminalId,
+      storeName,
+      branchCode,
+      registerLabel,
+      defaultFloatMinor,
+      inventoryTrackingEnabled,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

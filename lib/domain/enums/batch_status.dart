@@ -7,10 +7,9 @@ enum BatchStatus {
   final String wireValue;
 
   static BatchStatus fromWireValue(String value) {
-    return switch (value) {
-      'OPEN' => BatchStatus.open,
-      'SETTLED' => BatchStatus.settled,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown BatchStatus'),
-    };
+    return BatchStatus.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown BatchStatus'),
+    );
   }
 }

@@ -24,26 +24,26 @@ class Order extends Equatable {
     this.note,
   });
 
-  factory Order.fromJson(Map<String, dynamic> json) {
+  factory Order.fromJson(Map<String, Object?> json) {
     return Order(
-      id: json['id'] as String,
-      receiptNumber: json['receiptNumber'] as String,
-      shiftId: json['shiftId'] as String,
-      operatorId: json['operatorId'] as String,
+      id: _req<String>(json, 'id'),
+      receiptNumber: _req<String>(json, 'receiptNumber'),
+      shiftId: _req<String>(json, 'shiftId'),
+      operatorId: _req<String>(json, 'operatorId'),
       note: json['note'] as String?,
-      subtotalMinor: json['subtotalMinor'] as int,
-      discountMode: DiscountMode.fromWireValue(json['discountMode'] as String),
-      discountMinor: json['discountMinor'] as int,
-      netTaxableMinor: json['netTaxableMinor'] as int,
-      taxMinor: json['taxMinor'] as int,
-      cashRoundingMinor: json['cashRoundingMinor'] as int,
-      mdrMinor: json['mdrMinor'] as int,
-      totalMinor: json['totalMinor'] as int,
-      refundableRemainingMinor: json['refundableRemainingMinor'] as int,
-      status: OrderStatus.fromWireValue(json['status'] as String),
-      version: json['version'] as int,
-      createdAtServerMs: json['createdAtServerMs'] as int,
-      updatedAtServerMs: json['updatedAtServerMs'] as int,
+      subtotalMinor: _req<int>(json, 'subtotalMinor'),
+      discountMode: DiscountMode.fromWireValue(_req<String>(json, 'discountMode')),
+      discountMinor: _req<int>(json, 'discountMinor'),
+      netTaxableMinor: _req<int>(json, 'netTaxableMinor'),
+      taxMinor: _req<int>(json, 'taxMinor'),
+      cashRoundingMinor: _req<int>(json, 'cashRoundingMinor'),
+      mdrMinor: _req<int>(json, 'mdrMinor'),
+      totalMinor: _req<int>(json, 'totalMinor'),
+      refundableRemainingMinor: _req<int>(json, 'refundableRemainingMinor'),
+      status: OrderStatus.fromWireValue(_req<String>(json, 'status')),
+      version: _req<int>(json, 'version'),
+      createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
+      updatedAtServerMs: _req<int>(json, 'updatedAtServerMs'),
     );
   }
 
@@ -108,7 +108,7 @@ class Order extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'receiptNumber': receiptNumber,
@@ -132,24 +132,34 @@ class Order extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    receiptNumber,
-    shiftId,
-    operatorId,
-    note,
-    subtotalMinor,
-    discountMode,
-    discountMinor,
-    netTaxableMinor,
-    taxMinor,
-    cashRoundingMinor,
-    mdrMinor,
-    totalMinor,
-    refundableRemainingMinor,
-    status,
-    version,
-    createdAtServerMs,
-    updatedAtServerMs,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      receiptNumber,
+      shiftId,
+      operatorId,
+      note,
+      subtotalMinor,
+      discountMode,
+      discountMinor,
+      netTaxableMinor,
+      taxMinor,
+      cashRoundingMinor,
+      mdrMinor,
+      totalMinor,
+      refundableRemainingMinor,
+      status,
+      version,
+      createdAtServerMs,
+      updatedAtServerMs,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

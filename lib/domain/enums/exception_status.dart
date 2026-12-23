@@ -9,12 +9,9 @@ enum ExceptionStatus {
   final String wireValue;
 
   static ExceptionStatus fromWireValue(String value) {
-    return switch (value) {
-      'open' => ExceptionStatus.open,
-      'attached' => ExceptionStatus.attached,
-      'refunded' => ExceptionStatus.refunded,
-      'resolved' => ExceptionStatus.resolved,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown ExceptionStatus'),
-    };
+    return ExceptionStatus.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown ExceptionStatus'),
+    );
   }
 }

@@ -16,18 +16,18 @@ class LedgerEntry extends Equatable {
     required this.createdAtServerMs,
   });
 
-  factory LedgerEntry.fromJson(Map<String, dynamic> json) {
+  factory LedgerEntry.fromJson(Map<String, Object?> json) {
     return LedgerEntry(
-      id: json['id'] as String,
-      journalBatchId: json['journalBatchId'] as String,
-      orderId: json['orderId'] as String,
-      paymentLegId: json['paymentLegId'] as String,
-      accountCode: AccountCode.fromCode(json['accountCode'] as String),
-      debitMinor: json['debitMinor'] as int,
-      creditMinor: json['creditMinor'] as int,
-      entryType: LedgerEntryType.fromWireValue(json['entryType'] as String),
-      entryHash: json['entryHash'] as String,
-      createdAtServerMs: json['createdAtServerMs'] as int,
+      id: _req<String>(json, 'id'),
+      journalBatchId: _req<String>(json, 'journalBatchId'),
+      orderId: _req<String>(json, 'orderId'),
+      paymentLegId: _req<String>(json, 'paymentLegId'),
+      accountCode: AccountCode.fromCode(_req<String>(json, 'accountCode')),
+      debitMinor: _req<int>(json, 'debitMinor'),
+      creditMinor: _req<int>(json, 'creditMinor'),
+      entryType: LedgerEntryType.fromWireValue(_req<String>(json, 'entryType')),
+      entryHash: _req<String>(json, 'entryHash'),
+      createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
     );
   }
 
@@ -68,7 +68,7 @@ class LedgerEntry extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'journalBatchId': journalBatchId,
@@ -84,16 +84,26 @@ class LedgerEntry extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    journalBatchId,
-    orderId,
-    paymentLegId,
-    accountCode,
-    debitMinor,
-    creditMinor,
-    entryType,
-    entryHash,
-    createdAtServerMs,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      journalBatchId,
+      orderId,
+      paymentLegId,
+      accountCode,
+      debitMinor,
+      creditMinor,
+      entryType,
+      entryHash,
+      createdAtServerMs,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

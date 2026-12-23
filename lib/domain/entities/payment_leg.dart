@@ -27,19 +27,19 @@ class PaymentLeg extends Equatable {
     this.expiresAtMonotonicMs,
   });
 
-  factory PaymentLeg.fromJson(Map<String, dynamic> json) {
+  factory PaymentLeg.fromJson(Map<String, Object?> json) {
     return PaymentLeg(
-      id: json['id'] as String,
-      orderId: json['orderId'] as String,
-      legIndex: json['legIndex'] as int,
-      idempotencyKey: json['idempotencyKey'] as String,
-      tenderType: TenderType.fromWireValue(json['tenderType'] as String),
-      amountMinor: json['amountMinor'] as int,
+      id: _req<String>(json, 'id'),
+      orderId: _req<String>(json, 'orderId'),
+      legIndex: _req<int>(json, 'legIndex'),
+      idempotencyKey: _req<String>(json, 'idempotencyKey'),
+      tenderType: TenderType.fromWireValue(_req<String>(json, 'tenderType')),
+      amountMinor: _req<int>(json, 'amountMinor'),
       cashTenderedMinor: json['cashTenderedMinor'] as int?,
       cashChangeMinor: json['cashChangeMinor'] as int?,
-      fsmState: PaymentLegState.fromWireValue(json['fsmState'] as String),
-      fsmRank: json['fsmRank'] as int,
-      serverEventSeq: json['serverEventSeq'] as int,
+      fsmState: PaymentLegState.fromWireValue(_req<String>(json, 'fsmState')),
+      fsmRank: _req<int>(json, 'fsmRank'),
+      serverEventSeq: _req<int>(json, 'serverEventSeq'),
       edcReference: json['edcReference'] as String?,
       approvalCode: json['approvalCode'] as String?,
       maskedPan: json['maskedPan'] as String?,
@@ -48,8 +48,8 @@ class PaymentLeg extends Equatable {
       batchId: json['batchId'] as String?,
       printCount: (json['printCount'] as int?) ?? 0,
       expiresAtMonotonicMs: json['expiresAtMonotonicMs'] as int?,
-      createdAtServerMs: json['createdAtServerMs'] as int,
-      updatedAtServerMs: json['updatedAtServerMs'] as int,
+      createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
+      updatedAtServerMs: _req<int>(json, 'updatedAtServerMs'),
     );
   }
 
@@ -123,7 +123,7 @@ class PaymentLeg extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'orderId': orderId,
@@ -150,27 +150,37 @@ class PaymentLeg extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    orderId,
-    legIndex,
-    idempotencyKey,
-    tenderType,
-    amountMinor,
-    cashTenderedMinor,
-    cashChangeMinor,
-    fsmState,
-    fsmRank,
-    serverEventSeq,
-    edcReference,
-    approvalCode,
-    maskedPan,
-    cardTokenHash,
-    gatewayIntentId,
-    batchId,
-    printCount,
-    expiresAtMonotonicMs,
-    createdAtServerMs,
-    updatedAtServerMs,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      orderId,
+      legIndex,
+      idempotencyKey,
+      tenderType,
+      amountMinor,
+      cashTenderedMinor,
+      cashChangeMinor,
+      fsmState,
+      fsmRank,
+      serverEventSeq,
+      edcReference,
+      approvalCode,
+      maskedPan,
+      cardTokenHash,
+      gatewayIntentId,
+      batchId,
+      printCount,
+      expiresAtMonotonicMs,
+      createdAtServerMs,
+      updatedAtServerMs,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

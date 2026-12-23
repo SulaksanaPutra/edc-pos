@@ -10,13 +10,9 @@ enum ExceptionType {
   final String wireValue;
 
   static ExceptionType fromWireValue(String value) {
-    return switch (value) {
-      'lateQris' => ExceptionType.lateQris,
-      'pendingAutoReversal' => ExceptionType.pendingAutoReversal,
-      'declinedOfflineReplay' => ExceptionType.declinedOfflineReplay,
-      'stuckCompensation' => ExceptionType.stuckCompensation,
-      'eodMismatch' => ExceptionType.eodMismatch,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown ExceptionType'),
-    };
+    return ExceptionType.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown ExceptionType'),
+    );
   }
 }

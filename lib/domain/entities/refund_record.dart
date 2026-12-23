@@ -14,17 +14,17 @@ class RefundRecord extends Equatable {
     required this.createdAtServerMs,
   });
 
-  factory RefundRecord.fromJson(Map<String, dynamic> json) {
+  factory RefundRecord.fromJson(Map<String, Object?> json) {
     return RefundRecord(
-      id: json['id'] as String,
-      orderId: json['orderId'] as String,
-      paymentLegId: json['paymentLegId'] as String,
-      idempotencyKey: json['idempotencyKey'] as String,
-      amountMinor: json['amountMinor'] as int,
-      reasonCode: StructuredReasonCode.fromWireValue(json['reasonCode'] as String),
-      authorizedBySupervisorId: json['authorizedBySupervisorId'] as String,
-      gatewayRefundRef: json['gatewayRefundRef'] as String,
-      createdAtServerMs: json['createdAtServerMs'] as int,
+      id: _req<String>(json, 'id'),
+      orderId: _req<String>(json, 'orderId'),
+      paymentLegId: _req<String>(json, 'paymentLegId'),
+      idempotencyKey: _req<String>(json, 'idempotencyKey'),
+      amountMinor: _req<int>(json, 'amountMinor'),
+      reasonCode: StructuredReasonCode.fromWireValue(_req<String>(json, 'reasonCode')),
+      authorizedBySupervisorId: _req<String>(json, 'authorizedBySupervisorId'),
+      gatewayRefundRef: _req<String>(json, 'gatewayRefundRef'),
+      createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
     );
   }
 
@@ -62,7 +62,7 @@ class RefundRecord extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'orderId': orderId,
@@ -77,15 +77,25 @@ class RefundRecord extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    orderId,
-    paymentLegId,
-    idempotencyKey,
-    amountMinor,
-    reasonCode,
-    authorizedBySupervisorId,
-    gatewayRefundRef,
-    createdAtServerMs,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      orderId,
+      paymentLegId,
+      idempotencyKey,
+      amountMinor,
+      reasonCode,
+      authorizedBySupervisorId,
+      gatewayRefundRef,
+      createdAtServerMs,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

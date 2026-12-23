@@ -13,16 +13,9 @@ enum LedgerEntryType {
   final String wireValue;
 
   static LedgerEntryType fromWireValue(String value) {
-    return switch (value) {
-      'capture' => LedgerEntryType.capture,
-      'taxAccrual' => LedgerEntryType.taxAccrual,
-      'mdrExpense' => LedgerEntryType.mdrExpense,
-      'cashRounding' => LedgerEntryType.cashRounding,
-      'hold' => LedgerEntryType.hold,
-      'releaseHold' => LedgerEntryType.releaseHold,
-      'voidTransaction' => LedgerEntryType.voidTransaction,
-      'refund' => LedgerEntryType.refund,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown LedgerEntryType'),
-    };
+    return LedgerEntryType.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown LedgerEntryType'),
+    );
   }
 }

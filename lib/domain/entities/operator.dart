@@ -11,13 +11,13 @@ class Operator extends Equatable {
     this.isActive = true,
   });
 
-  factory Operator.fromJson(Map<String, dynamic> json) {
+  factory Operator.fromJson(Map<String, Object?> json) {
     return Operator(
-      id: json['id'] as String,
-      displayName: json['displayName'] as String,
-      shortName: json['shortName'] as String,
-      role: OperatorRole.fromWireValue(json['role'] as String),
-      pinHash: json['pinHash'] as String,
+      id: _req<String>(json, 'id'),
+      displayName: _req<String>(json, 'displayName'),
+      shortName: _req<String>(json, 'shortName'),
+      role: OperatorRole.fromWireValue(_req<String>(json, 'role')),
+      pinHash: _req<String>(json, 'pinHash'),
       isActive: (json['isActive'] as bool?) ?? true,
     );
   }
@@ -47,7 +47,7 @@ class Operator extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'displayName': displayName,
@@ -59,5 +59,15 @@ class Operator extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[id, displayName, shortName, role, pinHash, isActive];
+  List<Object?> get props {
+    return <Object?>[id, displayName, shortName, role, pinHash, isActive];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

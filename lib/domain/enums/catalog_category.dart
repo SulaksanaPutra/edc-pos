@@ -9,12 +9,9 @@ enum CatalogCategory {
   final String wireValue;
 
   static CatalogCategory fromWireValue(String value) {
-    return switch (value) {
-      'BEV' => CatalogCategory.bev,
-      'PST' => CatalogCategory.pst,
-      'MRC' => CatalogCategory.mrc,
-      'CUSTOM' => CatalogCategory.custom,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown CatalogCategory'),
-    };
+    return CatalogCategory.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown CatalogCategory'),
+    );
   }
 }

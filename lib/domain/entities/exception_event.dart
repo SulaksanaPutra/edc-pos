@@ -19,20 +19,20 @@ class ExceptionEvent extends Equatable {
     this.resolvedAtServerMs,
   });
 
-  factory ExceptionEvent.fromJson(Map<String, dynamic> json) {
+  factory ExceptionEvent.fromJson(Map<String, Object?> json) {
     final rawReason = json['reasonCode'] as String?;
     return ExceptionEvent(
-      id: json['id'] as String,
-      type: ExceptionType.fromWireValue(json['type'] as String),
+      id: _req<String>(json, 'id'),
+      type: ExceptionType.fromWireValue(_req<String>(json, 'type')),
       orderId: json['orderId'] as String?,
       paymentLegId: json['paymentLegId'] as String?,
-      gatewayRef: json['gatewayRef'] as String,
-      amountMinor: json['amountMinor'] as int,
+      gatewayRef: _req<String>(json, 'gatewayRef'),
+      amountMinor: _req<int>(json, 'amountMinor'),
       latencyDeltaMs: json['latencyDeltaMs'] as int?,
-      status: ExceptionStatus.fromWireValue(json['status'] as String),
+      status: ExceptionStatus.fromWireValue(_req<String>(json, 'status')),
       reasonCode: rawReason == null ? null : StructuredReasonCode.fromWireValue(rawReason),
       resolvedBySupervisorId: json['resolvedBySupervisorId'] as String?,
-      createdAtServerMs: json['createdAtServerMs'] as int,
+      createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
       resolvedAtServerMs: json['resolvedAtServerMs'] as int?,
     );
   }
@@ -80,7 +80,7 @@ class ExceptionEvent extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'type': type.wireValue,
@@ -98,18 +98,28 @@ class ExceptionEvent extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    type,
-    orderId,
-    paymentLegId,
-    gatewayRef,
-    amountMinor,
-    latencyDeltaMs,
-    status,
-    reasonCode,
-    resolvedBySupervisorId,
-    createdAtServerMs,
-    resolvedAtServerMs,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      type,
+      orderId,
+      paymentLegId,
+      gatewayRef,
+      amountMinor,
+      latencyDeltaMs,
+      status,
+      reasonCode,
+      resolvedBySupervisorId,
+      createdAtServerMs,
+      resolvedAtServerMs,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

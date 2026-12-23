@@ -13,16 +13,16 @@ class OrderLineItem extends Equatable {
     this.customNote,
   });
 
-  factory OrderLineItem.fromJson(Map<String, dynamic> json) {
+  factory OrderLineItem.fromJson(Map<String, Object?> json) {
     return OrderLineItem(
-      id: json['id'] as String,
-      orderId: json['orderId'] as String,
+      id: _req<String>(json, 'id'),
+      orderId: _req<String>(json, 'orderId'),
       catalogItemId: json['catalogItemId'] as String?,
-      sku: json['sku'] as String,
-      name: json['name'] as String,
-      unitPriceMinor: json['unitPriceMinor'] as int,
-      quantity: json['quantity'] as int,
-      lineTotalMinor: json['lineTotalMinor'] as int,
+      sku: _req<String>(json, 'sku'),
+      name: _req<String>(json, 'name'),
+      unitPriceMinor: _req<int>(json, 'unitPriceMinor'),
+      quantity: _req<int>(json, 'quantity'),
+      lineTotalMinor: _req<int>(json, 'lineTotalMinor'),
       customNote: json['customNote'] as String?,
     );
   }
@@ -61,7 +61,7 @@ class OrderLineItem extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'orderId': orderId,
@@ -76,15 +76,25 @@ class OrderLineItem extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    orderId,
-    catalogItemId,
-    sku,
-    name,
-    unitPriceMinor,
-    quantity,
-    lineTotalMinor,
-    customNote,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      orderId,
+      catalogItemId,
+      sku,
+      name,
+      unitPriceMinor,
+      quantity,
+      lineTotalMinor,
+      customNote,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

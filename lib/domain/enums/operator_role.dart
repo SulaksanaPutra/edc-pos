@@ -8,11 +8,9 @@ enum OperatorRole {
   final String wireValue;
 
   static OperatorRole fromWireValue(String value) {
-    return switch (value) {
-      'cashier' => OperatorRole.cashier,
-      'seniorCashier' => OperatorRole.seniorCashier,
-      'supervisor' => OperatorRole.supervisor,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown OperatorRole'),
-    };
+    return OperatorRole.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown OperatorRole'),
+    );
   }
 }

@@ -12,13 +12,13 @@ class CatalogItem extends Equatable {
     this.isActive = true,
   });
 
-  factory CatalogItem.fromJson(Map<String, dynamic> json) {
+  factory CatalogItem.fromJson(Map<String, Object?> json) {
     return CatalogItem(
-      id: json['id'] as String,
-      sku: json['sku'] as String,
-      name: json['name'] as String,
-      category: CatalogCategory.fromWireValue(json['category'] as String),
-      unitPriceMinor: json['unitPriceMinor'] as int,
+      id: _req<String>(json, 'id'),
+      sku: _req<String>(json, 'sku'),
+      name: _req<String>(json, 'name'),
+      category: CatalogCategory.fromWireValue(_req<String>(json, 'category')),
+      unitPriceMinor: _req<int>(json, 'unitPriceMinor'),
       stockCount: json['stockCount'] as int?,
       isActive: (json['isActive'] as bool?) ?? true,
     );
@@ -52,7 +52,7 @@ class CatalogItem extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'sku': sku,
@@ -65,13 +65,15 @@ class CatalogItem extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    sku,
-    name,
-    category,
-    unitPriceMinor,
-    stockCount,
-    isActive,
-  ];
+  List<Object?> get props {
+    return <Object?>[id, sku, name, category, unitPriceMinor, stockCount, isActive];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

@@ -8,11 +8,9 @@ enum ShiftStatus {
   final String wireValue;
 
   static ShiftStatus fromWireValue(String value) {
-    return switch (value) {
-      'OPEN' => ShiftStatus.open,
-      'LOCKED' => ShiftStatus.locked,
-      'CLOSED' => ShiftStatus.closed,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown ShiftStatus'),
-    };
+    return ShiftStatus.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown ShiftStatus'),
+    );
   }
 }

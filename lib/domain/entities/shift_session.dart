@@ -17,18 +17,18 @@ class ShiftSession extends Equatable {
     this.closedAtServerMs,
   });
 
-  factory ShiftSession.fromJson(Map<String, dynamic> json) {
+  factory ShiftSession.fromJson(Map<String, Object?> json) {
     return ShiftSession(
-      id: json['id'] as String,
-      terminalId: json['terminalId'] as String,
-      batchNumber: json['batchNumber'] as int,
-      batchStatus: BatchStatus.fromWireValue(json['batchStatus'] as String),
-      ownerOperatorId: json['ownerOperatorId'] as String,
-      activeOperatorId: json['activeOperatorId'] as String,
-      openingFloatMinor: json['openingFloatMinor'] as int,
-      status: ShiftStatus.fromWireValue(json['status'] as String),
-      openedAtServerMs: json['openedAtServerMs'] as int,
-      openedAtMonotonicMs: json['openedAtMonotonicMs'] as int,
+      id: _req<String>(json, 'id'),
+      terminalId: _req<String>(json, 'terminalId'),
+      batchNumber: _req<int>(json, 'batchNumber'),
+      batchStatus: BatchStatus.fromWireValue(_req<String>(json, 'batchStatus')),
+      ownerOperatorId: _req<String>(json, 'ownerOperatorId'),
+      activeOperatorId: _req<String>(json, 'activeOperatorId'),
+      openingFloatMinor: _req<int>(json, 'openingFloatMinor'),
+      status: ShiftStatus.fromWireValue(_req<String>(json, 'status')),
+      openedAtServerMs: _req<int>(json, 'openedAtServerMs'),
+      openedAtMonotonicMs: _req<int>(json, 'openedAtMonotonicMs'),
       closedAtServerMs: json['closedAtServerMs'] as int?,
     );
   }
@@ -73,7 +73,7 @@ class ShiftSession extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toJson() {
     return <String, Object?>{
       'id': id,
       'terminalId': terminalId,
@@ -90,17 +90,27 @@ class ShiftSession extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[
-    id,
-    terminalId,
-    batchNumber,
-    batchStatus,
-    ownerOperatorId,
-    activeOperatorId,
-    openingFloatMinor,
-    status,
-    openedAtServerMs,
-    openedAtMonotonicMs,
-    closedAtServerMs,
-  ];
+  List<Object?> get props {
+    return <Object?>[
+      id,
+      terminalId,
+      batchNumber,
+      batchStatus,
+      ownerOperatorId,
+      activeOperatorId,
+      openingFloatMinor,
+      status,
+      openedAtServerMs,
+      openedAtMonotonicMs,
+      closedAtServerMs,
+    ];
+  }
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

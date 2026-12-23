@@ -18,18 +18,9 @@ enum PaymentLegState {
   bool get isTerminal => rank >= 100;
 
   static PaymentLegState fromWireValue(String value) {
-    return switch (value) {
-      'INITIATED' => PaymentLegState.initiated,
-      'IN_FLIGHT' => PaymentLegState.inFlight,
-      'HELD' => PaymentLegState.held,
-      'UNKNOWN_TIMEOUT' => PaymentLegState.unknownTimeout,
-      'COMPENSATING' => PaymentLegState.compensating,
-      'PAID' => PaymentLegState.paid,
-      'SETTLED' => PaymentLegState.settled,
-      'REVERSED' => PaymentLegState.reversed,
-      'FAILED' => PaymentLegState.failed,
-      'EXPIRED' => PaymentLegState.expired,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown PaymentLegState'),
-    };
+    return PaymentLegState.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown PaymentLegState'),
+    );
   }
 }

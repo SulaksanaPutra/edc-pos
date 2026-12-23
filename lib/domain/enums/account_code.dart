@@ -12,17 +12,10 @@ enum AccountCode {
 
   final String code;
 
-  static AccountCode fromCode(String value) {
-    return switch (value) {
-      '1010-CASH' => AccountCode.cash,
-      '1020-MERCHANT_CLEARING' => AccountCode.merchantClearing,
-      '1030-WALLET_ESCROW' => AccountCode.walletEscrow,
-      '2010-TAX_PAYABLE' => AccountCode.taxPayable,
-      '2020-UNSETTLED_HOLD' => AccountCode.unsettledHold,
-      '4010-GROSS_SALES' => AccountCode.grossSales,
-      '5010-MDR_EXPENSE' => AccountCode.mdrExpense,
-      '5020-ROUNDING_ADJ' => AccountCode.roundingAdj,
-      _ => throw ArgumentError.value(value, 'value', 'Unknown AccountCode'),
-    };
+  static AccountCode fromCode(String code) {
+    return AccountCode.values.firstWhere(
+      (entry) => entry.code == code,
+      orElse: () => throw ArgumentError.value(code, 'code', 'Unknown AccountCode'),
+    );
   }
 }
