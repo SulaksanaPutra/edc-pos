@@ -4,37 +4,11 @@ import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/fsm/payment_leg_fsm.dart';
-import 'package:equatable/equatable.dart';
-import 'package:meta/meta.dart';
+import 'package:aegistill_mpos/domain/fsm/reversal_action.dart';
+import 'package:aegistill_mpos/domain/fsm/reversal_validation_result.dart';
 
-enum ReversalAction { voidTransaction, issueRefund, none }
-
-@immutable
-final class ReversalValidationResult extends Equatable {
-  const ReversalValidationResult._({
-    required this.isAllowed,
-    required this.action,
-    this.errorCode,
-    this.reason,
-  });
-
-  const ReversalValidationResult.allowed({required ReversalAction action})
-    : this._(isAllowed: true, action: action);
-
-  const ReversalValidationResult.rejected({
-    required ReversalAction action,
-    required String errorCode,
-    required String reason,
-  }) : this._(isAllowed: false, action: action, errorCode: errorCode, reason: reason);
-
-  final bool isAllowed;
-  final ReversalAction action;
-  final String? errorCode;
-  final String? reason;
-
-  @override
-  List<Object?> get props => <Object?>[isAllowed, action, errorCode, reason];
-}
+export 'package:aegistill_mpos/domain/fsm/reversal_action.dart';
+export 'package:aegistill_mpos/domain/fsm/reversal_validation_result.dart';
 
 /// Enforces strict Void vs. Refund mutual exclusion and post-settlement
 /// refund bounds per `docs/domain-model.md` Section 3.5 (Law 16) and FIN-07.
