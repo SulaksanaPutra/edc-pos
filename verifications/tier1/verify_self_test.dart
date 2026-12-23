@@ -39,9 +39,7 @@ Future<void> main() async {
     } else {
       failed++;
       final expected = expectPass ? 'PASS' : 'FAIL';
-      stderr.writeln(
-        '  [MISMATCH] $name (expected $expected, got exit=${res.exitCode})',
-      );
+      stderr.writeln('  [MISMATCH] $name (expected $expected, got exit=${res.exitCode})');
       stderr.writeln('    stderr: ${res.stderr}');
     }
   }
@@ -95,10 +93,7 @@ Future<void> main() async {
     await runCase(
       name: 'FIN-01 rejects double totalAmount',
       verifier: 'verifications/tier1/financial/verify_no_float_money.dart',
-      files: {
-        'lib/domain/entities/order.dart':
-            'class Order { final double totalAmount = 0; }',
-      },
+      files: {'lib/domain/entities/order.dart': 'class Order { final double totalAmount = 0; }'},
       expectPass: false,
     );
     await runCase(
@@ -116,9 +111,7 @@ Future<void> main() async {
     await runCase(
       name: 'FIN-06 rejects DateTime.now() in lib/domain/fsm/',
       verifier: 'verifications/tier1/financial/verify_dual_clock_usage.dart',
-      files: {
-        'lib/domain/fsm/payment_leg_fsm.dart': 'final t = DateTime.now();',
-      },
+      files: {'lib/domain/fsm/payment_leg_fsm.dart': 'final t = DateTime.now();'},
       expectPass: false,
     );
 
@@ -133,8 +126,7 @@ Future<void> main() async {
         'lib/core/di/service_locator.dart':
             "import '../../features/chaos_console/presentation/screens/"
             "chaos_screen.dart';",
-        'lib/features/chaos_console/presentation/screens/chaos_screen.dart':
-            'class ChaosScreen {}',
+        'lib/features/chaos_console/presentation/screens/chaos_screen.dart': 'class ChaosScreen {}',
       },
       expectPass: false,
     );
@@ -147,8 +139,7 @@ Future<void> main() async {
         'lib/main_production.dart': "import 'core/di/service_locator.dart';",
         'lib/core/di/service_locator.dart':
             "import '../../adapters/gateway/sandbox_payment_adapter.dart';",
-        'lib/adapters/gateway/sandbox_payment_adapter.dart':
-            'class SandboxPaymentAdapter {}',
+        'lib/adapters/gateway/sandbox_payment_adapter.dart': 'class SandboxPaymentAdapter {}',
       },
       expectPass: false,
     );
@@ -174,8 +165,7 @@ Future<void> main() async {
     // SEC-06: Dead control callback
     await runCase(
       name: 'SEC-06 rejects empty onPressed: () {}',
-      verifier:
-          'verifications/tier1/security/verify_control_route_coverage.dart',
+      verifier: 'verifications/tier1/security/verify_control_route_coverage.dart',
       files: {
         'lib/features/pos_register/presentation/screens/'
                 'pos_register_screen.dart':
@@ -188,31 +178,40 @@ Future<void> main() async {
     await runCase(
       name: 'ARCH-01 catches circular import cycle',
       verifier: 'verifications/tier1/arch/verify_layer_boundaries.dart',
-      files: {
-        'lib/domain/a.dart': "import 'b.dart';",
-        'lib/domain/b.dart': "import 'a.dart';",
-      },
+      files: {'lib/domain/a.dart': "import 'b.dart';", 'lib/domain/b.dart': "import 'a.dart';"},
       expectPass: false,
+    );
+
+    // ARCH-07: Domain financial service suffix enforcement
+    await runCase(
+      name: 'ARCH-07 rejects pos_invariants.dart in lib/domain/financial/',
+      verifier: 'verifications/tier1/arch/verify_file_naming.dart',
+      files: {'lib/domain/financial/pos_invariants.dart': 'abstract final class PosInvariants {}'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-07 allows calculator and rounding in lib/domain/financial/',
+      verifier: 'verifications/tier1/arch/verify_file_naming.dart',
+      files: {
+        'lib/domain/financial/order_pricing_calculator.dart': 'class OrderPricingCalculator {}',
+        'lib/domain/financial/idr_rounding.dart': 'class IdrRounding {}',
+      },
+      expectPass: true,
     );
 
     // ARCH-09: Repository taxonomy, duplicate domain types, and port contracts
     await runCase(
       name: 'ARCH-09 rejects disallowed lib/app/ and root dart file',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
-      files: {
-        'lib/app/app.dart': 'class App {}',
-        'lib/helper.dart': 'void h() {}',
-      },
+      files: {'lib/app/app.dart': 'class App {}', 'lib/helper.dart': 'void h() {}'},
       expectPass: false,
     );
     await runCase(
-      name:
-          'ARCH-09 rejects disallowed feature slice subdirs and adapter folder',
+      name: 'ARCH-09 rejects disallowed feature slice subdirs and adapter folder',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
       files: {
         'lib/features/pos_register/bloc/pos_bloc.dart': 'class PosBloc {}',
-        'lib/features/pos_register/presentation/modals/pay_modal.dart':
-            'class PayModal {}',
+        'lib/features/pos_register/presentation/modals/pay_modal.dart': 'class PayModal {}',
         'lib/adapters/hal/edc_hal_adapter.dart': 'class EdcHalAdapter {}',
       },
       expectPass: false,
@@ -221,8 +220,7 @@ Future<void> main() async {
       name: 'ARCH-09 rejects duplicate public type across lib/domain/',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
       files: {
-        'lib/domain/enums/discount_mode.dart':
-            'enum DiscountMode { percent, fixed }',
+        'lib/domain/enums/discount_mode.dart': 'enum DiscountMode { percent, fixed }',
         'lib/domain/entities/order.dart': 'enum DiscountMode { flat, rate }',
       },
       expectPass: false,
@@ -244,14 +242,12 @@ Future<void> main() async {
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
       files: {
         'lib/main_production.dart': 'void main() {}',
-        'lib/domain/enums/discount_mode.dart':
-            'enum DiscountMode { percent, fixed }',
+        'lib/domain/enums/discount_mode.dart': 'enum DiscountMode { percent, fixed }',
         'lib/domain/entities/order.dart': 'class Order {}',
         'lib/ports/payment_gateway_port.dart':
             'class GatewayPaymentRequest { const GatewayPaymentRequest(); }\n'
             'abstract interface class PaymentGatewayPort {}',
-        'lib/adapters/gateway/http_payment_adapter.dart':
-            'class HttpPaymentAdapter {}',
+        'lib/adapters/gateway/http_payment_adapter.dart': 'class HttpPaymentAdapter {}',
         'lib/core/time/dual_clock.dart': 'class DualClock {}',
         'lib/features/pos_register/presentation/screens/'
                 'pos_register_screen.dart':
@@ -289,14 +285,52 @@ Future<void> run() async {
       expectPass: true,
     );
 
+    // STY-03: Mutable fields vs Equatable get props & copyWith named params
+    await runCase(
+      name: 'STY-03 rejects mutable non-final fields in *_state.dart',
+      verifier: 'verifications/tier1/style/verify_strict_immutability.dart',
+      files: {
+        'lib/features/pos_register/presentation/bloc/cart_state.dart': '''
+class CartState {
+  int count = 0;
+  String? label;
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'STY-03 allows Equatable get props and copyWith named parameter '
+          'defaults',
+      verifier: 'verifications/tier1/style/verify_strict_immutability.dart',
+      files: {
+        'lib/features/pos_register/presentation/bloc/cart_state.dart': '''
+class CartState {
+  const CartState({this.errorMessage});
+  final String? errorMessage;
+
+  CartState copyWith({
+    String? errorMessage,
+    bool clearErrorMessage = false,
+  }) {
+    return CartState(
+      errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
+
+  List<Object?> get props => <Object?>[errorMessage];
+}
+''',
+      },
+      expectPass: true,
+    );
+
     // STY-06: Exhaustive switch (no default:)
     await runCase(
       name: 'STY-06 rejects switch default: branch',
       verifier: 'verifications/tier1/style/verify_exhaustive_switch.dart',
-      files: {
-        'lib/domain/fsm/state.dart':
-            'void f(int x) { switch (x) { default: break; } }',
-      },
+      files: {'lib/domain/fsm/state.dart': 'void f(int x) { switch (x) { default: break; } }'},
       expectPass: false,
     );
 

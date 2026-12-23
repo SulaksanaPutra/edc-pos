@@ -1,7 +1,7 @@
 import '../lib/gate_utils.dart';
 
 /// ARCH-07: Enforces strict snake_case and mandatory role suffixes in
-/// features/, ports/, and adapters/.
+/// domain/financial/, features/, ports/, and adapters/.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
@@ -28,8 +28,7 @@ void main(List<String> args) {
             ruleId: 'ARCH-07',
             file: rel,
             line: 1,
-            message:
-                'Filename "$name" violates mandatory suffix ($expectedDesc)',
+            message: 'Filename "$name" violates mandatory suffix ($expectedDesc)',
           ),
         );
       }
@@ -45,6 +44,16 @@ void main(List<String> args) {
     ),
     '*_adapter/_mapper/_dao/_table(s)/_database/_seed/_exceptions/_dto/'
         '_client.dart',
+  );
+  checkDir(
+    'lib/domain/financial',
+    RegExp(
+      r'_(calculator|rounding|service|engine|formatter|breakdown|policy|'
+      r'validator|rules)\.dart$',
+    ),
+    '*_calculator/_rounding/_service/_engine/_formatter/_breakdown/_policy/'
+        '_validator/_rules.dart (put constants/invariants in '
+        'lib/core/constants/)',
   );
 
   for (final file in listDartFiles(root, 'lib/features')) {
@@ -62,8 +71,7 @@ void main(List<String> args) {
       continue;
     }
     if (rel.contains('/presentation/screens/') &&
-        !RegExp(r'_(screen|modal|sheet|drawer|popover)\.dart$')
-            .hasMatch(name)) {
+        !RegExp(r'_(screen|modal|sheet|drawer|popover)\.dart$').hasMatch(name)) {
       violations.add(
         GateViolation(
           ruleId: 'ARCH-07',
