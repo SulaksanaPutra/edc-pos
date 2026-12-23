@@ -4,7 +4,7 @@ spec_anchor: "docs/07-drift-sqlcipher-wal-fsm-blueprint.md"
 path_triggers:
   - "lib/domain/**"
   - "lib/core/utils/idr_formatter.dart"
-  - "lib/core/clock/**"
+  - "lib/core/time/**"
   - "lib/core/constants/**"
   - "test/unit/**"
   - "verifications/tier1/financial/**"
