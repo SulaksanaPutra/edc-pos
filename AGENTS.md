@@ -1,36 +1,34 @@
 # AGENTS.md — AegisTill mPOS Engineering & Verification Contract
 
-This file is the machine-checked operational contract for AI coding agents and human engineers working on AegisTill mPOS (Flutter 3.35.x / Dart `^3.9.2`). Every path, command, and rule ID below is verified by `ARCH-08`, `ARCH-09` (`verifications/tier1/arch/check_agents_md_drift.dart`).
+This file is the machine-checked operational contract for AI coding agents and human engineers working on AegisTill mPOS (Flutter 3.27.x / Dart >=3.6.0). Every path, command, and rule ID below is verified by `ARCH-08` (`verifications/tier1/arch/check_agents_md_drift.dart`).
 
 ## Mandatory Verification Commands
 
-Commands run directly with plain `dart` / `flutter` (and remain compatible when prefixed with `fvm` if FVM is installed).
-
 ```bash
 # 1. Fast inner loop (routes only changed files via verifications/checklists/*.yaml)
-dart run verifications/tier1/run_tier1_local.dart --aspect=changed
+fvm dart run verifications/tier1/run_tier1_local.dart --aspect=changed
 
 # 2. Targeted aspect run: architecture | coding-style | design-tokens | financial-invariants | db-hal | security | ui-ux
-dart run verifications/tier1/run_tier1_local.dart --aspect=design-tokens
+fvm dart run verifications/tier1/run_tier1_local.dart --aspect=design-tokens
 
 # 3. Full pre-PR Tier 1 deterministic gate (mirrors CI; zero warnings allowed)
-dart run verifications/tier1/run_tier1_local.dart --strict
+fvm dart run verifications/tier1/run_tier1_local.dart --strict
 
 # 4. Self-test proving every deterministic gate catches synthetic violations
-dart run verifications/tier1/verify_self_test.dart
+fvm dart run verifications/tier1/verify_self_test.dart
 
 # 5. Tier 2 Visual 1:1 Golden Gate (1180x820 + 390x844, NO --update-goldens in CI!)
-dart run verifications/tier2/golden_audit_runner.dart
+fvm dart run verifications/tier2/golden_audit_runner.dart
 
 # 6. Tier 2 Production Binary Chaos-Strip Audit
-flutter build apk --release -t lib/main_production.dart --dart-define=ENABLE_CHAOS=false
-dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/outputs/flutter-apk/app-release.apk
+fvm flutter build apk --release -t lib/main_production.dart --dart-define=ENABLE_CHAOS=false
+fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ## Non-Negotiable Architecture & Product Invariants
 
 1. **Hexagonal + Feature-First + BLoC**: `lib/domain/` and `lib/ports/` are 100% pure Dart (zero Flutter, Drift, Dio, or Adapter imports).
-2. **Design Tokens & Stitch Typography Only (`ADR-0002`)**: All colors, radii, spacing, and typography live in `lib/core/theme/aegistill_tokens.dart` and `lib/core/theme/aegistill_theme.dart`. Canonical bundled fonts are `Alata` (`AegisDisplay`), `Instrument Sans` (`AegisSans`), and `Source Code Pro` (`AegisMono`).
+2. **Design Tokens Only**: All colors, radii, spacing, and typography live in `lib/core/theme/aegistill_tokens.dart` and `lib/core/theme/aegistill_theme.dart`.
 3. **Intentional Light-Mode Console (Screen 06)**: `lib/features/chaos_console/` MUST use light-mode surfaces (`AegisColors.surface` / `AegisColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B ledger in horizontal scroll protection, and be 100% stripped from `lib/main_production.dart`.
 4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units) or `MoneyIdr`. Zero `double`/`num` money types and zero USD (`$`) currency strings.
 5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero `DateTime.now()` in `lib/domain/fsm/`).
