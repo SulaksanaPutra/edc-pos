@@ -1,8 +1,9 @@
 import 'dart:io';
+
 import 'lib/gate_utils.dart';
 
-/// Adversarial Self-Test proving EVERY Tier 1 static verifier catches synthetic violations
-/// AND passes clean/edge-case valid code (zero silent gate rot).
+/// Adversarial Self-Test proving EVERY Tier 1 static verifier catches synthetic
+/// violations AND passes clean/edge-case valid code (zero silent gate rot).
 Future<void> main() async {
   final repoRoot = normalizePath(Directory.current.path);
   final tmp = Directory('$repoRoot/.tmp_self_test');
@@ -26,18 +27,19 @@ Future<void> main() async {
       f.writeAsStringSync(entry.value);
     }
 
-    final res = await Process.run(
-      Platform.resolvedExecutable,
-      ['run', '$repoRoot/$verifier', '--root=${caseDir.path}'],
-      workingDirectory: repoRoot,
-    );
+    final res = await Process.run(Platform.resolvedExecutable, [
+      'run',
+      '$repoRoot/$verifier',
+      '--root=${caseDir.path}',
+    ], workingDirectory: repoRoot);
     final didPass = res.exitCode == 0;
     if (didPass == expectPass) {
       passed++;
       stdout.writeln('  [OK] $name');
     } else {
       failed++;
-      stderr.writeln('  [MISMATCH] $name (expected ${expectPass ? "PASS" : "FAIL"}, got exit=${res.exitCode})');
+      final expected = expectPass ? 'PASS' : 'FAIL';
+      stderr.writeln('  [MISMATCH] $name (expected $expected, got exit=${res.exitCode})');
       stderr.writeln('    stderr: ${res.stderr}');
     }
   }
@@ -47,14 +49,19 @@ Future<void> main() async {
     await runCase(
       name: 'TOK-01 rejects hardcoded Color(0xFF0071E3) in feature screen',
       verifier: 'verifications/tier1/tokens/verify_no_hardcoded_colors.dart',
-      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': 'final c = Color(0xFF0071E3);'},
+      files: {
+        'lib/features/pos_register/presentation/screens/'
+                'pos_register_screen.dart':
+            'final c = Color(0xFF0071E3);',
+      },
       expectPass: false,
     );
     await runCase(
       name: 'TOK-01 allows Colors.transparent and commented hex',
       verifier: 'verifications/tier1/tokens/verify_no_hardcoded_colors.dart',
       files: {
-        'lib/features/pos_register/presentation/screens/pos_register_screen.dart':
+        'lib/features/pos_register/presentation/screens/'
+                'pos_register_screen.dart':
             '// Color(0xFF0071E3)\nfinal c = Colors.transparent;',
       },
       expectPass: true,
@@ -64,13 +71,21 @@ Future<void> main() async {
     await runCase(
       name: 'TOK-07 rejects em-dash and literal USD',
       verifier: 'verifications/tier1/tokens/verify_copy_hygiene.dart',
-      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': r"final s = 'Total — \$12.50';"},
+      files: {
+        'lib/features/pos_register/presentation/screens/'
+                'pos_register_screen.dart':
+            r"final s = 'Total — \$12.50';",
+      },
       expectPass: false,
     );
     await runCase(
       name: 'TOK-07 allows Dart string interpolation \$orderId',
       verifier: 'verifications/tier1/tokens/verify_copy_hygiene.dart',
-      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': r"final s = 'Order #$orderId · Ready';"},
+      files: {
+        'lib/features/pos_register/presentation/screens/'
+                'pos_register_screen.dart':
+            r"final s = 'Order #$orderId · Ready';",
+      },
       expectPass: true,
     );
 
@@ -84,7 +99,11 @@ Future<void> main() async {
     await runCase(
       name: 'FIN-01 allows int totalAmountMinor and double taxRate',
       verifier: 'verifications/tier1/financial/verify_no_float_money.dart',
-      files: {'lib/domain/entities/order.dart': 'class Order { final int totalAmountMinor = 0; final double taxRate = 0.11; }'},
+      files: {
+        'lib/domain/entities/order.dart':
+            'class Order { final int totalAmountMinor = 0; '
+            'final double taxRate = 0.11; }',
+      },
       expectPass: true,
     );
 
@@ -98,12 +117,29 @@ Future<void> main() async {
 
     // SEC-01: Transitive import of chaos_console from main_production.dart
     await runCase(
-      name: 'SEC-01 catches transitive chaos_console import from main_production.dart',
+      name:
+          'SEC-01 catches transitive chaos_console import from '
+          'main_production.dart',
       verifier: 'verifications/tier1/security/verify_prod_chaos_stripped.dart',
       files: {
         'lib/main_production.dart': "import 'core/di/service_locator.dart';",
-        'lib/core/di/service_locator.dart': "import '../../features/chaos_console/presentation/screens/chaos_screen.dart';",
+        'lib/core/di/service_locator.dart':
+            "import '../../features/chaos_console/presentation/screens/"
+            "chaos_screen.dart';",
         'lib/features/chaos_console/presentation/screens/chaos_screen.dart': 'class ChaosScreen {}',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'SEC-01 catches transitive sandbox_*.dart import from '
+          'main_production.dart',
+      verifier: 'verifications/tier1/security/verify_prod_chaos_stripped.dart',
+      files: {
+        'lib/main_production.dart': "import 'core/di/service_locator.dart';",
+        'lib/core/di/service_locator.dart':
+            "import '../../adapters/gateway/sandbox_payment_adapter.dart';",
+        'lib/adapters/gateway/sandbox_payment_adapter.dart': 'class SandboxPaymentAdapter {}',
       },
       expectPass: false,
     );
@@ -118,7 +154,11 @@ Future<void> main() async {
     await runCase(
       name: 'SEC-04 allows ticketed // ignore:',
       verifier: 'verifications/tier1/security/verify_suppression_gate.dart',
-      files: {'lib/app.dart': '// ignore: unused_local_variable // # ticket: AEGIS-104\nfinal x = 1;'},
+      files: {
+        'lib/app.dart':
+            '// ignore: unused_local_variable // # ticket: AEGIS-104\n'
+            'final x = 1;',
+      },
       expectPass: true,
     );
 
@@ -126,7 +166,11 @@ Future<void> main() async {
     await runCase(
       name: 'SEC-06 rejects empty onPressed: () {}',
       verifier: 'verifications/tier1/security/verify_control_route_coverage.dart',
-      files: {'lib/features/pos_register/presentation/screens/pos_register_screen.dart': 'final b = Button(onPressed: () {});'},
+      files: {
+        'lib/features/pos_register/presentation/screens/'
+                'pos_register_screen.dart':
+            'final b = Button(onPressed: () {});',
+      },
       expectPass: false,
     );
 
@@ -134,11 +178,82 @@ Future<void> main() async {
     await runCase(
       name: 'ARCH-01 catches circular import cycle',
       verifier: 'verifications/tier1/arch/verify_layer_boundaries.dart',
+      files: {'lib/domain/a.dart': "import 'b.dart';", 'lib/domain/b.dart': "import 'a.dart';"},
+      expectPass: false,
+    );
+
+    // ARCH-07: Domain financial service suffix enforcement
+    await runCase(
+      name: 'ARCH-07 rejects pos_invariants.dart in lib/domain/financial/',
+      verifier: 'verifications/tier1/arch/verify_file_naming.dart',
+      files: {'lib/domain/financial/pos_invariants.dart': 'abstract final class PosInvariants {}'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-07 allows calculator and rounding in lib/domain/financial/',
+      verifier: 'verifications/tier1/arch/verify_file_naming.dart',
       files: {
-        'lib/domain/a.dart': "import 'b.dart';",
-        'lib/domain/b.dart': "import 'a.dart';",
+        'lib/domain/financial/order_pricing_calculator.dart': 'class OrderPricingCalculator {}',
+        'lib/domain/financial/idr_rounding.dart': 'class IdrRounding {}',
+      },
+      expectPass: true,
+    );
+
+    // ARCH-09: Repository taxonomy, duplicate domain types, and port contracts
+    await runCase(
+      name: 'ARCH-09 rejects disallowed lib/app/ and root dart file',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {'lib/app/app.dart': 'class App {}', 'lib/helper.dart': 'void h() {}'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-09 rejects disallowed feature slice subdirs and adapter folder',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {
+        'lib/features/pos_register/bloc/pos_bloc.dart': 'class PosBloc {}',
+        'lib/features/pos_register/presentation/modals/pay_modal.dart': 'class PayModal {}',
+        'lib/adapters/hal/edc_hal_adapter.dart': 'class EdcHalAdapter {}',
       },
       expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-09 rejects duplicate public type across lib/domain/',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {
+        'lib/domain/enums/discount_mode.dart': 'enum DiscountMode { percent, fixed }',
+        'lib/domain/entities/order.dart': 'enum DiscountMode { flat, rate }',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'ARCH-09 rejects port without abstract interface or with concrete '
+          'Adapter class',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {
+        'lib/ports/payment_gateway_port.dart':
+            'abstract interface class PaymentGatewayPort {}\n'
+            'class FakePaymentAdapter implements PaymentGatewayPort {}',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-09 passes clean taxonomy with DTOs alongside abstract port',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {
+        'lib/main_production.dart': 'void main() {}',
+        'lib/domain/enums/discount_mode.dart': 'enum DiscountMode { percent, fixed }',
+        'lib/domain/entities/order.dart': 'class Order {}',
+        'lib/ports/payment_gateway_port.dart':
+            'class GatewayPaymentRequest { const GatewayPaymentRequest(); }\n'
+            'abstract interface class PaymentGatewayPort {}',
+        'lib/adapters/gateway/http_payment_adapter.dart': 'class HttpPaymentAdapter {}',
+        'lib/core/time/dual_clock.dart': 'class DualClock {}',
+        'lib/features/pos_register/presentation/screens/'
+                'pos_register_screen.dart':
+            'class PosRegisterScreen {}',
+      },
+      expectPass: true,
     );
 
     // DB-02: External I/O before WAL write
@@ -170,6 +285,47 @@ Future<void> run() async {
       expectPass: true,
     );
 
+    // STY-03: Mutable fields vs Equatable get props & copyWith named params
+    await runCase(
+      name: 'STY-03 rejects mutable non-final fields in *_state.dart',
+      verifier: 'verifications/tier1/style/verify_strict_immutability.dart',
+      files: {
+        'lib/features/pos_register/presentation/bloc/cart_state.dart': '''
+class CartState {
+  int count = 0;
+  String? label;
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'STY-03 allows Equatable get props and copyWith named parameter '
+          'defaults',
+      verifier: 'verifications/tier1/style/verify_strict_immutability.dart',
+      files: {
+        'lib/features/pos_register/presentation/bloc/cart_state.dart': '''
+class CartState {
+  const CartState({this.errorMessage});
+  final String? errorMessage;
+
+  CartState copyWith({
+    String? errorMessage,
+    bool clearErrorMessage = false,
+  }) {
+    return CartState(
+      errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
+
+  List<Object?> get props => <Object?>[errorMessage];
+}
+''',
+      },
+      expectPass: true,
+    );
+
     // STY-06: Exhaustive switch (no default:)
     await runCase(
       name: 'STY-06 rejects switch default: branch',
@@ -188,7 +344,10 @@ Future<void> run() async {
     await runCase(
       name: 'STY-07 allows != and exclamation inside string literals',
       verifier: 'verifications/tier1/style/verify_no_late_or_bang.dart',
-      files: {'lib/features/pos_register/presentation/screens/a_screen.dart': "final ok = a != b; final msg = 'Paid!';"},
+      files: {
+        'lib/features/pos_register/presentation/screens/a_screen.dart':
+            "final ok = a != b; final msg = 'Paid!';",
+      },
       expectPass: true,
     );
   } finally {
