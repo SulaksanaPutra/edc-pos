@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/domain/financial/pos_invariants.dart';
+import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
 
 /// Pure-Dart integer rounding and Hare-Niemeyer allocation engines.
 abstract final class IdrRounding {

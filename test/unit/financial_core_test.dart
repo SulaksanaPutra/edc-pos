@@ -1,8 +1,8 @@
+import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
 import 'package:aegistill_mpos/domain/financial/order_pricing_calculator.dart';
-import 'package:aegistill_mpos/domain/financial/pos_invariants.dart';
 import 'package:aegistill_mpos/domain/value_objects/money_idr.dart';
 import 'package:flutter_test/flutter_test.dart';
 
