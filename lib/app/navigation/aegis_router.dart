@@ -1,0 +1,96 @@
+import 'package:aegistill_mpos/app/navigation/aegis_route_shell_screen.dart';
+import 'package:aegistill_mpos/app/navigation/aegis_routes.dart';
+import 'package:aegistill_mpos/app/navigation/single_flight_nav_guard.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
+/// Builds the guarded AegisTill GoRouter skeleton.
+///
+/// The `/chaos` route is mounted strictly when [chaosEnabled] is true and a
+/// [chaosRouteBuilder] is supplied by the staging entrypoint (SEC-01).
+GoRouter createAegisRouter({
+  required SingleFlightNavGuard navGuard,
+  required String environmentLabel,
+  required bool chaosEnabled,
+  String initialLocation = AegisRoutes.boot,
+  WidgetBuilder? chaosRouteBuilder,
+}) {
+  final routes = <RouteBase>[
+    GoRoute(
+      path: AegisRoutes.boot,
+      builder: (context, state) => AegisRouteShellScreen(
+        routePath: AegisRoutes.boot,
+        title: 'Pre-Flight Boot',
+        subtitle: 'Terminal integrity, dual clock, and WAL recovery bootstrap.',
+        environmentLabel: environmentLabel,
+        chaosEnabled: chaosEnabled,
+        navGuard: navGuard,
+      ),
+    ),
+    GoRoute(
+      path: AegisRoutes.register,
+      builder: (context, state) => AegisRouteShellScreen(
+        routePath: AegisRoutes.register,
+        title: 'Register',
+        subtitle: 'Catalog selection, cart management, and checkout launcher.',
+        environmentLabel: environmentLabel,
+        chaosEnabled: chaosEnabled,
+        navGuard: navGuard,
+      ),
+    ),
+    GoRoute(
+      path: AegisRoutes.payment,
+      builder: (context, state) => AegisRouteShellScreen(
+        routePath: AegisRoutes.payment,
+        title: 'Payment',
+        subtitle: 'Single-flight guarded payment leg orchestration.',
+        environmentLabel: environmentLabel,
+        chaosEnabled: chaosEnabled,
+        navGuard: navGuard,
+      ),
+    ),
+    GoRoute(
+      path: AegisRoutes.receipt,
+      builder: (context, state) => AegisRouteShellScreen(
+        routePath: AegisRoutes.receipt,
+        title: 'Receipt',
+        subtitle: 'Verified receipt summary, reprint, and offline queue status.',
+        environmentLabel: environmentLabel,
+        chaosEnabled: chaosEnabled,
+        navGuard: navGuard,
+      ),
+    ),
+    GoRoute(
+      path: AegisRoutes.supervisor,
+      builder: (context, state) => AegisRouteShellScreen(
+        routePath: AegisRoutes.supervisor,
+        title: 'Supervisor Console',
+        subtitle: 'Shift sessions, exceptions, and end-of-day reconciliation.',
+        environmentLabel: environmentLabel,
+        chaosEnabled: chaosEnabled,
+        navGuard: navGuard,
+      ),
+    ),
+  ];
+
+  if (chaosEnabled && chaosRouteBuilder != null) {
+    routes.add(
+      GoRoute(path: AegisRoutes.chaos, builder: (context, state) => chaosRouteBuilder(context)),
+    );
+  }
+
+  return GoRouter(
+    initialLocation: initialLocation,
+    refreshListenable: navGuard,
+    redirect: navGuard.redirect,
+    routes: routes,
+    errorBuilder: (context, state) => AegisRouteShellScreen(
+      routePath: state.uri.toString(),
+      title: 'Route Not Available',
+      subtitle: 'The requested route is not registered in this build flavor.',
+      environmentLabel: environmentLabel,
+      chaosEnabled: chaosEnabled,
+      navGuard: navGuard,
+    ),
+  );
+}

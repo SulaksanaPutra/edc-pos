@@ -1,0 +1,65 @@
+import 'package:aegistill_mpos/adapters/chaos/fault_injection_registry.dart';
+import 'package:aegistill_mpos/adapters/database/app_database.dart';
+import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
+import 'package:aegistill_mpos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
+import 'package:aegistill_mpos/adapters/hal/simulated_esc_pos_printer_adapter.dart';
+import 'package:aegistill_mpos/adapters/hal/simulated_hal_edc_adapter.dart';
+import 'package:aegistill_mpos/adapters/lifecycle/staging_process_lifecycle_adapter.dart';
+import 'package:aegistill_mpos/adapters/network/simulated_connectivity_adapter.dart';
+import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
+import 'package:aegistill_mpos/app/di/shared_di_registrar.dart';
+import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
+import 'package:aegistill_mpos/ports/attestation_port.dart';
+import 'package:aegistill_mpos/ports/connectivity_port.dart';
+import 'package:aegistill_mpos/ports/edc_driver_port.dart';
+import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
+import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
+import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
+import 'package:drift/native.dart';
+import 'package:get_it/get_it.dart';
+
+/// Registers staging simulated adapters, [FaultInjectionRegistry], and domain
+/// services inside [GetIt].
+Future<GetIt> registerStagingDependencies({
+  GetIt? locator,
+  AegisDatabase? databaseOverride,
+  DualClock? clockOverride,
+  FaultInjectionRegistry? faultRegistryOverride,
+  bool seedCatalog = true,
+  bool resetExisting = false,
+}) async {
+  final sl = locator ?? GetIt.instance;
+  if (resetExisting) {
+    await sl.reset();
+  }
+
+  final faultRegistry = faultRegistryOverride ?? FaultInjectionRegistry();
+  final clock = clockOverride ?? FakeDualClock();
+  final database = databaseOverride ?? AegisDatabase(NativeDatabase.memory());
+  final walRepository = WalRepositoryImpl(database);
+
+  if (seedCatalog) {
+    await KalaRoasterySeed.seedIfAbsent(walRepository.dao);
+  }
+
+  registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
+
+  sl
+    ..registerSingleton<FaultInjectionRegistry>(faultRegistry)
+    ..registerSingleton<PaymentGatewayPort>(
+      SandboxPaymentGatewayAdapter(faultRegistry: faultRegistry, clock: clock),
+    )
+    ..registerSingleton<EdcDriverPort>(SimulatedHalEdcAdapter(faultRegistry: faultRegistry))
+    ..registerSingleton<ReceiptPrinterPort>(
+      SimulatedEscPosPrinterAdapter(faultRegistry: faultRegistry),
+    )
+    ..registerSingleton<AttestationPort>(
+      SimulatedAttestationAdapter(faultRegistry: faultRegistry, clock: clock),
+    )
+    ..registerSingleton<ConnectivityPort>(SimulatedConnectivityAdapter())
+    ..registerSingleton<ProcessLifecyclePort>(StagingProcessLifecycleAdapter());
+
+  return sl;
+}
