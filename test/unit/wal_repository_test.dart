@@ -1,7 +1,7 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_exceptions.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
 import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';

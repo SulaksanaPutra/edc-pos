@@ -1,7 +1,8 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_exceptions.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
+import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
 import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
@@ -14,7 +15,6 @@ import 'package:aegistill_mpos/domain/enums/order_status.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/pos_invariants.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

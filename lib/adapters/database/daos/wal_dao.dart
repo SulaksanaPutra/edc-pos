@@ -1,4 +1,5 @@
 import 'package:aegistill_mpos/adapters/database/wal_repository_exceptions.dart';
+import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
 import 'package:aegistill_mpos/domain/entities/exception_event.dart';
@@ -25,7 +26,6 @@ import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
 import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/pos_invariants.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:drift/drift.dart';
 
