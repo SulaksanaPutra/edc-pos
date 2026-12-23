@@ -22,7 +22,7 @@ class AegisSecondaryButton extends StatelessWidget {
   });
 
   static const double defaultMinHeight = 48;
-  static const double cashierMinHeight = 52;
+  static const double operatorMinHeight = 52;
 
   final String label;
   final VoidCallback? onPressed;
