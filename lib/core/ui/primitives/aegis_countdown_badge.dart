@@ -126,7 +126,7 @@ class AegisCountdownBadge extends StatelessWidget {
         label,
         style: AegisTypography.displayLg.copyWith(
           color: tone == AegisCountdownTone.neutral ? AegisColors.error : toneStyle.foreground,
-          fontFeatures: AegisTypography.tabularFeatures,
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
         ),
       ),
       AegisCountdownVariant.pill => DecoratedBox(
@@ -153,7 +153,7 @@ class AegisCountdownBadge extends StatelessWidget {
                   label,
                   style: AegisTypography.labelSm.copyWith(
                     color: toneStyle.foreground,
-                    fontFeatures: AegisTypography.tabularFeatures,
+                    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                   ),
                 ),
               ],

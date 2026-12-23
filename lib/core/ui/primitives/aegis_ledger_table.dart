@@ -85,14 +85,14 @@ class AegisDoubleEntryLedgerTable extends StatelessWidget {
 
   static const double seqColumnWidth = 56;
   static const double accountColumnWidth = 340;
-  static const double amountColumnWidth = 148;
+  static const double valueColumnWidth = 148;
   static const double statusColumnWidth = 128;
   static const double hashColumnWidth = 540;
   static const double _cellPadding = AegisSpacing.md;
-  static const double _totalTableWidth =
+  static const double _combinedTableWidth =
       seqColumnWidth +
       accountColumnWidth +
-      amountColumnWidth +
+      valueColumnWidth +
       statusColumnWidth +
       hashColumnWidth +
       (_cellPadding * 10);
@@ -122,7 +122,7 @@ class AegisDoubleEntryLedgerTable extends StatelessWidget {
               controller: scrollController,
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: _totalTableWidth,
+                width: _combinedTableWidth,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,7 +212,7 @@ class _LedgerHeaderRow extends StatelessWidget {
             child: Text('Account (DR -> CR)', style: headerStyle),
           ),
           _LedgerCell(
-            width: AegisDoubleEntryLedgerTable.amountColumnWidth,
+            width: AegisDoubleEntryLedgerTable.valueColumnWidth,
             child: Text('Amount (IDR)', style: headerStyle, textAlign: TextAlign.end),
           ),
           _LedgerCell(
@@ -258,7 +258,7 @@ class _LedgerDataRow extends StatelessWidget {
             ),
           ),
           _LedgerCell(
-            width: AegisDoubleEntryLedgerTable.amountColumnWidth,
+            width: AegisDoubleEntryLedgerTable.valueColumnWidth,
             child: AegisCurrencyText(
               amountMinor: entry.amountMinor,
               style: AegisTypography.monoSm,
