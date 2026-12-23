@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/domain/financial/discount_mode.dart';
+import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
 import 'package:aegistill_mpos/domain/financial/order_pricing_calculator.dart';

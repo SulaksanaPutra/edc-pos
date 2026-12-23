@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/domain/financial/discount_mode.dart';
+import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:meta/meta.dart';
 
 /// Immutable breakdown of an order calculated in integer IDR minor units.
