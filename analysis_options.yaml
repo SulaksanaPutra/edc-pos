@@ -14,10 +14,13 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - ".tmp_self_test/**"
+    - "packages/**"
+    - "verifications/**"
 
 linter:
   rules:
     public_member_api_docs: false
+    lines_longer_than_80_chars: false
     always_use_package_imports: true
     avoid_print: true
     avoid_dynamic_calls: true

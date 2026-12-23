@@ -1,0 +1,7 @@
+{
+  "issue": 12,
+  "branch": "feat/issue-12-toolchain-gates",
+  "title": "feat: align Flutter 3.35.x toolchain, dependencies, lints, and Tier 1/2 verification gates (#12)",
+  "status": "STAGED",
+  "retries": 0
+}

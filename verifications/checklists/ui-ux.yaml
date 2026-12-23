@@ -15,7 +15,7 @@ criteria:
     verifier: verifications/tier2/golden_audit_runner.dart
     question: "Do all 26 screen artboards pass Alchemist 1:1 golden parity at 1180x820 (dpr: 1.0) with real bundled fonts?"
     evidence_required: "Exit code 0 from dart run verifications/tier2/golden_audit_runner.dart"
-    anti_gaming_note: "Verifies test/flutter_test_config.dart loads AegisSans & AegisMono with obscureText: false and forbids --update-goldens in CI."
+    anti_gaming_note: "Verifies test/flutter_test_config.dart loads AegisDisplay (Alata), AegisSans (Instrument Sans), and AegisMono (Source Code Pro) with obscureText: false and forbids --update-goldens in CI."
 
   - id: UI-02
     constraint: must_have
