@@ -9,7 +9,7 @@ void main(List<String> args) {
     ...listDartFiles(root, 'lib/features'),
   ];
   final violations = <GateViolation>[];
-  final defaultCaseRx = RegExp(r'^\s*(?:default\s*:|_\s*=>)');
+  final defaultCaseRx = RegExp(r'(?:^|[\s{;])(?:default\s*:|_\s*=>)');
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
