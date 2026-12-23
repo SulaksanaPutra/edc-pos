@@ -1,0 +1,345 @@
+openapi: 3.1.0
+info:
+  title: AegisTill Cloud BFF Payment Gateway API
+  version: 1.0.0
+  description: >
+    Deterministic OpenAPI 3.1 contract for AegisTill Cloud BFF payment intents,
+    inquiries, holds/releases, voids, refunds, and acquirer clearing snapshots.
+    All monetary values are integer IDR minor units (int64).
+paths:
+  /v1/clearing/batches/{batchId}/summary:
+    get:
+      operationId: fetchClearingSummary
+      summary: Fetch acquirer clearing totals for a settlement batch
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Acquirer clearing summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcquirerClearingSummary'
+        '404':
+          description: Clearing batch not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+  /v1/payments/authorize:
+    post:
+      operationId: authorizePayment
+      summary: Authorize an idempotent payment intent
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayPaymentRequest'
+      responses:
+        '200':
+          description: Payment authorization outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+        '408':
+          description: Authorization timeout (UNKNOWN_TIMEOUT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/payments/holds:
+    post:
+      operationId: holdPayment
+      summary: Place an idempotent pre-authorization hold
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GatewayPaymentRequest'
+      responses:
+        '200':
+          description: Hold placement outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/payments/holds/{gatewayIntentId}/commit:
+    post:
+      operationId: commitHold
+      summary: Commit an existing pre-authorization hold
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/GatewayIntentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldActionRequest'
+      responses:
+        '200':
+          description: Hold commit outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/payments/holds/{gatewayIntentId}/release:
+    post:
+      operationId: releaseHold
+      summary: Release an existing pre-authorization hold
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/GatewayIntentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldActionRequest'
+      responses:
+        '200':
+          description: Hold release outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/payments/status:
+    get:
+      operationId: queryPaymentStatusByIdempotencyKey
+      summary: Query payment status by idempotency key
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: idempotencyKey
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Current payment leg status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/payments/{gatewayIntentId}/refund:
+    post:
+      operationId: refundPayment
+      summary: Refund a settled payment intent in integer IDR minor units
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/GatewayIntentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundPaymentRequest'
+      responses:
+        '200':
+          description: Refund outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/payments/{gatewayIntentId}/status:
+    get:
+      operationId: queryPaymentStatusByIntentId
+      summary: Query payment status by gateway intent identifier
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/GatewayIntentId'
+        - name: idempotencyKey
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Current payment leg status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/payments/{gatewayIntentId}/void:
+    post:
+      operationId: voidPayment
+      summary: Void an unsettled payment intent
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/GatewayIntentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidPaymentRequest'
+      responses:
+        '200':
+          description: Void outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayPaymentResult'
+components:
+  parameters:
+    GatewayIntentId:
+      name: gatewayIntentId
+      in: path
+      required: true
+      schema:
+        type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated UUIDv7 idempotency key persisted in the WAL.
+      schema:
+        type: string
+  schemas:
+    AcquirerClearingSummary:
+      type: object
+      required:
+        - batchId
+        - cardTotalMinor
+        - qrisWalletTotalMinor
+      properties:
+        batchId:
+          type: string
+        cardTotalMinor:
+          type: integer
+          format: int64
+          minimum: 0
+        qrisWalletTotalMinor:
+          type: integer
+          format: int64
+          minimum: 0
+    GatewayErrorResponse:
+      type: object
+      required:
+        - errorCode
+        - message
+      properties:
+        errorCode:
+          type: string
+        message:
+          type: string
+    GatewayPaymentRequest:
+      type: object
+      required:
+        - orderId
+        - paymentLegId
+        - idempotencyKey
+        - tenderType
+        - amountMinor
+        - currency
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+          minimum: 1
+        currency:
+          type: string
+          const: IDR
+        idempotencyKey:
+          type: string
+        maskedCardHash:
+          type: string
+        orderId:
+          type: string
+        paymentLegId:
+          type: string
+        tenderType:
+          $ref: '#/components/schemas/TenderType'
+    GatewayPaymentResult:
+      type: object
+      required:
+        - state
+        - serverEventSeq
+      properties:
+        approvalCode:
+          type: string
+        errorCode:
+          type: string
+        errorMessage:
+          type: string
+        gatewayIntentId:
+          type: string
+        qrPayload:
+          type: string
+        serverEventSeq:
+          type: integer
+          format: int64
+          minimum: 0
+        state:
+          $ref: '#/components/schemas/PaymentLegState'
+    HoldActionRequest:
+      type: object
+      required:
+        - gatewayIntentId
+        - idempotencyKey
+      properties:
+        gatewayIntentId:
+          type: string
+        idempotencyKey:
+          type: string
+    PaymentLegState:
+      type: string
+      enum:
+        - INITIATED
+        - IN_FLIGHT
+        - HELD
+        - UNKNOWN_TIMEOUT
+        - COMPENSATING
+        - PAID
+        - SETTLED
+        - REVERSED
+        - FAILED
+        - EXPIRED
+    RefundPaymentRequest:
+      type: object
+      required:
+        - gatewayIntentId
+        - amountMinor
+        - currency
+        - reasonCode
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+          minimum: 1
+        currency:
+          type: string
+          const: IDR
+        gatewayIntentId:
+          type: string
+        reasonCode:
+          type: string
+    TenderType:
+      type: string
+      enum:
+        - edcCard
+        - qris
+        - ewallet
+        - loyaltyWallet
+        - cash
+    VoidPaymentRequest:
+      type: object
+      required:
+        - gatewayIntentId
+        - reasonCode
+      properties:
+        gatewayIntentId:
+          type: string
+        reasonCode:
+          type: string
