@@ -1,0 +1,197 @@
+import 'dart:async';
+
+import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/ui/modals/barcode_and_qr_scanner_modal.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Future<void> pumpScanner(
+    WidgetTester tester, {
+    required Size size,
+    required ScannerMode mode,
+    List<Operator> operators = KalaRoasterySeed.operators,
+    ValueChanged<ScannerResult>? onScanResult,
+    ValueChanged<Operator>? onOperatorResolved,
+    ValueChanged<String>? onOverridePayloadCaptured,
+    Stream<String>? simulatedScanStream,
+    String? mockScanPayload,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: BarcodeAndQrScannerModal(
+            mode: mode,
+            operators: operators,
+            useMockViewfinder: true,
+            mockScanPayload: mockScanPayload,
+            simulatedScanStream: simulatedScanStream,
+            onScanResult: onScanResult,
+            onOperatorResolved: onOperatorResolved,
+            onOverridePayloadCaptured: onOverridePayloadCaptured,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  group('BarcodeAndQrScannerModal payload helpers', () {
+    test('resolveOperatorBadge matches raw and prefixed active operator IDs', () {
+      const inactive = Operator(
+        id: 'op-inactive-01',
+        displayName: 'Inactive Staff',
+        shortName: 'Inactive S.',
+        role: OperatorRole.cashier,
+        pinHash: 'sha256:inactive',
+        isActive: false,
+      );
+      final operators = <Operator>[...KalaRoasterySeed.operators, inactive];
+
+      expect(
+        BarcodeAndQrScannerModal.resolveOperatorBadge('op-cashier-01', operators)?.displayName,
+        'Ayu Pratiwi',
+      );
+      expect(
+        BarcodeAndQrScannerModal.resolveOperatorBadge(
+          'aegistill:badge:op-supervisor-01',
+          operators,
+        )?.displayName,
+        'Made Wijaya',
+      );
+      expect(
+        BarcodeAndQrScannerModal.resolveOperatorBadge('badge:op-inactive-01', operators),
+        isNull,
+      );
+      expect(BarcodeAndQrScannerModal.resolveOperatorBadge('unknown-id', operators), isNull);
+    });
+
+    test('normalizeOverridePayload trims non-empty payloads', () {
+      expect(BarcodeAndQrScannerModal.normalizeOverridePayload('  sig:abc.123  '), 'sig:abc.123');
+      expect(BarcodeAndQrScannerModal.normalizeOverridePayload('   '), isNull);
+    });
+  });
+
+  group('BarcodeAndQrScannerModal widget tests', () {
+    testWidgets('operatorBadgeScan resolves via mock viewfinder stream and manual input', (
+      tester,
+    ) async {
+      final streamController = StreamController<String>();
+      addTearDown(streamController.close);
+
+      Operator? resolved;
+      await pumpScanner(
+        tester,
+        size: const Size(1180, 820),
+        mode: ScannerMode.operatorBadgeScan,
+        simulatedScanStream: streamController.stream,
+        onOperatorResolved: (op) => resolved = op,
+      );
+
+      expect(find.text('Scan Staff Badge'), findsOneWidget);
+      expect(find.text('Done Scanning'), findsOneWidget);
+
+      streamController.add('badge:op-cashier-01');
+      await tester.pumpAndSettle();
+
+      expect(resolved?.id, 'op-cashier-01');
+      expect(find.text('Ayu Pratiwi'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'op-supervisor-01');
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      expect(resolved?.id, 'op-supervisor-01');
+      expect(find.text('Made Wijaya'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'op-unknown-99');
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Badge not recognized'), findsOneWidget);
+    });
+
+    testWidgets('supervisorOverrideQr captures via mock viewfinder and manual paste', (
+      tester,
+    ) async {
+      String? captured;
+      ScannerResult? lastResult;
+
+      await pumpScanner(
+        tester,
+        size: const Size(1180, 820),
+        mode: ScannerMode.supervisorOverrideQr,
+        mockScanPayload: 'ovr:eyJub25jZSI6IjEyMyJ9.sig',
+        onOverridePayloadCaptured: (payload) => captured = payload,
+        onScanResult: (result) => lastResult = result,
+      );
+
+      expect(find.text('Scan Supervisor Override QR'), findsOneWidget);
+
+      await tester.tap(find.text('Simulate Scan'));
+      await tester.pumpAndSettle();
+
+      expect(captured, 'ovr:eyJub25jZSI6IjEyMyJ9.sig');
+      expect(lastResult?.mode, ScannerMode.supervisorOverrideQr);
+      expect(find.text('Override payload captured'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), '  ovr:manual-token.sig  ');
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      expect(captured, 'ovr:manual-token.sig');
+    });
+
+    testWidgets('torch toggle switches icon and keeps tooltip accessible', (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await pumpScanner(tester, size: const Size(1180, 820), mode: ScannerMode.operatorBadgeScan);
+
+        final torchFinder = find.byTooltip('Toggle flashlight');
+        expect(torchFinder, findsOneWidget);
+        expect(find.byIcon(Icons.flashlight_off_outlined), findsOneWidget);
+
+        await tester.tap(torchFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.flashlight_on_rounded), findsOneWidget);
+      } finally {
+        handle.dispose();
+      }
+    });
+
+    for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+      testWidgets(
+        'passes accessibility guidelines and has zero overflow at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          try {
+            await pumpScanner(
+              tester,
+              size: viewport,
+              mode: ScannerMode.operatorBadgeScan,
+              mockScanPayload: 'op-cashier-01',
+            );
+
+            expect(tester.takeException(), isNull);
+            await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          } finally {
+            handle.dispose();
+          }
+        },
+      );
+    }
+  });
+}
