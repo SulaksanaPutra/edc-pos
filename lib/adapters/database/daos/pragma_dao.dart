@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store.dart';
+import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store_adapter.dart';
 import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 

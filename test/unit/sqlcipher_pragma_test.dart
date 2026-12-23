@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store.dart';
+import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store_adapter.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

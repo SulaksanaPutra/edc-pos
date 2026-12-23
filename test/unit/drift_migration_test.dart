@@ -1,5 +1,5 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/database_schema.dart';
+import 'package:aegistill_mpos/adapters/database/database_tables.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
