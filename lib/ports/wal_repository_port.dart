@@ -1,0 +1,59 @@
+import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
+import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
+import 'package:aegistill_mpos/domain/entities/exception_event.dart';
+import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
+import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/entities/order.dart';
+import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/entities/refund_record.dart';
+import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+
+class OfflineCapSnapshot {
+  const OfflineCapSnapshot({
+    required this.queuedCount,
+    required this.cumulativeExposureMinor,
+    required this.cardAttemptsLastHour,
+  });
+
+  final int queuedCount;
+  final int cumulativeExposureMinor;
+  final int cardAttemptsLastHour;
+}
+
+abstract interface class WalRepositoryPort {
+  Future<TerminalConfig?> getTerminalConfig();
+  Future<List<Operator>> getActiveOperators();
+  Future<List<CatalogItem>> getActiveCatalogItems();
+  Future<ShiftSession?> getActiveShift();
+  Future<void> saveShiftSession(ShiftSession shift);
+  Future<void> commitOrderAndLegs({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+    required List<PaymentLeg> legs,
+  });
+  Future<Order?> getOrderById(String orderId);
+  Future<List<Order>> getHeldOrders(String shiftId);
+  Future<List<PaymentLeg>> getLegsForOrder(String orderId);
+  Future<List<PaymentLeg>> getUnresolvedLegs();
+  Future<void> updatePaymentLeg(PaymentLeg leg);
+  Future<void> appendLedgerBatch(List<LedgerEntry> entries);
+  Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId);
+  Future<void> applyRefundWithOcc({
+    required RefundRecord refund,
+    required int expectedVersion,
+    required List<LedgerEntry> ledgerEntries,
+  });
+  Future<void> enqueueOfflineItem(OfflineQueueItem item);
+  Future<List<OfflineQueueItem>> getOfflineQueue();
+  Future<OfflineCapSnapshot> getOfflineCapSnapshot({
+    required String? maskedCardHash,
+    required int nowMonotonicMs,
+  });
+  Future<void> saveExceptionEvent(ExceptionEvent event);
+  Future<List<ExceptionEvent>> getOpenExceptions();
+  Future<void> saveEodReconciliation(EodReconciliation reconciliation);
+  Future<void> checkpointWalTruncate();
+}
