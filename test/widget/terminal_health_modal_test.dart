@@ -46,57 +46,55 @@ void main() {
 
   group('TerminalHealthModal (01B)', () {
     for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
-      testWidgets(
-        'renders nominal checks, peripherals, TTL, and passes a11y at ${viewport.width.toInt()}x${viewport.height.toInt()}',
-        (tester) async {
-          final semanticsHandle = tester.ensureSemantics();
-          try {
-            final integrity = ValueNotifier<TerminalIntegritySnapshot>(
-              const TerminalIntegritySnapshot.nominal(),
-            );
-            final peripherals = ValueNotifier<PeripheralHealthSnapshot>(
-              const PeripheralHealthSnapshot.nominal(),
-            );
-            addTearDown(integrity.dispose);
-            addTearDown(peripherals.dispose);
+      testWidgets('renders nominal checks, peripherals, TTL, and passes a11y '
+          'at ${viewport.width.toInt()}x${viewport.height.toInt()}', (tester) async {
+        final semanticsHandle = tester.ensureSemantics();
+        try {
+          final integrity = ValueNotifier<TerminalIntegritySnapshot>(
+            const TerminalIntegritySnapshot.nominal(),
+          );
+          final peripherals = ValueNotifier<PeripheralHealthSnapshot>(
+            const PeripheralHealthSnapshot.nominal(),
+          );
+          addTearDown(integrity.dispose);
+          addTearDown(peripherals.dispose);
 
-            await pumpModalHost(
-              tester,
-              viewport: viewport,
-              integrity: integrity,
-              peripherals: peripherals,
-              onRunQuickCheck: () {},
-            );
+          await pumpModalHost(
+            tester,
+            viewport: viewport,
+            integrity: integrity,
+            peripherals: peripherals,
+            onRunQuickCheck: () {},
+          );
 
-            expect(find.text('Terminal Health'), findsOneWidget);
-            expect(find.text('CORE INTEGRITY CHECKS'), findsOneWidget);
-            expect(find.text('Device Integrity'), findsOneWidget);
-            expect(find.text('Verified'), findsOneWidget);
-            expect(find.text('Hardware & SIM Binding'), findsOneWidget);
-            expect(find.text('Matched'), findsOneWidget);
-            expect(find.text('Server Clock Sync'), findsOneWidget);
-            expect(find.text('Synced · ±0.2s'), findsOneWidget);
-            expect(find.text('Transaction Journal (WAL)'), findsOneWidget);
-            expect(find.text('Clean · 0 pending'), findsOneWidget);
-            expect(find.text('HARDWARE PERIPHERALS'), findsOneWidget);
-            expect(find.text('EDC Terminal'), findsOneWidget);
-            expect(find.text('PAX A920 (Connected)'), findsOneWidget);
-            expect(find.text('Receipt Printer'), findsOneWidget);
-            expect(find.text('ESC/POS (Paper OK)'), findsOneWidget);
-            expect(find.text('Attestation token valid for 23 hours'), findsOneWidget);
-            expect(find.text('Run Quick Check'), findsOneWidget);
-            expect(find.text('Done'), findsOneWidget);
-            expect(tester.takeException(), isNull);
+          expect(find.text('Terminal Health'), findsOneWidget);
+          expect(find.text('CORE INTEGRITY CHECKS'), findsOneWidget);
+          expect(find.text('Device Integrity'), findsOneWidget);
+          expect(find.text('Verified'), findsOneWidget);
+          expect(find.text('Hardware & SIM Binding'), findsOneWidget);
+          expect(find.text('Matched'), findsOneWidget);
+          expect(find.text('Server Clock Sync'), findsOneWidget);
+          expect(find.text('Synced · ±0.2s'), findsOneWidget);
+          expect(find.text('Transaction Journal (WAL)'), findsOneWidget);
+          expect(find.text('Clean · 0 pending'), findsOneWidget);
+          expect(find.text('HARDWARE PERIPHERALS'), findsOneWidget);
+          expect(find.text('EDC Terminal'), findsOneWidget);
+          expect(find.text('PAX A920 (Connected)'), findsOneWidget);
+          expect(find.text('Receipt Printer'), findsOneWidget);
+          expect(find.text('ESC/POS (Paper OK)'), findsOneWidget);
+          expect(find.text('Attestation token valid for 23 hours'), findsOneWidget);
+          expect(find.text('Run Quick Check'), findsOneWidget);
+          expect(find.text('Done'), findsOneWidget);
+          expect(tester.takeException(), isNull);
 
-            await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-            await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-            await expectLater(tester, meetsGuideline(textContrastGuideline));
-          } finally {
-            semanticsHandle.dispose();
-          }
-        },
-      );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semanticsHandle.dispose();
+        }
+      });
     }
 
     testWidgets('refreshes live state on Run Quick Check and dismisses cleanly', (tester) async {
@@ -175,7 +173,8 @@ void main() {
         const PeripheralHealthSnapshot(
           edcStatus: EdcHealthStatus.connected,
           edcModelLabel:
-              'PAX A920 Bluetooth MAC: 88:C6:22:A1:0F:22 offset=0x4a2f deadbeefdeadbeefdeadbeefdeadbeef',
+              'PAX A920 Bluetooth MAC: 88:C6:22:A1:0F:22 '
+              'offset=0x4a2f deadbeefdeadbeefdeadbeefdeadbeef',
           printerStatus: PrinterStatus.bluetoothTimeout,
           printerModelLabel: 'ESC/POS 88:C6:22:A1 key=secret123 aegistill.db',
         ),
@@ -205,6 +204,20 @@ void main() {
       expect(renderedTexts, isNot(contains('deadbeef')));
       expect(renderedTexts, isNot(contains('secret123')));
       expect(renderedTexts, isNot(contains('aegistill.db')));
+    });
+
+    test('clamps negative walUnresolvedCount consistently across walStatus and walLabel', () {
+      const snapshot = TerminalIntegritySnapshot(
+        deviceIntegrity: IntegrityCheckStatus.verified,
+        hardwareSimBinding: IntegrityCheckStatus.verified,
+        serverClockDriftMs: 100,
+        walUnresolvedCount: -3,
+        attestationTtlHours: 12,
+      );
+
+      expect(snapshot.safeWalUnresolvedCount, 0);
+      expect(snapshot.walStatus, IntegrityCheckStatus.verified);
+      expect(snapshot.walLabel, 'Clean · 0 pending');
     });
   });
 }

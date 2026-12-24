@@ -36,6 +36,19 @@ class TerminalIntegritySnapshot {
   final int attestationTtlHours;
   final bool isChecking;
 
+  /// Clamped non-negative count of unresolved WAL transactions.
+  int get safeWalUnresolvedCount => walUnresolvedCount < 0 ? 0 : walUnresolvedCount;
+
+  /// Status derived from `safeWalUnresolvedCount == 0`.
+  IntegrityCheckStatus get walStatus {
+    if (isChecking) {
+      return IntegrityCheckStatus.checking;
+    }
+    return safeWalUnresolvedCount == 0
+        ? IntegrityCheckStatus.verified
+        : IntegrityCheckStatus.warning;
+  }
+
   /// Status derived from `serverClockDriftMs <= 2000ms`.
   IntegrityCheckStatus get clockSyncStatus {
     if (isChecking) {
@@ -44,14 +57,6 @@ class TerminalIntegritySnapshot {
     return serverClockDriftMs.abs() <= kMaxClockDriftMs
         ? IntegrityCheckStatus.verified
         : IntegrityCheckStatus.warning;
-  }
-
-  /// Status derived from `walUnresolvedCount == 0`.
-  IntegrityCheckStatus get walStatus {
-    if (isChecking) {
-      return IntegrityCheckStatus.checking;
-    }
-    return walUnresolvedCount == 0 ? IntegrityCheckStatus.verified : IntegrityCheckStatus.warning;
   }
 
   /// Integer-only formatted clock drift string (e.g. `Synced · ±0.2s`).
@@ -73,10 +78,11 @@ class TerminalIntegritySnapshot {
     if (isChecking) {
       return 'Checking...';
     }
-    if (walUnresolvedCount <= 0) {
+    final pending = safeWalUnresolvedCount;
+    if (pending == 0) {
       return 'Clean · 0 pending';
     }
-    return '$walUnresolvedCount unresolved';
+    return '$pending unresolved';
   }
 
   /// Centered attestation TTL footer caption.
