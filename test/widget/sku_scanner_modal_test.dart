@@ -1,0 +1,233 @@
+import 'dart:async';
+
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
+import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
+import 'package:aegistill_mpos/domain/entities/exception_event.dart';
+import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
+import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/entities/order.dart';
+import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/entities/refund_record.dart';
+import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_bloc.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
+import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
+import 'package:aegistill_mpos/ports/wal_repository_port.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class _FakeClock implements DualClock {
+  @override
+  int get monotonicMs => 1000;
+  @override
+  int get serverSyncedMs => 1735000000000;
+  @override
+  int get clockDriftMs => 0;
+  @override
+  void syncServerTime(int serverEpochMs) {}
+}
+
+final class _FakeHeldRepo implements HeldOrderRepositoryPort {
+  final StreamController<int> _ctrl = StreamController<int>.broadcast();
+  @override
+  Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async => false;
+  @override
+  Future<List<Order>> getHeldOrders(String shiftId) async => const <Order>[];
+  @override
+  Future<int> getHeldOrdersCount(String shiftId) async => 0;
+  @override
+  Future<List<OrderLineItem>> getLineItemsForOrder(String orderId) async => const <OrderLineItem>[];
+  @override
+  Future<void> parkHeldOrder({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+  }) async {}
+  @override
+  Future<HeldOrderSnapshot?> resumeHeldOrder({
+    required String heldOrderId,
+    required int nowServerMs,
+    Order? parkCurrentOrder,
+    List<OrderLineItem>? parkCurrentLineItems,
+  }) async => null;
+  @override
+  Stream<int> watchHeldOrdersCount(String shiftId) => _ctrl.stream;
+  Future<void> dispose() => _ctrl.close();
+}
+
+final class _FakeWal implements WalRepositoryPort {
+  @override
+  Future<List<CatalogItem>> getActiveCatalogItems() async => const <CatalogItem>[
+    CatalogItem(
+      id: 'c1',
+      sku: 'BEV-001',
+      name: 'Single Origin Espresso',
+      category: CatalogCategory.bev,
+      unitPriceMinor: 35000,
+      stockCount: 10,
+    ),
+    CatalogItem(
+      id: 'c2',
+      sku: 'PST-001',
+      name: 'Butter Croissant',
+      category: CatalogCategory.pst,
+      unitPriceMinor: 45000,
+      stockCount: 5,
+    ),
+  ];
+  @override
+  Future<void> appendLedgerBatch(List<LedgerEntry> entries) async {}
+  @override
+  Future<void> applyRefundWithOcc({
+    required RefundRecord refund,
+    required int expectedVersion,
+    required List<LedgerEntry> ledgerEntries,
+  }) async {}
+  @override
+  Future<void> checkpointWalTruncate() async {}
+  @override
+  Future<void> commitOrderAndLegs({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+    required List<PaymentLeg> legs,
+  }) async {}
+  @override
+  Future<void> enqueueOfflineItem(OfflineQueueItem item) async {}
+  @override
+  Future<List<Operator>> getActiveOperators() async => const <Operator>[];
+  @override
+  Future<ShiftSession?> getActiveShift() async => null;
+  @override
+  Future<List<Order>> getHeldOrders(String shiftId) async => const <Order>[];
+  @override
+  Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId) async => const <LedgerEntry>[];
+  @override
+  Future<List<PaymentLeg>> getLegsForOrder(String orderId) async => const <PaymentLeg>[];
+  @override
+  Future<OfflineCapSnapshot> getOfflineCapSnapshot({
+    required String? maskedCardHash,
+    required int nowMonotonicMs,
+  }) async =>
+      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  @override
+  Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
+  @override
+  Future<List<ExceptionEvent>> getOpenExceptions() async => const <ExceptionEvent>[];
+  @override
+  Future<Order?> getOrderById(String orderId) async => null;
+  @override
+  Future<TerminalConfig?> getTerminalConfig() async => null;
+  @override
+  Future<List<PaymentLeg>> getUnresolvedLegs() async => const <PaymentLeg>[];
+  @override
+  Future<void> saveEodReconciliation(EodReconciliation reconciliation) async {}
+  @override
+  Future<void> saveExceptionEvent(ExceptionEvent event) async {}
+  @override
+  Future<void> saveShiftSession(ShiftSession shift) async {}
+  @override
+  Future<void> updatePaymentLeg(PaymentLeg leg) async {}
+}
+
+void main() {
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'supports continuous multi-SKU scan, unknown SKU banner, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final wal = _FakeWal();
+        final heldRepo = _FakeHeldRepo();
+        final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
+        final cartBloc = CartBloc(
+          heldOrderDao: heldRepo,
+          clock: _FakeClock(),
+          shiftId: 'shift-1',
+          operatorId: 'op-1',
+        );
+        addTearDown(() async {
+          await catalogBloc.close();
+          await cartBloc.close();
+          await heldRepo.dispose();
+        });
+
+        var doneTapped = false;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: MultiBlocProvider(
+              providers: <BlocProvider<dynamic>>[
+                BlocProvider<CatalogBloc>.value(value: catalogBloc),
+                BlocProvider<CartBloc>.value(value: cartBloc),
+              ],
+              child: Scaffold(
+                body: Center(child: SkuScannerModal(onDone: () => doneTapped = true)),
+              ),
+            ),
+          ),
+        );
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+
+        final items = catalogBloc.state.allItems;
+        expect(items.length, greaterThanOrEqualTo(2));
+        final first = items[0];
+        final second = items[1];
+
+        // Scan valid SKU #1
+        await tester.enterText(find.byKey(const ValueKey<String>('sku-manual-input')), first.sku);
+        await tester.tap(find.byKey(const ValueKey<String>('sku-manual-add-btn')));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey<String>('sku-scan-match-banner')), findsOneWidget);
+        expect(find.text('${first.name} · +1 Added'), findsOneWidget);
+        expect(cartBloc.state.totalQuantity, 1);
+
+        // Scan valid SKU #2 without closing modal
+        await tester.enterText(find.byKey(const ValueKey<String>('sku-manual-input')), second.sku);
+        await tester.tap(find.byKey(const ValueKey<String>('sku-manual-add-btn')));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+
+        expect(find.text('${second.name} · +1 Added'), findsOneWidget);
+        expect(cartBloc.state.totalQuantity, 2);
+
+        // Scan unknown SKU -> amber banner, cart untouched
+        await tester.enterText(
+          find.byKey(const ValueKey<String>('sku-manual-input')),
+          'UNKNOWN-999',
+        );
+        await tester.tap(find.byKey(const ValueKey<String>('sku-manual-add-btn')));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey<String>('sku-scan-unknown-banner')), findsOneWidget);
+        expect(cartBloc.state.totalQuantity, 2);
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
+
+        await tester.tap(find.byKey(const ValueKey<String>('sku-done-scanning-btn')));
+        await tester.pumpAndSettle();
+        expect(doneTapped, isTrue);
+      },
+    );
+  }
+}
