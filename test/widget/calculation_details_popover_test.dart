@@ -1,0 +1,135 @@
+import 'dart:async';
+
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
+import 'package:aegistill_mpos/domain/entities/order.dart';
+import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
+import 'package:aegistill_mpos/domain/enums/account_code.dart';
+import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
+import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
+import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class _FakeClock implements DualClock {
+  @override
+  int get monotonicMs => 1000;
+  @override
+  int get serverSyncedMs => 1735000000000;
+  @override
+  int get clockDriftMs => 0;
+  @override
+  void syncServerTime(int serverEpochMs) {}
+}
+
+final class _FakeHeldRepo implements HeldOrderRepositoryPort {
+  final StreamController<int> _ctrl = StreamController<int>.broadcast();
+  @override
+  Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async => false;
+  @override
+  Future<List<Order>> getHeldOrders(String shiftId) async => const <Order>[];
+  @override
+  Future<int> getHeldOrdersCount(String shiftId) async => 0;
+  @override
+  Future<List<OrderLineItem>> getLineItemsForOrder(String orderId) async => const <OrderLineItem>[];
+  @override
+  Future<void> parkHeldOrder({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+  }) async {}
+  @override
+  Future<HeldOrderSnapshot?> resumeHeldOrder({
+    required String heldOrderId,
+    required int nowServerMs,
+    Order? parkCurrentOrder,
+    List<OrderLineItem>? parkCurrentLineItems,
+  }) async => null;
+  @override
+  Stream<int> watchHeldOrdersCount(String shiftId) => _ctrl.stream;
+  Future<void> dispose() => _ctrl.close();
+}
+
+void main() {
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'displays live tax breakdown and expands canonical 8-account CoA table at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final heldRepo = _FakeHeldRepo();
+        final cartBloc =
+            CartBloc(
+                heldOrderDao: heldRepo,
+                clock: _FakeClock(),
+                shiftId: 'shift-1',
+                operatorId: 'op-1',
+              )
+              ..add(
+                const CartItemAdded(
+                  CatalogItem(
+                    id: 'c1',
+                    sku: 'BEV-001',
+                    name: 'Espresso',
+                    category: CatalogCategory.bev,
+                    unitPriceMinor: 100000,
+                    stockCount: 5,
+                  ),
+                ),
+              )
+              ..add(const CartDiscountModeChanged(DiscountMode.member10));
+        addTearDown(() async {
+          await cartBloc.close();
+          await heldRepo.dispose();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: BlocProvider<CartBloc>.value(
+              value: cartBloc,
+              child: const Scaffold(
+                body: Center(child: SizedBox(width: 320, child: CalculationDetailsPopover())),
+              ),
+            ),
+          ),
+        );
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Subtotal'), findsOneWidget);
+        expect(find.text('Member Discount (10%)'), findsOneWidget);
+        expect(find.text("PPN 11% (Banker's)"), findsOneWidget);
+        expect(find.text('Merchant Surcharge'), findsOneWidget);
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+          await tester.tap(find.byKey(const ValueKey<String>('calc-details-coa-toggle')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey<String>('calc-details-coa-table')), findsOneWidget);
+          expect(
+            find.textContaining(AccountCode.grossSales.code, findRichText: true),
+            findsWidgets,
+          );
+          expect(
+            find.textContaining(AccountCode.taxPayable.code, findRichText: true),
+            findsOneWidget,
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+}
