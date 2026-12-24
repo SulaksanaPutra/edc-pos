@@ -4,20 +4,14 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/layout/aegis_responsive_scaffold.dart';
 import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_pin_dots.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_settings_group.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/opening_float_card.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/open_shift_operator_pane.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/open_shift_pin_pane.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -118,7 +112,7 @@ class OpenShiftScreen extends StatelessWidget {
           onPrinterStatusTap: () => _handleHealthTap(context, state),
         );
 
-        final leftPane = _OperatorAndFloatPane(
+        final leftPane = OpenShiftOperatorPane(
           state: state,
           onSelectOperator: cubit.selectOperator,
           onScanBadge: () => unawaited(_handleBadgeScan(context, cubit)),
@@ -135,7 +129,7 @@ class OpenShiftScreen extends StatelessWidget {
           onPressed: () => unawaited(cubit.submitOpenShift()),
         );
 
-        final rightPane = _PinAuthPane(
+        final rightPane = OpenShiftPinPane(
           state: state,
           showCtaInsideCard: isTablet,
           openShiftCta: openShiftCta,
@@ -174,250 +168,6 @@ class OpenShiftScreen extends StatelessWidget {
                 ),
         );
       },
-    );
-  }
-}
-
-class _OperatorAndFloatPane extends StatelessWidget {
-  const _OperatorAndFloatPane({
-    required this.state,
-    required this.onSelectOperator,
-    required this.onScanBadge,
-    required this.onSelectDefaultFloat,
-    required this.onSelectPriorDropFloat,
-    required this.onCustomFloatChanged,
-  });
-
-  final OpenShiftState state;
-  final ValueChanged<Operator> onSelectOperator;
-  final VoidCallback onScanBadge;
-  final VoidCallback onSelectDefaultFloat;
-  final VoidCallback onSelectPriorDropFloat;
-  final ValueChanged<int> onCustomFloatChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = state.selectedOperator;
-    final errorText = state.errorMessage;
-
-    return AegisSurfaceCard(
-      padding: const EdgeInsets.all(AegisSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          const Text('Open Shift', style: AegisTypography.headlineLg),
-          const SizedBox(height: AegisSpacing.xs),
-          Text(
-            'Verify your profile and starting drawer float to begin.',
-            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
-          ),
-          const SizedBox(height: AegisSpacing.section),
-          Text(
-            'OPERATOR',
-            style: AegisTypography.labelSm.copyWith(
-              color: AegisColors.onSurfaceVariant,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: AegisSpacing.sm),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: DropdownButtonFormField<Operator>(
-                  key: const ValueKey<String>('operator-dropdown'),
-                  initialValue: selected,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: AegisSpacing.md,
-                      vertical: AegisSpacing.sm,
-                    ),
-                  ),
-                  items: <DropdownMenuItem<Operator>>[
-                    for (final op in state.operators)
-                      DropdownMenuItem<Operator>(
-                        value: op,
-                        child: Text(
-                          op.displayName,
-                          overflow: TextOverflow.ellipsis,
-                          style: AegisTypography.bodyMd,
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      onSelectOperator(value);
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(width: AegisSpacing.sm),
-              SizedBox(
-                width: 48,
-                height: 48,
-                child: IconButton(
-                  key: const ValueKey<String>('operator-badge-scan-btn'),
-                  tooltip: 'Scan staff badge QR',
-                  style: IconButton.styleFrom(
-                    backgroundColor: AegisColors.primaryContainer,
-                    foregroundColor: AegisColors.onPrimaryContainer,
-                    shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                  ),
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
-                  onPressed: onScanBadge,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AegisSpacing.xl),
-          OpeningFloatCard(
-            openingFloatMinor: state.openingFloatMinor,
-            defaultFloatMinor: state.defaultFloatMinor,
-            priorDropMinor: state.effectivePriorDropMinor,
-            onSelectDefault: onSelectDefaultFloat,
-            onSelectPriorDrop: onSelectPriorDropFloat,
-            onCustomFloatChanged: onCustomFloatChanged,
-          ),
-          if (errorText != null) ...<Widget>[
-            const SizedBox(height: AegisSpacing.lg),
-            AegisCalloutBanner(
-              tone: AegisCalloutTone.critical,
-              title: errorText,
-              isLiveRegion: true,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _PinAuthPane extends StatelessWidget {
-  const _PinAuthPane({
-    required this.state,
-    required this.showCtaInsideCard,
-    required this.openShiftCta,
-    required this.onDigitPressed,
-    required this.onBackspace,
-    required this.onClear,
-    required this.onToggleRandomize,
-    required this.onResyncClock,
-  });
-
-  final OpenShiftState state;
-  final bool showCtaInsideCard;
-  final Widget openShiftCta;
-  final ValueChanged<String> onDigitPressed;
-  final VoidCallback onBackspace;
-  final VoidCallback onClear;
-  final VoidCallback onToggleRandomize;
-  final VoidCallback onResyncClock;
-
-  @override
-  Widget build(BuildContext context) {
-    if (state.preFlight.isAttestationFatal) {
-      return AegisSurfaceCard(
-        padding: const EdgeInsets.all(AegisSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            const Center(
-              child: AegisIconBadge(
-                icon: Icons.gpp_bad_outlined,
-                tone: AegisIconBadgeTone.criticalSoft,
-                size: AegisIconBadgeSize.xl,
-              ),
-            ),
-            const SizedBox(height: AegisSpacing.lg),
-            AegisCalloutBanner(
-              key: const ValueKey<String>('fatal-attestation-banner'),
-              tone: AegisCalloutTone.critical,
-              title: 'Security Violation: Tampered Device',
-              message:
-                  state.preFlight.failureReason ??
-                  'Hardware attestation or SIM binding failed. Defensive zeroization is active and this terminal is locked.',
-              isLiveRegion: true,
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (state.preFlight.isClockSkewBlocked) {
-      return AegisSurfaceCard(
-        padding: const EdgeInsets.all(AegisSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            const Center(
-              child: AegisIconBadge(
-                icon: Icons.schedule_rounded,
-                tone: AegisIconBadgeTone.warningSoft,
-                size: AegisIconBadgeSize.xl,
-              ),
-            ),
-            const SizedBox(height: AegisSpacing.lg),
-            AegisCalloutBanner(
-              key: const ValueKey<String>('clock-skew-banner'),
-              tone: AegisCalloutTone.critical,
-              title: 'Clock Skew Exceeds Policy (>2.0s)',
-              message:
-                  'Terminal clock drift is ${state.preFlight.clockDriftMs}ms. Resync server clock to unlock authentication.',
-              isLiveRegion: true,
-              action: AegisSecondaryButton(
-                key: const ValueKey<String>('resync-clock-btn'),
-                label: 'Resync Server Clock',
-                onPressed: onResyncClock,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return AegisSurfaceCard(
-      padding: const EdgeInsets.all(AegisSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              const Expanded(child: Text('Enter 6-Digit Passcode', style: AegisTypography.titleMd)),
-              AegisSecondaryButton(
-                key: const ValueKey<String>('keypad-shuffle-toggle'),
-                label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
-                leadingIcon: Icons.shuffle_rounded,
-                onPressed: onToggleRandomize,
-              ),
-            ],
-          ),
-          const SizedBox(height: AegisSpacing.xl),
-          Center(
-            child: AegisPinDots(
-              enteredLength: state.enteredPin.length,
-              hasError: state.pinError != null,
-              errorMessage: state.pinError,
-              shakeKey: state.shakeKey,
-            ),
-          ),
-          const SizedBox(height: AegisSpacing.xl),
-          Center(
-            child: AegisNumericKeypad(
-              randomizeDigits: state.randomizeDigits,
-              shuffleSeed: state.shuffleSeed,
-              onDigitPressed: onDigitPressed,
-              onBackspace: onBackspace,
-              onClear: onClear,
-            ),
-          ),
-          if (showCtaInsideCard) ...<Widget>[const SizedBox(height: AegisSpacing.xl), openShiftCta],
-        ],
-      ),
     );
   }
 }

@@ -119,8 +119,8 @@ class _CustomFloatEditorForm extends StatefulWidget {
 }
 
 class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
-  final _controller = TextEditingController();
-  String? _validationError;
+  final TextEditingController _controller = TextEditingController();
+  final ValueNotifier<String?> _validationError = ValueNotifier<String?>(null);
 
   @override
   void initState() {
@@ -131,22 +131,19 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
   @override
   void dispose() {
     _controller.dispose();
+    _validationError.dispose();
     super.dispose();
   }
 
   void _submit() {
     final raw = _controller.text.trim();
     if (raw.isEmpty || !RegExp(r'^\d+$').hasMatch(raw)) {
-      setState(() {
-        _validationError = 'Enter a whole non-negative IDR integer amount.';
-      });
+      _validationError.value = 'Enter a whole non-negative IDR integer amount.';
       return;
     }
     final parsed = int.tryParse(raw);
     if (parsed == null || parsed < 0) {
-      setState(() {
-        _validationError = 'Enter a whole non-negative IDR integer amount.';
-      });
+      _validationError.value = 'Enter a whole non-negative IDR integer amount.';
       return;
     }
     Navigator.of(context).pop(parsed);
@@ -154,47 +151,51 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
 
   @override
   Widget build(BuildContext context) {
-    final errorText = _validationError;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        TextField(
-          key: const ValueKey<String>('custom-float-input'),
-          controller: _controller,
-          keyboardType: TextInputType.number,
-          inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.allow(RegExp(r'^[0-9.-]*$')),
-          ],
-          decoration: InputDecoration(
-            labelText: 'Opening float (IDR)',
-            prefixText: 'Rp ',
-            errorText: errorText,
-            border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
-          ),
-          onSubmitted: (_) => _submit(),
-        ),
-        const SizedBox(height: AegisSpacing.lg),
-        Row(
+    return ValueListenableBuilder<String?>(
+      valueListenable: _validationError,
+      builder: (BuildContext context, String? errorText, Widget? child) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              child: AegisSecondaryButton(
-                label: 'Cancel',
-                onPressed: () => Navigator.of(context).pop(),
+            TextField(
+              key: const ValueKey<String>('custom-float-input'),
+              controller: _controller,
+              keyboardType: TextInputType.number,
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.allow(RegExp(r'^[0-9.-]*$')),
+              ],
+              decoration: InputDecoration(
+                labelText: 'Opening float (IDR)',
+                prefixText: 'Rp ',
+                errorText: errorText,
+                border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
               ),
+              onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(width: AegisSpacing.md),
-            Expanded(
-              child: AegisPrimaryButton(
-                key: const ValueKey<String>('custom-float-apply'),
-                label: 'Apply Float',
-                enableTapGuard: false,
-                onPressed: _submit,
-              ),
+            const SizedBox(height: AegisSpacing.lg),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: AegisSecondaryButton(
+                    label: 'Cancel',
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                const SizedBox(width: AegisSpacing.md),
+                Expanded(
+                  child: AegisPrimaryButton(
+                    key: const ValueKey<String>('custom-float-apply'),
+                    label: 'Apply Float',
+                    enableTapGuard: false,
+                    onPressed: _submit,
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
