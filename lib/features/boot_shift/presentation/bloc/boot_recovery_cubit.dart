@@ -1,0 +1,261 @@
+import 'dart:async';
+
+import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/domain/entities/exception_event.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/enums/exception_status.dart';
+import 'package:aegistill_mpos/domain/enums/exception_type.dart';
+import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
+import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
+import 'package:aegistill_mpos/domain/fsm/payment_leg_fsm.dart';
+import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
+import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
+import 'package:aegistill_mpos/ports/wal_repository_port.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
+
+/// Orchestrates Screen 01C Boot Recovery WAL scan, idempotent status inquiry,
+/// and the ADR-0004 15-second monotonic bypass gate (`#53`).
+class BootRecoveryCubit extends Cubit<BootRecoveryState> {
+  BootRecoveryCubit({
+    required WalRepositoryPort walRepository,
+    required PaymentGatewayPort paymentGateway,
+    required DualClock dualClock,
+    required String terminalId,
+    Uuid uuid = const Uuid(),
+    bool autoStartTicker = true,
+  }) : _walRepository = walRepository,
+       _paymentGateway = paymentGateway,
+       _dualClock = dualClock,
+       _uuid = uuid,
+       _autoStartTicker = autoStartTicker,
+       super(BootRecoveryState(terminalId: terminalId));
+
+  final WalRepositoryPort _walRepository;
+  final PaymentGatewayPort _paymentGateway;
+  final DualClock _dualClock;
+  final Uuid _uuid;
+  final bool _autoStartTicker;
+
+  int? _startedAtMonotonicMs;
+  Timer? _ticker;
+
+  static bool isDirtyBootState(PaymentLegState state) {
+    return state == PaymentLegState.inFlight ||
+        state == PaymentLegState.unknownTimeout ||
+        state == PaymentLegState.compensating;
+  }
+
+  Future<void> scanBootWal() async {
+    emit(
+      state.copyWith(
+        phase: BootRecoveryPhase.scanning,
+        statusMessage: 'Scanning local WAL for unresolved payments.',
+        clearErrorMessage: true,
+      ),
+    );
+    final rawLegs = await _walRepository.getUnresolvedLegs();
+    if (isClosed) {
+      return;
+    }
+    final dirtyLegs = rawLegs
+        .where((leg) => isDirtyBootState(leg.fsmState))
+        .toList(growable: false);
+    if (dirtyLegs.isEmpty) {
+      _stopTicker();
+      emit(
+        state.copyWith(
+          phase: BootRecoveryPhase.resolved,
+          unresolvedLegs: const <PaymentLeg>[],
+          statusMessage: 'No unresolved payments found in local WAL.',
+          clearErrorMessage: true,
+        ),
+      );
+      return;
+    }
+    _startedAtMonotonicMs = _dualClock.monotonicMs;
+    _startTickerIfEnabled();
+    emit(
+      state.copyWith(
+        phase: BootRecoveryPhase.unresolved,
+        unresolvedLegs: List<PaymentLeg>.unmodifiable(dirtyLegs),
+        elapsedMonotonicMs: 0,
+        statusMessage: 'Unresolved payment detected. Inquiry required before continuing.',
+        clearErrorMessage: true,
+      ),
+    );
+  }
+
+  void refreshBypassTimer() {
+    final startedMs = _startedAtMonotonicMs;
+    if (startedMs == null || isClosed) {
+      return;
+    }
+    final elapsed = _dualClock.monotonicMs - startedMs;
+    final clamped = elapsed < 0 ? 0 : elapsed;
+    if (clamped != state.elapsedMonotonicMs) {
+      emit(state.copyWith(elapsedMonotonicMs: clamped));
+    }
+  }
+
+  Future<void> reconcileActiveLeg() async {
+    final leg = state.activeLeg;
+    if (leg == null) {
+      return;
+    }
+    refreshBypassTimer();
+    emit(
+      state.copyWith(
+        phase: BootRecoveryPhase.inquiring,
+        statusMessage: 'Querying gateway status with persisted idempotency key.',
+        clearErrorMessage: true,
+      ),
+    );
+    try {
+      final result = await _paymentGateway.queryStatus(
+        idempotencyKey: leg.idempotencyKey,
+        gatewayIntentId: leg.gatewayIntentId,
+      );
+      if (isClosed) {
+        return;
+      }
+      refreshBypassTimer();
+      final nextState = result.state;
+      final isCommitReady =
+          nextState == PaymentLegState.paid ||
+          nextState == PaymentLegState.reversed ||
+          nextState == PaymentLegState.failed ||
+          nextState == PaymentLegState.expired;
+      if (!isCommitReady) {
+        emit(
+          state.copyWith(
+            phase: BootRecoveryPhase.inquiryFailed,
+            statusMessage: 'Payment is still pending remote settlement.',
+            errorMessage:
+                'Remote status remains ${nextState.wireValue}. Retry inquiry or wait for bypass.',
+          ),
+        );
+        return;
+      }
+      final nextSeq = result.serverEventSeq > leg.serverEventSeq
+          ? result.serverEventSeq
+          : leg.serverEventSeq + 1;
+      final transitioned =
+          PaymentLegFsm.applyTransition(
+            leg: leg,
+            next: nextState,
+            incomingSeq: nextSeq,
+            updatedAtServerMs: _dualClock.serverSyncedMs,
+          ).copyWith(
+            gatewayIntentId: result.gatewayIntentId ?? leg.gatewayIntentId,
+            approvalCode: result.approvalCode ?? leg.approvalCode,
+          );
+      await _walRepository.updatePaymentLeg(transitioned);
+      if (isClosed) {
+        return;
+      }
+      final remaining = state.unresolvedLegs.skip(1).toList(growable: false);
+      final nextResolvedCount = state.resolvedCount + 1;
+      if (remaining.isEmpty) {
+        _stopTicker();
+        emit(
+          state.copyWith(
+            phase: BootRecoveryPhase.resolved,
+            unresolvedLegs: const <PaymentLeg>[],
+            resolvedCount: nextResolvedCount,
+            statusMessage: 'Payment reconciled as ${nextState.wireValue} in local WAL.',
+            clearErrorMessage: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            phase: BootRecoveryPhase.unresolved,
+            unresolvedLegs: List<PaymentLeg>.unmodifiable(remaining),
+            resolvedCount: nextResolvedCount,
+            statusMessage:
+                'Leg reconciled as ${nextState.wireValue}. ${remaining.length} remaining.',
+            clearErrorMessage: true,
+          ),
+        );
+      }
+    } on Exception {
+      if (isClosed) {
+        return;
+      }
+      refreshBypassTimer();
+      emit(
+        state.copyWith(
+          phase: BootRecoveryPhase.inquiryFailed,
+          statusMessage: 'Unable to reach payment gateway for status inquiry.',
+          errorMessage:
+              'Gateway inquiry failed. Retry or use Supervisor Exception Bypass after 15s.',
+        ),
+      );
+    }
+  }
+
+  Future<bool> confirmSupervisorBypass(SupervisorElevationResult elevation) async {
+    refreshBypassTimer();
+    if (!state.canBypass) {
+      return false;
+    }
+    if (elevation.reasonCode != StructuredReasonCode.bootRecoveryDeferred) {
+      return false;
+    }
+    final leg = state.activeLeg;
+    if (leg == null) {
+      return false;
+    }
+    final eventId = _uuid.v7();
+    final event = ExceptionEvent(
+      id: eventId,
+      type: ExceptionType.stuckCompensation,
+      orderId: leg.orderId,
+      paymentLegId: leg.id,
+      gatewayRef: leg.edcReference ?? leg.idempotencyKey,
+      amountMinor: leg.amountMinor,
+      status: ExceptionStatus.open,
+      reasonCode: StructuredReasonCode.bootRecoveryDeferred,
+      resolvedBySupervisorId: elevation.supervisorId,
+      createdAtServerMs: _dualClock.serverSyncedMs,
+    );
+    await _walRepository.saveExceptionEvent(event);
+    if (isClosed) {
+      return false;
+    }
+    _stopTicker();
+    emit(
+      state.copyWith(
+        phase: BootRecoveryPhase.bypassed,
+        statusMessage: 'Deferred to Exception Queue by ${elevation.supervisorName}.',
+        deferredExceptionId: eventId,
+        clearErrorMessage: true,
+      ),
+    );
+    return true;
+  }
+
+  void _startTickerIfEnabled() {
+    if (!_autoStartTicker) {
+      return;
+    }
+    _ticker?.cancel();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      refreshBypassTimer();
+    });
+  }
+
+  void _stopTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+  }
+
+  @override
+  Future<void> close() {
+    _stopTicker();
+    return super.close();
+  }
+}
