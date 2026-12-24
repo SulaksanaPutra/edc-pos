@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/adapters/chaos/fault_injection_registry.dart';
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
-import 'package:aegistill_mpos/core/session/session_context.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
+import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
+import 'package:aegistill_mpos/core/utils/session_context.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';

@@ -1,7 +1,7 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
-import 'package:aegistill_mpos/core/session/session_context.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
+import 'package:aegistill_mpos/core/utils/session_context.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
