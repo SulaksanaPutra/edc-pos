@@ -1,7 +1,7 @@
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/catalog_event.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/catalog_state.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_state.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

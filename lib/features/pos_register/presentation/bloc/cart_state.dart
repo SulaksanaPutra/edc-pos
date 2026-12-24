@@ -1,12 +1,11 @@
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/financial/discount_mode.dart' as fin;
 import 'package:aegistill_mpos/domain/financial/order_pricing_breakdown.dart';
 import 'package:equatable/equatable.dart';
 
 const OrderPricingBreakdown kEmptyCartPricing = OrderPricingBreakdown(
   subtotalMinor: 0,
-  discountMode: fin.DiscountMode.none,
+  discountMode: DiscountMode.none,
   discountMinor: 0,
   netTaxableMinor: 0,
   taxMinor: 0,

@@ -1,29 +1,27 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/adapters/database/daos/held_order_dao.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/financial/discount_mode.dart' as fin;
-import 'package:aegistill_mpos/domain/financial/order_pricing_breakdown.dart';
-import 'package:aegistill_mpos/domain/financial/order_pricing_calculator.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/cart_event.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/cart_state.dart';
+import 'package:aegistill_mpos/features/pos_register/application/cart_order_builder.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
+import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 class CartBloc extends Bloc<CartEvent, CartState> {
   CartBloc({
-    required HeldOrderDao heldOrderDao,
+    required HeldOrderRepositoryPort heldOrderDao,
     required DualClock clock,
     required this.shiftId,
     required this.operatorId,
     Uuid uuid = const Uuid(),
-  }) : _heldOrderDao = heldOrderDao,
+  }) : _heldOrderRepo = heldOrderDao,
        _clock = clock,
        _uuid = uuid,
+       _builder = CartOrderBuilder(uuid: uuid, shiftId: shiftId, operatorId: operatorId),
        super(const CartState()) {
     on<CartStarted>(_onStarted);
     on<CartItemAdded>(_onItemAdded);
@@ -40,16 +38,17 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartHeldOrdersCountUpdated>(_onHeldOrdersCountUpdated);
   }
 
-  final HeldOrderDao _heldOrderDao;
+  final HeldOrderRepositoryPort _heldOrderRepo;
   final DualClock _clock;
   final Uuid _uuid;
+  final CartOrderBuilder _builder;
   final String shiftId;
   final String operatorId;
   StreamSubscription<int>? _heldCountSubscription;
 
   Future<void> _onStarted(CartStarted event, Emitter<CartState> emit) async {
     await _heldCountSubscription?.cancel();
-    final initialOrders = await _heldOrderDao.getHeldOrders(shiftId);
+    final initialOrders = await _heldOrderRepo.getHeldOrders(shiftId);
     emit(
       state.copyWith(
         heldOrdersCount: initialOrders.length,
@@ -57,7 +56,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         clearErrorMessage: true,
       ),
     );
-    _heldCountSubscription = _heldOrderDao.watchHeldOrdersCount(shiftId).listen((count) {
+    _heldCountSubscription = _heldOrderRepo.watchHeldOrdersCount(shiftId).listen((count) {
       unawaited(_syncHeldOrders(count));
     });
   }
@@ -66,7 +65,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (isClosed) {
       return;
     }
-    final orders = await _heldOrderDao.getHeldOrders(shiftId);
+    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
     if (!isClosed) {
       add(CartHeldOrdersCountUpdated(count: count, heldOrders: orders));
     }
@@ -173,20 +172,20 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
     final nowMs = _clock.serverSyncedMs;
-    final draftOrder = _buildHeldOrder(
+    final draftOrder = _builder.buildHeldOrder(
       discountMode: state.discountMode,
       pricing: state.pricing,
       note: event.note,
       nowMs: nowMs,
     );
-    final draftLineItems = _toOrderLineItems(draftOrder.id, state.items);
-    await _heldOrderDao.parkHeldOrder(order: draftOrder, lineItems: draftLineItems);
-    final orders = await _heldOrderDao.getHeldOrders(shiftId);
+    final draftLineItems = _builder.toOrderLineItems(draftOrder.id, state.items);
+    await _heldOrderRepo.parkHeldOrder(order: draftOrder, lineItems: draftLineItems);
+    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
     emit(
       state.copyWith(
         items: const <CartLineItem>[],
         discountMode: DiscountMode.none,
-        pricing: _calculatePricing(
+        pricing: _builder.calculatePricing(
           items: const <CartLineItem>[],
           discountMode: DiscountMode.none,
           mdrBasisPoints: state.mdrBasisPoints,
@@ -204,15 +203,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Order? parkOrder;
     List<OrderLineItem>? parkLineItems;
     if (state.items.isNotEmpty) {
-      parkOrder = _buildHeldOrder(
+      parkOrder = _builder.buildHeldOrder(
         discountMode: state.discountMode,
         pricing: state.pricing,
         note: 'Auto-parked on resume',
         nowMs: nowMs,
       );
-      parkLineItems = _toOrderLineItems(parkOrder.id, state.items);
+      parkLineItems = _builder.toOrderLineItems(parkOrder.id, state.items);
     }
-    final snapshot = await _heldOrderDao.resumeHeldOrder(
+    final snapshot = await _heldOrderRepo.resumeHeldOrder(
       heldOrderId: event.heldOrderId,
       nowServerMs: nowMs,
       parkCurrentOrder: parkOrder,
@@ -236,12 +235,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         )
         .toList(growable: false);
     final restoredMode = snapshot.order.discountMode;
-    final orders = await _heldOrderDao.getHeldOrders(shiftId);
+    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
     emit(
       state.copyWith(
         items: restoredItems,
         discountMode: restoredMode,
-        pricing: _calculatePricing(
+        pricing: _builder.calculatePricing(
           items: restoredItems,
           discountMode: restoredMode,
           mdrBasisPoints: state.mdrBasisPoints,
@@ -256,7 +255,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   Future<void> _onHeldOrderDiscarded(CartHeldOrderDiscarded event, Emitter<CartState> emit) async {
-    final discarded = await _heldOrderDao.discardHeldOrder(
+    final discarded = await _heldOrderRepo.discardHeldOrder(
       orderId: event.heldOrderId,
       nowServerMs: _clock.serverSyncedMs,
     );
@@ -264,7 +263,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit(state.copyWith(errorMessage: 'Held order not found.'));
       return;
     }
-    final orders = await _heldOrderDao.getHeldOrders(shiftId);
+    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
     emit(
       state.copyWith(heldOrdersCount: orders.length, heldOrders: orders, clearErrorMessage: true),
     );
@@ -284,7 +283,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         items: List<CartLineItem>.unmodifiable(nextItems),
         discountMode: nextMode,
         mdrBasisPoints: nextMdrBps,
-        pricing: _calculatePricing(
+        pricing: _builder.calculatePricing(
           items: nextItems,
           discountMode: nextMode,
           mdrBasisPoints: nextMdrBps,
@@ -292,72 +291,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         clearErrorMessage: true,
       ),
     );
-  }
-
-  OrderPricingBreakdown _calculatePricing({
-    required List<CartLineItem> items,
-    required DiscountMode discountMode,
-    required int mdrBasisPoints,
-  }) {
-    final subtotalMinor = items.fold<int>(0, (sum, item) => sum + item.lineTotalMinor);
-    final finMode = switch (discountMode) {
-      DiscountMode.none => fin.DiscountMode.none,
-      DiscountMode.member10 => fin.DiscountMode.member10,
-    };
-    return OrderPricingCalculator.calculate(
-      subtotalMinor: subtotalMinor,
-      discountMode: finMode,
-      hasCashTender: false,
-      mdrBasisPoints: mdrBasisPoints,
-    );
-  }
-
-  Order _buildHeldOrder({
-    required DiscountMode discountMode,
-    required OrderPricingBreakdown pricing,
-    required int nowMs,
-    String? note,
-  }) {
-    final orderId = _uuid.v7();
-    final trimmed = note?.trim();
-    return Order(
-      id: orderId,
-      receiptNumber: 'HELD-${orderId.substring(orderId.length - 6).toUpperCase()}',
-      shiftId: shiftId,
-      operatorId: operatorId,
-      note: (trimmed == null || trimmed.isEmpty) ? 'Held Order' : trimmed,
-      subtotalMinor: pricing.subtotalMinor,
-      discountMode: discountMode,
-      discountMinor: pricing.discountMinor,
-      netTaxableMinor: pricing.netTaxableMinor,
-      taxMinor: pricing.taxMinor,
-      cashRoundingMinor: 0,
-      mdrMinor: pricing.mdrMinor,
-      totalMinor: pricing.totalMinor,
-      refundableRemainingMinor: 0,
-      status: OrderStatus.draft,
-      version: 1,
-      createdAtServerMs: nowMs,
-      updatedAtServerMs: nowMs,
-    );
-  }
-
-  List<OrderLineItem> _toOrderLineItems(String orderId, List<CartLineItem> items) {
-    return items
-        .map(
-          (line) => OrderLineItem(
-            id: _uuid.v7(),
-            orderId: orderId,
-            catalogItemId: line.catalogItemId,
-            sku: line.sku,
-            name: line.name,
-            unitPriceMinor: line.unitPriceMinor,
-            quantity: line.quantity,
-            lineTotalMinor: line.lineTotalMinor,
-            customNote: line.customNote,
-          ),
-        )
-        .toList(growable: false);
   }
 
   @override

@@ -1,10 +1,10 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/catalog_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/catalog_event.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/catalog_state.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_bloc.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_state.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

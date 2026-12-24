@@ -4,19 +4,13 @@ import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/domain/enums/order_status.dart';
+import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 
-@immutable
-class HeldOrderSnapshot {
-  const HeldOrderSnapshot({required this.order, required this.lineItems});
-
-  final Order order;
-  final List<OrderLineItem> lineItems;
-}
+export 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 
 /// Isolates Held Order SQLCipher WAL queries inside `lib/adapters/database/daos/` (DB-04).
-class HeldOrderDao {
+class HeldOrderDao implements HeldOrderRepositoryPort {
   HeldOrderDao(this._db);
 
   final DatabaseConnectionUser _db;
@@ -24,6 +18,7 @@ class HeldOrderDao {
 
   Future<void> close() => _changes.close();
 
+  @override
   Future<void> parkHeldOrder({required Order order, required List<OrderLineItem> lineItems}) async {
     final note = order.note?.trim();
     final normalizedOrder = order.copyWith(
@@ -36,6 +31,7 @@ class HeldOrderDao {
     _notifyChanged(normalizedOrder.shiftId);
   }
 
+  @override
   Future<List<Order>> getHeldOrders(String shiftId) async {
     final rows = await _db
         .customSelect(
@@ -48,6 +44,7 @@ class HeldOrderDao {
     return rows.map(_mapOrder).toList(growable: false);
   }
 
+  @override
   Future<int> getHeldOrdersCount(String shiftId) async {
     final row = await _db
         .customSelect(
@@ -59,6 +56,7 @@ class HeldOrderDao {
     return row.read<int>('cnt');
   }
 
+  @override
   Stream<int> watchHeldOrdersCount(String shiftId) {
     late final StreamController<int> controller;
     StreamSubscription<String>? sub;
@@ -94,6 +92,7 @@ class HeldOrderDao {
     return controller.stream;
   }
 
+  @override
   Future<List<OrderLineItem>> getLineItemsForOrder(String orderId) async {
     final rows = await _db
         .customSelect(
@@ -104,6 +103,7 @@ class HeldOrderDao {
     return rows.map(_mapLineItem).toList(growable: false);
   }
 
+  @override
   Future<HeldOrderSnapshot?> resumeHeldOrder({
     required String heldOrderId,
     required int nowServerMs,
@@ -156,6 +156,7 @@ class HeldOrderDao {
     return snapshot;
   }
 
+  @override
   Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async {
     final row = await _db
         .customSelect(

@@ -1,7 +1,8 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/daos/held_order_dao.dart';
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
+import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
@@ -9,9 +10,8 @@ import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/financial/pos_invariants.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/cart_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
