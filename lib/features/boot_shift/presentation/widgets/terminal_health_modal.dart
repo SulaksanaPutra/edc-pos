@@ -3,7 +3,7 @@ import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_settings_group.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/modals/terminal_health_snapshot.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

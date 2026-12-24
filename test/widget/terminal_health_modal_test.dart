@@ -1,6 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/modals/terminal_health_modal.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/modals/terminal_health_snapshot.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
