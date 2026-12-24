@@ -1,0 +1,75 @@
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'renders 05B TransactionHistoryView, filters, QR scan trigger, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        var qrOpened = false;
+        TransactionHistoryEntry? selected;
+
+        const entries = <TransactionHistoryEntry>[
+          TransactionHistoryEntry(
+            orderId: 'ORD-501',
+            rrn: '900112233445',
+            authCode: 'A12345',
+            maskedPan: '**** 4242',
+            railLabel: 'EDC Card',
+            statusLabel: 'Settled',
+            amountMinor: 125000,
+            timestampLabel: '14:22 WITA',
+          ),
+        ];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: TransactionHistoryView(
+                entries: entries,
+                searchQuery: '4242',
+                selectedStatus: 'Settled',
+                onSearchChanged: (_) {},
+                onStatusSelected: (_) {},
+                onSelectEntry: (entry) => selected = entry,
+                onOpenReceiptQrScan: () => qrOpened = true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final qrBtn = find.byKey(const ValueKey<String>('history-qr-scan-btn'));
+        await tester.ensureVisible(qrBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(qrBtn);
+        await tester.pumpAndSettle();
+        expect(qrOpened, isTrue);
+
+        final row = find.byKey(const ValueKey<String>('history-row-ORD-501'));
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(selected?.orderId, 'ORD-501');
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+}
