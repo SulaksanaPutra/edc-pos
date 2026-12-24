@@ -66,6 +66,7 @@ class SessionContext extends ChangeNotifier {
 
   final WalRepositoryPort _walRepository;
   SessionSnapshot _snapshot = const SessionSnapshot();
+  int _generation = 0;
 
   SessionSnapshot get snapshot => _snapshot;
   TerminalConfig? get terminalConfig => _snapshot.terminalConfig;
@@ -77,9 +78,19 @@ class SessionContext extends ChangeNotifier {
   /// Hydrates [TerminalConfig], active [ShiftSession], and active [Operator]
   /// from [WalRepositoryPort] with zero hardcoded store or cashier names.
   Future<SessionSnapshot> hydrate() async {
+    final startGeneration = _generation;
     final config = await _walRepository.getTerminalConfig();
+    if (_generation != startGeneration) {
+      return _snapshot;
+    }
     final shift = await _walRepository.getActiveShift();
+    if (_generation != startGeneration) {
+      return _snapshot;
+    }
     final operators = await _walRepository.getActiveOperators();
+    if (_generation != startGeneration) {
+      return _snapshot;
+    }
 
     Operator? matchedOperator;
     if (shift != null) {
@@ -123,6 +134,7 @@ class SessionContext extends ChangeNotifier {
 
   /// Defensively clears in-memory session custody on fatal integrity failure.
   void zeroize() {
+    _generation += 1;
     _snapshot = _snapshot.copyWith(
       clearTerminal: true,
       clearShift: true,

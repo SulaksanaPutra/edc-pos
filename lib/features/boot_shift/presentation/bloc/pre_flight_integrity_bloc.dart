@@ -63,11 +63,27 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
   }
 
   Future<void> _evaluate(Emitter<PreFlightIntegrityState> emit, {required bool resyncClock}) async {
-    final attestation = await _attestationPort.verifyIntegrity();
-    if (resyncClock) {
-      _clock.syncServerTime(attestation.serverEpochMs);
+    final AttestationResult attestation;
+    final int unresolvedCount;
+    try {
+      attestation = await _attestationPort.verifyIntegrity();
+      final isFatalEarly = !attestation.isDeviceTrusted || !attestation.isSimBound;
+      if (resyncClock && !isFatalEarly) {
+        _clock.syncServerTime(attestation.serverEpochMs);
+      }
+      unresolvedCount = (await _walRepository.getUnresolvedLegs()).length;
+    } on Exception {
+      _sessionContext.zeroize();
+      emit(
+        PreFlightIntegrityState(
+          overallStatus: PreFlightOverallStatus.fatalLockdown,
+          checks: PreFlightIntegrityState.buildPendingChecks(IntegrityCheckStatus.failed),
+          clockDriftMs: _clock.clockDriftMs,
+          failureReason: 'Pre-flight integrity check failed unexpectedly.',
+        ),
+      );
+      return;
     }
-    final unresolvedLegs = await _walRepository.getUnresolvedLegs();
 
     final clockDriftMs = _clock.clockDriftMs;
     final effectiveDriftMs = resyncClock
@@ -76,7 +92,7 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
               ? clockDriftMs
               : attestation.deviceClockDriftMs);
     final isClockInSync = effectiveDriftMs.abs() <= maxClockSkewMs;
-    final isWalClean = unresolvedLegs.isEmpty;
+    final isWalClean = unresolvedCount == 0;
     final isFatal = !attestation.isDeviceTrusted || !attestation.isSimBound;
 
     final checks = <IntegrityCheckResult>[
@@ -109,7 +125,7 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
         status: isWalClean ? IntegrityCheckStatus.passed : IntegrityCheckStatus.warning,
         summary: isWalClean
             ? 'WAL Clean: 0 Dangling Intents'
-            : '${unresolvedLegs.length} Unconfirmed Payment(s) Found',
+            : '$unresolvedCount Unconfirmed Payment(s) Found',
       ),
     ];
 
@@ -120,7 +136,7 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
           overallStatus: PreFlightOverallStatus.fatalLockdown,
           checks: checks,
           clockDriftMs: effectiveDriftMs,
-          unresolvedWalCount: unresolvedLegs.length,
+          unresolvedWalCount: unresolvedCount,
           isZeroized: true,
           failureReason: attestation.failureReason ?? 'FATAL_INTEGRITY_VIOLATION',
         ),
@@ -134,7 +150,7 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
           overallStatus: PreFlightOverallStatus.clockSkewBlocked,
           checks: checks,
           clockDriftMs: effectiveDriftMs,
-          unresolvedWalCount: unresolvedLegs.length,
+          unresolvedWalCount: unresolvedCount,
           failureReason: 'CLOCK_SKEW_EXCEEDED',
         ),
       );
@@ -147,7 +163,7 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
           overallStatus: PreFlightOverallStatus.walUnresolved,
           checks: checks,
           clockDriftMs: effectiveDriftMs,
-          unresolvedWalCount: unresolvedLegs.length,
+          unresolvedWalCount: unresolvedCount,
         ),
       );
       return;

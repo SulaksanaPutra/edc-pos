@@ -53,16 +53,39 @@ class PeripheralHealthBloc extends Bloc<PeripheralHealthEvent, PeripheralHealthS
 
     final edcStream = _edcStatusStream;
     if (edcStream != null) {
-      _edcSubscription = edcStream.listen((EdcConnectionState status) {
-        add(PeripheralEdcHealthUpdated(connectionState: status, message: _edcLabelFor(status)));
-      });
+      _edcSubscription = edcStream.listen(
+        (EdcConnectionState status) {
+          if (!isClosed) {
+            add(PeripheralEdcHealthUpdated(connectionState: status, message: _edcLabelFor(status)));
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!isClosed) {
+            add(
+              const PeripheralEdcHealthUpdated(
+                connectionState: EdcConnectionState.disconnected,
+                message: 'EDC stream interrupted',
+              ),
+            );
+          }
+        },
+      );
     }
 
     final printerStream = _printerStatusStream;
     if (printerStream != null) {
-      _printerSubscription = printerStream.listen((PrinterStatus status) {
-        add(PeripheralPrinterHealthUpdated(status: status));
-      });
+      _printerSubscription = printerStream.listen(
+        (PrinterStatus status) {
+          if (!isClosed) {
+            add(PeripheralPrinterHealthUpdated(status: status));
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!isClosed) {
+            add(const PeripheralPrinterHealthUpdated(status: PrinterStatus.bluetoothTimeout));
+          }
+        },
+      );
     }
 
     await _runQuickCheck(emit);
