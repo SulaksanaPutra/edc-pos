@@ -1,0 +1,101 @@
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/features/payment_execution/application/qris_expiry_guard.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('QrisExpiryGuard enforces 5-min TTL, 5s debounce, and 60s late-webhook grace', () {
+    expect(QrisExpiryGuard.remainingTtlMs(startedMonotonicMs: 1000, nowMonotonicMs: 61000), 240000);
+    expect(QrisExpiryGuard.formatCountdown(240000), '04:00');
+    expect(QrisExpiryGuard.isExpired(startedMonotonicMs: 1000, nowMonotonicMs: 301000), isTrue);
+    expect(
+      QrisExpiryGuard.canManualPoll(lastPollMonotonicMs: 10000, nowMonotonicMs: 14999),
+      isFalse,
+    );
+    expect(
+      QrisExpiryGuard.canManualPoll(lastPollMonotonicMs: 10000, nowMonotonicMs: 15000),
+      isTrue,
+    );
+    expect(
+      QrisExpiryGuard.shouldRecordLateQrisException(
+        expiredAtMonotonicMs: 301000,
+        webhookMonotonicMs: 316000,
+        isTerminalExpired: true,
+      ),
+      isTrue,
+    );
+    expect(
+      QrisExpiryGuard.shouldRecordLateQrisException(
+        expiredAtMonotonicMs: 301000,
+        webhookMonotonicMs: 370000,
+        isTerminalExpired: true,
+      ),
+      isFalse,
+    );
+  });
+
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'renders active QRIS canvas, 00:00 expiry mask, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        var polled = false;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: DynamicQrisExecutionScreen(
+                amountMinor: 55000,
+                remainingTtlMs: 240000,
+                canCheckStatus: true,
+                onCheckStatus: () => polled = true,
+                onCancel: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Expires 04:00'), findsOneWidget);
+        final pollBtn = find.byKey(const ValueKey<String>('qris-check-status-btn'));
+        await tester.ensureVisible(pollBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(pollBtn);
+        await tester.pumpAndSettle();
+        expect(polled, isTrue);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: DynamicQrisExecutionScreen(
+                amountMinor: 55000,
+                remainingTtlMs: 0,
+                canCheckStatus: false,
+                onGenerateNewQr: () {},
+                onCancel: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey<String>('qris-expired-mask')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('qris-expired-banner')), findsOneWidget);
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+}
