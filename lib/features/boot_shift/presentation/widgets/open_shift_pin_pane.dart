@@ -55,7 +55,8 @@ class OpenShiftPinPane extends StatelessWidget {
               title: 'Security Violation: Tampered Device',
               message:
                   state.preFlight.failureReason ??
-                  'Hardware attestation or SIM binding failed. Defensive zeroization is active and this terminal is locked.',
+                  'Hardware attestation or SIM binding failed. '
+                      'Defensive zeroization is active and this terminal is locked.',
               isLiveRegion: true,
             ),
           ],
@@ -83,7 +84,8 @@ class OpenShiftPinPane extends StatelessWidget {
               tone: AegisCalloutTone.critical,
               title: 'Clock Skew Exceeds Policy (>2.0s)',
               message:
-                  'Terminal clock drift is ${state.preFlight.clockDriftMs}ms. Resync server clock to unlock authentication.',
+                  'Terminal clock drift is ${state.preFlight.clockDriftMs}ms. '
+                  'Resync server clock to unlock authentication.',
               isLiveRegion: true,
               action: AegisSecondaryButton(
                 key: const ValueKey<String>('resync-clock-btn'),

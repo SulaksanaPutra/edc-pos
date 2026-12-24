@@ -3,25 +3,13 @@ import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
+import 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:aegistill_mpos/ports/attestation_port.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Signature for verifying a 6-digit cashier PIN against an operator's salted hash.
-typedef PinHashVerifier = bool Function(Operator operator, String pin);
-
-/// Default salted SHA-256 PIN verifier compatible with raw hex and `sha256:` prefixes.
-bool defaultVerifyPinHash(Operator operator, String pin) {
-  final salted = Sha256Hasher.digestHex('${operator.id}:$pin');
-  final plain = Sha256Hasher.digestHex(pin);
-  final stored = operator.pinHash.toLowerCase();
-  return stored == salted ||
-      stored == 'sha256:$salted' ||
-      stored == plain ||
-      stored == 'sha256:$plain';
-}
+export 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier.dart';
 
 /// State controller for Screen 01A (Open Shift & Cashier PIN Authentication).
 ///
@@ -78,6 +66,9 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
       final attestation = await _attestationPort.verifyIntegrity();
 
       final defaultFloat = config?.defaultFloatMinor ?? state.defaultFloatMinor;
+      if (isClosed) {
+        return;
+      }
       final resolvedIdentity = config == null
           ? state.identity
           : OpenShiftTerminalIdentity(
@@ -106,6 +97,9 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
         ),
       );
     } on Object {
+      if (isClosed) {
+        return;
+      }
       emit(
         state.copyWith(
           isLoading: false,
@@ -124,21 +118,37 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
         clearErrorMessage: true,
       ),
     );
-    final attestation = await _attestationPort.verifyIntegrity();
-    if (attestation.deviceClockDriftMs.abs() <= OpenShiftPreFlightSnapshot.maxClockDriftMs) {
-      _dualClock.syncServerTime(attestation.serverEpochMs);
-    }
-    emit(
-      state.copyWith(
-        preFlight: state.preFlight.copyWith(
-          isChecking: false,
-          deviceTrusted: attestation.isDeviceTrusted,
-          simBound: attestation.isSimBound,
-          clockDriftMs: attestation.deviceClockDriftMs,
-          failureReason: attestation.failureReason,
+    try {
+      final attestation = await _attestationPort.verifyIntegrity();
+      if (isClosed) {
+        return;
+      }
+      final isTrusted = attestation.isDeviceTrusted && attestation.isSimBound;
+      if (isTrusted) {
+        _dualClock.syncServerTime(attestation.serverEpochMs);
+      }
+      emit(
+        state.copyWith(
+          preFlight: state.preFlight.copyWith(
+            isChecking: false,
+            deviceTrusted: attestation.isDeviceTrusted,
+            simBound: attestation.isSimBound,
+            clockDriftMs: isTrusted ? _dualClock.clockDriftMs : attestation.deviceClockDriftMs,
+            failureReason: attestation.failureReason,
+          ),
         ),
-      ),
-    );
+      );
+    } on Object {
+      if (isClosed) {
+        return;
+      }
+      emit(
+        state.copyWith(
+          errorMessage: 'Unable to resync server clock. Please retry.',
+          preFlight: state.preFlight.copyWith(isChecking: false),
+        ),
+      );
+    }
   }
 
   void selectOperator(Operator operator) {
@@ -245,43 +255,62 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
       return false;
     }
 
-    final existingShift = await _walRepository.getActiveShift();
-    if (existingShift != null && existingShift.status != ShiftStatus.closed) {
+    try {
+      final existingShift = await _walRepository.getActiveShift();
+      if (isClosed) {
+        return false;
+      }
+      if (existingShift != null && existingShift.status != ShiftStatus.closed) {
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            hasExistingActiveShift: true,
+            errorMessage: 'An active shift is already open on this terminal.',
+          ),
+        );
+        return false;
+      }
+
+      final serverMs = _dualClock.serverSyncedMs;
+      final monotonicMs = _dualClock.monotonicMs;
+      final shift = ShiftSession(
+        id: 'shift-${state.identity.terminalId}-$monotonicMs',
+        terminalId: state.identity.terminalId,
+        batchNumber: _nextBatchNumber,
+        batchStatus: BatchStatus.open,
+        ownerOperatorId: operator.id,
+        activeOperatorId: operator.id,
+        openingFloatMinor: state.openingFloatMinor,
+        status: ShiftStatus.open,
+        openedAtServerMs: serverMs,
+        openedAtMonotonicMs: monotonicMs,
+      );
+
+      await _walRepository.saveShiftSession(shift);
+      if (isClosed) {
+        return false;
+      }
       emit(
         state.copyWith(
           isSubmitting: false,
-          hasExistingActiveShift: true,
-          errorMessage: 'An active shift is already open on this terminal.',
+          enteredPin: '',
+          pinAttemptsFailed: 0,
+          committedShift: shift,
+        ),
+      );
+      _onShiftOpened?.call(shift);
+      return true;
+    } on Object {
+      if (isClosed) {
+        return false;
+      }
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          errorMessage: 'Unable to open shift right now. Please retry.',
         ),
       );
       return false;
     }
-
-    final serverMs = _dualClock.serverSyncedMs;
-    final monotonicMs = _dualClock.monotonicMs;
-    final shift = ShiftSession(
-      id: 'shift-${state.identity.terminalId}-$monotonicMs',
-      terminalId: state.identity.terminalId,
-      batchNumber: _nextBatchNumber,
-      batchStatus: BatchStatus.open,
-      ownerOperatorId: operator.id,
-      activeOperatorId: operator.id,
-      openingFloatMinor: state.openingFloatMinor,
-      status: ShiftStatus.open,
-      openedAtServerMs: serverMs,
-      openedAtMonotonicMs: monotonicMs,
-    );
-
-    await _walRepository.saveShiftSession(shift);
-    emit(
-      state.copyWith(
-        isSubmitting: false,
-        enteredPin: '',
-        pinAttemptsFailed: 0,
-        committedShift: shift,
-      ),
-    );
-    _onShiftOpened?.call(shift);
-    return true;
   }
 }

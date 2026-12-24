@@ -60,6 +60,9 @@ class OpenShiftScreen extends StatelessWidget {
       return;
     }
     final payload = await scanner(context);
+    if (!context.mounted) {
+      return;
+    }
     if (payload != null && payload.isNotEmpty) {
       cubit.selectOperatorByBadgePayload(payload);
     }
