@@ -94,3 +94,11 @@ criteria:
     question: "Are chaos and verification *_runner.dart files free of hardcoded const passed: true result lists?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_no_hardcoded_runner_pass.dart"
     anti_gaming_note: "Prevents stubbed chaos runners from reporting synthetic 100% pass rates."
+
+  - id: STY-12
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_single_idempotency_resolution.dart
+    question: "Do gateway adapters resolve idempotencyKey once per request so HTTP header and JSON body never diverge?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_single_idempotency_resolution.dart"
+    anti_gaming_note: "Prevents double UUIDv7 minting between Idempotency-Key header and JSON payload."

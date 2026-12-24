@@ -62,3 +62,11 @@ criteria:
     question: "Does every ENABLE_CHAOS check in lib/** also enforce !kReleaseMode?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_chaos_release_lock.dart"
     anti_gaming_note: "Blocks release-mode chaos activation even if ENABLE_CHAOS=true is accidentally passed."
+
+  - id: SEC-08
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_uuid_case_normalization.dart
+    question: "Do case-insensitive UUID deduplication guards normalize keys with .toLowerCase() before Set/Map lookup?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_uuid_case_normalization.dart"
+    anti_gaming_note: "Prevents uppercase/lowercase UUIDv7 replay bypasses."
