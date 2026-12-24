@@ -54,3 +54,11 @@ criteria:
     question: "Are interactive UI controls free of empty no-op callbacks (onPressed: () {}, onTap: () {})?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_control_route_coverage.dart"
     anti_gaming_note: "Enforces Anti-Slop C-2 (zero dead controls across all 26 screens)."
+
+  - id: SEC-07
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_chaos_release_lock.dart
+    question: "Does every ENABLE_CHAOS check in lib/** also enforce !kReleaseMode?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_chaos_release_lock.dart"
+    anti_gaming_note: "Blocks release-mode chaos activation even if ENABLE_CHAOS=true is accidentally passed."

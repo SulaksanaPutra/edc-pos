@@ -42,3 +42,11 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app
 - **Security & Anti-Slop (`verifications/checklists/security.yaml`)**: `SEC-01`, `SEC-02`, `SEC-03`, `SEC-04`, `SEC-05`, `SEC-06`
 - **UI/UX & Goldens (`verifications/checklists/ui-ux.yaml`)**: `UI-01`, `UI-02`, `UI-03`, `UI-04`, `UI-05`, `UI-06`
 - **Rigid Coding Style (`verifications/checklists/coding-style.yaml`)**: `STY-01`, `STY-02`, `STY-03`, `STY-04`, `STY-05`, `STY-06`, `STY-07`, `STY-08`
+
+## Hardened Coding-Sense Tier 1 Gates (Additive Deterministic Rules)
+- **STY-09** (`verifications/tier1/style/verify_bloc_async_emit_guard.dart`): Every `emit()` after `await` in `*_bloc.dart` / `*_cubit.dart` must be guarded by `isClosed`.
+- **STY-10** (`verifications/tier1/style/verify_error_handling_hygiene.dart`): Bans silent empty `catch (...) {}` blocks and synchronous `throw` inside non-`async*` `Stream`-returning methods.
+- **STY-11** (`verifications/tier1/style/verify_no_hardcoded_runner_pass.dart`): Bans hardcoded `const` `passed: true` result lists in `*_runner.dart` files.
+- **FIN-08** (`verifications/tier1/financial/verify_variance_abs_aggregation.dart`): Requires `.varianceMinor.abs()` in EOD variance folds so opposite-sign rail discrepancies cannot cancel to `0`.
+- **SEC-07** (`verifications/tier1/security/verify_chaos_release_lock.dart`): Requires `!kReleaseMode` alongside any `ENABLE_CHAOS` check in `lib/**`.
+- **UI-07** (`verifications/tier1/ui/verify_form_field_key_stability.dart`): Bans volatile `ValueKey` paired with `initialValue` on `TextFormField` (prevents focus/cursor drop on keystroke).
