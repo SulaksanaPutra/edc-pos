@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_impl.dart';
+import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
+import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
+import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
@@ -16,11 +18,9 @@ import 'package:aegistill_mpos/domain/enums/order_status.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/discount_mode.dart' as fin;
 import 'package:aegistill_mpos/domain/financial/order_pricing_breakdown.dart';
-import 'package:aegistill_mpos/features/checkout_staging/bloc/checkout_staging_bloc.dart';
-import 'package:aegistill_mpos/features/checkout_staging/bloc/checkout_staging_event.dart';
-import 'package:aegistill_mpos/features/pos_register/bloc/cart_state.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,10 +41,10 @@ final class _FakeConnectivityPort implements ConnectivityPort {
   Future<void> dispose() => _controller.close();
 }
 
-CartState _buildCart(int preRoundingTotalMinor) {
-  return CartState(
-    items: <CartLineItem>[
-      CartLineItem(
+CheckoutCartSnapshot _buildCart(int preRoundingTotalMinor) {
+  return CheckoutCartSnapshot(
+    items: <CheckoutCartLine>[
+      CheckoutCartLine(
         id: 'line-1',
         sku: 'KALA-001',
         name: 'Kopi Susu',
@@ -54,7 +54,7 @@ CartState _buildCart(int preRoundingTotalMinor) {
     ],
     pricing: OrderPricingBreakdown(
       subtotalMinor: preRoundingTotalMinor,
-      discountMode: fin.DiscountMode.none,
+      discountMode: DiscountMode.none,
       discountMinor: 0,
       netTaxableMinor: preRoundingTotalMinor,
       taxMinor: 0,
