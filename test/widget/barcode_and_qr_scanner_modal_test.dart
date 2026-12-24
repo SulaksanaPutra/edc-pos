@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/ui/modals/barcode_and_qr_scanner_modal.dart';
+import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:flutter/material.dart';
