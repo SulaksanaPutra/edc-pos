@@ -1,0 +1,85 @@
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:aegistill_mpos/features/payment_execution/application/edc_card_velocity_guard.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('EdcCardVelocityGuard enforces >3 attempts per 60s monotonic window', () {
+    final guard = EdcCardVelocityGuard();
+    expect(guard.tryRecordAttempt(1000), isTrue);
+    expect(guard.tryRecordAttempt(10000), isTrue);
+    expect(guard.tryRecordAttempt(20000), isTrue);
+    expect(guard.isVelocityLocked(25000), isTrue);
+    expect(guard.tryRecordAttempt(25000), isFalse);
+    expect(guard.remainingLockMs(25000), 36000);
+    expect(guard.isVelocityLocked(61000), isFalse);
+    expect(guard.tryRecordAttempt(61000), isTrue);
+  });
+
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'hard-locks during readingChip and supports idempotent retry on cardRemovedEarly at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: EdcCardExecutionScreen(
+                amountMinor: 111000,
+                phase: EdcCardPhase.readingChip,
+                idempotencyKey: '0195a3f1-0000-7000-8000-000000000060',
+                onCancel: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
+          findsWidgets,
+        );
+
+        String? retriedKey;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: EdcCardExecutionScreen(
+                amountMinor: 111000,
+                phase: EdcCardPhase.cardRemovedEarly,
+                idempotencyKey: '0195a3f1-0000-7000-8000-000000000060',
+                onRetryWithIdempotencyKey: (key) => retriedKey = key,
+                onCancel: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsOneWidget);
+        final retryBtn = find.byKey(const ValueKey<String>('edc-idempotent-retry-btn'));
+        await tester.ensureVisible(retryBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(retryBtn);
+        await tester.pumpAndSettle();
+        expect(retriedKey, '0195a3f1-0000-7000-8000-000000000060');
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+}
