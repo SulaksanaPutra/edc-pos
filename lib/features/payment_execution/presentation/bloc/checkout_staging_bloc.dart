@@ -54,6 +54,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
 
     final isOnline = await _connectivityPort.currentStatus() == ConnectivityState.online;
     final cap = await _loadOfflineCapSnapshot();
+    if (isClosed) return;
     final preRounding = event.cartSnapshot.pricing.preRoundingTotalMinor;
     final receipt = event.receiptNumber ?? 'RCP-${_clock.serverSyncedMs}';
     emit(
@@ -186,6 +187,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     Emitter<CheckoutStagingState> emit,
   ) async {
     final cap = await _loadOfflineCapSnapshot();
+    if (isClosed) return;
     emit(
       state.copyWith(
         isOnline: event.isOnline,
@@ -213,6 +215,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     _lastLockAttemptMonotonicMs = nowMonotonic;
 
     final cap = await _loadOfflineCapSnapshot();
+    if (isClosed) return;
     final rails = _rails(
       queuedCount: cap.queuedCount,
       cumulativeExposureMinor: cap.cumulativeExposureMinor,
@@ -264,10 +267,12 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
         legs: paymentLegs,
       );
     } on Object catch (error) {
+      if (isClosed) return;
       emit(state.copyWith(isLocking: false, errorMessage: 'Failed to lock order in WAL: $error'));
       return;
     }
 
+    if (isClosed) return;
     emit(
       state.copyWith(
         isLocking: false,
