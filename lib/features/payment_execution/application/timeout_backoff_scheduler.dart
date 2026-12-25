@@ -47,7 +47,7 @@ final class TimeoutBackoffScheduler {
 
   /// Advances to the next inquiry attempt when monotonic delay has elapsed.
   bool recordNextAttempt() {
-    if (canForceReversalInquiry) {
+    if (!isDueForNextInquiry) {
       return false;
     }
     _attemptNumber += 1;
