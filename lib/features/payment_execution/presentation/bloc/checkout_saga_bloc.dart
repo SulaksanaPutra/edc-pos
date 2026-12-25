@@ -50,29 +50,37 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
   final CheckoutSagaLedgerWriter _ledgerWriter;
   final CheckoutSagaLegExecutor _legExecutor;
 
+  void _emitFailed(
+    Emitter<CheckoutSagaState> emit,
+    String message, {
+    List<PaymentLeg>? legs,
+    List<LedgerEntry>? entries,
+    String? lastLedgerHash,
+  }) {
+    emit(
+      state.copyWith(
+        status: CheckoutSagaStatus.failed,
+        legs: legs == null ? null : List<PaymentLeg>.unmodifiable(legs),
+        ledgerEntries: entries == null ? null : List<LedgerEntry>.unmodifiable(entries),
+        lastLedgerHash: lastLedgerHash,
+        errorMessage: message,
+      ),
+    );
+  }
+
   Future<void> _onLoaded(CheckoutSagaLoaded event, Emitter<CheckoutSagaState> emit) async {
     emit(state.copyWith(status: CheckoutSagaStatus.loading, clearErrorMessage: true));
     final order = await _walRepository.getOrderById(event.orderId);
     if (isClosed) return;
     if (order == null || order.status != OrderStatus.locked) {
-      emit(
-        state.copyWith(
-          status: CheckoutSagaStatus.failed,
-          errorMessage: 'Order must be locked in WAL before starting payment saga.',
-        ),
-      );
+      _emitFailed(emit, 'Order must be locked in WAL before starting payment saga.');
       return;
     }
     final legs = List<PaymentLeg>.of(await _walRepository.getLegsForOrder(event.orderId))
       ..sort((a, b) => a.legIndex.compareTo(b.legIndex));
     if (isClosed) return;
     if (legs.isEmpty) {
-      emit(
-        state.copyWith(
-          status: CheckoutSagaStatus.failed,
-          errorMessage: 'No staged payment legs found for order.',
-        ),
-      );
+      _emitFailed(emit, 'No staged payment legs found for order.');
       return;
     }
     final existingEntries = await _walRepository.getLedgerEntriesForOrder(event.orderId);
@@ -95,9 +103,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
 
   Future<void> _onStarted(CheckoutSagaStarted event, Emitter<CheckoutSagaState> emit) async {
     final order = state.order;
-    if (order == null || state.legs.isEmpty) {
-      return;
-    }
+    if (order == null || state.legs.isEmpty) return;
     final workingLegs = List<PaymentLeg>.of(state.legs);
     final allEntries = List<LedgerEntry>.of(state.ledgerEntries);
     var hash = state.lastLedgerHash;
@@ -112,9 +118,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     for (var i = 0; i < workingLegs.length; i++) {
       final isFinalLeg = i == workingLegs.length - 1;
       var leg = workingLegs[i];
-      if (leg.fsmState == PaymentLegState.paid) {
-        continue;
-      }
+      if (leg.fsmState == PaymentLegState.paid) continue;
       leg = PaymentLegFsm.applyTransition(
         leg: leg,
         next: PaymentLegState.inFlight,
@@ -140,13 +144,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         if (isClosed) return;
         workingLegs[i] = leg;
         if (leg.fsmState != PaymentLegState.held) {
-          emit(
-            state.copyWith(
-              status: CheckoutSagaStatus.failed,
-              legs: List<PaymentLeg>.unmodifiable(workingLegs),
-              errorMessage: 'Split-tender hold failed for leg ${i + 1}.',
-            ),
-          );
+          _emitFailed(emit, 'Split-tender hold failed for leg ${i + 1}.', legs: workingLegs);
           return;
         }
         final batch = await _ledgerWriter.recordHoldReserve(
@@ -173,25 +171,15 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       workingLegs[i] = leg;
       if (isClosed) return;
       if (leg.fsmState != PaymentLegState.paid) {
-        emit(
-          state.copyWith(
-            status: CheckoutSagaStatus.failed,
-            legs: List<PaymentLeg>.unmodifiable(workingLegs),
-            errorMessage: 'Payment leg ${i + 1} did not reach PAID.',
-          ),
-        );
+        _emitFailed(emit, 'Payment leg ${i + 1} did not reach PAID.', legs: workingLegs);
         return;
       }
       final legMdr = (!mdrApplied && leg.tenderType != TenderType.cash) ? order.mdrMinor : 0;
-      if (legMdr > 0) {
-        mdrApplied = true;
-      }
+      if (legMdr > 0) mdrApplied = true;
       final legRounding = (!roundingApplied && leg.tenderType == TenderType.cash)
           ? order.cashRoundingMinor
           : 0;
-      if (legRounding != 0) {
-        roundingApplied = true;
-      }
+      if (legRounding != 0) roundingApplied = true;
       final batch = await _ledgerWriter.recordCapture(
         order: order,
         leg: leg,
@@ -209,27 +197,17 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     emit(state.copyWith(status: CheckoutSagaStatus.committingHolds));
     for (var i = 0; i < workingLegs.length; i++) {
       var leg = workingLegs[i];
-      if (leg.fsmState != PaymentLegState.held) {
-        continue;
-      }
+      if (leg.fsmState != PaymentLegState.held) continue;
       leg = await _legExecutor.commitHold(leg: leg);
       await _walRepository.updatePaymentLeg(leg);
       if (isClosed) return;
       workingLegs[i] = leg;
       if (leg.fsmState != PaymentLegState.paid) {
-        emit(
-          state.copyWith(
-            status: CheckoutSagaStatus.failed,
-            legs: List<PaymentLeg>.unmodifiable(workingLegs),
-            errorMessage: 'Failed to commit held leg ${i + 1}.',
-          ),
-        );
+        _emitFailed(emit, 'Failed to commit held leg ${i + 1}.', legs: workingLegs);
         return;
       }
       final legMdr = !mdrApplied ? order.mdrMinor : 0;
-      if (legMdr > 0) {
-        mdrApplied = true;
-      }
+      if (legMdr > 0) mdrApplied = true;
       final commitBatch = await _ledgerWriter.recordHoldCommit(
         order: order,
         leg: leg,
@@ -248,14 +226,12 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     if (isClosed) return;
     if (!workingLegs.every((l) => l.fsmState == PaymentLegState.paid) ||
         paidSum != order.totalMinor) {
-      emit(
-        state.copyWith(
-          status: CheckoutSagaStatus.failed,
-          legs: List<PaymentLeg>.unmodifiable(workingLegs),
-          ledgerEntries: List<LedgerEntry>.unmodifiable(allEntries),
-          lastLedgerHash: hash,
-          errorMessage: 'Paid leg sum ($paidSum) does not match order total (${order.totalMinor}).',
-        ),
+      _emitFailed(
+        emit,
+        'Paid leg sum ($paidSum) does not match order total (${order.totalMinor}).',
+        legs: workingLegs,
+        entries: allEntries,
+        lastLedgerHash: hash,
       );
       return;
     }
