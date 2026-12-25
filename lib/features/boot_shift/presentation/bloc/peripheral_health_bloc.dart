@@ -136,6 +136,7 @@ class PeripheralHealthBloc extends Bloc<PeripheralHealthEvent, PeripheralHealthS
     }
 
     final passed = edcState == EdcConnectionState.ready && printerStatus == PrinterStatus.paperOk;
+    if (isClosed) return;
     emit(
       PeripheralHealthState(
         edcState: edcState,

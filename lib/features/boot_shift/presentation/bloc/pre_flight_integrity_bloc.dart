@@ -74,6 +74,7 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
       unresolvedCount = (await _walRepository.getUnresolvedLegs()).length;
     } on Exception {
       _sessionContext.zeroize();
+      if (isClosed) return;
       emit(
         PreFlightIntegrityState(
           overallStatus: PreFlightOverallStatus.fatalLockdown,
