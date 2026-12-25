@@ -139,9 +139,18 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
         );
         return;
       }
-      final nextSeq = result.serverEventSeq > leg.serverEventSeq
-          ? result.serverEventSeq
-          : leg.serverEventSeq + 1;
+      if (result.serverEventSeq <= leg.serverEventSeq) {
+        emit(
+          state.copyWith(
+            phase: BootRecoveryPhase.inquiryFailed,
+            statusMessage: 'Stale gateway status response ignored.',
+            errorMessage:
+                'Gateway event sequence ${result.serverEventSeq} is not newer than local sequence ${leg.serverEventSeq}.',
+          ),
+        );
+        return;
+      }
+      final nextSeq = result.serverEventSeq;
       final transitioned =
           PaymentLegFsm.applyTransition(
             leg: leg,
