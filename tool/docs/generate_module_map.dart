@@ -1,13 +1,6 @@
 import 'dart:io';
 
-const List<String> _layers = <String>[
-  'adapters',
-  'app',
-  'core',
-  'domain',
-  'features',
-  'ports',
-];
+const List<String> _layers = <String>['adapters', 'app', 'core', 'domain', 'features', 'ports'];
 
 void main(List<String> args) {
   final root = _norm(_arg(args, '--root=', Directory.current.path));
@@ -383,9 +376,10 @@ String _detectPackageName(String root) {
   if (!f.existsSync()) {
     return 'aegistill_mpos';
   }
-  return RegExp(r'^name:\s*([a-zA-Z0-9_]+)', multiLine: true)
-          .firstMatch(f.readAsStringSync())
-          ?.group(1) ??
+  return RegExp(
+        r'^name:\s*([a-zA-Z0-9_]+)',
+        multiLine: true,
+      ).firstMatch(f.readAsStringSync())?.group(1) ??
       'aegistill_mpos';
 }
 

@@ -25,11 +25,7 @@ void main(List<String> args) {
     '--snapshot-out=',
     '$root/drift_schemas/drift_schema_v$schemaVersion.json',
   );
-  final erdOut = _resolveArg(
-    args,
-    '--erd-out=',
-    '$root/docs/generated/erd.md',
-  );
+  final erdOut = _resolveArg(args, '--erd-out=', '$root/docs/generated/erd.md');
 
   final schemaFile = File(schemaPath);
   if (!schemaFile.existsSync()) {
@@ -46,21 +42,13 @@ void main(List<String> args) {
     exit(1);
   }
 
-  final snapshotJson = renderSchemaSnapshotJson(
-    schemaVersion: schemaVersion,
-    tables: tables,
-  );
-  final erdMarkdown = renderMermaidErd(
-    schemaVersion: schemaVersion,
-    tables: tables,
-  );
+  final snapshotJson = renderSchemaSnapshotJson(schemaVersion: schemaVersion, tables: tables);
+  final erdMarkdown = renderMermaidErd(schemaVersion: schemaVersion, tables: tables);
 
   _writeFileEnsuringParent(snapshotOut, snapshotJson);
   _writeFileEnsuringParent(erdOut, erdMarkdown);
 
-  stdout.writeln(
-    'Generated ERD (${tables.length} tables) -> $erdOut and $snapshotOut',
-  );
+  stdout.writeln('Generated ERD (${tables.length} tables) -> $erdOut and $snapshotOut');
 }
 
 class ErdColumn {
@@ -87,11 +75,7 @@ class ErdColumn {
   final String? onDelete;
 
   Map<String, Object> toSortedJson() {
-    final map = <String, Object>{
-      'name': name,
-      'nullable': nullable,
-      'primaryKey': primaryKey,
-    };
+    final map = <String, Object>{'name': name, 'nullable': nullable, 'primaryKey': primaryKey};
     final currentEnum = enumType;
     if (currentEnum != null) {
       map['enumType'] = currentEnum;
@@ -126,11 +110,11 @@ class ErdTable {
   final List<ErdColumn> columns;
 
   Map<String, Object> toSortedJson() => <String, Object>{
-        'className': className,
-        'columns': columns.map((c) => c.toSortedJson()).toList(),
-        'name': name,
-        'primaryKey': primaryKey,
-      };
+    'className': className,
+    'columns': columns.map((c) => c.toSortedJson()).toList(),
+    'name': name,
+    'primaryKey': primaryKey,
+  };
 }
 
 class _ErdRelation {
@@ -225,14 +209,7 @@ List<ErdTable> _parseSchemaSnapshotJson(String rawJson) {
       }
     }
     cols.sort((a, b) => a.name.compareTo(b.name));
-    tables.add(
-      ErdTable(
-        name: tableName,
-        className: className,
-        primaryKey: pks,
-        columns: cols,
-      ),
-    );
+    tables.add(ErdTable(name: tableName, className: className, primaryKey: pks, columns: cols));
   }
 
   tables.sort((a, b) => a.name.compareTo(b.name));
@@ -319,24 +296,14 @@ List<ErdTable> _parseDriftTableSource(String source) {
     }
 
     cols.sort((a, b) => a.name.compareTo(b.name));
-    tables.add(
-      ErdTable(
-        name: tableName,
-        className: className,
-        primaryKey: pks,
-        columns: cols,
-      ),
-    );
+    tables.add(ErdTable(name: tableName, className: className, primaryKey: pks, columns: cols));
   }
 
   tables.sort((a, b) => a.name.compareTo(b.name));
   return tables;
 }
 
-String renderSchemaSnapshotJson({
-  required int schemaVersion,
-  required List<ErdTable> tables,
-}) {
+String renderSchemaSnapshotJson({required int schemaVersion, required List<ErdTable> tables}) {
   final payload = <String, Object>{
     'schemaVersion': schemaVersion,
     'tables': tables.map((t) => t.toSortedJson()).toList(),
@@ -345,10 +312,7 @@ String renderSchemaSnapshotJson({
   return '$encoded\n';
 }
 
-String renderMermaidErd({
-  required int schemaVersion,
-  required List<ErdTable> tables,
-}) {
+String renderMermaidErd({required int schemaVersion, required List<ErdTable> tables}) {
   final out = StringBuffer()
     ..writeln('# Database Entity-Relationship Diagram (Generated)')
     ..writeln()

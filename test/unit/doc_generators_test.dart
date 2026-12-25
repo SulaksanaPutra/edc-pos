@@ -3,7 +3,32 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+String _resolveDartExecutable() {
+  final envDart = Platform.environment['DART_EXECUTABLE'];
+  if (envDart != null && envDart.isNotEmpty && File(envDart).existsSync()) {
+    return envDart;
+  }
+  final resolved = Platform.resolvedExecutable;
+  final sep = Platform.pathSeparator;
+  final base = resolved.split(sep).last.toLowerCase();
+  if (base == 'dart' || base == 'dart.exe') {
+    return resolved;
+  }
+  final marker = '${sep}cache$sep';
+  final idx = resolved.indexOf(marker);
+  if (idx != -1) {
+    final prefix = resolved.substring(0, idx + marker.length);
+    final candidate = '${prefix}dart-sdk${sep}bin${sep}dart${Platform.isWindows ? '.exe' : ''}';
+    if (File(candidate).existsSync()) {
+      return candidate;
+    }
+  }
+  return 'dart';
+}
+
 void main() {
+  final dartBin = _resolveDartExecutable();
+
   group('ADR-0005 deterministic doc generators', () {
     test('ERD generator extracts 12 Drift tables with zero-byte repeat diff', () {
       final tmp = Directory.systemTemp.createTempSync('aegis_erd_test_');
@@ -11,7 +36,7 @@ void main() {
       final snap = '${tmp.path}/drift_schema_v1.json';
       final erd = '${tmp.path}/erd.md';
 
-      final run1 = Process.runSync('dart', <String>[
+      final run1 = Process.runSync(dartBin, <String>[
         'run',
         'tool/docs/generate_erd.dart',
         '--root=${Directory.current.path}',
@@ -22,7 +47,7 @@ void main() {
       final erd1 = File(erd).readAsStringSync();
       final snap1 = File(snap).readAsStringSync();
 
-      final run2 = Process.runSync('dart', <String>[
+      final run2 = Process.runSync(dartBin, <String>[
         'run',
         'tool/docs/generate_erd.dart',
         '--root=${Directory.current.path}',
@@ -66,7 +91,7 @@ void main() {
       _write('${tmp.path}/lib/features/eod/d.dart', 'class D {}\n');
 
       final out = '${tmp.path}/docs/generated/module-map.md';
-      final run1 = Process.runSync('dart', <String>[
+      final run1 = Process.runSync(dartBin, <String>[
         'run',
         'tool/docs/generate_module_map.dart',
         '--root=${tmp.path}',
@@ -75,7 +100,7 @@ void main() {
       expect(run1.exitCode, 0, reason: '${run1.stdout}\n${run1.stderr}');
       final first = File(out).readAsStringSync();
 
-      final run2 = Process.runSync('dart', <String>[
+      final run2 = Process.runSync(dartBin, <String>[
         'run',
         'tool/docs/generate_module_map.dart',
         '--root=${tmp.path}',
@@ -88,7 +113,7 @@ void main() {
       expect(first, contains('ARCH-04'));
       expect(first, contains('Circular import detected'));
 
-      final strict = Process.runSync('dart', <String>[
+      final strict = Process.runSync(dartBin, <String>[
         'run',
         'tool/docs/generate_module_map.dart',
         '--root=${tmp.path}',
