@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/adapters/chaos/fault_injection_registry.dart';
+import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
