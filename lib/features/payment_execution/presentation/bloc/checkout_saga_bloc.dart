@@ -165,6 +165,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       leg = await _legExecutor.captureLeg(order: order, leg: leg);
       await _walRepository.updatePaymentLeg(leg);
       workingLegs[i] = leg;
+      if (isClosed) return;
       if (leg.fsmState != PaymentLegState.paid) {
         emit(
           state.copyWith(
@@ -198,6 +199,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       hash = batch.lastHash;
     }
 
+    if (isClosed) return;
     emit(state.copyWith(status: CheckoutSagaStatus.committingHolds));
     for (var i = 0; i < workingLegs.length; i++) {
       var leg = workingLegs[i];
@@ -236,6 +238,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     final paidSum = workingLegs
         .where((l) => l.fsmState == PaymentLegState.paid)
         .fold<int>(0, (sum, l) => sum + l.amountMinor);
+    if (isClosed) return;
     if (!workingLegs.every((l) => l.fsmState == PaymentLegState.paid) ||
         paidSum != order.totalMinor) {
       emit(
@@ -260,6 +263,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       lineItems: const <OrderLineItem>[],
       legs: workingLegs,
     );
+    if (isClosed) return;
     emit(
       state.copyWith(
         status: CheckoutSagaStatus.completed,
@@ -299,6 +303,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       updatedAtServerMs: _dualClock.serverSyncedMs,
     ).copyWith(approvalCode: event.approvalCode ?? currentLeg.approvalCode);
     await _walRepository.updatePaymentLeg(updatedLeg);
+    if (isClosed) return;
     final updatedLegs = List<PaymentLeg>.of(state.legs)..[idx] = updatedLeg;
     emit(state.copyWith(legs: List<PaymentLeg>.unmodifiable(updatedLegs)));
   }
