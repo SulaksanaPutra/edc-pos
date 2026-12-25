@@ -21,6 +21,7 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     emit(state.copyWith(status: CatalogStatus.loading, clearErrorMessage: true));
     try {
       final items = await _walRepository.getActiveCatalogItems();
+      if (isClosed) return;
       final activeItems = items.where((item) => item.isActive).toList(growable: false);
       emit(
         state.copyWith(
@@ -36,6 +37,7 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
         ),
       );
     } on Exception catch (error) {
+      if (isClosed) return;
       emit(state.copyWith(status: CatalogStatus.failure, errorMessage: error.toString()));
     }
   }

@@ -113,6 +113,16 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     String? affectedShiftId;
     HeldOrderSnapshot? snapshot;
     await _db.transaction(() async {
+      final row = await _db
+          .customSelect(
+            'SELECT * FROM orders '
+            "WHERE id = ? AND status = 'draft' AND note IS NOT NULL LIMIT 1",
+            variables: <Variable<Object>>[Variable.withString(heldOrderId)],
+          )
+          .getSingleOrNull();
+      if (row == null) {
+        return;
+      }
       if (parkCurrentOrder != null &&
           parkCurrentLineItems != null &&
           parkCurrentLineItems.isNotEmpty) {
@@ -123,17 +133,6 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
         );
         await _insertHeldOrder(normalized, parkCurrentLineItems);
         affectedShiftId = normalized.shiftId;
-      }
-
-      final row = await _db
-          .customSelect(
-            'SELECT * FROM orders '
-            "WHERE id = ? AND status = 'draft' AND note IS NOT NULL LIMIT 1",
-            variables: <Variable<Object>>[Variable.withString(heldOrderId)],
-          )
-          .getSingleOrNull();
-      if (row == null) {
-        return;
       }
       final order = _mapOrder(row);
       final items = await getLineItemsForOrder(order.id);

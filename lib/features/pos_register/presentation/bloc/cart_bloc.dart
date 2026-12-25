@@ -181,6 +181,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final draftLineItems = _builder.toOrderLineItems(draftOrder.id, state.items);
     await _heldOrderRepo.parkHeldOrder(order: draftOrder, lineItems: draftLineItems);
     final orders = await _heldOrderRepo.getHeldOrders(shiftId);
+    if (isClosed) return;
     emit(
       state.copyWith(
         items: const <CartLineItem>[],
@@ -217,6 +218,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       parkCurrentOrder: parkOrder,
       parkCurrentLineItems: parkLineItems,
     );
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
     if (snapshot == null) {
       emit(state.copyWith(errorMessage: 'Held order not found.'));
       return;
@@ -236,6 +243,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         .toList(growable: false);
     final restoredMode = snapshot.order.discountMode;
     final orders = await _heldOrderRepo.getHeldOrders(shiftId);
+    if (isClosed) return;
     emit(
       state.copyWith(
         items: restoredItems,
@@ -259,11 +267,18 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       orderId: event.heldOrderId,
       nowServerMs: _clock.serverSyncedMs,
     );
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
+    if (isClosed) return;
     if (!discarded) {
       emit(state.copyWith(errorMessage: 'Held order not found.'));
       return;
     }
     final orders = await _heldOrderRepo.getHeldOrders(shiftId);
+    if (isClosed) return;
     emit(
       state.copyWith(heldOrdersCount: orders.length, heldOrders: orders, clearErrorMessage: true),
     );
