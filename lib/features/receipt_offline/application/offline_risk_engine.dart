@@ -60,6 +60,9 @@ class OfflineRiskEngine {
     if (!isRailOfflineEligible(rail)) {
       return 'ERR_OFFLINE_RAIL_UNSUPPORTED';
     }
+    if (amountMinor <= 0) {
+      return 'ERR_OFFLINE_INVALID_AMOUNT';
+    }
     if (amountMinor > maxPerTxnMinor) {
       return 'ERR_OFFLINE_PER_TXN_CAP';
     }
