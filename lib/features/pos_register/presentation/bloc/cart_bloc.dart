@@ -49,6 +49,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onStarted(CartStarted event, Emitter<CartState> emit) async {
     await _heldCountSubscription?.cancel();
     final initialOrders = await _heldOrderRepo.getHeldOrders(shiftId);
+    if (isClosed) return;
     emit(
       state.copyWith(
         heldOrdersCount: initialOrders.length,
