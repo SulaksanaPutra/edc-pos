@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'dart:async';
 
 /// High-level grouping of ADR-0004 runtime-injectable chaos faults.
@@ -108,7 +109,7 @@ class FaultInjectionRegistry {
   }
 
   /// Compile-time flag indicating whether chaos mode is enabled in this build.
-  static const bool isChaosBuildEnabled = bool.fromEnvironment('ENABLE_CHAOS');
+  static const bool isChaosBuildEnabled = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
 
   final Set<ChaosFaultId> _armed = <ChaosFaultId>{};
   final StreamController<Set<ChaosFaultId>> _changesController =
