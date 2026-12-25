@@ -5,10 +5,7 @@ import '../lib/gate_utils.dart';
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final pkg = detectPackageName(root);
-  final files = [
-    ...listDartFiles(root, 'lib/domain'),
-    ...listDartFiles(root, 'lib/ports'),
-  ];
+  final files = [...listDartFiles(root, 'lib/domain'), ...listDartFiles(root, 'lib/ports')];
   final violations = <GateViolation>[];
   final forbiddenPackages = [
     'dart:io',
@@ -30,8 +27,7 @@ void main(List<String> args) {
               ruleId: 'ARCH-02',
               file: rel,
               line: imp.line,
-              message:
-                  'Pure domain/ports layer cannot import $prefix (${imp.uri})',
+              message: 'Pure domain/ports layer cannot import $prefix (${imp.uri})',
             ),
           );
         }

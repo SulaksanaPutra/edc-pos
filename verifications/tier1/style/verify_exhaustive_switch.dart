@@ -4,10 +4,7 @@ import '../lib/gate_utils.dart';
 /// so Dart 3 enforces compile-time exhaustiveness on all enums and sealed classes.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
-  final files = [
-    ...listDartFiles(root, 'lib/domain'),
-    ...listDartFiles(root, 'lib/features'),
-  ];
+  final files = [...listDartFiles(root, 'lib/domain'), ...listDartFiles(root, 'lib/features')];
   final violations = <GateViolation>[];
   final defaultCaseRx = RegExp(r'(?:^|[\s{;])(?:default\s*:|_\s*=>)');
 
@@ -16,12 +13,15 @@ void main(List<String> args) {
     final lines = stripDartCommentsPreservingLines(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       if (defaultCaseRx.hasMatch(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'STY-06',
-          file: rel,
-          line: i + 1,
-          message: 'switch default: branch forbidden (enumerate all enum/sealed cases for Dart 3 exhaustiveness)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'STY-06',
+            file: rel,
+            line: i + 1,
+            message:
+                'switch default: branch forbidden (enumerate all enum/sealed cases for Dart 3 exhaustiveness)',
+          ),
+        );
       }
     }
   }

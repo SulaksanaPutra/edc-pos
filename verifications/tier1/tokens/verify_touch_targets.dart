@@ -17,22 +17,28 @@ void main(List<String> args) {
     final clean = stripDartCommentsPreservingLines(file.readAsStringSync());
     final matches = heightRx.allMatches(clean).toList();
     if (matches.isEmpty) {
-      violations.add(GateViolation(
-        ruleId: 'TOK-06',
-        file: rel,
-        line: 1,
-        message: 'No explicit height/minHeight >= 48.0 found on primary cashier primitive',
-      ));
+      violations.add(
+        GateViolation(
+          ruleId: 'TOK-06',
+          file: rel,
+          line: 1,
+          message: 'No explicit height/minHeight >= 48.0 found on primary cashier primitive',
+        ),
+      );
       continue;
     }
-    final maxVal = matches.map((m) => double.tryParse(m.group(1)!) ?? 0).reduce((a, b) => a > b ? a : b);
+    final maxVal = matches
+        .map((m) => double.tryParse(m.group(1)!) ?? 0)
+        .reduce((a, b) => a > b ? a : b);
     if (maxVal < 48.0) {
-      violations.add(GateViolation(
-        ruleId: 'TOK-06',
-        file: rel,
-        line: 1,
-        message: 'Touch target height $maxVal is below the mandatory 48.0dp floor',
-      ));
+      violations.add(
+        GateViolation(
+          ruleId: 'TOK-06',
+          file: rel,
+          line: 1,
+          message: 'Touch target height $maxVal is below the mandatory 48.0dp floor',
+        ),
+      );
     }
   }
 

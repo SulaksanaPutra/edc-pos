@@ -12,12 +12,15 @@ void main(List<String> args) {
     final clean = stripCommentsAndStrings(file.readAsStringSync());
     for (final span in findBalancedConstructorSpans(clean, 'TextStyle')) {
       if (fontSizeRx.hasMatch(span.body)) {
-        violations.add(GateViolation(
-          ruleId: 'TOK-03',
-          file: rel,
-          line: lineNumberAtOffset(clean, span.offset),
-          message: 'Raw TextStyle(fontSize: ...) forbidden in features (use AegisTypography.* or textTheme)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'TOK-03',
+            file: rel,
+            line: lineNumberAtOffset(clean, span.offset),
+            message:
+                'Raw TextStyle(fontSize: ...) forbidden in features (use AegisTypography.* or textTheme)',
+          ),
+        );
       }
     }
   }

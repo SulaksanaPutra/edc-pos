@@ -10,7 +10,10 @@ void main(List<String> args) {
     (RegExp(r'\bDio(?:\.new)?\s*\('), 'Direct Dio HTTP client instantiation in UI widget'),
     (RegExp(r'\bSharedPreferences\b'), 'Direct SharedPreferences access in UI widget'),
     (RegExp(r'package:drift/'), 'Direct Drift database import in UI widget'),
-    (RegExp(r'\*\s*0\.11\b|\*\s*11\s*/\s*100\b'), 'Inline PPN 11% tax arithmetic in UI widget (must use CalculateCartTotals usecase)'),
+    (
+      RegExp(r'\*\s*0\.11\b|\*\s*11\s*/\s*100\b'),
+      'Inline PPN 11% tax arithmetic in UI widget (must use CalculateCartTotals usecase)',
+    ),
   ];
 
   for (final file in files) {

@@ -23,13 +23,14 @@ Future<void> main(List<String> args) async {
     exit(2);
   }
 
-  final specs = checklistDir
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.yaml'))
-      .map((f) => parseChecklistYaml(f.readAsStringSync()))
-      .toList()
-    ..sort((a, b) => a.aspect.compareTo(b.aspect));
+  final specs =
+      checklistDir
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.yaml'))
+          .map((f) => parseChecklistYaml(f.readAsStringSync()))
+          .toList()
+        ..sort((a, b) => a.aspect.compareTo(b.aspect));
 
   List<ChecklistSpec> selected;
   if (strict || requestedAspect == null) {
@@ -47,7 +48,9 @@ Future<void> main(List<String> args) async {
   } else {
     selected = specs.where((s) => s.aspect == requestedAspect).toList();
     if (selected.isEmpty) {
-      stderr.writeln('Unknown aspect "$requestedAspect". Available: ${specs.map((s) => s.aspect).join(', ')}');
+      stderr.writeln(
+        'Unknown aspect "$requestedAspect". Available: ${specs.map((s) => s.aspect).join(', ')}',
+      );
       exit(2);
     }
   }
@@ -64,20 +67,27 @@ Future<void> main(List<String> args) async {
     }
   }
 
-  stdout.writeln('=== AegisTill Tier 1 Gate (${strict ? "STRICT" : requestedAspect ?? "ALL"}) — ${tier1Criteria.length} checks ===');
+  stdout.writeln(
+    '=== AegisTill Tier 1 Gate (${strict ? "STRICT" : requestedAspect ?? "ALL"}) — ${tier1Criteria.length} checks ===',
+  );
 
   var failed = 0;
   for (final c in tier1Criteria) {
     ProcessResult res;
     if (c.verifier.startsWith('cmd:')) {
       final parts = c.verifier.substring(4).split(RegExp(r'\s+'));
-      res = await Process.run(parts.first, parts.sublist(1), workingDirectory: root, runInShell: true);
-    } else {
       res = await Process.run(
-        Platform.resolvedExecutable,
-        ['run', '$root/${c.verifier}', '--root=$root'],
+        parts.first,
+        parts.sublist(1),
         workingDirectory: root,
+        runInShell: true,
       );
+    } else {
+      res = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        '$root/${c.verifier}',
+        '--root=$root',
+      ], workingDirectory: root);
     }
 
     if (res.exitCode == 0) {

@@ -23,22 +23,28 @@ void main(List<String> args) {
     final lines = stripDartCommentsPreservingLines(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       for (final m in typedefFloatMoneyRx.allMatches(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'FIN-01',
-          file: rel,
-          line: i + 1,
-          message: 'Floating-point monetary typedef "${m.group(1)}" forbidden (use int or MoneyIdr)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'FIN-01',
+            file: rel,
+            line: i + 1,
+            message:
+                'Floating-point monetary typedef "${m.group(1)}" forbidden (use int or MoneyIdr)',
+          ),
+        );
       }
       for (final m in floatMoneyRx.allMatches(lines[i])) {
         final ident = m.group(1)!;
         if (allowedRateSuffix.hasMatch(ident)) continue;
-        violations.add(GateViolation(
-          ruleId: 'FIN-01',
-          file: rel,
-          line: i + 1,
-          message: 'Floating-point monetary field "$ident" forbidden (use int minor units or MoneyIdr)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'FIN-01',
+            file: rel,
+            line: i + 1,
+            message:
+                'Floating-point monetary field "$ident" forbidden (use int minor units or MoneyIdr)',
+          ),
+        );
       }
     }
   }

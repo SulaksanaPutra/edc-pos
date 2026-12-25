@@ -12,12 +12,15 @@ void main(List<String> args) {
     final lines = stripDartCommentsPreservingLines(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       if (rawRpRx.hasMatch(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'TOK-04',
-          file: rel,
-          line: i + 1,
-          message: 'Raw "Rp " currency formatting forbidden in features (use AegisCurrencyText with int minor units)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'TOK-04',
+            file: rel,
+            line: i + 1,
+            message:
+                'Raw "Rp " currency formatting forbidden in features (use AegisCurrencyText with int minor units)',
+          ),
+        );
       }
     }
   }
@@ -30,12 +33,14 @@ void main(List<String> args) {
     if (f.existsSync()) {
       final clean = stripDartCommentsPreservingLines(f.readAsStringSync());
       if (!clean.contains('tabularFigures()')) {
-        violations.add(GateViolation(
-          ruleId: 'TOK-04',
-          file: rel,
-          line: 1,
-          message: 'Primitive must declare FontFeature.tabularFigures()',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'TOK-04',
+            file: rel,
+            line: 1,
+            message: 'Primitive must declare FontFeature.tabularFigures()',
+          ),
+        );
       }
     }
   }

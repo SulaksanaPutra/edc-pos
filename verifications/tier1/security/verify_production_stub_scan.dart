@@ -8,7 +8,10 @@ void main(List<String> args) {
   final stubPatterns = <(RegExp, String)>[
     (RegExp(r'(?://|/\*).*?\b(?:TODO|FIXME)\b'), 'Unresolved TODO/FIXME marker in lib/'),
     (RegExp(r'\bUnimplementedError\s*\('), 'UnimplementedError stub in lib/'),
-    (RegExp(r'''throw\s+['"]not implemented['"]''', caseSensitive: false), 'Placeholder throw stub in lib/'),
+    (
+      RegExp(r'''throw\s+['"]not implemented['"]''', caseSensitive: false),
+      'Placeholder throw stub in lib/',
+    ),
   ];
 
   for (final file in files) {
