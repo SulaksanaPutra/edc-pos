@@ -50,10 +50,11 @@ final class IdempotencyGuard {
       if (!isValidUuidV7(explicitKey)) {
         return IdempotencyDecision.invalidKey(key: explicitKey);
       }
-      if (_usedKeys.contains(explicitKey)) {
-        return IdempotencyDecision.duplicateKey(key: explicitKey);
+      final normalizedKey = explicitKey.toLowerCase();
+      if (_usedKeys.contains(normalizedKey)) {
+        return IdempotencyDecision.duplicateKey(key: normalizedKey);
       }
-      resolvedKey = explicitKey;
+      resolvedKey = normalizedKey;
     } else {
       resolvedKey = _mintUniqueUuidV7();
     }
@@ -64,7 +65,7 @@ final class IdempotencyGuard {
   }
 
   /// Returns whether [key] has already been registered by this guard.
-  bool hasSeenKey(String key) => _usedKeys.contains(key);
+  bool hasSeenKey(String key) => _usedKeys.contains(key.toLowerCase());
 
   /// Clears the monotonic debounce marker for [intentScope] without forgetting
   /// previously issued idempotency keys.
@@ -73,9 +74,9 @@ final class IdempotencyGuard {
   }
 
   String _mintUniqueUuidV7() {
-    var candidate = _uuid.v7();
+    var candidate = _uuid.v7().toLowerCase();
     while (_usedKeys.contains(candidate)) {
-      candidate = _uuid.v7();
+      candidate = _uuid.v7().toLowerCase();
     }
     return candidate;
   }
