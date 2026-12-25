@@ -17,11 +17,7 @@ final class PortMember {
 
 /// Parsed representation of a single Hexagonal port interface declaration.
 final class PortContract {
-  const PortContract({
-    required this.name,
-    required this.filePath,
-    required this.members,
-  });
+  const PortContract({required this.name, required this.filePath, required this.members});
 
   final String name;
   final String filePath;
@@ -69,12 +65,9 @@ void main(List<String> args) {
 /// renders deterministic Markdown with zero timestamps.
 String generatePortContractsMarkdown(String portsDirPath) {
   final directory = Directory(portsDirPath);
-  final dartFiles = directory
-      .listSync()
-      .whereType<File>()
-      .where((file) => file.path.endsWith('.dart'))
-      .toList()
-    ..sort((a, b) => _normalizePath(a.path).compareTo(_normalizePath(b.path)));
+  final dartFiles =
+      directory.listSync().whereType<File>().where((file) => file.path.endsWith('.dart')).toList()
+        ..sort((a, b) => _normalizePath(a.path).compareTo(_normalizePath(b.path)));
 
   final contracts = <PortContract>[];
   for (final file in dartFiles) {
@@ -89,7 +82,9 @@ String generatePortContractsMarkdown(String portsDirPath) {
     ..writeln('# Hexagonal Port Contracts')
     ..writeln()
     ..writeln('> Generated deterministically by `tool/docs/generate_port_contracts.dart`.')
-    ..writeln('> Do not edit manually. Contains zero timestamps so repeated runs produce zero-byte diffs.')
+    ..writeln(
+      '> Do not edit manually. Contains zero timestamps so repeated runs produce zero-byte diffs.',
+    )
     ..writeln()
     ..writeln('## Summary')
     ..writeln()
@@ -97,9 +92,7 @@ String generatePortContractsMarkdown(String portsDirPath) {
     ..writeln('|---|---|---|');
 
   for (final contract in contracts) {
-    buffer.writeln(
-      '| `${contract.name}` | `${contract.filePath}` | ${contract.members.length} |',
-    );
+    buffer.writeln('| `${contract.name}` | `${contract.filePath}` | ${contract.members.length} |');
   }
 
   for (final contract in contracts) {
@@ -124,10 +117,7 @@ String generatePortContractsMarkdown(String portsDirPath) {
 
 /// Extracts all `abstract interface class` and `abstract class` port
 /// declarations from Dart [source] text without external packages.
-List<PortContract> extractPortContracts(
-  String source, {
-  required String filePath,
-}) {
+List<PortContract> extractPortContracts(String source, {required String filePath}) {
   final stripped = _stripComments(source);
   final classPattern = RegExp(
     r'\babstract\s+(?:interface\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{',
@@ -145,16 +135,9 @@ List<PortContract> extractPortContracts(
       continue;
     }
     final body = stripped.substring(openBraceIndex + 1, closeBraceIndex);
-    final members = _parseClassMembers(body)
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final members = _parseClassMembers(body)..sort((a, b) => a.name.compareTo(b.name));
 
-    contracts.add(
-      PortContract(
-        name: className,
-        filePath: filePath,
-        members: members,
-      ),
-    );
+    contracts.add(PortContract(name: className, filePath: filePath, members: members));
   }
   return contracts;
 }
@@ -202,9 +185,7 @@ List<PortMember> _parseClassMembers(String body) {
 PortMember? _parseMemberSignature(String raw) {
   final cleaned = raw.replaceAll(RegExp(r'^@\w+(?:\([^)]*\))?\s*'), '');
 
-  final getterMatch = RegExp(
-    r'^(.+?)\s+get\s+([A-Za-z_][A-Za-z0-9_]*)$',
-  ).firstMatch(cleaned);
+  final getterMatch = RegExp(r'^(.+?)\s+get\s+([A-Za-z_][A-Za-z0-9_]*)$').firstMatch(cleaned);
   if (getterMatch != null) {
     final returnType = _normalizeWhitespace(getterMatch.group(1) ?? '');
     final name = getterMatch.group(2) ?? '';
@@ -229,9 +210,7 @@ PortMember? _parseMemberSignature(String raw) {
   }
 
   final name = nameMatch.group(1) ?? '';
-  final returnType = _normalizeWhitespace(
-    prefix.substring(0, nameMatch.start),
-  );
+  final returnType = _normalizeWhitespace(prefix.substring(0, nameMatch.start));
   final normalizedParams = _normalizeParams(paramsPart);
   final signature = returnType.isEmpty
       ? '$name$normalizedParams;'
@@ -344,8 +323,7 @@ int _findMatchingBrace(String source, int openIndex) {
   return -1;
 }
 
-String _normalizeWhitespace(String input) =>
-    input.replaceAll(RegExp(r'\s+'), ' ').trim();
+String _normalizeWhitespace(String input) => input.replaceAll(RegExp(r'\s+'), ' ').trim();
 
 String _normalizePath(String path) => path.replaceAll(r'\', '/');
 

@@ -64,8 +64,7 @@ OpenApiValidationResult validateOpenApiYaml(String content) {
   final errors = <String>[];
   final lines = content.split('\n');
 
-  final versionMatch = RegExp(r'^openapi:\s*(\S+)\s*$', multiLine: true)
-      .firstMatch(content);
+  final versionMatch = RegExp(r'^openapi:\s*(\S+)\s*$', multiLine: true).firstMatch(content);
   if (versionMatch == null) {
     errors.add('Missing top-level openapi version field.');
   } else {
@@ -91,8 +90,7 @@ OpenApiValidationResult validateOpenApiYaml(String content) {
 
   final componentsBlock = _extractTopLevelBlock(lines, 'components:');
   final definedSchemas = _extractSubsectionKeys(componentsBlock, 'schemas:');
-  final definedParameters =
-      _extractSubsectionKeys(componentsBlock, 'parameters:');
+  final definedParameters = _extractSubsectionKeys(componentsBlock, 'parameters:');
 
   final pathsBlock = _extractTopLevelBlock(lines, 'paths:');
   final pathEntries = _splitIndentedSections(pathsBlock, indent: 2);
@@ -146,10 +144,8 @@ OpenApiValidationResult validateOpenApiYaml(String content) {
         continue;
       }
       final propText = prop.value.join('\n');
-      final typeMatch = RegExp(r'^\s+type:\s*(\S+)', multiLine: true)
-          .firstMatch(propText);
-      final formatMatch = RegExp(r'^\s+format:\s*(\S+)', multiLine: true)
-          .firstMatch(propText);
+      final typeMatch = RegExp(r'^\s+type:\s*(\S+)', multiLine: true).firstMatch(propText);
+      final formatMatch = RegExp(r'^\s+format:\s*(\S+)', multiLine: true).firstMatch(propText);
       if (typeMatch?.group(1) != 'integer') {
         errors.add(
           'Monetary field $schemaName.$propName must have type: integer '
@@ -165,7 +161,9 @@ OpenApiValidationResult validateOpenApiYaml(String content) {
     }
   }
 
-  final refPattern = RegExp(r'''\$ref:\s*['"]?#/components/(schemas|parameters)/([A-Za-z0-9_]+)['"]?''');
+  final refPattern = RegExp(
+    r'''\$ref:\s*['"]?#/components/(schemas|parameters)/([A-Za-z0-9_]+)['"]?''',
+  );
   for (final match in refPattern.allMatches(content)) {
     final kind = match.group(1) ?? '';
     final target = match.group(2) ?? '';
@@ -237,10 +235,7 @@ Set<String> _extractSubsectionKeys(List<String> blockLines, String header) {
   return _splitIndentedSections(subLines, indent: minIndent).keys.toSet();
 }
 
-Map<String, List<String>> _splitIndentedSections(
-  List<String> lines, {
-  required int indent,
-}) {
+Map<String, List<String>> _splitIndentedSections(List<String> lines, {required int indent}) {
   final sections = <String, List<String>>{};
   String? currentKey;
   for (final line in lines) {
