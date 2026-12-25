@@ -174,6 +174,7 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
       resolvedAtServerMs: nowServerMs,
     );
     await _walRepository.saveExceptionEvent(auditEvent);
+    if (isClosed) return false;
 
     _stopTicker();
     final updatedNonces = Set<String>.unmodifiable(<String>{...state.usedNonces, payload.nonce});
