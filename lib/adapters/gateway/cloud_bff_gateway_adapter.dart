@@ -64,13 +64,11 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     required String gatewayIntentId,
     required String idempotencyKey,
   }) {
+    final resolvedKey = _resolveIdempotencyKey(idempotencyKey);
     return _postPaymentAction(
       path: '/v1/payments/holds/${Uri.encodeComponent(gatewayIntentId)}/commit',
-      idempotencyKey: idempotencyKey,
-      body: <String, Object?>{
-        'gatewayIntentId': gatewayIntentId,
-        'idempotencyKey': _resolveIdempotencyKey(idempotencyKey),
-      },
+      idempotencyKey: resolvedKey,
+      body: <String, Object?>{'gatewayIntentId': gatewayIntentId, 'idempotencyKey': resolvedKey},
     );
   }
 
@@ -79,13 +77,11 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     required String gatewayIntentId,
     required String idempotencyKey,
   }) {
+    final resolvedKey = _resolveIdempotencyKey(idempotencyKey);
     return _postPaymentAction(
       path: '/v1/payments/holds/${Uri.encodeComponent(gatewayIntentId)}/release',
-      idempotencyKey: idempotencyKey,
-      body: <String, Object?>{
-        'gatewayIntentId': gatewayIntentId,
-        'idempotencyKey': _resolveIdempotencyKey(idempotencyKey),
-      },
+      idempotencyKey: resolvedKey,
+      body: <String, Object?>{'gatewayIntentId': gatewayIntentId, 'idempotencyKey': resolvedKey},
     );
   }
 
