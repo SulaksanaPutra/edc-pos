@@ -44,15 +44,19 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
   @override
   Stream<EdcFrame> startSale({required String idempotencyKey, required int amountMinor}) {
     if (idempotencyKey.trim().isEmpty) {
-      throw HalException(
-        code: HalErrorCode.invalidPayload,
-        message: 'idempotencyKey must not be empty',
+      return Stream<EdcFrame>.error(
+        HalException(
+          code: HalErrorCode.invalidPayload,
+          message: 'idempotencyKey must not be empty',
+        ),
       );
     }
     if (amountMinor <= 0) {
-      throw HalException(
-        code: HalErrorCode.invalidPayload,
-        message: 'amountMinor must be strictly positive',
+      return Stream<EdcFrame>.error(
+        HalException(
+          code: HalErrorCode.invalidPayload,
+          message: 'amountMinor must be strictly positive',
+        ),
       );
     }
 
