@@ -1,7 +1,8 @@
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 
-/// Compile-time flag gating staging-only Chaos trigger and entrypoints (`SEC-01`).
-const bool kAegisEnableChaos = bool.fromEnvironment('ENABLE_CHAOS');
+/// Compile-time flag gating staging-only Chaos trigger and entrypoints (`SEC-01`, `SEC-07`).
+const bool kAegisEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
 
 /// Monotonic 5-tap-within-2000ms detector for the staging-only Chaos console (`#54`).
 final class StagingChaosTapDetector {
@@ -21,7 +22,7 @@ final class StagingChaosTapDetector {
   /// Records a tap using [DualClock.monotonicMs] and returns `true` when the
   /// staging-only threshold is met within [windowMs].
   bool recordTap() {
-    if (!isChaosEnabled) {
+    if (kReleaseMode || !isChaosEnabled) {
       return false;
     }
     final nowMs = _clock.monotonicMs;
