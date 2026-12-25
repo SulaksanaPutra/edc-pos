@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/app/navigation/aegis_routes.dart';
-import 'package:aegistill_mpos/app/navigation/single_flight_nav_guard.dart';
+import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
+import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
