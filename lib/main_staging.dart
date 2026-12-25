@@ -1,13 +1,14 @@
-import 'package:aegistill_mpos/app/aegis_app.dart';
-import 'package:aegistill_mpos/app/di/staging_di_registrar.dart';
-import 'package:aegistill_mpos/app/navigation/aegis_route_shell_screen.dart';
-import 'package:aegistill_mpos/app/navigation/aegis_router.dart';
-import 'package:aegistill_mpos/app/navigation/aegis_routes.dart';
-import 'package:aegistill_mpos/app/navigation/single_flight_nav_guard.dart';
+import 'package:aegistill_mpos/core/di/staging_di_registrar.dart';
+import 'package:aegistill_mpos/core/routing/aegis_route_shell_screen.dart';
+import 'package:aegistill_mpos/core/routing/aegis_router.dart';
+import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
+import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
+import 'package:aegistill_mpos/core/ui/aegis_app.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Compile-time chaos gate; defaults to true in staging builds.
-const bool kEnableChaos = bool.fromEnvironment('ENABLE_CHAOS', defaultValue: true);
+/// Compile-time chaos gate; defaults to true in non-release staging builds (SEC-07).
+const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS', defaultValue: true);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
