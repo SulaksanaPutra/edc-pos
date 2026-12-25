@@ -16,14 +16,16 @@ class EodRailReconciliation {
 
   /// Net 3-way variance across Local WAL, Acquirer, and EDC Batch (never hides EDC mismatch).
   int get varianceMinor {
-    if (acquirerMinor != null) {
-      final acqDelta = localWalMinor - acquirerMinor!;
+    final acq = acquirerMinor;
+    if (acq != null) {
+      final acqDelta = localWalMinor - acq;
       if (acqDelta != 0) {
         return acqDelta;
       }
     }
-    if (edcBatchMinor != null) {
-      return localWalMinor - edcBatchMinor!;
+    final edc = edcBatchMinor;
+    if (edc != null) {
+      return localWalMinor - edc;
     }
     return 0;
   }
