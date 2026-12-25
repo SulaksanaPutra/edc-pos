@@ -36,7 +36,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cashDeltaMinor = countedCashMinor - expectedCashMinor;
-    final cleanMatch = netVarianceMinor == 0 && missingRrns.isEmpty;
+    final cleanMatch = netVarianceMinor == 0 && missingRrns.isEmpty && cashDeltaMinor == 0;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AegisSpacing.md),
