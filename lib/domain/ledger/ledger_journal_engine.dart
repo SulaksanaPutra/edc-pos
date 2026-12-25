@@ -203,14 +203,23 @@ final class LedgerJournalEngine {
     required List<LedgerEntry> originalEntries,
     required String previousHash,
     required int createdAtServerMs,
-  }) => _commit(
-    journalBatchId: journalBatchId,
-    orderId: originalEntries.first.orderId,
-    paymentLegId: originalEntries.first.paymentLegId,
-    previousHash: previousHash,
-    createdAtServerMs: createdAtServerMs,
-    lines: LedgerJournalLines.voidMirror(originalEntries),
-  );
+  }) {
+    if (originalEntries.isEmpty) {
+      throw ArgumentError.value(
+        originalEntries,
+        'originalEntries',
+        'Void mirror batch requires at least one original ledger entry.',
+      );
+    }
+    return _commit(
+      journalBatchId: journalBatchId,
+      orderId: originalEntries.first.orderId,
+      paymentLegId: originalEntries.first.paymentLegId,
+      previousHash: previousHash,
+      createdAtServerMs: createdAtServerMs,
+      lines: LedgerJournalLines.voidMirror(originalEntries),
+    );
+  }
 
   LedgerBatchResult buildRefundBatch({
     required String journalBatchId,
