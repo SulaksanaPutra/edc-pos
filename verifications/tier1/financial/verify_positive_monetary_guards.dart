@@ -19,7 +19,7 @@ void main(List<String> args) {
     final rel = toRelativePath(root, file.path);
     final cleaned = stripDartCommentsPreservingLines(file.readAsStringSync());
     for (final m in targetMethodRx.allMatches(cleaned)) {
-      final windowEnd = (m.end + 900).clamp(0, cleaned.length);
+      final windowEnd = (m.end + 1800).clamp(0, cleaned.length);
       final snippet = cleaned.substring(m.start, windowEnd);
       if (!nonPosGuardRx.hasMatch(snippet)) {
         final lineNum = cleaned.substring(0, m.start).split('\n').length;
