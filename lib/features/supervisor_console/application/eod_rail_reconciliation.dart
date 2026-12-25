@@ -14,13 +14,16 @@ class EodRailReconciliation {
   final int? acquirerMinor;
   final List<String> missingRrns;
 
-  /// Net variance against the highest applicable external settlement source.
+  /// Net 3-way variance across Local WAL, Acquirer, and EDC Batch (never hides EDC mismatch).
   int get varianceMinor {
     if (acquirerMinor != null) {
-      return localWalMinor - (acquirerMinor ?? 0);
+      final acqDelta = localWalMinor - acquirerMinor!;
+      if (acqDelta != 0) {
+        return acqDelta;
+      }
     }
     if (edcBatchMinor != null) {
-      return localWalMinor - (edcBatchMinor ?? 0);
+      return localWalMinor - edcBatchMinor!;
     }
     return 0;
   }

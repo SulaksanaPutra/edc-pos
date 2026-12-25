@@ -17,8 +17,14 @@ class EodReconciliationEngine {
     required Set<String> acquirerQrisRrns,
     required int cashWalMinor,
   }) {
-    final missingCardRrns = localCardRrns.difference(acquirerCardRrns).toList()..sort();
-    final missingQrisRrns = localQrisRrns.difference(acquirerQrisRrns).toList()..sort();
+    final missingCardRrns = <String>{
+      ...localCardRrns.difference(acquirerCardRrns),
+      ...acquirerCardRrns.difference(localCardRrns),
+    }.toList()..sort();
+    final missingQrisRrns = <String>{
+      ...localQrisRrns.difference(acquirerQrisRrns),
+      ...acquirerQrisRrns.difference(localQrisRrns),
+    }.toList()..sort();
 
     return <EodRailReconciliation>[
       EodRailReconciliation(
@@ -47,6 +53,6 @@ class EodReconciliationEngine {
 
   /// Sum of absolute variances across all reconciled rails.
   int totalNetVarianceMinor(List<EodRailReconciliation> rows) {
-    return rows.fold<int>(0, (sum, row) => sum + row.varianceMinor);
+    return rows.fold<int>(0, (sum, row) => sum + row.varianceMinor.abs());
   }
 }
