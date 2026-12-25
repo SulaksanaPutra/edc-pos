@@ -53,6 +53,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
   Future<void> _onLoaded(CheckoutSagaLoaded event, Emitter<CheckoutSagaState> emit) async {
     emit(state.copyWith(status: CheckoutSagaStatus.loading, clearErrorMessage: true));
     final order = await _walRepository.getOrderById(event.orderId);
+    if (isClosed) return;
     if (order == null || order.status != OrderStatus.locked) {
       emit(
         state.copyWith(
@@ -64,6 +65,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     }
     final legs = List<PaymentLeg>.of(await _walRepository.getLegsForOrder(event.orderId))
       ..sort((a, b) => a.legIndex.compareTo(b.legIndex));
+    if (isClosed) return;
     if (legs.isEmpty) {
       emit(
         state.copyWith(
@@ -74,6 +76,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       return;
     }
     final existingEntries = await _walRepository.getLedgerEntriesForOrder(event.orderId);
+    if (isClosed) return;
     final lastHash = existingEntries.isEmpty
         ? LedgerJournalEngine.genesisHash
         : existingEntries.last.entryHash;
@@ -119,6 +122,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         updatedAtServerMs: _dualClock.serverSyncedMs,
       );
       await _walRepository.updatePaymentLeg(leg);
+      if (isClosed) return;
       workingLegs[i] = leg;
       emit(
         state.copyWith(
@@ -133,6 +137,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       if (isSplit && !isFinalLeg && leg.tenderType != TenderType.cash) {
         leg = await _legExecutor.reserveHold(order: order, leg: leg);
         await _walRepository.updatePaymentLeg(leg);
+        if (isClosed) return;
         workingLegs[i] = leg;
         if (leg.fsmState != PaymentLegState.held) {
           emit(
@@ -150,6 +155,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
           previousHash: hash,
           createdAtServerMs: _dualClock.serverSyncedMs,
         );
+        if (isClosed) return;
         allEntries.addAll(batch.entries);
         hash = batch.lastHash;
         emit(
@@ -208,6 +214,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       }
       leg = await _legExecutor.commitHold(leg: leg);
       await _walRepository.updatePaymentLeg(leg);
+      if (isClosed) return;
       workingLegs[i] = leg;
       if (leg.fsmState != PaymentLegState.paid) {
         emit(
