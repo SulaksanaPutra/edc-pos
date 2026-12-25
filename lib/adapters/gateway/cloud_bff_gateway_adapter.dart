@@ -46,7 +46,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     return _postPaymentAction(
       path: '/v1/payments/authorize',
       idempotencyKey: request.idempotencyKey,
-      body: _serializePaymentRequest(request),
+      body: _serializePaymentRequest(request, resolvedKey: resolvedKey),
     );
   }
 
@@ -55,7 +55,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     return _postPaymentAction(
       path: '/v1/payments/holds',
       idempotencyKey: request.idempotencyKey,
-      body: _serializePaymentRequest(request),
+      body: _serializePaymentRequest(request, resolvedKey: resolvedKey),
     );
   }
 
@@ -210,11 +210,14 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     }
   }
 
-  Map<String, Object?> _serializePaymentRequest(GatewayPaymentRequest request) {
+  Map<String, Object?> _serializePaymentRequest(
+    GatewayPaymentRequest request, {
+    required String resolvedKey,
+  }) {
     final payload = <String, Object?>{
       'orderId': request.orderId,
       'paymentLegId': request.paymentLegId,
-      'idempotencyKey': _resolveIdempotencyKey(request.idempotencyKey),
+      'idempotencyKey': resolvedKey,
       'tenderType': request.tenderType.wireValue,
       'amountMinor': request.amountMinor,
       'currency': 'IDR',
