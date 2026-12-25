@@ -9,6 +9,7 @@ class VoidRefundEngine {
   static const String errConcurrentRefund = 'ERR_CONCURRENT_REFUND_ATTEMPT';
   static const String errExceedsRemaining = 'ERR_EXCEEDS_REFUNDABLE_REMAINING';
   static const String errVelocityExceeded = 'ERR_CARD_REFUND_VELOCITY_EXCEEDED';
+  static const String errInvalidAmount = 'ERR_INVALID_REVERSAL_AMOUNT';
 
   final int maxCardRefundsPerWindow;
 
@@ -18,11 +19,32 @@ class VoidRefundEngine {
     required int currentVersion,
     required int originalAmountMinor,
     required int originalTaxMinor,
+    int? expectedVersion,
   }) {
     if (!batchOpen) {
       return ReversalExecutionResult(
         accepted: false,
         errorCode: errBatchSettled,
+        nextVersion: currentVersion,
+        remainingRefundableMinor: originalAmountMinor,
+        proRataTaxMinor: 0,
+        mdrPenaltyMinor: 0,
+      );
+    }
+    if (expectedVersion != null && expectedVersion != currentVersion) {
+      return ReversalExecutionResult(
+        accepted: false,
+        errorCode: errConcurrentRefund,
+        nextVersion: currentVersion,
+        remainingRefundableMinor: originalAmountMinor,
+        proRataTaxMinor: 0,
+        mdrPenaltyMinor: 0,
+      );
+    }
+    if (originalAmountMinor <= 0) {
+      return ReversalExecutionResult(
+        accepted: false,
+        errorCode: errInvalidAmount,
         nextVersion: currentVersion,
         remainingRefundableMinor: originalAmountMinor,
         proRataTaxMinor: 0,
@@ -81,7 +103,9 @@ class VoidRefundEngine {
         mdrPenaltyMinor: 0,
       );
     }
-    if (requestedRefundMinor <= 0 || requestedRefundMinor > refundableRemainingMinor) {
+    if (originalAmountMinor <= 0 ||
+        requestedRefundMinor <= 0 ||
+        requestedRefundMinor > refundableRemainingMinor) {
       return ReversalExecutionResult(
         accepted: false,
         errorCode: errExceedsRemaining,
@@ -91,8 +115,10 @@ class VoidRefundEngine {
         mdrPenaltyMinor: 0,
       );
     }
-    final proRataTax = originalAmountMinor <= 0
-        ? 0
+    final alreadyRefundedMinor = originalAmountMinor - refundableRemainingMinor;
+    final previouslyAllocatedTax = (originalTaxMinor * alreadyRefundedMinor) ~/ originalAmountMinor;
+    final proRataTax = requestedRefundMinor == refundableRemainingMinor
+        ? originalTaxMinor - previouslyAllocatedTax
         : (originalTaxMinor * requestedRefundMinor) ~/ originalAmountMinor;
     return ReversalExecutionResult(
       accepted: true,
