@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+part 'split_leg_card.dart';
+
 /// Canonical Screen 02B Split-Tender Orchestrator Modal with 02D EDC Offline Guard (`#56`).
 class SplitTenderOrchestratorModal extends StatelessWidget {
   const SplitTenderOrchestratorModal({super.key, this.onClose, this.onLocked});
@@ -226,97 +228,6 @@ class _TenderChip extends StatelessWidget {
       label: label,
       selected: false,
       onSelected: enabled ? (_) => onTap() : null,
-    );
-  }
-}
-
-class _SplitLegCard extends StatefulWidget {
-  const _SplitLegCard({
-    required this.leg,
-    required this.title,
-    required this.isUnavailable,
-    required this.onAmountChanged,
-    required this.onRemove,
-    super.key,
-  });
-
-  final StagedTenderLeg leg;
-  final String title;
-  final bool isUnavailable;
-  final ValueChanged<int> onAmountChanged;
-  final VoidCallback onRemove;
-
-  @override
-  State<_SplitLegCard> createState() => _SplitLegCardState();
-}
-
-class _SplitLegCardState extends State<_SplitLegCard> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: '${widget.leg.amountMinor}');
-  }
-
-  @override
-  void didUpdateWidget(covariant _SplitLegCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final currentParsed = int.tryParse(_controller.text) ?? 0;
-    if (currentParsed != widget.leg.amountMinor) {
-      final nextText = '${widget.leg.amountMinor}';
-      _controller.value = TextEditingValue(
-        text: nextText,
-        selection: TextSelection.collapsed(offset: nextText.length),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AegisInsetContainer(
-      hasBorder: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  widget.isUnavailable ? '${widget.title} · Unavailable' : widget.title,
-                  style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-                ),
-              ),
-              IconButton(
-                key: ValueKey<String>('remove-leg-${widget.leg.id}'),
-                tooltip: 'Remove ${widget.title}',
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                onPressed: widget.onRemove,
-                icon: const Icon(Icons.delete_outline_rounded, color: AegisColors.onSurface),
-              ),
-            ],
-          ),
-          const SizedBox(height: AegisSpacing.xs),
-          TextFormField(
-            key: ValueKey<String>('leg-amount-${widget.leg.id}'),
-            controller: _controller,
-            keyboardType: TextInputType.number,
-            inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(labelText: 'Leg Amount (IDR)'),
-            onChanged: (value) {
-              final parsed = int.tryParse(value) ?? 0;
-              widget.onAmountChanged(parsed);
-            },
-          ),
-        ],
-      ),
     );
   }
 }
