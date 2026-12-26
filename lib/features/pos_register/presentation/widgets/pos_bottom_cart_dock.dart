@@ -1,4 +1,5 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/ui/layout/aegis_docked_footer.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
@@ -19,16 +20,12 @@ class PosBottomCartDock extends StatelessWidget {
         final itemCount = state.totalQuantity;
         final itemLabel = itemCount == 1 ? '1 item' : '$itemCount items';
 
-        return Container(
+        return AegisDockedFooter(
           key: const ValueKey<String>('pos-bottom-cart-dock'),
           constraints: const BoxConstraints(minHeight: 68),
           padding: const EdgeInsets.symmetric(
             horizontal: AegisSpacing.md,
             vertical: AegisSpacing.sm,
-          ),
-          decoration: const BoxDecoration(
-            color: AegisColors.surfaceContainer,
-            border: Border(top: BorderSide(color: AegisColors.outlineVariant)),
           ),
           child: Row(
             children: <Widget>[

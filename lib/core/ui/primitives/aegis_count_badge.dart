@@ -2,7 +2,15 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Semantic color tones for [AegisCountBadge].
-enum AegisCountBadgeTone { primarySoft, neutral, warning, successSoft }
+enum AegisCountBadgeTone {
+  primarySoft,
+  neutral,
+  warning,
+  successSoft,
+  primarySolid,
+  warningSolid,
+  criticalSolid,
+}
 
 @immutable
 final class _CountBadgePalette {
@@ -52,6 +60,21 @@ class AegisCountBadge extends StatelessWidget {
         background: AegisColors.successContainer,
         border: AegisColors.success,
         foreground: AegisColors.onSuccessContainer,
+      ),
+      AegisCountBadgeTone.primarySolid => const _CountBadgePalette(
+        background: AegisColors.primary,
+        border: AegisColors.primary,
+        foreground: AegisColors.onPrimary,
+      ),
+      AegisCountBadgeTone.warningSolid => const _CountBadgePalette(
+        background: AegisColors.warning,
+        border: AegisColors.warning,
+        foreground: AegisColors.onPrimary,
+      ),
+      AegisCountBadgeTone.criticalSolid => const _CountBadgePalette(
+        background: AegisColors.error,
+        border: AegisColors.error,
+        foreground: AegisColors.onPrimary,
       ),
     };
   }

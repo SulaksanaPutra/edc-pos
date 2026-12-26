@@ -1,6 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_empty_state.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_search_field.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
@@ -158,9 +158,21 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                     const SizedBox(height: AegisSpacing.md),
                     Expanded(
                       child: state.filteredItems.isEmpty
-                          ? _EmptyCatalogState(
-                              hasQuery: state.searchQuery.trim().isNotEmpty,
-                              onClearSearch: () => _clearSearch(catalogBloc),
+                          ? AegisEmptyState(
+                              icon: Icons.search_off_rounded,
+                              title: state.searchQuery.trim().isNotEmpty
+                                  ? 'No matching items found'
+                                  : 'No catalog items available',
+                              message: state.searchQuery.trim().isNotEmpty
+                                  ? 'Try another name or SKU, or clear the search filter.'
+                                  : 'Check catalog synchronization in System Diagnostics.',
+                              action: state.searchQuery.trim().isNotEmpty
+                                  ? AegisSecondaryButton(
+                                      key: const ValueKey<String>('pos-clear-search-btn'),
+                                      label: 'Clear Search',
+                                      onPressed: () => _clearSearch(catalogBloc),
+                                    )
+                                  : null,
                             )
                           : GridView.builder(
                               key: const ValueKey<String>('pos-catalog-grid'),
@@ -188,55 +200,6 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _EmptyCatalogState extends StatelessWidget {
-  const _EmptyCatalogState({required this.hasQuery, required this.onClearSearch});
-
-  final bool hasQuery;
-  final VoidCallback onClearSearch;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AegisSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const AegisIconBadge(
-              icon: Icons.search_off_rounded,
-              tone: AegisIconBadgeTone.neutralSubtle,
-              size: AegisIconBadgeSize.xl,
-              shape: AegisIconBadgeShape.circle,
-            ),
-            const SizedBox(height: AegisSpacing.md),
-            Text(
-              hasQuery ? 'No matching items found' : 'No catalog items available',
-              style: AegisTypography.titleMd,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AegisSpacing.xs),
-            Text(
-              hasQuery
-                  ? 'Try another name or SKU, or clear the search filter.'
-                  : 'Check catalog synchronization in System Diagnostics.',
-              style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            if (hasQuery) ...<Widget>[
-              const SizedBox(height: AegisSpacing.md),
-              AegisSecondaryButton(
-                key: const ValueKey<String>('pos-clear-search-btn'),
-                label: 'Clear Search',
-                onPressed: onClearSearch,
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

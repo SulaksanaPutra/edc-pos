@@ -1,7 +1,8 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_empty_state.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
@@ -86,23 +87,12 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
 
         return AegisSlideOverDrawer(
           title: 'Held Orders',
-          trailing: Container(
+          trailing: AegisCountBadge(
             key: const ValueKey<String>('held-orders-count-badge'),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AegisSpacing.sm,
-              vertical: AegisSpacing.xs,
-            ),
-            decoration: BoxDecoration(
-              color: state.heldOrdersCount > 0 ? AegisColors.warning : AegisColors.primary,
-              borderRadius: AegisRadii.pillRadius,
-            ),
-            child: Text(
-              '${state.heldOrdersCount} held',
-              style: AegisTypography.labelMd.copyWith(
-                color: AegisColors.onPrimary,
-                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-              ),
-            ),
+            label: '${state.heldOrdersCount} held',
+            tone: state.heldOrdersCount > 0
+                ? AegisCountBadgeTone.warningSolid
+                : AegisCountBadgeTone.primarySolid,
           ),
           onClose: widget.onClose,
           footer: Text(
@@ -146,7 +136,12 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
               ),
               const SizedBox(height: AegisSpacing.md),
               if (state.heldOrders.isEmpty)
-                const _EmptyHeldOrdersState()
+                const AegisEmptyState(
+                  icon: Icons.pause_circle_outline_rounded,
+                  title: 'No held orders',
+                  message:
+                      'Park the current cart to assist the next customer without losing items.',
+                )
               else
                 ValueListenableBuilder<String?>(
                   valueListenable: _pendingDiscardOrderId,
@@ -264,38 +259,6 @@ class _HeldOrderCard extends StatelessWidget {
               ],
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyHeldOrdersState extends StatelessWidget {
-  const _EmptyHeldOrdersState();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(AegisSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            AegisIconBadge(
-              icon: Icons.pause_circle_outline_rounded,
-              tone: AegisIconBadgeTone.neutralSubtle,
-              size: AegisIconBadgeSize.xl,
-              shape: AegisIconBadgeShape.circle,
-            ),
-            SizedBox(height: AegisSpacing.md),
-            Text('No held orders', style: AegisTypography.titleMd, textAlign: TextAlign.center),
-            SizedBox(height: AegisSpacing.xs),
-            Text(
-              'Park the current cart to assist the next customer without losing items.',
-              style: AegisTypography.bodyMd,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }

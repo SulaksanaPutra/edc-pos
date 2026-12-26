@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/ui/layout/aegis_docked_footer.dart';
 import 'package:aegistill_mpos/core/ui/layout/aegis_responsive_scaffold.dart';
 import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
@@ -161,12 +162,8 @@ class OpenShiftScreen extends StatelessWidget {
           ),
           bottomDock: isTablet
               ? null
-              : Container(
+              : AegisDockedFooter(
                   padding: const EdgeInsets.all(AegisSpacing.lg),
-                  decoration: const BoxDecoration(
-                    color: AegisColors.surfaceContainer,
-                    border: Border(top: BorderSide(color: AegisColors.outlineVariant)),
-                  ),
                   child: openShiftCta,
                 ),
         );

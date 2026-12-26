@@ -1,6 +1,7 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_ios_switch.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
@@ -60,15 +61,10 @@ class StagingChaosCockpit extends StatelessWidget {
             spacing: AegisSpacing.sm,
             runSpacing: AegisSpacing.sm,
             children: <Widget>[
-              OutlinedButton(
+              AegisSecondaryButton(
                 key: const ValueKey<String>('chaos-back-register-btn'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(120, 48),
-                  shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                  foregroundColor: AegisColors.onSurface,
-                ),
+                label: '← Register',
                 onPressed: onBackToRegister,
-                child: const Text('← Register'),
               ),
               AegisSecondaryButton(
                 key: const ValueKey<String>('chaos-clear-all-btn'),
@@ -93,15 +89,22 @@ class StagingChaosCockpit extends StatelessWidget {
                 ),
                 const SizedBox(height: AegisSpacing.xs),
                 for (final fault in faultCatalog)
-                  SwitchListTile(
-                    key: ValueKey<String>('chaos-toggle-$fault'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      fault,
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
-                    ),
-                    value: armedFaults.contains(fault),
-                    onChanged: (next) => onToggleFault(fault, armed: next),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          fault,
+                          style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                        ),
+                      ),
+                      AegisIosSwitch(
+                        key: ValueKey<String>('chaos-toggle-$fault'),
+                        value: armedFaults.contains(fault),
+                        tone: AegisSwitchTone.warning,
+                        semanticLabel: 'Toggle $fault fault',
+                        onChanged: (next) => onToggleFault(fault, armed: next),
+                      ),
+                    ],
                   ),
               ],
             ),

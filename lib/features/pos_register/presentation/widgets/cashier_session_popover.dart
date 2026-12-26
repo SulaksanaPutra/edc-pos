@@ -1,5 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_anchored_popover.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/features/pos_register/application/staging_chaos_tap_detector.dart';
@@ -200,23 +201,10 @@ class _SessionActionTile extends StatelessWidget {
                 ),
               ),
               if (badgeCount > 0)
-                Container(
+                AegisCountBadge(
                   key: const ValueKey<String>('supervisor-exception-badge'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AegisSpacing.sm,
-                    vertical: AegisSpacing.xs,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AegisColors.error,
-                    borderRadius: AegisRadii.pillRadius,
-                  ),
-                  child: Text(
-                    '$badgeCount open',
-                    style: AegisTypography.labelSm.copyWith(
-                      color: AegisColors.onPrimary,
-                      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-                    ),
-                  ),
+                  label: '$badgeCount open',
+                  tone: AegisCountBadgeTone.criticalSolid,
                 ),
             ],
           ),

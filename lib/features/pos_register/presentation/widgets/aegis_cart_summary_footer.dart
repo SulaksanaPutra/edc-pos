@@ -1,4 +1,5 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/ui/layout/aegis_docked_footer.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
@@ -34,12 +35,7 @@ class AegisCartSummaryFooter extends StatelessWidget {
     final hasItems = !state.isEmpty;
     final totalStyle = isCompact ? AegisTypography.displayLgMobile : AegisTypography.displayLg;
 
-    return Container(
-      padding: const EdgeInsets.all(AegisSpacing.md),
-      decoration: const BoxDecoration(
-        color: AegisColors.surfaceContainer,
-        border: Border(top: BorderSide(color: AegisColors.outlineVariant)),
-      ),
+    return AegisDockedFooter(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,6 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_empty_state.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
@@ -75,7 +75,11 @@ class AegisCartPanel extends StatelessWidget {
                           );
                         },
                       )
-                    : const _EmptyCartPlaceholder(),
+                    : const AegisEmptyState(
+                        icon: Icons.shopping_cart_outlined,
+                        title: 'No items in cart',
+                        message: 'Select a product or enter a custom amount to start an order.',
+                      ),
               ),
               AegisCartSummaryFooter(
                 state: state,
@@ -170,42 +174,6 @@ class _CartPanelHeader extends StatelessWidget {
             child: const Text('Clear Cart'),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyCartPlaceholder extends StatelessWidget {
-  const _EmptyCartPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AegisSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const AegisIconBadge(
-              icon: Icons.shopping_cart_outlined,
-              tone: AegisIconBadgeTone.neutralSubtle,
-              size: AegisIconBadgeSize.xl,
-              shape: AegisIconBadgeShape.circle,
-            ),
-            const SizedBox(height: AegisSpacing.md),
-            const Text(
-              'No items in cart',
-              style: AegisTypography.titleMd,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AegisSpacing.xs),
-            Text(
-              'Select a product or enter a custom amount to start an order.',
-              style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }
