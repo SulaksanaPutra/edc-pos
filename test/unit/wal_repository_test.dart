@@ -1,5 +1,4 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_exceptions.dart';
 import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
@@ -19,6 +18,8 @@ import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../fixtures/kala_roastery_seed.dart';
 
 void main() {
   group('WalRepositoryImpl & KalaRoasterySeed', () {

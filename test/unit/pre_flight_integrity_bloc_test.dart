@@ -1,5 +1,4 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
@@ -17,6 +16,8 @@ import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_bloc.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../fixtures/kala_roastery_seed.dart';
 
 void main() {
   group('PreFlightIntegrityBloc', () {

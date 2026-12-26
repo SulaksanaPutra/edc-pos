@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
@@ -24,6 +23,8 @@ import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/chec
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../fixtures/kala_roastery_seed.dart';
 
 final class _FakeConnectivityPort implements ConnectivityPort {
   _FakeConnectivityPort(this._current);

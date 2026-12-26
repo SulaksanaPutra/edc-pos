@@ -4,6 +4,7 @@ import 'package:aegistill_mpos/adapters/database/app_database.dart';
 import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store_adapter.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/adapters/edc/platform_channel_edc_adapter.dart';
+import 'package:aegistill_mpos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/platform_connectivity_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/system_dual_clock_adapter.dart';
@@ -62,7 +63,18 @@ Future<GetIt> registerProductionDependencies({
         keyStore: SqlCipherKeyStore(),
       );
   final walRepository = WalRepositoryImpl(database);
-  final dio = dioOverride ?? Dio();
+  const bffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
+  final dio =
+      dioOverride ??
+      (Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 3),
+          receiveTimeout: const Duration(seconds: 5),
+        ),
+      )..options.baseUrl = bffBaseUrl);
+  if (bffBaseUrl.isNotEmpty) {
+    await BffSyncAdapter(dio: dio, database: database).syncMasterData();
+  }
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

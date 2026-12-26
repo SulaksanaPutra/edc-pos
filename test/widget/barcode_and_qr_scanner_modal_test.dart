@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../fixtures/kala_roastery_seed.dart';
 
 void main() {
   Future<void> pumpScanner(

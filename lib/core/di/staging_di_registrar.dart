@@ -1,7 +1,8 @@
 import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/kala_roastery_seed.dart';
 import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
 import 'package:aegistill_mpos/adapters/edc/simulated_hal_edc_adapter.dart';
+import 'package:aegistill_mpos/adapters/gateway/bff_sync_adapter.dart';
+import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/simulated_connectivity_adapter.dart';
 import 'package:aegistill_mpos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
@@ -18,6 +19,7 @@ import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
@@ -30,7 +32,6 @@ Future<GetIt> registerStagingDependencies({
   AegisDatabase? databaseOverride,
   DualClock? clockOverride,
   FaultInjectionRegistry? faultRegistryOverride,
-  bool seedCatalog = true,
   bool resetExisting = false,
 }) async {
   final sl = locator ?? GetIt.instance;
@@ -46,8 +47,18 @@ Future<GetIt> registerStagingDependencies({
   final database = databaseOverride ?? AegisDatabase(NativeDatabase.memory());
   final walRepository = WalRepositoryImpl(database);
 
-  if (seedCatalog) {
-    await KalaRoasterySeed.seedIfAbsent(walRepository.dao);
+  const bffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
+  final bffDio = bffBaseUrl.isEmpty
+      ? null
+      : (Dio(
+          BaseOptions(
+            connectTimeout: const Duration(seconds: 3),
+            receiveTimeout: const Duration(seconds: 5),
+          ),
+        )..options.baseUrl = bffBaseUrl);
+
+  if (bffDio != null) {
+    await BffSyncAdapter(dio: bffDio, database: database).syncMasterData();
   }
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
@@ -55,7 +66,9 @@ Future<GetIt> registerStagingDependencies({
   sl
     ..registerSingleton<FaultInjectionRegistry>(faultRegistry)
     ..registerSingleton<PaymentGatewayPort>(
-      SandboxPaymentGatewayAdapter(faultRegistry: faultRegistry, clock: clock),
+      bffDio != null
+          ? CloudBffGatewayAdapter(dio: bffDio, clock: clock)
+          : SandboxPaymentGatewayAdapter(faultRegistry: faultRegistry, clock: clock),
     )
     ..registerSingleton<EdcDriverPort>(SimulatedHalEdcAdapter(faultRegistry: faultRegistry))
     ..registerSingleton<ReceiptPrinterPort>(
