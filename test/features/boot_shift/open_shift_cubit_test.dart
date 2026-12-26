@@ -1,0 +1,215 @@
+import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+import 'package:aegistill_mpos/domain/enums/batch_status.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
+import 'package:aegistill_mpos/domain/enums/shift_status.dart';
+import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:aegistill_mpos/ports/attestation_port.dart';
+import 'package:aegistill_mpos/ports/wal_repository_port.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockWalRepository extends Mock implements WalRepositoryPort {}
+
+class _MockAttestationPort extends Mock implements AttestationPort {}
+
+void main() {
+  const identity = OpenShiftTerminalIdentity(
+    storeName: 'Kala Roastery',
+    branchCode: '104',
+    terminalId: 'AGT-9942',
+  );
+  const config = TerminalConfig(
+    terminalId: 'AGT-9942',
+    storeName: 'Kala Roastery',
+    branchCode: '104',
+    registerLabel: 'Reg 01',
+    defaultFloatMinor: 1500000,
+  );
+  final cashier = Operator(
+    id: 'op-cashier-01',
+    displayName: 'Ayu Pratiwi',
+    shortName: 'Ayu P.',
+    role: OperatorRole.cashier,
+    pinHash: Sha256Hasher.digestHex('op-cashier-01:123456'),
+  );
+  final supervisor = Operator(
+    id: 'op-sup-01',
+    displayName: 'Made Wijaya',
+    shortName: 'Made W.',
+    role: OperatorRole.supervisor,
+    pinHash: Sha256Hasher.digestHex('op-sup-01:654321'),
+  );
+
+  setUpAll(() {
+    registerFallbackValue(
+      const ShiftSession(
+        id: 'fallback',
+        terminalId: 'AGT-9942',
+        batchNumber: 1,
+        batchStatus: BatchStatus.open,
+        ownerOperatorId: 'op-cashier-01',
+        activeOperatorId: 'op-cashier-01',
+        openingFloatMinor: 1500000,
+        status: ShiftStatus.open,
+        openedAtServerMs: 0,
+        openedAtMonotonicMs: 0,
+      ),
+    );
+  });
+
+  OpenShiftCubit buildCubit({
+    required _MockWalRepository wal,
+    required _MockAttestationPort attestation,
+    FakeDualClock? clock,
+    int? priorDropMinor,
+    void Function(ShiftSession shift)? onShiftOpened,
+  }) {
+    return OpenShiftCubit(
+      walRepository: wal,
+      attestationPort: attestation,
+      dualClock: clock ?? FakeDualClock(),
+      initialIdentity: identity,
+      priorDropMinor: priorDropMinor,
+      onShiftOpened: onShiftOpened,
+    );
+  }
+
+  void stubHealthyBoot(_MockWalRepository wal, _MockAttestationPort attestation) {
+    when(wal.getTerminalConfig).thenAnswer((_) async => config);
+    when(wal.getActiveOperators).thenAnswer((_) async => <Operator>[cashier, supervisor]);
+    when(wal.getActiveShift).thenAnswer((_) async => null);
+    when(wal.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[]);
+    when(() => wal.saveShiftSession(any())).thenAnswer((_) async {});
+    when(attestation.verifyIntegrity).thenAnswer(
+      (_) async => const AttestationResult(
+        isDeviceTrusted: true,
+        isSimBound: true,
+        serverEpochMs: 1735000005000,
+        deviceClockDriftMs: 120,
+      ),
+    );
+  }
+
+  test('opens shift with valid salted PIN and persists ShiftSession(OPEN)', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    ShiftSession? opened;
+    final cubit = buildCubit(wal: wal, attestation: attestation, onShiftOpened: (s) => opened = s);
+    addTearDown(cubit.close);
+
+    await cubit.initialize();
+    for (final d in '123456'.split('')) {
+      cubit.appendDigit(d);
+    }
+
+    final result = await cubit.submitOpenShift();
+    expect(result, isTrue);
+    expect(opened?.status, ShiftStatus.open);
+    expect(cubit.state.committedShift?.openingFloatMinor, 1500000);
+    verify(() => wal.saveShiftSession(any())).called(1);
+  });
+
+  test('rejects invalid PIN, increments failure counter, and clears entry', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    final cubit = buildCubit(wal: wal, attestation: attestation);
+    addTearDown(cubit.close);
+
+    await cubit.initialize();
+    for (final d in '999999'.split('')) {
+      cubit.appendDigit(d);
+    }
+
+    final result = await cubit.submitOpenShift();
+    expect(result, isFalse);
+    expect(cubit.state.enteredPin, isEmpty);
+    expect(cubit.state.pinAttemptsFailed, 1);
+    expect(cubit.state.pinError, contains('Attempt 1'));
+    verifyNever(() => wal.saveShiftSession(any()));
+  });
+
+  test('enforces single-active-shift invariant when OPEN shift exists', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    when(wal.getActiveShift).thenAnswer(
+      (_) async => const ShiftSession(
+        id: 'existing',
+        terminalId: 'AGT-9942',
+        batchNumber: 1,
+        batchStatus: BatchStatus.open,
+        ownerOperatorId: 'op-cashier-01',
+        activeOperatorId: 'op-cashier-01',
+        openingFloatMinor: 1500000,
+        status: ShiftStatus.open,
+        openedAtServerMs: 1,
+        openedAtMonotonicMs: 1,
+      ),
+    );
+    final cubit = buildCubit(wal: wal, attestation: attestation);
+    addTearDown(cubit.close);
+
+    await cubit.initialize();
+    expect(cubit.state.hasExistingActiveShift, isTrue);
+    expect(cubit.state.canOpenShift, isFalse);
+    verifyNever(() => wal.saveShiftSession(any()));
+  });
+
+  test('supports badge scan, float presets, and rejects negative float', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    final cubit = buildCubit(wal: wal, attestation: attestation, priorDropMinor: 2000000);
+    addTearDown(cubit.close);
+
+    await cubit.initialize();
+    expect(cubit.selectOperatorByBadgePayload('badge:op-sup-01'), isTrue);
+    expect(cubit.state.selectedOperator?.id, 'op-sup-01');
+    cubit.selectPriorDropFloat();
+    expect(cubit.state.openingFloatMinor, 2000000);
+    cubit.selectDefaultFloat();
+    expect(cubit.state.openingFloatMinor, 1500000);
+    expect(cubit.setOpeningFloatMinor(-100), isFalse);
+    expect(cubit.state.openingFloatMinor, 1500000);
+  });
+
+  test('blocks on clock skew > 2s and recovers on resyncClock()', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    when(attestation.verifyIntegrity).thenAnswer(
+      (_) async => const AttestationResult(
+        isDeviceTrusted: true,
+        isSimBound: true,
+        serverEpochMs: 1735000005000,
+        deviceClockDriftMs: 3500,
+      ),
+    );
+    final cubit = buildCubit(wal: wal, attestation: attestation);
+    addTearDown(cubit.close);
+
+    await cubit.initialize();
+    expect(cubit.state.preFlight.isClockSkewBlocked, isTrue);
+    expect(cubit.state.isPinPadLocked, isTrue);
+
+    when(attestation.verifyIntegrity).thenAnswer(
+      (_) async => const AttestationResult(
+        isDeviceTrusted: true,
+        isSimBound: true,
+        serverEpochMs: 1735000008000,
+        deviceClockDriftMs: 150,
+      ),
+    );
+    await cubit.resyncClock();
+    expect(cubit.state.preFlight.isClockSkewBlocked, isFalse);
+    expect(cubit.state.preFlight.allChecksPassed, isTrue);
+  });
+}
