@@ -15,6 +15,7 @@ Future<void> main() async {
     navGuard: sl<SingleFlightNavGuard>(),
     environmentLabel: 'PRODUCTION',
     chaosEnabled: false,
+    locator: sl,
   );
   runApp(AegisApp(router: router, environmentLabel: 'PRODUCTION', chaosEnabled: false));
 }

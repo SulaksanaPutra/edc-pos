@@ -60,7 +60,7 @@ class StagingChaosCockpit extends StatelessWidget {
             spacing: AegisSpacing.sm,
             runSpacing: AegisSpacing.sm,
             children: <Widget>[
-              OutlinedButton.icon(
+              OutlinedButton(
                 key: const ValueKey<String>('chaos-back-register-btn'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(120, 48),
@@ -68,8 +68,7 @@ class StagingChaosCockpit extends StatelessWidget {
                   foregroundColor: AegisColors.onSurface,
                 ),
                 onPressed: onBackToRegister,
-                icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('← Register'),
+                child: const Text('← Register'),
               ),
               AegisSecondaryButton(
                 key: const ValueKey<String>('chaos-clear-all-btn'),

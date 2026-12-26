@@ -21,6 +21,8 @@ import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
+import 'package:sqlite3/open.dart';
 
 /// Production process lifecycle adapter delegating termination to the platform.
 class ProductionProcessLifecycleAdapter implements ProcessLifecyclePort {
@@ -50,6 +52,9 @@ Future<GetIt> registerProductionDependencies({
   }
 
   final clock = clockOverride ?? SystemDualClock();
+  if (databaseOverride == null) {
+    open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
+  }
   final database =
       databaseOverride ??
       AegisDatabase(

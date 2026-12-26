@@ -36,7 +36,7 @@ class LedgerLiveViewer extends StatelessWidget {
             spacing: AegisSpacing.sm,
             runSpacing: AegisSpacing.sm,
             children: <Widget>[
-              OutlinedButton.icon(
+              OutlinedButton(
                 key: const ValueKey<String>('ledger-back-register-btn'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(120, 48),
@@ -44,8 +44,7 @@ class LedgerLiveViewer extends StatelessWidget {
                   foregroundColor: AegisColors.onSurface,
                 ),
                 onPressed: onBackToRegister,
-                icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('← Register'),
+                child: const Text('← Register'),
               ),
               Text(
                 'LEDGER_HEAD #$ledgerHeadSequence',
