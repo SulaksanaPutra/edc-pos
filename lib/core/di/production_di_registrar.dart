@@ -73,7 +73,9 @@ Future<GetIt> registerProductionDependencies({
         ),
       )..options.baseUrl = bffBaseUrl);
   if (bffBaseUrl.isNotEmpty) {
-    await BffSyncAdapter(dio: dio, database: database).syncMasterData();
+    final syncAdapter = BffSyncAdapter(dio: dio, database: database);
+    await syncAdapter.syncMasterData();
+    sl.registerSingleton<BffSyncAdapter>(syncAdapter);
   }
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);

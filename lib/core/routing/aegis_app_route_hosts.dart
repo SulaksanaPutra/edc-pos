@@ -89,6 +89,7 @@ class AegisAppRouteCoordinator {
   String? lastRailLabel;
   int orderCounter = 1;
   int totalSalesMinor = 0;
+  int nextBatchNumber = 1;
   final List<TransactionHistoryEntry> recordedHistory = <TransactionHistoryEntry>[];
 
   String get shiftId => activeShift?.id ?? 'shift-staging-01';
@@ -267,6 +268,7 @@ class BootRouteHost extends StatelessWidget {
             branchCode: 'BALI-01',
             terminalId: 'POS-KALA-01',
           ),
+          nextBatchNumber: coordinator.nextBatchNumber,
           pinVerifier: locator.isRegistered<PinHashVerifier>() ? locator<PinHashVerifier>() : null,
         );
         unawaited(cubit.initialize());
@@ -329,6 +331,8 @@ class RegisterRouteHost extends StatefulWidget {
 class _RegisterRouteHostState extends State<RegisterRouteHost> {
   int _exceptionCount = 0;
   int _offlineCount = 0;
+  String _storeName = 'Kala Roastery';
+  String _registerLabel = 'Register 01';
 
   @override
   void initState() {
@@ -338,12 +342,17 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
   Future<void> _refreshCounters() async {
     final wal = widget.locator<WalRepositoryPort>();
+    final config = await wal.getTerminalConfig();
     final exceptions = await wal.getOpenExceptions();
     final offline = await wal.getOfflineQueue();
     if (!mounted) {
       return;
     }
     setState(() {
+      if (config != null) {
+        _storeName = config.storeName;
+        _registerLabel = config.registerLabel;
+      }
       _exceptionCount = exceptions.length;
       _offlineCount = offline.length;
     });
@@ -550,8 +559,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       child: Builder(
         builder: (innerContext) {
           return PosRegisterScreen(
-            storeName: 'Kala Roastery',
-            registerLabel: 'Register 01',
+            storeName: _storeName,
+            registerLabel: _registerLabel,
             cashierShortName: widget.coordinator.activeOperator?.shortName ?? 'Ayu P.',
             orderNumber: '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
             exceptionCount: _exceptionCount,
@@ -919,6 +928,16 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
         onSettleBatch: () async {
           final wal = widget.locator<WalRepositoryPort>();
           final clock = widget.locator<DualClock>();
+          final activeShift = widget.coordinator.activeShift ?? await wal.getActiveShift();
+          if (activeShift != null) {
+            await wal.saveShiftSession(
+              activeShift.copyWith(
+                status: ShiftStatus.closed,
+                batchStatus: BatchStatus.settled,
+                closedAtServerMs: clock.serverSyncedMs,
+              ),
+            );
+          }
           await wal.saveEodReconciliation(
             EodReconciliation(
               id: 'eod-$batchNum-${clock.monotonicMs}',
@@ -938,6 +957,11 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
               closedAtServerMs: clock.serverSyncedMs,
             ),
           );
+          widget.coordinator.activeShift = null;
+          widget.coordinator.activeOperator = null;
+          widget.coordinator.totalSalesMinor = 0;
+          widget.coordinator.nextBatchNumber = batchNum + 1;
+          widget.coordinator.recordedHistory.clear();
           if (context.mounted) {
             context.go(AegisRoutes.boot);
           }

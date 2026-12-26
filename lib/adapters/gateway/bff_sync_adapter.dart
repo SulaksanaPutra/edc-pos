@@ -69,7 +69,9 @@ final class BffSyncAdapter {
       if (catData != null) {
         for (final raw in catData) {
           if (raw is Map<String, Object?>) {
-            final item = CatalogItem.fromJson(raw);
+            final normalized = Map<String, Object?>.from(raw)
+              ..update('category', (v) => v is String ? v.toUpperCase() : v);
+            final item = CatalogItem.fromJson(normalized);
             await _db.customInsert(
               'INSERT OR REPLACE INTO catalog_items ( '
               'id, sku, name, category, unit_price_minor, stock_count, is_active'

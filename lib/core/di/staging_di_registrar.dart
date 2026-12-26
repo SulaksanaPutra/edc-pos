@@ -58,7 +58,9 @@ Future<GetIt> registerStagingDependencies({
         )..options.baseUrl = bffBaseUrl);
 
   if (bffDio != null) {
-    await BffSyncAdapter(dio: bffDio, database: database).syncMasterData();
+    final syncAdapter = BffSyncAdapter(dio: bffDio, database: database);
+    await syncAdapter.syncMasterData();
+    sl.registerSingleton<BffSyncAdapter>(syncAdapter);
   }
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
