@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kReleaseMode;
 
 /// High-level grouping of ADR-0004 runtime-injectable chaos faults.
 enum ChaosFaultCategory { networkAndApi, hardwareHal, ledgerAndConcurrency, securityAndTime }
