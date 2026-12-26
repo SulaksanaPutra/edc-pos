@@ -43,18 +43,20 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
 
   @override
   Future<GatewayPaymentResult> authorize(GatewayPaymentRequest request) {
+    final resolvedKey = _resolveIdempotencyKey(request.idempotencyKey);
     return _postPaymentAction(
       path: '/v1/payments/authorize',
-      idempotencyKey: request.idempotencyKey,
+      idempotencyKey: resolvedKey,
       body: _serializePaymentRequest(request, resolvedKey: resolvedKey),
     );
   }
 
   @override
   Future<GatewayPaymentResult> hold(GatewayPaymentRequest request) {
+    final resolvedKey = _resolveIdempotencyKey(request.idempotencyKey);
     return _postPaymentAction(
       path: '/v1/payments/holds',
-      idempotencyKey: request.idempotencyKey,
+      idempotencyKey: resolvedKey,
       body: _serializePaymentRequest(request, resolvedKey: resolvedKey),
     );
   }
