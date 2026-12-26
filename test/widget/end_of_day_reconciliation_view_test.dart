@@ -1,0 +1,58 @@
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'renders 05D EndOfDayReconciliationView, cash drawer verification, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        var settled = false;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: EndOfDayReconciliationView(
+                batchNumber: 12,
+                localWalTotalMinor: 500000,
+                edcBatchTotalMinor: 300000,
+                acquirerTotalMinor: 420000,
+                netVarianceMinor: 0,
+                missingRrns: const <String>[],
+                expectedCashMinor: 80000,
+                countedCashMinor: 80000,
+                canSettleBatch: true,
+                onSettleBatch: () => settled = true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('3-Way Match Verified'), findsOneWidget);
+
+        final settleBtn = find.byKey(const ValueKey<String>('eod-settle-batch-btn'));
+        await tester.ensureVisible(settleBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(settleBtn);
+        await tester.pumpAndSettle();
+        expect(settled, isTrue);
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+}
