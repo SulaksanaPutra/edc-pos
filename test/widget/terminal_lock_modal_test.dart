@@ -1,0 +1,188 @@
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/utils/session_context.dart';
+import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
+import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
+import 'package:aegistill_mpos/domain/entities/exception_event.dart';
+import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
+import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/entities/order.dart';
+import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/entities/refund_record.dart';
+import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+import 'package:aegistill_mpos/domain/enums/batch_status.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
+import 'package:aegistill_mpos/domain/enums/shift_status.dart';
+import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
+import 'package:aegistill_mpos/ports/wal_repository_port.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class _FakeClock implements DualClock {
+  @override
+  int get monotonicMs => 10000;
+  @override
+  int get serverSyncedMs => 1735000000000;
+  @override
+  int get clockDriftMs => 0;
+  @override
+  void syncServerTime(int serverEpochMs) {}
+}
+
+final class _NoopWal implements WalRepositoryPort {
+  @override
+  Future<void> appendLedgerBatch(List<LedgerEntry> entries) async {}
+  @override
+  Future<void> applyRefundWithOcc({
+    required RefundRecord refund,
+    required int expectedVersion,
+    required List<LedgerEntry> ledgerEntries,
+  }) async {}
+  @override
+  Future<void> checkpointWalTruncate() async {}
+  @override
+  Future<void> commitOrderAndLegs({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+    required List<PaymentLeg> legs,
+  }) async {}
+  @override
+  Future<void> enqueueOfflineItem(OfflineQueueItem item) async {}
+  @override
+  Future<List<CatalogItem>> getActiveCatalogItems() async => const <CatalogItem>[];
+  @override
+  Future<List<Operator>> getActiveOperators() async => const <Operator>[];
+  @override
+  Future<ShiftSession?> getActiveShift() async => null;
+  @override
+  Future<List<Order>> getHeldOrders(String shiftId) async => const <Order>[];
+  @override
+  Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId) async => const <LedgerEntry>[];
+  @override
+  Future<List<PaymentLeg>> getLegsForOrder(String orderId) async => const <PaymentLeg>[];
+  @override
+  Future<OfflineCapSnapshot> getOfflineCapSnapshot({
+    required String? maskedCardHash,
+    required int nowMonotonicMs,
+  }) async =>
+      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  @override
+  Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
+  @override
+  Future<List<ExceptionEvent>> getOpenExceptions() async => const <ExceptionEvent>[];
+  @override
+  Future<Order?> getOrderById(String orderId) async => null;
+  @override
+  Future<TerminalConfig?> getTerminalConfig() async => null;
+  @override
+  Future<List<PaymentLeg>> getUnresolvedLegs() async => const <PaymentLeg>[];
+  @override
+  Future<void> saveEodReconciliation(EodReconciliation reconciliation) async {}
+  @override
+  Future<void> saveExceptionEvent(ExceptionEvent event) async {}
+  @override
+  Future<void> saveShiftSession(ShiftSession shift) async {}
+  @override
+  Future<void> updatePaymentLeg(PaymentLeg leg) async {}
+}
+
+void main() {
+  final cashier = Operator(
+    id: 'op-cashier',
+    displayName: 'Budi Santoso',
+    shortName: 'Budi S.',
+    role: OperatorRole.cashier,
+    pinHash: Sha256Hasher.digestHex('op-cashier:111111'),
+  );
+  const lockedShift = ShiftSession(
+    id: 'shift-1',
+    terminalId: 'POS-01',
+    batchNumber: 42,
+    batchStatus: BatchStatus.open,
+    ownerOperatorId: 'op-cashier',
+    activeOperatorId: 'op-cashier',
+    openingFloatMinor: 500000,
+    status: ShiftStatus.locked,
+    openedAtServerMs: 1735000000000,
+    openedAtMonotonicMs: 1000,
+  );
+
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets('enforces PopScope(canPop: false) and passes a11y '
+        'at ${viewport.width.toInt()}x${viewport.height.toInt()}', (tester) async {
+      tester.view.physicalSize = viewport;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final wal = _NoopWal();
+      final clock = _FakeClock();
+      final session = SessionContext(walRepository: wal);
+      final lockout = PinLockoutCubit(
+        dualClock: clock,
+        walRepository: wal,
+        terminalId: 'POS-01',
+        overrideSigningSecret: 'secret-v1',
+        autoStartTicker: false,
+      );
+      final lockCubit = TerminalLockCubit(
+        initialShift: lockedShift,
+        operators: <Operator>[cashier],
+        walRepository: wal,
+        sessionContext: session,
+        lockoutCubit: lockout,
+        clock: clock,
+      );
+      addTearDown(() async {
+        await lockCubit.close();
+        await lockout.close();
+        session.dispose();
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AegisTheme.light,
+          home: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<PinLockoutCubit>.value(value: lockout),
+              BlocProvider<TerminalLockCubit>.value(value: lockCubit),
+            ],
+            child: Scaffold(
+              body: Center(
+                child: SingleChildScrollView(
+                  child: TerminalLockModal(
+                    activeOwnerName: 'Budi Santoso',
+                    terminalId: 'POS-01',
+                    onScanSupervisorOverrideQr: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
+      expect(popScope.canPop, isFalse);
+      expect(find.text('Terminal Locked'), findsOneWidget);
+      expect(find.text('Owner Unlock'), findsOneWidget);
+      expect(find.text('Supervisor Takeover'), findsOneWidget);
+
+      final semantics = tester.ensureSemantics();
+      try {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      } finally {
+        semantics.dispose();
+      }
+    });
+  }
+}
