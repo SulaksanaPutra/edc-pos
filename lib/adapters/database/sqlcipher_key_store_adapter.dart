@@ -10,7 +10,7 @@ abstract interface class KeyValueStorage {
 class FlutterSecureKeyValueStorage implements KeyValueStorage {
   const FlutterSecureKeyValueStorage({
     this.storage = const FlutterSecureStorage(
-      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+      aOptions: AndroidOptions(),
       iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
     ),
   });
