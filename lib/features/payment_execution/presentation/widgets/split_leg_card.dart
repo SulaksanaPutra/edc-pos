@@ -7,7 +7,6 @@ class _SplitLegCard extends StatefulWidget {
     required this.isUnavailable,
     required this.onAmountChanged,
     required this.onRemove,
-    super.key,
   });
 
   final StagedTenderLeg leg;
