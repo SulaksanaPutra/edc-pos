@@ -40,11 +40,7 @@ String toRelativePath(String root, String fullPath) {
 }
 
 /// Lists all `.dart` files under `root/subDir`, skipping generated `.g.dart` / `.freezed.dart`.
-List<File> listDartFiles(
-  String root,
-  String subDir, {
-  bool includeGenerated = false,
-}) {
+List<File> listDartFiles(String root, String subDir, {bool includeGenerated = false}) {
   final dir = Directory('$root/$subDir');
   if (!dir.existsSync()) return <File>[];
   final results = <File>[];
@@ -304,7 +300,11 @@ List<({String uri, int line})> extractImportDirectives(String source) {
 
 /// Resolves a Dart import URI (package:aegistill_mpos/... or relative) to a repo-relative `lib/...` path.
 /// Returns null for external packages or `dart:*` SDK imports.
-String? resolveLocalLibPath(String importerRelPath, String uri, {String packageName = 'aegistill_mpos'}) {
+String? resolveLocalLibPath(
+  String importerRelPath,
+  String uri, {
+  String packageName = 'aegistill_mpos',
+}) {
   if (uri.startsWith('dart:')) return null;
   if (uri.startsWith('package:$packageName/')) {
     return 'lib/${uri.substring('package:$packageName/'.length)}';
@@ -329,7 +329,10 @@ String? resolveLocalLibPath(String importerRelPath, String uri, {String packageN
 String detectPackageName(String root) {
   final pubspec = File('$root/pubspec.yaml');
   if (!pubspec.existsSync()) return 'aegistill_mpos';
-  final m = RegExp(r'^name:\s*([a-zA-Z0-9_]+)', multiLine: true).firstMatch(pubspec.readAsStringSync());
+  final m = RegExp(
+    r'^name:\s*([a-zA-Z0-9_]+)',
+    multiLine: true,
+  ).firstMatch(pubspec.readAsStringSync());
   return m?.group(1) ?? 'aegistill_mpos';
 }
 
@@ -337,10 +340,9 @@ String detectPackageName(String root) {
 bool globMatch(String pattern, String path) {
   final normPattern = normalizePath(pattern);
   final normPath = normalizePath(path);
-  final escaped = RegExp.escape(normPattern)
-      .replaceAll(r'\*\*/', '(?:.+/)?')
-      .replaceAll(r'\*\*', '.*')
-      .replaceAll(r'\*', '[^/]*');
+  final escaped = RegExp.escape(
+    normPattern,
+  ).replaceAll(r'\*\*/', '(?:.+/)?').replaceAll(r'\*\*', '.*').replaceAll(r'\*', '[^/]*');
   return RegExp('^$escaped\$').hasMatch(normPath);
 }
 
@@ -369,11 +371,7 @@ Never finishGate(String ruleLabel, List<GateViolation> violations) {
 
 /// Structured checklist entry parsed from `verifications/checklists/*.yaml`.
 class ChecklistCriterion {
-  ChecklistCriterion({
-    required this.id,
-    required this.tier,
-    required this.verifier,
-  });
+  ChecklistCriterion({required this.id, required this.tier, required this.verifier});
 
   final String id;
   final int tier;
@@ -381,11 +379,7 @@ class ChecklistCriterion {
 }
 
 class ChecklistSpec {
-  ChecklistSpec({
-    required this.aspect,
-    required this.pathTriggers,
-    required this.criteria,
-  });
+  ChecklistSpec({required this.aspect, required this.pathTriggers, required this.criteria});
 
   final String aspect;
   final List<String> pathTriggers;

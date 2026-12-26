@@ -10,7 +10,10 @@ void main(List<String> args) {
   ];
   final violations = <GateViolation>[];
   final dateTimeNowRx = RegExp(r'\bDateTime\.(?:now|timestamp)\b');
-  final ttlFileRx = RegExp(r'(?:fsm|ttl|expiry|timeout|lockout|countdown|offline_queue)', caseSensitive: false);
+  final ttlFileRx = RegExp(
+    r'(?:fsm|ttl|expiry|timeout|lockout|countdown|offline_queue)',
+    caseSensitive: false,
+  );
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
@@ -20,12 +23,15 @@ void main(List<String> args) {
     final lines = stripCommentsAndStrings(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       if (dateTimeNowRx.hasMatch(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'FIN-06',
-          file: rel,
-          line: i + 1,
-          message: 'DateTime.now() forbidden in FSM/TTL logic (inject DualClock and use monotonicMs)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'FIN-06',
+            file: rel,
+            line: i + 1,
+            message:
+                'DateTime.now() forbidden in FSM/TTL logic (inject DualClock and use monotonicMs)',
+          ),
+        );
       }
     }
   }

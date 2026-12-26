@@ -18,12 +18,15 @@ void main(List<String> args) {
     final lines = stripCommentsAndStrings(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       if (rawColorRx.hasMatch(lines[i]) || materialColorRx.hasMatch(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'TOK-01',
-          file: rel,
-          line: i + 1,
-          message: 'Hardcoded color literal forbidden outside aegistill_tokens.dart (use AegisColors.*)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'TOK-01',
+            file: rel,
+            line: i + 1,
+            message:
+                'Hardcoded color literal forbidden outside aegistill_tokens.dart (use AegisColors.*)',
+          ),
+        );
       }
     }
   }

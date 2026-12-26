@@ -6,7 +6,9 @@ void main(List<String> args) {
   final files = listDartFiles(root, 'lib/domain/usecases');
   final violations = <GateViolation>[];
   final walWriteRx = RegExp(r'\bwalRepository\.(?:insert|persist|record|write|save)\w*\s*\(');
-  final externalIoRx = RegExp(r'\b(?:edcDriver|paymentGateway)\.(?:requestPayment|createQris|charge|authorize)\s*\(');
+  final externalIoRx = RegExp(
+    r'\b(?:edcDriver|paymentGateway)\.(?:requestPayment|createQris|charge|authorize)\s*\(',
+  );
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
@@ -21,12 +23,15 @@ void main(List<String> args) {
     }
 
     if (firstIoLine != null && (firstWalLine == null || firstWalLine > firstIoLine)) {
-      violations.add(GateViolation(
-        ruleId: 'DB-02',
-        file: rel,
-        line: firstIoLine,
-        message: 'External EDC/Gateway I/O occurs before WAL persistence (WAL write must precede hardware/network I/O)',
-      ));
+      violations.add(
+        GateViolation(
+          ruleId: 'DB-02',
+          file: rel,
+          line: firstIoLine,
+          message:
+              'External EDC/Gateway I/O occurs before WAL persistence (WAL write must precede hardware/network I/O)',
+        ),
+      );
     }
   }
 

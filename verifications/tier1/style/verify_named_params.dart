@@ -16,12 +16,15 @@ void main(List<String> args) {
     final rel = toRelativePath(root, file.path);
     final clean = stripCommentsAndStrings(file.readAsStringSync());
     for (final m in posBoolRx.allMatches(clean)) {
-      violations.add(GateViolation(
-        ruleId: 'STY-05',
-        file: rel,
-        line: lineNumberAtOffset(clean, m.start),
-        message: 'Positional bool parameter forbidden (use named parameter `{required bool ...}`)',
-      ));
+      violations.add(
+        GateViolation(
+          ruleId: 'STY-05',
+          file: rel,
+          line: lineNumberAtOffset(clean, m.start),
+          message:
+              'Positional bool parameter forbidden (use named parameter `{required bool ...}`)',
+        ),
+      );
     }
   }
 

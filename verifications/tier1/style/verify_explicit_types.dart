@@ -16,12 +16,15 @@ void main(List<String> args) {
     final lines = stripCommentsAndStrings(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       if (dynamicRx.hasMatch(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'STY-01',
-          file: rel,
-          line: i + 1,
-          message: 'Type "dynamic" is forbidden in domain/ports/features (declare explicit static types)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'STY-01',
+            file: rel,
+            line: i + 1,
+            message:
+                'Type "dynamic" is forbidden in domain/ports/features (declare explicit static types)',
+          ),
+        );
       }
     }
   }

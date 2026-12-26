@@ -13,12 +13,14 @@ void main(List<String> args) {
     final lines = stripCommentsAndStrings(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       if (rawSqlRx.hasMatch(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'DB-04',
-          file: rel,
-          line: i + 1,
-          message: 'Raw Drift SQL call forbidden outside lib/adapters/database/daos/',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'DB-04',
+            file: rel,
+            line: i + 1,
+            message: 'Raw Drift SQL call forbidden outside lib/adapters/database/daos/',
+          ),
+        );
       }
     }
   }

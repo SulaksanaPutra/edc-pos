@@ -7,19 +7,24 @@ void main(List<String> args) {
   final files = listDartFiles(root, 'lib/domain');
   final violations = <GateViolation>[];
   final floatTypeRx = RegExp(r'\b(?:double|num)\b');
-  final floatLiteralAssignRx = RegExp(r'\b(?:var|final|const)\s+[a-zA-Z_][a-zA-Z0-9_]*\s*=\s*-?\d+\.\d+');
+  final floatLiteralAssignRx = RegExp(
+    r'\b(?:var|final|const)\s+[a-zA-Z_][a-zA-Z0-9_]*\s*=\s*-?\d+\.\d+',
+  );
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
     final lines = stripCommentsAndStrings(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
       if (floatTypeRx.hasMatch(lines[i]) || floatLiteralAssignRx.hasMatch(lines[i])) {
-        violations.add(GateViolation(
-          ruleId: 'STY-02',
-          file: rel,
-          line: i + 1,
-          message: 'Floating-point type (double/num) is strictly banned in lib/domain/ (use int minor units or bps)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'STY-02',
+            file: rel,
+            line: i + 1,
+            message:
+                'Floating-point type (double/num) is strictly banned in lib/domain/ (use int minor units or bps)',
+          ),
+        );
       }
     }
   }

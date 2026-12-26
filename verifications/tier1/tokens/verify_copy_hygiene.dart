@@ -16,20 +16,24 @@ void main(List<String> args) {
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
       if (line.contains('\u2014')) {
-        violations.add(GateViolation(
-          ruleId: 'TOK-07',
-          file: rel,
-          line: i + 1,
-          message: 'Em-dash (—) forbidden in UI copy (Anti-Slop R-02: use ":", "·", or "-")',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'TOK-07',
+            file: rel,
+            line: i + 1,
+            message: 'Em-dash (—) forbidden in UI copy (Anti-Slop R-02: use ":", "·", or "-")',
+          ),
+        );
       }
       if (usdRx.hasMatch(line)) {
-        violations.add(GateViolation(
-          ruleId: 'TOK-07',
-          file: rel,
-          line: i + 1,
-          message: 'USD currency literal forbidden in AegisTill (strict IDR Rp XX.XXX only)',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'TOK-07',
+            file: rel,
+            line: i + 1,
+            message: 'USD currency literal forbidden in AegisTill (strict IDR Rp XX.XXX only)',
+          ),
+        );
       }
     }
   }

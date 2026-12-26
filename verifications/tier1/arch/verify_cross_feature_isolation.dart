@@ -22,12 +22,14 @@ void main(List<String> args) {
       if (target == null) continue;
       final targetFeature = featureOf(target);
       if (targetFeature != null && targetFeature != ownerFeature) {
-        violations.add(GateViolation(
-          ruleId: 'ARCH-04',
-          file: rel,
-          line: imp.line,
-          message: 'Cross-feature import forbidden ($ownerFeature -> $targetFeature): ${imp.uri}',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-04',
+            file: rel,
+            line: imp.line,
+            message: 'Cross-feature import forbidden ($ownerFeature -> $targetFeature): ${imp.uri}',
+          ),
+        );
       }
     }
   }

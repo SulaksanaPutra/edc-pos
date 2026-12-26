@@ -8,7 +8,9 @@ void main(List<String> args) {
     if (a.startsWith('--apk=')) apkPath = a.substring('--apk='.length);
   }
   if (apkPath == null || !File(apkPath).existsSync()) {
-    stderr.writeln('FAIL [SEC-01 Tier 2]: Release artifact not found ($apkPath). Build production APK first.');
+    stderr.writeln(
+      'FAIL [SEC-01 Tier 2]: Release artifact not found ($apkPath). Build production APK first.',
+    );
     exit(1);
   }
 
@@ -23,7 +25,9 @@ void main(List<String> args) {
 
   final hits = forbiddenSymbols.where(ascii.contains).toList();
   if (hits.isNotEmpty) {
-    stderr.writeln('FAIL [SEC-01 Tier 2]: Production binary contains forbidden chaos/mock symbols: ${hits.join(', ')}');
+    stderr.writeln(
+      'FAIL [SEC-01 Tier 2]: Production binary contains forbidden chaos/mock symbols: ${hits.join(', ')}',
+    );
     exit(1);
   }
   stdout.writeln('PASS [SEC-01 Tier 2]: Zero chaos/mock symbols found in $apkPath.');

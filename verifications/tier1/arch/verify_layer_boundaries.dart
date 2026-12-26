@@ -21,23 +21,29 @@ void main(List<String> args) {
 
       // Layer matrix checks
       if (rel.startsWith('lib/adapters/')) {
-        if (target != null && (target.startsWith('lib/features/') || target.startsWith('lib/core/ui/'))) {
-          violations.add(GateViolation(
-            ruleId: 'ARCH-01',
-            file: rel,
-            line: imp.line,
-            message: 'Adapter layer must not import UI/feature layer: ${imp.uri}',
-          ));
+        if (target != null &&
+            (target.startsWith('lib/features/') || target.startsWith('lib/core/ui/'))) {
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-01',
+              file: rel,
+              line: imp.line,
+              message: 'Adapter layer must not import UI/feature layer: ${imp.uri}',
+            ),
+          );
         }
       }
       if (rel.startsWith('lib/features/')) {
         if (target != null && target.startsWith('lib/adapters/')) {
-          violations.add(GateViolation(
-            ruleId: 'ARCH-01',
-            file: rel,
-            line: imp.line,
-            message: 'Feature layer must depend on lib/ports/, never directly on lib/adapters/: ${imp.uri}',
-          ));
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-01',
+              file: rel,
+              line: imp.line,
+              message:
+                  'Feature layer must depend on lib/ports/, never directly on lib/adapters/: ${imp.uri}',
+            ),
+          );
         }
       }
     }
@@ -56,12 +62,14 @@ void main(List<String> args) {
       if (st == 1) {
         final idx = stack.indexOf(next);
         final cycle = [...stack.sublist(idx), next].join(' -> ');
-        violations.add(GateViolation(
-          ruleId: 'ARCH-01',
-          file: node,
-          line: 1,
-          message: 'Circular import detected: $cycle',
-        ));
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-01',
+            file: node,
+            line: 1,
+            message: 'Circular import detected: $cycle',
+          ),
+        );
       } else if (st == 0) {
         dfs(next);
       }
