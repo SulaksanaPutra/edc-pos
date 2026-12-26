@@ -40,7 +40,9 @@ void main(List<String> args) {
 
   while (queue.isNotEmpty) {
     final current = queue.removeAt(0);
-    final edges = graph[current.node] ?? const <({String target, int line, String rawUri})>[];
+    final edges =
+        graph[current.node] ??
+        const <({String target, int line, String rawUri})>[];
     for (final edge in edges) {
       if (forbiddenRx.hasMatch(edge.target)) {
         final pathStr = [...current.chain, edge.target].join(' -> ');

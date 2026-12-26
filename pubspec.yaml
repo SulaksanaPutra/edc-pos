@@ -35,7 +35,7 @@ dev_dependencies:
   drift_dev: ^2.26.0
   flutter_test:
     sdk: flutter
-  freezed: ^3.0.6
+  freezed: '>=3.0.6 <5.0.0'
   glados: ^1.1.7
   import_lint: ^0.1.6
   json_serializable: ^6.9.4
