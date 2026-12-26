@@ -1,0 +1,32 @@
+import 'package:meta/meta.dart';
+
+@immutable
+class WalException implements Exception {
+  const WalException({required this.code, required this.message});
+
+  final String code;
+  final String message;
+
+  @override
+  String toString() => '$code: $message';
+}
+
+final class SingleActiveShiftException extends WalException {
+  const SingleActiveShiftException(String message)
+    : super(code: 'ERR_ACTIVE_SHIFT_EXISTS', message: message);
+}
+
+final class UnbalancedLedgerBatchException extends WalException {
+  const UnbalancedLedgerBatchException(String message)
+    : super(code: 'ERR_UNBALANCED_LEDGER_BATCH', message: message);
+}
+
+final class ConcurrentRefundException extends WalException {
+  const ConcurrentRefundException(String message)
+    : super(code: 'ERR_CONCURRENT_REFUND_ATTEMPT', message: message);
+}
+
+final class OfflineCapExceededException extends WalException {
+  const OfflineCapExceededException(String message)
+    : super(code: 'ERR_OFFLINE_CAP_EXCEEDED', message: message);
+}
