@@ -66,7 +66,7 @@ GoRouter createAegisRouter({
     GoRoute(
       path: AegisRoutes.receipt,
       builder: (context, state) => locator != null
-          ? ReceiptRouteHost(coordinator: coordinator)
+          ? ReceiptRouteHost(locator: locator, coordinator: coordinator)
           : AegisRouteShellScreen(
               routePath: AegisRoutes.receipt,
               title: 'Receipt',
@@ -79,7 +79,7 @@ GoRouter createAegisRouter({
     GoRoute(
       path: AegisRoutes.supervisor,
       builder: (context, state) => locator != null
-          ? SupervisorRouteHost(coordinator: coordinator)
+          ? SupervisorRouteHost(locator: locator, coordinator: coordinator)
           : AegisRouteShellScreen(
               routePath: AegisRoutes.supervisor,
               title: 'Supervisor Console',

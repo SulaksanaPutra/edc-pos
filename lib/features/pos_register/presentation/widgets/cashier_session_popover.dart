@@ -18,6 +18,7 @@ class CashierSessionPopover extends StatelessWidget {
     required this.onOpenDiagnostics,
     required this.onOpenSupervisorConsole,
     super.key,
+    this.uptimeLabel,
     this.exceptionCount = 0,
     this.enableChaosEntry = kAegisEnableChaos,
     this.onOpenChaosConsole,
@@ -29,6 +30,7 @@ class CashierSessionPopover extends StatelessWidget {
   final String operatorRole;
   final String shiftLabel;
   final String shiftStartedTimeLabel;
+  final String? uptimeLabel;
   final int openingFloatMinor;
   final int exceptionCount;
   final VoidCallback onLockTerminal;
@@ -96,7 +98,9 @@ class CashierSessionPopover extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            '$operatorRole · Shift $shiftLabel (since $shiftStartedTimeLabel)',
+                            uptimeLabel != null
+                                ? '$operatorRole · Uptime $uptimeLabel'
+                                : '$operatorRole · Shift $shiftLabel (since $shiftStartedTimeLabel)',
                             style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
                           ),
                         ],

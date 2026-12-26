@@ -39,8 +39,30 @@ class _StagingChaosRouteHost extends StatefulWidget {
 }
 
 class _StagingChaosRouteHostState extends State<_StagingChaosRouteHost> {
-  final Set<String> _armedFaults = <String>{};
   final List<String> _logs = <String>['[STAGING] Chaos Cockpit ready.'];
+
+  static const Map<String, ChaosFaultId> _faultMap = <String, ChaosFaultId>{
+    'Charge Timeout': ChaosFaultId.chargeTimeoutUnknownOutcome,
+    'Duplicate Retry Race': ChaosFaultId.duplicateRetry,
+    'Out-of-Order PENDING after PAID': ChaosFaultId.outOfOrderPendingAfterPaid,
+    'Late QRIS Webhook (+15s)': ChaosFaultId.delayedQrisWebhookPostExpiry,
+    'Early Chip Pull': ChaosFaultId.earlyChipPull,
+    'Multi-Card NFC Clash': ChaosFaultId.multiCardNfcClash,
+    'Jam Printer Post-Approval': ChaosFaultId.jamPrinterPostApproval,
+    'Kill App Before EDC Ack': ChaosFaultId.killAppBeforeEdcAck,
+    'Concurrent Wallet Spend Race': ChaosFaultId.concurrentWalletSpendRace,
+    'Split-Tender Leg 2 Decline': ChaosFaultId.splitTenderLeg2Decline,
+    'EOD Batch Mismatch': ChaosFaultId.eodBatchCountMismatch,
+    'Clock Skew +2h': ChaosFaultId.skewDeviceClock,
+    'Rooted / SIM Swap Signal': ChaosFaultId.rootedDeviceSimSwap,
+    'Mid-Flight KYC Freeze': ChaosFaultId.midFlightKycFreeze,
+    'Forced App Update Mid-Payment': ChaosFaultId.forcedAppUpdateMidPayment,
+  };
+
+  Set<String> get _armedLabels => _faultMap.entries
+      .where((entry) => widget.faultRegistry.isArmed(entry.value))
+      .map((entry) => entry.key)
+      .toSet();
 
   @override
   Widget build(BuildContext context) {
@@ -48,32 +70,29 @@ class _StagingChaosRouteHostState extends State<_StagingChaosRouteHost> {
       backgroundColor: AegisColors.surface,
       body: SafeArea(
         child: StagingChaosCockpit(
-          armedFaults: _armedFaults,
+          armedFaults: _armedLabels,
           fsmLogLines: _logs,
           onBackToRegister: () => context.go(AegisRoutes.register),
           onToggleFault: (faultName, {required bool armed}) {
+            final faultId = _faultMap[faultName];
+            if (faultId == null) {
+              return;
+            }
             setState(() {
-              if (armed) {
-                _armedFaults.add(faultName);
-                _logs.add('ARMED: $faultName');
-              } else {
-                _armedFaults.remove(faultName);
-                _logs.add('DISARMED: $faultName');
-              }
+              widget.faultRegistry.setArmed(faultId, enabled: armed);
+              _logs.add('${armed ? 'ARMED' : 'DISARMED'}: ${faultId.code}');
             });
           },
           onClearAllFaults: () {
             setState(() {
-              _armedFaults.clear();
               widget.faultRegistry.reset();
               _logs.add('Cleared all faults.');
             });
           },
           onResetSandboxDb: () {
             setState(() {
-              _armedFaults.clear();
               widget.faultRegistry.reset();
-              _logs.add('Sandbox DB reset requested.');
+              _logs.add('Cleared all faults and reset sandbox state.');
             });
           },
         ),

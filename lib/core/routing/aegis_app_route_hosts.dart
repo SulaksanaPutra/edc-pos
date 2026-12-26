@@ -3,18 +3,49 @@ import 'dart:async';
 import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
+import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
+import 'package:aegistill_mpos/core/utils/session_context.dart';
+import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
+import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
+import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
+import 'package:aegistill_mpos/domain/entities/exception_event.dart';
+import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/entities/order.dart';
+import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/enums/account_code.dart';
+import 'package:aegistill_mpos/domain/enums/batch_status.dart';
+import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
+import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
+import 'package:aegistill_mpos/domain/enums/order_status.dart';
+import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
+import 'package:aegistill_mpos/domain/enums/shift_status.dart';
+import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
@@ -22,15 +53,24 @@ import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_b
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
+import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:aegistill_mpos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
+import 'package:aegistill_mpos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
 import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:aegistill_mpos/ports/attestation_port.dart';
+import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
+import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,41 +80,176 @@ import 'package:go_router/go_router.dart';
 /// Holds transient UI session and checkout handoff state across routes.
 class AegisAppRouteCoordinator {
   ShiftSession? activeShift;
+  Operator? activeOperator;
   CartState? pendingCartState;
   TenderType selectedTender = TenderType.cash;
+  bool isSplitCheckout = false;
   String? lastOrderId;
   int? lastPaidAmountMinor;
   String? lastRailLabel;
   int orderCounter = 1;
+  int totalSalesMinor = 0;
+  final List<TransactionHistoryEntry> recordedHistory = <TransactionHistoryEntry>[];
 
   String get shiftId => activeShift?.id ?? 'shift-staging-01';
-  String get operatorId => activeShift?.ownerOperatorId ?? 'op-cashier-01';
+  String get operatorId => activeShift?.activeOperatorId ?? 'op-cashier-01';
 
-  void setPendingCart(CartState cartState, TenderType tender) {
+  void setPendingCart(CartState cartState, TenderType tender, {bool isSplit = false}) {
     pendingCartState = cartState;
     selectedTender = tender;
+    isSplitCheckout = isSplit;
   }
 
-  void recordPayment({
+  Future<void> recordAndPersistPayment({
+    required WalRepositoryPort walRepository,
+    required DualClock clock,
     required int amountMinor,
     required String railLabel,
-  }) {
+    required TenderType tenderType,
+  }) async {
     final padded = orderCounter.toString().padLeft(4, '0');
+    final orderId = 'ORD-$padded';
     orderCounter += 1;
-    lastOrderId = 'ORD-$padded';
+    lastOrderId = orderId;
     lastPaidAmountMinor = amountMinor;
     lastRailLabel = railLabel;
+    totalSalesMinor += amountMinor;
+
+    final nowMs = clock.monotonicMs;
+    final wallMs = clock.serverSyncedMs;
+    final pricing = pendingCartState?.pricing;
+
+    final order = Order(
+      id: orderId,
+      receiptNumber: '#$orderId',
+      shiftId: shiftId,
+      operatorId: operatorId,
+      subtotalMinor: pricing?.subtotalMinor ?? amountMinor,
+      discountMode: pricing?.discountMode ?? DiscountMode.none,
+      discountMinor: pricing?.discountMinor ?? 0,
+      netTaxableMinor: pricing?.netTaxableMinor ?? amountMinor,
+      taxMinor: pricing?.taxMinor ?? 0,
+      cashRoundingMinor: pricing?.cashRoundingMinor ?? 0,
+      mdrMinor: pricing?.mdrMinor ?? 0,
+      totalMinor: amountMinor,
+      refundableRemainingMinor: amountMinor,
+      status: OrderStatus.paid,
+      version: 1,
+      createdAtServerMs: wallMs,
+      updatedAtServerMs: wallMs,
+    );
+
+    final leg = PaymentLeg(
+      id: 'leg-$orderId-1',
+      orderId: orderId,
+      legIndex: 1,
+      idempotencyKey: 'idem-$orderId-$nowMs',
+      tenderType: tenderType,
+      amountMinor: amountMinor,
+      fsmState: PaymentLegState.paid,
+      fsmRank: PaymentLegState.paid.rank,
+      serverEventSeq: 1,
+      createdAtServerMs: wallMs,
+      updatedAtServerMs: wallMs,
+    );
+
+    final items = (pendingCartState?.items ?? const <CartLineItem>[])
+        .map(
+          (item) => OrderLineItem(
+            id: item.id,
+            orderId: orderId,
+            catalogItemId: item.catalogItemId,
+            sku: item.sku,
+            name: item.name,
+            unitPriceMinor: item.unitPriceMinor,
+            quantity: item.quantity,
+            lineTotalMinor: item.lineTotalMinor,
+          ),
+        )
+        .toList(growable: false);
+
+    await walRepository.commitOrderAndLegs(order: order, lineItems: items, legs: <PaymentLeg>[leg]);
+    await walRepository.appendLedgerBatch(<LedgerEntry>[
+      LedgerEntry(
+        id: 'led-$orderId-1',
+        journalBatchId: 'batch-$orderId',
+        orderId: orderId,
+        paymentLegId: leg.id,
+        accountCode: tenderType == TenderType.cash ? AccountCode.cash : AccountCode.merchantClearing,
+        debitMinor: amountMinor,
+        creditMinor: 0,
+        entryType: LedgerEntryType.capture,
+        entryHash: 'hash-$orderId-1',
+        createdAtServerMs: wallMs,
+      ),
+    ]);
+
+    recordedHistory.insert(
+      0,
+      TransactionHistoryEntry(
+        orderId: orderId,
+        rrn: 'RRN-$padded',
+        authCode: 'AUTH-$padded',
+        maskedPan: tenderType == TenderType.edcCard ? '**** 4242' : '-',
+        railLabel: railLabel,
+        statusLabel: 'Settled',
+        amountMinor: amountMinor,
+        timestampLabel: 'Just now',
+      ),
+    );
     pendingCartState = null;
   }
 }
 
+Future<void> _showTerminalHealthSheet(BuildContext context, GetIt locator) async {
+  final walRepository = locator<WalRepositoryPort>();
+  final attestation = locator<AttestationPort>();
+  final printer = locator<ReceiptPrinterPort>();
+
+  final integrityNotifier = ValueNotifier<TerminalIntegritySnapshot>(
+    const TerminalIntegritySnapshot.nominal(),
+  );
+  final peripheralNotifier = ValueNotifier<PeripheralHealthSnapshot>(
+    const PeripheralHealthSnapshot.nominal(),
+  );
+
+  Future<void> runCheck() async {
+    final attResult = await attestation.verifyIntegrity();
+    final unresolved = await walRepository.getUnresolvedLegs();
+    final printerStatus = await printer.getStatus();
+    integrityNotifier.value = TerminalIntegritySnapshot(
+      deviceIntegrity: attResult.isDeviceTrusted
+          ? IntegrityCheckStatus.verified
+          : IntegrityCheckStatus.failed,
+      hardwareSimBinding: attResult.isSimBound
+          ? IntegrityCheckStatus.verified
+          : IntegrityCheckStatus.failed,
+      serverClockDriftMs: attResult.deviceClockDriftMs,
+      walUnresolvedCount: unresolved.length,
+      attestationTtlHours: 24,
+    );
+    peripheralNotifier.value = PeripheralHealthSnapshot(
+      edcStatus: EdcHealthStatus.connected,
+      edcModelLabel: 'Verifone V240m (Simulated)',
+      printerStatus: printerStatus,
+      printerModelLabel: 'Epson TM-T82III',
+    );
+  }
+
+  unawaited(runCheck());
+  await TerminalHealthModal.show(
+    context: context,
+    integrityListenable: integrityNotifier,
+    peripheralsListenable: peripheralNotifier,
+    onRunQuickCheck: () => unawaited(runCheck()),
+  );
+  integrityNotifier.dispose();
+  peripheralNotifier.dispose();
+}
+
 /// Hosts Screen 01A (`OpenShiftScreen`) with its [OpenShiftCubit].
 class BootRouteHost extends StatelessWidget {
-  const BootRouteHost({
-    required this.locator,
-    required this.coordinator,
-    super.key,
-  });
+  const BootRouteHost({required this.locator, required this.coordinator, super.key});
 
   final GetIt locator;
   final AegisAppRouteCoordinator coordinator;
@@ -92,25 +267,50 @@ class BootRouteHost extends StatelessWidget {
             branchCode: 'BALI-01',
             terminalId: 'POS-KALA-01',
           ),
-          pinVerifier: locator.isRegistered<PinHashVerifier>()
-              ? locator<PinHashVerifier>()
-              : null,
+          pinVerifier: locator.isRegistered<PinHashVerifier>() ? locator<PinHashVerifier>() : null,
         );
         unawaited(cubit.initialize());
         return cubit;
       },
       child: OpenShiftScreen(
-        onAuthenticated: (shift) {
+        onOpenTerminalHealth: () => unawaited(_showTerminalHealthSheet(context, locator)),
+        onScanOperatorBadge: (scanContext) async {
+          final operators = await locator<WalRepositoryPort>().getActiveOperators();
+          if (!scanContext.mounted) {
+            return null;
+          }
+          final result = await AegisModalSheet.show<ScannerResult>(
+            context: scanContext,
+            title: 'Scan Operator Badge',
+            maxWidth: 480,
+            child: BarcodeAndQrScannerModal(
+              mode: ScannerMode.operatorBadgeScan,
+              operators: operators,
+              useMockViewfinder: true,
+              mockScanPayload: operators.isEmpty ? 'op-cashier-01' : operators.first.id,
+              onScanResult: (res) => Navigator.of(scanContext).pop(res),
+              onClose: () => Navigator.of(scanContext).pop(),
+            ),
+          );
+          return result?.rawPayload;
+        },
+        onAuthenticated: (shift) async {
           coordinator.activeShift = shift;
-          context.go(AegisRoutes.register);
+          final operators = await locator<WalRepositoryPort>().getActiveOperators();
+          coordinator.activeOperator = operators
+              .where((op) => op.id == shift.activeOperatorId)
+              .firstOrNull;
+          if (context.mounted) {
+            context.go(AegisRoutes.register);
+          }
         },
       ),
     );
   }
 }
 
-/// Hosts Screen 02A (`PosRegisterScreen`) with [CatalogBloc] and [CartBloc].
-class RegisterRouteHost extends StatelessWidget {
+/// Hosts Screen 02A (`PosRegisterScreen`) with [CatalogBloc], [CartBloc], and [CustomAmountKeypadCubit].
+class RegisterRouteHost extends StatefulWidget {
   const RegisterRouteHost({
     required this.locator,
     required this.coordinator,
@@ -123,20 +323,226 @@ class RegisterRouteHost extends StatelessWidget {
   final bool chaosEnabled;
 
   @override
+  State<RegisterRouteHost> createState() => _RegisterRouteHostState();
+}
+
+class _RegisterRouteHostState extends State<RegisterRouteHost> {
+  int _exceptionCount = 0;
+  int _offlineCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_refreshCounters());
+  }
+
+  Future<void> _refreshCounters() async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final exceptions = await wal.getOpenExceptions();
+    final offline = await wal.getOfflineQueue();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _exceptionCount = exceptions.length;
+      _offlineCount = offline.length;
+    });
+  }
+
+  String _formatUptime(int elapsedMs) {
+    final totalSeconds = (elapsedMs < 0 ? 0 : elapsedMs) ~/ 1000;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    if (hours > 0) {
+      return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
+    }
+    if (minutes > 0) {
+      return '${minutes}m ${seconds.toString().padLeft(2, '0')}s';
+    }
+    return '${seconds}s';
+  }
+
+  Future<void> _openSessionMenu(BuildContext context) async {
+    const anchorRect = Rect.fromLTWH(20, 16, 200, 48);
+    final operator = widget.coordinator.activeOperator;
+    final shift = widget.coordinator.activeShift;
+    final clock = widget.locator<DualClock>();
+    final openedMs = shift?.openedAtMonotonicMs ?? clock.monotonicMs;
+    final uptime = _formatUptime(clock.monotonicMs - openedMs);
+
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (dialogContext) => CashierSessionPopover(
+        anchorRect: anchorRect,
+        operatorName: operator?.displayName ?? 'Ayu Pratiwi',
+        operatorRole: operator?.role.name.toUpperCase() ?? 'CASHIER',
+        shiftLabel: '#${shift?.batchNumber ?? 1}',
+        shiftStartedTimeLabel: 'Boot',
+        uptimeLabel: uptime,
+        openingFloatMinor: shift?.openingFloatMinor ?? 1500000,
+        exceptionCount: _exceptionCount,
+        enableChaosEntry: widget.chaosEnabled,
+        onClose: () => Navigator.of(dialogContext).pop(),
+        onLockTerminal: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(_openTerminalLock(context));
+        },
+        onOpenDiagnostics: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(_showTerminalHealthSheet(context, widget.locator));
+        },
+        onOpenSupervisorConsole: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(_openSupervisorWithRbac(context));
+        },
+        onOpenChaosConsole: widget.chaosEnabled
+            ? () {
+                Navigator.of(dialogContext).pop();
+                context.go(AegisRoutes.chaos);
+              }
+            : null,
+      ),
+    );
+  }
+
+  Future<void> _openTerminalLock(BuildContext context) async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final operators = await wal.getActiveOperators();
+    final shift =
+        widget.coordinator.activeShift ??
+        await wal.getActiveShift() ??
+        ShiftSession(
+          id: widget.coordinator.shiftId,
+          terminalId: 'POS-KALA-01',
+          batchNumber: 1,
+          batchStatus: BatchStatus.open,
+          ownerOperatorId: widget.coordinator.operatorId,
+          activeOperatorId: widget.coordinator.operatorId,
+          openingFloatMinor: 1500000,
+          status: ShiftStatus.open,
+          openedAtServerMs: clock.serverSyncedMs,
+          openedAtMonotonicMs: clock.monotonicMs,
+        );
+
+    final lockoutCubit = PinLockoutCubit(
+      dualClock: clock,
+      walRepository: wal,
+      terminalId: shift.terminalId,
+      overrideSigningSecret: 'staging-override-secret',
+    );
+    final lockCubit = TerminalLockCubit(
+      initialShift: shift,
+      operators: operators,
+      walRepository: wal,
+      sessionContext: SessionContext(walRepository: wal),
+      lockoutCubit: lockoutCubit,
+      clock: clock,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    );
+    unawaited(lockCubit.lockShift());
+
+    if (!context.mounted) {
+      await lockCubit.close();
+      await lockoutCubit.close();
+      return;
+    }
+
+    await TerminalLockModal.show(
+      context: context,
+      lockCubit: lockCubit,
+      lockoutCubit: lockoutCubit,
+      activeOwnerName: widget.coordinator.activeOperator?.displayName ?? 'Ayu Pratiwi',
+      terminalId: shift.terminalId,
+      onScanSupervisorOverrideQr: () {},
+      onUnlocked: () {
+        widget.coordinator.activeShift = lockCubit.state.shift;
+        Navigator.of(context, rootNavigator: true).pop();
+      },
+    );
+
+    await lockCubit.close();
+    await lockoutCubit.close();
+  }
+
+  Future<void> _openSupervisorWithRbac(BuildContext context) async {
+    if (widget.coordinator.activeOperator?.role == OperatorRole.supervisor) {
+      context.go(AegisRoutes.supervisor);
+      return;
+    }
+
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final operators = await wal.getActiveOperators();
+    final lockoutCubit = PinLockoutCubit(
+      dualClock: clock,
+      walRepository: wal,
+      terminalId: 'POS-KALA-01',
+      overrideSigningSecret: 'staging-override-secret',
+    );
+    final elevationCubit = SupervisorElevationCubit(
+      operators: operators,
+      allowedReasonCodes: const <StructuredReasonCode>[
+        StructuredReasonCode.eodVarianceApproved,
+      ],
+      lockoutCubit: lockoutCubit,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+
+    if (!context.mounted) {
+      await elevationCubit.close();
+      await lockoutCubit.close();
+      return;
+    }
+
+    final authorized = await showDialog<bool>(
+      context: context,
+      barrierColor: AegisColors.scrim,
+      builder: (dialogContext) => MultiBlocProvider(
+        providers: <BlocProvider<dynamic>>[
+          BlocProvider<SupervisorElevationCubit>.value(value: elevationCubit),
+          BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+        ],
+        child: SupervisorElevationModal(
+          title: 'Supervisor Elevation Required',
+          actionSummary: 'Enter a Supervisor PIN (e.g. Made Wijaya · 123456) to access Supervisor Console & EOD.',
+          terminalId: 'POS-KALA-01',
+          onScanSupervisorOverrideQr: () {},
+          onAuthorized: () => Navigator.of(dialogContext).pop(true),
+        ),
+      ),
+    );
+
+    await elevationCubit.close();
+    await lockoutCubit.close();
+
+    if ((authorized ?? false) && context.mounted) {
+      context.go(AegisRoutes.supervisor);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
         BlocProvider<CatalogBloc>(
           create: (_) =>
-              CatalogBloc(walRepository: locator<WalRepositoryPort>())
+              CatalogBloc(walRepository: widget.locator<WalRepositoryPort>())
                 ..add(const CatalogLoadRequested()),
         ),
         BlocProvider<CartBloc>(
           create: (_) => CartBloc(
-            heldOrderDao: locator<HeldOrderRepositoryPort>(),
-            clock: locator<DualClock>(),
-            shiftId: coordinator.shiftId,
-            operatorId: coordinator.operatorId,
+            heldOrderDao: widget.locator<HeldOrderRepositoryPort>(),
+            clock: widget.locator<DualClock>(),
+            shiftId: widget.coordinator.shiftId,
+            operatorId: widget.coordinator.operatorId,
           )..add(const CartStarted()),
         ),
         BlocProvider<CustomAmountKeypadCubit>(create: (_) => CustomAmountKeypadCubit()),
@@ -146,18 +552,60 @@ class RegisterRouteHost extends StatelessWidget {
           return PosRegisterScreen(
             storeName: 'Kala Roastery',
             registerLabel: 'Register 01',
-            cashierShortName: 'Ayu P.',
-            orderNumber: '#ORD-${coordinator.orderCounter.toString().padLeft(4, '0')}',
-            onTitleTap: chaosEnabled ? () => innerContext.go(AegisRoutes.chaos) : null,
-            onExceptionTap: () => innerContext.go(AegisRoutes.supervisor),
-            onOfflineQueueTap: () => innerContext.go(AegisRoutes.receipt),
+            cashierShortName: widget.coordinator.activeOperator?.shortName ?? 'Ayu P.',
+            orderNumber: '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
+            exceptionCount: _exceptionCount,
+            offlineQueuedCount: _offlineCount,
+            onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
+            onTitleTap: widget.chaosEnabled ? () => innerContext.go(AegisRoutes.chaos) : null,
+            onExceptionTap: () => unawaited(_openSupervisorWithRbac(innerContext)),
+            onOfflineQueueTap: () => unawaited(
+              showDialog<void>(
+                context: innerContext,
+                builder: (dialogContext) => OfflineQueueModal(
+                  queuedCount: _offlineCount,
+                  aggregateExposureMinor: 0,
+                  declinedCount: 0,
+                  isOnline: true,
+                  onSyncNow: () => Navigator.of(dialogContext).pop(),
+                  onClose: () => Navigator.of(dialogContext).pop(),
+                ),
+              ),
+            ),
+            onSystemStatusTap: () => unawaited(_showTerminalHealthSheet(innerContext, widget.locator)),
+            onEdcStatusTap: () => unawaited(_showTerminalHealthSheet(innerContext, widget.locator)),
+            onPrinterStatusTap: () =>
+                unawaited(_showTerminalHealthSheet(innerContext, widget.locator)),
+            onScanBarcode: () => unawaited(
+              SkuScannerModal.show(
+                context: innerContext,
+                catalogBloc: innerContext.read<CatalogBloc>(),
+                cartBloc: innerContext.read<CartBloc>(),
+              ),
+            ),
+            onOpenHeldOrders: () => unawaited(
+              HeldOrdersDrawer.show(
+                context: innerContext,
+                cartBloc: innerContext.read<CartBloc>(),
+                currentOrderNumber:
+                    '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
+                registerLabel: 'Register 01',
+              ),
+            ),
+            onTaxInfoPressed: () => unawaited(
+              CalculationDetailsPopover.show(
+                context: innerContext,
+                anchorRect: Rect.fromLTWH(size.width - 340, size.height - 220, 40, 40),
+                cartBloc: innerContext.read<CartBloc>(),
+              ),
+            ),
             onHoldOrder: () {
               innerContext.read<CartBloc>().add(const CartOrderParked());
             },
             keypadChild: const CustomAmountKeypadPane(),
             onSplitPayment: () {
               final cartState = innerContext.read<CartBloc>().state;
-              coordinator.setPendingCart(cartState, TenderType.edcCard);
+              widget.coordinator.setPendingCart(cartState, TenderType.edcCard, isSplit: true);
               innerContext.go(AegisRoutes.payment);
             },
             onCharge: () {
@@ -166,18 +614,19 @@ class RegisterRouteHost extends StatelessWidget {
               unawaited(
                 ChoosePaymentMethodModal.show(
                   context: innerContext,
-                  orderNumber: '#ORD-${coordinator.orderCounter.toString().padLeft(4, '0')}',
+                  orderNumber:
+                      '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
                   totalDueMinor: totalMinor,
                   cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
-                  dualClock: locator<DualClock>(),
+                  dualClock: widget.locator<DualClock>(),
                   onTenderSelected: (tender) {
                     Navigator.of(innerContext).pop();
-                    coordinator.setPendingCart(cartState, tender);
+                    widget.coordinator.setPendingCart(cartState, tender);
                     innerContext.go(AegisRoutes.payment);
                   },
                   onOpenSplitPayment: () {
                     Navigator.of(innerContext).pop();
-                    coordinator.setPendingCart(cartState, TenderType.edcCard);
+                    widget.coordinator.setPendingCart(cartState, TenderType.edcCard, isSplit: true);
                     innerContext.go(AegisRoutes.payment);
                   },
                 ),
@@ -190,25 +639,81 @@ class RegisterRouteHost extends StatelessWidget {
   }
 }
 
-/// Hosts Screen 03 (`CashTenderCalculatorScreen`, `DynamicQrisExecutionScreen`, or `EdcCardExecutionScreen`).
+/// Hosts Screen 03 (`CashTenderCalculatorScreen`, `DynamicQrisExecutionScreen`, `EdcCardExecutionScreen`, or `SplitTenderOrchestratorModal`).
 class PaymentRouteHost extends StatelessWidget {
-  const PaymentRouteHost({
-    required this.locator,
-    required this.coordinator,
-    super.key,
-  });
+  const PaymentRouteHost({required this.locator, required this.coordinator, super.key});
 
   final GetIt locator;
   final AegisAppRouteCoordinator coordinator;
 
   @override
   Widget build(BuildContext context) {
+    final wal = locator<WalRepositoryPort>();
+    final clock = locator<DualClock>();
     final pricing = coordinator.pendingCartState?.pricing;
-    final grossMinusTax = pricing == null
-        ? 0
-        : (pricing.preRoundingTotalMinor - pricing.taxMinor);
+    final grossMinusTax = pricing == null ? 0 : (pricing.preRoundingTotalMinor - pricing.taxMinor);
     final taxMinor = pricing?.taxMinor ?? 0;
     final totalMinor = pricing?.totalMinor ?? 0;
+
+    if (coordinator.isSplitCheckout) {
+      final pending = coordinator.pendingCartState;
+      final cartSnapshot = pending == null
+          ? const CheckoutCartSnapshot()
+          : CheckoutCartSnapshot(
+              items: pending.items
+                  .map(
+                    (item) => CheckoutCartLine(
+                      id: item.id,
+                      sku: item.sku,
+                      name: item.name,
+                      unitPriceMinor: item.unitPriceMinor,
+                      quantity: item.quantity,
+                      catalogItemId: item.catalogItemId,
+                      customNote: item.customNote,
+                    ),
+                  )
+                  .toList(growable: false),
+              discountMode: pending.discountMode,
+              pricing: pending.pricing,
+              mdrBasisPoints: pending.mdrBasisPoints,
+            );
+      return Scaffold(
+        backgroundColor: AegisColors.surface,
+        body: SafeArea(
+          child: BlocProvider<CheckoutStagingBloc>(
+            create: (_) => CheckoutStagingBloc(
+              connectivityPort: locator<ConnectivityPort>(),
+              walRepository: wal,
+              clock: clock,
+            )..add(
+                CheckoutStagingStarted(
+                  cartSnapshot: cartSnapshot,
+                  shiftId: coordinator.shiftId,
+                  operatorId: coordinator.operatorId,
+                  isEdcConnected: true,
+                ),
+              ),
+            child: Center(
+              child: SplitTenderOrchestratorModal(
+                onClose: () => context.go(AegisRoutes.register),
+                onLocked: () async {
+                  await coordinator.recordAndPersistPayment(
+                    walRepository: wal,
+                    clock: clock,
+                    amountMinor: totalMinor,
+                    railLabel: 'Split Tender',
+                    tenderType: TenderType.edcCard,
+                  );
+                  if (context.mounted) {
+                    context.go(AegisRoutes.receipt);
+                  }
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     final body = switch (coordinator.selectedTender) {
       TenderType.cash => CashTenderCalculatorScreen(
@@ -219,28 +724,53 @@ class PaymentRouteHost extends StatelessWidget {
           required int tenderedMinor,
           required int changeDueMinor,
           required CashSettlementJournal journal,
-        }) {
-          coordinator.recordPayment(amountMinor: journal.cashDebitMinor, railLabel: 'Cash');
-          context.go(AegisRoutes.receipt);
+        }) async {
+          await coordinator.recordAndPersistPayment(
+            walRepository: wal,
+            clock: clock,
+            amountMinor: journal.cashDebitMinor,
+            railLabel: 'Cash',
+            tenderType: TenderType.cash,
+          );
+          if (context.mounted) {
+            context.go(AegisRoutes.receipt);
+          }
         },
       ),
-      TenderType.qris || TenderType.ewallet || TenderType.loyaltyWallet => DynamicQrisExecutionScreen(
-        amountMinor: totalMinor,
-        remainingTtlMs: 300000,
-        canCheckStatus: true,
-        onCheckStatus: () {
-          coordinator.recordPayment(amountMinor: totalMinor, railLabel: 'QRIS');
-          context.go(AegisRoutes.receipt);
-        },
-        onCancel: () => context.go(AegisRoutes.register),
-      ),
+      TenderType.qris || TenderType.ewallet || TenderType.loyaltyWallet =>
+        DynamicQrisExecutionScreen(
+          amountMinor: totalMinor,
+          remainingTtlMs: 300000,
+          canCheckStatus: true,
+          onCheckStatus: () async {
+            await coordinator.recordAndPersistPayment(
+              walRepository: wal,
+              clock: clock,
+              amountMinor: totalMinor,
+              railLabel: 'QRIS',
+              tenderType: TenderType.qris,
+            );
+            if (context.mounted) {
+              context.go(AegisRoutes.receipt);
+            }
+          },
+          onCancel: () => context.go(AegisRoutes.register),
+        ),
       TenderType.edcCard => EdcCardExecutionScreen(
         amountMinor: totalMinor,
         phase: EdcCardPhase.waitingForCard,
-        idempotencyKey: 'idem-${locator<DualClock>().monotonicMs}',
-        onRetryWithIdempotencyKey: (_) {
-          coordinator.recordPayment(amountMinor: totalMinor, railLabel: 'EDC Card');
-          context.go(AegisRoutes.receipt);
+        idempotencyKey: 'idem-${clock.monotonicMs}',
+        onRetryWithIdempotencyKey: (_) async {
+          await coordinator.recordAndPersistPayment(
+            walRepository: wal,
+            clock: clock,
+            amountMinor: totalMinor,
+            railLabel: 'EDC Card',
+            tenderType: TenderType.edcCard,
+          );
+          if (context.mounted) {
+            context.go(AegisRoutes.receipt);
+          }
         },
         onCancel: () => context.go(AegisRoutes.register),
       ),
@@ -253,14 +783,46 @@ class PaymentRouteHost extends StatelessWidget {
   }
 }
 
-/// Hosts Screen 04A (`ReceiptConfirmedScreen`).
-class ReceiptRouteHost extends StatelessWidget {
-  const ReceiptRouteHost({
-    required this.coordinator,
-    super.key,
-  });
+/// Hosts Screen 04A (`ReceiptConfirmedScreen`) wired to [ReceiptPrinterPort].
+class ReceiptRouteHost extends StatefulWidget {
+  const ReceiptRouteHost({required this.locator, required this.coordinator, super.key});
 
+  final GetIt locator;
   final AegisAppRouteCoordinator coordinator;
+
+  @override
+  State<ReceiptRouteHost> createState() => _ReceiptRouteHostState();
+}
+
+class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
+  int _printCount = 1;
+
+  Future<void> _printReceipt() async {
+    final printer = widget.locator<ReceiptPrinterPort>();
+    final orderId = widget.coordinator.lastOrderId ?? 'ORD-0001';
+    final status = await printer.printReceipt(
+      ReceiptPrintRequest(
+        orderId: orderId,
+        receiptNumber: '#$orderId',
+        contentLines: <String>[
+          'Kala Roastery',
+          'Order #$orderId',
+          'Paid: ${widget.coordinator.lastPaidAmountMinor ?? 0}',
+        ],
+        printCount: _printCount + 1,
+      ),
+    );
+    if (!mounted) {
+      return;
+    }
+    if (status == PrinterStatus.paperOk) {
+      setState(() => _printCount += 1);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Printer fault: ${status.name}')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -268,10 +830,11 @@ class ReceiptRouteHost extends StatelessWidget {
       backgroundColor: AegisColors.surface,
       body: SafeArea(
         child: ReceiptConfirmedScreen(
-          orderId: coordinator.lastOrderId ?? 'ORD-0001',
-          amountMinor: coordinator.lastPaidAmountMinor ?? 0,
-          railLabel: coordinator.lastRailLabel ?? 'Cash',
-          printCount: 1,
+          orderId: widget.coordinator.lastOrderId ?? 'ORD-0001',
+          amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
+          railLabel: widget.coordinator.lastRailLabel ?? 'Cash',
+          printCount: _printCount,
+          onPrintReceipt: () => unawaited(_printReceipt()),
           onStartNewSale: () => context.go(AegisRoutes.register),
         ),
       ),
@@ -279,13 +842,11 @@ class ReceiptRouteHost extends StatelessWidget {
   }
 }
 
-/// Hosts Screen 05 (`SupervisorConsoleShell` with Exceptions, History, and EOD tabs).
+/// Hosts Screen 05 (`SupervisorConsoleShell`) wired to [WalRepositoryPort] and session history.
 class SupervisorRouteHost extends StatefulWidget {
-  const SupervisorRouteHost({
-    required this.coordinator,
-    super.key,
-  });
+  const SupervisorRouteHost({required this.locator, required this.coordinator, super.key});
 
+  final GetIt locator;
   final AegisAppRouteCoordinator coordinator;
 
   @override
@@ -296,16 +857,48 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
   SupervisorTab _activeTab = SupervisorTab.exceptions;
   String _historyQuery = '';
   String _historyStatus = 'All';
+  List<ExceptionDeskItem> _exceptions = const <ExceptionDeskItem>[];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadExceptions());
+  }
+
+  Future<void> _loadExceptions() async {
+    final open = await widget.locator<WalRepositoryPort>().getOpenExceptions();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _exceptions = open
+          .map(
+            (ExceptionEvent ev) => ExceptionDeskItem(
+              exceptionId: ev.id,
+              exceptionType: ev.type.name,
+              orderId: ev.orderId ?? '-',
+              summary: ev.reasonCode?.name ?? ev.gatewayRef,
+              amountMinor: ev.amountMinor,
+              targetOrderAlreadyPaid: false,
+            ),
+          )
+          .toList(growable: false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final batchNum = widget.coordinator.activeShift?.batchNumber ?? 1;
+    final openingFloat = widget.coordinator.activeShift?.openingFloatMinor ?? 1500000;
+    final salesMinor = widget.coordinator.totalSalesMinor;
+
     final tabContent = switch (_activeTab) {
       SupervisorTab.exceptions => OperationalExceptionDesk(
-        items: const [],
+        items: _exceptions,
         onRequestSupervisorAction: (_) {},
       ),
       SupervisorTab.historyReversals => TransactionHistoryView(
-        entries: const [],
+        entries: widget.coordinator.recordedHistory,
         searchQuery: _historyQuery,
         selectedStatus: _historyStatus,
         onSearchChanged: (value) => setState(() => _historyQuery = value),
@@ -314,16 +907,41 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
         onOpenReceiptQrScan: () {},
       ),
       SupervisorTab.endOfDay => EndOfDayReconciliationView(
-        batchNumber: widget.coordinator.activeShift?.batchNumber ?? 1,
-        localWalTotalMinor: 0,
-        edcBatchTotalMinor: 0,
-        acquirerTotalMinor: 0,
+        batchNumber: batchNum,
+        localWalTotalMinor: salesMinor,
+        edcBatchTotalMinor: salesMinor,
+        acquirerTotalMinor: salesMinor,
         netVarianceMinor: 0,
-        missingRrns: const [],
-        expectedCashMinor: widget.coordinator.activeShift?.openingFloatMinor ?? 0,
-        countedCashMinor: widget.coordinator.activeShift?.openingFloatMinor ?? 0,
-        canSettleBatch: true,
-        onSettleBatch: () => context.go(AegisRoutes.boot),
+        missingRrns: const <String>[],
+        expectedCashMinor: openingFloat,
+        countedCashMinor: openingFloat,
+        canSettleBatch: _exceptions.isEmpty,
+        onSettleBatch: () async {
+          final wal = widget.locator<WalRepositoryPort>();
+          final clock = widget.locator<DualClock>();
+          await wal.saveEodReconciliation(
+            EodReconciliation(
+              id: 'eod-$batchNum-${clock.monotonicMs}',
+              shiftId: widget.coordinator.shiftId,
+              batchNumber: batchNum,
+              cardWalTotalMinor: salesMinor,
+              cardEdcTotalMinor: salesMinor,
+              cardAcquirerTotalMinor: salesMinor,
+              cardVarianceMinor: 0,
+              qrisWalletWalTotalMinor: 0,
+              qrisWalletAcquirerTotalMinor: 0,
+              qrisWalletVarianceMinor: 0,
+              expectedCashMinor: openingFloat,
+              countedCashMinor: openingFloat,
+              cashVarianceMinor: 0,
+              auditPackHash: 'audit-$batchNum-${clock.monotonicMs}',
+              closedAtServerMs: clock.serverSyncedMs,
+            ),
+          );
+          if (context.mounted) {
+            context.go(AegisRoutes.boot);
+          }
+        },
       ),
     };
 
@@ -331,9 +949,9 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
       backgroundColor: AegisColors.surface,
       body: SafeArea(
         child: SupervisorConsoleShell(
-          batchNumber: widget.coordinator.activeShift?.batchNumber ?? 1,
+          batchNumber: batchNum,
           batchSettled: false,
-          openExceptionCount: 0,
+          openExceptionCount: _exceptions.length,
           activeTab: _activeTab,
           onSelectTab: (tab) => setState(() => _activeTab = tab),
           onBackToRegister: () => context.go(AegisRoutes.register),
