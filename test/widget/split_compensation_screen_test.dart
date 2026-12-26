@@ -1,0 +1,95 @@
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
+import 'package:aegistill_mpos/features/payment_execution/application/split_compensation_journal.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('SplitCompensationJournal posts balanced offsetting lines or logs stuckCompensation', () {
+    final reversed = SplitCompensationJournal.forReleaseHold(
+      legId: 'leg-1',
+      idempotencyKey: 'idem-leg-1',
+      amountMinor: 55000,
+      rollbackSucceeded: true,
+    );
+    expect(reversed.isBalanced, isTrue);
+    expect(reversed.isRollbackCommitted, isTrue);
+    expect(reversed.requiresStuckCompensationException, isFalse);
+
+    final stuck = SplitCompensationJournal.forReleaseHold(
+      legId: 'leg-1',
+      idempotencyKey: 'idem-leg-1',
+      amountMinor: 55000,
+      rollbackSucceeded: false,
+    );
+    expect(stuck.isBalanced, isTrue);
+    expect(stuck.isRollbackCommitted, isFalse);
+    expect(stuck.requiresStuckCompensationException, isTrue);
+  });
+
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'locks Return to Cart while compensating and unlocks on reversed commit at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        var returned = false;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: SplitCompensationScreen(
+                leg1AmountMinor: 55000,
+                leg1RailLabel: 'QRIS',
+                leg2DeclineReason: 'Insufficient Funds',
+                leg1State: PaymentLegState.compensating,
+                onReturnToCart: () => returned = true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
+          findsWidgets,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: SplitCompensationScreen(
+                leg1AmountMinor: 55000,
+                leg1RailLabel: 'QRIS',
+                leg2DeclineReason: 'Insufficient Funds',
+                leg1State: PaymentLegState.reversed,
+                onReturnToCart: () => returned = true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final returnBtn = find.byKey(const ValueKey<String>('comp-return-to-cart-btn'));
+        await tester.ensureVisible(returnBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(returnBtn);
+        await tester.pumpAndSettle();
+        expect(returned, isTrue);
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+}
