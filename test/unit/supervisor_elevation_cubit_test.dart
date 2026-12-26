@@ -1,0 +1,214 @@
+import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
+import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
+import 'package:aegistill_mpos/domain/entities/exception_event.dart';
+import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
+import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/entities/order.dart';
+import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/entities/refund_record.dart';
+import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
+import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
+import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
+import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
+import 'package:aegistill_mpos/ports/wal_repository_port.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class _FakeClock implements DualClock {
+  @override
+  int monotonicMs = 50000;
+
+  @override
+  int serverSyncedMs = 1735000000000;
+
+  @override
+  int get clockDriftMs => 0;
+
+  @override
+  void syncServerTime(int serverEpochMs) => serverSyncedMs = serverEpochMs;
+}
+
+final class _NoopWal implements WalRepositoryPort {
+  @override
+  Future<void> appendLedgerBatch(List<LedgerEntry> entries) async {}
+  @override
+  Future<void> applyRefundWithOcc({
+    required RefundRecord refund,
+    required int expectedVersion,
+    required List<LedgerEntry> ledgerEntries,
+  }) async {}
+  @override
+  Future<void> checkpointWalTruncate() async {}
+  @override
+  Future<void> commitOrderAndLegs({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+    required List<PaymentLeg> legs,
+  }) async {}
+  @override
+  Future<void> enqueueOfflineItem(OfflineQueueItem item) async {}
+  @override
+  Future<List<CatalogItem>> getActiveCatalogItems() async => const <CatalogItem>[];
+  @override
+  Future<List<Operator>> getActiveOperators() async => const <Operator>[];
+  @override
+  Future<ShiftSession?> getActiveShift() async => null;
+  @override
+  Future<List<Order>> getHeldOrders(String shiftId) async => const <Order>[];
+  @override
+  Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId) async => const <LedgerEntry>[];
+  @override
+  Future<List<PaymentLeg>> getLegsForOrder(String orderId) async => const <PaymentLeg>[];
+  @override
+  Future<OfflineCapSnapshot> getOfflineCapSnapshot({
+    required String? maskedCardHash,
+    required int nowMonotonicMs,
+  }) async =>
+      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  @override
+  Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
+  @override
+  Future<List<ExceptionEvent>> getOpenExceptions() async => const <ExceptionEvent>[];
+  @override
+  Future<Order?> getOrderById(String orderId) async => null;
+  @override
+  Future<TerminalConfig?> getTerminalConfig() async => null;
+  @override
+  Future<List<PaymentLeg>> getUnresolvedLegs() async => const <PaymentLeg>[];
+  @override
+  Future<void> saveEodReconciliation(EodReconciliation reconciliation) async {}
+  @override
+  Future<void> saveExceptionEvent(ExceptionEvent event) async {}
+  @override
+  Future<void> saveShiftSession(ShiftSession shift) async {}
+  @override
+  Future<void> updatePaymentLeg(PaymentLeg leg) async {}
+}
+
+void main() {
+  final cashier = Operator(
+    id: 'op-cashier',
+    displayName: 'Siti Cashier',
+    shortName: 'Siti',
+    role: OperatorRole.cashier,
+    pinHash: Sha256Hasher.digestHex('op-cashier:111111'),
+  );
+  final senior = Operator(
+    id: 'op-senior',
+    displayName: 'Budi Senior',
+    shortName: 'Budi',
+    role: OperatorRole.seniorCashier,
+    pinHash: Sha256Hasher.digestHex('op-senior:222222'),
+  );
+  final supervisor = Operator(
+    id: 'op-sup',
+    displayName: 'Rina Supervisor',
+    shortName: 'Rina',
+    role: OperatorRole.supervisor,
+    pinHash: Sha256Hasher.digestHex('op-sup:654321'),
+  );
+
+  group('SupervisorElevationCubit', () {
+    late PinLockoutCubit lockout;
+    late SupervisorElevationCubit cubit;
+
+    setUp(() {
+      lockout = PinLockoutCubit(
+        dualClock: _FakeClock(),
+        walRepository: _NoopWal(),
+        terminalId: 'TERM-01',
+        overrideSigningSecret: 'secret-v1',
+        autoStartTicker: false,
+      );
+      cubit = SupervisorElevationCubit(
+        operators: <Operator>[cashier, senior, supervisor],
+        allowedReasonCodes: const <StructuredReasonCode>[
+          StructuredReasonCode.defectiveProduct,
+          StructuredReasonCode.duplicateCharge,
+        ],
+        lockoutCubit: lockout,
+        refundBounds: const SupervisorRefundBounds(maxRefundableMinor: 100000),
+        requiresVelocityReauth: true,
+      );
+    });
+
+    tearDown(() async {
+      await cubit.close();
+      await lockout.close();
+    });
+
+    test('enforces reason code, refund bounds, velocity re-auth, and role == supervisor only', () {
+      // Missing reason code
+      for (final d in '654321'.split('')) {
+        cubit.appendDigit(d);
+      }
+      expect(cubit.submit(), isNull);
+      expect(cubit.state.errorMessage, contains('reason code'));
+
+      // Select reason code, test invalid refund bounds (> max)
+      cubit
+        ..selectReasonCode(StructuredReasonCode.defectiveProduct)
+        ..setRefundAmountMinor(150000);
+      expect(cubit.state.isRefundValid, isFalse);
+      expect(cubit.submit(), isNull);
+
+      // Valid refund, missing velocity re-auth
+      cubit.setRefundAmountMinor(50000);
+      expect(cubit.state.isRefundValid, isTrue);
+      expect(cubit.submit(), isNull);
+      expect(cubit.state.errorMessage, contains('velocity'));
+
+      // Confirm velocity re-auth, try cashier PIN -> rejected & escalates lockout
+      cubit
+        ..setVelocityReauthConfirmed(confirmed: true)
+        ..clearPin();
+      for (final d in '111111'.split('')) {
+        cubit.appendDigit(d);
+      }
+      expect(cubit.submit(), isNull);
+      expect(cubit.state.errorMessage, contains('Supervisor role required'));
+      expect(lockout.state.consecutiveFailures, 1);
+
+      // Try seniorCashier PIN -> rejected & escalates lockout
+      for (final d in '222222'.split('')) {
+        cubit.appendDigit(d);
+      }
+      expect(cubit.submit(), isNull);
+      expect(lockout.state.consecutiveFailures, 2);
+
+      // Valid supervisor PIN -> authorized!
+      for (final d in '654321'.split('')) {
+        cubit.appendDigit(d);
+      }
+      final result = cubit.submit();
+      expect(result, isNotNull);
+      expect(result!.supervisorId, 'op-sup');
+      expect(result.reasonCode, StructuredReasonCode.defectiveProduct);
+      expect(result.refundAmountMinor, 50000);
+      expect(result.velocityReauthConfirmed, isTrue);
+      expect(lockout.state.consecutiveFailures, 0);
+    });
+
+    test('4 consecutive invalid PIN attempts escalate into 01D 30s cooldown', () {
+      cubit
+        ..selectReasonCode(StructuredReasonCode.duplicateCharge)
+        ..setVelocityReauthConfirmed(confirmed: true);
+
+      for (var attempt = 0; attempt < 4; attempt++) {
+        for (final d in '999999'.split('')) {
+          cubit.appendDigit(d);
+        }
+        expect(cubit.submit(), isNull);
+      }
+      expect(lockout.state.tier, PinLockoutTier.cooldown30s);
+      expect(lockout.state.isKeypadLocked, isTrue);
+    });
+  });
+}
