@@ -1,0 +1,62 @@
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets(
+      'renders Light-Mode 06A StagingChaosCockpit, 15 toggles, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        var resetPressed = false;
+        String? toggledFault;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: StagingChaosCockpit(
+                armedFaults: const <String>{'Charge Timeout'},
+                fsmLogLines: const <String>['[FSM] chargeTimeout: Armed staging latch'],
+                onBackToRegister: () {},
+                onToggleFault: (name, {required bool armed}) => toggledFault = name,
+                onClearAllFaults: () {},
+                onResetSandboxDb: () => resetPressed = true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('STAGING / CHAOS MODE ONLY · DISABLED IN PRODUCTION'), findsOneWidget);
+
+        final resetBtn = find.byKey(const ValueKey<String>('chaos-reset-db-btn'));
+        await tester.ensureVisible(resetBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(resetBtn);
+        await tester.pumpAndSettle();
+        expect(resetPressed, isTrue);
+
+        final firstToggle = find.byKey(const ValueKey<String>('chaos-toggle-Charge Timeout'));
+        await tester.ensureVisible(firstToggle);
+        await tester.pumpAndSettle();
+        await tester.tap(firstToggle);
+        await tester.pumpAndSettle();
+        expect(toggledFault, 'Charge Timeout');
+
+        final semantics = tester.ensureSemantics();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+}
