@@ -1065,16 +1065,11 @@ void main() {
         child: Scaffold(
           backgroundColor: AegisColors.scrim,
           body: Center(
-            child: AegisModalSheet(
-              showCloseButton: false,
-              padding: EdgeInsets.zero,
-              maxWidth: 480,
-              child: BarcodeAndQrScannerModal(
-                mode: ScannerMode.operatorBadgeScan,
-                operators: <Operator>[_seedCashier, _seedSupervisor],
-                onScanResult: (_) {},
-                onClose: () {},
-              ),
+            child: BarcodeAndQrScannerModal(
+              mode: ScannerMode.operatorBadgeScan,
+              operators: <Operator>[_seedCashier, _seedSupervisor],
+              onScanResult: (_) {},
+              onClose: () {},
             ),
           ),
         ),
@@ -1094,16 +1089,11 @@ void main() {
         child: Scaffold(
           backgroundColor: AegisColors.scrim,
           body: Center(
-            child: AegisModalSheet(
-              showCloseButton: false,
-              padding: EdgeInsets.zero,
-              maxWidth: 480,
-              child: BarcodeAndQrScannerModal(
-                mode: ScannerMode.operatorBadgeScan,
-                operators: <Operator>[_seedCashier, _seedSupervisor],
-                onScanResult: (_) {},
-                onClose: () {},
-              ),
+            child: BarcodeAndQrScannerModal(
+              mode: ScannerMode.operatorBadgeScan,
+              operators: <Operator>[_seedCashier, _seedSupervisor],
+              onScanResult: (_) {},
+              onClose: () {},
             ),
           ),
         ),
