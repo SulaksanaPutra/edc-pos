@@ -21,11 +21,45 @@ class _SplitLegCard extends StatefulWidget {
 
 class _SplitLegCardState extends State<_SplitLegCard> {
   final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  bool _isFocused = false;
 
   @override
   void initState() {
     super.initState();
     _controller.text = '${widget.leg.amountMinor}';
+    _focusNode.addListener(_onFocusChanged);
+  }
+
+  void _onFocusChanged() {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _isFocused = _focusNode.hasFocus);
+  }
+
+  void _appendDigits(String digits) {
+    final current = _controller.text.trim();
+    final base = current == '0' ? '' : current;
+    final next = '$base$digits';
+    if (next.length > 10) {
+      return;
+    }
+    _controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    widget.onAmountChanged(int.tryParse(next) ?? 0);
+  }
+
+  void _backspace() {
+    final current = _controller.text;
+    final next = current.length <= 1 ? '0' : current.substring(0, current.length - 1);
+    _controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    widget.onAmountChanged(int.tryParse(next) ?? 0);
   }
 
   @override
@@ -43,6 +77,9 @@ class _SplitLegCardState extends State<_SplitLegCard> {
 
   @override
   void dispose() {
+    _focusNode
+      ..removeListener(_onFocusChanged)
+      ..dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -76,7 +113,8 @@ class _SplitLegCardState extends State<_SplitLegCard> {
           TextFormField(
             key: ValueKey<String>('leg-amount-${widget.leg.id}'),
             controller: _controller,
-            keyboardType: TextInputType.number,
+            focusNode: _focusNode,
+            keyboardType: TextInputType.none,
             scrollPadding: const EdgeInsets.only(bottom: 96),
             inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
             decoration: const InputDecoration(labelText: 'Leg Amount (IDR)'),
@@ -85,6 +123,20 @@ class _SplitLegCardState extends State<_SplitLegCard> {
               widget.onAmountChanged(parsed);
             },
           ),
+          if (_isFocused) ...<Widget>[
+            const SizedBox(height: AegisSpacing.sm),
+            AegisNumericKeypad(
+              mode: AegisKeypadMode.currencyGrid,
+              spacing: AegisSpacing.xs,
+              onDigitPressed: _appendDigits,
+              onBackspace: _backspace,
+            ),
+            const SizedBox(height: AegisSpacing.xs),
+            Align(
+              alignment: Alignment.centerRight,
+              child: AegisSecondaryButton(label: 'Done', onPressed: _focusNode.unfocus),
+            ),
+          ],
         ],
       ),
     );

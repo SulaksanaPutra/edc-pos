@@ -121,6 +121,7 @@ class _AegisSearchFieldState extends State<AegisSearchField> {
               focusNode: widget.focusNode,
               enabled: widget.enabled,
               textInputAction: TextInputAction.search,
+              onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
               onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
               style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),

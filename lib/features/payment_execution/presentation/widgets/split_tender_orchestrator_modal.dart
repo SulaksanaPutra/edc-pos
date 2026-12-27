@@ -4,6 +4,7 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';

@@ -6,6 +6,7 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_pin_dots.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
@@ -41,18 +42,55 @@ class SupervisorElevationModal extends StatefulWidget {
 
 class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
   final TextEditingController _refundController = TextEditingController();
+  final FocusNode _refundFocusNode = FocusNode();
+  bool _editingRefund = false;
 
   @override
   void initState() {
     super.initState();
+    _refundFocusNode.addListener(_onRefundFocusChanged);
     final initialAmount = context.read<SupervisorElevationCubit>().state.refundAmountMinor;
     if (initialAmount != null) {
       _refundController.text = '$initialAmount';
     }
   }
 
+  void _onRefundFocusChanged() {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _editingRefund = _refundFocusNode.hasFocus);
+  }
+
+  void _appendRefundDigits(SupervisorElevationCubit cubit, String digits) {
+    final current = _refundController.text.trim();
+    final base = current == '0' ? '' : current;
+    final next = '$base$digits';
+    if (next.length > 10) {
+      return;
+    }
+    _refundController.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    cubit.setRefundAmountMinor(int.tryParse(next) ?? 0);
+  }
+
+  void _backspaceRefund(SupervisorElevationCubit cubit) {
+    final current = _refundController.text;
+    final next = current.length <= 1 ? '0' : current.substring(0, current.length - 1);
+    _refundController.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    cubit.setRefundAmountMinor(int.tryParse(next) ?? 0);
+  }
+
   @override
   void dispose() {
+    _refundFocusNode
+      ..removeListener(_onRefundFocusChanged)
+      ..dispose();
     _refundController.dispose();
     super.dispose();
   }
@@ -118,6 +156,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                           _RefundBoundsField(
                             bounds: bounds,
                             controller: _refundController,
+                            focusNode: _refundFocusNode,
                             onChanged: (raw) {
                               final parsed = int.tryParse(raw.trim()) ?? 0;
                               cubit.setRefundAmountMinor(parsed);
@@ -159,11 +198,28 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                         ),
                         const SizedBox(height: AegisSpacing.md),
                         Center(
-                          child: AegisNumericKeypad(
-                            onDigitPressed: cubit.appendDigit,
-                            onBackspace: cubit.backspace,
-                            onClear: cubit.clearPin,
-                          ),
+                          child: _editingRefund
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: <Widget>[
+                                    AegisNumericKeypad(
+                                      mode: AegisKeypadMode.currencyGrid,
+                                      spacing: AegisSpacing.sm,
+                                      onDigitPressed: (d) => _appendRefundDigits(cubit, d),
+                                      onBackspace: () => _backspaceRefund(cubit),
+                                    ),
+                                    const SizedBox(height: AegisSpacing.sm),
+                                    AegisSecondaryButton(
+                                      label: 'Done · Enter Supervisor PIN',
+                                      onPressed: _refundFocusNode.unfocus,
+                                    ),
+                                  ],
+                                )
+                              : AegisNumericKeypad(
+                                  onDigitPressed: cubit.appendDigit,
+                                  onBackspace: cubit.backspace,
+                                  onClear: cubit.clearPin,
+                                ),
                         ),
                         const SizedBox(height: AegisSpacing.md),
                         AegisPrimaryButton(
@@ -191,11 +247,13 @@ class _RefundBoundsField extends StatelessWidget {
   const _RefundBoundsField({
     required this.bounds,
     required this.controller,
+    required this.focusNode,
     required this.onChanged,
   });
 
   final SupervisorRefundBounds bounds;
   final TextEditingController controller;
+  final FocusNode focusNode;
   final ValueChanged<String> onChanged;
 
   @override
@@ -229,7 +287,8 @@ class _RefundBoundsField extends StatelessWidget {
         TextField(
           key: const ValueKey<String>('supervisor-refund-input'),
           controller: controller,
-          keyboardType: TextInputType.number,
+          focusNode: focusNode,
+          keyboardType: TextInputType.none,
           scrollPadding: const EdgeInsets.only(bottom: 96),
           inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
           decoration: const InputDecoration(

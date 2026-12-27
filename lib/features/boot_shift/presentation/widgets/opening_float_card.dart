@@ -3,6 +3,7 @@ import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:flutter/material.dart';
@@ -152,6 +153,33 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
     Navigator.of(context).pop(parsed);
   }
 
+  void _appendDigits(String digits) {
+    final current = _controller.text.trim();
+    final base = current == '0' ? '' : current;
+    final next = '$base$digits';
+    if (next.length > 10) {
+      return;
+    }
+    _controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    _validationError.value = null;
+  }
+
+  void _backspace() {
+    final current = _controller.text;
+    if (current.isEmpty) {
+      return;
+    }
+    final next = current.substring(0, current.length - 1);
+    _controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    _validationError.value = null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<String?>(
@@ -164,7 +192,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
             TextField(
               key: const ValueKey<String>('custom-float-input'),
               controller: _controller,
-              keyboardType: TextInputType.number,
+              keyboardType: TextInputType.none,
               scrollPadding: const EdgeInsets.only(bottom: 96),
               inputFormatters: <TextInputFormatter>[
                 FilteringTextInputFormatter.allow(RegExp(r'^[0-9.-]*$')),
@@ -176,6 +204,13 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
                 border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
               ),
               onSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: AegisSpacing.md),
+            AegisNumericKeypad(
+              mode: AegisKeypadMode.currencyGrid,
+              spacing: AegisSpacing.sm,
+              onDigitPressed: _appendDigits,
+              onBackspace: _backspace,
             ),
             const SizedBox(height: AegisSpacing.lg),
             Row(
