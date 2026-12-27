@@ -89,162 +89,217 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
   @override
   Widget build(BuildContext context) {
     final quickChips = CashRoundingCalculator.quickTenderAmounts(_exactTotalMinor);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 540),
-        child: AegisSurfaceCard(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        'Cash Payable',
-                        style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (_roundingDeltaMinor != 0)
-                      DecoratedBox(
-                        key: const ValueKey<String>('cash-rounding-delta-pill'),
-                        decoration: const BoxDecoration(
-                          color: AegisColors.surfaceContainer,
-                          borderRadius: AegisRadii.pillRadius,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AegisSpacing.sm,
-                            vertical: AegisSpacing.xs,
-                          ),
-                          child: Text(
-                            _roundingDeltaMinor > 0
-                                ? 'Rounding +$_roundingDeltaMinor'
-                                : 'Rounding $_roundingDeltaMinor',
-                            style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurface),
-                          ),
-                        ),
-                      ),
-                  ],
+    final headerSummary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                'Cash Payable',
+                style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (_roundingDeltaMinor != 0)
+              DecoratedBox(
+                key: const ValueKey<String>('cash-rounding-delta-pill'),
+                decoration: const BoxDecoration(
+                  color: AegisColors.surfaceSubtle,
+                  borderRadius: AegisRadii.pillRadius,
                 ),
-                const SizedBox(height: AegisSpacing.xs),
-                AegisCurrencyText(
-                  key: const ValueKey<String>('cash-payable-amount'),
-                  amountMinor: _payableMinor,
-                  style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AegisSpacing.sm,
+                    vertical: AegisSpacing.xs,
+                  ),
+                  child: Text(
+                    _roundingDeltaMinor > 0
+                        ? 'Rounding +$_roundingDeltaMinor'
+                        : 'Rounding $_roundingDeltaMinor',
+                    style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurface),
+                  ),
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                Wrap(
-                  spacing: AegisSpacing.xs,
-                  runSpacing: AegisSpacing.xs,
-                  children: <Widget>[
-                    for (var i = 0; i < quickChips.length; i++)
-                      OutlinedButton(
-                        key: ValueKey<String>('cash-quick-chip-$i'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(88, 48),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AegisRadii.controlRadius,
-                          ),
-                          foregroundColor: AegisColors.onSurface,
-                        ),
-                        onPressed: () => _tenderedMinor.value = quickChips[i],
-                        child: AegisCurrencyText(
-                          amountMinor: quickChips[i],
-                          style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
-                        ),
-                      ),
-                  ],
+              ),
+          ],
+        ),
+        const SizedBox(height: AegisSpacing.xs),
+        AegisCurrencyText(
+          key: const ValueKey<String>('cash-payable-amount'),
+          amountMinor: _payableMinor,
+          style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
+        ),
+        const SizedBox(height: AegisSpacing.md),
+        Wrap(
+          spacing: AegisSpacing.xs,
+          runSpacing: AegisSpacing.xs,
+          children: <Widget>[
+            for (var i = 0; i < quickChips.length; i++)
+              OutlinedButton(
+                key: ValueKey<String>('cash-quick-chip-$i'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(88, 48),
+                  shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
+                  foregroundColor: AegisColors.onSurface,
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                ValueListenableBuilder<int>(
-                  valueListenable: _tenderedMinor,
-                  builder: (context, tendered, _) {
-                    final change = tendered - _payableMinor;
-                    final canPay = tendered >= _payableMinor;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                onPressed: () => _tenderedMinor.value = quickChips[i],
+                child: AegisCurrencyText(
+                  amountMinor: quickChips[i],
+                  style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isTablet = constraints.maxWidth >= AegisSpacing.tabletBreakpoint;
+
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: isTablet ? 920 : 540),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AegisSpacing.md),
+              child: ValueListenableBuilder<int>(
+                valueListenable: _tenderedMinor,
+                builder: (context, tendered, _) {
+                  final change = tendered - _payableMinor;
+                  final canPay = tendered >= _payableMinor;
+                  final readout = AegisInsetContainer(
+                    hasBorder: true,
+                    child: Column(
                       children: <Widget>[
-                        AegisInsetContainer(
-                          hasBorder: true,
-                          child: Column(
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Text(
-                                      'Cash Tendered',
-                                      style: AegisTypography.bodyMd.copyWith(
-                                        color: AegisColors.onSurface,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  AegisCurrencyText(
-                                    key: const ValueKey<String>('cash-tendered-amount'),
-                                    amountMinor: tendered,
-                                    style: AegisTypography.titleMd.copyWith(
-                                      color: AegisColors.onSurface,
-                                    ),
-                                  ),
-                                ],
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                'Cash Tendered',
+                                style: AegisTypography.bodyMd.copyWith(
+                                  color: AegisColors.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: AegisSpacing.xs),
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Text(
-                                      'Change Due',
-                                      style: AegisTypography.bodyMd.copyWith(
-                                        color: AegisColors.onSurface,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  AegisCurrencyText(
-                                    key: const ValueKey<String>('cash-change-due-amount'),
-                                    amountMinor: change > 0 ? change : 0,
-                                    style: AegisTypography.titleMd.copyWith(
-                                      color: canPay
-                                          ? AegisColors.onSuccessContainer
-                                          : AegisColors.onSurface,
-                                    ),
-                                  ),
-                                ],
+                            ),
+                            AegisCurrencyText(
+                              key: const ValueKey<String>('cash-tendered-amount'),
+                              amountMinor: tendered,
+                              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AegisSpacing.xs),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                'Change Due',
+                                style: AegisTypography.bodyMd.copyWith(
+                                  color: AegisColors.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
+                            ),
+                            AegisCurrencyText(
+                              key: const ValueKey<String>('cash-change-due-amount'),
+                              amountMinor: change > 0 ? change : 0,
+                              style: AegisTypography.titleMd.copyWith(
+                                color: canPay
+                                    ? AegisColors.onSuccessContainer
+                                    : AegisColors.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+
+                  final completeBtn = AegisPrimaryButton(
+                    key: const ValueKey<String>('cash-complete-btn'),
+                    label: 'Complete Cash Payment',
+                    onPressed: canPay ? _submit : null,
+                  );
+
+                  final backBtn = widget.onBack == null
+                      ? null
+                      : AegisSecondaryButton(
+                          key: const ValueKey<String>('cash-back-btn'),
+                          label: 'Back',
+                          onPressed: widget.onBack,
+                        );
+
+                  if (isTablet) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          flex: 5,
+                          child: AegisSurfaceCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                headerSummary,
+                                const SizedBox(height: AegisSpacing.md),
+                                readout,
+                                if (backBtn != null) ...<Widget>[
+                                  const SizedBox(height: AegisSpacing.md),
+                                  backBtn,
+                                ],
+                              ],
+                            ),
                           ),
                         ),
+                        const SizedBox(width: AegisSpacing.lg),
+                        Expanded(
+                          flex: 5,
+                          child: AegisSurfaceCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                _buildKeypad(),
+                                const SizedBox(height: AegisSpacing.md),
+                                completeBtn,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return AegisSurfaceCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        headerSummary,
+                        const SizedBox(height: AegisSpacing.md),
+                        readout,
                         const SizedBox(height: AegisSpacing.md),
                         _buildKeypad(),
                         const SizedBox(height: AegisSpacing.md),
-                        AegisPrimaryButton(
-                          key: const ValueKey<String>('cash-complete-btn'),
-                          label: 'Complete Cash Payment',
-                          onPressed: canPay ? _submit : null,
-                        ),
-                        if (widget.onBack != null) ...<Widget>[
+                        completeBtn,
+                        if (backBtn != null) ...<Widget>[
                           const SizedBox(height: AegisSpacing.sm),
-                          AegisSecondaryButton(
-                            key: const ValueKey<String>('cash-back-btn'),
-                            label: 'Back',
-                            onPressed: widget.onBack,
-                          ),
+                          backBtn,
                         ],
                       ],
-                    );
-                  },
-                ),
-              ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

@@ -62,7 +62,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
         'Resetting read session using the exact original idempotency key.',
       EdcCardPhase.multiCardCollision =>
         'Present a single contactless card and retry with the same key.',
-      EdcCardPhase.offlineQueued => 'Stored safely in SQLCipher WAL for FIFO replay when online.',
+      EdcCardPhase.offlineQueued => 'Saved offline. Will sync automatically when back online.',
     };
   }
 

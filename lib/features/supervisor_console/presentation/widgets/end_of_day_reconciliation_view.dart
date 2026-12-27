@@ -40,34 +40,16 @@ class EndOfDayReconciliationView extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AegisSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'SHIFT SETTLEMENT & 3-WAY RECONCILIATION',
-            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
-          ),
-          const SizedBox(height: AegisSpacing.sm),
-          Wrap(
-            spacing: AegisSpacing.sm,
-            runSpacing: AegisSpacing.sm,
-            children: <Widget>[
-              _SourceSummaryCard(label: 'Local Register (WAL)', amountMinor: localWalTotalMinor),
-              _SourceSummaryCard(label: 'EDC Terminal Batch', amountMinor: edcBatchTotalMinor),
-              _SourceSummaryCard(label: 'Acquirer Settlement', amountMinor: acquirerTotalMinor),
-            ],
-          ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisCalloutBanner(
-            key: const ValueKey<String>('eod-reconciliation-banner'),
-            tone: cleanMatch ? AegisCalloutTone.success : AegisCalloutTone.warning,
-            title: cleanMatch ? '3-Way Match Verified' : '3-Way Discrepancy Detected',
-            message: cleanMatch
-                ? 'Local WAL, EDC Terminal Batch, and Acquirer totals match.'
-                : 'Missing RRNs: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
-          ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisInsetContainer(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isTablet = constraints.maxWidth >= AegisSpacing.tabletBreakpoint - 64;
+          final kpiCards = <Widget>[
+            _SourceSummaryCard(label: 'Local Register', amountMinor: localWalTotalMinor),
+            _SourceSummaryCard(label: 'EDC Terminal Batch', amountMinor: edcBatchTotalMinor),
+            _SourceSummaryCard(label: 'Acquirer Settlement', amountMinor: acquirerTotalMinor),
+          ];
+
+          final cashDrawerCard = AegisInsetContainer(
             hasBorder: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,14 +100,67 @@ class EndOfDayReconciliationView extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisPrimaryButton(
+          );
+
+          final matchBanner = AegisCalloutBanner(
+            key: const ValueKey<String>('eod-reconciliation-banner'),
+            tone: cleanMatch ? AegisCalloutTone.success : AegisCalloutTone.warning,
+            title: cleanMatch ? '3-Way Match Verified' : '3-Way Discrepancy Detected',
+            message: cleanMatch
+                ? 'Register, EDC batch, and acquirer totals match.'
+                : 'Missing RRNs: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
+          );
+
+          final settleButton = AegisPrimaryButton(
             key: const ValueKey<String>('eod-settle-batch-btn'),
             label: 'Settle Batch #$batchNumber & Close Shift',
             onPressed: canSettleBatch ? onSettleBatch : null,
-          ),
-        ],
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (isTablet)
+                Row(
+                  children: <Widget>[
+                    Expanded(child: kpiCards[0]),
+                    const SizedBox(width: AegisSpacing.md),
+                    Expanded(child: kpiCards[1]),
+                    const SizedBox(width: AegisSpacing.md),
+                    Expanded(child: kpiCards[2]),
+                  ],
+                )
+              else
+                Wrap(spacing: AegisSpacing.sm, runSpacing: AegisSpacing.sm, children: kpiCards),
+              const SizedBox(height: AegisSpacing.md),
+              if (isTablet)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(child: cashDrawerCard),
+                    const SizedBox(width: AegisSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          matchBanner,
+                          const SizedBox(height: AegisSpacing.md),
+                          settleButton,
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              else ...<Widget>[
+                matchBanner,
+                const SizedBox(height: AegisSpacing.md),
+                cashDrawerCard,
+                const SizedBox(height: AegisSpacing.md),
+                settleButton,
+              ],
+            ],
+          );
+        },
       ),
     );
   }

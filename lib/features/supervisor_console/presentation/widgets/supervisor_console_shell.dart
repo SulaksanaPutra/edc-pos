@@ -1,5 +1,5 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:flutter/material.dart';
@@ -94,26 +94,18 @@ class SupervisorConsoleShell extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AegisSpacing.md),
-          AegisInsetContainer(
-            hasBorder: true,
-            child: Wrap(
-              spacing: AegisSpacing.xs,
-              runSpacing: AegisSpacing.xs,
-              children: <Widget>[
-                for (final tab in SupervisorTab.values)
-                  OutlinedButton(
-                    key: ValueKey<String>('supervisor-tab-${tab.name}'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(120, 48),
-                      backgroundColor: tab == activeTab ? AegisColors.surfaceContainer : null,
-                      shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                      foregroundColor: AegisColors.onSurface,
-                    ),
-                    onPressed: () => onSelectTab(tab),
-                    child: Text(_tabLabel(tab)),
-                  ),
-              ],
-            ),
+          AegisSegmentedControl<SupervisorTab>(
+            selectedValue: activeTab,
+            onChanged: onSelectTab,
+            semanticLabel: 'Supervisor console sections',
+            options: <AegisSegmentOption<SupervisorTab>>[
+              for (final tab in SupervisorTab.values)
+                AegisSegmentOption<SupervisorTab>(
+                  value: tab,
+                  itemKey: ValueKey<String>('supervisor-tab-${tab.name}'),
+                  label: _tabLabel(tab),
+                ),
+            ],
           ),
           const SizedBox(height: AegisSpacing.md),
           tabContent,

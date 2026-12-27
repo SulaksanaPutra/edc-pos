@@ -268,7 +268,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
       );
     } on Object catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(isLocking: false, errorMessage: 'Failed to lock order in WAL: $error'));
+      emit(state.copyWith(isLocking: false, errorMessage: 'Failed to lock order: $error'));
       return;
     }
 

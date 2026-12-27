@@ -100,8 +100,8 @@ class SplitCompensationScreen extends StatelessWidget {
                     tone: AegisCalloutTone.warning,
                     title: 'Leg 2 Declined: $leg2DeclineReason',
                     message: isCompensationFailed
-                        ? 'Automatic release failed. ExceptionEvent(stuckCompensation) logged for Supervisor.'
-                        : 'Releasing Leg 1 hold immediately with balanced WAL reversal entries.',
+                        ? 'Automatic release failed. Logged for Supervisor review.'
+                        : 'Releasing Leg 1 hold immediately and restoring balance.',
                     isLiveRegion: true,
                   ),
                   const SizedBox(height: AegisSpacing.md),

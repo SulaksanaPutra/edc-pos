@@ -50,6 +50,7 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app
 - **FIN-08** (`verifications/tier1/financial/verify_variance_abs_aggregation.dart`): Requires `.varianceMinor.abs()` in EOD variance folds so opposite-sign rail discrepancies cannot cancel to `0`.
 - **SEC-07** (`verifications/tier1/security/verify_chaos_release_lock.dart`): Requires `!kReleaseMode` alongside any `ENABLE_CHAOS` check in `lib/**`.
 - **UI-07** (`verifications/tier1/ui/verify_form_field_key_stability.dart`): Bans volatile `ValueKey` paired with `initialValue` on `TextFormField` (prevents focus/cursor drop on keystroke).
+- **UI-08** (`verifications/tier1/ui/verify_tablet_taste_and_copy.dart`): Enforces modal soft-keyboard `viewInsets` handling, bans internal `WAL`/`FM-0x` jargon in cashier/supervisor UI copy, and enforces `AegisSegmentedControl` tab uniformity.
 - **FIN-09** (`verifications/tier1/financial/verify_positive_monetary_guards.dart`): Requires `<= 0` guards on monetary entrypoints (`evaluateEligibility`, `executeRefund`, `executeVoid`).
 - **SEC-08** (`verifications/tier1/security/verify_uuid_case_normalization.dart`): Requires `.toLowerCase()` normalization for case-insensitive UUID deduplication.
 - **STY-12** (`verifications/tier1/style/verify_single_idempotency_resolution.dart`): Requires single `idempotencyKey` resolution per gateway request so header and body never diverge.

@@ -17,6 +17,7 @@ final class AegisSegmentOption<T> {
   const AegisSegmentOption({
     required this.value,
     required this.label,
+    this.itemKey,
     this.icon,
     this.badgeText,
     this.semanticLabel,
@@ -24,6 +25,7 @@ final class AegisSegmentOption<T> {
 
   final T value;
   final String label;
+  final Key? itemKey;
   final IconData? icon;
   final String? badgeText;
   final String? semanticLabel;
@@ -36,13 +38,14 @@ final class AegisSegmentOption<T> {
     return other is AegisSegmentOption<T> &&
         other.value == value &&
         other.label == label &&
+        other.itemKey == itemKey &&
         other.icon == icon &&
         other.badgeText == badgeText &&
         other.semanticLabel == semanticLabel;
   }
 
   @override
-  int get hashCode => Object.hash(value, label, icon, badgeText, semanticLabel);
+  int get hashCode => Object.hash(value, label, itemKey, icon, badgeText, semanticLabel);
 }
 
 /// Generic segmented tab control per `docs/ui-contract.md` Section 2.1.
@@ -109,6 +112,7 @@ class AegisSegmentedControl<T> extends StatelessWidget {
                           child: Material(
                             color: Colors.transparent,
                             child: InkWell(
+                              key: option.itemKey,
                               onTap: () => onChanged(option.value),
                               borderRadius: AegisRadii.smRadius,
                               child: AnimatedContainer(

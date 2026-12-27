@@ -184,7 +184,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                 }
               },
               child: const Text(
-                'Split across multiple methods? Open Split Payment',
+                'Split Payment',
                 style: AegisTypography.labelLg,
                 textAlign: TextAlign.center,
               ),

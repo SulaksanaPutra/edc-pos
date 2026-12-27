@@ -17,74 +17,110 @@ class OperationalExceptionDesk extends StatelessWidget {
   final List<ExceptionDeskItem> items;
   final ValueChanged<ExceptionDeskItem> onRequestSupervisorAction;
 
+  String _displayTitle(String rawType) {
+    final normalized = rawType.toLowerCase().replaceAll('_', '');
+    return switch (normalized) {
+      'lateqris' || 'latewebhookcapture' => 'Late QRIS Capture',
+      'stuckcompensation' => 'Pending Split Reversal',
+      'offlinedeclined' || 'offlinecapturedeclined' => 'Offline Capture Declined',
+      'unresolvedtimeout' => 'Unresolved Timeout',
+      _ =>
+        rawType
+            .replaceAll('_', ' ')
+            .split(' ')
+            .where((part) => part.isNotEmpty)
+            .map((word) => '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+            .join(' '),
+    };
+  }
+
+  Widget _buildExceptionCard(ExceptionDeskItem item) {
+    return AegisSurfaceCard(
+      key: ValueKey<String>('exception-card-${item.exceptionId}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AegisSpacing.sm,
+            runSpacing: AegisSpacing.xs,
+            children: <Widget>[
+              Text(
+                '${_displayTitle(item.exceptionType)} · #${item.orderId}',
+                style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+              ),
+              AegisCurrencyText(
+                amountMinor: item.amountMinor,
+                style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+              ),
+            ],
+          ),
+          const SizedBox(height: AegisSpacing.xs),
+          Text(
+            item.summary,
+            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+          ),
+          if (item.exceptionType == 'lateQris' && item.targetOrderAlreadyPaid) ...<Widget>[
+            const SizedBox(height: AegisSpacing.sm),
+            const AegisCalloutBanner(
+              tone: AegisCalloutTone.warning,
+              title: 'Double-Payment Guard Active',
+              message: 'Order is already paid. Use Auto-Refund with Supervisor PIN.',
+            ),
+          ],
+          const SizedBox(height: AegisSpacing.md),
+          Align(
+            alignment: Alignment.centerRight,
+            child: AegisPrimaryButton(
+              key: ValueKey<String>('exception-cta-${item.exceptionId}'),
+              label: item.primaryActionLabel,
+              onPressed: () => onRequestSupervisorAction(item),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AegisSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'PENDING OPERATIONAL EXCEPTIONS',
-            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
-          ),
-          const SizedBox(height: AegisSpacing.sm),
-          if (items.isEmpty)
-            const AegisCalloutBanner(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isTablet = constraints.maxWidth >= AegisSpacing.tabletBreakpoint - 64;
+          final twoColWidth = (constraints.maxWidth - AegisSpacing.md) / 2;
+
+          if (items.isEmpty) {
+            return const AegisCalloutBanner(
               tone: AegisCalloutTone.success,
               title: 'All Exceptions Resolved',
-              message: 'No open operational anomalies remain for this shift.',
-            )
-          else
-            for (final item in items) ...<Widget>[
-              AegisSurfaceCard(
-                key: ValueKey<String>('exception-card-${item.exceptionId}'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AegisSpacing.sm,
-                      runSpacing: AegisSpacing.xs,
-                      children: <Widget>[
-                        Text(
-                          '${item.exceptionType} · Order #${item.orderId}',
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-                        ),
-                        AegisCurrencyText(
-                          amountMinor: item.amountMinor,
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AegisSpacing.xs),
-                    Text(
-                      item.summary,
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
-                    ),
-                    if (item.exceptionType == 'lateQris' &&
-                        item.targetOrderAlreadyPaid) ...<Widget>[
-                      const SizedBox(height: AegisSpacing.sm),
-                      const AegisCalloutBanner(
-                        tone: AegisCalloutTone.warning,
-                        title: 'Double-Payment Guard Active',
-                        message:
-                            'Target order is already PAID or SETTLED. Attach is blocked; use Auto-Refund with Supervisor PIN.',
-                      ),
-                    ],
-                    const SizedBox(height: AegisSpacing.sm),
-                    AegisPrimaryButton(
-                      key: ValueKey<String>('exception-cta-${item.exceptionId}'),
-                      label: item.primaryActionLabel,
-                      onPressed: () => onRequestSupervisorAction(item),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AegisSpacing.sm),
+              message: 'No open anomalies remain for this shift.',
+            );
+          }
+
+          if (isTablet) {
+            return Wrap(
+              spacing: AegisSpacing.md,
+              runSpacing: AegisSpacing.md,
+              children: <Widget>[
+                for (final item in items)
+                  SizedBox(width: twoColWidth, child: _buildExceptionCard(item)),
+              ],
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (final item in items) ...<Widget>[
+                _buildExceptionCard(item),
+                const SizedBox(height: AegisSpacing.sm),
+              ],
             ],
-        ],
+          );
+        },
       ),
     );
   }

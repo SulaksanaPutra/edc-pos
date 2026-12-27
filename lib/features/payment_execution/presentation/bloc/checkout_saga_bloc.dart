@@ -73,7 +73,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     final order = await _walRepository.getOrderById(event.orderId);
     if (isClosed) return;
     if (order == null || order.status != OrderStatus.locked) {
-      _emitFailed(emit, 'Order must be locked in WAL before starting payment saga.');
+      _emitFailed(emit, 'Order must be locked before starting payment.');
       return;
     }
     final legs = List<PaymentLeg>.of(await _walRepository.getLegsForOrder(event.orderId))

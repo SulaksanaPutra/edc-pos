@@ -26,10 +26,10 @@ class PrinterFaultRecoveryCard extends StatelessWidget {
 
   String get _faultTitle {
     return switch (faultCode) {
-      PrinterFaultCode.paperOut => 'Printer Paper Out (FM-06)',
-      PrinterFaultCode.lidOpen => 'Printer Lid Open (FM-07)',
+      PrinterFaultCode.paperOut => 'Printer Out of Paper',
+      PrinterFaultCode.lidOpen => 'Printer Lid Open',
       PrinterFaultCode.lowBattery => 'Printer Low Battery',
-      PrinterFaultCode.bluetoothTimeout => 'Bluetooth Printer Timeout (FM-08)',
+      PrinterFaultCode.bluetoothTimeout => 'Printer Connection Timed Out',
     };
   }
 
@@ -49,8 +49,7 @@ class PrinterFaultRecoveryCard extends StatelessWidget {
                   key: const ValueKey<String>('printer-fault-banner'),
                   tone: AegisCalloutTone.warning,
                   title: _faultTitle,
-                  message:
-                      'Payment is already approved and recorded in WAL. Retry prints with DUPLICATE header or continue selling.',
+                  message: 'Payment is saved. Reprint a duplicate copy or start the next sale.',
                   isLiveRegion: true,
                 ),
                 const SizedBox(height: AegisSpacing.md),

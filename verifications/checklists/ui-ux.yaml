@@ -64,3 +64,11 @@ criteria:
     question: "Are TextFormField widgets free of volatile-value ValueKeys paired with initialValue?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_form_field_key_stability.dart"
     anti_gaming_note: "Prevents focus loss and cursor reset on every keystroke in amount/split-tender inputs."
+
+  - id: UI-08
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_tablet_taste_and_copy.dart
+    question: "Do modal sheets handle soft keyboard viewInsets, avoid engineering jargon in cashier/supervisor copy, and use uniform segmented controls?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_tablet_taste_and_copy.dart"
+    anti_gaming_note: "Prevents Focus Not Obscured regressions, internal WAL/FM-0x copy leaks, and inconsistent tab bars."
