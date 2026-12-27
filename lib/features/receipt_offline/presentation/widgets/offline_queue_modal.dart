@@ -59,8 +59,10 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Queued Txns',
-                          style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurface),
+                          'Waiting to Sync',
+                          style: AegisTypography.labelMd.copyWith(
+                            color: AegisColors.onSurfaceVariant,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -68,7 +70,9 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                         Text(
                           '${widget.queuedCount} / 10',
                           key: const ValueKey<String>('offline-kpi-count'),
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          style: AegisTypography.headlineMd.copyWith(
+                            color: AegisColors.onSurface,
+                          ),
                         ),
                       ],
                     ),
@@ -82,8 +86,10 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Exposure',
-                          style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurface),
+                          'Total Amount',
+                          style: AegisTypography.labelMd.copyWith(
+                            color: AegisColors.onSurfaceVariant,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -91,7 +97,11 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                         AegisCurrencyText(
                           key: const ValueKey<String>('offline-kpi-exposure'),
                           amountMinor: widget.aggregateExposureMinor,
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AegisTypography.headlineMd.copyWith(
+                            color: AegisColors.onSurface,
+                          ),
                         ),
                       ],
                     ),
@@ -133,19 +143,24 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                             ? AegisCalloutTone.warning
                             : AegisCalloutTone.success,
                         title: widget.declinedCount > 0
-                            ? '${widget.declinedCount} Declined Replay(s) Quarantined'
-                            : 'No Declined Replays',
+                            ? widget.declinedCount == 1
+                                  ? '1 Declined Payment Needs Review'
+                                  : '${widget.declinedCount} Declined Payments Need Review'
+                            : 'No Declined Payments',
                         message: widget.declinedCount > 0
-                            ? 'Open Supervisor Console to resolve quarantined offline replays.'
-                            : 'All replayed offline entries settled cleanly.',
+                            ? 'Ask a supervisor to review declined payments.'
+                            : 'All synced payments went through.',
                       )
                     else
                       AegisInsetContainer(
                         hasBorder: true,
                         child: Text(
                           widget.queuedCount > 0
-                              ? '${widget.queuedCount} transaction(s) queued in FIFO order (4h monotonic TTL).'
-                              : 'Offline queue is empty.',
+                              ? widget.queuedCount == 1
+                                    ? '1 payment waiting to sync. It expires after 4 hours.'
+                                    : '${widget.queuedCount} payments waiting to sync. '
+                                          'They expire after 4 hours.'
+                              : 'No payments waiting to sync.',
                           key: const ValueKey<String>('offline-queued-summary'),
                           style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
                         ),
@@ -157,7 +172,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
             const SizedBox(height: AegisSpacing.md),
             AegisPrimaryButton(
               key: const ValueKey<String>('offline-sync-now-btn'),
-              label: widget.isOnline ? 'Sync Now (FIFO Replay)' : 'Offline',
+              label: widget.isOnline ? 'Sync Now' : 'Offline',
               onPressed: widget.isOnline && widget.queuedCount > 0 ? widget.onSyncNow : null,
             ),
           ],

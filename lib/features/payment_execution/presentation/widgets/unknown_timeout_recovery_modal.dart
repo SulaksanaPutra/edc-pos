@@ -35,8 +35,8 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
     final safeMax = maxAttempts <= 0 ? 1 : maxAttempts;
     final progress = (attemptNumber / safeMax).clamp(0.0, 1.0);
     final statusLine = canForceReversalInquiry
-        ? 'Automatic gateway inquiries exhausted · Attempt $attemptNumber of $safeMax'
-        : 'Checking gateway status · Attempt $attemptNumber of $safeMax (retrying in ${retryingInSeconds}s)';
+        ? 'Still no response after $attemptNumber attempts.'
+        : 'Checking… Attempt $attemptNumber of $safeMax (retry in ${retryingInSeconds}s)';
 
     return PopScope(
       canPop: false,
@@ -61,8 +61,8 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
               const AegisCalloutBanner(
                 key: ValueKey<String>('timeout-do-not-recharge-callout'),
                 tone: AegisCalloutTone.warning,
-                title: 'Do NOT charge the customer again.',
-                message: 'We are verifying the original transaction with the payment gateway.',
+                title: 'Do not charge again',
+                message: 'Checking if the payment went through.',
                 isLiveRegion: true,
               ),
               const SizedBox(height: AegisSpacing.md),
@@ -112,7 +112,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
               const SizedBox(height: AegisSpacing.md),
               AegisSecondaryButton(
                 key: const ValueKey<String>('timeout-force-reversal-btn'),
-                label: 'Force Reversal Inquiry',
+                label: 'Cancel & Check Reversal',
                 onPressed: canForceReversalInquiry ? onForceReversalInquiry : null,
               ),
             ],

@@ -66,6 +66,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Expires 04:00'), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('qris-intent-id-text')), findsNothing);
+        expect(find.textContaining('Intent:'), findsNothing);
+        for (final rail in const <String>['GoPay', 'OVO', 'Dana', 'ShopeePay']) {
+          expect(find.text(rail), findsNothing);
+        }
         expect(find.byKey(const ValueKey<String>('qris-dynamic-qr-canvas')), findsOneWidget);
         final pollBtn = find.byKey(const ValueKey<String>('qris-check-status-btn'));
         await tester.ensureVisible(pollBtn);
@@ -94,6 +99,13 @@ void main() {
 
         expect(find.byKey(const ValueKey<String>('qris-awaiting-gateway')), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('qris-gateway-error-banner')), findsOneWidget);
+        expect(find.text('Payment Temporarily Unavailable'), findsOneWidget);
+        expect(
+          find.text('Unable to generate a QR code right now. Please try again.'),
+          findsOneWidget,
+        );
+        expect(find.text('Try Again'), findsOneWidget);
+        expect(find.text('Retry Gateway Request'), findsNothing);
         expect(find.byKey(const ValueKey<String>('qris-dynamic-qr-canvas')), findsNothing);
 
         await tester.pumpWidget(
@@ -105,6 +117,8 @@ void main() {
                 remainingTtlMs: 0,
                 canCheckStatus: false,
                 qrPayload: testQrPayload,
+                gatewayIntentId: 'gw-qris-9921',
+                errorMessage: 'QRIS intent expired before settlement webhook arrived.',
                 onGenerateNewQr: () {},
                 onCancel: () {},
               ),
@@ -115,6 +129,16 @@ void main() {
 
         expect(find.byKey(const ValueKey<String>('qris-expired-mask')), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('qris-expired-banner')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('qris-gateway-error-banner')), findsNothing);
+        expect(find.text('Generate a new QR code to let the customer pay.'), findsOneWidget);
+        expect(find.text('Generate New QRIS'), findsOneWidget);
+        expect(find.textContaining('Intent:'), findsNothing);
+        expect(find.textContaining('webhook'), findsNothing);
+        expect(find.textContaining('settlement'), findsNothing);
+        expect(find.textContaining('Late webhook listener'), findsNothing);
+        for (final rail in const <String>['GoPay', 'OVO', 'Dana', 'ShopeePay']) {
+          expect(find.text(rail), findsNothing);
+        }
 
         final semantics = tester.ensureSemantics();
         try {
