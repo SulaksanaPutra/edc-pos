@@ -5,8 +5,8 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter/material.dart';
 
-/// Non-dismissible live progress modal displayed while reseeding or hard
-/// repopulating the local SQLite database from the BFF API.
+/// Non-dismissible live progress modal displayed while repopulating
+/// the local SQLite database from the BFF API.
 class SqliteReprovisionProgressDialog extends StatelessWidget {
   const SqliteReprovisionProgressDialog({
     required this.progressStream,

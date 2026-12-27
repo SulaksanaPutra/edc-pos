@@ -62,7 +62,7 @@ void main() {
     test('TerminalConfig, Operator, CatalogItem round-trip cleanly', () {
       const config = TerminalConfig(
         terminalId: 'AGT-9942',
-        storeName: 'Kala Roastery',
+        storeName: 'Dummy Store',
         branchCode: '#104',
         registerLabel: 'Reg 01',
         defaultFloatMinor: 1500000,
@@ -77,7 +77,7 @@ void main() {
       const item = CatalogItem(
         id: 'cat-1',
         sku: 'BEV-001',
-        name: 'Kopi Susu Kala',
+        name: 'Iced Coffee',
         category: CatalogCategory.bev,
         unitPriceMinor: 28000,
       );
@@ -123,7 +123,7 @@ void main() {
         orderId: 'ord-1',
         catalogItemId: 'cat-1',
         sku: 'BEV-001',
-        name: 'Kopi Susu Kala',
+        name: 'Iced Coffee',
         unitPriceMinor: 50000,
         quantity: 2,
         lineTotalMinor: 100000,

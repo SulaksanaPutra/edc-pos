@@ -17,7 +17,6 @@ void main() {
     registry.toggleFault('clockSkewPlus2h', armed: true);
     final reset = registry.resetSandboxDb();
     expect(reset.disarmedFaultCount, 1);
-    expect(reset.seedProfile, 'Kala Roastery');
     expect(reset.halReset, isTrue);
     expect(reset.ledgerHeadSequence, 0);
   });

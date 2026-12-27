@@ -20,13 +20,13 @@ class _MockAttestationPort extends Mock implements AttestationPort {}
 
 void main() {
   const identity = OpenShiftTerminalIdentity(
-    storeName: 'Kala Roastery',
+    storeName: 'Dummy Store',
     branchCode: '104',
     terminalId: 'AGT-9942',
   );
   const config = TerminalConfig(
     terminalId: 'AGT-9942',
-    storeName: 'Kala Roastery',
+    storeName: 'Dummy Store',
     branchCode: '104',
     registerLabel: 'Reg 01',
     defaultFloatMinor: 1500000,

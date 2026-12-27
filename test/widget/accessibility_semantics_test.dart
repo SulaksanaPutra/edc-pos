@@ -173,7 +173,7 @@ void main() {
         _harness(
           const AegisResponsiveScaffold(
             topBar: AegisTopStatusBar.preShift(
-              storeName: 'Kala Roastery',
+              storeName: 'Dummy Store',
               branchCode: '#104',
               terminalId: 'AGT-9942',
             ),
@@ -203,7 +203,7 @@ void main() {
         _harness(
           const AegisResponsiveScaffold(
             topBar: AegisTopStatusBar.preShift(
-              storeName: 'Kala Roastery',
+              storeName: 'Dummy Store',
               branchCode: '#104',
               terminalId: 'AGT-9942',
             ),
@@ -239,7 +239,7 @@ void main() {
             _harness(
               AegisResponsiveScaffold(
                 topBar: AegisTopStatusBar.activeRegister(
-                  storeName: 'Kala Roastery',
+                  storeName: 'Dummy Store',
                   registerLabel: 'Reg 01',
                   cashierShortName: 'Rina S.',
                   exceptionCount: 1,

@@ -404,7 +404,7 @@ void _setViewport(WidgetTester tester, Size size) {
 
 const _seedConfig = TerminalConfig(
   terminalId: 'AGT-9942',
-  storeName: 'Kala Roastery',
+  storeName: 'Dummy Store',
   branchCode: '104',
   registerLabel: 'Reg 01',
   defaultFloatMinor: 1500000,
@@ -470,7 +470,7 @@ const _seedCatalog = <CatalogItem>[
   CatalogItem(
     id: 'c6',
     sku: 'MRC-001',
-    name: 'Kala House Blend 250g',
+    name: 'House Blend 250g',
     category: CatalogCategory.mrc,
     unitPriceMinor: 115000,
     stockCount: 7,
@@ -622,7 +622,7 @@ void main() {
         attestationPort: att,
         dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
         initialIdentity: const OpenShiftTerminalIdentity(
-          storeName: 'Kala Roastery',
+          storeName: 'Dummy Store',
           branchCode: '104',
           terminalId: 'AGT-9942',
         ),
@@ -1127,7 +1127,7 @@ void main() {
                 BlocProvider<CustomAmountKeypadCubit>(create: (_) => CustomAmountKeypadCubit()),
               ],
               child: PosRegisterScreen(
-                storeName: 'Kala Roastery',
+                storeName: 'Dummy Store',
                 registerLabel: 'Reg 01',
                 cashierShortName: 'Ayu P.',
                 orderNumber: '#ORD-0042',

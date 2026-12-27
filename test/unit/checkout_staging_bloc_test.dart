@@ -48,7 +48,7 @@ CheckoutCartSnapshot _buildCart(int preRoundingTotalMinor) {
     items: <CheckoutCartLine>[
       CheckoutCartLine(
         id: 'line-1',
-        sku: 'KALA-001',
+        sku: 'ITEM-001',
         name: 'Kopi Susu',
         unitPriceMinor: preRoundingTotalMinor,
         quantity: 1,

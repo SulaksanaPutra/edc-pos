@@ -24,7 +24,7 @@ void main() {
     const oatLatte = CatalogItem(
       id: 'cat-bev-02',
       sku: 'BEV-LAT',
-      name: 'Kala Oat Latte',
+      name: 'Oat Latte',
       category: CatalogCategory.bev,
       unitPriceMinor: 48000,
       stockCount: 85,

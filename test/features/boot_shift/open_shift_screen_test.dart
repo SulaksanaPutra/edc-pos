@@ -24,13 +24,13 @@ class _MockAttestationPort extends Mock implements AttestationPort {}
 
 void main() {
   const identity = OpenShiftTerminalIdentity(
-    storeName: 'Kala Roastery',
+    storeName: 'Dummy Store',
     branchCode: '104',
     terminalId: 'AGT-9942',
   );
   const config = TerminalConfig(
     terminalId: 'AGT-9942',
-    storeName: 'Kala Roastery',
+    storeName: 'Dummy Store',
     branchCode: '104',
     registerLabel: 'Reg 01',
     defaultFloatMinor: 1500000,
@@ -120,7 +120,7 @@ void main() {
         final handle = tester.ensureSemantics();
         try {
           await pumpScreen(tester, viewport: viewport);
-          expect(find.textContaining('Kala Roastery'), findsAtLeastNWidgets(1));
+          expect(find.textContaining('Dummy Store'), findsAtLeastNWidgets(1));
           expect(find.text('Enter 6-Digit Passcode'), findsOneWidget);
           expect(find.byKey(const ValueKey<String>('open-shift-cta')), findsOneWidget);
           expect(tester.takeException(), isNull);

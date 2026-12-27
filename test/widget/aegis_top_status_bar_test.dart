@@ -25,21 +25,21 @@ void main() {
     ) async {
       var sysTaps = 0;
       final widget = AegisTopStatusBar.preShift(
-        storeName: 'Kala Roastery',
+        storeName: 'Dummy Store',
         branchCode: 'BALI-01',
         terminalId: 'POS-TERM-04',
         onSystemStatusTap: () => sysTaps++,
       );
 
       await tester.pumpWidget(_wrap(widget));
-      expect(find.text('Kala Roastery · BALI-01'), findsOneWidget);
+      expect(find.text('Dummy Store · BALI-01'), findsOneWidget);
       expect(find.text('POS-TERM-04'), findsOneWidget);
       await tester.tap(find.text('System Ready'));
       await tester.pump();
       expect(sysTaps, 1);
 
       await tester.pumpWidget(_wrap(widget, width: 390));
-      expect(find.text('Kala Roastery · BALI-01'), findsOneWidget);
+      expect(find.text('Dummy Store · BALI-01'), findsOneWidget);
     });
 
     testWidgets('activeRegister shows exception and offline queue pills and fires callbacks', (
@@ -52,7 +52,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           AegisTopStatusBar.activeRegister(
-            storeName: 'Kala Roastery',
+            storeName: 'Dummy Store',
             registerLabel: 'Register 01',
             cashierShortName: 'Ayu P.',
             exceptionCount: 2,
@@ -68,7 +68,7 @@ void main() {
       expect(find.text('2 Exceptions'), findsOneWidget);
       expect(find.text('Offline · 3 Queued'), findsOneWidget);
 
-      await tester.tap(find.text('Kala Roastery'));
+      await tester.tap(find.text('Dummy Store'));
       await tester.tap(find.text('2 Exceptions'));
       await tester.tap(find.text('Offline · 3 Queued'));
       await tester.pump();

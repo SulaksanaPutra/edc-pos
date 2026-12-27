@@ -51,13 +51,12 @@ class ChaosFullRegistryController {
     return count;
   }
 
-  /// Disarms all faults, resets ledger head to 0, and restores Kala Roastery seed.
+  /// Disarms all faults, resets ledger head to 0, and resets HAL state.
   ChaosSandboxResetResult resetSandboxDb() {
     final cleared = clearAllFaults();
     _ledgerHeadSequence = 0;
     return ChaosSandboxResetResult(
       disarmedFaultCount: cleared,
-      seedProfile: 'Kala Roastery',
       halReset: true,
       ledgerHeadSequence: _ledgerHeadSequence,
     );
