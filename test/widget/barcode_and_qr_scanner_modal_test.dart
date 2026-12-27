@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'dart:async';
 
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
@@ -225,7 +224,9 @@ void main() {
       final closeSize = tester.getSize(closeFinder);
       expect(closeSize.width, greaterThanOrEqualTo(48));
       expect(closeSize.height, greaterThanOrEqualTo(48));
-      final closeButton = tester.widget<IconButton>(closeFinder);
+      final closeButton = tester.widget<IconButton>(
+        find.ancestor(of: closeFinder, matching: find.byType(IconButton)).first,
+      );
       expect(closeButton.style, isNull);
     });
 

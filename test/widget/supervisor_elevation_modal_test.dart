@@ -245,6 +245,10 @@ void main() {
         expect(refundField().controller?.text, '50.000');
         expect(cubit.state.refundAmountMinor, 50000);
 
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
         await tester.pump();
         expect(find.byType(AegisPinDots), findsNothing);
@@ -253,6 +257,10 @@ void main() {
         await tester.tap(find.byKey(const ValueKey<String>('velocity-reauth-checkbox')));
         await tester.pump();
 
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
         await tester.pumpAndSettle();
         expect(find.byType(AegisPinDots), findsOneWidget);
@@ -268,6 +276,10 @@ void main() {
         expect(cubit.state.selectedReasonCode, StructuredReasonCode.defectiveProduct);
         expect(cubit.state.velocityReauthConfirmed, isTrue);
 
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
         await tester.pumpAndSettle();
         for (final d in '654321'.split('')) {

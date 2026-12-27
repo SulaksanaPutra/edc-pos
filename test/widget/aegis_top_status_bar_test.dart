@@ -32,6 +32,9 @@ void main() {
         onSystemStatusTap: () => sysTaps++,
       );
 
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(_wrap(widget));
       expect(find.text('Dummy Store'), findsOneWidget);
       expect(find.text('Dummy Store · BALI-01'), findsNothing);
@@ -52,6 +55,7 @@ void main() {
       await tester.pump();
       expect(sysTaps, 1);
 
+      tester.view.physicalSize = const Size(390, 844);
       await tester.pumpWidget(_wrap(widget, width: 390));
       expect(find.text('Dummy Store'), findsOneWidget);
       expect(find.text('POS-TERM-04'), findsNothing);
@@ -83,6 +87,9 @@ void main() {
       var excTaps = 0;
       var queueTaps = 0;
 
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _wrap(
           AegisTopStatusBar.activeRegister(
@@ -137,6 +144,9 @@ void main() {
       var excTaps = 0;
       var queueTaps = 0;
 
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _wrap(
           AegisTopStatusBar.activeRegister(
