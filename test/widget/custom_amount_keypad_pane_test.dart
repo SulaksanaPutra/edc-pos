@@ -125,11 +125,29 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(tester.takeException(), isNull);
+        final presetRects = <Rect>[
+          for (final preset in CustomAmountKeypadPane.additivePresetsMinor)
+            tester.getRect(find.byKey(ValueKey<String>('custom-keypad-preset-$preset'))),
+        ];
+        for (final rect in presetRects.skip(1)) {
+          expect(rect.center.dy, closeTo(presetRects.first.center.dy, 0.1));
+        }
+        if (viewport.width >= 900) {
+          final scrollRect = tester.getRect(
+            find.byKey(const ValueKey<String>('custom-keypad-presets-scroll')),
+          );
+          expect(presetRects.last.right, lessThanOrEqualTo(scrollRect.right + 0.1));
+        }
+
         await tester.enterText(
           find.byKey(const ValueKey<String>('custom-keypad-note')),
           'Service Fee',
         );
-        await tester.tap(find.byKey(const ValueKey<String>('custom-keypad-preset-25000')));
+        final preset25000 = find.byKey(const ValueKey<String>('custom-keypad-preset-25000'));
+        await tester.ensureVisible(preset25000);
+        await tester.pumpAndSettle();
+        await tester.tap(preset25000);
         await tester.pumpAndSettle();
         expect(keypadCubit.state.amountMinor, 25000);
 

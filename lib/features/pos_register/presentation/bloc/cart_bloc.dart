@@ -45,6 +45,28 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final String shiftId;
   final String operatorId;
   StreamSubscription<int>? _heldCountSubscription;
+  String? _heldOrderSequenceDate;
+  int _heldOrderSequence = 0;
+
+  int _nextHeldOrderSequence(int nowMs, List<Order> existingHeldOrders) {
+    final datePrefix = CartOrderBuilder.formatHeldOrderDatePrefix(epochMs: nowMs);
+    var maxSeq = _heldOrderSequenceDate == datePrefix ? _heldOrderSequence : 0;
+    for (final order in existingHeldOrders) {
+      final cleaned = order.receiptNumber.startsWith('#')
+          ? order.receiptNumber.substring(1)
+          : order.receiptNumber;
+      if (cleaned.startsWith(datePrefix) && cleaned.length > datePrefix.length) {
+        final parsed = int.tryParse(cleaned.substring(datePrefix.length));
+        if (parsed != null && parsed > maxSeq) {
+          maxSeq = parsed;
+        }
+      }
+    }
+    final next = maxSeq + 1;
+    _heldOrderSequenceDate = datePrefix;
+    _heldOrderSequence = next;
+    return next;
+  }
 
   Future<void> _onStarted(CartStarted event, Emitter<CartState> emit) async {
     await _heldCountSubscription?.cancel();
@@ -178,6 +200,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       pricing: state.pricing,
       note: event.note,
       nowMs: nowMs,
+      sequence: _nextHeldOrderSequence(nowMs, state.heldOrders),
     );
     final draftLineItems = _builder.toOrderLineItems(draftOrder.id, state.items);
     await _heldOrderRepo.parkHeldOrder(order: draftOrder, lineItems: draftLineItems);
@@ -210,6 +233,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         pricing: state.pricing,
         note: 'Auto-parked on resume',
         nowMs: nowMs,
+        sequence: _nextHeldOrderSequence(nowMs, state.heldOrders),
       );
       parkLineItems = _builder.toOrderLineItems(parkOrder.id, state.items);
     }

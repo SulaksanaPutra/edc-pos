@@ -30,13 +30,26 @@ class ReceiptConfirmedScreen extends StatelessWidget {
   final VoidCallback? onPrintReceipt;
   final ValueChanged<String>? onSendDigitalReceipt;
 
+  String get _printStatusText {
+    if (printCount <= 0) {
+      return 'Not printed yet.';
+    }
+    if (printCount == 1) {
+      return 'Printed once.';
+    }
+    return 'Printed $printCount times.';
+  }
+
   @override
   Widget build(BuildContext context) {
+    const channels = <String>['WhatsApp', 'SMS', 'Email'];
+
     final heroCard = DecoratedBox(
       key: const ValueKey<String>('receipt-confirmed-hero'),
-      decoration: const BoxDecoration(
-        color: AegisColors.successContainer,
+      decoration: BoxDecoration(
+        color: AegisColors.surfaceContainer,
         borderRadius: AegisRadii.heroCardRadius,
+        border: Border.all(color: AegisColors.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AegisSpacing.xl),
@@ -44,6 +57,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
           children: <Widget>[
             const AegisIconBadge(
               icon: Icons.check_circle_rounded,
+              tone: AegisIconBadgeTone.successSoft,
               size: AegisIconBadgeSize.xl,
               shape: AegisIconBadgeShape.circle,
             ),
@@ -55,12 +69,12 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             const SizedBox(height: AegisSpacing.xs),
             AegisCurrencyText(
               amountMinor: amountMinor,
-              style: AegisTypography.displayLg.copyWith(color: AegisColors.onSuccessContainer),
+              style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
             ),
             const SizedBox(height: AegisSpacing.xs),
             Text(
               'Order #$orderId · $railLabel',
-              style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSuccessContainer),
+              style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
             ),
           ],
         ),
@@ -72,20 +86,18 @@ class ReceiptConfirmedScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Thermal Printer',
+            'Receipt',
             style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
           ),
           const SizedBox(height: AegisSpacing.xs),
           Text(
-            printCount >= 1
-                ? 'Printed $printCount time(s). Next copy includes DUPLICATE header.'
-                : 'Ready to print original receipt.',
+            _printStatusText,
             style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
           ),
           const SizedBox(height: AegisSpacing.sm),
           AegisSecondaryButton(
             key: const ValueKey<String>('receipt-print-btn'),
-            label: printCount >= 1 ? 'Reprint Duplicate Receipt' : 'Print Receipt',
+            label: printCount >= 1 ? 'Reprint Receipt' : 'Print Receipt',
             onPressed: onPrintReceipt,
           ),
         ],
@@ -102,23 +114,30 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
           ),
           const SizedBox(height: AegisSpacing.sm),
-          Wrap(
-            spacing: AegisSpacing.xs,
-            runSpacing: AegisSpacing.xs,
+          Row(
             children: <Widget>[
-              for (final channel in const <String>['WhatsApp', 'SMS', 'Email'])
-                OutlinedButton(
-                  key: ValueKey<String>('receipt-dispatch-${channel.toLowerCase()}'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(96, 48),
-                    shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                    foregroundColor: AegisColors.onSurface,
+              for (var i = 0; i < channels.length; i++) ...<Widget>[
+                if (i > 0) const SizedBox(width: AegisSpacing.sm),
+                Expanded(
+                  child: OutlinedButton(
+                    key: ValueKey<String>('receipt-dispatch-${channels[i].toLowerCase()}'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: AegisSpacing.sm),
+                      shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
+                      foregroundColor: AegisColors.onSurface,
+                    ),
+                    onPressed: onSendDigitalReceipt == null
+                        ? null
+                        : () => onSendDigitalReceipt?.call(channels[i]),
+                    child: Text(
+                      channels[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  onPressed: onSendDigitalReceipt == null
-                      ? null
-                      : () => onSendDigitalReceipt?.call(channel),
-                  child: Text(channel),
                 ),
+              ],
             ],
           ),
         ],
@@ -131,69 +150,25 @@ class ReceiptConfirmedScreen extends StatelessWidget {
       onPressed: onStartNewSale,
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isTablet = constraints.maxWidth >= AegisSpacing.tabletBreakpoint;
-        if (isTablet) {
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 960),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AegisSpacing.xl),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          heroCard,
-                          const SizedBox(height: AegisSpacing.md),
-                          startNewSaleButton,
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AegisSpacing.lg),
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          printerCard,
-                          const SizedBox(height: AegisSpacing.md),
-                          digitalCard,
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
-
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AegisSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  heroCard,
-                  const SizedBox(height: AegisSpacing.md),
-                  printerCard,
-                  const SizedBox(height: AegisSpacing.md),
-                  digitalCard,
-                  const SizedBox(height: AegisSpacing.md),
-                  startNewSaleButton,
-                ],
-              ),
-            ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AegisSpacing.pageMargin),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              heroCard,
+              const SizedBox(height: AegisSpacing.md),
+              printerCard,
+              const SizedBox(height: AegisSpacing.md),
+              digitalCard,
+              const SizedBox(height: AegisSpacing.md),
+              startNewSaleButton,
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

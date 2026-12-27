@@ -12,6 +12,7 @@ import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
+import 'package:aegistill_mpos/features/pos_register/application/cart_order_builder.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:drift/native.dart';
@@ -197,6 +198,8 @@ void main() {
       expect(env.bloc.state.heldOrdersCount, 1);
       final firstHeldId = env.bloc.state.lastParkedOrderId;
       expect(firstHeldId, isNotNull);
+      final firstReceipt = env.bloc.state.heldOrders.single.receiptNumber;
+      expect(firstReceipt, matches(RegExp(r'^\d{8}001$')));
 
       await env.bloc.close();
       final unlockedBloc = CartBloc(
@@ -217,11 +220,59 @@ void main() {
       expect(unlockedBloc.state.discountMode, DiscountMode.member10);
       expect(unlockedBloc.state.heldOrdersCount, 1);
 
-      final swappedId = unlockedBloc.state.heldOrders.single.id;
+      final swappedOrder = unlockedBloc.state.heldOrders.single;
+      expect(swappedOrder.receiptNumber, matches(RegExp(r'^\d{8}002$')));
+      final swappedId = swappedOrder.id;
       unlockedBloc.add(CartHeldOrderDiscarded(swappedId));
       await Future<void>.delayed(const Duration(milliseconds: 40));
       expect(unlockedBloc.state.heldOrdersCount, 0);
       expect(unlockedBloc.state.heldOrders, isEmpty);
+    });
+
+    test('formats held order IDs as YYYYMMDD + 3-digit sequence without # prefix', () {
+      final dec27Utc = DateTime.utc(2026, 12, 27, 10, 0).millisecondsSinceEpoch;
+      expect(
+        CartOrderBuilder.formatHeldOrderId(
+          epochMs: dec27Utc,
+          sequence: 1,
+          offsetOverride: Duration.zero,
+        ),
+        '20261227001',
+      );
+      expect(
+        CartOrderBuilder.formatHeldOrderId(
+          epochMs: dec27Utc,
+          sequence: 2,
+          offsetOverride: Duration.zero,
+        ),
+        '20261227002',
+      );
+      expect(
+        CartOrderBuilder.formatHeldOrderId(
+          epochMs: dec27Utc,
+          sequence: 12,
+          offsetOverride: Duration.zero,
+        ),
+        '20261227012',
+      );
+      expect(
+        CartOrderBuilder.formatHeldOrderId(
+          epochMs: dec27Utc,
+          sequence: 100,
+          offsetOverride: Duration.zero,
+        ),
+        '20261227100',
+      );
+
+      final rolloverUtc = DateTime.utc(2026, 12, 27, 17, 0).millisecondsSinceEpoch;
+      expect(
+        CartOrderBuilder.formatHeldOrderId(
+          epochMs: rolloverUtc,
+          sequence: 1,
+          offsetOverride: const Duration(hours: 8),
+        ),
+        '20261228001',
+      );
     });
   });
 }

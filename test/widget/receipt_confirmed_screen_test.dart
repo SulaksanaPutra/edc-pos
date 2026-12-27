@@ -1,4 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
 import 'package:aegistill_mpos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:flutter/material.dart';
@@ -53,14 +55,52 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        // Plain copy checks (no jargon)
+        expect(find.text('Thermal Printer'), findsNothing);
+        expect(find.text('Reprint Duplicate Receipt'), findsNothing);
+        expect(find.textContaining('DUPLICATE header'), findsNothing);
+        expect(find.textContaining('time(s)'), findsNothing);
+        expect(find.text('Receipt'), findsOneWidget);
+        expect(find.text('Printed once.'), findsOneWidget);
+        expect(find.text('Reprint Receipt'), findsOneWidget);
+
+        // Harmonized hero card + successSoft badge
+        final heroBox = tester.widget<DecoratedBox>(
+          find.byKey(const ValueKey<String>('receipt-confirmed-hero')),
+        );
+        final heroDecoration = heroBox.decoration as BoxDecoration;
+        expect(heroDecoration.color, AegisColors.surfaceContainer);
+        final badge = tester.widget<AegisIconBadge>(find.byType(AegisIconBadge));
+        expect(badge.tone, AegisIconBadgeTone.successSoft);
+
+        // Single centered vertical layout across both viewports
+        final heroRect = tester.getRect(find.byKey(const ValueKey<String>('receipt-confirmed-hero')));
+        final printBtnRect = tester.getRect(find.byKey(const ValueKey<String>('receipt-print-btn')));
         final waBtn = find.byKey(const ValueKey<String>('receipt-dispatch-whatsapp'));
+        final smsBtn = find.byKey(const ValueKey<String>('receipt-dispatch-sms'));
+        final emailBtn = find.byKey(const ValueKey<String>('receipt-dispatch-email'));
+        final waRect = tester.getRect(waBtn);
+        final smsRect = tester.getRect(smsBtn);
+        final emailRect = tester.getRect(emailBtn);
+        final newSaleBtn = find.byKey(const ValueKey<String>('receipt-start-new-sale-btn'));
+        final newSaleRect = tester.getRect(newSaleBtn);
+
+        expect(printBtnRect.top, greaterThanOrEqualTo(heroRect.bottom));
+        expect(waRect.top, greaterThanOrEqualTo(printBtnRect.bottom));
+        expect(newSaleRect.top, greaterThanOrEqualTo(waRect.bottom));
+
+        // Evenly spaced single-row digital receipt buttons
+        expect(waRect.center.dy, closeTo(smsRect.center.dy, 0.5));
+        expect(smsRect.center.dy, closeTo(emailRect.center.dy, 0.5));
+        expect(waRect.width, closeTo(smsRect.width, 1.0));
+        expect(smsRect.width, closeTo(emailRect.width, 1.0));
+
         await tester.ensureVisible(waBtn);
         await tester.pumpAndSettle();
         await tester.tap(waBtn);
         await tester.pumpAndSettle();
         expect(dispatchedChannel, 'WhatsApp');
 
-        final newSaleBtn = find.byKey(const ValueKey<String>('receipt-start-new-sale-btn'));
         await tester.ensureVisible(newSaleBtn);
         await tester.pumpAndSettle();
         await tester.tap(newSaleBtn);
@@ -77,4 +117,46 @@ void main() {
       },
     );
   }
+
+  testWidgets('ReceiptConfirmedScreen formats printCount 0 and >1 without jargon', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: ReceiptConfirmedScreen(
+            orderId: 'ORD-2001',
+            amountMinor: 50000,
+            railLabel: 'Cash',
+            printCount: 0,
+            onPrintReceipt: () {},
+            onStartNewSale: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Not printed yet.'), findsOneWidget);
+    expect(find.text('Print Receipt'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: ReceiptConfirmedScreen(
+            orderId: 'ORD-2001',
+            amountMinor: 50000,
+            railLabel: 'Cash',
+            printCount: 3,
+            onPrintReceipt: () {},
+            onStartNewSale: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Printed 3 times.'), findsOneWidget);
+    expect(find.text('Reprint Receipt'), findsOneWidget);
+    expect(find.textContaining('time(s)'), findsNothing);
+    expect(find.textContaining('DUPLICATE header'), findsNothing);
+  });
 }

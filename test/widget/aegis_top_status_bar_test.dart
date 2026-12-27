@@ -55,6 +55,24 @@ void main() {
       await tester.pumpWidget(_wrap(widget, width: 390));
       expect(find.text('Dummy Store'), findsOneWidget);
       expect(find.text('POS-TERM-04'), findsNothing);
+      final trigger = find.byKey(const ValueKey<String>('status-bar-dropdown-trigger'));
+      expect(trigger, findsOneWidget);
+      expect(find.text('Status'), findsOneWidget);
+      expect(find.byType(AegisStatusPill), findsNothing);
+      final triggerRect = tester.getRect(trigger);
+      expect(triggerRect.width, greaterThanOrEqualTo(48));
+      expect(triggerRect.height, greaterThanOrEqualTo(48));
+      final storeRect = tester.getRect(find.text('Dummy Store'));
+      expect((storeRect.center.dy - triggerRect.center.dy).abs(), lessThanOrEqualTo(4.0));
+
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      expect(find.text('System Ready'), findsOneWidget);
+      expect(find.text('EDC'), findsOneWidget);
+      expect(find.text('Printer'), findsOneWidget);
+      await tester.tap(find.text('System Ready'));
+      await tester.pumpAndSettle();
+      expect(sysTaps, 2);
       expect(tester.takeException(), isNull);
     });
 
@@ -111,6 +129,63 @@ void main() {
       expect(sessionTaps, 1);
       expect(excTaps, 1);
       expect(queueTaps, 1);
+    });
+
+    testWidgets('activeRegister collapses alert chips into compact dropdown on mobile', (
+      tester,
+    ) async {
+      var excTaps = 0;
+      var queueTaps = 0;
+
+      await tester.pumpWidget(
+        _wrap(
+          AegisTopStatusBar.activeRegister(
+            storeName: 'Dummy Store',
+            registerLabel: 'Register 01',
+            cashierShortName: 'Ayu P.',
+            exceptionCount: 2,
+            isOffline: true,
+            offlineQueuedCount: 3,
+            onExceptionTap: () => excTaps++,
+            onOfflineQueueTap: () => queueTaps++,
+          ),
+          width: 390,
+        ),
+      );
+
+      final trigger = find.byKey(const ValueKey<String>('status-bar-dropdown-trigger'));
+      expect(trigger, findsOneWidget);
+      expect(find.text('2 Exceptions'), findsOneWidget);
+      expect(find.text('Offline · 3 Queued'), findsNothing);
+      expect(find.text('System Ready'), findsNothing);
+      expect(find.text('EDC'), findsNothing);
+      expect(find.text('Printer'), findsNothing);
+      expect(find.byType(AegisStatusPill), findsNothing);
+
+      final triggerRect = tester.getRect(trigger);
+      expect(triggerRect.width, greaterThanOrEqualTo(48));
+      expect(triggerRect.height, greaterThanOrEqualTo(48));
+      final storeRect = tester.getRect(find.text('Dummy Store'));
+      expect(triggerRect.top, lessThan(storeRect.bottom));
+
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      expect(find.text('2 Exceptions'), findsNWidgets(2));
+      expect(find.text('Offline · 3 Queued'), findsOneWidget);
+      expect(find.text('System Ready'), findsNothing);
+      expect(find.text('EDC'), findsNothing);
+      expect(find.text('Printer'), findsNothing);
+
+      await tester.tap(find.text('2 Exceptions').last);
+      await tester.pumpAndSettle();
+      expect(excTaps, 1);
+
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Offline · 3 Queued'));
+      await tester.pumpAndSettle();
+      expect(queueTaps, 1);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('activeRegister surfaces session trigger alert indicator for health faults', (
