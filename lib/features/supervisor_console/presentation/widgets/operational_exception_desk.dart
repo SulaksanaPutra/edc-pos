@@ -34,6 +34,19 @@ class OperationalExceptionDesk extends StatelessWidget {
     };
   }
 
+  String _displaySummary(String rawSummary) {
+    return rawSummary
+        .replaceAll(
+          RegExp(r'Split Leg 2 declined; Leg 1 reversal awaiting ack', caseSensitive: false),
+          'Second payment declined; refund of first payment pending confirmation',
+        )
+        .replaceAll(RegExp(r'\bwebhook\b', caseSensitive: false), 'payment notice')
+        .replaceAll(RegExp(r'post-expiry', caseSensitive: false), 'after expiry')
+        .replaceAll(RegExp(r'awaiting ack', caseSensitive: false), 'pending confirmation')
+        .replaceAll(RegExp(r'\bLeg 1\b', caseSensitive: false), 'first payment')
+        .replaceAll(RegExp(r'\bLeg 2\b', caseSensitive: false), 'second payment');
+  }
+
   Widget _buildExceptionCard(ExceptionDeskItem item) {
     return AegisSurfaceCard(
       key: ValueKey<String>('exception-card-${item.exceptionId}'),
@@ -58,7 +71,7 @@ class OperationalExceptionDesk extends StatelessWidget {
           ),
           const SizedBox(height: AegisSpacing.xs),
           Text(
-            item.summary,
+            _displaySummary(item.summary),
             style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
           ),
           if (item.exceptionType == 'lateQris' && item.targetOrderAlreadyPaid) ...<Widget>[

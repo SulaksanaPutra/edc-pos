@@ -24,12 +24,14 @@ class TransactionDetailDrawer extends StatelessWidget {
     required this.batchOpen,
     required this.ledgerLines,
     required this.onTriggerReversal,
+    this.operatorName,
     super.key,
   });
 
   final String orderId;
   final String statusLabel;
   final String operatorId;
+  final String? operatorName;
   final String timestampLabel;
   final String railLabel;
   final String maskedPan;
@@ -43,11 +45,45 @@ class TransactionDetailDrawer extends StatelessWidget {
   final List<CoaLedgerLine> ledgerLines;
   final VoidCallback onTriggerReversal;
 
+  String get _displayOperator {
+    final explicitName = operatorName?.trim();
+    if (explicitName != null && explicitName.isNotEmpty) {
+      return explicitName;
+    }
+    final trimmedId = operatorId.trim();
+    if (trimmedId.isEmpty) {
+      return 'Unknown Operator';
+    }
+    if (trimmedId.startsWith('op-')) {
+      return trimmedId
+          .replaceFirst(RegExp(r'^op-'), '')
+          .replaceAll(RegExp(r'-\d+$'), '')
+          .replaceAll('-', ' ')
+          .split(' ')
+          .where((part) => part.isNotEmpty)
+          .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+          .join(' ');
+    }
+    return trimmedId;
+  }
+
+  bool _hasValue(String value) {
+    final trimmed = value.trim();
+    return trimmed.isNotEmpty && trimmed != '-';
+  }
+
   @override
   Widget build(BuildContext context) {
     final totalDebit = ledgerLines.fold<int>(0, (sum, line) => sum + line.debitMinor);
     final totalCredit = ledgerLines.fold<int>(0, (sum, line) => sum + line.creditMinor);
     final balanced = totalDebit == totalCredit;
+    final detailRows = <(String, String)>[
+      if (_hasValue(railLabel)) ('Method', railLabel),
+      if (_hasValue(maskedPan)) ('Card', maskedPan),
+      if (_hasValue(rrn)) ('Reference', rrn),
+      if (_hasValue(authCode)) ('Auth Code', authCode),
+      if (_hasValue(tid)) ('Terminal', tid),
+    ];
 
     return Center(
       child: ConstrainedBox(
@@ -72,44 +108,46 @@ class TransactionDetailDrawer extends StatelessWidget {
                     ),
                     const SizedBox(height: AegisSpacing.xs),
                     Text(
-                      'Operator $operatorId · $timestampLabel',
+                      '$_displayOperator · $timestampLabel',
                       style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AegisSpacing.sm),
-              AegisInsetContainer(
-                hasBorder: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      'Payment Metadata',
-                      style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-                    ),
-                    const SizedBox(height: AegisSpacing.xs),
-                    Text(
-                      'Rail: $railLabel · PAN: $maskedPan',
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
-                    ),
-                    Text(
-                      'RRN: $rrn · Auth: $authCode · TID: $tid',
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
-                    ),
-                  ],
+              if (detailRows.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AegisSpacing.sm),
+                AegisInsetContainer(
+                  hasBorder: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        'Payment Details',
+                        style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                      ),
+                      const SizedBox(height: AegisSpacing.sm),
+                      for (var i = 0; i < detailRows.length; i++) ...<Widget>[
+                        _DetailRow(label: detailRows[i].$1, value: detailRows[i].$2),
+                        if (i < detailRows.length - 1) const SizedBox(height: AegisSpacing.xs),
+                      ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
               const SizedBox(height: AegisSpacing.sm),
               AegisInsetContainer(
                 hasBorder: true,
-                child: Wrap(
-                  spacing: AegisSpacing.md,
-                  runSpacing: AegisSpacing.xs,
+                child: Row(
                   children: <Widget>[
-                    _RefundMetric(label: 'Original', amountMinor: originalMinor),
-                    _RefundMetric(label: 'Refunded', amountMinor: refundedMinor),
-                    _RefundMetric(label: 'Available', amountMinor: availableMinor),
+                    Expanded(
+                      child: _RefundMetric(label: 'Original', amountMinor: originalMinor),
+                    ),
+                    Expanded(
+                      child: _RefundMetric(label: 'Refunded', amountMinor: refundedMinor),
+                    ),
+                    Expanded(
+                      child: _RefundMetric(label: 'Available', amountMinor: availableMinor),
+                    ),
                   ],
                 ),
               ),
@@ -118,9 +156,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                 child: ExpansionTile(
                   key: const ValueKey<String>('drawer-coa-disclosure'),
                   title: Text(
-                    balanced
-                        ? 'Double-Entry Verification (Balanced)'
-                        : 'Double-Entry Verification (Out of Balance)',
+                    balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',
                     style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
                   ),
                   children: <Widget>[
@@ -165,6 +201,37 @@ class TransactionDetailDrawer extends StatelessWidget {
   }
 }
 
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            label,
+            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+          ),
+        ),
+        const SizedBox(width: AegisSpacing.sm),
+        Flexible(
+          flex: 2,
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _RefundMetric extends StatelessWidget {
   const _RefundMetric({required this.label, required this.amountMinor});
 
@@ -176,7 +243,8 @@ class _RefundMetric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurface)),
+        Text(label, style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurfaceVariant)),
+        const SizedBox(height: AegisSpacing.xs),
         AegisCurrencyText(
           amountMinor: amountMinor,
           style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),

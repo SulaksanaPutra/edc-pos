@@ -1,4 +1,5 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 import 'package:flutter/material.dart';
@@ -35,8 +36,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.byType(AegisTopStatusBar), findsOneWidget);
         expect(find.text('Exceptions (3)'), findsOneWidget);
-        expect(find.text('Batch #12 · Open · 3 Exceptions'), findsOneWidget);
+        expect(find.text('Batch #12 · Open'), findsOneWidget);
+        expect(find.text('Batch #12 · Open · 3 Exceptions'), findsNothing);
 
         final eodTab = find.byKey(const ValueKey<String>('supervisor-tab-endOfDay'));
         await tester.ensureVisible(eodTab);

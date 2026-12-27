@@ -665,12 +665,14 @@ class AegisTopStatusBar extends StatelessWidget {
   Widget _buildSupervisorConsole({required bool isCompact}) {
     final batchLabel = isBatchOpen ? 'Batch #$batchNumber · Open' : 'Batch #$batchNumber · Settled';
     final batchPill = AegisStatusPill(
+      key: const ValueKey<String>('supervisor-batch-pill'),
       label: batchLabel,
       tone: isBatchOpen ? AegisStatusTone.ready : AegisStatusTone.neutral,
       isLive: true,
     );
 
     final backButton = _HeaderBackButton(
+      key: const ValueKey<String>('supervisor-back-register-btn'),
       label: 'Register',
       semanticLabel: 'Back to Register',
       onPressed: onBackToRegister,
@@ -1018,6 +1020,7 @@ class _HeaderBackButton extends StatelessWidget {
   const _HeaderBackButton({
     required this.label,
     required this.semanticLabel,
+    super.key,
     this.isLocked = false,
     this.foregroundColor = AegisColors.onSurface,
     this.onPressed,

@@ -28,6 +28,16 @@ void main() {
             amountMinor: 125000,
             timestampLabel: '14:22 WITA',
           ),
+          TransactionHistoryEntry(
+            orderId: 'ORD-502',
+            rrn: '-',
+            authCode: '-',
+            maskedPan: '-',
+            railLabel: 'Cash',
+            statusLabel: 'Settled',
+            amountMinor: 42000,
+            timestampLabel: '14:25 WITA',
+          ),
         ];
 
         await tester.pumpWidget(
@@ -36,7 +46,7 @@ void main() {
             home: Scaffold(
               body: TransactionHistoryView(
                 entries: entries,
-                searchQuery: '4242',
+                searchQuery: '',
                 selectedStatus: 'Settled',
                 onSearchChanged: (_) {},
                 onStatusSelected: (_) {},
@@ -47,6 +57,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+
+        expect(find.textContaining('RRN -'), findsNothing);
+        expect(find.textContaining('- · -'), findsNothing);
 
         final qrBtn = find.byKey(const ValueKey<String>('history-qr-scan-btn'));
         await tester.ensureVisible(qrBtn);
