@@ -369,8 +369,26 @@ class AegisTopStatusBar extends StatelessWidget {
     );
   }
 
+  AegisStatusTone? _highestHealthAlertTone() {
+    final tones = <AegisStatusTone>[systemStatusTone, edcStatusTone, printerStatusTone];
+    if (tones.contains(AegisStatusTone.critical)) {
+      return AegisStatusTone.critical;
+    }
+    if (tones.contains(AegisStatusTone.warning)) {
+      return AegisStatusTone.warning;
+    }
+    return null;
+  }
+
   Widget _buildActiveRegister({required bool isCompact}) {
-    final sessionLabel = '$storeName · $registerLabel · Cashier: $cashierShortName';
+    final healthAlertTone = _highestHealthAlertTone();
+    final sessionLabel = switch (healthAlertTone) {
+      AegisStatusTone.critical =>
+        '$storeName · $registerLabel · Cashier: $cashierShortName · System fault',
+      AegisStatusTone.warning =>
+        '$storeName · $registerLabel · Cashier: $cashierShortName · System alert',
+      _ => '$storeName · $registerLabel · Cashier: $cashierShortName',
+    };
     final tapSession = onSessionTap;
     final tapTitle = onTitleTap;
 
@@ -389,6 +407,22 @@ class AegisTopStatusBar extends StatelessWidget {
                 style: AegisTypography.titleMd,
               ),
             ),
+            if (healthAlertTone != null) ...<Widget>[
+              const SizedBox(width: AegisSpacing.xs),
+              SizedBox(
+                key: const ValueKey<String>('session-health-alert-indicator'),
+                width: 8,
+                height: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: healthAlertTone == AegisStatusTone.critical
+                        ? AegisColors.error
+                        : AegisColors.warning,
+                    borderRadius: AegisRadii.pillRadius,
+                  ),
+                ),
+              ),
+            ],
             if (tapSession != null) ...<Widget>[
               const SizedBox(width: AegisSpacing.xs),
               const Icon(
@@ -495,28 +529,6 @@ class AegisTopStatusBar extends StatelessWidget {
           showChevron: onOfflineQueueTap != null,
           onTap: onOfflineQueueTap,
         ),
-      AegisStatusPill(
-        label: systemStatusLabel,
-        tone: systemStatusTone,
-        showDot: false,
-        showChevron: onSystemStatusTap != null,
-        isLive: true,
-        onTap: onSystemStatusTap,
-      ),
-      AegisStatusPill(
-        label: edcStatusLabel,
-        tone: edcStatusTone,
-        showDot: false,
-        isLive: true,
-        onTap: onEdcStatusTap,
-      ),
-      AegisStatusPill(
-        label: printerStatusLabel,
-        tone: printerStatusTone,
-        showDot: false,
-        isLive: true,
-        onTap: onPrinterStatusTap,
-      ),
     ];
 
     final wrappedPills = Wrap(
@@ -533,19 +545,23 @@ class AegisTopStatusBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           identityTrigger,
-          const SizedBox(height: AegisSpacing.xs),
-          wrappedPills,
+          if (statusPills.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AegisSpacing.xs),
+            wrappedPills,
+          ],
         ],
       );
     }
 
     return Row(
       children: <Widget>[
-        identityTrigger,
-        const SizedBox(width: AegisSpacing.md),
-        Expanded(
-          child: Align(alignment: Alignment.centerRight, child: wrappedPills),
-        ),
+        Flexible(child: identityTrigger),
+        if (statusPills.isNotEmpty) ...<Widget>[
+          const SizedBox(width: AegisSpacing.md),
+          Expanded(
+            child: Align(alignment: Alignment.centerRight, child: wrappedPills),
+          ),
+        ],
       ],
     );
   }

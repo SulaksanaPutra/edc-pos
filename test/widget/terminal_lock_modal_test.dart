@@ -173,6 +173,8 @@ void main() {
       final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
       expect(popScope.canPop, isFalse);
       expect(find.text('Terminal Locked'), findsOneWidget);
+      expect(find.textContaining('is paused for'), findsNothing);
+      expect(find.textContaining('held order(s) are preserved'), findsNothing);
       expect(find.text('Owner Unlock'), findsOneWidget);
       expect(find.text('Supervisor Takeover'), findsOneWidget);
 

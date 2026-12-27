@@ -20,7 +20,7 @@ class TerminalHealthModal extends StatelessWidget {
   });
 
   /// Requested tablet dialog width per `docs/ui-contract.md` Section 4.1.
-  static const double targetDialogWidth = 460;
+  static const double targetDialogWidth = 540;
 
   final TerminalIntegritySnapshot integrity;
   final PeripheralHealthSnapshot peripherals;
@@ -224,6 +224,8 @@ class TerminalHealthModal extends StatelessWidget {
       leadingIcon: icon,
       leadingIconColor: toneColor,
       trailing: trailingIcon,
+      labelMaxLines: 1,
+      labelSoftWrap: false,
       semanticLabel: '$label: $statusText',
     );
   }
@@ -237,6 +239,8 @@ class TerminalHealthModal extends StatelessWidget {
     return AegisKeyValueRow(
       label: label,
       leadingIcon: icon,
+      labelMaxLines: 1,
+      labelSoftWrap: false,
       semanticLabel: '$label: $value',
       trailing: Flexible(
         child: Text(

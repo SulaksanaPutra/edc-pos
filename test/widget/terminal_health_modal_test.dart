@@ -74,7 +74,19 @@ void main() {
           expect(find.text('Hardware & SIM Binding'), findsOneWidget);
           expect(find.text('Matched'), findsOneWidget);
           expect(find.text('Server Clock Sync'), findsOneWidget);
-          expect(find.text('Synced · ±0.2s'), findsOneWidget);
+          expect(find.text('Synced · +/-0.2s'), findsOneWidget);
+          expect(find.textContaining('±'), findsNothing);
+          expect(find.textContaining('□'), findsNothing);
+          for (final label in const <String>[
+            'Device Integrity',
+            'Hardware & SIM Binding',
+            'Server Clock Sync',
+            'Transaction Journal (WAL)',
+          ]) {
+            final labelWidget = tester.widget<Text>(find.text(label));
+            expect(labelWidget.maxLines, 1);
+            expect(labelWidget.softWrap, isFalse);
+          }
           expect(find.text('Transaction Journal (WAL)'), findsOneWidget);
           expect(find.text('Clean · 0 pending'), findsOneWidget);
           expect(find.text('HARDWARE PERIPHERALS'), findsOneWidget);
@@ -139,7 +151,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(checkCount, 1);
-      expect(find.text('Synced · ±0.2s'), findsOneWidget);
+      expect(find.text('Synced · +/-0.2s'), findsOneWidget);
       expect(find.text('Clean · 0 pending'), findsOneWidget);
       expect(find.text('PAX A920 (Connected)'), findsOneWidget);
       expect(find.text('ESC/POS (Paper OK)'), findsOneWidget);
@@ -218,6 +230,32 @@ void main() {
       expect(snapshot.safeWalUnresolvedCount, 0);
       expect(snapshot.walStatus, IntegrityCheckStatus.verified);
       expect(snapshot.walLabel, 'Clean · 0 pending');
+    });
+
+    test('formats clockSyncLabel without unsupported plus-minus glyph', () {
+      expect(const TerminalIntegritySnapshot.nominal(serverClockDriftMs: 0).clockSyncLabel, 'Synced · +/-0.0s');
+      expect(const TerminalIntegritySnapshot.nominal().clockSyncLabel, 'Synced · +/-0.2s');
+      expect(
+        const TerminalIntegritySnapshot(
+          deviceIntegrity: IntegrityCheckStatus.verified,
+          hardwareSimBinding: IntegrityCheckStatus.verified,
+          serverClockDriftMs: 2600,
+          walUnresolvedCount: 0,
+          attestationTtlHours: 12,
+        ).clockSyncLabel,
+        'Skew Exceeds 2.0s',
+      );
+      expect(
+        const TerminalIntegritySnapshot(
+          deviceIntegrity: IntegrityCheckStatus.verified,
+          hardwareSimBinding: IntegrityCheckStatus.verified,
+          serverClockDriftMs: 0,
+          walUnresolvedCount: 0,
+          attestationTtlHours: 12,
+          isChecking: true,
+        ).clockSyncLabel,
+        'Checking...',
+      );
     });
   });
 }

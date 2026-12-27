@@ -183,6 +183,58 @@ void main() {
         expect(bloc.state.legs.length, 2);
         expect(bloc.state.remainingToAllocateMinor, 0);
 
+        // Verify simplified copy and zero jargon (#203)
+        expect(find.text('Remaining'), findsOneWidget);
+        expect(find.text('Add Payment Method'), findsOneWidget);
+        expect(find.text('Payment 1 · Cash'), findsOneWidget);
+        expect(find.text('Payment 2 · EDC Card'), findsOneWidget);
+        expect(find.text('Amount'), findsNWidgets(2));
+        expect(find.text('Pay Rp 111.000'), findsOneWidget);
+        expect(find.text('REMAINING TO ALLOCATE'), findsNothing);
+        expect(find.text('ADD REMAINING TENDER'), findsNothing);
+        expect(find.textContaining('Leg 1'), findsNothing);
+        expect(find.textContaining('Leg Amount'), findsNothing);
+        expect(find.textContaining('Lock & Pay'), findsNothing);
+
+        // Verify no soft keyboard / selection handles + live IDR formatting (#203)
+        final firstLegId = bloc.state.legs.first.id;
+        final amountFieldFinder = find.descendant(
+          of: find.byKey(ValueKey<String>('leg-amount-$firstLegId')),
+          matching: find.byType(TextField),
+        );
+        final amountField = tester.widget<TextField>(amountFieldFinder);
+        expect(amountField.readOnly, isTrue);
+        expect(amountField.keyboardType, TextInputType.none);
+        expect(amountField.enableInteractiveSelection, isFalse);
+        expect(amountField.showCursor, isFalse);
+        expect(amountField.controller?.text, '55.500');
+        expect(amountField.decoration?.prefixText, 'Rp ');
+
+        // Verify tablet two-column layout places totals & splits on right (#203)
+        if (viewport.width >= 900) {
+          final selectorRect = tester.getRect(find.byKey(const ValueKey<String>('add-tender-cash')));
+          final totalsRect = tester.getRect(
+            find.byKey(const ValueKey<String>('split-remaining-amount')),
+          );
+          final legRect = tester.getRect(find.byKey(ValueKey<String>('leg-amount-$firstLegId')));
+          expect(totalsRect.left, greaterThan(selectorRect.right));
+          expect(legRect.left, greaterThan(selectorRect.right));
+        }
+
+        // Verify live IDR formatting when editing via AegisNumericKeypad (#203)
+        await tester.ensureVisible(amountFieldFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(amountFieldFinder);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey<String>('keypad-backspace')));
+        await tester.pumpAndSettle();
+        expect(amountField.controller?.text, '5.550');
+        await tester.tap(find.byKey(const ValueKey<String>('keypad-triple-zero')));
+        await tester.pumpAndSettle();
+        expect(amountField.controller?.text, '5.550.000');
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+
         // Simulate EDC disconnect -> 02D guard appears and remove icon stays enabled
         bloc.add(const EdcConnectionStatusChanged(isConnected: false));
         await tester.pumpAndSettle();

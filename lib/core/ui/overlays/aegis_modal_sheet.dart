@@ -26,7 +26,7 @@ class AegisModalSheet extends StatelessWidget {
   });
 
   static const double minDialogWidth = 480;
-  static const double maxDialogWidth = 600;
+  static const double maxDialogWidth = 860;
   static const double defaultMaxWidth = 560;
   static const double mobileMaxHeightFactor = 0.92;
 

@@ -184,12 +184,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final headerPills = tester.widgetList<AegisStatusPill>(find.byType(AegisStatusPill)).toList();
-    expect(headerPills, hasLength(3));
-    for (final pill in headerPills) {
-      expect(pill.showDot, isFalse);
-      expect(pill.tone, AegisStatusTone.neutral);
-      expect(pill.isLive, isTrue);
-    }
+    expect(headerPills, isEmpty);
 
     expect(find.text('Single Origin Espresso'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('pos-product-tile-BEV-001')));

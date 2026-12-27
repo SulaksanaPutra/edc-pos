@@ -86,14 +86,6 @@ class TerminalLockModal extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Text(
-                            'Shift #${state.shift.batchNumber} is paused for $activeOwnerName. '
-                            'Open batch and ${state.heldOrdersCount} held order(s) are preserved.',
-                            style: AegisTypography.bodyMd.copyWith(
-                              color: AegisColors.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: AegisSpacing.md),
                           Wrap(
                             spacing: AegisSpacing.sm,
                             runSpacing: AegisSpacing.xs,

@@ -112,6 +112,8 @@ class AegisKeyValueRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.semanticLabel,
+    this.labelMaxLines = 2,
+    this.labelSoftWrap = true,
     this.padding = const EdgeInsets.symmetric(
       horizontal: AegisSpacing.lg,
       vertical: AegisSpacing.md,
@@ -129,6 +131,8 @@ class AegisKeyValueRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final String? semanticLabel;
+  final int labelMaxLines;
+  final bool labelSoftWrap;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -157,7 +161,8 @@ class AegisKeyValueRow extends StatelessWidget {
               child: Text(
                 label,
                 style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
-                maxLines: 2,
+                maxLines: labelMaxLines,
+                softWrap: labelSoftWrap,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
