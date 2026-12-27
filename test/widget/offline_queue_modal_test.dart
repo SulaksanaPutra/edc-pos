@@ -1,4 +1,5 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,12 +33,44 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey<String>('offline-kpi-count')), findsOneWidget);
-        expect(find.byKey(const ValueKey<String>('offline-kpi-exposure')), findsOneWidget);
+        expect(find.text('Waiting to Sync'), findsOneWidget);
+        expect(find.text('Total Amount'), findsOneWidget);
+        expect(
+          find.text('3 payments waiting to sync. They expire after 4 hours.'),
+          findsOneWidget,
+        );
+        expect(find.text('Sync Now'), findsOneWidget);
+
+        final kpiLabelText = tester.widget<Text>(find.text('Waiting to Sync'));
+        expect(kpiLabelText.style?.fontSize, AegisTypography.labelMd.fontSize);
+
+        final kpiCountText = tester.widget<Text>(
+          find.byKey(const ValueKey<String>('offline-kpi-count')),
+        );
+        expect(kpiCountText.style?.fontSize, AegisTypography.headlineMd.fontSize);
+
+        final kpiExposureText = tester.widget<Text>(
+          find.byKey(const ValueKey<String>('offline-kpi-exposure')),
+        );
+        expect(kpiExposureText.style?.fontSize, AegisTypography.headlineMd.fontSize);
+
+        for (final banned in const <String>[
+          'FIFO',
+          'monotonic',
+          'TTL',
+          'Txns',
+          'Exposure',
+          'Replay',
+          'Quarantined',
+        ]) {
+          expect(find.textContaining(banned, findRichText: true), findsNothing);
+        }
 
         await tester.tap(find.byKey(const ValueKey<String>('offline-tab-declined')));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey<String>('offline-declined-summary')), findsOneWidget);
+        expect(find.text('1 Declined Payment Needs Review'), findsOneWidget);
+        expect(find.text('Ask a supervisor to review declined payments.'), findsOneWidget);
 
         final syncBtn = find.byKey(const ValueKey<String>('offline-sync-now-btn'));
         await tester.ensureVisible(syncBtn);
@@ -56,4 +89,33 @@ void main() {
       },
     );
   }
+
+  testWidgets('shows plain empty-state copy when queue and declined counts are zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: OfflineQueueModal(
+              queuedCount: 0,
+              aggregateExposureMinor: 0,
+              declinedCount: 0,
+              isOnline: true,
+              onSyncNow: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No payments waiting to sync.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('offline-tab-declined')));
+    await tester.pumpAndSettle();
+    expect(find.text('No Declined Payments'), findsOneWidget);
+    expect(find.text('All synced payments went through.'), findsOneWidget);
+  });
 }

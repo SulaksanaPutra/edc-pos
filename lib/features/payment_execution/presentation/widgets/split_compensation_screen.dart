@@ -30,12 +30,12 @@ class SplitCompensationScreen extends StatelessWidget {
 
   String get _stateLabel {
     if (isCompensationFailed) {
-      return 'Stuck Compensation Logged';
+      return 'Needs Review';
     }
     return switch (leg1State) {
       PaymentLegState.held => 'Hold Active',
-      PaymentLegState.compensating => 'Compensating Hold',
-      PaymentLegState.reversed => 'Hold Reversed',
+      PaymentLegState.compensating => 'Refunding',
+      PaymentLegState.reversed => 'Refunded',
       PaymentLegState.initiated ||
       PaymentLegState.inFlight ||
       PaymentLegState.unknownTimeout ||
@@ -44,6 +44,27 @@ class SplitCompensationScreen extends StatelessWidget {
       PaymentLegState.failed ||
       PaymentLegState.expired => leg1State.name.toUpperCase(),
     };
+  }
+
+  String get _declineMessage {
+    final trimmedReason = leg2DeclineReason.trim();
+    final statusMessage = isCompensationFailed
+        ? 'Could not cancel automatically. Please ask a supervisor to review.'
+        : _isRollbackCommitted
+            ? 'The first payment hold has been released.'
+            : 'Cancelling the first payment so the customer is not charged.';
+    if (trimmedReason.isEmpty) {
+      return statusMessage;
+    }
+    final reasonPrefix = trimmedReason.endsWith('.') ? trimmedReason : '$trimmedReason.';
+    return '$reasonPrefix $statusMessage';
+  }
+
+  String get _cardSubtitle {
+    if (isCompensationFailed) {
+      return 'Unable to release hold automatically';
+    }
+    return _isRollbackCommitted ? 'Hold released' : 'Releasing card hold...';
   }
 
   @override
@@ -63,7 +84,7 @@ class SplitCompensationScreen extends StatelessWidget {
                     children: <Widget>[
                       const Expanded(
                         child: Text(
-                          'Automatic Saga Compensation',
+                          'Split Payment Cancelled',
                           style: AegisTypography.titleMd,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -98,10 +119,8 @@ class SplitCompensationScreen extends StatelessWidget {
                   AegisCalloutBanner(
                     key: const ValueKey<String>('comp-decline-banner'),
                     tone: AegisCalloutTone.warning,
-                    title: 'Leg 2 Declined: $leg2DeclineReason',
-                    message: isCompensationFailed
-                        ? 'Automatic release failed. Logged for Supervisor review.'
-                        : 'Releasing Leg 1 hold immediately and restoring balance.',
+                    title: 'Second Payment Declined',
+                    message: _declineMessage,
                     isLiveRegion: true,
                   ),
                   const SizedBox(height: AegisSpacing.md),
@@ -114,7 +133,7 @@ class SplitCompensationScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                'Leg 1 · $leg1RailLabel',
+                                'First Payment · $leg1RailLabel',
                                 style: AegisTypography.titleMd.copyWith(
                                   color: AegisColors.onSurface,
                                 ),
@@ -123,9 +142,7 @@ class SplitCompensationScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: AegisSpacing.xs),
                               Text(
-                                _isRollbackCommitted
-                                    ? 'HELD -> COMPENSATING -> REVERSED committed'
-                                    : 'Executing RELEASE_HOLD saga compensation',
+                                _cardSubtitle,
                                 style: AegisTypography.bodyMd.copyWith(
                                   color: AegisColors.onSurface,
                                 ),
@@ -145,7 +162,7 @@ class SplitCompensationScreen extends StatelessWidget {
                   const SizedBox(height: AegisSpacing.md),
                   AegisPrimaryButton(
                     key: const ValueKey<String>('comp-return-to-cart-btn'),
-                    label: _isRollbackCommitted ? 'Return to Cart' : 'Waiting for Rollback Commit',
+                    label: _isRollbackCommitted ? 'Return to Cart' : 'Releasing Payment...',
                     onPressed: _isRollbackCommitted ? onReturnToCart : null,
                   ),
                 ],

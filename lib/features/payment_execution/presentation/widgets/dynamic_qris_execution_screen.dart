@@ -39,7 +39,18 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
   final VoidCallback? onGenerateNewQr;
   final VoidCallback? onCancel;
 
-  static const List<String> _supportedRails = <String>['QRIS', 'GoPay', 'OVO', 'Dana', 'ShopeePay'];
+  static final RegExp _technicalErrorPattern = RegExp(
+    r'\b(webhook|settlement|intent|gateway)\b',
+    caseSensitive: false,
+  );
+
+  String _friendlyErrorMessage(String raw) {
+    final trimmed = raw.trim();
+    if (_technicalErrorPattern.hasMatch(trimmed)) {
+      return 'Unable to generate a QR code right now. Please try again.';
+    }
+    return trimmed;
+  }
 
   bool get _isExpired => remainingTtlMs <= 0;
 
@@ -52,7 +63,6 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final countdown = QrisExpiryGuard.formatCountdown(remainingTtlMs);
     final payload = qrPayload?.trim();
-    final intentId = gatewayIntentId;
     final activeError = errorMessage;
     return Center(
       child: ConstrainedBox(
@@ -104,14 +114,6 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   amountMinor: amountMinor,
                   style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
                 ),
-                if (intentId != null && intentId.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AegisSpacing.xs),
-                  Text(
-                    'Intent: $intentId',
-                    key: const ValueKey<String>('qris-intent-id-text'),
-                    style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurfaceVariant),
-                  ),
-                ],
                 const SizedBox(height: AegisSpacing.md),
                 Center(
                   child: SizedBox(
@@ -124,38 +126,13 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: AegisSpacing.xs,
-                  runSpacing: AegisSpacing.xs,
-                  children: <Widget>[
-                    for (final rail in _supportedRails)
-                      DecoratedBox(
-                        decoration: const BoxDecoration(
-                          color: AegisColors.surfaceContainer,
-                          borderRadius: AegisRadii.pillRadius,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AegisSpacing.sm,
-                            vertical: AegisSpacing.xs,
-                          ),
-                          child: Text(
-                            rail,
-                            style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurface),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                if (activeError != null && activeError.isNotEmpty) ...<Widget>[
+                if (!_isExpired && activeError != null && activeError.isNotEmpty) ...<Widget>[
                   const SizedBox(height: AegisSpacing.md),
                   AegisCalloutBanner(
                     key: const ValueKey<String>('qris-gateway-error-banner'),
                     tone: AegisCalloutTone.warning,
-                    title: 'Payment Gateway Unavailable',
-                    message: activeError,
+                    title: 'Payment Temporarily Unavailable',
+                    message: _friendlyErrorMessage(activeError),
                     isLiveRegion: true,
                   ),
                 ],
@@ -165,8 +142,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     key: ValueKey<String>('qris-expired-banner'),
                     tone: AegisCalloutTone.warning,
                     title: 'QRIS Code Expired at 00:00',
-                    message:
-                        'Late webhook listener remains active for 60s to log any late payment safely.',
+                    message: 'Generate a new QR code to let the customer pay.',
                     isLiveRegion: true,
                   ),
                 ],
@@ -174,7 +150,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                 if (_isExpired || (!_hasQrPayload && !isAuthorizing))
                   AegisPrimaryButton(
                     key: const ValueKey<String>('qris-regenerate-btn'),
-                    label: _isExpired ? 'Generate New QRIS' : 'Retry Gateway Request',
+                    label: _isExpired ? 'Generate New QRIS' : 'Try Again',
                     onPressed: onGenerateNewQr,
                   )
                 else

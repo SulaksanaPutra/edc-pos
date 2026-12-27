@@ -238,7 +238,7 @@ void main() {
 
       expect(mockoon.authorizeCalls, 1);
       expect(find.byType(AegisQrCanvas), findsOneWidget);
-      expect(find.text('Intent: qris-mock-1'), findsOneWidget);
+      expect(find.text('Intent: qris-mock-1'), findsNothing);
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsNothing);
 
       // Polling while PENDING must NOT force local PAID state

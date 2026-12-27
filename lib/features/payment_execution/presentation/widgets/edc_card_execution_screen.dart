@@ -32,15 +32,29 @@ class EdcCardExecutionScreen extends StatelessWidget {
 
   bool get _isHardLocked => phase == EdcCardPhase.readingChip || phase == EdcCardPhase.authorizing;
 
-  bool get _hasTerminalError {
-    final msg = terminalErrorMessage;
-    return msg != null && msg.trim().isNotEmpty;
+  static final RegExp _rawErrorCodePattern = RegExp(r'\s*\([A-Z]{2,}-\d+\)');
+
+  String? get _sanitizedTerminalErrorMessage {
+    final raw = terminalErrorMessage?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    final cleaned = raw
+        .replaceAll(_rawErrorCodePattern, '')
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .trim();
+    return cleaned.isEmpty ? null : cleaned;
   }
+
+  bool get _hasTerminalError => _sanitizedTerminalErrorMessage != null;
 
   bool get _isFaultState =>
       phase == EdcCardPhase.cardRemovedEarly ||
       phase == EdcCardPhase.multiCardCollision ||
       _hasTerminalError;
+
+  bool get _showTerminalErrorBanner =>
+      _hasTerminalError &&
+      phase != EdcCardPhase.cardRemovedEarly &&
+      phase != EdcCardPhase.multiCardCollision;
 
   String get _headline {
     return switch (phase) {
@@ -55,14 +69,12 @@ class EdcCardExecutionScreen extends StatelessWidget {
 
   String get _subtitle {
     return switch (phase) {
-      EdcCardPhase.waitingForCard => 'Tap, insert, or swipe card on the EDC terminal.',
-      EdcCardPhase.readingChip => 'Keep the card steady in the reader. Navigation is locked.',
-      EdcCardPhase.authorizing => 'Contacting acquirer host. Do not close or press Back.',
-      EdcCardPhase.cardRemovedEarly =>
-        'Resetting read session using the exact original idempotency key.',
-      EdcCardPhase.multiCardCollision =>
-        'Present a single contactless card and retry with the same key.',
-      EdcCardPhase.offlineQueued => 'Saved offline. Will sync automatically when back online.',
+      EdcCardPhase.waitingForCard => 'Tap, insert, or swipe card on the terminal.',
+      EdcCardPhase.readingChip => 'Keep the card steady. Do not remove.',
+      EdcCardPhase.authorizing => 'Processing payment. Please wait.',
+      EdcCardPhase.cardRemovedEarly => 'Re-insert or tap the card to try again.',
+      EdcCardPhase.multiCardCollision => 'Tap only one card at a time.',
+      EdcCardPhase.offlineQueued => 'Saved offline. Will sync when connected.',
     };
   }
 
@@ -158,15 +170,13 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (_isFaultState) ...<Widget>[
+                  if (_showTerminalErrorBanner) ...<Widget>[
                     const SizedBox(height: AegisSpacing.md),
                     AegisCalloutBanner(
                       key: const ValueKey<String>('edc-fault-banner'),
                       tone: AegisCalloutTone.warning,
-                      title: _hasTerminalError ? 'EDC Terminal Attention Required' : _headline,
-                      message:
-                          terminalErrorMessage ??
-                          'Safe idempotent retry armed for key $idempotencyKey.',
+                      title: 'EDC Terminal Attention Required',
+                      message: _sanitizedTerminalErrorMessage!,
                       isLiveRegion: true,
                     ),
                   ],

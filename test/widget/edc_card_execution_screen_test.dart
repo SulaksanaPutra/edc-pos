@@ -64,7 +64,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsNothing);
+        expect(find.text('Re-insert or tap the card to try again.'), findsOneWidget);
+        expect(find.textContaining('idempotency key'), findsNothing);
+        expect(find.textContaining('0195a3f1-0000-7000-8000-000000000060'), findsNothing);
         final retryBtn = find.byKey(const ValueKey<String>('edc-idempotent-retry-btn'));
         await tester.ensureVisible(retryBtn);
         await tester.pumpAndSettle();
@@ -82,4 +85,77 @@ void main() {
       },
     );
   }
+
+  testWidgets('hides duplicate banner and internal jargon/codes across phases', (tester) async {
+    const rawKey = '0195a3f1-0000-7000-8000-000000000099';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: const Scaffold(
+          body: EdcCardExecutionScreen(
+            amountMinor: 111000,
+            phase: EdcCardPhase.authorizing,
+            idempotencyKey: rawKey,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Processing payment. Please wait.'), findsOneWidget);
+    expect(find.textContaining('acquirer host'), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: const Scaffold(
+          body: EdcCardExecutionScreen(
+            amountMinor: 111000,
+            phase: EdcCardPhase.multiCardCollision,
+            idempotencyKey: rawKey,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tap only one card at a time.'), findsOneWidget);
+    expect(find.textContaining('same key'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: const Scaffold(
+          body: EdcCardExecutionScreen(
+            amountMinor: 111000,
+            phase: EdcCardPhase.cardRemovedEarly,
+            idempotencyKey: rawKey,
+            terminalErrorMessage: 'Early chip pull detected (EMV-69). Please re-insert card.',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsNothing);
+    expect(find.textContaining('EMV-69'), findsNothing);
+    expect(find.textContaining(rawKey), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: const Scaffold(
+          body: EdcCardExecutionScreen(
+            amountMinor: 111000,
+            phase: EdcCardPhase.waitingForCard,
+            idempotencyKey: rawKey,
+            terminalErrorMessage: 'EDC terminal is disconnected (HAL-04).',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsOneWidget);
+    expect(find.text('EDC terminal is disconnected.'), findsOneWidget);
+    expect(find.textContaining('HAL-04'), findsNothing);
+  });
 }

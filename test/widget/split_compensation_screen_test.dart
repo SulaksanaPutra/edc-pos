@@ -58,6 +58,26 @@ void main() {
           find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
           findsWidgets,
         );
+        expect(find.text('Split Payment Cancelled'), findsOneWidget);
+        expect(find.text('Refunding'), findsOneWidget);
+        expect(find.text('Second Payment Declined'), findsOneWidget);
+        expect(
+          find.text('Insufficient Funds. Cancelling the first payment so the customer is not charged.'),
+          findsOneWidget,
+        );
+        expect(find.text('First Payment · QRIS'), findsOneWidget);
+        expect(find.text('Releasing card hold...'), findsOneWidget);
+        expect(find.text('Releasing Payment...'), findsOneWidget);
+        for (final banned in const <String>[
+          'Saga',
+          'RELEASE_HOLD',
+          'HELD -> COMPENSATING -> REVERSED',
+          'Rollback Commit',
+          'Leg 1',
+          'Leg 2',
+        ]) {
+          expect(find.textContaining(banned), findsNothing);
+        }
 
         await tester.pumpWidget(
           MaterialApp(
@@ -74,6 +94,14 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+
+        expect(find.text('Refunded'), findsOneWidget);
+        expect(
+          find.text('Insufficient Funds. The first payment hold has been released.'),
+          findsOneWidget,
+        );
+        expect(find.text('Hold released'), findsOneWidget);
+        expect(find.text('Return to Cart'), findsOneWidget);
 
         final returnBtn = find.byKey(const ValueKey<String>('comp-return-to-cart-btn'));
         await tester.ensureVisible(returnBtn);
@@ -92,4 +120,38 @@ void main() {
       },
     );
   }
+
+  testWidgets('shows cashier-friendly copy when compensation fails and keeps pop locked', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: const Scaffold(
+          body: SplitCompensationScreen(
+            leg1AmountMinor: 55000,
+            leg1RailLabel: 'EDC Card',
+            leg2DeclineReason: 'Card Declined',
+            leg1State: PaymentLegState.compensating,
+            isCompensationFailed: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
+      findsWidgets,
+    );
+    expect(find.text('Needs Review'), findsOneWidget);
+    expect(find.text('Second Payment Declined'), findsOneWidget);
+    expect(
+      find.text('Card Declined. Could not cancel automatically. Please ask a supervisor to review.'),
+      findsOneWidget,
+    );
+    expect(find.text('First Payment · EDC Card'), findsOneWidget);
+    expect(find.text('Unable to release hold automatically'), findsOneWidget);
+    expect(find.text('Releasing Payment...'), findsOneWidget);
+  });
 }
