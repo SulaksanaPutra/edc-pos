@@ -21,7 +21,10 @@ class CashierSessionPopover extends StatelessWidget {
     super.key,
     this.uptimeLabel,
     this.exceptionCount = 0,
+    this.isGuestSelfCheckout = false,
     this.enableChaosEntry = kAegisEnableChaos,
+    this.onExitGuestSelfCheckout,
+    this.onHardRepopulateSqlite,
     this.onOpenChaosConsole,
     this.onClose,
   });
@@ -34,10 +37,13 @@ class CashierSessionPopover extends StatelessWidget {
   final String? uptimeLabel;
   final int openingFloatMinor;
   final int exceptionCount;
+  final bool isGuestSelfCheckout;
   final VoidCallback onLockTerminal;
   final VoidCallback onOpenDiagnostics;
   final VoidCallback onOpenSupervisorConsole;
   final bool enableChaosEntry;
+  final VoidCallback? onExitGuestSelfCheckout;
+  final VoidCallback? onHardRepopulateSqlite;
   final VoidCallback? onOpenChaosConsole;
   final VoidCallback? onClose;
 
@@ -55,6 +61,8 @@ class CashierSessionPopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chaosCallback = onOpenChaosConsole;
+    final exitGuestCallback = onExitGuestSelfCheckout;
+    final hardRepopulateCallback = onHardRepopulateSqlite;
 
     return AegisAnchoredPopover(
       anchorRect: anchorRect,
@@ -132,18 +140,33 @@ class CashierSessionPopover extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AegisSpacing.sm),
-          _SessionActionTile(
-            key: const ValueKey<String>('session-action-lock'),
-            icon: Icons.lock_outline_rounded,
-            label: 'Lock Terminal / Switch Cashier',
-            onTap: onLockTerminal,
-          ),
+          if (isGuestSelfCheckout && exitGuestCallback != null)
+            _SessionActionTile(
+              key: const ValueKey<String>('session-action-exit-guest'),
+              icon: Icons.logout_rounded,
+              label: 'Exit Self-Checkout (Staff Login)',
+              onTap: exitGuestCallback,
+            )
+          else
+            _SessionActionTile(
+              key: const ValueKey<String>('session-action-lock'),
+              icon: Icons.lock_outline_rounded,
+              label: 'Lock Terminal / Switch Cashier',
+              onTap: onLockTerminal,
+            ),
           _SessionActionTile(
             key: const ValueKey<String>('session-action-diagnostics'),
             icon: Icons.monitor_heart_outlined,
             label: 'System & Peripheral Diagnostics',
             onTap: onOpenDiagnostics,
           ),
+          if (!isGuestSelfCheckout && hardRepopulateCallback != null)
+            _SessionActionTile(
+              key: const ValueKey<String>('session-action-hard-repopulate'),
+              icon: Icons.storage_rounded,
+              label: 'Hard Repopulate SQLite',
+              onTap: hardRepopulateCallback,
+            ),
           _SessionActionTile(
             key: const ValueKey<String>('session-action-supervisor'),
             icon: Icons.admin_panel_settings_outlined,

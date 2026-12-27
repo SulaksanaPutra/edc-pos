@@ -16,6 +16,7 @@ import 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier
 import 'package:aegistill_mpos/ports/attestation_port.dart';
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:aegistill_mpos/ports/edc_driver_port.dart';
+import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
@@ -34,6 +35,7 @@ Future<GetIt> registerStagingDependencies({
   FaultInjectionRegistry? faultRegistryOverride,
   Duration? edcStepDelayOverride,
   bool resetExisting = false,
+  bool deferInitialSync = false,
 }) async {
   final sl = locator ?? GetIt.instance;
   if (resetExisting) {
@@ -62,11 +64,13 @@ Future<GetIt> registerStagingDependencies({
           ),
         )..options.baseUrl = bffBaseUrl);
 
-  if (bffDio != null) {
-    final syncAdapter = BffSyncAdapter(dio: bffDio, database: database);
+  final syncAdapter = BffSyncAdapter(dio: bffDio, database: database, clock: clock);
+  if (!deferInitialSync && bffDio != null) {
     await syncAdapter.syncMasterData();
-    sl.registerSingleton<BffSyncAdapter>(syncAdapter);
   }
+  sl
+    ..registerSingleton<BffSyncAdapter>(syncAdapter)
+    ..registerSingleton<MasterDataSyncPort>(syncAdapter);
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

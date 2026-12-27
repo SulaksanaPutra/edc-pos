@@ -1,5 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
@@ -15,6 +16,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
     required this.onSelectDefaultFloat,
     required this.onSelectPriorDropFloat,
     required this.onCustomFloatChanged,
+    this.onGuestSelfCheckout,
     super.key,
   });
 
@@ -24,6 +26,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
   final VoidCallback onSelectDefaultFloat;
   final VoidCallback onSelectPriorDropFloat;
   final ValueChanged<int> onCustomFloatChanged;
+  final VoidCallback? onGuestSelfCheckout;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +119,18 @@ class OpenShiftOperatorPane extends StatelessWidget {
               tone: AegisCalloutTone.critical,
               title: errorText,
               isLiveRegion: true,
+            ),
+          ],
+          if (onGuestSelfCheckout case final VoidCallback onGuest) ...<Widget>[
+            const SizedBox(height: AegisSpacing.lg),
+            const Divider(height: 1, color: AegisColors.outlineVariant),
+            const SizedBox(height: AegisSpacing.md),
+            AegisSecondaryButton(
+              key: const ValueKey<String>('guest-self-checkout-cta'),
+              label: 'Continue as Guest (Self-Checkout)',
+              leadingIcon: Icons.shopping_bag_outlined,
+              isExpanded: true,
+              onPressed: state.isSubmitting ? null : onGuest,
             ),
           ],
         ],

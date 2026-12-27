@@ -37,6 +37,7 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/database_sync_health_section.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
@@ -84,6 +85,7 @@ import 'package:aegistill_mpos/ports/attestation_port.dart';
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
+import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
@@ -97,6 +99,7 @@ class AegisAppRouteCoordinator {
   ShiftSession? activeShift;
   Operator? activeOperator;
   TerminalConfig? terminalConfig;
+  bool isGuestSelfCheckout = false;
   CartState? pendingCartState;
   TenderType selectedTender = TenderType.cash;
   bool isSplitCheckout = false;
@@ -110,6 +113,13 @@ class AegisAppRouteCoordinator {
 
   String get shiftId => activeShift?.id ?? '';
   String get operatorId => activeOperator?.id ?? activeShift?.activeOperatorId ?? '';
+
+  void clearSession() {
+    activeShift = null;
+    activeOperator = null;
+    isGuestSelfCheckout = false;
+    pendingCartState = null;
+  }
 
   void setPendingCart(CartState cartState, TenderType tender, {bool isSplit = false}) {
     pendingCartState = cartState;
@@ -285,11 +295,72 @@ class AegisAppRouteCoordinator {
   }
 }
 
-Future<void> _showTerminalHealthSheet(BuildContext context, GetIt locator) async {
+Future<void> _confirmAndHardRepopulateSqlite(
+  BuildContext context,
+  GetIt locator,
+  AegisAppRouteCoordinator coordinator,
+) async {
+  if (!locator.isRegistered<MasterDataSyncPort>()) {
+    return;
+  }
+  final confirmed = await showDialog<bool>(
+    context: context,
+    barrierColor: AegisColors.scrim,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Hard Repopulate SQLite'),
+      content: const Text(
+        'This will wipe all local SQLite tables (shifts, orders, catalog, operators) '
+        'and re-fetch fresh master data from the BFF API. Continue?',
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('Hard Repopulate'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) {
+    return;
+  }
+
+  final result = await locator<MasterDataSyncPort>().hardRepopulateDatabase();
+  if (!context.mounted) {
+    return;
+  }
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        result.succeeded
+            ? 'SQLite hard repopulated (${result.catalogItemCount} items, ${result.operatorCount} operators).'
+            : (result.errorMessage ?? 'Hard repopulate failed.'),
+      ),
+    ),
+  );
+
+  if (result.succeeded && coordinator.activeShift != null) {
+    coordinator.clearSession();
+    context.go(AegisRoutes.boot);
+  }
+}
+
+Future<void> _showTerminalHealthSheet(
+  BuildContext context,
+  GetIt locator,
+  AegisAppRouteCoordinator coordinator,
+) async {
   final walRepository = locator<WalRepositoryPort>();
   final attestation = locator<AttestationPort>();
   final edcDriver = locator<EdcDriverPort>();
   final printer = locator<ReceiptPrinterPort>();
+  final masterDataSync = locator.isRegistered<MasterDataSyncPort>()
+      ? locator<MasterDataSyncPort>()
+      : null;
 
   final integrityNotifier = ValueNotifier<TerminalIntegritySnapshot>(
     const TerminalIntegritySnapshot.nominal(),
@@ -297,6 +368,12 @@ Future<void> _showTerminalHealthSheet(BuildContext context, GetIt locator) async
   final peripheralNotifier = ValueNotifier<PeripheralHealthSnapshot>(
     const PeripheralHealthSnapshot.nominal(),
   );
+  final syncStatusNotifier = masterDataSync == null
+      ? null
+      : ValueNotifier<RealtimeSyncStatus>(masterDataSync.currentRealtimeStatus);
+  final syncSub = masterDataSync?.realtimeStatusStream.listen((status) {
+    syncStatusNotifier?.value = status;
+  });
 
   Future<void> runCheck() async {
     final attResult = await attestation.verifyIntegrity();
@@ -328,41 +405,145 @@ Future<void> _showTerminalHealthSheet(BuildContext context, GetIt locator) async
     integrityListenable: integrityNotifier,
     peripheralsListenable: peripheralNotifier,
     onRunQuickCheck: () => unawaited(runCheck()),
+    extraSection: syncStatusNotifier != null && masterDataSync != null
+        ? DatabaseSyncHealthSection(
+            statusListenable: syncStatusNotifier,
+            onSyncNow: () => unawaited(masterDataSync.syncMasterData()),
+            onHardRepopulateSqlite: () {
+              Navigator.of(context).maybePop();
+              unawaited(_confirmAndHardRepopulateSqlite(context, locator, coordinator));
+            },
+          )
+        : null,
   );
+  await syncSub?.cancel();
+  syncStatusNotifier?.dispose();
   integrityNotifier.dispose();
   peripheralNotifier.dispose();
 }
 
-/// Hosts Screen 01A (`OpenShiftScreen`) with its [OpenShiftCubit].
-class BootRouteHost extends StatelessWidget {
+/// Hosts Screen 01A (`OpenShiftScreen`) with its [OpenShiftCubit], realtime
+/// master-data sync updates, and Guest Self-Checkout entry.
+class BootRouteHost extends StatefulWidget {
   const BootRouteHost({required this.locator, required this.coordinator, super.key});
 
   final GetIt locator;
   final AegisAppRouteCoordinator coordinator;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider<OpenShiftCubit>(
-      create: (_) {
-        final cubit = OpenShiftCubit(
-          walRepository: locator<WalRepositoryPort>(),
-          attestationPort: locator<AttestationPort>(),
-          dualClock: locator<DualClock>(),
-          initialIdentity: const OpenShiftTerminalIdentity(
-            storeName: '',
-            branchCode: '',
-            terminalId: '',
-          ),
-          nextBatchNumber: coordinator.nextBatchNumber,
-          pinVerifier: locator.isRegistered<PinHashVerifier>() ? locator<PinHashVerifier>() : null,
+  State<BootRouteHost> createState() => _BootRouteHostState();
+}
+
+class _BootRouteHostState extends State<BootRouteHost> {
+  late final OpenShiftCubit _openShiftCubit;
+  StreamSubscription<SyncResult>? _syncSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _openShiftCubit = OpenShiftCubit(
+      walRepository: widget.locator<WalRepositoryPort>(),
+      attestationPort: widget.locator<AttestationPort>(),
+      dualClock: widget.locator<DualClock>(),
+      initialIdentity: const OpenShiftTerminalIdentity(
+        storeName: '',
+        branchCode: '',
+        terminalId: '',
+      ),
+      nextBatchNumber: widget.coordinator.nextBatchNumber,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    );
+    unawaited(_openShiftCubit.initialize());
+    if (widget.locator.isRegistered<MasterDataSyncPort>()) {
+      _syncSubscription = widget.locator<MasterDataSyncPort>().dataChangedStream.listen((_) {
+        if (mounted && !_openShiftCubit.isClosed) {
+          unawaited(_openShiftCubit.initialize());
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_syncSubscription?.cancel());
+    unawaited(_openShiftCubit.close());
+    super.dispose();
+  }
+
+  Future<void> _enterGuestSelfCheckout(BuildContext context) async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final masterDataSync = widget.locator.isRegistered<MasterDataSyncPort>()
+        ? widget.locator<MasterDataSyncPort>()
+        : null;
+
+    final config = masterDataSync != null
+        ? await masterDataSync.ensureGuestSelfCheckoutReady()
+        : (await wal.getTerminalConfig() ??
+              const TerminalConfig(
+                terminalId: 'KIOSK-SCO-01',
+                storeName: 'AegisTill Self-Checkout',
+                branchCode: 'SCO-01',
+                registerLabel: 'Self-Checkout',
+                defaultFloatMinor: 0,
+              ));
+
+    final guestOperator =
+        masterDataSync?.guestSelfCheckoutOperator ??
+        const Operator(
+          id: '00000000-0000-0000-0000-000000000099',
+          displayName: 'Guest Self-Checkout',
+          shortName: 'Guest',
+          role: OperatorRole.cashier,
+          pinHash: 'guest:self-checkout-no-pin',
+          isActive: false,
         );
-        unawaited(cubit.initialize());
-        return cubit;
-      },
+
+    final existingShift = await wal.getActiveShift();
+    final ShiftSession shift;
+    if (existingShift != null && existingShift.status != ShiftStatus.closed) {
+      shift = existingShift;
+    } else {
+      final nowWallMs = clock.serverSyncedMs;
+      final nowMonoMs = clock.monotonicMs;
+      shift = ShiftSession(
+        id: 'guest-shift-$nowMonoMs',
+        terminalId: config.terminalId,
+        batchNumber: widget.coordinator.nextBatchNumber,
+        batchStatus: BatchStatus.open,
+        ownerOperatorId: guestOperator.id,
+        activeOperatorId: guestOperator.id,
+        openingFloatMinor: 0,
+        status: ShiftStatus.open,
+        openedAtServerMs: nowWallMs,
+        openedAtMonotonicMs: nowMonoMs,
+      );
+      await wal.saveShiftSession(shift);
+    }
+
+    widget.coordinator
+      ..isGuestSelfCheckout = true
+      ..activeShift = shift
+      ..activeOperator = guestOperator
+      ..terminalConfig = config;
+
+    if (context.mounted) {
+      context.go(AegisRoutes.register);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<OpenShiftCubit>.value(
+      value: _openShiftCubit,
       child: OpenShiftScreen(
-        onOpenTerminalHealth: () => unawaited(_showTerminalHealthSheet(context, locator)),
+        onOpenTerminalHealth: () =>
+            unawaited(_showTerminalHealthSheet(context, widget.locator, widget.coordinator)),
+        onGuestSelfCheckout: () => unawaited(_enterGuestSelfCheckout(context)),
         onScanOperatorBadge: (scanContext) async {
-          final operators = await locator<WalRepositoryPort>().getActiveOperators();
+          final operators = await widget.locator<WalRepositoryPort>().getActiveOperators();
           if (!scanContext.mounted) {
             return null;
           }
@@ -380,11 +561,13 @@ class BootRouteHost extends StatelessWidget {
           return result?.rawPayload;
         },
         onAuthenticated: (shift) async {
-          coordinator.activeShift = shift;
-          final wal = locator<WalRepositoryPort>();
-          coordinator.terminalConfig = await wal.getTerminalConfig();
+          widget.coordinator
+            ..isGuestSelfCheckout = false
+            ..activeShift = shift;
+          final wal = widget.locator<WalRepositoryPort>();
+          widget.coordinator.terminalConfig = await wal.getTerminalConfig();
           final operators = await wal.getActiveOperators();
-          coordinator.activeOperator = operators
+          widget.coordinator.activeOperator = operators
               .where((op) => op.id == shift.activeOperatorId)
               .firstOrNull;
           if (context.mounted) {
@@ -419,10 +602,14 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   String _storeName = '';
   String _registerLabel = '';
   String _terminalId = '';
+  late final CatalogBloc _catalogBloc;
+  StreamSubscription<SyncResult>? _syncSubscription;
 
   @override
   void initState() {
     super.initState();
+    _catalogBloc = CatalogBloc(walRepository: widget.locator<WalRepositoryPort>())
+      ..add(const CatalogLoadRequested());
     final cachedConfig = widget.coordinator.terminalConfig;
     if (cachedConfig != null) {
       _storeName = cachedConfig.storeName;
@@ -430,6 +617,24 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       _terminalId = cachedConfig.terminalId;
     }
     unawaited(_refreshCounters());
+    if (widget.locator.isRegistered<MasterDataSyncPort>()) {
+      _syncSubscription = widget.locator<MasterDataSyncPort>().dataChangedStream.listen((_) {
+        if (!mounted) {
+          return;
+        }
+        if (!_catalogBloc.isClosed) {
+          _catalogBloc.add(const CatalogLoadRequested());
+        }
+        unawaited(_refreshCounters());
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_syncSubscription?.cancel());
+    unawaited(_catalogBloc.close());
+    super.dispose();
   }
 
   Future<void> _refreshCounters() async {
@@ -486,15 +691,31 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         uptimeLabel: uptime,
         openingFloatMinor: shift?.openingFloatMinor ?? 1500000,
         exceptionCount: _exceptionCount,
-        enableChaosEntry: widget.chaosEnabled,
+        isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
+        enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
         onClose: () => Navigator.of(dialogContext).pop(),
+        onExitGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout
+            ? () {
+                Navigator.of(dialogContext).pop();
+                widget.coordinator.clearSession();
+                context.go(AegisRoutes.boot);
+              }
+            : null,
+        onHardRepopulateSqlite: widget.locator.isRegistered<MasterDataSyncPort>()
+            ? () {
+                Navigator.of(dialogContext).pop();
+                unawaited(
+                  _confirmAndHardRepopulateSqlite(context, widget.locator, widget.coordinator),
+                );
+              }
+            : null,
         onLockTerminal: () {
           Navigator.of(dialogContext).pop();
           unawaited(_openTerminalLock(context));
         },
         onOpenDiagnostics: () {
           Navigator.of(dialogContext).pop();
-          unawaited(_showTerminalHealthSheet(context, widget.locator));
+          unawaited(_showTerminalHealthSheet(context, widget.locator, widget.coordinator));
         },
         onOpenSupervisorConsole: () {
           Navigator.of(dialogContext).pop();
@@ -633,11 +854,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final size = MediaQuery.sizeOf(context);
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
-        BlocProvider<CatalogBloc>(
-          create: (_) =>
-              CatalogBloc(walRepository: widget.locator<WalRepositoryPort>())
-                ..add(const CatalogLoadRequested()),
-        ),
+        BlocProvider<CatalogBloc>.value(value: _catalogBloc),
         BlocProvider<CartBloc>(
           create: (_) => CartBloc(
             heldOrderDao: widget.locator<HeldOrderRepositoryPort>(),
@@ -650,15 +867,20 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       ],
       child: Builder(
         builder: (innerContext) {
+          final isGuest = widget.coordinator.isGuestSelfCheckout;
           return PosRegisterScreen(
             storeName: _storeName,
-            registerLabel: _registerLabel,
-            cashierShortName: widget.coordinator.activeOperator?.shortName ?? '-',
+            registerLabel: isGuest ? 'Self-Checkout' : _registerLabel,
+            cashierShortName: isGuest
+                ? 'Guest'
+                : (widget.coordinator.activeOperator?.shortName ?? '-'),
             orderNumber: '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
             exceptionCount: _exceptionCount,
             offlineQueuedCount: _offlineCount,
             onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
-            onTitleTap: widget.chaosEnabled ? () => innerContext.go(AegisRoutes.chaos) : null,
+            onTitleTap: widget.chaosEnabled && !isGuest
+                ? () => innerContext.go(AegisRoutes.chaos)
+                : null,
             onExceptionTap: () => unawaited(_openSupervisorWithRbac(innerContext)),
             onOfflineQueueTap: () => unawaited(
               showDialog<void>(
@@ -673,11 +895,15 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 ),
               ),
             ),
-            onSystemStatusTap: () =>
-                unawaited(_showTerminalHealthSheet(innerContext, widget.locator)),
-            onEdcStatusTap: () => unawaited(_showTerminalHealthSheet(innerContext, widget.locator)),
-            onPrinterStatusTap: () =>
-                unawaited(_showTerminalHealthSheet(innerContext, widget.locator)),
+            onSystemStatusTap: () => unawaited(
+              _showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
+            ),
+            onEdcStatusTap: () => unawaited(
+              _showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
+            ),
+            onPrinterStatusTap: () => unawaited(
+              _showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
+            ),
             onScanBarcode: () => unawaited(
               SkuScannerModal.show(
                 context: innerContext,
@@ -720,6 +946,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                   totalDueMinor: totalMinor,
                   cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
                   dualClock: widget.locator<DualClock>(),
+                  isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
                   onTenderSelected: (tender) {
                     Navigator.of(innerContext).pop();
                     widget.coordinator.setPendingCart(cartState, tender);

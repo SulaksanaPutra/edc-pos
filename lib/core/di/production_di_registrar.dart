@@ -15,6 +15,7 @@ import 'package:aegistill_mpos/core/time/dual_clock.dart';
 import 'package:aegistill_mpos/ports/attestation_port.dart';
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:aegistill_mpos/ports/edc_driver_port.dart';
+import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
@@ -46,6 +47,7 @@ Future<GetIt> registerProductionDependencies({
   DualClock? clockOverride,
   String databasePath = 'aegistill_production.sqlite',
   bool resetExisting = false,
+  bool deferInitialSync = false,
 }) async {
   final sl = locator ?? GetIt.instance;
   if (resetExisting) {
@@ -72,11 +74,17 @@ Future<GetIt> registerProductionDependencies({
           receiveTimeout: const Duration(seconds: 5),
         ),
       )..options.baseUrl = bffBaseUrl);
-  if (bffBaseUrl.isNotEmpty) {
-    final syncAdapter = BffSyncAdapter(dio: dio, database: database);
+  final syncAdapter = BffSyncAdapter(
+    dio: bffBaseUrl.isNotEmpty ? dio : null,
+    database: database,
+    clock: clock,
+  );
+  if (!deferInitialSync && bffBaseUrl.isNotEmpty) {
     await syncAdapter.syncMasterData();
-    sl.registerSingleton<BffSyncAdapter>(syncAdapter);
   }
+  sl
+    ..registerSingleton<BffSyncAdapter>(syncAdapter)
+    ..registerSingleton<MasterDataSyncPort>(syncAdapter);
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

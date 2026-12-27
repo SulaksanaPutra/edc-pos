@@ -16,6 +16,7 @@ class TerminalHealthModal extends StatelessWidget {
     super.key,
     this.onRunQuickCheck,
     this.onDone,
+    this.extraSection,
   });
 
   /// Requested tablet dialog width per `docs/ui-contract.md` Section 4.1.
@@ -25,6 +26,7 @@ class TerminalHealthModal extends StatelessWidget {
   final PeripheralHealthSnapshot peripherals;
   final VoidCallback? onRunQuickCheck;
   final VoidCallback? onDone;
+  final Widget? extraSection;
 
   /// Presents `01B` bound to live [ValueListenable] streams so tapping
   /// `Run Quick Check` updates rows in place without dismissing the sheet.
@@ -34,6 +36,7 @@ class TerminalHealthModal extends StatelessWidget {
     required ValueListenable<PeripheralHealthSnapshot> peripheralsListenable,
     VoidCallback? onRunQuickCheck,
     VoidCallback? onDone,
+    Widget? extraSection,
   }) {
     final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
 
@@ -49,6 +52,7 @@ class TerminalHealthModal extends StatelessWidget {
                 peripherals: peripheralSnapshot,
                 onRunQuickCheck: onRunQuickCheck,
                 onDone: onDone ?? () => Navigator.of(sheetContext).maybePop(),
+                extraSection: extraSection,
               );
             },
           );
@@ -150,6 +154,10 @@ class TerminalHealthModal extends StatelessWidget {
               ),
             ],
           ),
+          if (extraSection case final Widget section) ...<Widget>[
+            const SizedBox(height: AegisSpacing.lg),
+            section,
+          ],
           const SizedBox(height: AegisSpacing.md),
           Text(
             integrity.attestationTtlLabel,
@@ -242,30 +250,24 @@ class TerminalHealthModal extends StatelessWidget {
     );
   }
 
-  Color _edcToneColor(PeripheralHealthSnapshot snapshot) {
-    if (snapshot.isPinging) {
-      return AegisColors.onSurfaceVariant;
-    }
-    return switch (snapshot.edcStatus) {
-      EdcHealthStatus.connected => AegisColors.onSuccessContainer,
-      EdcHealthStatus.reconnecting => AegisColors.onWarningContainer,
-      EdcHealthStatus.disconnected => AegisColors.onErrorContainer,
-      EdcHealthStatus.checking => AegisColors.onSurfaceVariant,
-    };
-  }
+  Color _edcToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
+      ? AegisColors.onSurfaceVariant
+      : switch (snapshot.edcStatus) {
+          EdcHealthStatus.connected => AegisColors.onSuccessContainer,
+          EdcHealthStatus.reconnecting => AegisColors.onWarningContainer,
+          EdcHealthStatus.disconnected => AegisColors.onErrorContainer,
+          EdcHealthStatus.checking => AegisColors.onSurfaceVariant,
+        };
 
-  Color _printerToneColor(PeripheralHealthSnapshot snapshot) {
-    if (snapshot.isPinging) {
-      return AegisColors.onSurfaceVariant;
-    }
-    return switch (snapshot.printerStatus) {
-      PrinterStatus.paperOk => AegisColors.onSuccessContainer,
-      PrinterStatus.paperOut => AegisColors.onErrorContainer,
-      PrinterStatus.lidOpen => AegisColors.onWarningContainer,
-      PrinterStatus.lowBattery => AegisColors.onWarningContainer,
-      PrinterStatus.bluetoothTimeout => AegisColors.onErrorContainer,
-    };
-  }
+  Color _printerToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
+      ? AegisColors.onSurfaceVariant
+      : switch (snapshot.printerStatus) {
+          PrinterStatus.paperOk => AegisColors.onSuccessContainer,
+          PrinterStatus.paperOut => AegisColors.onErrorContainer,
+          PrinterStatus.lidOpen => AegisColors.onWarningContainer,
+          PrinterStatus.lowBattery => AegisColors.onWarningContainer,
+          PrinterStatus.bluetoothTimeout => AegisColors.onErrorContainer,
+        };
 }
 
 class _ModalFooter extends StatelessWidget {

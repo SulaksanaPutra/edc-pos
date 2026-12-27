@@ -28,6 +28,7 @@ class OpenShiftScreen extends StatelessWidget {
     this.onOpenTerminalHealth,
     this.onScanOperatorBadge,
     this.onAuthenticated,
+    this.onGuestSelfCheckout,
   });
 
   /// Invoked when tapping `System Ready >`, `EDC`, or `Printer` pills (`01B`).
@@ -38,6 +39,9 @@ class OpenShiftScreen extends StatelessWidget {
 
   /// Invoked directly after persisting `ShiftSession(OPEN)` (route to `/register`).
   final ValueChanged<ShiftSession>? onAuthenticated;
+
+  /// Invoked when tapping `Continue as Guest (Self-Checkout)` to enter kiosk mode.
+  final VoidCallback? onGuestSelfCheckout;
 
   void _handleHealthTap(BuildContext context, OpenShiftState state) {
     final callback = onOpenTerminalHealth;
@@ -123,6 +127,7 @@ class OpenShiftScreen extends StatelessWidget {
           onSelectDefaultFloat: cubit.selectDefaultFloat,
           onSelectPriorDropFloat: cubit.selectPriorDropFloat,
           onCustomFloatChanged: cubit.setOpeningFloatMinor,
+          onGuestSelfCheckout: onGuestSelfCheckout,
         );
 
         final openShiftCta = AegisPrimaryButton(

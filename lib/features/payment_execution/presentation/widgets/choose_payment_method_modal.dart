@@ -23,6 +23,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     this.isOnline = true,
     this.isEdcConnected = true,
     this.isOfflineCapReached = false,
+    this.isGuestSelfCheckout = false,
   });
 
   static const int singleFlightWindowMs = 750;
@@ -34,6 +35,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
   final bool isOnline;
   final bool isEdcConnected;
   final bool isOfflineCapReached;
+  final bool isGuestSelfCheckout;
   final ValueChanged<TenderType> onTenderSelected;
   final VoidCallback onOpenSplitPayment;
 
@@ -48,6 +50,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     bool isOnline = true,
     bool isEdcConnected = true,
     bool isOfflineCapReached = false,
+    bool isGuestSelfCheckout = false,
   }) {
     return AegisModalSheet.show<void>(
       context: context,
@@ -61,6 +64,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
         isOnline: isOnline,
         isEdcConnected: isEdcConnected,
         isOfflineCapReached: isOfflineCapReached,
+        isGuestSelfCheckout: isGuestSelfCheckout,
         onTenderSelected: onTenderSelected,
         onOpenSplitPayment: onOpenSplitPayment,
       ),
@@ -106,8 +110,11 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
         ? 'Instant QRIS & E-Wallet verification'
         : 'Unavailable while offline';
 
+    final cashEnabled = !widget.isGuestSelfCheckout;
     final cashRoundedTotal = widget.totalDueMinor + widget.cashRoundingDeltaMinor;
-    final cashSubtitle = widget.cashRoundingDeltaMinor == 0
+    final cashSubtitle = widget.isGuestSelfCheckout
+        ? 'Cashless rails only in Self-Checkout mode'
+        : widget.cashRoundingDeltaMinor == 0
         ? 'Exact amount, no rounding adjustment'
         : 'Cash rounding (50 IDR): ${IdrFormatter.format(cashRoundedTotal)}';
 
@@ -161,7 +168,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               icon: Icons.payments_outlined,
               title: 'Cash',
               subtitle: cashSubtitle,
-              enabled: true,
+              enabled: cashEnabled,
               onTap: () => _handleSelect(TenderType.cash),
             ),
             const SizedBox(height: AegisSpacing.md),

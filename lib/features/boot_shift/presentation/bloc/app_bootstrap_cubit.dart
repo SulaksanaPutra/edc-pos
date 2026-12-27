@@ -1,0 +1,109 @@
+import 'dart:async';
+
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
+import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Orchestrates startup API fetch, SQLite provisioning, and realtime sync activation.
+class AppBootstrapCubit extends Cubit<AppBootstrapState> {
+  AppBootstrapCubit({
+    required MasterDataSyncPort masterDataSync,
+    Duration pollInterval = const Duration(seconds: 30),
+  }) : _masterDataSync = masterDataSync,
+       _pollInterval = pollInterval,
+       super(const AppBootstrapState()) {
+    _progressSubscription = _masterDataSync.progressStream.listen(_onProgress);
+  }
+
+  final MasterDataSyncPort _masterDataSync;
+  final Duration _pollInterval;
+  StreamSubscription<SyncProgressSnapshot>? _progressSubscription;
+
+  void _onProgress(SyncProgressSnapshot snapshot) {
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        stage: snapshot.stage,
+        message: snapshot.message,
+        completedSteps: snapshot.completedSteps,
+        totalSteps: snapshot.totalSteps,
+        operatorCount: snapshot.operatorCount,
+        catalogItemCount: snapshot.catalogItemCount,
+        errorMessage: snapshot.errorMessage,
+        clearErrorMessage: snapshot.errorMessage == null,
+      ),
+    );
+  }
+
+  /// Runs initial SQLite provisioning and API master data fetch.
+  Future<void> startBootstrap() async {
+    emit(
+      const AppBootstrapState(message: 'Opening encrypted SQLite database...', completedSteps: 1),
+    );
+    try {
+      final result = await _masterDataSync.provisionAndSyncMasterData();
+      if (isClosed) {
+        return;
+      }
+      if (result.succeeded) {
+        _masterDataSync.startRealtimeSync(pollInterval: _pollInterval);
+        emit(
+          state.copyWith(
+            stage: result.usedOfflineCache ? SyncStage.offlineFallback : SyncStage.completed,
+            message: result.usedOfflineCache
+                ? 'Local SQLite ready (${result.catalogItemCount} items cached).'
+                : 'Synced ${result.catalogItemCount} items and ${result.operatorCount} operators.',
+            completedSteps: state.totalSteps,
+            operatorCount: result.operatorCount,
+            catalogItemCount: result.catalogItemCount,
+            isReady: true,
+            usedOfflineCache: result.usedOfflineCache,
+            clearErrorMessage: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            stage: SyncStage.offlineFallback,
+            message: 'Unable to reach BFF API. Retry sync or continue with local database.',
+            operatorCount: result.operatorCount,
+            catalogItemCount: result.catalogItemCount,
+            isReady: false,
+            usedOfflineCache: true,
+            errorMessage: result.errorMessage ?? 'API unreachable.',
+          ),
+        );
+      }
+    } on Object catch (error) {
+      if (isClosed) {
+        return;
+      }
+      emit(
+        state.copyWith(
+          stage: SyncStage.failed,
+          message: 'Terminal bootstrap encountered an error.',
+          isReady: false,
+          errorMessage: error.toString(),
+        ),
+      );
+    }
+  }
+
+  /// Proceeds into the application using the local SQLite database and starts
+  /// background realtime sync so data catches up once connectivity returns.
+  void continueOffline() {
+    if (isClosed) {
+      return;
+    }
+    _masterDataSync.startRealtimeSync(pollInterval: _pollInterval);
+    emit(state.copyWith(isReady: true, usedOfflineCache: true));
+  }
+
+  @override
+  Future<void> close() async {
+    await _progressSubscription?.cancel();
+    await super.close();
+  }
+}

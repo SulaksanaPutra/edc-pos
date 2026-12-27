@@ -5,7 +5,7 @@ set -euo pipefail
 #
 # Usage:
 #   ./run.sh                    # Open interactive menu
-#   ./run.sh staging            # Run staging app (with Mockoon BFF)
+#   ./run.sh staging            # Run staging app (auto-starts emulator & Mockoon BFF)
 #   ./run.sh staging-no-chaos   # Run staging app with ENABLE_CHAOS=false
 #   ./run.sh prod               # Run production flavor
 #   ./run.sh demo               # Hands-free E2E demo (2s pause/step)
@@ -19,13 +19,19 @@ set -euo pipefail
 #   ./run.sh devices            # List connected Flutter devices
 #
 # Options (can precede or follow subcommand):
-#   -d, --device <id>           Target Flutter device (default: emulator-5554)
+#   -d, --device <id>           Target Flutter device (default: auto-detect or prompt emulator)
 #   --port <port>               Mockoon BFF port (default: 3001)
 #   --step-ms <ms>              Hands-free demo pause per step (default: 2000)
-#   --bff-url <url>             Override BFF_BASE_URL explicitly
+#   --bff-url <url>             Override BFF_BASE_URL explicitly (skips auto-Mockoon)
+#   --no-mockoon                Do not auto-start Mockoon CLI
 
-DEVICE="${AEGIS_DEVICE:-emulator-5554}"
+DEVICE="${AEGIS_DEVICE:-}"
+DEVICE_EXPLICIT=false
+[[ -n "$DEVICE" ]] && DEVICE_EXPLICIT=true
 MOCKOON_PORT="${AEGIS_MOCKOON_PORT:-3001}"
+MOCKOON_DATA="tool/mockoon/aegistill_bff_mockoon.json"
+AUTO_MOCKOON="${AEGIS_AUTO_MOCKOON:-1}"
+MOCKOON_PID=""
 STEP_MS="${AEGIS_STEP_MS:-2000}"
 BFF_URL="${AEGIS_BFF_URL:-}"
 ACTION=""
@@ -39,10 +45,22 @@ else
   DART_CMD=(dart)
 fi
 
+cleanup() {
+  if [[ -n "${MOCKOON_PID:-}" ]] && kill -0 "$MOCKOON_PID" 2>/dev/null; then
+    echo ""
+    echo "🛑 Stopping auto-started Mockoon BFF (PID ${MOCKOON_PID})..."
+    kill "$MOCKOON_PID" 2>/dev/null || true
+    wait "$MOCKOON_PID" 2>/dev/null || true
+    MOCKOON_PID=""
+  fi
+}
+trap cleanup EXIT INT TERM
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -d|--device)
       DEVICE="${2:-}"
+      DEVICE_EXPLICIT=true
       shift 2
       ;;
     --port)
@@ -57,8 +75,12 @@ while [[ $# -gt 0 ]]; do
       BFF_URL="${2:-}"
       shift 2
       ;;
+    --no-mockoon)
+      AUTO_MOCKOON=0
+      shift
+      ;;
     -h|--help)
-      sed -n '3,26p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -84,43 +106,361 @@ resolve_bff_url() {
   fi
 }
 
-check_mockoon() {
+is_port_listening() {
+  local port="$1"
   if command -v lsof >/dev/null 2>&1; then
-    if ! lsof -i ":${MOCKOON_PORT}" -sTCP:LISTEN >/dev/null 2>&1; then
-      echo ""
-      echo "⚠️  Mockoon is not listening on port ${MOCKOON_PORT}."
-      echo "   Start Mockoon with tool/mockoon/aegistill_bff_mockoon.json so operators & catalog load."
-      echo ""
+    lsof -i ":${port}" -sTCP:LISTEN >/dev/null 2>&1
+  elif command -v nc >/dev/null 2>&1; then
+    nc -z 127.0.0.1 "$port" >/dev/null 2>&1
+  else
+    return 1
+  fi
+}
+
+# Outputs lines of: id|name|targetPlatform
+# Pass "mobile" to filter to android/ios devices only, or "all" for all supported devices.
+list_running_devices() {
+  local mode="${1:-mobile}"
+  local raw
+  raw="$("${FLUTTER_CMD[@]}" devices --machine 2>/dev/null || true)"
+  [[ -z "$raw" ]] && return 0
+
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c '
+import json, sys
+mode = sys.argv[1]
+text = sys.stdin.read()
+start = text.find("[")
+if start == -1:
+    sys.exit(0)
+try:
+    devices = json.loads(text[start:])
+except Exception:
+    sys.exit(0)
+for d in devices:
+    if not d.get("isSupported", True):
+        continue
+    plat = str(d.get("targetPlatform", "")).lower()
+    if mode == "mobile" and not (plat.startswith("android") or plat.startswith("ios")):
+        continue
+    d_id = d.get("id", "")
+    d_name = d.get("name", "")
+    print(f"{d_id}|{d_name}|{plat}")
+' "$mode" <<<"$raw"
+  elif command -v jq >/dev/null 2>&1; then
+    if [[ "$mode" == "mobile" ]]; then
+      printf '%s\n' "$raw" | jq -r '.[] | select(.isSupported != false) | select((.targetPlatform // "" | ascii_downcase) | startswith("android") or startswith("ios")) | "\(.id)|\(.name)|\(.targetPlatform)"' 2>/dev/null || true
+    else
+      printf '%s\n' "$raw" | jq -r '.[] | select(.isSupported != false) | "\(.id)|\(.name)|\(.targetPlatform)"' 2>/dev/null || true
     fi
   fi
+}
+
+device_is_running() {
+  local target="$1"
+  [[ -z "$target" ]] && return 1
+  local line id
+  while IFS='|' read -r id _ _; do
+    if [[ "$id" == "$target" ]]; then
+      return 0
+    fi
+  done < <(list_running_devices all)
+  return 1
+}
+
+# Outputs lines of: id|name|platform
+# On macOS with xcrun, expands generic apple_ios_simulator into specific iPad/iPhone simulators.
+list_available_emulators() {
+  local has_simctl=false
+  if command -v xcrun >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+    has_simctl=true
+  fi
+
+  "${FLUTTER_CMD[@]}" emulators 2>/dev/null | awk -F'•' -v skip_ios="$has_simctl" '
+    NF >= 4 {
+      id=$1; name=$2; plat=$4;
+      gsub(/^[ \t]+|[ \t]+$/, "", id);
+      gsub(/^[ \t]+|[ \t]+$/, "", name);
+      gsub(/^[ \t]+|[ \t]+$/, "", plat);
+      if (id != "" && id != "Id") {
+        if (skip_ios == "true" && id == "apple_ios_simulator") next;
+        print id "|" name "|" plat
+      }
+    }
+  '
+
+  if [[ "$has_simctl" == true ]]; then
+    xcrun simctl list devices available -j 2>/dev/null | python3 -c '
+import json, re, sys
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+devices_by_rt = data.get("devices", {})
+ios_rts = [rt for rt in devices_by_rt if "iOS" in rt and devices_by_rt[rt]]
+if not ios_rts:
+    sys.exit(0)
+def rt_key(rt):
+    nums = [int(x) for x in re.findall(r"\d+", rt)]
+    return nums
+latest_rt = sorted(ios_rts, key=rt_key)[-1]
+rt_label = latest_rt.split(".")[-1].replace("-", " ")
+sims = [d for d in devices_by_rt[latest_rt] if d.get("isAvailable", True)]
+# Sort iPads first, then iPhones
+sims.sort(key=lambda d: (0 if "ipad" in d.get("name", "").lower() else 1, d.get("name", "")))
+for d in sims:
+    udid = d.get("udid", "")
+    name = d.get("name", "")
+    if udid and name:
+        print(f"{udid}|{name} ({rt_label})|ios-sim")
+'
+  fi
+}
+
+launch_emulator_and_wait() {
+  local emu_id="$1"
+  local emu_name="$2"
+  local emu_plat="$3"
+
+  local before_ids=""
+  local id
+  while IFS='|' read -r id _ _; do
+    before_ids="${before_ids}|${id}|"
+  done < <(list_running_devices mobile)
+
+  echo "🚀 Launching '${emu_name}'..."
+  if [[ "$emu_plat" == "ios-sim" ]]; then
+    xcrun simctl boot "$emu_id" 2>/dev/null || true
+    open -a Simulator --args -CurrentDeviceUDID "$emu_id" >/dev/null 2>&1 || open -a Simulator
+  else
+    "${FLUTTER_CMD[@]}" emulators --launch "$emu_id"
+  fi
+
+  echo -n "⏳ Waiting for ${emu_name} to boot"
+  local attempt new_id new_name new_plat
+  for attempt in $(seq 1 45); do
+    sleep 2
+    echo -n "."
+    while IFS='|' read -r new_id new_name new_plat; do
+      [[ -z "$new_id" ]] && continue
+      if [[ "$emu_plat" == "ios-sim" && "$new_id" == "$emu_id" ]]; then
+        echo ""
+        echo "✔ Simulator ready: ${new_name} (${new_id})"
+        DEVICE="$new_id"
+        return 0
+      fi
+      if [[ "$before_ids" != *"|${new_id}|"* ]]; then
+        if [[ "$emu_plat" == "android" && "$new_plat" == android* ]] || \
+           [[ "$emu_plat" == "ios" && "$new_plat" == ios* ]] || \
+           [[ -z "$emu_plat" ]]; then
+          echo ""
+          echo "✔ Emulator ready: ${new_name} (${new_id})"
+          DEVICE="$new_id"
+          return 0
+        fi
+      fi
+    done < <(list_running_devices mobile)
+  done
+
+  echo ""
+  echo "❌ Timed out waiting for '${emu_name}' to appear in 'flutter devices'." >&2
+  return 1
+}
+
+ensure_device() {
+  # If a device is already configured and currently running, use it right away.
+  if [[ -n "$DEVICE" ]] && device_is_running "$DEVICE"; then
+    return 0
+  fi
+
+  if [[ "$DEVICE_EXPLICIT" == true && -n "$DEVICE" ]]; then
+    echo "⚠️  Configured device '${DEVICE}' is not currently running."
+  fi
+
+  local running_ids=()
+  local running_names=()
+  local running_plats=()
+  local id name plat
+
+  while IFS='|' read -r id name plat; do
+    [[ -z "$id" ]] && continue
+    running_ids+=("$id")
+    running_names+=("$name")
+    running_plats+=("$plat")
+  done < <(list_running_devices mobile)
+
+  # If no device was explicitly requested and exactly one mobile device is running, auto-select it.
+  if [[ "$DEVICE_EXPLICIT" == false && ${#running_ids[@]} -eq 1 ]]; then
+    DEVICE="${running_ids[0]}"
+    echo "✔ Using running device: ${running_names[0]} (${DEVICE})"
+    return 0
+  fi
+
+  local emu_ids=()
+  local emu_names=()
+  local emu_plats=()
+  while IFS='|' read -r id name plat; do
+    [[ -z "$id" ]] && continue
+    emu_ids+=("$id")
+    emu_names+=("$name")
+    emu_plats+=("$plat")
+  done < <(list_available_emulators)
+
+  local total=$(( ${#running_ids[@]} + ${#emu_ids[@]} ))
+  if [[ $total -eq 0 ]]; then
+    echo "❌ No running mobile devices or emulators found." >&2
+    echo "   Create an emulator in Android Studio or Xcode, or pass -d <device_id>." >&2
+    return 1
+  fi
+
+  echo ""
+  local idx=1
+  if [[ ${#running_ids[@]} -gt 0 ]]; then
+    echo "📱 Running devices:"
+    for i in "${!running_ids[@]}"; do
+      echo "  ${idx}) ${running_names[$i]} (${running_ids[$i]}) [${running_plats[$i]}]"
+      idx=$((idx + 1))
+    done
+  fi
+
+  if [[ ${#emu_ids[@]} -gt 0 ]]; then
+    if [[ ${#running_ids[@]} -eq 0 ]]; then
+      echo "📱 No running mobile device found. Select an emulator to launch:"
+    else
+      echo "🚀 Or launch an emulator:"
+    fi
+    for i in "${!emu_ids[@]}"; do
+      echo "  ${idx}) ${emu_names[$i]} (${emu_ids[$i]}) [${emu_plats[$i]}]"
+      idx=$((idx + 1))
+    done
+  fi
+  echo "  0) Cancel"
+  echo ""
+
+  local pick
+  while true; do
+    read -r -p "Select device/emulator [1-${total}]: " pick
+    if [[ "$pick" == "0" || "$pick" == "q" || "$pick" == "Q" ]]; then
+      echo "Cancelled."
+      return 1
+    fi
+    if [[ "$pick" =~ ^[0-9]+$ ]] && (( pick >= 1 && pick <= total )); then
+      break
+    fi
+    echo "Invalid selection. Enter a number from 0 to ${total}."
+  done
+
+  if (( pick <= ${#running_ids[@]} )); then
+    local r_idx=$((pick - 1))
+    DEVICE="${running_ids[$r_idx]}"
+    echo "✔ Selected running device: ${running_names[$r_idx]} (${DEVICE})"
+    return 0
+  else
+    local e_idx=$((pick - ${#running_ids[@]} - 1))
+    launch_emulator_and_wait "${emu_ids[$e_idx]}" "${emu_names[$e_idx]}" "${emu_plats[$e_idx]}"
+    return $?
+  fi
+}
+
+ensure_mockoon() {
+  # Skip auto-start if user explicitly passed a custom --bff-url.
+  if [[ -n "$BFF_URL" ]]; then
+    return 0
+  fi
+
+  if is_port_listening "$MOCKOON_PORT"; then
+    echo "✔ Mockoon BFF already listening on port ${MOCKOON_PORT}"
+    return 0
+  fi
+
+  if [[ "$AUTO_MOCKOON" != "1" ]]; then
+    echo ""
+    echo "⚠️  Mockoon is not listening on port ${MOCKOON_PORT} (--no-mockoon enabled)."
+    echo "   Start Mockoon with ${MOCKOON_DATA} so operators & catalog load."
+    echo ""
+    return 0
+  fi
+
+  if [[ ! -f "$MOCKOON_DATA" ]]; then
+    echo "⚠️  Mockoon data file not found at ${MOCKOON_DATA}; skipping auto-start."
+    return 0
+  fi
+
+  local mockoon_cmd=()
+  if command -v mockoon-cli >/dev/null 2>&1; then
+    mockoon_cmd=(mockoon-cli)
+  elif command -v npx >/dev/null 2>&1; then
+    mockoon_cmd=(npx --yes @mockoon/cli)
+  else
+    echo ""
+    echo "⚠️  Mockoon is not listening on port ${MOCKOON_PORT}, and neither 'mockoon-cli' nor 'npx' was found."
+    echo "   Start Mockoon Desktop manually with ${MOCKOON_DATA} (or install Node.js / @mockoon/cli)."
+    echo ""
+    return 0
+  fi
+
+  local log_file="/tmp/aegistill_mockoon_${MOCKOON_PORT}.log"
+  echo -n "🚀 Starting Mockoon BFF on port ${MOCKOON_PORT} (log: ${log_file})"
+  "${mockoon_cmd[@]}" start --data "$MOCKOON_DATA" --port "$MOCKOON_PORT" --hostname 0.0.0.0 >"$log_file" 2>&1 &
+  MOCKOON_PID=$!
+
+  local attempt
+  for attempt in $(seq 1 120); do
+    if is_port_listening "$MOCKOON_PORT"; then
+      echo ""
+      echo "✔ Mockoon BFF started automatically on port ${MOCKOON_PORT} (PID ${MOCKOON_PID})"
+      return 0
+    fi
+    if ! kill -0 "$MOCKOON_PID" 2>/dev/null; then
+      echo ""
+      echo "❌ Mockoon CLI exited unexpectedly. Last log lines:" >&2
+      tail -n 20 "$log_file" >&2 || true
+      MOCKOON_PID=""
+      return 1
+    fi
+    sleep 0.5
+    if (( attempt % 4 == 0 )); then
+      echo -n "."
+    fi
+  done
+
+  echo ""
+  echo "❌ Timed out waiting for Mockoon BFF on port ${MOCKOON_PORT} (see ${log_file})." >&2
+  return 1
 }
 
 run_action() {
   local cmd="$1"
   local url
-  url="$(resolve_bff_url)"
 
   case "$cmd" in
     staging)
-      check_mockoon
+      ensure_device || return 1
+      ensure_mockoon || return 1
+      url="$(resolve_bff_url)"
       echo "▶ Running Staging App on ${DEVICE} (BFF: ${url}, Demo PIN: 123456)"
       "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" \
         --dart-define="BFF_BASE_URL=${url}"
       ;;
     staging-no-chaos)
-      check_mockoon
+      ensure_device || return 1
+      ensure_mockoon || return 1
+      url="$(resolve_bff_url)"
       echo "▶ Running Staging App (No Chaos) on ${DEVICE} (BFF: ${url})"
       "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" \
         --dart-define="BFF_BASE_URL=${url}" \
         --dart-define=ENABLE_CHAOS=false
       ;;
     prod)
+      ensure_device || return 1
       echo "▶ Running Production App on ${DEVICE}"
       "${FLUTTER_CMD[@]}" run -t lib/main_production.dart -d "$DEVICE" \
         --dart-define=ENABLE_CHAOS=false
       ;;
     demo)
-      check_mockoon
+      ensure_device || return 1
+      ensure_mockoon || return 1
+      url="$(resolve_bff_url)"
       echo "▶ Running Hands-Free E2E Demo on ${DEVICE} (BFF: ${url}, Pause: ${STEP_MS}ms)"
       "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
         --dart-define="BFF_BASE_URL=${url}" \
@@ -128,7 +468,9 @@ run_action() {
         --dart-define="REVIEW_STEP_MS=${STEP_MS}"
       ;;
     e2e)
-      check_mockoon
+      ensure_device || return 1
+      ensure_mockoon || return 1
+      url="$(resolve_bff_url)"
       echo "▶ Running Fast E2E Test on ${DEVICE} (BFF: ${url})"
       "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
         --dart-define="BFF_BASE_URL=${url}"
@@ -177,14 +519,20 @@ run_action() {
 change_settings() {
   echo ""
   echo "Current settings:"
-  echo "  Device:       ${DEVICE}"
+  echo "  Device:       ${DEVICE:-auto}"
   echo "  Mockoon port: ${MOCKOON_PORT}"
   echo "  Demo pause:   ${STEP_MS}ms"
   echo ""
   "${FLUTTER_CMD[@]}" devices || true
   echo ""
-  read -r -p "Device ID [${DEVICE}]: " input_device
-  [[ -n "$input_device" ]] && DEVICE="$input_device"
+  read -r -p "Device ID [${DEVICE:-auto}] (type 'auto' to reset): " input_device
+  if [[ "$input_device" == "auto" ]]; then
+    DEVICE=""
+    DEVICE_EXPLICIT=false
+  elif [[ -n "$input_device" ]]; then
+    DEVICE="$input_device"
+    DEVICE_EXPLICIT=true
+  fi
   read -r -p "Mockoon port [${MOCKOON_PORT}]: " input_port
   [[ -n "$input_port" ]] && MOCKOON_PORT="$input_port"
   read -r -p "Demo pause ms [${STEP_MS}]: " input_step
@@ -195,10 +543,16 @@ show_menu() {
   while true; do
     local url
     url="$(resolve_bff_url)"
+    local mockoon_status="auto-start"
+    if is_port_listening "$MOCKOON_PORT"; then
+      mockoon_status="running"
+    elif [[ "$AUTO_MOCKOON" != "1" ]]; then
+      mockoon_status="manual"
+    fi
     echo ""
     echo "============================================================"
     echo "  AegisTill mPOS Runner"
-    echo "  Device: ${DEVICE} | BFF: ${url} | Demo PIN: 123456"
+    echo "  Device: ${DEVICE:-auto} | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Demo PIN: 123456"
     echo "============================================================"
     echo "  RUN APP"
     echo "    1) Run Staging App (with Chaos Console & Mockoon BFF)"
