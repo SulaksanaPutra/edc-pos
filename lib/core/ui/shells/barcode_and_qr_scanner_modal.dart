@@ -226,7 +226,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
   };
 
   String get _manualHint => switch (widget.mode) {
-    ScannerMode.operatorBadgeScan => 'Enter badge ID (e.g. op-cashier-01)',
+    ScannerMode.operatorBadgeScan => 'Enter operator badge ID',
     ScannerMode.supervisorOverrideQr => 'Paste signed override token payload',
     ScannerMode.skuScan => 'Enter SKU or barcode manually',
     ScannerMode.receiptLookupScan => 'Enter Order ID or RRN',

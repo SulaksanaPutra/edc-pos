@@ -6,13 +6,16 @@ import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
 import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
 import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
 import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/domain/enums/offline_replay_status.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:aegistill_mpos/domain/enums/order_status.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
@@ -23,8 +26,6 @@ import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/chec
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../fixtures/kala_roastery_seed.dart';
 
 final class _FakeConnectivityPort implements ConnectivityPort {
   _FakeConnectivityPort(this._current);
@@ -69,11 +70,29 @@ CheckoutCartSnapshot _buildCart(int preRoundingTotalMinor) {
 }
 
 Future<void> _seedShift(WalRepositoryImpl repo) async {
-  await KalaRoasterySeed.seedIfAbsent(repo.dao);
+  await repo.dao.insertTerminalConfigIfAbsent(
+    const TerminalConfig(
+      terminalId: 'POS-TEST-01',
+      storeName: 'Test Store',
+      branchCode: 'TEST-01',
+      registerLabel: 'Register 01',
+      defaultFloatMinor: 1500000,
+      inventoryTrackingEnabled: true,
+    ),
+  );
+  await repo.dao.insertOperatorIfAbsent(
+    const Operator(
+      id: 'op-cashier-01',
+      displayName: 'Test Cashier',
+      shortName: 'Cashier',
+      role: OperatorRole.cashier,
+      pinHash: 'sha256:test',
+    ),
+  );
   await repo.saveShiftSession(
     const ShiftSession(
       id: 'shift-1',
-      terminalId: 'POS-KALA-01',
+      terminalId: 'POS-TEST-01',
       batchNumber: 1,
       batchStatus: BatchStatus.open,
       ownerOperatorId: 'op-cashier-01',

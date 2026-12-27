@@ -7,14 +7,29 @@ import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../fixtures/kala_roastery_seed.dart';
+const List<Operator> _testOperators = <Operator>[
+  Operator(
+    id: 'op-cashier-01',
+    displayName: 'Ayu Pratiwi',
+    shortName: 'Ayu P.',
+    role: OperatorRole.cashier,
+    pinHash: 'sha256:cashier_test',
+  ),
+  Operator(
+    id: 'op-supervisor-01',
+    displayName: 'Made Wijaya',
+    shortName: 'Made W.',
+    role: OperatorRole.supervisor,
+    pinHash: 'sha256:supervisor_test',
+  ),
+];
 
 void main() {
   Future<void> pumpScanner(
     WidgetTester tester, {
     required Size size,
     required ScannerMode mode,
-    List<Operator> operators = KalaRoasterySeed.operators,
+    List<Operator> operators = _testOperators,
     ValueChanged<ScannerResult>? onScanResult,
     ValueChanged<Operator>? onOperatorResolved,
     ValueChanged<String>? onOverridePayloadCaptured,
@@ -56,7 +71,7 @@ void main() {
         pinHash: 'sha256:inactive',
         isActive: false,
       );
-      final operators = <Operator>[...KalaRoasterySeed.operators, inactive];
+      final operators = <Operator>[..._testOperators, inactive];
 
       expect(
         BarcodeAndQrScannerModal.resolveOperatorBadge('op-cashier-01', operators)?.displayName,

@@ -27,7 +27,7 @@ flutter devices
 
 `lib/main_staging.dart` wires `registerStagingDependencies()` (`lib/core/di/staging_di_registrar.dart`), which provides:
 
-- In-memory Drift database (`NativeDatabase.memory()`) seeded with the Kala Roastery catalog (`KalaRoasterySeed`)
+- In-memory Drift database (`NativeDatabase.memory()`) synced from `BFF_BASE_URL` via `BffSyncAdapter` (e.g., local Mockoon server from `tool/mockoon/aegistill_bff_mockoon.json`)
 - Simulated EDC, ESC/POS printer, payment gateway, attestation, and connectivity adapters
 - `FakeDualClock`
 - Staging `/chaos` route (`Chaos Console`), enabled by default in non-release builds (`ENABLE_CHAOS` defaults to `true`)

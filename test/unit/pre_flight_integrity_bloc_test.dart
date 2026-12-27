@@ -4,11 +4,14 @@ import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.d
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:aegistill_mpos/core/utils/session_context.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
 import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:aegistill_mpos/domain/enums/order_status.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/shift_status.dart';
@@ -16,8 +19,6 @@ import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_bloc.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../fixtures/kala_roastery_seed.dart';
 
 void main() {
   group('PreFlightIntegrityBloc', () {
@@ -35,7 +36,25 @@ void main() {
     buildHarness() async {
       final db = AegisDatabase(NativeDatabase.memory());
       final wal = WalRepositoryImpl(db);
-      await KalaRoasterySeed.seedIfAbsent(wal.dao);
+      await wal.dao.insertTerminalConfigIfAbsent(
+        const TerminalConfig(
+          terminalId: 'POS-TEST-01',
+          storeName: 'Test Store',
+          branchCode: 'TEST-01',
+          registerLabel: 'Register 01',
+          defaultFloatMinor: 1500000,
+          inventoryTrackingEnabled: true,
+        ),
+      );
+      await wal.dao.insertOperatorIfAbsent(
+        const Operator(
+          id: 'op-cashier-01',
+          displayName: 'Test Cashier',
+          shortName: 'Cashier',
+          role: OperatorRole.cashier,
+          pinHash: 'sha256:test',
+        ),
+      );
       final clock = FakeDualClock();
       final registry = FaultInjectionRegistry();
       final attestation = SimulatedAttestationAdapter(faultRegistry: registry, clock: clock);
@@ -135,7 +154,7 @@ void main() {
       await wal.saveShiftSession(
         ShiftSession(
           id: 'shift-01',
-          terminalId: 'POS-KALA-01',
+          terminalId: 'POS-TEST-01',
           batchNumber: 1,
           batchStatus: BatchStatus.open,
           ownerOperatorId: 'op-cashier-01',
