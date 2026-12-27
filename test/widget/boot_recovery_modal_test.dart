@@ -1,5 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/utils/aegis_date_time_formatter.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
 import 'package:aegistill_mpos/domain/entities/exception_event.dart';
@@ -193,6 +194,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Unresolved Payment Found'), findsOneWidget);
+        expect(
+          find.text(AegisDateTimeFormatter.formatServerTimestamp(1735000000000)),
+          findsOneWidget,
+        );
+        expect(find.text('2024-12-24 00:26:40 UTC'), findsNothing);
         expect(find.text('EDC-7788'), findsOneWidget);
         expect(find.text('POS-TERM-07'), findsOneWidget);
         expect(

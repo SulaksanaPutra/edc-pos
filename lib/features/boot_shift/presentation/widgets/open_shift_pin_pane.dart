@@ -98,45 +98,64 @@ class OpenShiftPinPane extends StatelessWidget {
       );
     }
 
+    final header = Row(
+      children: <Widget>[
+        const Expanded(child: Text('Enter 6-Digit Passcode', style: AegisTypography.titleMd)),
+        AegisSecondaryButton(
+          key: const ValueKey<String>('keypad-shuffle-toggle'),
+          label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
+          leadingIcon: Icons.shuffle_rounded,
+          onPressed: onToggleRandomize,
+        ),
+      ],
+    );
+
+    final pinEntryContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Center(
+          child: AegisPinDots(
+            enteredLength: state.enteredPin.length,
+            hasError: state.pinError != null,
+            errorMessage: state.pinError,
+            shakeKey: state.shakeKey,
+          ),
+        ),
+        const SizedBox(height: AegisSpacing.xl),
+        Center(
+          child: AegisNumericKeypad(
+            randomizeDigits: state.randomizeDigits,
+            shuffleSeed: state.shuffleSeed,
+            onDigitPressed: onDigitPressed,
+            onBackspace: onBackspace,
+            onClear: onClear,
+          ),
+        ),
+      ],
+    );
+
     return AegisSurfaceCard(
       padding: const EdgeInsets.all(AegisSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              const Expanded(child: Text('Enter 6-Digit Passcode', style: AegisTypography.titleMd)),
-              AegisSecondaryButton(
-                key: const ValueKey<String>('keypad-shuffle-toggle'),
-                label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
-                leadingIcon: Icons.shuffle_rounded,
-                onPressed: onToggleRandomize,
-              ),
-            ],
-          ),
-          const SizedBox(height: AegisSpacing.xl),
-          Center(
-            child: AegisPinDots(
-              enteredLength: state.enteredPin.length,
-              hasError: state.pinError != null,
-              errorMessage: state.pinError,
-              shakeKey: state.shakeKey,
+      child: showCtaInsideCard
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                header,
+                const SizedBox(height: AegisSpacing.xl),
+                Expanded(child: Center(child: pinEntryContent)),
+                const SizedBox(height: AegisSpacing.xl),
+                openShiftCta,
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                header,
+                const SizedBox(height: AegisSpacing.xl),
+                pinEntryContent,
+              ],
             ),
-          ),
-          const SizedBox(height: AegisSpacing.xl),
-          Center(
-            child: AegisNumericKeypad(
-              randomizeDigits: state.randomizeDigits,
-              shuffleSeed: state.shuffleSeed,
-              onDigitPressed: onDigitPressed,
-              onBackspace: onBackspace,
-              onClear: onClear,
-            ),
-          ),
-          if (showCtaInsideCard) ...<Widget>[const SizedBox(height: AegisSpacing.xl), openShiftCta],
-        ],
-      ),
     );
   }
 }

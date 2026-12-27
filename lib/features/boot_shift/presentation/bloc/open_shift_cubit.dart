@@ -162,14 +162,25 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     );
   }
 
-  /// Selects an operator matching an exact ID or `badge:<id>` QR payload.
+  /// Selects an active operator matching a raw ID or prefixed badge payload
+  /// (`aegistill:badge:`, `badge:`, or `op:`), case-insensitively.
   bool selectOperatorByBadgePayload(String rawPayload) {
-    final normalized = rawPayload.trim();
-    final id = normalized.startsWith('badge:') ? normalized.substring(6) : normalized;
-    for (final operator in state.operators) {
-      if (operator.id == id && operator.isActive) {
-        selectOperator(operator);
-        return true;
+    final trimmed = rawPayload.trim();
+    final lower = trimmed.toLowerCase();
+    var id = lower;
+    const prefixes = <String>['aegistill:badge:', 'badge:', 'op:'];
+    for (final prefix in prefixes) {
+      if (lower.startsWith(prefix)) {
+        id = lower.substring(prefix.length).trim();
+        break;
+      }
+    }
+    if (id.isNotEmpty) {
+      for (final operator in state.operators) {
+        if (operator.isActive && operator.id.toLowerCase() == id) {
+          selectOperator(operator);
+          return true;
+        }
       }
     }
     emit(state.copyWith(errorMessage: 'Staff badge not recognized for this terminal.'));

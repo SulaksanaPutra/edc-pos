@@ -99,7 +99,7 @@ class OpenShiftScreen extends StatelessWidget {
             ? AegisStatusTone.critical
             : (state.preFlight.isClockSkewBlocked || state.preFlight.isWalDirty)
             ? AegisStatusTone.warning
-            : AegisStatusTone.ready;
+            : AegisStatusTone.neutral;
 
         final topBar = AegisTopStatusBar.preShift(
           storeName: state.identity.storeName,
@@ -110,12 +110,12 @@ class OpenShiftScreen extends StatelessWidget {
           onSystemStatusTap: () => _handleHealthTap(context, state),
           edcStatusLabel: state.peripherals.edcConnected ? 'EDC' : 'EDC Offline',
           edcStatusTone: state.peripherals.edcConnected
-              ? AegisStatusTone.ready
+              ? AegisStatusTone.neutral
               : AegisStatusTone.critical,
           onEdcStatusTap: () => _handleHealthTap(context, state),
           printerStatusLabel: state.peripherals.isPrinterReady ? 'Printer' : 'Printer Fault',
           printerStatusTone: state.peripherals.isPrinterReady
-              ? AegisStatusTone.ready
+              ? AegisStatusTone.neutral
               : AegisStatusTone.warning,
           onPrinterStatusTap: () => _handleHealthTap(context, state),
         );
@@ -154,7 +154,14 @@ class OpenShiftScreen extends StatelessWidget {
           primaryFlex: 42,
           secondaryFlex: 58,
           primaryPane: SingleChildScrollView(child: leftPane),
-          secondaryPane: SingleChildScrollView(child: rightPane),
+          secondaryPane: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(child: rightPane),
+              ),
+            ),
+          ),
           body: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

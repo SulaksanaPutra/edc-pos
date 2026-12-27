@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'dart:async';
+
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
 import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 const List<Operator> _testOperators = <Operator>[
   Operator(
@@ -183,6 +187,91 @@ void main() {
       } finally {
         handle.dispose();
       }
+    });
+
+    testWidgets('show() renders a single AegisModalSheet without nested card', (tester) async {
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AegisTheme.light,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => unawaited(
+                  BarcodeAndQrScannerModal.show(
+                    context: context,
+                    mode: ScannerMode.operatorBadgeScan,
+                    operators: _testOperators,
+                    useMockViewfinder: true,
+                  ),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AegisModalSheet), findsOneWidget);
+      final closeFinder = find.byTooltip('Close scanner');
+      expect(closeFinder, findsOneWidget);
+      final closeSize = tester.getSize(closeFinder);
+      expect(closeSize.width, greaterThanOrEqualTo(48));
+      expect(closeSize.height, greaterThanOrEqualTo(48));
+      final closeButton = tester.widget<IconButton>(closeFinder);
+      expect(closeButton.style, isNull);
+    });
+
+    testWidgets('AegisScannerErrorFallback hides raw plugin exceptions', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AegisTheme.light,
+          home: const Scaffold(
+            body: AegisScannerErrorFallback(
+              error: MobileScannerException(
+                errorCode: MobileScannerErrorCode.genericError,
+                errorDetails: MobileScannerErrorDetails(
+                  message: 'The start method did not return a view configuration.',
+                ),
+              ),
+              fallbackHint: 'Enter the badge ID manually below.',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Camera Unavailable'), findsOneWidget);
+      expect(find.text('Enter the badge ID manually below.'), findsOneWidget);
+      expect(find.textContaining('view configuration'), findsNothing);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AegisTheme.light,
+          home: const Scaffold(
+            body: AegisScannerErrorFallback(
+              error: MobileScannerException(
+                errorCode: MobileScannerErrorCode.permissionDenied,
+              ),
+              fallbackHint: 'Enter the badge ID manually below.',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Camera Permission Needed'), findsOneWidget);
+      expect(
+        find.text('Allow camera access in settings. Enter the badge ID manually below.'),
+        findsOneWidget,
+      );
     });
 
     for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {

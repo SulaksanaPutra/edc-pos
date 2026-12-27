@@ -2,6 +2,7 @@ import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +21,7 @@ Widget _wrap(Widget bar, {double width = 1180}) {
 
 void main() {
   group('AegisTopStatusBar', () {
-    testWidgets('preShift renders store identity and peripheral pills at 1180 and 390', (
+    testWidgets('preShift shows only storeName and flush-right neutral dotless pills', (
       tester,
     ) async {
       var sysTaps = 0;
@@ -32,14 +33,29 @@ void main() {
       );
 
       await tester.pumpWidget(_wrap(widget));
-      expect(find.text('Dummy Store · BALI-01'), findsOneWidget);
-      expect(find.text('POS-TERM-04'), findsOneWidget);
+      expect(find.text('Dummy Store'), findsOneWidget);
+      expect(find.text('Dummy Store · BALI-01'), findsNothing);
+      expect(find.text('POS-TERM-04'), findsNothing);
+
+      final pills = tester.widgetList<AegisStatusPill>(find.byType(AegisStatusPill)).toList();
+      expect(pills, hasLength(3));
+      for (final pill in pills) {
+        expect(pill.showDot, isFalse);
+        expect(pill.tone, AegisStatusTone.neutral);
+        expect(pill.isLive, isTrue);
+      }
+
+      final printerRight = tester.getRect(find.widgetWithText(AegisStatusPill, 'Printer')).right;
+      expect(printerRight, closeTo(1180 - AegisSpacing.pageMargin, 1.0));
+
       await tester.tap(find.text('System Ready'));
       await tester.pump();
       expect(sysTaps, 1);
 
       await tester.pumpWidget(_wrap(widget, width: 390));
-      expect(find.text('Dummy Store · BALI-01'), findsOneWidget);
+      expect(find.text('Dummy Store'), findsOneWidget);
+      expect(find.text('POS-TERM-04'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('activeRegister shows exception and offline queue pills and fires callbacks', (
@@ -114,6 +130,7 @@ void main() {
           ),
         ),
       );
+      expect(find.text('Terminal POS-TERM-04 · Cashier: Ayu P.'), findsOneWidget);
       expect(find.text('Online'), findsOneWidget);
 
       await tester.pumpWidget(
