@@ -35,6 +35,20 @@ class TransactionHistoryView extends StatelessWidget {
   final ValueChanged<TransactionHistoryEntry> onSelectEntry;
   final VoidCallback onOpenReceiptQrScan;
 
+  String _subtitleFor(TransactionHistoryEntry entry) {
+    final parts = <String>[];
+    final cleanRrn = entry.rrn.trim();
+    if (cleanRrn.isNotEmpty && cleanRrn != '-') {
+      parts.add(cleanRrn.toUpperCase().startsWith('RRN') ? cleanRrn : 'RRN $cleanRrn');
+    }
+    final cleanPan = entry.maskedPan.trim();
+    if (cleanPan.isNotEmpty && cleanPan != '-') {
+      parts.add(cleanPan);
+    }
+    parts.add(entry.statusLabel);
+    return parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final filtered = entries
@@ -59,7 +73,7 @@ class TransactionHistoryView extends StatelessWidget {
                         onChanged: onSearchChanged,
                         scrollPadding: const EdgeInsets.only(bottom: 120),
                         decoration: const InputDecoration(
-                          labelText: 'Search Order ID, RRN, Auth Code, or last-4',
+                          labelText: 'Search Order ID, ref, or card last 4',
                           border: OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
                         ),
                       ),
@@ -128,7 +142,7 @@ class TransactionHistoryView extends StatelessWidget {
                               style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
                             ),
                             Text(
-                              'RRN ${entry.rrn} · ${entry.maskedPan} · ${entry.statusLabel}',
+                              _subtitleFor(entry),
                               style: AegisTypography.bodyMd.copyWith(
                                 color: AegisColors.onSurfaceVariant,
                               ),

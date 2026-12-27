@@ -36,7 +36,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('3-Way Match Verified'), findsOneWidget);
+        expect(find.text('Totals Match'), findsOneWidget);
+        expect(find.text('3-Way Match Verified'), findsNothing);
+        expect(find.text('Register Total'), findsOneWidget);
+        expect(find.text('Card Terminal Total'), findsOneWidget);
+        expect(find.text('Bank Settlement Total'), findsOneWidget);
+        expect(find.text('Difference'), findsOneWidget);
+        expect(find.text('Close Batch #12 & End Shift'), findsOneWidget);
 
         final settleBtn = find.byKey(const ValueKey<String>('eod-settle-batch-btn'));
         await tester.ensureVisible(settleBtn);

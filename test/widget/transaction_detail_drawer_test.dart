@@ -44,7 +44,7 @@ void main() {
               body: TransactionDetailDrawer(
                 orderId: 'ORD-501',
                 statusLabel: 'Settled',
-                operatorId: 'OP-09',
+                operatorId: 'op-cashier-01',
                 timestampLabel: '14:22 WITA',
                 railLabel: 'EDC Card',
                 maskedPan: '**** 4242',
@@ -63,7 +63,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Double-Entry Verification (Balanced)'), findsOneWidget);
+        expect(find.text('Ledger Balanced'), findsOneWidget);
+        expect(find.text('Double-Entry Verification (Balanced)'), findsNothing);
+        expect(find.text('Payment Details'), findsOneWidget);
+        expect(find.textContaining('op-cashier-01'), findsNothing);
         final cta = find.byKey(const ValueKey<String>('drawer-reversal-cta'));
         await tester.ensureVisible(cta);
         await tester.pumpAndSettle();

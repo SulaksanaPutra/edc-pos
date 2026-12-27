@@ -1,6 +1,5 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:flutter/material.dart';
 
@@ -35,82 +34,33 @@ class SupervisorConsoleShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final batchLabel = batchSettled
-        ? 'Batch #$batchNumber · Settled'
-        : 'Batch #$batchNumber · Open';
-    final badgeLabel = openExceptionCount == 1 ? '1 Exception' : '$openExceptionCount Exceptions';
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AegisSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          AegisSurfaceCard(
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AegisSpacing.sm,
-              runSpacing: AegisSpacing.sm,
-              children: <Widget>[
-                OutlinedButton.icon(
-                  key: const ValueKey<String>('supervisor-back-register-btn'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(120, 48),
-                    shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                    foregroundColor: AegisColors.onSurface,
-                  ),
-                  onPressed: onBackToRegister,
-                  icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                  label: const Text('Register'),
-                ),
-                Text(
-                  'Supervisor Console',
-                  style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-                ),
-                DecoratedBox(
-                  key: const ValueKey<String>('supervisor-batch-pill'),
-                  decoration: BoxDecoration(
-                    color: batchSettled
-                        ? AegisColors.successContainer
-                        : AegisColors.warningContainer,
-                    borderRadius: AegisRadii.pillRadius,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AegisSpacing.sm,
-                      vertical: AegisSpacing.xs,
-                    ),
-                    child: Text(
-                      '$batchLabel · $badgeLabel',
-                      style: AegisTypography.labelMd.copyWith(
-                        color: batchSettled
-                            ? AegisColors.onSuccessContainer
-                            : AegisColors.onWarningContainer,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisSegmentedControl<SupervisorTab>(
-            selectedValue: activeTab,
-            onChanged: onSelectTab,
-            semanticLabel: 'Supervisor console sections',
-            options: <AegisSegmentOption<SupervisorTab>>[
-              for (final tab in SupervisorTab.values)
-                AegisSegmentOption<SupervisorTab>(
-                  value: tab,
-                  itemKey: ValueKey<String>('supervisor-tab-${tab.name}'),
-                  label: _tabLabel(tab),
-                ),
-            ],
-          ),
-          const SizedBox(height: AegisSpacing.md),
-          tabContent,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AegisTopStatusBar.supervisorConsole(
+          title: 'Supervisor Console',
+          batchNumber: batchNumber,
+          isBatchOpen: !batchSettled,
+          tabs: <AegisSegmentOption<String>>[
+            for (final tab in SupervisorTab.values)
+              AegisSegmentOption<String>(
+                value: tab.name,
+                itemKey: ValueKey<String>('supervisor-tab-${tab.name}'),
+                label: _tabLabel(tab),
+              ),
+          ],
+          selectedTabValue: activeTab.name,
+          onBackToRegister: onBackToRegister,
+          onTabChanged: (value) {
+            final match = SupervisorTab.values.firstWhere(
+              (tab) => tab.name == value,
+              orElse: () => activeTab,
+            );
+            onSelectTab(match);
+          },
+        ),
+        Expanded(child: tabContent),
+      ],
     );
   }
 }

@@ -50,6 +50,8 @@ void main() {
 
         expect(find.text('Double-Payment Guard Active'), findsOneWidget);
         expect(find.text('Auto-Refund'), findsOneWidget);
+        expect(find.textContaining('webhook'), findsNothing);
+        expect(find.textContaining('post-expiry'), findsNothing);
 
         final cta = find.byKey(const ValueKey<String>('exception-cta-EXC-01'));
         await tester.ensureVisible(cta);

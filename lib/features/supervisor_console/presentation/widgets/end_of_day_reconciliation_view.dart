@@ -44,9 +44,9 @@ class EndOfDayReconciliationView extends StatelessWidget {
         builder: (context, constraints) {
           final isTablet = constraints.maxWidth >= AegisSpacing.tabletBreakpoint - 64;
           final kpiCards = <Widget>[
-            _SourceSummaryCard(label: 'Local Register', amountMinor: localWalTotalMinor),
-            _SourceSummaryCard(label: 'EDC Terminal Batch', amountMinor: edcBatchTotalMinor),
-            _SourceSummaryCard(label: 'Acquirer Settlement', amountMinor: acquirerTotalMinor),
+            _SourceSummaryCard(label: 'Register Total', amountMinor: localWalTotalMinor),
+            _SourceSummaryCard(label: 'Card Terminal Total', amountMinor: edcBatchTotalMinor),
+            _SourceSummaryCard(label: 'Bank Settlement Total', amountMinor: acquirerTotalMinor),
           ];
 
           final cashDrawerCard = AegisInsetContainer(
@@ -89,7 +89,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Text(
-                      'Cash Variance',
+                      'Difference',
                       style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
                     ),
                     AegisCurrencyText(
@@ -105,15 +105,15 @@ class EndOfDayReconciliationView extends StatelessWidget {
           final matchBanner = AegisCalloutBanner(
             key: const ValueKey<String>('eod-reconciliation-banner'),
             tone: cleanMatch ? AegisCalloutTone.success : AegisCalloutTone.warning,
-            title: cleanMatch ? '3-Way Match Verified' : '3-Way Discrepancy Detected',
+            title: cleanMatch ? 'Totals Match' : 'Totals Do Not Match',
             message: cleanMatch
-                ? 'Register, EDC batch, and acquirer totals match.'
-                : 'Missing RRNs: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
+                ? 'Register, card terminal, and bank settlement totals match.'
+                : 'Missing references: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
           );
 
           final settleButton = AegisPrimaryButton(
             key: const ValueKey<String>('eod-settle-batch-btn'),
-            label: 'Settle Batch #$batchNumber & Close Shift',
+            label: 'Close Batch #$batchNumber & End Shift',
             onPressed: canSettleBatch ? onSettleBatch : null,
           );
 
@@ -182,12 +182,12 @@ class _SourceSummaryCard extends StatelessWidget {
           children: <Widget>[
             Text(
               label,
-              style: AegisTypography.labelSm.copyWith(color: AegisColors.onSurfaceVariant),
+              style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
             ),
             const SizedBox(height: AegisSpacing.xs),
             AegisCurrencyText(
               amountMinor: amountMinor,
-              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+              style: AegisTypography.headlineMd.copyWith(color: AegisColors.onSurface),
             ),
           ],
         ),
