@@ -56,8 +56,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Conservation Verified · Net Delta 0'), findsOneWidget);
-        expect(find.text('LEDGER_HEAD #3'), findsOneWidget);
+        expect(find.text('Ledger Balanced'), findsOneWidget);
+        expect(find.text('Total debits equal total credits (difference: Rp 0).'), findsOneWidget);
+        expect(find.text('Latest Entry #3'), findsOneWidget);
+        expect(find.textContaining('LEDGER_HEAD'), findsNothing);
+        expect(find.textContaining('SUM(DR)'), findsNothing);
+        expect(find.textContaining('SUM(CR)'), findsNothing);
+        expect(find.textContaining('CoA'), findsNothing);
 
         final backBtn = find.byKey(const ValueKey<String>('ledger-back-register-btn'));
         await tester.ensureVisible(backBtn);
@@ -76,4 +81,53 @@ void main() {
       },
     );
   }
+
+  testWidgets('renders empty state and unbalanced copy clearly', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: LedgerLiveViewer(
+            ledgerHeadSequence: 0,
+            rows: const <LiveLedgerRow>[],
+            onBackToRegister: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Latest Entry #0'), findsOneWidget);
+    expect(
+      find.text('No ledger entries yet. Complete a transaction to see entries here.'),
+      findsOneWidget,
+    );
+    expect(find.text('Ledger Balanced'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: LedgerLiveViewer(
+            ledgerHeadSequence: 1,
+            rows: const <LiveLedgerRow>[
+              LiveLedgerRow(
+                sequence: 1,
+                accountCode: '1010',
+                accountName: 'CASH',
+                debitMinor: 11000,
+                creditMinor: 0,
+                entryHashPrefix: 'a1b2c3d4',
+              ),
+            ],
+            onBackToRegister: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ledger Out of Balance'), findsOneWidget);
+    expect(find.text('Debits and credits differ by Rp 11.000.'), findsOneWidget);
+  });
 }

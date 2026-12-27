@@ -31,7 +31,9 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
         totalSteps: snapshot.totalSteps,
         operatorCount: snapshot.operatorCount,
         catalogItemCount: snapshot.catalogItemCount,
-        errorMessage: snapshot.errorMessage,
+        errorMessage: snapshot.errorMessage == null
+            ? null
+            : _friendlyErrorMessage(snapshot.errorMessage),
         clearErrorMessage: snapshot.errorMessage == null,
       ),
     );
@@ -67,12 +69,12 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
         emit(
           state.copyWith(
             stage: SyncStage.offlineFallback,
-            message: 'Unable to reach BFF API. Retry sync or continue with local database.',
+            message: "Couldn't connect to the server.",
             operatorCount: result.operatorCount,
             catalogItemCount: result.catalogItemCount,
             isReady: false,
             usedOfflineCache: true,
-            errorMessage: result.errorMessage ?? 'API unreachable.',
+            errorMessage: _friendlyErrorMessage(result.errorMessage),
           ),
         );
       }
@@ -83,9 +85,9 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
       emit(
         state.copyWith(
           stage: SyncStage.failed,
-          message: 'Terminal bootstrap encountered an error.',
+          message: "Couldn't connect to the server.",
           isReady: false,
-          errorMessage: error.toString(),
+          errorMessage: _friendlyErrorMessage(error.toString()),
         ),
       );
     }
@@ -99,6 +101,16 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
     }
     _masterDataSync.startRealtimeSync(pollInterval: _pollInterval);
     emit(state.copyWith(isReady: true, usedOfflineCache: true));
+  }
+
+  static String _friendlyErrorMessage(String? rawError) {
+    final normalized = (rawError ?? '').toLowerCase();
+    if (normalized.contains('timeout') ||
+        normalized.contains('timed out') ||
+        normalized.contains('504')) {
+      return 'Connection timed out. Check your internet connection and try again, or continue working offline.';
+    }
+    return 'Check your internet connection and try again, or continue working offline.';
   }
 
   @override

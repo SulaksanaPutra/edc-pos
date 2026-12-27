@@ -5,7 +5,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:flutter/material.dart';
 
 /// Canonical Screen 02H Choose Payment Method modal (`#52`) enforcing
@@ -97,26 +96,19 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
   @override
   Widget build(BuildContext context) {
     final edcEnabled = widget.isEdcConnected && (widget.isOnline || !widget.isOfflineCapReached);
-    final edcSubtitle = !widget.isEdcConnected
+    final String? edcSubtitle = !widget.isEdcConnected
         ? 'PAX A920 Disconnected'
-        : (!widget.isOnline
-              ? (widget.isOfflineCapReached
-                    ? 'Offline Mode · Offline Cap Reached'
-                    : 'PAX A920 Offline Mode')
-              : 'PAX A920 Ready');
+        : (!widget.isOnline && widget.isOfflineCapReached
+              ? 'Offline Mode · Offline Cap Reached'
+              : null);
 
     final qrisEnabled = widget.isOnline;
-    final qrisSubtitle = widget.isOnline
-        ? 'Instant QRIS & E-Wallet verification'
-        : 'Unavailable while offline';
+    final String? qrisSubtitle = widget.isOnline ? null : 'Unavailable while offline';
 
     final cashEnabled = !widget.isGuestSelfCheckout;
-    final cashRoundedTotal = widget.totalDueMinor + widget.cashRoundingDeltaMinor;
-    final cashSubtitle = widget.isGuestSelfCheckout
+    final String? cashSubtitle = widget.isGuestSelfCheckout
         ? 'Cashless rails only in Self-Checkout mode'
-        : widget.cashRoundingDeltaMinor == 0
-        ? 'Exact amount, no rounding adjustment'
-        : 'Cash rounding (50 IDR): ${IdrFormatter.format(cashRoundedTotal)}';
+        : null;
 
     final isCustomer = widget.isGuestSelfCheckout;
 
@@ -134,7 +126,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    isCustomer ? 'TOTAL TO PAY' : 'TOTAL DUE · ORDER ${widget.orderNumber}',
+                    isCustomer ? 'TOTAL TO PAY' : 'ORDER ${widget.orderNumber}',
                     style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
                   ),
                   const SizedBox(height: AegisSpacing.xs),
@@ -151,7 +143,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               key: const ValueKey<String>('tender-option-edc'),
               icon: Icons.credit_card_rounded,
               title: isCustomer ? 'Card (Tap or Insert)' : 'EDC Card (Chip or Tap)',
-              subtitle: isCustomer ? 'Debit or credit card on the reader' : edcSubtitle,
+              subtitle: edcSubtitle,
               enabled: edcEnabled,
               onTap: () => _handleSelect(TenderType.edcCard),
             ),
@@ -160,7 +152,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               key: const ValueKey<String>('tender-option-qris'),
               icon: Icons.qr_code_2_rounded,
               title: isCustomer ? 'QRIS / E-Wallet' : 'Dynamic QRIS / E-Wallet',
-              subtitle: isCustomer ? 'Scan QR with your banking or wallet app' : qrisSubtitle,
+              subtitle: qrisSubtitle,
               enabled: qrisEnabled,
               onTap: () => _handleSelect(TenderType.qris),
             ),
@@ -204,24 +196,25 @@ class _TenderOptionCard extends StatelessWidget {
   const _TenderOptionCard({
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.enabled,
     required this.onTap,
+    this.subtitle,
     super.key,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool enabled;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final activeSubtitle = subtitle;
     return Semantics(
       button: true,
       enabled: enabled,
-      label: '$title, $subtitle',
+      label: activeSubtitle == null ? title : '$title, $activeSubtitle',
       child: Material(
         color: enabled ? AegisColors.surfaceContainer : AegisColors.surfaceSubtle,
         shape: const RoundedRectangleBorder(
@@ -256,11 +249,13 @@ class _TenderOptionCard extends StatelessWidget {
                           title,
                           style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
                         ),
-                        const SizedBox(height: AegisSpacing.xs),
-                        Text(
-                          subtitle,
-                          style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
-                        ),
+                        if (activeSubtitle != null) ...<Widget>[
+                          const SizedBox(height: AegisSpacing.xs),
+                          Text(
+                            activeSubtitle,
+                            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                          ),
+                        ],
                       ],
                     ),
                   ),

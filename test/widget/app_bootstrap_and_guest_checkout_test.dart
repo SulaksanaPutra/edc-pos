@@ -123,18 +123,19 @@ void main() {
 
     expect(find.byKey(const ValueKey<String>('bootstrap-progress-bar')), findsOneWidget);
     expect(find.text('Terminal Provisioning & Sync'), findsOneWidget);
+    expect(find.byIcon(Icons.point_of_sale_rounded), findsNothing);
     expect(becameReady, isFalse);
 
     sync.emitProgress(
       const SyncProgressSnapshot(
         stage: SyncStage.fetchingCatalog,
-        message: 'Fetching product catalog from BFF API...',
+        message: 'Syncing product catalog...',
         completedSteps: 4,
         totalSteps: 5,
       ),
     );
     await tester.pump();
-    expect(find.text('Fetching product catalog from BFF API...'), findsOneWidget);
+    expect(find.text('Syncing product catalog...'), findsOneWidget);
 
     completer.complete(
       const SyncResult(
@@ -147,6 +148,64 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(becameReady, isTrue);
+    expect(sync.realtimeStarted, isTrue);
+  });
+
+  testWidgets('AppBootstrapScreen hides cashier icon and simplifies sync warning copy', (
+    tester,
+  ) async {
+    final completer = Completer<SyncResult>();
+    final sync = _ControlledMasterDataSync(provisionCompleter: completer);
+    addTearDown(sync.dispose);
+    var becameReady = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: BlocProvider<AppBootstrapCubit>(
+          create: (_) {
+            final cubit = AppBootstrapCubit(masterDataSync: sync);
+            unawaited(cubit.startBootstrap());
+            return cubit;
+          },
+          child: AppBootstrapScreen(
+            environmentLabel: 'STAGING',
+            onBootstrapReady: () => becameReady = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    completer.complete(
+      const SyncResult(
+        succeeded: false,
+        usedOfflineCache: true,
+        operatorCount: 2,
+        catalogItemCount: 12,
+        syncedAtMs: 1000,
+        errorMessage: 'Connection timed out while fetching master data (BFF 504).',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.point_of_sale_rounded), findsNothing);
+    expect(find.textContaining('BFF'), findsNothing);
+    expect(find.textContaining('504'), findsNothing);
+    expect(find.textContaining('endpoint'), findsNothing);
+    expect(find.textContaining('master data'), findsNothing);
+    expect(find.text("Couldn't connect to the server."), findsOneWidget);
+    expect(find.text('Connection Timed Out'), findsOneWidget);
+    expect(
+      find.text('Check your internet connection and try again, or continue working offline.'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry Sync'), findsOneWidget);
+    expect(find.text('Continue Offline'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('bootstrap-continue-offline-button')));
+    await tester.pumpAndSettle();
     expect(becameReady, isTrue);
     expect(sync.realtimeStarted, isTrue);
   });

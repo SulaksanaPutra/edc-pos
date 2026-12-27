@@ -2,6 +2,7 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
+import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:aegistill_mpos/features/chaos_console/application/live_ledger_row.dart';
 import 'package:flutter/material.dart';
 
@@ -48,48 +49,59 @@ class LedgerLiveViewer extends StatelessWidget {
                 label: const Text('Register'),
               ),
               Text(
-                'LEDGER_HEAD #$ledgerHeadSequence',
+                'Latest Entry #$ledgerHeadSequence',
                 style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurface),
               ),
             ],
           ),
           const SizedBox(height: AegisSpacing.md),
           AegisSurfaceCard(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columns: const <DataColumn>[
-                  DataColumn(label: Text('Seq')),
-                  DataColumn(label: Text('Account')),
-                  DataColumn(label: Text('Debit')),
-                  DataColumn(label: Text('Credit')),
-                  DataColumn(label: Text('SHA-256')),
-                ],
-                rows: <DataRow>[
-                  for (final row in rows)
-                    DataRow(
-                      cells: <DataCell>[
-                        DataCell(Text('#${row.sequence}')),
-                        DataCell(Text('${row.accountCode}-${row.accountName}')),
-                        DataCell(AegisCurrencyText(amountMinor: row.debitMinor)),
-                        DataCell(AegisCurrencyText(amountMinor: row.creditMinor)),
-                        DataCell(Text(row.entryHashPrefix)),
+            child: rows.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AegisSpacing.md,
+                      vertical: AegisSpacing.lg,
+                    ),
+                    child: Text(
+                      'No ledger entries yet. Complete a transaction to see entries here.',
+                      key: const ValueKey<String>('ledger-empty-state-text'),
+                      textAlign: TextAlign.center,
+                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      columns: const <DataColumn>[
+                        DataColumn(label: Text('Seq')),
+                        DataColumn(label: Text('Account')),
+                        DataColumn(label: Text('Debit')),
+                        DataColumn(label: Text('Credit')),
+                        DataColumn(label: Text('SHA-256')),
+                      ],
+                      rows: <DataRow>[
+                        for (final row in rows)
+                          DataRow(
+                            cells: <DataCell>[
+                              DataCell(Text('#${row.sequence}')),
+                              DataCell(Text('${row.accountCode}-${row.accountName}')),
+                              DataCell(AegisCurrencyText(amountMinor: row.debitMinor)),
+                              DataCell(AegisCurrencyText(amountMinor: row.creditMinor)),
+                              DataCell(Text(row.entryHashPrefix)),
+                            ],
+                          ),
                       ],
                     ),
-                ],
-              ),
-            ),
+                  ),
           ),
           const SizedBox(height: AegisSpacing.md),
           AegisCalloutBanner(
             key: const ValueKey<String>('ledger-conservation-banner'),
             tone: balanced ? AegisCalloutTone.success : AegisCalloutTone.warning,
-            title: balanced
-                ? 'Conservation Verified · Net Delta 0'
-                : 'Conservation Violation Detected',
+            title: balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',
             message: balanced
-                ? 'SUM(DR) equals SUM(CR) across all canonical 8-account CoA entries.'
-                : 'Non-zero ledger delta detected: $deltaMinor minor units.',
+                ? 'Total debits equal total credits (difference: Rp 0).'
+                : 'Debits and credits differ by ${IdrFormatter.format(deltaMinor.abs())}.',
           ),
         ],
       ),

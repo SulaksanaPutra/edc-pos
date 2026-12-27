@@ -34,6 +34,17 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('STAGING / CHAOS MODE ONLY · DISABLED IN PRODUCTION'), findsOneWidget);
+        expect(find.text('Simulated test environment · No real charges'), findsOneWidget);
+        expect(find.text('Simulated Faults (1/15 Active)'), findsOneWidget);
+        expect(find.text('Event Log'), findsOneWidget);
+        expect(find.textContaining('MOCK_HAL_V2'), findsNothing);
+        expect(find.textContaining('Fault Injection Latches'), findsNothing);
+        expect(find.textContaining('Sanitized FSM Telemetry Stream'), findsNothing);
+        for (final fault in StagingChaosCockpit.faultCatalog) {
+          final desc = StagingChaosCockpit.faultDescriptions[fault];
+          expect(desc, isNotNull);
+          expect(find.text(desc!), findsOneWidget);
+        }
 
         final resetBtn = find.byKey(const ValueKey<String>('chaos-reset-db-btn'));
         await tester.ensureVisible(resetBtn);
