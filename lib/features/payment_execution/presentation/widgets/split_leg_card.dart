@@ -20,15 +20,38 @@ class _SplitLegCard extends StatefulWidget {
 }
 
 class _SplitLegCardState extends State<_SplitLegCard> {
+  static const int _maxDigits = 10;
+
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
+  String _rawDigits = '0';
   bool _isFocused = false;
 
   @override
   void initState() {
     super.initState();
-    _controller.text = '${widget.leg.amountMinor}';
+    _rawDigits = widget.leg.amountMinor >= 0 ? widget.leg.amountMinor.toString() : '0';
+    _syncController();
     _focusNode.addListener(_onFocusChanged);
+  }
+
+  String _formatDigits(String rawDigits) {
+    if (rawDigits.isEmpty) {
+      return '';
+    }
+    final parsed = int.tryParse(rawDigits);
+    if (parsed == null || parsed < 0) {
+      return rawDigits;
+    }
+    return IdrFormatter.format(parsed).replaceFirst('Rp ', '');
+  }
+
+  void _syncController() {
+    final formatted = _formatDigits(_rawDigits);
+    _controller.value = TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
   }
 
   void _onFocusChanged() {
@@ -39,39 +62,32 @@ class _SplitLegCardState extends State<_SplitLegCard> {
   }
 
   void _appendDigits(String digits) {
-    final current = _controller.text.trim();
-    final base = current == '0' ? '' : current;
-    final next = '$base$digits';
-    if (next.length > 10) {
+    if (!RegExp(r'^\d+$').hasMatch(digits)) {
       return;
     }
-    _controller.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(offset: next.length),
-    );
-    widget.onAmountChanged(int.tryParse(next) ?? 0);
+    final base = _rawDigits == '0' ? '' : _rawDigits;
+    final normalized = '$base$digits'.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    if (normalized.length > _maxDigits) {
+      return;
+    }
+    _rawDigits = normalized;
+    _syncController();
+    widget.onAmountChanged(int.tryParse(_rawDigits) ?? 0);
   }
 
   void _backspace() {
-    final current = _controller.text;
-    final next = current.length <= 1 ? '0' : current.substring(0, current.length - 1);
-    _controller.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(offset: next.length),
-    );
-    widget.onAmountChanged(int.tryParse(next) ?? 0);
+    _rawDigits = _rawDigits.length <= 1 ? '0' : _rawDigits.substring(0, _rawDigits.length - 1);
+    _syncController();
+    widget.onAmountChanged(int.tryParse(_rawDigits) ?? 0);
   }
 
   @override
   void didUpdateWidget(covariant _SplitLegCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final currentParsed = int.tryParse(_controller.text) ?? 0;
+    final currentParsed = int.tryParse(_rawDigits) ?? 0;
     if (currentParsed != widget.leg.amountMinor) {
-      final nextText = '${widget.leg.amountMinor}';
-      _controller.value = TextEditingValue(
-        text: nextText,
-        selection: TextSelection.collapsed(offset: nextText.length),
-      );
+      _rawDigits = widget.leg.amountMinor >= 0 ? widget.leg.amountMinor.toString() : '0';
+      _syncController();
     }
   }
 
@@ -114,14 +130,12 @@ class _SplitLegCardState extends State<_SplitLegCard> {
             key: ValueKey<String>('leg-amount-${widget.leg.id}'),
             controller: _controller,
             focusNode: _focusNode,
+            readOnly: true,
             keyboardType: TextInputType.none,
+            enableInteractiveSelection: false,
+            showCursor: false,
             scrollPadding: const EdgeInsets.only(bottom: 96),
-            inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(labelText: 'Leg Amount (IDR)'),
-            onChanged: (value) {
-              final parsed = int.tryParse(value) ?? 0;
-              widget.onAmountChanged(parsed);
-            },
+            decoration: const InputDecoration(labelText: 'Amount', prefixText: 'Rp '),
           ),
           if (_isFocused) ...<Widget>[
             const SizedBox(height: AegisSpacing.sm),

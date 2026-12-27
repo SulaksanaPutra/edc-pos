@@ -59,7 +59,7 @@ class TerminalIntegritySnapshot {
         : IntegrityCheckStatus.warning;
   }
 
-  /// Integer-only formatted clock drift string (e.g. `Synced · ±0.2s`).
+  /// Integer-only formatted clock drift string (e.g. `Synced · +/-0.2s`).
   String get clockSyncLabel {
     if (isChecking) {
       return 'Checking...';
@@ -70,7 +70,7 @@ class TerminalIntegritySnapshot {
     }
     final seconds = absMs ~/ 1000;
     final tenths = (absMs % 1000) ~/ 100;
-    return 'Synced · ±$seconds.${tenths}s';
+    return 'Synced · +/-$seconds.${tenths}s';
   }
 
   /// Human-readable WAL journal status label without file offsets.

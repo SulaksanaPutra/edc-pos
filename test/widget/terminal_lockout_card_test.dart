@@ -56,8 +56,12 @@ void main() {
         onScan: () {},
       );
 
-      expect(find.text('Terminal Temporarily Locked'), findsOneWidget);
+      expect(find.text('Terminal Locked'), findsOneWidget);
+      expect(find.text('Too many wrong PINs. Try again in 5 minutes.'), findsOneWidget);
       expect(find.text('04:59'), findsOneWidget);
+      expect(find.textContaining('monotonic'), findsNothing);
+      expect(find.textContaining('Monotonic'), findsNothing);
+      expect(find.byType(Icon), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('lockout-hero-countdown')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('scan-supervisor-override-btn')), findsNothing);
 
@@ -68,6 +72,29 @@ void main() {
       } finally {
         semantics.dispose();
       }
+    });
+
+    testWidgets('renders 30s cooldown with concise copy and single icon', (tester) async {
+      await pumpCard(
+        tester,
+        viewport: const Size(1180, 820),
+        state: const PinLockoutState(
+          consecutiveFailures: 4,
+          tier: PinLockoutTier.cooldown30s,
+          lockoutUntilMonotonicMs: 130000,
+          remainingMs: 28000,
+        ),
+        onScan: () {},
+      );
+
+      expect(find.text('Too Many Attempts'), findsOneWidget);
+      expect(find.text('Try again when the timer ends.'), findsOneWidget);
+      expect(find.text('00:28'), findsOneWidget);
+      expect(find.textContaining('monotonic'), findsNothing);
+      expect(find.textContaining('Monotonic'), findsNothing);
+      expect(find.byType(Icon), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('lockout-hero-countdown')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('scan-supervisor-override-btn')), findsNothing);
     });
 
     testWidgets(
@@ -85,8 +112,12 @@ void main() {
           onScan: () => scanTapped++,
         );
 
-        expect(find.text('Terminal Hard Lockdown'), findsOneWidget);
-        expect(find.text('Supervisor Override Required'), findsOneWidget);
+        expect(find.text('Terminal Locked'), findsOneWidget);
+        expect(find.text('Supervisor QR required to unlock (TERM-JKT-01).'), findsOneWidget);
+        expect(find.text('Supervisor Override Required'), findsNothing);
+        expect(find.byKey(const ValueKey<String>('hard-lockdown-banner')), findsNothing);
+        expect(find.textContaining('cryptographically signed'), findsNothing);
+        expect(find.text('Scan Override QR'), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('lockout-hero-countdown')), findsNothing);
         expect(find.byKey(const ValueKey<String>('override-error-banner')), findsOneWidget);
 

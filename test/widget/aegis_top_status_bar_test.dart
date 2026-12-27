@@ -83,9 +83,13 @@ void main() {
 
       expect(find.text('2 Exceptions'), findsOneWidget);
       expect(find.text('Offline · 3 Queued'), findsOneWidget);
+      expect(find.text('System Ready'), findsNothing);
+      expect(find.text('EDC'), findsNothing);
+      expect(find.text('Printer'), findsNothing);
+      expect(find.byKey(const ValueKey<String>('session-health-alert-indicator')), findsNothing);
 
       final pills = tester.widgetList<AegisStatusPill>(find.byType(AegisStatusPill)).toList();
-      expect(pills, hasLength(5));
+      expect(pills, hasLength(2));
       for (final pill in pills) {
         expect(pill.showDot, isFalse);
         expect(pill.isLive, isTrue);
@@ -98,12 +102,6 @@ void main() {
         find.widgetWithText(AegisStatusPill, 'Offline · 3 Queued'),
       );
       expect(offlinePill.tone, AegisStatusTone.neutral);
-      for (final label in const <String>['System Ready', 'EDC', 'Printer']) {
-        final pill = tester.widget<AegisStatusPill>(
-          find.widgetWithText(AegisStatusPill, label),
-        );
-        expect(pill.tone, AegisStatusTone.neutral);
-      }
 
       await tester.tap(find.text('Dummy Store'));
       await tester.tap(find.text('2 Exceptions'));
@@ -113,6 +111,50 @@ void main() {
       expect(sessionTaps, 1);
       expect(excTaps, 1);
       expect(queueTaps, 1);
+    });
+
+    testWidgets('activeRegister surfaces session trigger alert indicator for health faults', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const AegisTopStatusBar.activeRegister(
+            storeName: 'Dummy Store',
+            registerLabel: 'Register 01',
+            cashierShortName: 'Ayu P.',
+          ),
+          width: 390,
+        ),
+      );
+      expect(find.byType(AegisStatusPill), findsNothing);
+      expect(find.byKey(const ValueKey<String>('session-health-alert-indicator')), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        _wrap(
+          const AegisTopStatusBar.activeRegister(
+            storeName: 'Dummy Store',
+            registerLabel: 'Register 01',
+            cashierShortName: 'Ayu P.',
+            printerStatusTone: AegisStatusTone.warning,
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey<String>('session-health-alert-indicator')), findsOneWidget);
+      expect(find.text('Printer'), findsNothing);
+
+      await tester.pumpWidget(
+        _wrap(
+          const AegisTopStatusBar.activeRegister(
+            storeName: 'Dummy Store',
+            registerLabel: 'Register 01',
+            cashierShortName: 'Ayu P.',
+            edcStatusTone: AegisStatusTone.critical,
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey<String>('session-health-alert-indicator')), findsOneWidget);
+      expect(find.text('EDC'), findsNothing);
     });
 
     testWidgets('paymentExecution locks back navigation when isBackLocked is true', (tester) async {
