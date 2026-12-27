@@ -9,9 +9,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Sticky 64dp+ handheld Bottom Cart Dock for Screen 02A (`< 900dp`, `#44`).
 class PosBottomCartDock extends StatelessWidget {
-  const PosBottomCartDock({required this.onReviewCart, super.key});
+  const PosBottomCartDock({required this.onReviewCart, this.isSelfCheckout = false, super.key});
 
   final VoidCallback onReviewCart;
+  final bool isSelfCheckout;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +52,7 @@ class PosBottomCartDock extends StatelessWidget {
                 width: 156,
                 child: AegisPrimaryButton(
                   key: const ValueKey<String>('pos-review-cart-btn'),
-                  label: 'Review Cart',
+                  label: isSelfCheckout ? 'View Basket & Pay' : 'Review Cart',
                   enableTapGuard: false,
                   onPressed: onReviewCart,
                 ),

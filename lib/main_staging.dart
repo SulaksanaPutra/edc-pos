@@ -7,6 +7,7 @@ import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/aegis_app.dart';
 import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
+import 'package:aegistill_mpos/domain/enums/access_mode.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
@@ -29,6 +30,8 @@ Future<void> main() async {
     navGuard: navGuard,
     environmentLabel: 'STAGING',
     chaosEnabled: kEnableChaos,
+    initialLocation: AegisRoutes.register,
+    initialAccessMode: AccessMode.selfCheckout,
     locator: sl,
     chaosRouteBuilder: kEnableChaos
         ? (context) => _StagingChaosRouteHost(

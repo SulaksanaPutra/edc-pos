@@ -1,7 +1,9 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/layout/aegis_responsive_scaffold.dart';
 import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
+import 'package:aegistill_mpos/domain/enums/access_mode.dart';
 import 'package:aegistill_mpos/features/pos_register/application/register_workspace_mode.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -32,6 +34,9 @@ class PosRegisterScreen extends StatefulWidget {
     this.printerStatusLabel = 'Printer',
     this.printerStatusTone = AegisStatusTone.ready,
     this.inventoryTrackingEnabled = false,
+    this.accessMode = AccessMode.cashierAdmin,
+    this.onRequestAssistance,
+    this.onStaffLogin,
     this.onSessionTap,
     this.onTitleTap,
     this.onExceptionTap,
@@ -59,6 +64,9 @@ class PosRegisterScreen extends StatefulWidget {
   final String printerStatusLabel;
   final AegisStatusTone printerStatusTone;
   final bool inventoryTrackingEnabled;
+  final AccessMode accessMode;
+  final VoidCallback? onRequestAssistance;
+  final VoidCallback? onStaffLogin;
   final VoidCallback? onSessionTap;
   final VoidCallback? onTitleTap;
   final VoidCallback? onExceptionTap;
@@ -108,6 +116,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
               child: BlocProvider<CartBloc>.value(
                 value: cartBloc,
                 child: AegisCartPanel(
+                  accessMode: widget.accessMode,
                   orderNumber: widget.orderNumber,
                   onOpenHeldOrders: widget.onOpenHeldOrders,
                   onTaxInfoPressed: widget.onTaxInfoPressed,
@@ -127,42 +136,53 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   Widget build(BuildContext context) {
     final cartBloc = context.read<CartBloc>();
     final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
+    final isSelfCheckout = widget.accessMode.isSelfCheckout;
+
+    final topBar = isSelfCheckout
+        ? _SelfCheckoutWelcomeBar(
+            storeName: widget.storeName,
+            onRequestAssistance: widget.onRequestAssistance,
+            onStaffLogin: widget.onStaffLogin ?? widget.onSessionTap,
+          )
+        : AegisTopStatusBar.activeRegister(
+            storeName: widget.storeName,
+            registerLabel: widget.registerLabel,
+            cashierShortName: widget.cashierShortName,
+            exceptionCount: widget.exceptionCount,
+            isOffline: widget.isOffline,
+            offlineQueuedCount: widget.offlineQueuedCount,
+            systemStatusLabel: widget.systemStatusLabel,
+            systemStatusTone: widget.systemStatusTone,
+            edcStatusLabel: widget.edcStatusLabel,
+            edcStatusTone: widget.edcStatusTone,
+            printerStatusLabel: widget.printerStatusLabel,
+            printerStatusTone: widget.printerStatusTone,
+            onSessionTap: widget.onSessionTap,
+            onTitleTap: widget.onTitleTap,
+            onExceptionTap: widget.onExceptionTap,
+            onOfflineQueueTap: widget.onOfflineQueueTap,
+            onSystemStatusTap: widget.onSystemStatusTap,
+            onEdcStatusTap: widget.onEdcStatusTap,
+            onPrinterStatusTap: widget.onPrinterStatusTap,
+          );
 
     return AegisResponsiveScaffold(
       resizeToAvoidBottomInset: !isTablet,
-      topBar: AegisTopStatusBar.activeRegister(
-        storeName: widget.storeName,
-        registerLabel: widget.registerLabel,
-        cashierShortName: widget.cashierShortName,
-        exceptionCount: widget.exceptionCount,
-        isOffline: widget.isOffline,
-        offlineQueuedCount: widget.offlineQueuedCount,
-        systemStatusLabel: widget.systemStatusLabel,
-        systemStatusTone: widget.systemStatusTone,
-        edcStatusLabel: widget.edcStatusLabel,
-        edcStatusTone: widget.edcStatusTone,
-        printerStatusLabel: widget.printerStatusLabel,
-        printerStatusTone: widget.printerStatusTone,
-        onSessionTap: widget.onSessionTap,
-        onTitleTap: widget.onTitleTap,
-        onExceptionTap: widget.onExceptionTap,
-        onOfflineQueueTap: widget.onOfflineQueueTap,
-        onSystemStatusTap: widget.onSystemStatusTap,
-        onEdcStatusTap: widget.onEdcStatusTap,
-        onPrinterStatusTap: widget.onPrinterStatusTap,
-      ),
+      topBar: topBar,
       primaryPane: ValueListenableBuilder<RegisterWorkspaceMode>(
         valueListenable: _modeNotifier,
         builder: (context, mode, _) => PosCatalogWorkspace(
-          mode: mode,
+          mode: isSelfCheckout ? RegisterWorkspaceMode.catalog : mode,
           onModeChanged: (next) => _modeNotifier.value = next,
           onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
           onScanBarcode: widget.onScanBarcode,
           inventoryTrackingEnabled: widget.inventoryTrackingEnabled,
+          isSelfCheckout: isSelfCheckout,
           keypadChild: widget.keypadChild,
         ),
       ),
       secondaryPane: AegisCartPanel(
+        accessMode: widget.accessMode,
         orderNumber: widget.orderNumber,
         onOpenHeldOrders: widget.onOpenHeldOrders,
         onTaxInfoPressed: widget.onTaxInfoPressed,
@@ -170,7 +190,85 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
         onSplitPayment: widget.onSplitPayment,
         onCharge: widget.onCharge,
       ),
-      bottomDock: PosBottomCartDock(onReviewCart: () => _openMobileCartSheet(context)),
+      bottomDock: PosBottomCartDock(
+        isSelfCheckout: isSelfCheckout,
+        onReviewCart: () => _openMobileCartSheet(context),
+      ),
+    );
+  }
+}
+
+class _SelfCheckoutWelcomeBar extends StatelessWidget {
+  const _SelfCheckoutWelcomeBar({
+    required this.storeName,
+    this.onRequestAssistance,
+    this.onStaffLogin,
+  });
+
+  final String storeName;
+  final VoidCallback? onRequestAssistance;
+  final VoidCallback? onStaffLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolvedStore = storeName.trim().isEmpty ? 'AegisTill' : storeName.trim();
+    return Container(
+      key: const ValueKey<String>('self-checkout-welcome-bar'),
+      padding: const EdgeInsets.symmetric(horizontal: AegisSpacing.lg, vertical: AegisSpacing.sm),
+      decoration: const BoxDecoration(
+        color: AegisColors.surfaceContainer,
+        border: Border(bottom: BorderSide(color: AegisColors.outlineVariant)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: GestureDetector(
+              key: const ValueKey<String>('self-checkout-staff-longpress'),
+              onLongPress: onStaffLogin,
+              behavior: HitTestBehavior.opaque,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    'Welcome to $resolvedStore · Self-Checkout',
+                    style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    'Scan or tap your first item to begin',
+                    style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: AegisSpacing.sm),
+          if (onRequestAssistance != null)
+            AegisSecondaryButton(
+              key: const ValueKey<String>('self-checkout-need-help-btn'),
+              label: 'Need Help',
+              leadingIcon: Icons.support_agent_rounded,
+              onPressed: onRequestAssistance,
+            ),
+          if (onStaffLogin != null) ...<Widget>[
+            const SizedBox(width: AegisSpacing.xs),
+            TextButton.icon(
+              key: const ValueKey<String>('self-checkout-staff-login-btn'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: AegisColors.onSurfaceVariant,
+              ),
+              onPressed: onStaffLogin,
+              icon: const Icon(Icons.lock_outline_rounded, size: 18),
+              label: const Text('Staff Login'),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

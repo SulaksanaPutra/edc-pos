@@ -2,6 +2,7 @@ import 'package:aegistill_mpos/core/routing/aegis_app_route_hosts.dart';
 import 'package:aegistill_mpos/core/routing/aegis_route_shell_screen.dart';
 import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
 import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
+import 'package:aegistill_mpos/domain/enums/access_mode.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -15,10 +16,11 @@ GoRouter createAegisRouter({
   required String environmentLabel,
   required bool chaosEnabled,
   String initialLocation = AegisRoutes.boot,
+  AccessMode initialAccessMode = AccessMode.cashierAdmin,
   WidgetBuilder? chaosRouteBuilder,
   GetIt? locator,
 }) {
-  final coordinator = AegisAppRouteCoordinator();
+  final coordinator = AegisAppRouteCoordinator(initialAccessMode: initialAccessMode);
   final routes = <RouteBase>[
     GoRoute(
       path: AegisRoutes.boot,

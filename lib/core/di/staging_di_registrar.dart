@@ -4,6 +4,7 @@ import 'package:aegistill_mpos/adapters/edc/simulated_hal_edc_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
+import 'package:aegistill_mpos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/simulated_connectivity_adapter.dart';
 import 'package:aegistill_mpos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
 import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
@@ -20,6 +21,7 @@ import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
+import 'package:aegistill_mpos/ports/self_checkout_session_port.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:get_it/get_it.dart';
@@ -70,7 +72,10 @@ Future<GetIt> registerStagingDependencies({
   }
   sl
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
-    ..registerSingleton<MasterDataSyncPort>(syncAdapter);
+    ..registerSingleton<MasterDataSyncPort>(syncAdapter)
+    ..registerSingleton<SelfCheckoutSessionPort>(
+      SelfCheckoutBffAdapter(walRepository: walRepository, clock: clock, dio: bffDio),
+    );
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

@@ -1,6 +1,7 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_empty_state.dart';
+import 'package:aegistill_mpos/domain/enums/access_mode.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
@@ -19,11 +20,13 @@ class AegisCartPanel extends StatelessWidget {
     required this.onSplitPayment,
     required this.onCharge,
     super.key,
+    this.accessMode = AccessMode.cashierAdmin,
     this.orderNumber = '#ORD-0001',
     this.onOpenHeldOrders,
     this.onTaxInfoPressed,
   });
 
+  final AccessMode accessMode;
   final String orderNumber;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback? onTaxInfoPressed;
@@ -34,6 +37,7 @@ class AegisCartPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompact = MediaQuery.sizeOf(context).width < AegisSpacing.tabletBreakpoint;
+    final isSelfCheckout = accessMode.isSelfCheckout;
 
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
@@ -52,7 +56,8 @@ class AegisCartPanel extends StatelessWidget {
                 orderNumber: orderNumber,
                 heldOrdersCount: state.heldOrdersCount,
                 hasItems: hasItems,
-                onOpenHeldOrders: onOpenHeldOrders,
+                isSelfCheckout: isSelfCheckout,
+                onOpenHeldOrders: isSelfCheckout ? null : onOpenHeldOrders,
                 onClearCart: () => bloc.add(const CartCleared()),
               ),
               Expanded(
@@ -72,20 +77,28 @@ class AegisCartPanel extends StatelessWidget {
                             lineItem: line,
                             onIncrement: () => bloc.add(CartItemIncremented(line.id)),
                             onDecrement: () => bloc.add(CartItemDecremented(line.id)),
+                            onRemove: isSelfCheckout
+                                ? () => bloc.add(CartItemRemoved(line.id))
+                                : null,
                           );
                         },
                       )
-                    : const AegisEmptyState(
+                    : AegisEmptyState(
                         icon: Icons.shopping_cart_outlined,
-                        title: 'No items in cart',
-                        message: 'Select a product or enter a custom amount to start an order.',
+                        title: isSelfCheckout
+                            ? 'Scan your first item to begin'
+                            : 'No items in cart',
+                        message: isSelfCheckout
+                            ? 'Scan a barcode or tap an item on the left to add it to your basket.'
+                            : 'Select a product or enter a custom amount to start an order.',
                       ),
               ),
               AegisCartSummaryFooter(
                 state: state,
                 isCompact: isCompact,
+                accessMode: accessMode,
                 onDiscountChanged: (mode) => bloc.add(CartDiscountModeChanged(mode)),
-                onTaxInfoPressed: onTaxInfoPressed,
+                onTaxInfoPressed: isSelfCheckout ? null : onTaxInfoPressed,
                 onHoldOrder: onHoldOrder,
                 onSplitPayment: onSplitPayment,
                 onCharge: onCharge,
@@ -104,12 +117,14 @@ class _CartPanelHeader extends StatelessWidget {
     required this.heldOrdersCount,
     required this.hasItems,
     required this.onClearCart,
+    this.isSelfCheckout = false,
     this.onOpenHeldOrders,
   });
 
   final String orderNumber;
   final int heldOrdersCount;
   final bool hasItems;
+  final bool isSelfCheckout;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback onClearCart;
 
@@ -127,16 +142,21 @@ class _CartPanelHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text('Current Order', style: AegisTypography.titleMd),
-                const SizedBox(height: AegisSpacing.xs),
                 Text(
-                  orderNumber,
-                  style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurfaceVariant),
+                  isSelfCheckout ? 'Your Basket' : 'Current Order',
+                  style: AegisTypography.titleMd,
                 ),
+                if (!isSelfCheckout) ...<Widget>[
+                  const SizedBox(height: AegisSpacing.xs),
+                  Text(
+                    orderNumber,
+                    style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurfaceVariant),
+                  ),
+                ],
               ],
             ),
           ),
-          if (onOpenHeldOrders != null)
+          if (!isSelfCheckout && onOpenHeldOrders != null)
             Semantics(
               button: true,
               label: 'Open held orders, $heldOrdersCount held',
@@ -157,7 +177,7 @@ class _CartPanelHeader extends StatelessWidget {
                 ),
               ),
             )
-          else
+          else if (!isSelfCheckout)
             AegisCountBadge(
               label: 'Held ($heldOrdersCount)',
               tone: heldOrdersCount > 0 ? AegisCountBadgeTone.warning : AegisCountBadgeTone.neutral,
@@ -171,7 +191,7 @@ class _CartPanelHeader extends StatelessWidget {
               foregroundColor: AegisColors.onErrorContainer,
               disabledForegroundColor: AegisColors.onSurfaceVariant,
             ),
-            child: const Text('Clear Cart'),
+            child: Text(isSelfCheckout ? 'Start Over' : 'Clear Cart'),
           ),
         ],
       ),

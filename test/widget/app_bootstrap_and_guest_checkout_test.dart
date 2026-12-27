@@ -183,8 +183,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PosRegisterScreen), findsOneWidget);
-    expect(find.textContaining('Guest'), findsWidgets);
     expect(find.textContaining('Self-Checkout'), findsWidgets);
+    expect(find.text('Your Basket'), findsOneWidget);
   });
 
   testWidgets('SqliteReprovisionProgressDialog shows live progress and closes on completion', (

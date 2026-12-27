@@ -471,6 +471,168 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000013",
+      "type": "http",
+      "documentation": "Start a customer SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000013",
+          "body": "{\n  \"sessionId\": \"sco-{{faker 'string.alphanumeric' 8}}\",\n  \"terminalId\": \"{{body 'terminalId' 'KIOSK-SCO-01'}}\",\n  \"status\": \"ACTIVE\",\n  \"assistanceRequested\": false,\n  \"ttlMs\": 900000,\n  \"createdAtServerMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 201,
+          "label": "Self-Checkout Session Started",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000113",
+          "body": "{\n  \"errorCode\": \"KIOSK_UNAVAILABLE\",\n  \"errorMessage\": \"This kiosk is temporarily unavailable. Please ask an attendant.\",\n  \"retryable\": true,\n  \"serverEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 503,
+          "label": "Kiosk Unavailable",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [{ "target": "body", "modifier": "terminalId", "value": "OFFLINE", "invert": false, "operator": "equals" }],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000014",
+      "type": "http",
+      "documentation": "Scan item barcode in active SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions/:sessionId/scan",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000114",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"item\": {\n    \"id\": \"cat-bev-01\",\n    \"sku\": \"{{body 'barcode' 'BEV-ESP'}}\",\n    \"name\": \"Double Espresso\",\n    \"category\": \"BEV\",\n    \"unitPriceMinor\": 32000,\n    \"stockCount\": 120\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Item Found",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000214",
+          "body": "{\n  \"errorCode\": \"ITEM_NOT_FOUND\",\n  \"errorMessage\": \"We could not find that item. Please scan again or tap Need Help.\",\n  \"retryable\": true,\n  \"serverEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "Item Not Found",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [{ "target": "body", "modifier": "barcode", "value": "UNKNOWN", "invert": false, "operator": "equals" }],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000015",
+      "type": "http",
+      "documentation": "Request or resolve attendant assistance in SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions/:sessionId/assistance",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000015",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"terminalId\": \"KIOSK-SCO-01\",\n  \"status\": \"ASSISTANCE_PENDING\",\n  \"assistanceRequested\": true,\n  \"assistanceReason\": \"{{body 'reason' 'Customer requested help'}}\",\n  \"createdAtServerMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Assistance Recorded",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000016",
+      "type": "http",
+      "documentation": "Complete and close active SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions/:sessionId/complete",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000016",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"terminalId\": \"KIOSK-SCO-01\",\n  \"status\": \"COMPLETED\",\n  \"assistanceRequested\": false,\n  \"createdAtServerMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Session Completed",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -521,6 +683,22 @@
     {
       "type": "route",
       "uuid": "10000001-0000-4000-8000-000000000011"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000013"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000014"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000015"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000016"
     }
   ],
   "proxyMode": false,

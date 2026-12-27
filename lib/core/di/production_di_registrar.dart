@@ -7,6 +7,7 @@ import 'package:aegistill_mpos/adapters/edc/platform_channel_edc_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/platform_connectivity_adapter.dart';
+import 'package:aegistill_mpos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:aegistill_mpos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:aegistill_mpos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:aegistill_mpos/adapters/security/platform_attestation_adapter.dart';
@@ -19,6 +20,7 @@ import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
+import 'package:aegistill_mpos/ports/self_checkout_session_port.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -84,7 +86,14 @@ Future<GetIt> registerProductionDependencies({
   }
   sl
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
-    ..registerSingleton<MasterDataSyncPort>(syncAdapter);
+    ..registerSingleton<MasterDataSyncPort>(syncAdapter)
+    ..registerSingleton<SelfCheckoutSessionPort>(
+      SelfCheckoutBffAdapter(
+        walRepository: walRepository,
+        clock: clock,
+        dio: bffBaseUrl.isNotEmpty ? dio : null,
+      ),
+    );
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

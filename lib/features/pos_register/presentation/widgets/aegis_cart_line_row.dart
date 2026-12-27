@@ -11,12 +11,14 @@ class AegisCartLineRow extends StatelessWidget {
     required this.lineItem,
     required this.onIncrement,
     required this.onDecrement,
+    this.onRemove,
     super.key,
   });
 
   final CartLineItem lineItem;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +76,20 @@ class AegisCartLineRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (onRemove != null) ...<Widget>[
+            const SizedBox(width: AegisSpacing.xs),
+            Semantics(
+              button: true,
+              label: 'Remove Item ${lineItem.name}',
+              child: IconButton(
+                key: ValueKey<String>('cart-remove-item-${lineItem.id}'),
+                tooltip: 'Remove Item',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                onPressed: onRemove,
+                icon: const Icon(Icons.delete_outline_rounded, color: AegisColors.onErrorContainer),
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -23,6 +23,7 @@ class PosCatalogWorkspace extends StatefulWidget {
     super.key,
     this.onScanBarcode,
     this.inventoryTrackingEnabled = false,
+    this.isSelfCheckout = false,
     this.keypadChild,
   });
 
@@ -31,6 +32,7 @@ class PosCatalogWorkspace extends StatefulWidget {
   final ValueChanged<CatalogItem> onProductSelected;
   final VoidCallback? onScanBarcode;
   final bool inventoryTrackingEnabled;
+  final bool isSelfCheckout;
   final Widget? keypadChild;
 
   @override
@@ -65,12 +67,15 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
               child: AegisSearchField(
                 key: const ValueKey<String>('pos-catalog-search'),
                 controller: _searchController,
+                hintText: widget.isSelfCheckout
+                    ? 'Search items or scan barcode'
+                    : 'Search items or SKU',
                 onChanged: (value) => catalogBloc.add(CatalogSearchChanged(value)),
                 onClear: () => _clearSearch(catalogBloc),
                 onScanTap: widget.onScanBarcode,
               ),
             ),
-            if (isTablet) ...<Widget>[
+            if (isTablet && !widget.isSelfCheckout) ...<Widget>[
               const SizedBox(width: AegisSpacing.md),
               SizedBox(
                 width: 240,
@@ -94,7 +99,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
             ],
           ],
         ),
-        if (!isTablet) ...<Widget>[
+        if (!isTablet && !widget.isSelfCheckout) ...<Widget>[
           const SizedBox(height: AegisSpacing.sm),
           AegisSegmentedControl<RegisterWorkspaceMode>(
             key: const ValueKey<String>('pos-workspace-mode-switch'),

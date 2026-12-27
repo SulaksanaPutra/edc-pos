@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:aegistill_mpos/core/di/production_di_registrar.dart';
 import 'package:aegistill_mpos/core/routing/aegis_router.dart';
+import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
 import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
 import 'package:aegistill_mpos/core/ui/aegis_app.dart';
+import 'package:aegistill_mpos/domain/enums/access_mode.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
@@ -22,6 +24,8 @@ Future<void> main() async {
     navGuard: sl<SingleFlightNavGuard>(),
     environmentLabel: 'PRODUCTION',
     chaosEnabled: false,
+    initialLocation: AegisRoutes.register,
+    initialAccessMode: AccessMode.selfCheckout,
     locator: sl,
   );
   runApp(

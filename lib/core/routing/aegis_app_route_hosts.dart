@@ -19,8 +19,10 @@ import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
 import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/entities/self_checkout_session.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+import 'package:aegistill_mpos/domain/enums/access_mode.dart';
 import 'package:aegistill_mpos/domain/enums/account_code.dart';
 import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
@@ -72,6 +74,7 @@ import 'package:aegistill_mpos/features/pos_register/presentation/widgets/calcul
 import 'package:aegistill_mpos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
@@ -89,6 +92,7 @@ import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
+import 'package:aegistill_mpos/ports/self_checkout_session_port.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -97,10 +101,14 @@ import 'package:go_router/go_router.dart';
 
 /// Holds transient UI session and checkout handoff state across routes.
 class AegisAppRouteCoordinator {
+  AegisAppRouteCoordinator({AccessMode initialAccessMode = AccessMode.cashierAdmin})
+    : accessMode = initialAccessMode;
+
   ShiftSession? activeShift;
   Operator? activeOperator;
   TerminalConfig? terminalConfig;
-  bool isGuestSelfCheckout = false;
+  AccessMode accessMode;
+  SelfCheckoutSession? activeSelfCheckoutSession;
   CartState? pendingCartState;
   TenderType selectedTender = TenderType.cash;
   bool isSplitCheckout = false;
@@ -112,13 +120,19 @@ class AegisAppRouteCoordinator {
   int nextBatchNumber = 1;
   final List<TransactionHistoryEntry> recordedHistory = <TransactionHistoryEntry>[];
 
+  bool get isGuestSelfCheckout => accessMode.isSelfCheckout;
+  set isGuestSelfCheckout(bool value) {
+    accessMode = value ? AccessMode.selfCheckout : AccessMode.cashierAdmin;
+  }
+
   String get shiftId => activeShift?.id ?? '';
   String get operatorId => activeOperator?.id ?? activeShift?.activeOperatorId ?? '';
 
   void clearSession() {
     activeShift = null;
     activeOperator = null;
-    isGuestSelfCheckout = false;
+    accessMode = AccessMode.cashierAdmin;
+    activeSelfCheckoutSession = null;
     pendingCartState = null;
   }
 
@@ -624,6 +638,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       _terminalId = cachedConfig.terminalId;
     }
     unawaited(_refreshCounters());
+    if (widget.coordinator.accessMode.isSelfCheckout) {
+      unawaited(_ensureSelfCheckoutSession());
+    }
     if (widget.locator.isRegistered<MasterDataSyncPort>()) {
       _syncSubscription = widget.locator<MasterDataSyncPort>().dataChangedStream.listen((_) {
         if (!mounted) {
@@ -676,6 +693,173 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return '${minutes}m ${seconds.toString().padLeft(2, '0')}s';
     }
     return '${seconds}s';
+  }
+
+  Future<void> _ensureSelfCheckoutSession() async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final masterDataSync = widget.locator.isRegistered<MasterDataSyncPort>()
+        ? widget.locator<MasterDataSyncPort>()
+        : null;
+
+    if (widget.coordinator.activeShift == null) {
+      final config = masterDataSync != null
+          ? await masterDataSync.ensureGuestSelfCheckoutReady()
+          : (await wal.getTerminalConfig() ??
+                const TerminalConfig(
+                  terminalId: 'KIOSK-SCO-01',
+                  storeName: 'AegisTill Self-Checkout',
+                  branchCode: 'SCO-01',
+                  registerLabel: 'Self-Checkout',
+                  defaultFloatMinor: 0,
+                ));
+      final guestOperator =
+          masterDataSync?.guestSelfCheckoutOperator ??
+          const Operator(
+            id: '00000000-0000-0000-0000-000000000099',
+            displayName: 'Guest Self-Checkout',
+            shortName: 'Guest',
+            role: OperatorRole.cashier,
+            pinHash: 'guest:self-checkout-no-pin',
+            isActive: false,
+          );
+      final existingShift = await wal.getActiveShift();
+      final ShiftSession shift;
+      if (existingShift != null && existingShift.status != ShiftStatus.closed) {
+        shift = existingShift;
+      } else {
+        shift = ShiftSession(
+          id: 'guest-shift-${clock.monotonicMs}',
+          terminalId: config.terminalId,
+          batchNumber: widget.coordinator.nextBatchNumber,
+          batchStatus: BatchStatus.open,
+          ownerOperatorId: guestOperator.id,
+          activeOperatorId: guestOperator.id,
+          openingFloatMinor: 0,
+          status: ShiftStatus.open,
+          openedAtServerMs: clock.serverSyncedMs,
+          openedAtMonotonicMs: clock.monotonicMs,
+        );
+        await wal.saveShiftSession(shift);
+      }
+      widget.coordinator
+        ..activeShift = shift
+        ..activeOperator = guestOperator
+        ..terminalConfig = config;
+    }
+
+    if (widget.coordinator.activeSelfCheckoutSession == null &&
+        widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
+      final terminalId = widget.coordinator.terminalConfig?.terminalId ?? 'KIOSK-SCO-01';
+      final result = await widget.locator<SelfCheckoutSessionPort>().startSession(
+        terminalId: terminalId,
+      );
+      if (result.isOk) {
+        widget.coordinator.activeSelfCheckoutSession = result.data;
+      }
+    }
+    if (mounted) {
+      setState(() {
+        final cfg = widget.coordinator.terminalConfig;
+        if (cfg != null) {
+          _storeName = cfg.storeName;
+          _registerLabel = cfg.registerLabel;
+          _terminalId = cfg.terminalId;
+        }
+      });
+    }
+  }
+
+  Future<void> _openAssistanceModal(BuildContext context) async {
+    final sessionPort = widget.locator.isRegistered<SelfCheckoutSessionPort>()
+        ? widget.locator<SelfCheckoutSessionPort>()
+        : null;
+    final session = widget.coordinator.activeSelfCheckoutSession;
+
+    await showDialog<void>(
+      context: context,
+      barrierColor: AegisColors.scrim,
+      builder: (dialogContext) => SelfCheckoutAssistanceModal(
+        initialRequested: session?.assistanceRequested ?? false,
+        onRequestHelp: (reason) {
+          if (sessionPort != null && session != null) {
+            unawaited(
+              sessionPort.requestAssistance(sessionId: session.sessionId, reason: reason).then((r) {
+                if (r.isOk) {
+                  widget.coordinator.activeSelfCheckoutSession = r.data;
+                }
+              }),
+            );
+          }
+        },
+        onAttendantUnlock: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(_openStaffOverrideUnlock(context));
+        },
+        onCancel: () => Navigator.of(dialogContext).pop(),
+      ),
+    );
+  }
+
+  Future<void> _openStaffOverrideUnlock(BuildContext context) async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final operators = await wal.getActiveOperators();
+    final lockoutCubit = PinLockoutCubit(
+      dualClock: clock,
+      walRepository: wal,
+      terminalId: _terminalId,
+      overrideSigningSecret: 'staging-override-secret',
+    );
+    final elevationCubit = SupervisorElevationCubit(
+      operators: operators,
+      allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
+      lockoutCubit: lockoutCubit,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+
+    if (!context.mounted) {
+      await elevationCubit.close();
+      await lockoutCubit.close();
+      return;
+    }
+
+    final authorized = await showDialog<bool>(
+      context: context,
+      barrierColor: AegisColors.scrim,
+      builder: (dialogContext) => MultiBlocProvider(
+        providers: <BlocProvider<dynamic>>[
+          BlocProvider<SupervisorElevationCubit>.value(value: elevationCubit),
+          BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+        ],
+        child: SupervisorElevationModal(
+          title: 'Attendant Assistance Needed',
+          actionSummary: 'Enter a Supervisor PIN to unlock staff controls.',
+          terminalId: _terminalId,
+          onScanSupervisorOverrideQr: () {},
+          onAuthorized: () => Navigator.of(dialogContext).pop(true),
+        ),
+      ),
+    );
+
+    await elevationCubit.close();
+    await lockoutCubit.close();
+
+    if ((authorized ?? false) && context.mounted) {
+      final session = widget.coordinator.activeSelfCheckoutSession;
+      if (session != null && widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
+        await widget.locator<SelfCheckoutSessionPort>().resolveAssistance(
+          sessionId: session.sessionId,
+          supervisorId: 'supervisor-override',
+        );
+      }
+      widget.coordinator.clearSession();
+      if (context.mounted) {
+        context.go(AegisRoutes.boot);
+      }
+    }
   }
 
   Future<void> _openSessionMenu(BuildContext context) async {
@@ -876,6 +1060,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         builder: (innerContext) {
           final isGuest = widget.coordinator.isGuestSelfCheckout;
           return PosRegisterScreen(
+            accessMode: widget.coordinator.accessMode,
             storeName: _storeName,
             registerLabel: isGuest ? 'Self-Checkout' : _registerLabel,
             cashierShortName: isGuest
@@ -884,6 +1069,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             orderNumber: '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
             exceptionCount: _exceptionCount,
             offlineQueuedCount: _offlineCount,
+            onRequestAssistance: () => unawaited(_openAssistanceModal(innerContext)),
+            onStaffLogin: () => unawaited(_openStaffOverrideUnlock(innerContext)),
             onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
             onTitleTap: widget.chaosEnabled && !isGuest
                 ? () => innerContext.go(AegisRoutes.chaos)
@@ -1391,8 +1578,23 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
           amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
           railLabel: widget.coordinator.lastRailLabel ?? 'Cash',
           printCount: _printCount,
+          isSelfCheckout: widget.coordinator.accessMode.isSelfCheckout,
           onPrintReceipt: () => unawaited(_printReceipt()),
-          onStartNewSale: () => context.go(AegisRoutes.register),
+          onStartNewSale: () {
+            final session = widget.coordinator.activeSelfCheckoutSession;
+            if (widget.coordinator.accessMode.isSelfCheckout &&
+                session != null &&
+                widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
+              unawaited(
+                widget.locator<SelfCheckoutSessionPort>().completeSession(
+                  sessionId: session.sessionId,
+                  orderId: widget.coordinator.lastOrderId,
+                ),
+              );
+              widget.coordinator.activeSelfCheckoutSession = null;
+            }
+            context.go(AegisRoutes.register);
+          },
         ),
       ),
     );

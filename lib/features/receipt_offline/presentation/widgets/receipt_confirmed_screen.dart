@@ -15,6 +15,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
     required this.railLabel,
     required this.printCount,
     required this.onStartNewSale,
+    this.isSelfCheckout = false,
     this.onPrintReceipt,
     this.onSendDigitalReceipt,
     super.key,
@@ -24,6 +25,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
   final int amountMinor;
   final String railLabel;
   final int printCount;
+  final bool isSelfCheckout;
   final VoidCallback onStartNewSale;
   final VoidCallback? onPrintReceipt;
   final ValueChanged<String>? onSendDigitalReceipt;
@@ -47,7 +49,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             ),
             const SizedBox(height: AegisSpacing.sm),
             Text(
-              'Payment Confirmed',
+              isSelfCheckout ? 'Thank You! Payment Confirmed' : 'Payment Confirmed',
               style: AegisTypography.titleMd.copyWith(color: AegisColors.onSuccessContainer),
             ),
             const SizedBox(height: AegisSpacing.xs),
@@ -125,7 +127,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
 
     final startNewSaleButton = AegisPrimaryButton(
       key: const ValueKey<String>('receipt-start-new-sale-btn'),
-      label: 'Start New Sale',
+      label: isSelfCheckout ? 'Done · Start Next Order' : 'Start New Sale',
       onPressed: onStartNewSale,
     );
 

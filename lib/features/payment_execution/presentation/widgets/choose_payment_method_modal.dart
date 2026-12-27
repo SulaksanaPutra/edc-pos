@@ -118,9 +118,11 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
         ? 'Exact amount, no rounding adjustment'
         : 'Cash rounding (50 IDR): ${IdrFormatter.format(cashRoundedTotal)}';
 
+    final isCustomer = widget.isGuestSelfCheckout;
+
     return AegisModalSheet(
       maxWidth: 480,
-      title: 'Choose Payment Method',
+      title: isCustomer ? 'Select Payment Method' : 'Choose Payment Method',
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,7 +134,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'TOTAL DUE · ORDER ${widget.orderNumber}',
+                    isCustomer ? 'TOTAL TO PAY' : 'TOTAL DUE · ORDER ${widget.orderNumber}',
                     style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
                   ),
                   const SizedBox(height: AegisSpacing.xs),
@@ -148,8 +150,8 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-edc'),
               icon: Icons.credit_card_rounded,
-              title: 'EDC Card (Chip or Tap)',
-              subtitle: edcSubtitle,
+              title: isCustomer ? 'Card (Tap or Insert)' : 'EDC Card (Chip or Tap)',
+              subtitle: isCustomer ? 'Debit or credit card on the reader' : edcSubtitle,
               enabled: edcEnabled,
               onTap: () => _handleSelect(TenderType.edcCard),
             ),
@@ -157,38 +159,40 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-qris'),
               icon: Icons.qr_code_2_rounded,
-              title: 'Dynamic QRIS / E-Wallet',
-              subtitle: qrisSubtitle,
+              title: isCustomer ? 'QRIS / E-Wallet' : 'Dynamic QRIS / E-Wallet',
+              subtitle: isCustomer ? 'Scan QR with your banking or wallet app' : qrisSubtitle,
               enabled: qrisEnabled,
               onTap: () => _handleSelect(TenderType.qris),
             ),
-            const SizedBox(height: AegisSpacing.sm),
-            _TenderOptionCard(
-              key: const ValueKey<String>('tender-option-cash'),
-              icon: Icons.payments_outlined,
-              title: 'Cash',
-              subtitle: cashSubtitle,
-              enabled: cashEnabled,
-              onTap: () => _handleSelect(TenderType.cash),
-            ),
-            const SizedBox(height: AegisSpacing.md),
-            TextButton(
-              key: const ValueKey<String>('payment-method-split-btn'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: AegisColors.primary,
+            if (!isCustomer) ...<Widget>[
+              const SizedBox(height: AegisSpacing.sm),
+              _TenderOptionCard(
+                key: const ValueKey<String>('tender-option-cash'),
+                icon: Icons.payments_outlined,
+                title: 'Cash',
+                subtitle: cashSubtitle,
+                enabled: cashEnabled,
+                onTap: () => _handleSelect(TenderType.cash),
               ),
-              onPressed: () {
-                if (_acquireSingleFlight()) {
-                  widget.onOpenSplitPayment();
-                }
-              },
-              child: const Text(
-                'Split Payment',
-                style: AegisTypography.labelLg,
-                textAlign: TextAlign.center,
+              const SizedBox(height: AegisSpacing.md),
+              TextButton(
+                key: const ValueKey<String>('payment-method-split-btn'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: AegisColors.primary,
+                ),
+                onPressed: () {
+                  if (_acquireSingleFlight()) {
+                    widget.onOpenSplitPayment();
+                  }
+                },
+                child: const Text(
+                  'Split Payment',
+                  style: AegisTypography.labelLg,
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
