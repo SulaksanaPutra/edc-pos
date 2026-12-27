@@ -202,10 +202,17 @@ Future<void> _loadAppFonts() async {
   await _loadFontFamily('AegisMono', monoPaths);
   await _loadFontFamily('Source Code Pro', monoPaths);
 
-  const materialIconPath =
-      '/Users/putubayu/Documents/Apps/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
-  if (File(materialIconPath).existsSync()) {
-    await _loadFontFamily('MaterialIcons', <String>[materialIconPath]);
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  final candidateIconPaths = <String>[
+    if (flutterRoot != null && flutterRoot.isNotEmpty)
+      '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    '/Users/putubayu/Documents/Apps/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  ];
+  for (final iconPath in candidateIconPaths) {
+    if (File(iconPath).existsSync()) {
+      await _loadFontFamily('MaterialIcons', <String>[iconPath]);
+      break;
+    }
   }
 }
 
@@ -218,11 +225,9 @@ Future<void> _capture(
   final file = File(relativePath);
   file.parent.createSync(recursive: true);
 
-  final errors = <String>[];
+  final errors = <FlutterErrorDetails>[];
   final prevOnError = FlutterError.onError;
-  FlutterError.onError = (details) {
-    errors.add(details.exceptionAsString().split('\n').first);
-  };
+  FlutterError.onError = errors.add;
 
   try {
     await tester.pump();
@@ -231,10 +236,37 @@ Future<void> _capture(
     FlutterError.onError = prevOnError;
   }
 
-  for (final err in errors) {
-    if (err.contains('overflowed') || err.contains('RenderFlex') || err.contains('EXCEPTION')) {
-      _qaFindings.add('[$relativePath] $err');
+  final pendingException = tester.takeException();
+  final fatalErrors = <String>[];
+  if (pendingException != null) {
+    fatalErrors.add(pendingException.toString());
+  }
+
+  for (final details in errors) {
+    final summary = details.exceptionAsString().split('\n').first;
+    final isOverflow = summary.contains('overflowed') || summary.contains('RenderFlex');
+    if (isOverflow) {
+      _qaFindings.add('[$relativePath] $summary');
+    } else {
+      fatalErrors.add(details.exceptionAsString());
     }
+  }
+
+  if (find.byType(ErrorWidget).evaluate().isNotEmpty) {
+    final errorWidgets = tester
+        .widgetList<ErrorWidget>(find.byType(ErrorWidget))
+        .map((w) => w.message)
+        .toList(growable: false);
+    fatalErrors.add(
+      'ErrorWidget rendered in widget tree: ${errorWidgets.join(' | ')}',
+    );
+  }
+
+  if (fatalErrors.isNotEmpty) {
+    fail(
+      'Refusing to capture screenshot [$relativePath] due to FlutterError/ErrorWidget:\n'
+      '${fatalErrors.join('\n---\n')}',
+    );
   }
 
   final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -256,6 +288,7 @@ Widget _wrapScreen({
   double keyboardHeight = 0,
 }) {
   return MaterialApp(
+    key: ValueKey<GlobalKey>(boundaryKey),
     debugShowCheckedModeBanner: false,
     theme: AegisTheme.light,
     builder: (context, inner) {
@@ -945,6 +978,8 @@ void main() {
       ),
     );
     await _capture(tester, kLockModal, 'screenshots/boot_open_shift/terminal_lock_modal.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
     await lockCubit.close();
 
     // 2j. Supervisor Elevation Modal (default + refund field keyboard open)

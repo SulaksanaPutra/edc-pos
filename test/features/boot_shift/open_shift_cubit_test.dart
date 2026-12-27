@@ -173,6 +173,11 @@ void main() {
     await cubit.initialize();
     expect(cubit.selectOperatorByBadgePayload('badge:op-sup-01'), isTrue);
     expect(cubit.state.selectedOperator?.id, 'op-sup-01');
+    expect(cubit.selectOperatorByBadgePayload('aegistill:badge:OP-CASHIER-01'), isTrue);
+    expect(cubit.state.selectedOperator?.id, 'op-cashier-01');
+    expect(cubit.selectOperatorByBadgePayload('op:op-sup-01'), isTrue);
+    expect(cubit.state.selectedOperator?.id, 'op-sup-01');
+    expect(cubit.selectOperatorByBadgePayload('op-unknown-99'), isFalse);
     cubit.selectPriorDropFloat();
     expect(cubit.state.openingFloatMinor, 2000000);
     cubit.selectDefaultFloat();

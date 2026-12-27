@@ -27,13 +27,13 @@ class AegisTopStatusBar extends StatelessWidget {
     required this.terminalId,
     super.key,
     this.systemStatusLabel = 'System Ready',
-    this.systemStatusTone = AegisStatusTone.ready,
+    this.systemStatusTone = AegisStatusTone.neutral,
     this.onSystemStatusTap,
     this.edcStatusLabel = 'EDC',
-    this.edcStatusTone = AegisStatusTone.ready,
+    this.edcStatusTone = AegisStatusTone.neutral,
     this.onEdcStatusTap,
     this.printerStatusLabel = 'Printer',
-    this.printerStatusTone = AegisStatusTone.ready,
+    this.printerStatusTone = AegisStatusTone.neutral,
     this.onPrinterStatusTap,
   }) : variant = AegisTopStatusBarVariant.preShift,
        registerLabel = '',
@@ -334,26 +334,14 @@ class AegisTopStatusBar extends StatelessWidget {
 
   Widget _buildPreShift({required bool isCompact}) {
     final identity = Semantics(
-      label: '$storeName · $branchCode · $terminalId',
+      label: storeName,
       container: true,
       excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            '$storeName · $branchCode',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AegisTypography.titleMd,
-          ),
-          Text(
-            terminalId,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurfaceVariant),
-          ),
-        ],
+      child: Text(
+        storeName,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AegisTypography.titleMd,
       ),
     );
 
@@ -372,12 +360,11 @@ class AegisTopStatusBar extends StatelessWidget {
     }
 
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Flexible(child: identity),
         const SizedBox(width: AegisSpacing.md),
-        Expanded(
-          child: Align(alignment: Alignment.centerRight, child: pills),
-        ),
+        Flexible(child: pills),
       ],
     );
   }
@@ -798,6 +785,7 @@ class AegisTopStatusBar extends StatelessWidget {
           AegisStatusPill(
             label: systemStatusLabel,
             tone: systemStatusTone,
+            showDot: false,
             showChevron: onSystemStatusTap != null,
             isLive: true,
             onTap: onSystemStatusTap,
@@ -805,12 +793,14 @@ class AegisTopStatusBar extends StatelessWidget {
         AegisStatusPill(
           label: edcStatusLabel,
           tone: edcStatusTone,
+          showDot: false,
           isLive: true,
           onTap: onEdcStatusTap,
         ),
         AegisStatusPill(
           label: printerStatusLabel,
           tone: printerStatusTone,
+          showDot: false,
           isLive: true,
           onTap: onPrinterStatusTap,
         ),

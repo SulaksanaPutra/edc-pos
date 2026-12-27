@@ -7,6 +7,7 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
+import 'package:aegistill_mpos/core/utils/aegis_date_time_formatter.dart';
 import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
@@ -105,7 +106,9 @@ class BootRecoveryModal extends StatelessWidget {
                       _MetadataRow(
                         label: 'Timestamp',
                         valueWidget: Text(
-                          leg != null ? _formatServerTimestamp(leg.createdAtServerMs) : 'N/A',
+                          leg != null
+                              ? AegisDateTimeFormatter.formatServerTimestamp(leg.createdAtServerMs)
+                              : 'N/A',
                           style: AegisTypography.monoSm,
                         ),
                       ),
@@ -204,17 +207,6 @@ class BootRecoveryModal extends StatelessWidget {
       BootRecoveryPhase.bypassed => AegisStatusTone.warning,
       BootRecoveryPhase.inquiryFailed => AegisStatusTone.critical,
     };
-  }
-
-  static String _formatServerTimestamp(int epochMs) {
-    final dt = DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true);
-    final y = dt.year.toString().padLeft(4, '0');
-    final m = dt.month.toString().padLeft(2, '0');
-    final d = dt.day.toString().padLeft(2, '0');
-    final hh = dt.hour.toString().padLeft(2, '0');
-    final mm = dt.minute.toString().padLeft(2, '0');
-    final ss = dt.second.toString().padLeft(2, '0');
-    return '$y-$m-$d $hh:$mm:$ss UTC';
   }
 }
 

@@ -239,6 +239,13 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     ScannerMode.receiptLookupScan => 'Find',
   };
 
+  String get _cameraErrorFallbackHint => switch (widget.mode) {
+    ScannerMode.operatorBadgeScan => 'Enter the badge ID manually below.',
+    ScannerMode.supervisorOverrideQr => 'Paste the override token manually below.',
+    ScannerMode.skuScan => 'Enter the SKU or barcode manually below.',
+    ScannerMode.receiptLookupScan => 'Enter the Order ID or RRN manually below.',
+  };
+
   void _toggleTorch() {
     setState(() {
       _torchEnabled = !_torchEnabled;
@@ -464,11 +471,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
               onPressed: _handleClose,
               tooltip: 'Close scanner',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              style: IconButton.styleFrom(
-                backgroundColor: AegisColors.surfaceSubtle,
-                foregroundColor: AegisColors.onSurfaceVariant,
-              ),
-              icon: const Icon(Icons.close, size: 20),
+              icon: const Icon(Icons.close, color: AegisColors.onSurfaceVariant),
             ),
           ],
         ],
@@ -490,53 +493,28 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
             fit: StackFit.expand,
             children: <Widget>[
               if (!widget.useMockViewfinder && controller != null)
-                MobileScanner(controller: controller, onDetect: _handleBarcodeCapture)
+                MobileScanner(
+                  controller: controller,
+                  onDetect: _handleBarcodeCapture,
+                  errorBuilder: (context, error) => AegisScannerErrorFallback(
+                    error: error,
+                    fallbackHint: _cameraErrorFallbackHint,
+                  ),
+                )
               else
                 const ColoredBox(color: AegisColors.onSurface),
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AegisSpacing.lg),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      SizedBox(
-                        width: 220,
-                        height: 108,
-                        child: CustomPaint(
-                          painter: const _ReticlePainter(color: AegisColors.primary),
-                          child: Center(
-                            child: widget.useMockViewfinder
-                                ? const Icon(
-                                    Icons.qr_code_scanner_rounded,
-                                    size: 36,
-                                    color: AegisColors.surfaceSubtle,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AegisSpacing.md),
-                      DecoratedBox(
-                        decoration: const BoxDecoration(
-                          color: AegisColors.scrim,
-                          borderRadius: AegisRadii.pillRadius,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AegisSpacing.md,
-                            vertical: AegisSpacing.xs,
-                          ),
-                          child: Text(
-                            _guideLabel,
-                            textAlign: TextAlign.center,
-                            style: AegisTypography.labelSm.copyWith(color: AegisColors.onPrimary),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+              if (widget.useMockViewfinder || controller == null)
+                _buildReticleOverlay()
+              else
+                ValueListenableBuilder<MobileScannerState>(
+                  valueListenable: controller,
+                  builder: (context, scannerState, _) {
+                    if (scannerState.error != null) {
+                      return const SizedBox.shrink();
+                    }
+                    return _buildReticleOverlay();
+                  },
                 ),
-              ),
               if (widget.useMockViewfinder && mockPayload != null)
                 Positioned(
                   right: AegisSpacing.sm,
@@ -578,6 +556,53 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     );
   }
 
+  Widget _buildReticleOverlay() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AegisSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            SizedBox(
+              width: 220,
+              height: 108,
+              child: CustomPaint(
+                painter: const _ReticlePainter(color: AegisColors.primary),
+                child: Center(
+                  child: widget.useMockViewfinder
+                      ? const Icon(
+                          Icons.qr_code_scanner_rounded,
+                          size: 36,
+                          color: AegisColors.surfaceSubtle,
+                        )
+                      : null,
+                ),
+              ),
+            ),
+            const SizedBox(height: AegisSpacing.md),
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                color: AegisColors.scrim,
+                borderRadius: AegisRadii.pillRadius,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AegisSpacing.md,
+                  vertical: AegisSpacing.xs,
+                ),
+                child: Text(
+                  _guideLabel,
+                  textAlign: TextAlign.center,
+                  style: AegisTypography.labelSm.copyWith(color: AegisColors.onPrimary),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildManualInputRow() {
     return Row(
       children: <Widget>[
@@ -612,6 +637,63 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
         const SizedBox(width: AegisSpacing.sm),
         AegisSecondaryButton(label: _submitLabel, onPressed: _submitManualInput),
       ],
+    );
+  }
+}
+
+/// Clean fallback UI displayed inside a scanner viewfinder when
+/// [MobileScanner] fails to initialize or lacks camera permission.
+///
+/// Intentionally hides raw plugin exception strings from cashiers.
+class AegisScannerErrorFallback extends StatelessWidget {
+  const AegisScannerErrorFallback({
+    required this.error,
+    this.fallbackHint = 'Enter the code manually below.',
+    super.key,
+  });
+
+  final MobileScannerException error;
+  final String fallbackHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPermissionDenied = error.errorCode == MobileScannerErrorCode.permissionDenied;
+    final title = isPermissionDenied ? 'Camera Permission Needed' : 'Camera Unavailable';
+    final message = isPermissionDenied
+        ? 'Allow camera access in settings. $fallbackHint'
+        : fallbackHint;
+
+    return ColoredBox(
+      color: AegisColors.onSurface,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AegisSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                isPermissionDenied
+                    ? Icons.no_photography_outlined
+                    : Icons.videocam_off_outlined,
+                size: 32,
+                color: AegisColors.surfaceSubtle,
+              ),
+              const SizedBox(height: AegisSpacing.sm),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: AegisTypography.titleMd.copyWith(color: AegisColors.onPrimary),
+              ),
+              const SizedBox(height: AegisSpacing.xs),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: AegisTypography.labelMd.copyWith(color: AegisColors.surfaceSubtle),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

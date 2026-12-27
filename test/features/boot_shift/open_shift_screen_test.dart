@@ -1,4 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
@@ -131,15 +133,54 @@ void main() {
     );
   }
 
+  testWidgets('stretches passcode card vertically and hides branch/terminal ID on tablet', (
+    tester,
+  ) async {
+    await pumpScreen(tester, viewport: const Size(1180, 820));
+    expect(find.text('Dummy Store'), findsOneWidget);
+    expect(find.textContaining('104'), findsNothing);
+    expect(find.text('AGT-9942'), findsNothing);
+
+    final pills = tester.widgetList<AegisStatusPill>(find.byType(AegisStatusPill)).toList();
+    expect(pills, hasLength(3));
+    for (final pill in pills) {
+      expect(pill.showDot, isFalse);
+      expect(pill.tone, AegisStatusTone.neutral);
+    }
+
+    final pinCardFinder = find
+        .ancestor(
+          of: find.text('Enter 6-Digit Passcode'),
+          matching: find.byType(AegisSurfaceCard),
+        )
+        .first;
+    expect(tester.getSize(pinCardFinder).height, greaterThanOrEqualTo(700));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('remains scrollable without overflow on shorter tablet viewport', (tester) async {
+    await pumpScreen(tester, viewport: const Size(1180, 480));
+    expect(find.text('Enter 6-Digit Passcode'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders fatal attestation lockdown banner when device untrusted', (tester) async {
     await pumpScreen(tester, viewport: const Size(1180, 820), deviceTrusted: false);
     expect(find.byKey(const ValueKey<String>('fatal-attestation-banner')), findsOneWidget);
     expect(find.text('Enter 6-Digit Passcode'), findsNothing);
+    final integrityPill = tester.widget<AegisStatusPill>(
+      find.widgetWithText(AegisStatusPill, 'Integrity Alert'),
+    );
+    expect(integrityPill.tone, AegisStatusTone.critical);
   });
 
   testWidgets('renders clock skew banner when drift exceeds 2.0s', (tester) async {
     await pumpScreen(tester, viewport: const Size(1180, 820), driftMs: 3200);
     expect(find.byKey(const ValueKey<String>('clock-skew-banner')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('resync-clock-btn')), findsOneWidget);
+    final skewPill = tester.widget<AegisStatusPill>(
+      find.widgetWithText(AegisStatusPill, 'Clock Skew'),
+    );
+    expect(skewPill.tone, AegisStatusTone.warning);
   });
 }

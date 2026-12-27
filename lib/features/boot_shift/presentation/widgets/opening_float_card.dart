@@ -6,8 +6,8 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
+import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// `OPENING CASH FLOAT` inset card with integer IDR formatting, preset chips,
 /// and tap-to-edit custom integer IDR modal rejecting negative/non-integer values.
@@ -123,13 +123,17 @@ class _CustomFloatEditorForm extends StatefulWidget {
 }
 
 class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
+  static const int _maxDigits = 10;
+
   final TextEditingController _controller = TextEditingController();
   final ValueNotifier<String?> _validationError = ValueNotifier<String?>(null);
+  String _rawDigits = '';
 
   @override
   void initState() {
     super.initState();
-    _controller.text = widget.initialAmountMinor.toString();
+    _rawDigits = widget.initialAmountMinor >= 0 ? widget.initialAmountMinor.toString() : '';
+    _syncController();
   }
 
   @override
@@ -139,8 +143,27 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
     super.dispose();
   }
 
+  String _formatDigits(String rawDigits) {
+    if (rawDigits.isEmpty) {
+      return '';
+    }
+    final parsed = int.tryParse(rawDigits);
+    if (parsed == null || parsed < 0) {
+      return rawDigits;
+    }
+    return IdrFormatter.format(parsed).replaceFirst('Rp ', '');
+  }
+
+  void _syncController() {
+    final formatted = _formatDigits(_rawDigits);
+    _controller.value = TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+
   void _submit() {
-    final raw = _controller.text.trim();
+    final raw = _controller.text.trim().replaceAll('.', '');
     if (raw.isEmpty || !RegExp(r'^\d+$').hasMatch(raw)) {
       _validationError.value = 'Enter a whole non-negative IDR integer amount.';
       return;
@@ -154,29 +177,25 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
   }
 
   void _appendDigits(String digits) {
-    final current = _controller.text.trim();
-    final base = current == '0' ? '' : current;
-    final next = '$base$digits';
-    if (next.length > 10) {
+    if (!RegExp(r'^\d+$').hasMatch(digits)) {
       return;
     }
-    _controller.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(offset: next.length),
-    );
+    final base = _rawDigits == '0' ? '' : _rawDigits;
+    final normalized = '$base$digits'.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    if (normalized.length > _maxDigits) {
+      return;
+    }
+    _rawDigits = normalized;
+    _syncController();
     _validationError.value = null;
   }
 
   void _backspace() {
-    final current = _controller.text;
-    if (current.isEmpty) {
+    if (_rawDigits.isEmpty) {
       return;
     }
-    final next = current.substring(0, current.length - 1);
-    _controller.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(offset: next.length),
-    );
+    _rawDigits = _rawDigits.substring(0, _rawDigits.length - 1);
+    _syncController();
     _validationError.value = null;
   }
 
@@ -192,11 +211,11 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
             TextField(
               key: const ValueKey<String>('custom-float-input'),
               controller: _controller,
+              readOnly: true,
               keyboardType: TextInputType.none,
+              enableInteractiveSelection: false,
+              showCursor: false,
               scrollPadding: const EdgeInsets.only(bottom: 96),
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp(r'^[0-9.-]*$')),
-              ],
               decoration: InputDecoration(
                 labelText: 'Opening float (IDR)',
                 prefixText: 'Rp ',

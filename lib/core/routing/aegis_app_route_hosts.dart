@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
@@ -567,17 +566,12 @@ class _BootRouteHostState extends State<BootRouteHost> {
           if (!scanContext.mounted) {
             return null;
           }
-          final result = await AegisModalSheet.show<ScannerResult>(
+          final result = await BarcodeAndQrScannerModal.show(
             context: scanContext,
-            showCloseButton: false,
-            padding: EdgeInsets.zero,
-            maxWidth: 480,
-            child: BarcodeAndQrScannerModal(
-              mode: ScannerMode.operatorBadgeScan,
-              operators: operators,
-              onScanResult: (res) => Navigator.of(scanContext).pop(res),
-              onClose: () => Navigator.of(scanContext).pop(),
-            ),
+            mode: ScannerMode.operatorBadgeScan,
+            operators: operators,
+            onScanResult: (res) => Navigator.of(scanContext).pop(res),
+            onClose: () => Navigator.of(scanContext).pop(),
           );
           return result?.rawPayload;
         },
