@@ -84,6 +84,27 @@ void main() {
       expect(find.text('2 Exceptions'), findsOneWidget);
       expect(find.text('Offline · 3 Queued'), findsOneWidget);
 
+      final pills = tester.widgetList<AegisStatusPill>(find.byType(AegisStatusPill)).toList();
+      expect(pills, hasLength(5));
+      for (final pill in pills) {
+        expect(pill.showDot, isFalse);
+        expect(pill.isLive, isTrue);
+      }
+      final excPill = tester.widget<AegisStatusPill>(
+        find.widgetWithText(AegisStatusPill, '2 Exceptions'),
+      );
+      expect(excPill.tone, AegisStatusTone.warning);
+      final offlinePill = tester.widget<AegisStatusPill>(
+        find.widgetWithText(AegisStatusPill, 'Offline · 3 Queued'),
+      );
+      expect(offlinePill.tone, AegisStatusTone.neutral);
+      for (final label in const <String>['System Ready', 'EDC', 'Printer']) {
+        final pill = tester.widget<AegisStatusPill>(
+          find.widgetWithText(AegisStatusPill, label),
+        );
+        expect(pill.tone, AegisStatusTone.neutral);
+      }
+
       await tester.tap(find.text('Dummy Store'));
       await tester.tap(find.text('2 Exceptions'));
       await tester.tap(find.text('Offline · 3 Queued'));

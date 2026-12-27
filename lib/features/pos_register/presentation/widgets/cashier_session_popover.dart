@@ -4,6 +4,7 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/features/pos_register/application/staging_chaos_tap_detector.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 
 /// Canonical Screen 02I Cashier Session & Navigation Popover (`#54`).
@@ -58,15 +59,29 @@ class CashierSessionPopover extends StatelessWidget {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
+  String get _formattedRole {
+    final trimmed = operatorRole.trim();
+    if (trimmed.isEmpty) {
+      return '';
+    }
+    return trimmed
+        .split(RegExp(r'[\s_]+'))
+        .where((part) => part.isNotEmpty)
+        .map((part) => '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}')
+        .join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final chaosCallback = onOpenChaosConsole;
     final exitGuestCallback = onExitGuestSelfCheckout;
     final hardRepopulateCallback = onHardRepopulateSqlite;
+    final showChaosEntry = !kReleaseMode && enableChaosEntry && chaosCallback != null;
+    final roleDisplay = _formattedRole;
 
     return AegisAnchoredPopover(
       anchorRect: anchorRect,
-      width: AegisAnchoredPopover.minPopoverWidth,
+      width: AegisAnchoredPopover.maxPopoverWidth,
       title: 'Cashier Session',
       onClose: onClose,
       child: Column(
@@ -108,15 +123,21 @@ class CashierSessionPopover extends StatelessWidget {
                           ),
                           Text(
                             uptimeLabel != null
-                                ? '$operatorRole · Uptime $uptimeLabel'
-                                : '$operatorRole · Shift $shiftLabel (since $shiftStartedTimeLabel)',
-                            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                                ? '$roleDisplay · $uptimeLabel uptime'
+                                : '$roleDisplay · Shift $shiftLabel (since $shiftStartedTimeLabel)',
+                            style: AegisTypography.bodyMd.copyWith(
+                              color: AegisColors.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: AegisSpacing.sm),
+                const Divider(height: 1, color: AegisColors.outlineVariant),
                 const SizedBox(height: AegisSpacing.sm),
                 Row(
                   children: <Widget>[
@@ -151,13 +172,20 @@ class CashierSessionPopover extends StatelessWidget {
             _SessionActionTile(
               key: const ValueKey<String>('session-action-lock'),
               icon: Icons.lock_outline_rounded,
-              label: 'Lock Terminal / Switch Cashier',
+              label: 'Lock / Switch Cashier',
               onTap: onLockTerminal,
             ),
           _SessionActionTile(
+            key: const ValueKey<String>('session-action-supervisor'),
+            icon: Icons.admin_panel_settings_outlined,
+            label: 'Supervisor & EOD',
+            badgeCount: exceptionCount,
+            onTap: onOpenSupervisorConsole,
+          ),
+          _SessionActionTile(
             key: const ValueKey<String>('session-action-diagnostics'),
             icon: Icons.monitor_heart_outlined,
-            label: 'System & Peripheral Diagnostics',
+            label: 'System Diagnostics',
             onTap: onOpenDiagnostics,
           ),
           if (!isGuestSelfCheckout && hardRepopulateCallback != null)
@@ -167,20 +195,20 @@ class CashierSessionPopover extends StatelessWidget {
               label: 'Hard Repopulate SQLite',
               onTap: hardRepopulateCallback,
             ),
-          _SessionActionTile(
-            key: const ValueKey<String>('session-action-supervisor'),
-            icon: Icons.admin_panel_settings_outlined,
-            label: 'Supervisor Console & EOD',
-            badgeCount: exceptionCount,
-            onTap: onOpenSupervisorConsole,
-          ),
-          if (enableChaosEntry && chaosCallback != null)
+          if (showChaosEntry) ...<Widget>[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AegisSpacing.xs),
+              child: Divider(height: 1, color: AegisColors.outlineVariant),
+            ),
             _SessionActionTile(
               key: const ValueKey<String>('session-action-chaos'),
               icon: Icons.science_outlined,
-              label: 'Chaos Fault Console (Staging)',
+              label: 'Chaos Fault Console',
+              trailingBadgeLabel: 'STAGING',
+              trailingBadgeKey: const ValueKey<String>('session-chaos-staging-badge'),
               onTap: chaosCallback,
             ),
+          ],
         ],
       ),
     );
@@ -194,15 +222,21 @@ class _SessionActionTile extends StatelessWidget {
     required this.onTap,
     super.key,
     this.badgeCount = 0,
+    this.trailingBadgeLabel,
+    this.trailingBadgeKey,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final int badgeCount;
+  final String? trailingBadgeLabel;
+  final Key? trailingBadgeKey;
 
   @override
   Widget build(BuildContext context) {
+    final trailingLabel = trailingBadgeLabel;
+
     return InkWell(
       onTap: onTap,
       borderRadius: AegisRadii.controlRadius,
@@ -220,15 +254,26 @@ class _SessionActionTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
                 ),
               ),
-              if (badgeCount > 0)
+              if (badgeCount > 0) ...<Widget>[
+                const SizedBox(width: AegisSpacing.xs),
                 AegisCountBadge(
                   key: const ValueKey<String>('supervisor-exception-badge'),
                   label: '$badgeCount open',
                   tone: AegisCountBadgeTone.criticalSolid,
                 ),
+              ] else if (trailingLabel != null) ...<Widget>[
+                const SizedBox(width: AegisSpacing.xs),
+                AegisCountBadge(
+                  key: trailingBadgeKey,
+                  label: trailingLabel,
+                  tone: AegisCountBadgeTone.neutral,
+                ),
+              ],
             ],
           ),
         ),

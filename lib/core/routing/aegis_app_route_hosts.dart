@@ -399,6 +399,7 @@ Future<void> _showTerminalHealthSheet(
     final unresolved = await walRepository.getUnresolvedLegs();
     final edcConnected = await edcDriver.checkConnection();
     final printerStatus = await printer.getStatus();
+    final activePrinter = await printer.getActivePrinter();
     integrityNotifier.value = TerminalIntegritySnapshot(
       deviceIntegrity: attResult.isDeviceTrusted
           ? IntegrityCheckStatus.verified
@@ -414,7 +415,7 @@ Future<void> _showTerminalHealthSheet(
       edcStatus: edcConnected ? EdcHealthStatus.connected : EdcHealthStatus.disconnected,
       edcModelLabel: 'Verifone V240m (Simulated)',
       printerStatus: printerStatus,
-      printerModelLabel: 'Epson TM-T82III',
+      printerModelLabel: activePrinter?.name ?? 'ESC/POS',
     );
   }
 

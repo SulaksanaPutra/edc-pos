@@ -66,9 +66,10 @@ void main() {
               body: CashierSessionPopover(
                 anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
                 operatorName: 'Putu Wijaya',
-                operatorRole: 'Cashier',
+                operatorRole: 'CASHIER',
                 shiftLabel: 'Morning',
                 shiftStartedTimeLabel: '08:00',
+                uptimeLabel: '2h 14m',
                 openingFloatMinor: 500000,
                 exceptionCount: 3,
                 enableChaosEntry: true,
@@ -84,7 +85,28 @@ void main() {
 
         expect(find.text('PW'), findsOneWidget);
         expect(find.text('Putu Wijaya'), findsOneWidget);
+        expect(find.text('Cashier · 2h 14m uptime'), findsOneWidget);
         expect(find.text('3 open'), findsOneWidget);
+        expect(find.text('Lock / Switch Cashier'), findsOneWidget);
+        expect(find.text('Supervisor & EOD'), findsOneWidget);
+        expect(find.text('System Diagnostics'), findsOneWidget);
+        expect(find.text('Chaos Fault Console'), findsOneWidget);
+        expect(find.text('STAGING'), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('session-chaos-staging-badge')), findsOneWidget);
+
+        for (final label in const <String>[
+          'Lock / Switch Cashier',
+          'Supervisor & EOD',
+          'System Diagnostics',
+          'Chaos Fault Console',
+        ]) {
+          final textWidget = tester.widget<Text>(find.text(label));
+          expect(textWidget.maxLines, 1);
+          expect(textWidget.overflow, TextOverflow.ellipsis);
+        }
+
+        // Header divider + profile card divider + staging section divider.
+        expect(find.byType(Divider), findsNWidgets(3));
 
         await tester.tap(find.byKey(const ValueKey<String>('session-action-lock')));
         await tester.tap(find.byKey(const ValueKey<String>('session-action-diagnostics')));
@@ -107,4 +129,41 @@ void main() {
       },
     );
   }
+
+  testWidgets('hides Chaos Fault Console and staging divider when enableChaosEntry is false', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1180, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: CashierSessionPopover(
+            anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
+            operatorName: 'Putu Wijaya',
+            operatorRole: 'CASHIER',
+            shiftLabel: 'Morning',
+            shiftStartedTimeLabel: '08:00',
+            openingFloatMinor: 500000,
+            enableChaosEntry: false,
+            onLockTerminal: () {},
+            onOpenDiagnostics: () {},
+            onOpenSupervisorConsole: () {},
+            onOpenChaosConsole: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<String>('session-action-chaos')), findsNothing);
+    expect(find.text('Chaos Fault Console'), findsNothing);
+    expect(find.text('STAGING'), findsNothing);
+    // Header divider + profile card divider only.
+    expect(find.byType(Divider), findsNWidgets(2));
+  });
 }

@@ -61,4 +61,53 @@ void main() {
       },
     );
   }
+
+  testWidgets('renders loading, empty, and error states with retry action', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: PrinterSwitchModal(
+            printers: const <PrinterDeviceInfo>[],
+            isLoading: true,
+            onSelectAndReprint: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey<String>('printer-switch-loading')), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: PrinterSwitchModal(
+            printers: const <PrinterDeviceInfo>[],
+            onSelectAndReprint: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey<String>('printer-switch-empty')), findsOneWidget);
+    expect(find.text('No printers configured'), findsOneWidget);
+
+    var retried = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: PrinterSwitchModal(
+            printers: const <PrinterDeviceInfo>[],
+            errorMessage: 'Network timeout',
+            onRetry: () => retried = true,
+            onSelectAndReprint: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey<String>('printer-switch-error')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('printer-switch-retry-btn')));
+    await tester.pumpAndSettle();
+    expect(retried, isTrue);
+  });
 }

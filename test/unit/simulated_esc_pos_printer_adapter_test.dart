@@ -63,5 +63,28 @@ void main() {
       adapter.setStatus(PrinterStatus.lidOpen);
       expect(await adapter.getStatus(), PrinterStatus.lidOpen);
     });
+
+    test('tracks and switches active printer', () async {
+      final registry = FaultInjectionRegistry();
+      addTearDown(registry.dispose);
+      final adapter = SimulatedEscPosPrinterAdapter(faultRegistry: registry);
+
+      final initial = await adapter.getActivePrinter();
+      expect(initial?.deviceId, 'sim-internal-thermal-01');
+      expect(initial?.isActive, isTrue);
+
+      await adapter.setActivePrinter('sim-bt-printer-02');
+      final switched = await adapter.getActivePrinter();
+      expect(switched?.deviceId, 'sim-bt-printer-02');
+      expect(switched?.isActive, isTrue);
+
+      final discovered = await adapter.discoverPrinters();
+      expect(discovered.where((d) => d.isActive).map((d) => d.deviceId), <String>[
+        'sim-bt-printer-02',
+      ]);
+
+      adapter.reset();
+      expect((await adapter.getActivePrinter())?.deviceId, 'sim-internal-thermal-01');
+    });
   });
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
 import 'package:aegistill_mpos/domain/entities/exception_event.dart';
@@ -24,6 +25,7 @@ import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 final class _FakeClock implements DualClock {
   @override
@@ -232,4 +234,91 @@ void main() {
       },
     );
   }
+
+  testWidgets('MobileScanner errorBuilder reuses AegisScannerErrorFallback and hides raw errors', (
+    tester,
+  ) async {
+    final wal = _FakeWal();
+    final heldRepo = _FakeHeldRepo();
+    final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
+    final cartBloc = CartBloc(
+      heldOrderDao: heldRepo,
+      clock: _FakeClock(),
+      shiftId: 'shift-1',
+      operatorId: 'op-1',
+    );
+    addTearDown(() async {
+      await catalogBloc.close();
+      await cartBloc.close();
+      await heldRepo.dispose();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<CatalogBloc>.value(value: catalogBloc),
+            BlocProvider<CartBloc>.value(value: cartBloc),
+          ],
+          child: const Scaffold(body: Center(child: SkuScannerModal())),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final scanner = tester.widget<MobileScanner>(
+      find.byKey(const ValueKey<String>('sku-live-mobile-scanner')),
+    );
+    expect(scanner.errorBuilder, isNotNull);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => scanner.errorBuilder!(
+              context,
+              const MobileScannerException(
+                errorCode: MobileScannerErrorCode.genericError,
+                errorDetails: MobileScannerErrorDetails(
+                  message: 'The start method did not return a view configuration.',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AegisScannerErrorFallback), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('sku-scanner-error-fallback')), findsOneWidget);
+    expect(find.text('Camera Unavailable'), findsOneWidget);
+    expect(find.text('Enter SKU manually below.'), findsOneWidget);
+    expect(find.textContaining('view configuration'), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => scanner.errorBuilder!(
+              context,
+              const MobileScannerException(
+                errorCode: MobileScannerErrorCode.permissionDenied,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camera Permission Needed'), findsOneWidget);
+    expect(
+      find.text('Allow camera access in settings. Enter SKU manually below.'),
+      findsOneWidget,
+    );
+  });
 }

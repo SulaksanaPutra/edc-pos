@@ -68,11 +68,11 @@ class AegisTopStatusBar extends StatelessWidget {
     this.isOffline = false,
     this.offlineQueuedCount = 0,
     this.systemStatusLabel = 'System Ready',
-    this.systemStatusTone = AegisStatusTone.ready,
+    this.systemStatusTone = AegisStatusTone.neutral,
     this.edcStatusLabel = 'EDC',
-    this.edcStatusTone = AegisStatusTone.ready,
+    this.edcStatusTone = AegisStatusTone.neutral,
     this.printerStatusLabel = 'Printer',
-    this.printerStatusTone = AegisStatusTone.ready,
+    this.printerStatusTone = AegisStatusTone.neutral,
     this.onSessionTap,
     this.onTitleTap,
     this.onExceptionTap,
@@ -480,7 +480,8 @@ class AegisTopStatusBar extends StatelessWidget {
       if (exceptionCount > 0)
         AegisStatusPill(
           label: exceptionCount == 1 ? '1 Exception' : '$exceptionCount Exceptions',
-          tone: AegisStatusTone.critical,
+          tone: AegisStatusTone.warning,
+          showDot: false,
           isLive: true,
           showChevron: onExceptionTap != null,
           onTap: onExceptionTap,
@@ -488,7 +489,8 @@ class AegisTopStatusBar extends StatelessWidget {
       if (isOffline || offlineQueuedCount > 0)
         AegisStatusPill(
           label: 'Offline · $offlineQueuedCount Queued',
-          tone: AegisStatusTone.offline,
+          tone: AegisStatusTone.neutral,
+          showDot: false,
           isLive: true,
           showChevron: onOfflineQueueTap != null,
           onTap: onOfflineQueueTap,
@@ -496,6 +498,7 @@ class AegisTopStatusBar extends StatelessWidget {
       AegisStatusPill(
         label: systemStatusLabel,
         tone: systemStatusTone,
+        showDot: false,
         showChevron: onSystemStatusTap != null,
         isLive: true,
         onTap: onSystemStatusTap,
@@ -503,12 +506,14 @@ class AegisTopStatusBar extends StatelessWidget {
       AegisStatusPill(
         label: edcStatusLabel,
         tone: edcStatusTone,
+        showDot: false,
         isLive: true,
         onTap: onEdcStatusTap,
       ),
       AegisStatusPill(
         label: printerStatusLabel,
         tone: printerStatusTone,
+        showDot: false,
         isLive: true,
         onTap: onPrinterStatusTap,
       ),

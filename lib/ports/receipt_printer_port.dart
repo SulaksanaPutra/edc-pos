@@ -1,11 +1,17 @@
 enum PrinterStatus { paperOk, paperOut, lidOpen, lowBattery, bluetoothTimeout }
 
 class PrinterDevice {
-  const PrinterDevice({required this.deviceId, required this.name, required this.status});
+  const PrinterDevice({
+    required this.deviceId,
+    required this.name,
+    required this.status,
+    this.isActive = false,
+  });
 
   final String deviceId;
   final String name;
   final PrinterStatus status;
+  final bool isActive;
 }
 
 class ReceiptPrintRequest {
@@ -24,6 +30,8 @@ class ReceiptPrintRequest {
 
 abstract interface class ReceiptPrinterPort {
   Future<List<PrinterDevice>> discoverPrinters();
+  Future<PrinterDevice?> getActivePrinter();
+  Future<void> setActivePrinter(String deviceId);
   Future<PrinterStatus> getStatus();
   Future<PrinterStatus> printReceipt(ReceiptPrintRequest request);
   Future<void> openCashDrawer();
