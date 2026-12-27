@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
@@ -125,7 +126,12 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pumpAndSettle();
 
+        final drawer = tester.widget<AegisSlideOverDrawer>(find.byType(AegisSlideOverDrawer));
+        expect(drawer.trailing, isNull);
+        expect(find.text('Hold Current Order'), findsOneWidget);
+        expect(find.textContaining('#ORD-0099'), findsNothing);
         expect(find.text('Active Register: Register 02'), findsOneWidget);
+        expect(find.text('0 held'), findsOneWidget);
         await tester.enterText(
           find.byKey(const ValueKey<String>('held-orders-note-field')),
           'Table 7',
@@ -135,8 +141,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(cartBloc.state.heldOrdersCount, 1);
+        expect(find.text('1 held'), findsOneWidget);
         expect(find.text('Table 7'), findsOneWidget);
-        final heldId = cartBloc.state.heldOrders.single.id;
+        final heldOrder = cartBloc.state.heldOrders.single;
+        final heldId = heldOrder.id;
+        expect(heldOrder.receiptNumber, matches(RegExp(r'^\d{8}\d{3}$')));
+        expect(find.text(heldOrder.receiptNumber), findsOneWidget);
+        expect(find.text('#${heldOrder.receiptNumber}'), findsNothing);
 
         // Discard with confirmation
         await tester.tap(find.byKey(ValueKey<String>('held-order-discard-$heldId')));
@@ -145,6 +156,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pumpAndSettle();
         expect(cartBloc.state.heldOrdersCount, 0);
+        expect(find.text('0 held'), findsOneWidget);
         expect(find.text('No held orders'), findsOneWidget);
 
         final semantics = tester.ensureSemantics();

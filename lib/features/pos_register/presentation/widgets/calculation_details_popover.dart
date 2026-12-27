@@ -90,6 +90,27 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
         final previewRows = _buildPreviewRows(state);
+        const serviceFeeMinor = 0;
+        final breakdownRows = <Widget>[
+          _CalcRow(label: 'Subtotal', amountMinor: state.subtotalMinor),
+          if (state.discountMinor != 0) ...<Widget>[
+            _CalcRow(
+              label: 'Discount',
+              amountMinor: state.discountMinor,
+              isNegative: state.discountMinor > 0,
+            ),
+            _CalcRow(label: 'After Discount', amountMinor: state.netTaxableMinor),
+          ],
+          _CalcRow(label: 'Tax (11%)', amountMinor: state.taxMinor),
+          if (state.cashRoundingMinor != 0)
+            _CalcRow(
+              label: 'Rounding',
+              amountMinor: state.cashRoundingMinor,
+              showSign: true,
+            ),
+          if (serviceFeeMinor != 0)
+            const _CalcRow(label: 'Service Fee', amountMinor: serviceFeeMinor),
+        ];
 
         return SingleChildScrollView(
           child: Column(
@@ -101,29 +122,14 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    _CalcRow(label: 'Subtotal', amountMinor: state.subtotalMinor),
-                    const SizedBox(height: AegisSpacing.xs),
-                    _CalcRow(
-                      label: 'Member Discount (10%)',
-                      amountMinor: state.discountMinor,
-                      isNegative: state.discountMinor > 0,
-                    ),
-                    const SizedBox(height: AegisSpacing.xs),
-                    _CalcRow(label: 'Net Taxable Subtotal', amountMinor: state.netTaxableMinor),
-                    const SizedBox(height: AegisSpacing.xs),
-                    _CalcRow(label: "PPN 11% (Banker's)", amountMinor: state.taxMinor),
-                    const SizedBox(height: AegisSpacing.xs),
-                    _CalcRow(
-                      label: 'Cash Rounding (50)',
-                      amountMinor: state.cashRoundingMinor,
-                      showSign: true,
-                    ),
-                    const SizedBox(height: AegisSpacing.xs),
-                    const _CalcRow(label: 'Merchant Surcharge', amountMinor: 0),
+                    for (var i = 0; i < breakdownRows.length; i++) ...<Widget>[
+                      if (i > 0) const SizedBox(height: AegisSpacing.sm),
+                      breakdownRows[i],
+                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: AegisSpacing.sm),
+              const SizedBox(height: AegisSpacing.md),
               ValueListenableBuilder<bool>(
                 valueListenable: _showCoaNotifier,
                 builder: (context, expanded, _) {
@@ -140,7 +146,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                         onPressed: () => _showCoaNotifier.value = !expanded,
                         icon: Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
                         label: const Text(
-                          'View Accounting Mapping',
+                          'Account Details',
                           style: AegisTypography.labelLg,
                         ),
                       ),

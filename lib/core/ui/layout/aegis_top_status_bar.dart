@@ -345,19 +345,35 @@ class AegisTopStatusBar extends StatelessWidget {
       ),
     );
 
-    final pills = _buildPeripheralPills(includeSystemReady: true);
+    final statusEntries = <_StatusMenuEntry>[
+      _StatusMenuEntry(
+        label: systemStatusLabel,
+        tone: systemStatusTone,
+        onTap: onSystemStatusTap,
+      ),
+      _StatusMenuEntry(
+        label: edcStatusLabel,
+        tone: edcStatusTone,
+        onTap: onEdcStatusTap,
+      ),
+      _StatusMenuEntry(
+        label: printerStatusLabel,
+        tone: printerStatusTone,
+        onTap: onPrinterStatusTap,
+      ),
+    ];
 
     if (isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      return Row(
         children: <Widget>[
-          identity,
-          const SizedBox(height: AegisSpacing.xs),
-          pills,
+          Expanded(child: identity),
+          const SizedBox(width: AegisSpacing.sm),
+          _StatusDropdownButton(entries: statusEntries),
         ],
       );
     }
+
+    final pills = _buildPeripheralPills(includeSystemReady: true);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -510,48 +526,52 @@ class AegisTopStatusBar extends StatelessWidget {
       );
     }
 
-    final statusPills = <Widget>[
+    final statusEntries = <_StatusMenuEntry>[
       if (exceptionCount > 0)
-        AegisStatusPill(
+        _StatusMenuEntry(
           label: exceptionCount == 1 ? '1 Exception' : '$exceptionCount Exceptions',
           tone: AegisStatusTone.warning,
-          showDot: false,
-          isLive: true,
-          showChevron: onExceptionTap != null,
           onTap: onExceptionTap,
         ),
       if (isOffline || offlineQueuedCount > 0)
-        AegisStatusPill(
+        _StatusMenuEntry(
           label: 'Offline · $offlineQueuedCount Queued',
           tone: AegisStatusTone.neutral,
+          onTap: onOfflineQueueTap,
+        ),
+    ];
+
+    if (isCompact) {
+      return Row(
+        children: <Widget>[
+          Expanded(child: identityTrigger),
+          if (statusEntries.isNotEmpty) ...<Widget>[
+            const SizedBox(width: AegisSpacing.sm),
+            _StatusDropdownButton(entries: statusEntries),
+          ],
+        ],
+      );
+    }
+
+    final statusPills = <Widget>[
+      for (final entry in statusEntries)
+        AegisStatusPill(
+          label: entry.label,
+          tone: entry.tone,
           showDot: false,
           isLive: true,
-          showChevron: onOfflineQueueTap != null,
-          onTap: onOfflineQueueTap,
+          showChevron: entry.onTap != null,
+          onTap: entry.onTap,
         ),
     ];
 
     final wrappedPills = Wrap(
       spacing: AegisSpacing.sm,
       runSpacing: AegisSpacing.xs,
-      alignment: isCompact ? WrapAlignment.start : WrapAlignment.end,
+      alignment: WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: statusPills,
     );
-
-    if (isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          identityTrigger,
-          if (statusPills.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AegisSpacing.xs),
-            wrappedPills,
-          ],
-        ],
-      );
-    }
 
     return Row(
       children: <Widget>[
@@ -826,6 +846,170 @@ class AegisTopStatusBar extends StatelessWidget {
           onTap: onPrinterStatusTap,
         ),
       ],
+    );
+  }
+}
+
+@immutable
+final class _StatusMenuEntry {
+  const _StatusMenuEntry({
+    required this.label,
+    required this.tone,
+    this.onTap,
+  });
+
+  final String label;
+  final AegisStatusTone tone;
+  final VoidCallback? onTap;
+}
+
+class _StatusDropdownButton extends StatelessWidget {
+  const _StatusDropdownButton({required this.entries});
+
+  final List<_StatusMenuEntry> entries;
+
+  static int _severityRank(AegisStatusTone tone) {
+    return switch (tone) {
+      AegisStatusTone.critical => 4,
+      AegisStatusTone.warning => 3,
+      AegisStatusTone.offline => 2,
+      AegisStatusTone.info => 1,
+      AegisStatusTone.neutral || AegisStatusTone.ready => 0,
+    };
+  }
+
+  static (Color background, Color border, Color foreground) _colorsForTone(AegisStatusTone tone) {
+    return switch (tone) {
+      AegisStatusTone.ready => (
+        AegisColors.successContainer,
+        AegisColors.success,
+        AegisColors.onSuccessContainer,
+      ),
+      AegisStatusTone.warning => (
+        AegisColors.warningContainer,
+        AegisColors.warning,
+        AegisColors.onWarningContainer,
+      ),
+      AegisStatusTone.critical => (
+        AegisColors.errorContainer,
+        AegisColors.error,
+        AegisColors.onErrorContainer,
+      ),
+      AegisStatusTone.offline => (
+        AegisColors.warningContainer,
+        AegisColors.outline,
+        AegisColors.onWarning,
+      ),
+      AegisStatusTone.info => (
+        AegisColors.primaryContainer,
+        AegisColors.primary,
+        AegisColors.onPrimaryContainer,
+      ),
+      AegisStatusTone.neutral => (
+        AegisColors.surfaceSubtle,
+        AegisColors.outlineVariant,
+        AegisColors.onSurface,
+      ),
+    };
+  }
+
+  _StatusMenuEntry _highestSeverityEntry() {
+    var best = entries.first;
+    var bestRank = _severityRank(best.tone);
+    for (var i = 1; i < entries.length; i++) {
+      final candidate = entries[i];
+      final rank = _severityRank(candidate.tone);
+      if (rank > bestRank) {
+        best = candidate;
+        bestRank = rank;
+      }
+    }
+    return best;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final highest = _highestSeverityEntry();
+    final isAlert = highest.tone == AegisStatusTone.critical ||
+        highest.tone == AegisStatusTone.warning ||
+        highest.tone == AegisStatusTone.offline;
+    final triggerLabel = entries.length == 1 || isAlert ? highest.label : 'Status';
+    final (background, border, foreground) = _colorsForTone(highest.tone);
+    final semanticLabel = entries.length == 1
+        ? '${highest.label}, open status menu'
+        : '$triggerLabel, ${entries.length} status items, open status menu';
+
+    return Semantics(
+      label: semanticLabel,
+      button: true,
+      enabled: true,
+      excludeSemantics: true,
+      child: PopupMenuButton<int>(
+        key: const ValueKey<String>('status-bar-dropdown-trigger'),
+        tooltip: '',
+        color: AegisColors.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: AegisRadii.smRadius,
+          side: const BorderSide(color: AegisColors.outlineVariant),
+        ),
+        onSelected: (index) {
+          final callback = entries[index].onTap;
+          if (callback != null) {
+            callback();
+          }
+        },
+        itemBuilder: (context) => <PopupMenuEntry<int>>[
+          for (var i = 0; i < entries.length; i++)
+            PopupMenuItem<int>(
+              value: i,
+              child: AegisStatusPill(
+                label: entries[i].label,
+                tone: entries[i].tone,
+                showDot: false,
+                showChevron: entries[i].onTap != null,
+              ),
+            ),
+        ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32, maxWidth: 168),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: background,
+                  borderRadius: AegisRadii.pillRadius,
+                  border: Border.all(color: border),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    left: AegisSpacing.md,
+                    right: AegisSpacing.xs,
+                    top: AegisSpacing.xs,
+                    bottom: AegisSpacing.xs,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Flexible(
+                        child: Text(
+                          triggerLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AegisTypography.labelSm.copyWith(color: foreground),
+                        ),
+                      ),
+                      Icon(Icons.arrow_drop_down_rounded, size: 18, color: foreground),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

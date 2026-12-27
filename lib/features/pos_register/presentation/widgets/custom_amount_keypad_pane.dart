@@ -69,7 +69,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: AegisSpacing.sm),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
+              constraints: const BoxConstraints(maxWidth: 540),
               child: AegisSurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,19 +105,32 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       ),
                     ),
                     const SizedBox(height: AegisSpacing.sm),
-                    Wrap(
-                      spacing: AegisSpacing.xs,
-                      runSpacing: AegisSpacing.xs,
-                      children: <Widget>[
-                        for (final preset in CustomAmountKeypadPane.additivePresetsMinor)
-                          AegisFilterChip(
-                            key: ValueKey<String>('custom-keypad-preset-$preset'),
-                            label: '+${IdrFormatter.format(preset)}',
-                            selected: false,
-                            size: AegisFilterChipSize.compact,
-                            onSelected: (_) => cubit.addPreset(preset),
-                          ),
-                      ],
+                    SingleChildScrollView(
+                      key: const ValueKey<String>('custom-keypad-presets-scroll'),
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: <Widget>[
+                          for (
+                            var i = 0;
+                            i < CustomAmountKeypadPane.additivePresetsMinor.length;
+                            i++
+                          ) ...<Widget>[
+                            if (i > 0) const SizedBox(width: AegisSpacing.xs),
+                            AegisFilterChip(
+                              key: ValueKey<String>(
+                                'custom-keypad-preset-${CustomAmountKeypadPane.additivePresetsMinor[i]}',
+                              ),
+                              label:
+                                  '+${IdrFormatter.format(CustomAmountKeypadPane.additivePresetsMinor[i])}',
+                              selected: false,
+                              size: AegisFilterChipSize.compact,
+                              onSelected: (_) => cubit.addPreset(
+                                CustomAmountKeypadPane.additivePresetsMinor[i],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AegisSpacing.md),
                     AegisNumericKeypad(

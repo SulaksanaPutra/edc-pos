@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_empty_state.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
@@ -88,18 +87,28 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
 
         return AegisSlideOverDrawer(
           title: 'Held Orders',
-          trailing: AegisCountBadge(
-            key: const ValueKey<String>('held-orders-count-badge'),
-            label: '${state.heldOrdersCount} held',
-            tone: state.heldOrdersCount > 0
-                ? AegisCountBadgeTone.warningSolid
-                : AegisCountBadgeTone.primarySolid,
-          ),
           onClose: widget.onClose,
-          footer: Text(
-            'Active Register: ${widget.registerLabel}',
-            key: const ValueKey<String>('held-orders-register-footer'),
-            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+          footer: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'Active Register: ${widget.registerLabel}',
+                  key: const ValueKey<String>('held-orders-register-footer'),
+                  style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: AegisSpacing.sm),
+              Text(
+                '${state.heldOrdersCount} held',
+                key: const ValueKey<String>('held-orders-count-badge'),
+                style: AegisTypography.labelMd.copyWith(
+                  color: AegisColors.onSurface,
+                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -110,10 +119,7 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
-                      'Hold Current Order ${widget.currentOrderNumber}',
-                      style: AegisTypography.titleMd,
-                    ),
+                    Text('Hold Current Order', style: AegisTypography.titleMd),
                     const SizedBox(height: AegisSpacing.xs),
                     TextField(
                       key: const ValueKey<String>('held-orders-note-field'),
@@ -201,6 +207,9 @@ class _HeldOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final note = order.note;
+    final displayReceiptNumber = order.receiptNumber.startsWith('#')
+        ? order.receiptNumber.substring(1)
+        : order.receiptNumber;
 
     return AegisInsetContainer(
       hasBorder: true,
@@ -211,7 +220,7 @@ class _HeldOrderCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(order.receiptNumber, style: AegisTypography.monoSm),
+              Text(displayReceiptNumber, style: AegisTypography.monoSm),
               AegisCurrencyText(amountMinor: order.totalMinor, style: AegisTypography.titleMd),
             ],
           ),

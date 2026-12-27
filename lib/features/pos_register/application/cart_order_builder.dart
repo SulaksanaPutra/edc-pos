@@ -29,17 +29,46 @@ final class CartOrderBuilder {
     );
   }
 
+  /// Returns the `YYYYMMDD` date prefix for [epochMs] in local time
+  /// (or with [offsetOverride] for deterministic tests).
+  static String formatHeldOrderDatePrefix({required int epochMs, Duration? offsetOverride}) {
+    final dt = offsetOverride != null
+        ? DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true).add(offsetOverride)
+        : DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true).toLocal();
+    final yyyy = dt.year.toString().padLeft(4, '0');
+    final mm = dt.month.toString().padLeft(2, '0');
+    final dd = dt.day.toString().padLeft(2, '0');
+    return '$yyyy$mm$dd';
+  }
+
+  /// Formats a held order ID as `<YYYYMMDD><NNN>` with no `#` prefix.
+  static String formatHeldOrderId({
+    required int epochMs,
+    required int sequence,
+    Duration? offsetOverride,
+  }) {
+    final prefix = formatHeldOrderDatePrefix(epochMs: epochMs, offsetOverride: offsetOverride);
+    final seq = sequence.toString().padLeft(3, '0');
+    return '$prefix$seq';
+  }
+
   Order buildHeldOrder({
     required DiscountMode discountMode,
     required OrderPricingBreakdown pricing,
     required int nowMs,
+    int sequence = 1,
+    Duration? offsetOverride,
     String? note,
   }) {
     final orderId = uuid.v7();
     final trimmed = note?.trim();
     return Order(
       id: orderId,
-      receiptNumber: 'HELD-${orderId.substring(orderId.length - 6).toUpperCase()}',
+      receiptNumber: formatHeldOrderId(
+        epochMs: nowMs,
+        sequence: sequence,
+        offsetOverride: offsetOverride,
+      ),
       shiftId: shiftId,
       operatorId: operatorId,
       note: (trimmed == null || trimmed.isEmpty) ? 'Held Order' : trimmed,

@@ -105,9 +105,18 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Subtotal'), findsOneWidget);
-        expect(find.text('Member Discount (10%)'), findsOneWidget);
-        expect(find.text("PPN 11% (Banker's)"), findsOneWidget);
-        expect(find.text('Merchant Surcharge'), findsOneWidget);
+        expect(find.text('Discount'), findsOneWidget);
+        expect(find.text('After Discount'), findsOneWidget);
+        expect(find.text('Tax (11%)'), findsOneWidget);
+        expect(find.text('Rounding'), findsNothing);
+        expect(find.text('Service Fee'), findsNothing);
+        expect(find.text('Account Details'), findsOneWidget);
+        expect(find.text('Member Discount (10%)'), findsNothing);
+        expect(find.text('Net Taxable Subtotal'), findsNothing);
+        expect(find.textContaining("Banker's"), findsNothing);
+        expect(find.text('Cash Rounding (50)'), findsNothing);
+        expect(find.text('Merchant Surcharge'), findsNothing);
+        expect(find.text('View Accounting Mapping'), findsNothing);
 
         final semantics = tester.ensureSemantics();
         try {
@@ -132,4 +141,56 @@ void main() {
       },
     );
   }
+
+  testWidgets('hides zero-amount optional rows when discount and rounding are zero', (
+    tester,
+  ) async {
+    final heldRepo = _FakeHeldRepo();
+    final cartBloc =
+        CartBloc(
+            heldOrderDao: heldRepo,
+            clock: _FakeClock(),
+            shiftId: 'shift-1',
+            operatorId: 'op-1',
+          )
+          ..add(
+            const CartItemAdded(
+              CatalogItem(
+                id: 'c1',
+                sku: 'BEV-001',
+                name: 'Espresso',
+                category: CatalogCategory.bev,
+                unitPriceMinor: 100000,
+                stockCount: 5,
+              ),
+            ),
+          );
+    addTearDown(() async {
+      await cartBloc.close();
+      await heldRepo.dispose();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: BlocProvider<CartBloc>.value(
+          value: cartBloc,
+          child: const Scaffold(
+            body: Center(child: SizedBox(width: 320, child: CalculationDetailsPopover())),
+          ),
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Subtotal'), findsOneWidget);
+    expect(find.text('Tax (11%)'), findsOneWidget);
+    expect(find.text('Discount'), findsNothing);
+    expect(find.text('After Discount'), findsNothing);
+    expect(find.text('Rounding'), findsNothing);
+    expect(find.text('Service Fee'), findsNothing);
+    expect(find.text('Account Details'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('calc-details-coa-table')), findsNothing);
+  });
 }
