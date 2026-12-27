@@ -45,6 +45,8 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         var polled = false;
+        const testQrPayload =
+            '00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210TESTINTENT0303UMI52045812530336054550005802ID5914AegisTill mPOS6008Denpasar6304A1B2';
         await tester.pumpWidget(
           MaterialApp(
             theme: AegisTheme.light,
@@ -53,6 +55,8 @@ void main() {
                 amountMinor: 55000,
                 remainingTtlMs: 240000,
                 canCheckStatus: true,
+                qrPayload: testQrPayload,
+                gatewayIntentId: 'qris-test-001',
                 onCheckStatus: () => polled = true,
                 onCancel: () {},
               ),
@@ -62,12 +66,35 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Expires 04:00'), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('qris-dynamic-qr-canvas')), findsOneWidget);
         final pollBtn = find.byKey(const ValueKey<String>('qris-check-status-btn'));
         await tester.ensureVisible(pollBtn);
         await tester.pumpAndSettle();
         await tester.tap(pollBtn);
         await tester.pumpAndSettle();
         expect(polled, isTrue);
+
+        // Missing gateway payload -> waiting/error state, never a hardcoded QR
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AegisTheme.light,
+            home: Scaffold(
+              body: DynamicQrisExecutionScreen(
+                amountMinor: 55000,
+                remainingTtlMs: 240000,
+                canCheckStatus: false,
+                errorMessage: 'Gateway connection refused',
+                onGenerateNewQr: () {},
+                onCancel: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey<String>('qris-awaiting-gateway')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('qris-gateway-error-banner')), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('qris-dynamic-qr-canvas')), findsNothing);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -77,6 +104,7 @@ void main() {
                 amountMinor: 55000,
                 remainingTtlMs: 0,
                 canCheckStatus: false,
+                qrPayload: testQrPayload,
                 onGenerateNewQr: () {},
                 onCancel: () {},
               ),

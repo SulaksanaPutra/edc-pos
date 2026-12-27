@@ -172,7 +172,9 @@ void main() {
                 BlocProvider<CartBloc>.value(value: cartBloc),
               ],
               child: Scaffold(
-                body: Center(child: SkuScannerModal(onDone: () => doneTapped = true)),
+                body: Center(
+                  child: SkuScannerModal(useMockViewfinder: true, onDone: () => doneTapped = true),
+                ),
               ),
             ),
           ),

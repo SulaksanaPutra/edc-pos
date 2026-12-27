@@ -25,6 +25,8 @@ class GatewayPaymentResult {
     required this.serverEventSeq,
     this.gatewayIntentId,
     this.approvalCode,
+    this.rrn,
+    this.maskedPan,
     this.qrPayload,
     this.errorCode,
     this.errorMessage,
@@ -34,6 +36,8 @@ class GatewayPaymentResult {
   final int serverEventSeq;
   final String? gatewayIntentId;
   final String? approvalCode;
+  final String? rrn;
+  final String? maskedPan;
   final String? qrPayload;
   final String? errorCode;
   final String? errorMessage;

@@ -1,9 +1,11 @@
+import 'package:aegistill_mpos/core/ui/primitives/aegis_qr_canvas.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/widgets/aegis_product_tile.dart';
@@ -13,9 +15,12 @@ import 'package:aegistill_mpos/features/pos_register/presentation/widgets/held_o
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 import 'package:aegistill_mpos/main_staging.dart' as app;
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+
+const String kBffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
 
 /// Enable human-paced pauses between E2E steps:
 /// `--dart-define=HUMAN_REVIEW=true`
@@ -233,13 +238,56 @@ void main() {
       await tester.pumpAndSettle();
 
       await _pumpUntilFound(tester, find.byType(DynamicQrisExecutionScreen));
-      await _reviewPause('Screen 03B: Dynamic QRIS / E-Wallet Canvas');
+      await _pumpUntilFound(tester, find.byType(AegisQrCanvas));
+      await _reviewPause('Screen 03B: Dynamic QRIS / E-Wallet Canvas rendered from gateway');
+
+      if (kBffBaseUrl.isNotEmpty) {
+        final intentFinder = find.byKey(const ValueKey<String>('qris-intent-id-text'));
+        if (intentFinder.evaluate().isNotEmpty) {
+          final intentText = (tester.widget<Text>(intentFinder).data ?? '').replaceFirst(
+            'Intent: ',
+            '',
+          );
+          if (intentText.isNotEmpty) {
+            final dio = Dio()..options.baseUrl = kBffBaseUrl;
+            await dio.post<Object?>(
+              '/v1/mock/payments/${Uri.encodeComponent(intentText)}/trigger',
+              data: <String, Object?>{'state': 'PAID'},
+            );
+          }
+        }
+      }
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('qris-check-status-btn')));
 
       await _pumpUntilFound(tester, find.byType(ReceiptConfirmedScreen));
       expect(find.textContaining('QRIS'), findsOneWidget);
       await _reviewPause('Screen 04A: QRIS Payment Confirmed');
+
+      await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
+
+      // -----------------------------------------------------------------------
+      // 4b. Sale #2b — EDC Card Payment via SimulatedHalEdcAdapter (03A -> 04A)
+      // -----------------------------------------------------------------------
+      await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+      await _pumpUntilFound(tester, find.byType(AegisProductTile));
+      await tester.tap(find.byType(AegisProductTile).first);
+      await tester.pumpAndSettle();
+
+      await _ensureCartPanelVisible(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
+      await tester.pumpAndSettle();
+
+      await _pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-edc')));
+      await tester.tap(find.byKey(const ValueKey<String>('tender-option-edc')));
+      await tester.pump();
+
+      await _pumpUntilFound(tester, find.byType(EdcCardExecutionScreen));
+      await _reviewPause('Screen 03A: EDC Card EMV/NFC Hardware Simulator Streaming');
+
+      await _pumpUntilFound(tester, find.byType(ReceiptConfirmedScreen));
+      expect(find.textContaining('EDC Card'), findsOneWidget);
+      await _reviewPause('Screen 04A: EDC Card Payment Confirmed');
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 

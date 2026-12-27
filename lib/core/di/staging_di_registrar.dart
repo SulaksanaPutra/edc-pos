@@ -32,6 +32,7 @@ Future<GetIt> registerStagingDependencies({
   AegisDatabase? databaseOverride,
   DualClock? clockOverride,
   FaultInjectionRegistry? faultRegistryOverride,
+  Duration? edcStepDelayOverride,
   bool resetExisting = false,
 }) async {
   final sl = locator ?? GetIt.instance;
@@ -41,6 +42,10 @@ Future<GetIt> registerStagingDependencies({
 
   final faultRegistry = faultRegistryOverride ?? FaultInjectionRegistry();
   final clock = clockOverride ?? FakeDualClock();
+  const configuredEdcDelayMs = int.fromEnvironment('EDC_STEP_DELAY_MS', defaultValue: 900);
+  final edcStepDelay =
+      edcStepDelayOverride ??
+      const Duration(milliseconds: configuredEdcDelayMs < 0 ? 0 : configuredEdcDelayMs);
   if (databaseOverride == null) {
     open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
   }
@@ -72,7 +77,9 @@ Future<GetIt> registerStagingDependencies({
           ? CloudBffGatewayAdapter(dio: bffDio, clock: clock)
           : SandboxPaymentGatewayAdapter(faultRegistry: faultRegistry, clock: clock),
     )
-    ..registerSingleton<EdcDriverPort>(SimulatedHalEdcAdapter(faultRegistry: faultRegistry))
+    ..registerSingleton<EdcDriverPort>(
+      SimulatedHalEdcAdapter(faultRegistry: faultRegistry, stepDelay: edcStepDelay),
+    )
     ..registerSingleton<ReceiptPrinterPort>(
       SimulatedEscPosPrinterAdapter(faultRegistry: faultRegistry),
     )

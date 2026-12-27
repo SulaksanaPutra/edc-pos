@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
@@ -14,19 +16,31 @@ import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_e
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Canonical Screen 02G rapid continuous multi-SKU scanner modal (`#51`).
+///
+/// Embeds a live [MobileScanner] camera viewfinder by default (with an optional
+/// [useMockViewfinder] / [simulatedScanStream] mode for headless tests or
+/// emulators without a camera).
 class SkuScannerModal extends StatefulWidget {
-  const SkuScannerModal({super.key, this.onDone, this.scannerPreview});
+  const SkuScannerModal({
+    super.key,
+    this.onDone,
+    this.useMockViewfinder = false,
+    this.simulatedScanStream,
+  });
 
   final VoidCallback? onDone;
-  final Widget? scannerPreview;
+  final bool useMockViewfinder;
+  final Stream<String>? simulatedScanStream;
 
   static Future<void> show({
     required BuildContext context,
     required CatalogBloc catalogBloc,
     required CartBloc cartBloc,
-    Widget? scannerPreview,
+    bool useMockViewfinder = false,
+    Stream<String>? simulatedScanStream,
   }) {
     return showDialog<void>(
       context: context,
@@ -37,7 +51,8 @@ class SkuScannerModal extends StatefulWidget {
           value: cartBloc,
           child: Center(
             child: SkuScannerModal(
-              scannerPreview: scannerPreview,
+              useMockViewfinder: useMockViewfinder,
+              simulatedScanStream: simulatedScanStream,
               onDone: () => Navigator.of(dialogContext).maybePop(),
             ),
           ),
@@ -55,14 +70,54 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
   final ValueNotifier<int> _sessionAddedCount = ValueNotifier<int>(0);
   final ValueNotifier<CatalogItem?> _lastAddedItem = ValueNotifier<CatalogItem?>(null);
   final ValueNotifier<String?> _notFoundSku = ValueNotifier<String?>(null);
+  MobileScannerController? _scannerController;
+  StreamSubscription<String>? _simulatedSubscription;
+  final Stopwatch _captureDebounceWatch = Stopwatch()..start();
+  String? _lastCameraPayload;
+  int _lastCameraCaptureMs = -1200;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.useMockViewfinder) {
+      _scannerController = MobileScannerController();
+    }
+    _simulatedSubscription = widget.simulatedScanStream?.listen(_submitSku);
+  }
+
+  @override
+  void didUpdateWidget(covariant SkuScannerModal oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.simulatedScanStream != widget.simulatedScanStream) {
+      unawaited(_simulatedSubscription?.cancel());
+      _simulatedSubscription = widget.simulatedScanStream?.listen(_submitSku);
+    }
+  }
 
   @override
   void dispose() {
+    unawaited(_simulatedSubscription?.cancel());
+    if (_scannerController case final MobileScannerController controller) {
+      unawaited(controller.dispose());
+    }
     _skuController.dispose();
     _sessionAddedCount.dispose();
     _lastAddedItem.dispose();
     _notFoundSku.dispose();
     super.dispose();
+  }
+
+  void _handleBarcodeCapture(BarcodeCapture capture) {
+    final nowMs = _captureDebounceWatch.elapsedMilliseconds;
+    for (final barcode in capture.barcodes) {
+      final rawValue = barcode.rawValue?.trim();
+      if (rawValue == null || rawValue.isEmpty) continue;
+      if (rawValue == _lastCameraPayload && nowMs - _lastCameraCaptureMs < 1200) return;
+      _lastCameraPayload = rawValue;
+      _lastCameraCaptureMs = nowMs;
+      _submitSku(rawValue);
+      return;
+    }
   }
 
   void _submitSku(String rawSku) {
@@ -108,33 +163,43 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
           children: <Widget>[
             AegisInsetContainer(
               hasBorder: true,
-              child:
-                  widget.scannerPreview ??
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AegisSpacing.sm),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        AegisIconBadge(
-                          icon: Icons.qr_code_scanner_rounded,
-                          size: AegisIconBadgeSize.xl,
-                          shape: AegisIconBadgeShape.circle,
+              child: _scannerController != null
+                  ? ClipRRect(
+                      borderRadius: AegisRadii.controlRadius,
+                      child: SizedBox(
+                        height: 168,
+                        child: MobileScanner(
+                          key: const ValueKey<String>('sku-live-mobile-scanner'),
+                          controller: _scannerController,
+                          onDetect: _handleBarcodeCapture,
                         ),
-                        SizedBox(height: AegisSpacing.sm),
-                        Text(
-                          'Continuous 1D/2D SKU Scanner Ready',
-                          style: AegisTypography.titleMd,
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: AegisSpacing.xs),
-                        Text(
-                          'Scan multiple items back-to-back without closing.',
-                          style: AegisTypography.bodyMd,
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                      ),
+                    )
+                  : const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AegisSpacing.sm),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          AegisIconBadge(
+                            icon: Icons.qr_code_scanner_rounded,
+                            size: AegisIconBadgeSize.xl,
+                            shape: AegisIconBadgeShape.circle,
+                          ),
+                          SizedBox(height: AegisSpacing.sm),
+                          Text(
+                            'Continuous 1D/2D SKU Scanner Ready',
+                            style: AegisTypography.titleMd,
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(height: AegisSpacing.xs),
+                          Text(
+                            'Scan multiple items back-to-back without closing.',
+                            style: AegisTypography.bodyMd,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
             ),
             const SizedBox(height: AegisSpacing.md),
             ValueListenableBuilder<CatalogItem?>(

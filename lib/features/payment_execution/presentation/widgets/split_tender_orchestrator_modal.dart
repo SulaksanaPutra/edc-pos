@@ -19,10 +19,11 @@ part 'split_leg_card.dart';
 
 /// Canonical Screen 02B Split-Tender Orchestrator Modal with 02D EDC Offline Guard (`#56`).
 class SplitTenderOrchestratorModal extends StatelessWidget {
-  const SplitTenderOrchestratorModal({super.key, this.onClose, this.onLocked});
+  const SplitTenderOrchestratorModal({super.key, this.onClose, this.onLocked, this.onLockedOrder});
 
   final VoidCallback? onClose;
   final VoidCallback? onLocked;
+  final ValueChanged<String>? onLockedOrder;
 
   String _labelForTender(TenderType type) {
     return switch (type) {
@@ -38,7 +39,13 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<CheckoutStagingBloc, CheckoutStagingState>(
       listenWhen: (prev, curr) => prev.lockedOrderId == null && curr.lockedOrderId != null,
-      listener: (context, state) => onLocked?.call(),
+      listener: (context, state) {
+        final orderId = state.lockedOrderId;
+        if (orderId != null) {
+          onLockedOrder?.call(orderId);
+        }
+        onLocked?.call();
+      },
       builder: (context, state) {
         final bloc = context.read<CheckoutStagingBloc>();
         final hasUnavailableEdcLeg = state.legs.any(

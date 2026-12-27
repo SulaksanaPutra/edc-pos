@@ -4,6 +4,10 @@ import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:aegistill_mpos/core/utils/session_context.dart';
 import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
@@ -39,9 +43,17 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/cash_settlement_journal.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:aegistill_mpos/features/payment_execution/application/checkout_saga_status.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_saga_event.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_saga_state.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/edc_payment_execution_cubit.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/edc_payment_execution_state.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/qris_payment_execution_cubit.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/aegis_saga_stepper.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
@@ -70,7 +82,9 @@ import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/
 import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:aegistill_mpos/ports/attestation_port.dart';
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
+import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
+import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter/material.dart';
@@ -103,12 +117,23 @@ class AegisAppRouteCoordinator {
     isSplitCheckout = isSplit;
   }
 
+  String peekNextOrderId() {
+    final padded = orderCounter.toString().padLeft(4, '0');
+    return 'ORD-$padded';
+  }
+
   Future<void> recordAndPersistPayment({
     required WalRepositoryPort walRepository,
     required DualClock clock,
     required int amountMinor,
     required String railLabel,
     required TenderType tenderType,
+    String? idempotencyKey,
+    String? gatewayIntentId,
+    String? approvalCode,
+    String? rrn,
+    String? maskedPan,
+    String? cardTokenHash,
   }) async {
     final padded = orderCounter.toString().padLeft(4, '0');
     final orderId = 'ORD-$padded';
@@ -146,12 +171,16 @@ class AegisAppRouteCoordinator {
       id: 'leg-$orderId-1',
       orderId: orderId,
       legIndex: 1,
-      idempotencyKey: 'idem-$orderId-$nowMs',
+      idempotencyKey: idempotencyKey ?? 'idem-$orderId-$nowMs',
       tenderType: tenderType,
       amountMinor: amountMinor,
       fsmState: PaymentLegState.paid,
       fsmRank: PaymentLegState.paid.rank,
       serverEventSeq: 1,
+      gatewayIntentId: gatewayIntentId,
+      approvalCode: approvalCode,
+      maskedPan: maskedPan,
+      cardTokenHash: cardTokenHash,
       createdAtServerMs: wallMs,
       updatedAtServerMs: wallMs,
     );
@@ -206,12 +235,49 @@ class AegisAppRouteCoordinator {
       0,
       TransactionHistoryEntry(
         orderId: orderId,
-        rrn: 'RRN-$padded',
-        authCode: 'AUTH-$padded',
-        maskedPan: tenderType == TenderType.edcCard ? '**** 4242' : '-',
+        rrn: rrn ?? gatewayIntentId ?? '-',
+        authCode: approvalCode ?? '-',
+        maskedPan: maskedPan ?? '-',
         railLabel: railLabel,
         statusLabel: 'Settled',
         amountMinor: amountMinor,
+        timestampLabel: 'Just now',
+      ),
+    );
+    pendingCartState = null;
+  }
+
+  void recordCompletedSaga({
+    required Order order,
+    required List<PaymentLeg> legs,
+    required String railLabel,
+  }) {
+    final displayOrderId = peekNextOrderId();
+    orderCounter += 1;
+    lastOrderId = displayOrderId;
+    lastPaidAmountMinor = order.totalMinor;
+    lastRailLabel = railLabel;
+    totalSalesMinor += order.totalMinor;
+
+    String? firstApproval;
+    String? firstPan;
+    String? firstIntent;
+    for (final leg in legs) {
+      firstApproval ??= leg.approvalCode;
+      firstPan ??= leg.maskedPan;
+      firstIntent ??= leg.gatewayIntentId;
+    }
+
+    recordedHistory.insert(
+      0,
+      TransactionHistoryEntry(
+        orderId: displayOrderId,
+        rrn: firstIntent ?? '-',
+        authCode: firstApproval ?? '-',
+        maskedPan: firstPan ?? '-',
+        railLabel: railLabel,
+        statusLabel: 'Settled',
+        amountMinor: order.totalMinor,
         timestampLabel: 'Just now',
       ),
     );
@@ -222,6 +288,7 @@ class AegisAppRouteCoordinator {
 Future<void> _showTerminalHealthSheet(BuildContext context, GetIt locator) async {
   final walRepository = locator<WalRepositoryPort>();
   final attestation = locator<AttestationPort>();
+  final edcDriver = locator<EdcDriverPort>();
   final printer = locator<ReceiptPrinterPort>();
 
   final integrityNotifier = ValueNotifier<TerminalIntegritySnapshot>(
@@ -234,6 +301,7 @@ Future<void> _showTerminalHealthSheet(BuildContext context, GetIt locator) async
   Future<void> runCheck() async {
     final attResult = await attestation.verifyIntegrity();
     final unresolved = await walRepository.getUnresolvedLegs();
+    final edcConnected = await edcDriver.checkConnection();
     final printerStatus = await printer.getStatus();
     integrityNotifier.value = TerminalIntegritySnapshot(
       deviceIntegrity: attResult.isDeviceTrusted
@@ -247,7 +315,7 @@ Future<void> _showTerminalHealthSheet(BuildContext context, GetIt locator) async
       attestationTtlHours: 24,
     );
     peripheralNotifier.value = PeripheralHealthSnapshot(
-      edcStatus: EdcHealthStatus.connected,
+      edcStatus: edcConnected ? EdcHealthStatus.connected : EdcHealthStatus.disconnected,
       edcModelLabel: 'Verifone V240m (Simulated)',
       printerStatus: printerStatus,
       printerModelLabel: 'Epson TM-T82III',
@@ -305,8 +373,6 @@ class BootRouteHost extends StatelessWidget {
             child: BarcodeAndQrScannerModal(
               mode: ScannerMode.operatorBadgeScan,
               operators: operators,
-              useMockViewfinder: true,
-              mockScanPayload: operators.isEmpty ? '' : operators.first.id,
               onScanResult: (res) => Navigator.of(scanContext).pop(res),
               onClose: () => Navigator.of(scanContext).pop(),
             ),
@@ -674,84 +740,138 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   }
 }
 
-/// Hosts Screen 03 (`CashTenderCalculatorScreen`, `DynamicQrisExecutionScreen`, `EdcCardExecutionScreen`, or `SplitTenderOrchestratorModal`).
-class PaymentRouteHost extends StatelessWidget {
+/// Hosts Screen 03 (`CashTenderCalculatorScreen`, `DynamicQrisExecutionScreen`,
+/// `EdcCardExecutionScreen`, or `SplitTenderOrchestratorModal` + `CheckoutSagaBloc`).
+///
+/// All non-cash payment outcomes are driven strictly by [PaymentGatewayPort]
+/// and [EdcDriverPort] with zero local fallback approvals.
+class PaymentRouteHost extends StatefulWidget {
   const PaymentRouteHost({required this.locator, required this.coordinator, super.key});
 
   final GetIt locator;
   final AegisAppRouteCoordinator coordinator;
 
   @override
+  State<PaymentRouteHost> createState() => _PaymentRouteHostState();
+}
+
+class _PaymentRouteHostState extends State<PaymentRouteHost> {
+  String? _lockedSplitOrderId;
+  bool _isSplitEdcConnected = true;
+  bool _hasCommittedSettlement = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.coordinator.isSplitCheckout) {
+      unawaited(_probeSplitEdcConnection());
+    }
+  }
+
+  Future<void> _probeSplitEdcConnection() async {
+    final connected = await widget.locator<EdcDriverPort>().checkConnection();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isSplitEdcConnected = connected;
+    });
+  }
+
+  Future<void> _commitQrisSettlement(QrisPaymentExecutionState state) async {
+    if (_hasCommittedSettlement) {
+      return;
+    }
+    final settlement = state.settlementResult;
+    if (settlement == null) {
+      return;
+    }
+    _hasCommittedSettlement = true;
+    final railLabel = switch (widget.coordinator.selectedTender) {
+      TenderType.ewallet => 'E-Wallet',
+      TenderType.loyaltyWallet => 'Loyalty Wallet',
+      _ => 'QRIS',
+    };
+    await widget.coordinator.recordAndPersistPayment(
+      walRepository: widget.locator<WalRepositoryPort>(),
+      clock: widget.locator<DualClock>(),
+      amountMinor: state.amountMinor,
+      railLabel: railLabel,
+      tenderType: widget.coordinator.selectedTender,
+      idempotencyKey: state.idempotencyKey,
+      gatewayIntentId: settlement.gatewayIntentId ?? state.gatewayIntentId,
+      approvalCode: settlement.approvalCode,
+      rrn: settlement.rrn,
+      maskedPan: settlement.maskedPan,
+    );
+    if (mounted) {
+      context.go(AegisRoutes.receipt);
+    }
+  }
+
+  Future<void> _commitEdcSettlement(EdcPaymentExecutionState state) async {
+    if (_hasCommittedSettlement) {
+      return;
+    }
+    final approved = state.approvedFrame;
+    if (approved == null) {
+      return;
+    }
+    _hasCommittedSettlement = true;
+    await widget.coordinator.recordAndPersistPayment(
+      walRepository: widget.locator<WalRepositoryPort>(),
+      clock: widget.locator<DualClock>(),
+      amountMinor: state.amountMinor,
+      railLabel: 'EDC Card',
+      tenderType: TenderType.edcCard,
+      idempotencyKey: state.idempotencyKey,
+      approvalCode: approved.approvalCode,
+      rrn: approved.stan,
+      maskedPan: approved.maskedPan,
+      cardTokenHash: approved.cardTokenHash,
+    );
+    if (mounted) {
+      context.go(AegisRoutes.receipt);
+    }
+  }
+
+  void _completeSplitSaga(CheckoutSagaState state) {
+    if (_hasCommittedSettlement) {
+      return;
+    }
+    final order = state.order;
+    if (order == null) {
+      return;
+    }
+    _hasCommittedSettlement = true;
+    widget.coordinator.recordCompletedSaga(
+      order: order,
+      legs: state.legs,
+      railLabel: 'Split Tender',
+    );
+    if (mounted) {
+      context.go(AegisRoutes.receipt);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final wal = locator<WalRepositoryPort>();
-    final clock = locator<DualClock>();
-    final pricing = coordinator.pendingCartState?.pricing;
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final pricing = widget.coordinator.pendingCartState?.pricing;
     final grossMinusTax = pricing == null ? 0 : (pricing.preRoundingTotalMinor - pricing.taxMinor);
     final taxMinor = pricing?.taxMinor ?? 0;
     final totalMinor = pricing?.totalMinor ?? 0;
 
-    if (coordinator.isSplitCheckout) {
-      final pending = coordinator.pendingCartState;
-      final cartSnapshot = pending == null
-          ? const CheckoutCartSnapshot()
-          : CheckoutCartSnapshot(
-              items: pending.items
-                  .map(
-                    (item) => CheckoutCartLine(
-                      id: item.id,
-                      sku: item.sku,
-                      name: item.name,
-                      unitPriceMinor: item.unitPriceMinor,
-                      quantity: item.quantity,
-                      catalogItemId: item.catalogItemId,
-                      customNote: item.customNote,
-                    ),
-                  )
-                  .toList(growable: false),
-              discountMode: pending.discountMode,
-              pricing: pending.pricing,
-              mdrBasisPoints: pending.mdrBasisPoints,
-            );
-      return Scaffold(
-        backgroundColor: AegisColors.surface,
-        body: SafeArea(
-          child: BlocProvider<CheckoutStagingBloc>(
-            create: (_) =>
-                CheckoutStagingBloc(
-                  connectivityPort: locator<ConnectivityPort>(),
-                  walRepository: wal,
-                  clock: clock,
-                )..add(
-                  CheckoutStagingStarted(
-                    cartSnapshot: cartSnapshot,
-                    shiftId: coordinator.shiftId,
-                    operatorId: coordinator.operatorId,
-                    isEdcConnected: true,
-                  ),
-                ),
-            child: Center(
-              child: SplitTenderOrchestratorModal(
-                onClose: () => context.go(AegisRoutes.register),
-                onLocked: () async {
-                  await coordinator.recordAndPersistPayment(
-                    walRepository: wal,
-                    clock: clock,
-                    amountMinor: totalMinor,
-                    railLabel: 'Split Tender',
-                    tenderType: TenderType.edcCard,
-                  );
-                  if (context.mounted) {
-                    context.go(AegisRoutes.receipt);
-                  }
-                },
-              ),
-            ),
-          ),
-        ),
-      );
+    if (widget.coordinator.isSplitCheckout) {
+      final lockedOrderId = _lockedSplitOrderId;
+      if (lockedOrderId != null) {
+        return _buildSplitSagaExecution(lockedOrderId: lockedOrderId, wal: wal, clock: clock);
+      }
+      return _buildSplitStaging(wal: wal, clock: clock);
     }
 
-    final body = switch (coordinator.selectedTender) {
+    final body = switch (widget.coordinator.selectedTender) {
       TenderType.cash => CashTenderCalculatorScreen(
         grossSalesMinor: grossMinusTax,
         taxMinor: taxMinor,
@@ -762,7 +882,7 @@ class PaymentRouteHost extends StatelessWidget {
               required int changeDueMinor,
               required CashSettlementJournal journal,
             }) async {
-              await coordinator.recordAndPersistPayment(
+              await widget.coordinator.recordAndPersistPayment(
                 walRepository: wal,
                 clock: clock,
                 amountMinor: journal.cashDebitMinor,
@@ -776,47 +896,209 @@ class PaymentRouteHost extends StatelessWidget {
       ),
       TenderType.qris ||
       TenderType.ewallet ||
-      TenderType.loyaltyWallet => DynamicQrisExecutionScreen(
-        amountMinor: totalMinor,
-        remainingTtlMs: 300000,
-        canCheckStatus: true,
-        onCheckStatus: () async {
-          await coordinator.recordAndPersistPayment(
-            walRepository: wal,
-            clock: clock,
-            amountMinor: totalMinor,
-            railLabel: 'QRIS',
-            tenderType: TenderType.qris,
-          );
-          if (context.mounted) {
-            context.go(AegisRoutes.receipt);
-          }
-        },
-        onCancel: () => context.go(AegisRoutes.register),
-      ),
-      TenderType.edcCard => EdcCardExecutionScreen(
-        amountMinor: totalMinor,
-        phase: EdcCardPhase.waitingForCard,
-        idempotencyKey: 'idem-${clock.monotonicMs}',
-        onRetryWithIdempotencyKey: (_) async {
-          await coordinator.recordAndPersistPayment(
-            walRepository: wal,
-            clock: clock,
-            amountMinor: totalMinor,
-            railLabel: 'EDC Card',
-            tenderType: TenderType.edcCard,
-          );
-          if (context.mounted) {
-            context.go(AegisRoutes.receipt);
-          }
-        },
-        onCancel: () => context.go(AegisRoutes.register),
-      ),
+      TenderType.loyaltyWallet => _buildQrisExecution(totalMinor: totalMinor, clock: clock),
+      TenderType.edcCard => _buildEdcExecution(totalMinor: totalMinor, clock: clock),
     };
 
     return Scaffold(
       backgroundColor: AegisColors.surface,
       body: SafeArea(child: body),
+    );
+  }
+
+  Widget _buildSplitStaging({required WalRepositoryPort wal, required DualClock clock}) {
+    final pending = widget.coordinator.pendingCartState;
+    final cartSnapshot = pending == null
+        ? const CheckoutCartSnapshot()
+        : CheckoutCartSnapshot(
+            items: pending.items
+                .map(
+                  (item) => CheckoutCartLine(
+                    id: item.id,
+                    sku: item.sku,
+                    name: item.name,
+                    unitPriceMinor: item.unitPriceMinor,
+                    quantity: item.quantity,
+                    catalogItemId: item.catalogItemId,
+                    customNote: item.customNote,
+                  ),
+                )
+                .toList(growable: false),
+            discountMode: pending.discountMode,
+            pricing: pending.pricing,
+            mdrBasisPoints: pending.mdrBasisPoints,
+          );
+    return Scaffold(
+      backgroundColor: AegisColors.surface,
+      body: SafeArea(
+        child: BlocProvider<CheckoutStagingBloc>(
+          create: (_) =>
+              CheckoutStagingBloc(
+                connectivityPort: widget.locator<ConnectivityPort>(),
+                walRepository: wal,
+                clock: clock,
+              )..add(
+                CheckoutStagingStarted(
+                  cartSnapshot: cartSnapshot,
+                  shiftId: widget.coordinator.shiftId,
+                  operatorId: widget.coordinator.operatorId,
+                  isEdcConnected: _isSplitEdcConnected,
+                ),
+              ),
+          child: Center(
+            child: SplitTenderOrchestratorModal(
+              onClose: () => context.go(AegisRoutes.register),
+              onLockedOrder: (orderId) {
+                if (!mounted) {
+                  return;
+                }
+                setState(() {
+                  _lockedSplitOrderId = orderId;
+                });
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSplitSagaExecution({
+    required String lockedOrderId,
+    required WalRepositoryPort wal,
+    required DualClock clock,
+  }) {
+    return Scaffold(
+      backgroundColor: AegisColors.surface,
+      body: SafeArea(
+        child: BlocProvider<CheckoutSagaBloc>(
+          create: (_) => CheckoutSagaBloc(
+            walRepository: wal,
+            paymentGateway: widget.locator<PaymentGatewayPort>(),
+            edcDriver: widget.locator<EdcDriverPort>(),
+            dualClock: clock,
+          )..add(CheckoutSagaLoaded(orderId: lockedOrderId)),
+          child: BlocConsumer<CheckoutSagaBloc, CheckoutSagaState>(
+            listener: (context, state) {
+              if (state.status == CheckoutSagaStatus.ready) {
+                context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted());
+              } else if (state.status == CheckoutSagaStatus.completed) {
+                _completeSplitSaga(state);
+              }
+            },
+            builder: (context, state) {
+              final isFailed = state.status == CheckoutSagaStatus.failed;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 540),
+                  child: AegisSurfaceCard(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const Text('Executing Split Payment', style: AegisTypography.titleMd),
+                        const SizedBox(height: AegisSpacing.md),
+                        if (state.legs.isNotEmpty)
+                          AegisSagaStepper(legs: state.legs, activeLegIndex: state.activeLegIndex),
+                        const SizedBox(height: AegisSpacing.md),
+                        if (!isFailed)
+                          const Center(child: CircularProgressIndicator(color: AegisColors.primary))
+                        else ...<Widget>[
+                          AegisCalloutBanner(
+                            key: const ValueKey<String>('split-saga-error-banner'),
+                            tone: AegisCalloutTone.warning,
+                            title: 'Split Payment Leg Failed',
+                            message: state.errorMessage ?? 'Payment adapter reported a failure.',
+                            isLiveRegion: true,
+                          ),
+                          const SizedBox(height: AegisSpacing.md),
+                          AegisPrimaryButton(
+                            key: const ValueKey<String>('split-saga-retry-btn'),
+                            label: 'Retry Split Execution',
+                            onPressed: () =>
+                                context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
+                          ),
+                          const SizedBox(height: AegisSpacing.sm),
+                          AegisSecondaryButton(
+                            key: const ValueKey<String>('split-saga-cancel-btn'),
+                            label: 'Back to Register',
+                            onPressed: () => context.go(AegisRoutes.register),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQrisExecution({required int totalMinor, required DualClock clock}) {
+    final nextOrderId = widget.coordinator.peekNextOrderId();
+    return BlocProvider<QrisPaymentExecutionCubit>(
+      create: (_) => QrisPaymentExecutionCubit(
+        paymentGateway: widget.locator<PaymentGatewayPort>(),
+        clock: clock,
+        orderId: nextOrderId,
+        paymentLegId: 'leg-$nextOrderId-1',
+        tenderType: widget.coordinator.selectedTender,
+        amountMinor: totalMinor,
+      )..startAuthorization(),
+      child: BlocConsumer<QrisPaymentExecutionCubit, QrisPaymentExecutionState>(
+        listenWhen: (previous, current) => !previous.isSettled && current.isSettled,
+        listener: (context, state) => unawaited(_commitQrisSettlement(state)),
+        builder: (context, state) {
+          final cubit = context.read<QrisPaymentExecutionCubit>();
+          return DynamicQrisExecutionScreen(
+            amountMinor: state.amountMinor,
+            remainingTtlMs: state.remainingTtlMs,
+            canCheckStatus: state.canCheckStatus,
+            qrPayload: state.qrPayload,
+            gatewayIntentId: state.gatewayIntentId,
+            isAuthorizing: state.isAuthorizing,
+            errorMessage: state.errorMessage,
+            onCheckStatus: () => unawaited(cubit.checkStatus(isManual: true)),
+            onGenerateNewQr: () => unawaited(cubit.startAuthorization()),
+            onCancel: () => context.go(AegisRoutes.register),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildEdcExecution({required int totalMinor, required DualClock clock}) {
+    return BlocProvider<EdcPaymentExecutionCubit>(
+      create: (_) => EdcPaymentExecutionCubit(
+        edcDriver: widget.locator<EdcDriverPort>(),
+        clock: clock,
+        amountMinor: totalMinor,
+      )..startSale(),
+      child: BlocConsumer<EdcPaymentExecutionCubit, EdcPaymentExecutionState>(
+        listenWhen: (previous, current) => !previous.isApproved && current.isApproved,
+        listener: (context, state) => unawaited(_commitEdcSettlement(state)),
+        builder: (context, state) {
+          final cubit = context.read<EdcPaymentExecutionCubit>();
+          return EdcCardExecutionScreen(
+            amountMinor: state.amountMinor,
+            phase: state.phase,
+            idempotencyKey: state.idempotencyKey,
+            isVelocityLocked: state.isVelocityLocked,
+            terminalErrorMessage: state.terminalErrorMessage,
+            onRetryWithIdempotencyKey: (key) =>
+                unawaited(cubit.startSale(reuseIdempotencyKey: key)),
+            onCancel: () async {
+              await cubit.cancelActiveSale();
+              if (context.mounted) {
+                context.go(AegisRoutes.register);
+              }
+            },
+          );
+        },
+      ),
     );
   }
 }

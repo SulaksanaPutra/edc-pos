@@ -16,6 +16,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
     required this.phase,
     required this.idempotencyKey,
     this.isVelocityLocked = false,
+    this.terminalErrorMessage,
     this.onRetryWithIdempotencyKey,
     this.onCancel,
     super.key,
@@ -25,13 +26,21 @@ class EdcCardExecutionScreen extends StatelessWidget {
   final EdcCardPhase phase;
   final String idempotencyKey;
   final bool isVelocityLocked;
+  final String? terminalErrorMessage;
   final ValueChanged<String>? onRetryWithIdempotencyKey;
   final VoidCallback? onCancel;
 
   bool get _isHardLocked => phase == EdcCardPhase.readingChip || phase == EdcCardPhase.authorizing;
 
+  bool get _hasTerminalError {
+    final msg = terminalErrorMessage;
+    return msg != null && msg.trim().isNotEmpty;
+  }
+
   bool get _isFaultState =>
-      phase == EdcCardPhase.cardRemovedEarly || phase == EdcCardPhase.multiCardCollision;
+      phase == EdcCardPhase.cardRemovedEarly ||
+      phase == EdcCardPhase.multiCardCollision ||
+      _hasTerminalError;
 
   String get _headline {
     return switch (phase) {
@@ -154,8 +163,10 @@ class EdcCardExecutionScreen extends StatelessWidget {
                     AegisCalloutBanner(
                       key: const ValueKey<String>('edc-fault-banner'),
                       tone: AegisCalloutTone.warning,
-                      title: _headline,
-                      message: 'Safe idempotent retry armed for key $idempotencyKey.',
+                      title: _hasTerminalError ? 'EDC Terminal Attention Required' : _headline,
+                      message:
+                          terminalErrorMessage ??
+                          'Safe idempotent retry armed for key $idempotencyKey.',
                       isLiveRegion: true,
                     ),
                   ],

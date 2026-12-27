@@ -279,11 +279,14 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     }
 
     final rawErrorMessage = _readString(rawData, 'errorMessage');
+    final rawPan = _readString(rawData, 'maskedPan');
     return GatewayPaymentResult(
       state: parsedState,
       serverEventSeq: _readInt(rawData, 'serverEventSeq') ?? 0,
       gatewayIntentId: _readString(rawData, 'gatewayIntentId'),
       approvalCode: _readString(rawData, 'approvalCode'),
+      rrn: _readString(rawData, 'rrn'),
+      maskedPan: rawPan == null || rawPan.isEmpty ? null : PanMasker.mask(rawPan),
       qrPayload: _readString(rawData, 'qrPayload'),
       errorCode: _readString(rawData, 'errorCode'),
       errorMessage: rawErrorMessage == null ? null : _sanitizeErrorMessage(rawErrorMessage),
@@ -359,6 +362,9 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
   PaymentLegState? _tryParseState(String? rawState) {
     if (rawState == null || rawState.isEmpty) {
       return null;
+    }
+    if (rawState == 'PENDING') {
+      return PaymentLegState.inFlight;
     }
     for (final candidate in PaymentLegState.values) {
       if (candidate.wireValue == rawState) {
