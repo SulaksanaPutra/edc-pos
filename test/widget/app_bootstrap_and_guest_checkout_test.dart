@@ -6,11 +6,13 @@ import 'package:aegistill_mpos/core/routing/aegis_router.dart';
 import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/ui/aegis_app.dart';
+import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
 import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:drift/native.dart';
@@ -183,5 +185,91 @@ void main() {
     expect(find.byType(PosRegisterScreen), findsOneWidget);
     expect(find.textContaining('Guest'), findsWidgets);
     expect(find.textContaining('Self-Checkout'), findsWidgets);
+  });
+
+  testWidgets('SqliteReprovisionProgressDialog shows live progress and closes on completion', (
+    tester,
+  ) async {
+    final completer = Completer<SyncResult>();
+    final sync = _ControlledMasterDataSync(provisionCompleter: completer);
+    addTearDown(sync.dispose);
+    late BuildContext capturedContext;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Builder(
+          builder: (context) {
+            capturedContext = context;
+            return const Scaffold(body: Center(child: Text('Host')));
+          },
+        ),
+      ),
+    );
+
+    final runFuture = SqliteReprovisionProgressDialog.runWithProgress(
+      context: capturedContext,
+      masterDataSync: sync,
+      action: sync.hardRepopulateDatabase,
+    );
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey<String>('sqlite-reprovision-dialog')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('reprovision-progress-bar')), findsOneWidget);
+
+    sync.emitProgress(
+      const SyncProgressSnapshot(
+        stage: SyncStage.provisioningSqlite,
+        message: 'Wiping and repopulating SQLite tables...',
+        completedSteps: 5,
+        totalSteps: 5,
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Wiping and repopulating SQLite tables...'), findsOneWidget);
+
+    completer.complete(
+      const SyncResult(
+        succeeded: true,
+        usedOfflineCache: false,
+        operatorCount: 2,
+        catalogItemCount: 10,
+        syncedAtMs: 2000,
+        wasHardRepopulate: true,
+      ),
+    );
+    final result = await runFuture;
+    await tester.pumpAndSettle();
+
+    expect(result.succeeded, isTrue);
+    expect(find.byKey(const ValueKey<String>('sqlite-reprovision-dialog')), findsNothing);
+  });
+
+  testWidgets('AegisSlideOverDrawer respects top and bottom SafeArea insets on tablet', (
+    tester,
+  ) async {
+    const topInset = 44.0;
+    const bottomInset = 34.0;
+    const viewport = Size(1180, 820);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: const MediaQuery(
+          data: MediaQueryData(
+            size: viewport,
+            padding: EdgeInsets.only(top: topInset, bottom: bottomInset),
+          ),
+          child: AegisSlideOverDrawer(title: 'Held Orders', child: Text('Drawer Body')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final materialRect = tester.getRect(
+      find.descendant(of: find.byType(AegisSlideOverDrawer), matching: find.byType(Material)).first,
+    );
+    expect(materialRect.top, greaterThanOrEqualTo(topInset));
+    expect(materialRect.bottom, lessThanOrEqualTo(viewport.height - bottomInset));
   });
 }

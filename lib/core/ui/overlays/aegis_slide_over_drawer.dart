@@ -148,22 +148,29 @@ class AegisSlideOverDrawer extends StatelessWidget {
 
     if (isTablet) {
       final clampedWidth = width.clamp(minDrawerWidth, maxDrawerWidth);
+      final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
       return PopScope(
         canPop: !isBlocking,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: SizedBox(
-            width: clampedWidth,
-            height: double.infinity,
-            child: Material(
-              color: AegisColors.surfaceContainer,
-              surfaceTintColor: Colors.transparent,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.horizontal(left: Radius.circular(AegisRadii.sheet)),
-                side: BorderSide(color: AegisColors.outlineVariant),
+        child: SafeArea(
+          left: false,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: keyboardInset),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: clampedWidth,
+                height: double.infinity,
+                child: Material(
+                  color: AegisColors.surfaceContainer,
+                  surfaceTintColor: Colors.transparent,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.horizontal(left: Radius.circular(AegisRadii.sheet)),
+                    side: BorderSide(color: AegisColors.outlineVariant),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: content,
+                ),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: SafeArea(left: false, child: content),
             ),
           ),
         ),
@@ -174,7 +181,7 @@ class AegisSlideOverDrawer extends StatelessWidget {
       canPop: !isBlocking,
       child: Scaffold(
         backgroundColor: AegisColors.surfaceContainer,
-        body: SafeArea(child: content),
+        body: SafeArea(maintainBottomViewPadding: true, child: content),
       ),
     );
   }

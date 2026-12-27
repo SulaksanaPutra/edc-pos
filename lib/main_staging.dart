@@ -9,6 +9,7 @@ import 'package:aegistill_mpos/core/ui/aegis_app.dart';
 import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter/foundation.dart';
@@ -120,7 +121,12 @@ class _StagingChaosRouteHostState extends State<_StagingChaosRouteHost> {
               _logs.add('Cleared all faults. Starting SQLite hard repopulate...');
             });
             unawaited(
-              widget.masterDataSync.hardRepopulateDatabase().then((result) {
+              SqliteReprovisionProgressDialog.runWithProgress(
+                context: context,
+                masterDataSync: widget.masterDataSync,
+                title: 'Reseeding Sandbox SQLite',
+                action: widget.masterDataSync.hardRepopulateDatabase,
+              ).then((result) {
                 if (!mounted) {
                   return;
                 }

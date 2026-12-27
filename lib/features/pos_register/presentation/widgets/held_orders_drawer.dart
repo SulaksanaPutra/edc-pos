@@ -54,6 +54,7 @@ class HeldOrdersDrawer extends StatefulWidget {
     }
     return Navigator.of(
       context,
+      rootNavigator: true,
     ).push<void>(MaterialPageRoute<void>(fullscreenDialog: true, builder: buildRoute));
   }
 

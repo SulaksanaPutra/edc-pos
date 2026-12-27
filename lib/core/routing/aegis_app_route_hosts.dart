@@ -38,6 +38,7 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/database_sync_health_section.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
@@ -328,7 +329,12 @@ Future<void> _confirmAndHardRepopulateSqlite(
     return;
   }
 
-  final result = await locator<MasterDataSyncPort>().hardRepopulateDatabase();
+  final masterDataSync = locator<MasterDataSyncPort>();
+  final result = await SqliteReprovisionProgressDialog.runWithProgress(
+    context: context,
+    masterDataSync: masterDataSync,
+    action: masterDataSync.hardRepopulateDatabase,
+  );
   if (!context.mounted) {
     return;
   }
