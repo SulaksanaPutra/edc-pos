@@ -35,6 +35,7 @@ class EscPosPrinterAdapter implements ReceiptPrinterPort {
   };
 
   final MethodChannel _methodChannel;
+  String? _activePrinterId;
 
   @override
   Future<List<PrinterDevice>> discoverPrinters() async {
@@ -53,15 +54,43 @@ class EscPosPrinterAdapter implements ReceiptPrinterPort {
         if (deviceId is! String || name is! String) {
           continue;
         }
+        final entryActive = entry['isActive'] == true;
         devices.add(
           PrinterDevice(
             deviceId: deviceId,
             name: PanMasker.sanitize(name),
             status: decodeStatus(entry['status']),
+            isActive: _activePrinterId != null ? deviceId == _activePrinterId : entryActive,
           ),
         );
       }
       return devices;
+    } on Object catch (error) {
+      throw _mapError(error);
+    }
+  }
+
+  @override
+  Future<PrinterDevice?> getActivePrinter() async {
+    final devices = await discoverPrinters();
+    if (devices.isEmpty) {
+      return null;
+    }
+    for (final device in devices) {
+      if (device.isActive) {
+        return device;
+      }
+    }
+    return devices.first;
+  }
+
+  @override
+  Future<void> setActivePrinter(String deviceId) async {
+    try {
+      await _methodChannel.invokeMethod<void>('setActivePrinter', <String, Object?>{
+        'deviceId': deviceId,
+      });
+      _activePrinterId = deviceId;
     } on Object catch (error) {
       throw _mapError(error);
     }

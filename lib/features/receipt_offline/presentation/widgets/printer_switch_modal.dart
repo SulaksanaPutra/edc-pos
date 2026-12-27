@@ -1,5 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/features/receipt_offline/application/printer_device_info.dart';
@@ -10,12 +11,18 @@ class PrinterSwitchModal extends StatelessWidget {
   const PrinterSwitchModal({
     required this.printers,
     required this.onSelectAndReprint,
+    this.isLoading = false,
+    this.errorMessage,
+    this.onRetry,
     this.onClose,
     super.key,
   });
 
   final List<PrinterDeviceInfo> printers;
   final ValueChanged<String> onSelectAndReprint;
+  final bool isLoading;
+  final String? errorMessage;
+  final VoidCallback? onRetry;
   final VoidCallback? onClose;
 
   @override
@@ -29,7 +36,47 @@ class PrinterSwitchModal extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            for (final printer in printers) ...<Widget>[
+            if (isLoading)
+              const Padding(
+                key: ValueKey<String>('printer-switch-loading'),
+                padding: EdgeInsets.symmetric(vertical: AegisSpacing.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    CircularProgressIndicator(color: AegisColors.primary),
+                    SizedBox(height: AegisSpacing.sm),
+                    Text('Loading printers...', style: AegisTypography.bodyMd),
+                  ],
+                ),
+              )
+            else if (errorMessage != null && errorMessage!.isNotEmpty) ...<Widget>[
+              AegisCalloutBanner(
+                key: const ValueKey<String>('printer-switch-error'),
+                tone: AegisCalloutTone.warning,
+                title: 'Unable to load printers',
+                message: errorMessage,
+                isLiveRegion: true,
+              ),
+              if (onRetry != null) ...<Widget>[
+                const SizedBox(height: AegisSpacing.md),
+                AegisPrimaryButton(
+                  key: const ValueKey<String>('printer-switch-retry-btn'),
+                  label: 'Retry',
+                  onPressed: onRetry,
+                ),
+              ],
+            ] else if (printers.isEmpty)
+              AegisInsetContainer(
+                key: const ValueKey<String>('printer-switch-empty'),
+                hasBorder: true,
+                child: Text(
+                  'No printers configured',
+                  style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+                  textAlign: TextAlign.center,
+                ),
+              )
+            else
+              for (final printer in printers) ...<Widget>[
               AegisInsetContainer(
                 key: ValueKey<String>('printer-row-${printer.id}'),
                 hasBorder: true,

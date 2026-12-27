@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
 import 'package:aegistill_mpos/domain/entities/exception_event.dart';
@@ -181,6 +182,14 @@ void main() {
     );
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pumpAndSettle();
+
+    final headerPills = tester.widgetList<AegisStatusPill>(find.byType(AegisStatusPill)).toList();
+    expect(headerPills, hasLength(3));
+    for (final pill in headerPills) {
+      expect(pill.showDot, isFalse);
+      expect(pill.tone, AegisStatusTone.neutral);
+      expect(pill.isLive, isTrue);
+    }
 
     expect(find.text('Single Origin Espresso'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('pos-product-tile-BEV-001')));

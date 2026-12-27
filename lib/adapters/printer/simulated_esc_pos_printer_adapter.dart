@@ -25,7 +25,10 @@ class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
   final List<List<int>> _drawerPulseHistory = <List<int>>[];
   final List<String> _telemetryLog = <String>[];
 
+  static const String _defaultPrinterId = 'sim-internal-thermal-01';
+
   PrinterStatus _status = PrinterStatus.paperOk;
+  String _activePrinterId = _defaultPrinterId;
   int _cashDrawerOpenCount = 0;
 
   /// Raw captured ESC/POS byte buffers for deterministic assertions.
@@ -61,6 +64,7 @@ class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
   /// Resets injected status and clears all captured history.
   void reset() {
     _status = PrinterStatus.paperOk;
+    _activePrinterId = _defaultPrinterId;
     clearHistory();
   }
 
@@ -73,16 +77,35 @@ class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
     _log('Discovered 2 simulated printers status=${_statusLabel(effectiveStatus)}');
     return <PrinterDevice>[
       PrinterDevice(
-        deviceId: 'sim-internal-thermal-01',
+        deviceId: _defaultPrinterId,
         name: 'AegisTill Internal Thermal 58mm',
         status: effectiveStatus,
+        isActive: _activePrinterId == _defaultPrinterId,
       ),
       PrinterDevice(
         deviceId: 'sim-bt-printer-02',
         name: 'AegisTill Bluetooth Portable 80mm',
         status: effectiveStatus,
+        isActive: _activePrinterId == 'sim-bt-printer-02',
       ),
     ];
+  }
+
+  @override
+  Future<PrinterDevice?> getActivePrinter() async {
+    final devices = await discoverPrinters();
+    for (final device in devices) {
+      if (device.isActive) {
+        return device;
+      }
+    }
+    return devices.isEmpty ? null : devices.first;
+  }
+
+  @override
+  Future<void> setActivePrinter(String deviceId) async {
+    _activePrinterId = deviceId;
+    _log('Active printer set to $deviceId');
   }
 
   @override

@@ -8,6 +8,7 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
+import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -172,6 +173,11 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                           key: const ValueKey<String>('sku-live-mobile-scanner'),
                           controller: _scannerController,
                           onDetect: _handleBarcodeCapture,
+                          errorBuilder: (context, error) => AegisScannerErrorFallback(
+                            key: const ValueKey<String>('sku-scanner-error-fallback'),
+                            error: error,
+                            fallbackHint: 'Enter SKU manually below.',
+                          ),
                         ),
                       ),
                     )

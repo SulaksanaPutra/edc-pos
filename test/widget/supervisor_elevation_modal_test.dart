@@ -1,5 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_pin_dots.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
 import 'package:aegistill_mpos/domain/entities/exception_event.dart';
@@ -106,6 +107,7 @@ void main() {
     required Size viewport,
     required PinLockoutCubit lockout,
     required SupervisorElevationCubit cubit,
+    VoidCallback? onAuthorized,
   }) async {
     tester.view.physicalSize = viewport;
     tester.view.devicePixelRatio = 1.0;
@@ -128,6 +130,7 @@ void main() {
                   actionSummary: 'Supervisor approval required for refund on #ORD-0042.',
                   terminalId: 'TERM-01',
                   onScanSupervisorOverrideQr: () {},
+                  onAuthorized: onAuthorized,
                 ),
               ),
             ),
@@ -167,6 +170,150 @@ void main() {
       expect(find.text('Defective Product'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('velocity-reauth-banner')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('supervisor-refund-input')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')), findsOneWidget);
+      expect(find.byType(AegisPinDots), findsNothing);
+
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey<String>('supervisor-refund-input')),
+      );
+      expect(field.readOnly, isTrue);
+      expect(field.keyboardType, TextInputType.none);
+      expect(field.enableInteractiveSelection, isFalse);
+      expect(field.showCursor, isFalse);
+      expect(field.decoration?.prefixText, 'Rp ');
+      expect(field.controller?.text, '75.000');
+
+      final semantics = tester.ensureSemantics();
+      try {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets(
+      'formats refund IDR live via currency keypad and runs 2-step flow preserving inputs on Back',
+      (tester) async {
+        var authorizedCount = 0;
+        final lockout = PinLockoutCubit(
+          dualClock: _FakeClock(),
+          walRepository: _NoopWal(),
+          terminalId: 'TERM-01',
+          overrideSigningSecret: 'secret-v1',
+          autoStartTicker: false,
+        );
+        final cubit = SupervisorElevationCubit(
+          operators: <Operator>[supervisor],
+          allowedReasonCodes: const <StructuredReasonCode>[
+            StructuredReasonCode.defectiveProduct,
+            StructuredReasonCode.customerCancellation,
+          ],
+          lockoutCubit: lockout,
+          refundBounds: const SupervisorRefundBounds(maxRefundableMinor: 100000),
+          requiresVelocityReauth: true,
+        );
+        addTearDown(() async {
+          await cubit.close();
+          await lockout.close();
+        });
+
+        await pumpModal(
+          tester,
+          viewport: const Size(1180, 820),
+          lockout: lockout,
+          cubit: cubit,
+          onAuthorized: () => authorizedCount++,
+        );
+
+        TextField refundField() => tester.widget<TextField>(
+          find.byKey(const ValueKey<String>('supervisor-refund-input')),
+        );
+
+        expect(refundField().controller?.text, '100.000');
+
+        for (var i = 0; i < 6; i++) {
+          await tester.tap(find.byKey(const ValueKey<String>('keypad-backspace')));
+        }
+        await tester.pump();
+        expect(refundField().controller?.text, isEmpty);
+
+        await tester.tap(find.byKey(const ValueKey<String>('keypad-digit-5')));
+        await tester.tap(find.byKey(const ValueKey<String>('keypad-digit-0')));
+        await tester.tap(find.byKey(const ValueKey<String>('keypad-triple-zero')));
+        await tester.pump();
+        expect(refundField().controller?.text, '50.000');
+        expect(cubit.state.refundAmountMinor, 50000);
+
+        await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
+        await tester.pump();
+        expect(find.byType(AegisPinDots), findsNothing);
+
+        await tester.tap(find.byKey(const ValueKey<String>('reason-chip-DEFECTIVE_PRODUCT')));
+        await tester.tap(find.byKey(const ValueKey<String>('velocity-reauth-checkbox')));
+        await tester.pump();
+
+        await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AegisPinDots), findsOneWidget);
+        expect(find.byKey(const ValueKey<String>('supervisor-refund-input')), findsNothing);
+        expect(find.byKey(const ValueKey<String>('supervisor-pin-summary')), findsOneWidget);
+        expect(find.text('Defective Product'), findsOneWidget);
+        expect(find.text('Rp 50.000'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey<String>('supervisor-back-btn')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey<String>('supervisor-refund-input')), findsOneWidget);
+        expect(refundField().controller?.text, '50.000');
+        expect(cubit.state.selectedReasonCode, StructuredReasonCode.defectiveProduct);
+        expect(cubit.state.velocityReauthConfirmed, isTrue);
+
+        await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
+        await tester.pumpAndSettle();
+        for (final d in '654321'.split('')) {
+          await tester.tap(find.byKey(ValueKey<String>('keypad-digit-$d')));
+        }
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey<String>('supervisor-authorize-btn')));
+        await tester.pumpAndSettle();
+        expect(authorizedCount, 1);
+      },
+    );
+
+    testWidgets('both steps render cleanly at 390x844 without overflow', (tester) async {
+      final lockout = PinLockoutCubit(
+        dualClock: _FakeClock(),
+        walRepository: _NoopWal(),
+        terminalId: 'TERM-01',
+        overrideSigningSecret: 'secret-v1',
+        autoStartTicker: false,
+      );
+      final cubit = SupervisorElevationCubit(
+        operators: <Operator>[supervisor],
+        allowedReasonCodes: const <StructuredReasonCode>[
+          StructuredReasonCode.defectiveProduct,
+          StructuredReasonCode.customerCancellation,
+        ],
+        lockoutCubit: lockout,
+        refundBounds: const SupervisorRefundBounds(maxRefundableMinor: 100000),
+        requiresVelocityReauth: true,
+      );
+      addTearDown(() async {
+        await cubit.close();
+        await lockout.close();
+      });
+
+      await pumpModal(tester, viewport: const Size(390, 844), lockout: lockout, cubit: cubit);
+      expect(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('reason-chip-DEFECTIVE_PRODUCT')));
+      await tester.tap(find.byKey(const ValueKey<String>('velocity-reauth-checkbox')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AegisPinDots), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('supervisor-back-btn')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('supervisor-authorize-btn')), findsOneWidget);
 
       final semantics = tester.ensureSemantics();
       try {
