@@ -1,4 +1,5 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +50,7 @@ void main() {
         );
         expect(kpiCountText.style?.fontSize, AegisTypography.headlineMd.fontSize);
 
-        final kpiExposureText = tester.widget<Text>(
+        final kpiExposureText = tester.widget<AegisCurrencyText>(
           find.byKey(const ValueKey<String>('offline-kpi-exposure')),
         );
         expect(kpiExposureText.style?.fontSize, AegisTypography.headlineMd.fontSize);
