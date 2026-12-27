@@ -63,7 +63,8 @@ class StagingChaosCockpit extends StatelessWidget {
             children: <Widget>[
               AegisSecondaryButton(
                 key: const ValueKey<String>('chaos-back-register-btn'),
-                label: '← Register',
+                label: 'Register',
+                leadingIcon: Icons.arrow_back_rounded,
                 onPressed: onBackToRegister,
               ),
               AegisSecondaryButton(

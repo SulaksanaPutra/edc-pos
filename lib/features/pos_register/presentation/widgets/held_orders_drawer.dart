@@ -119,6 +119,7 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                       key: const ValueKey<String>('held-orders-note-field'),
                       controller: _noteController,
                       enabled: hasActiveItems,
+                      scrollPadding: const EdgeInsets.only(bottom: 96),
                       decoration: const InputDecoration(
                         labelText: 'Optional note',
                         hintText: 'e.g., Table 4 waiting for friend',

@@ -7,15 +7,18 @@ class AegisDockedFooter extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AegisSpacing.md),
     this.constraints,
+    this.respectBottomSafeArea = true,
     super.key,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final BoxConstraints? constraints;
+  final bool respectBottomSafeArea;
 
   @override
   Widget build(BuildContext context) {
+    final content = respectBottomSafeArea ? SafeArea(top: false, child: child) : child;
     return Container(
       constraints: constraints,
       padding: padding,
@@ -23,7 +26,7 @@ class AegisDockedFooter extends StatelessWidget {
         color: AegisColors.surfaceContainer,
         border: Border(top: BorderSide(color: AegisColors.outlineVariant)),
       ),
-      child: child,
+      child: content,
     );
   }
 }

@@ -1,0 +1,2286 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
+import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
+import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
+import 'package:aegistill_mpos/core/utils/session_context.dart';
+import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
+import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
+import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
+import 'package:aegistill_mpos/domain/entities/operator.dart';
+import 'package:aegistill_mpos/domain/entities/order.dart';
+import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
+import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
+import 'package:aegistill_mpos/domain/entities/shift_session.dart';
+import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+import 'package:aegistill_mpos/domain/enums/batch_status.dart';
+import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
+import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
+import 'package:aegistill_mpos/domain/enums/operator_role.dart';
+import 'package:aegistill_mpos/domain/enums/order_status.dart';
+import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
+import 'package:aegistill_mpos/domain/enums/shift_status.dart';
+import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
+import 'package:aegistill_mpos/domain/enums/tender_type.dart';
+import 'package:aegistill_mpos/domain/financial/order_pricing_calculator.dart';
+import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
+import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/opening_float_card.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
+import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
+import 'package:aegistill_mpos/features/chaos_console/application/live_ledger_row.dart';
+import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
+import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
+import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
+import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_bloc.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:aegistill_mpos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
+import 'package:aegistill_mpos/features/receipt_offline/application/printer_device_info.dart';
+import 'package:aegistill_mpos/features/receipt_offline/application/printer_fault_code.dart';
+import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
+import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
+import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
+import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:aegistill_mpos/features/supervisor_console/application/coa_ledger_line.dart';
+import 'package:aegistill_mpos/features/supervisor_console/application/exception_desk_item.dart';
+import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
+import 'package:aegistill_mpos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
+import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
+import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
+import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
+import 'package:aegistill_mpos/ports/attestation_port.dart';
+import 'package:aegistill_mpos/ports/connectivity_port.dart';
+import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
+import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
+import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
+import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
+import 'package:aegistill_mpos/ports/wal_repository_port.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockWalRepository extends Mock implements WalRepositoryPort {}
+
+class _MockAttestationPort extends Mock implements AttestationPort {}
+
+class _MockPaymentGateway extends Mock implements PaymentGatewayPort {}
+
+class _MockConnectivity extends Mock implements ConnectivityPort {}
+
+class _MockMasterDataSync extends Mock implements MasterDataSyncPort {}
+
+class _FakeHeldOrderRepo implements HeldOrderRepositoryPort {
+  _FakeHeldOrderRepo({List<HeldOrderSnapshot>? seed}) {
+    if (seed != null) {
+      for (final s in seed) {
+        _store[s.order.id] = s;
+      }
+    }
+  }
+
+  final StreamController<int> _ctrl = StreamController<int>.broadcast();
+  final Map<String, HeldOrderSnapshot> _store = <String, HeldOrderSnapshot>{};
+
+  @override
+  Future<void> parkHeldOrder({required Order order, required List<OrderLineItem> lineItems}) async {
+    _store[order.id] = HeldOrderSnapshot(order: order, lineItems: lineItems);
+    _ctrl.add(_store.length);
+  }
+
+  @override
+  Future<List<Order>> getHeldOrders(String shiftId) async =>
+      _store.values.map((s) => s.order).toList(growable: false);
+
+  @override
+  Future<int> getHeldOrdersCount(String shiftId) async => _store.length;
+
+  @override
+  Stream<int> watchHeldOrdersCount(String shiftId) => _ctrl.stream;
+
+  @override
+  Future<List<OrderLineItem>> getLineItemsForOrder(String orderId) async =>
+      _store[orderId]?.lineItems ?? const <OrderLineItem>[];
+
+  @override
+  Future<HeldOrderSnapshot?> resumeHeldOrder({
+    required String heldOrderId,
+    required int nowServerMs,
+    Order? parkCurrentOrder,
+    List<OrderLineItem>? parkCurrentLineItems,
+  }) async {
+    final resumed = _store.remove(heldOrderId);
+    _ctrl.add(_store.length);
+    return resumed;
+  }
+
+  @override
+  Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async {
+    final removed = _store.remove(orderId) != null;
+    _ctrl.add(_store.length);
+    return removed;
+  }
+
+  Future<void> dispose() => _ctrl.close();
+}
+
+const Size _tabletSize = Size(1180, 820);
+const Size _mobileSize = Size(390, 844);
+const double _keyboardHeight = 300;
+
+final List<String> _qaFindings = <String>[];
+final List<String> _capturedFiles = <String>[];
+
+Future<void> _loadFontFamily(String family, List<String> paths) async {
+  final loader = FontLoader(family);
+  for (final path in paths) {
+    final bytes = File(path).readAsBytesSync();
+    loader.addFont(Future<ByteData>.value(ByteData.view(bytes.buffer)));
+  }
+  await loader.load();
+}
+
+Future<void> _loadAppFonts() async {
+  await _loadFontFamily('AegisDisplay', <String>['assets/fonts/Alata-Regular.ttf']);
+  await _loadFontFamily('Alata', <String>['assets/fonts/Alata-Regular.ttf']);
+  const sansPaths = <String>[
+    'assets/fonts/InstrumentSans-Regular.ttf',
+    'assets/fonts/InstrumentSans-Medium.ttf',
+    'assets/fonts/InstrumentSans-SemiBold.ttf',
+    'assets/fonts/InstrumentSans-Bold.ttf',
+  ];
+  await _loadFontFamily('AegisSans', sansPaths);
+  await _loadFontFamily('Instrument Sans', sansPaths);
+  const monoPaths = <String>[
+    'assets/fonts/SourceCodePro-Regular.ttf',
+    'assets/fonts/SourceCodePro-Medium.ttf',
+    'assets/fonts/SourceCodePro-SemiBold.ttf',
+  ];
+  await _loadFontFamily('AegisMono', monoPaths);
+  await _loadFontFamily('Source Code Pro', monoPaths);
+
+  const materialIconPath =
+      '/Users/putubayu/Documents/Apps/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+  if (File(materialIconPath).existsSync()) {
+    await _loadFontFamily('MaterialIcons', <String>[materialIconPath]);
+  }
+}
+
+Future<void> _capture(
+  WidgetTester tester,
+  GlobalKey boundaryKey,
+  String relativePath, {
+  double keyboardHeight = 0,
+}) async {
+  final file = File(relativePath);
+  file.parent.createSync(recursive: true);
+
+  final errors = <String>[];
+  final prevOnError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    errors.add(details.exceptionAsString().split('\n').first);
+  };
+
+  try {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+  } finally {
+    FlutterError.onError = prevOnError;
+  }
+
+  for (final err in errors) {
+    if (err.contains('overflowed') || err.contains('RenderFlex') || err.contains('EXCEPTION')) {
+      _qaFindings.add('[$relativePath] $err');
+    }
+  }
+
+  final boundary = boundaryKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    file.writeAsBytesSync(byteData!.buffer.asUint8List());
+    image.dispose();
+  });
+  _capturedFiles.add(
+    '$relativePath${keyboardHeight > 0 ? ' (soft keyboard open: ${keyboardHeight.toInt()}px)' : ''}',
+  );
+  stdout.writeln('CAPTURED: $relativePath');
+}
+
+Widget _wrapScreen({
+  required GlobalKey boundaryKey,
+  required Widget child,
+  double keyboardHeight = 0,
+}) {
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AegisTheme.light,
+    builder: (context, inner) {
+      final base = MediaQuery.of(context);
+      return RepaintBoundary(
+        key: boundaryKey,
+        child: Stack(
+          children: <Widget>[
+            MediaQuery(
+              data: base.copyWith(viewInsets: EdgeInsets.only(bottom: keyboardHeight)),
+              child: inner!,
+            ),
+            if (keyboardHeight > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: keyboardHeight,
+                child: const _SoftKeyboardOverlay(),
+              ),
+          ],
+        ),
+      );
+    },
+    home: child,
+  );
+}
+
+class _SoftKeyboardOverlay extends StatelessWidget {
+  const _SoftKeyboardOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Material(
+        color: const Color(0xFFD5D8DF),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Column(
+            children: <Widget>[
+              Container(
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECEEF2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  'SIMULATED SOFT KEYBOARD (viewInsets.bottom = 300px)',
+                  style: TextStyle(
+                    fontFamily: 'AegisMono',
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF475569),
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              for (final row in const <List<String>>[
+                <String>['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+                <String>['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+                <String>['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Del'],
+              ])
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      for (final key in row)
+                        Expanded(
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                              boxShadow: const <BoxShadow>[
+                                BoxShadow(
+                                  color: Color(0x33000000),
+                                  offset: Offset(0, 1),
+                                  blurRadius: 1,
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              key,
+                              style: const TextStyle(
+                                fontFamily: 'AegisSans',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: Row(
+                  children: <Widget>[
+                    _bottomKey('123', flex: 2),
+                    _bottomKey('space', flex: 6),
+                    _bottomKey('Done', flex: 2, isPrimary: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bottomKey(String label, {required int flex, bool isPrimary = false}) {
+    return Expanded(
+      flex: flex,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isPrimary ? const Color(0xFF1D4ED8) : const Color(0xFFBCC2CD),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'AegisSans',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: isPrimary ? Colors.white : const Color(0xFF0F172A),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _setViewport(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+const _seedConfig = TerminalConfig(
+  terminalId: 'AGT-9942',
+  storeName: 'Kala Roastery',
+  branchCode: '104',
+  registerLabel: 'Reg 01',
+  defaultFloatMinor: 1500000,
+);
+
+final _seedCashier = Operator(
+  id: 'op-cashier-01',
+  displayName: 'Ayu Pratiwi',
+  shortName: 'Ayu P.',
+  role: OperatorRole.cashier,
+  pinHash: Sha256Hasher.digestHex('op-cashier-01:123456'),
+);
+
+final _seedSupervisor = Operator(
+  id: 'op-sup-01',
+  displayName: 'Budi Santoso',
+  shortName: 'Budi S.',
+  role: OperatorRole.supervisor,
+  pinHash: Sha256Hasher.digestHex('op-sup-01:654321'),
+);
+
+const _seedCatalog = <CatalogItem>[
+  CatalogItem(
+    id: 'c1',
+    sku: 'BEV-001',
+    name: 'Kopi Susu Gula Aren',
+    category: CatalogCategory.bev,
+    unitPriceMinor: 28000,
+    stockCount: 24,
+  ),
+  CatalogItem(
+    id: 'c2',
+    sku: 'BEV-002',
+    name: 'Oat Milk Latte',
+    category: CatalogCategory.bev,
+    unitPriceMinor: 42000,
+    stockCount: 18,
+  ),
+  CatalogItem(
+    id: 'c3',
+    sku: 'BEV-003',
+    name: 'Matcha Espresso Fusion',
+    category: CatalogCategory.bev,
+    unitPriceMinor: 46000,
+    stockCount: 12,
+  ),
+  CatalogItem(
+    id: 'c4',
+    sku: 'PST-001',
+    name: 'Butter Croissant',
+    category: CatalogCategory.pst,
+    unitPriceMinor: 32000,
+    stockCount: 15,
+  ),
+  CatalogItem(
+    id: 'c5',
+    sku: 'PST-002',
+    name: 'Sourdough Toast',
+    category: CatalogCategory.pst,
+    unitPriceMinor: 38000,
+    stockCount: 9,
+  ),
+  CatalogItem(
+    id: 'c6',
+    sku: 'MRC-001',
+    name: 'Kala House Blend 250g',
+    category: CatalogCategory.mrc,
+    unitPriceMinor: 115000,
+    stockCount: 7,
+  ),
+];
+
+const _seedShift = ShiftSession(
+  id: 'shift-001',
+  terminalId: 'AGT-9942',
+  batchNumber: 12,
+  batchStatus: BatchStatus.open,
+  ownerOperatorId: 'op-cashier-01',
+  activeOperatorId: 'op-cashier-01',
+  openingFloatMinor: 1500000,
+  status: ShiftStatus.open,
+  openedAtServerMs: 1735000000000,
+  openedAtMonotonicMs: 1000,
+);
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      ..setMockMethodCallHandler(
+        const MethodChannel('dev.steenbakker.mobile_scanner/scanner/method'),
+        (call) async {
+          if (call.method == 'state') return 1;
+          return null;
+        },
+      );
+    for (final eventChannel in const <String>[
+      'dev.steenbakker.mobile_scanner/scanner/event',
+      'dev.steenbakker.mobile_scanner/scanner/deviceOrientation',
+    ]) {
+      messenger.setMockMethodCallHandler(MethodChannel(eventChannel), (call) async => null);
+    }
+    await _loadAppFonts();
+    registerFallbackValue(_seedShift);
+    registerFallbackValue(
+      const Order(
+        id: 'fallback',
+        receiptNumber: '#FB',
+        shiftId: 'shift-001',
+        operatorId: 'op-cashier-01',
+        subtotalMinor: 0,
+        discountMode: DiscountMode.none,
+        discountMinor: 0,
+        netTaxableMinor: 0,
+        taxMinor: 0,
+        cashRoundingMinor: 0,
+        mdrMinor: 0,
+        totalMinor: 0,
+        refundableRemainingMinor: 0,
+        status: OrderStatus.draft,
+        version: 1,
+        createdAtServerMs: 0,
+        updatedAtServerMs: 0,
+      ),
+    );
+  });
+
+  tearDownAll(() {
+    stdout
+      ..writeln('\n=== QA SCREENSHOT CAPTURE SUMMARY ===')
+      ..writeln('Captured: ${_capturedFiles.length} screenshots');
+    for (final f in _capturedFiles) {
+      stdout.writeln('  ✓ $f');
+    }
+    stdout.writeln('\n=== QA LAYOUT / OVERFLOW FINDINGS (${_qaFindings.length}) ===');
+    for (final finding in _qaFindings) {
+      stdout.writeln('  ! $finding');
+    }
+  });
+
+  testWidgets('1. Bootstrap route captures', (tester) async {
+    _setViewport(tester, _tabletSize);
+    final sync = _MockMasterDataSync();
+    final progressCtrl = StreamController<SyncProgressSnapshot>.broadcast();
+    when(() => sync.progressStream).thenAnswer((_) => progressCtrl.stream);
+    when(sync.syncMasterData).thenAnswer(
+      (_) async => const SyncResult(
+        succeeded: true,
+        usedOfflineCache: false,
+        operatorCount: 2,
+        catalogItemCount: 6,
+        syncedAtMs: 1735000005000,
+      ),
+    );
+
+    final key1 = GlobalKey();
+    final cubit = AppBootstrapCubit(masterDataSync: sync);
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: key1,
+        child: BlocProvider<AppBootstrapCubit>.value(
+          value: cubit,
+          child: AppBootstrapScreen(environmentLabel: 'STAGING', onBootstrapReady: () {}),
+        ),
+      ),
+    );
+    cubit.emit(
+      const AppBootstrapState(
+        stage: SyncStage.fetchingCatalog,
+        message: 'Downloading catalog & operator directory...',
+        completedSteps: 3,
+        operatorCount: 4,
+        catalogItemCount: 38,
+      ),
+    );
+    await _capture(tester, key1, 'screenshots/bootstrap/bootstrap_loading.png');
+
+    cubit.emit(
+      const AppBootstrapState(
+        stage: SyncStage.failed,
+        message: 'Unable to reach BFF endpoint.',
+        completedSteps: 2,
+        errorMessage: 'Connection timed out while fetching master data (BFF 504).',
+      ),
+    );
+    await _capture(tester, key1, 'screenshots/bootstrap/bootstrap_error.png');
+
+    unawaited(cubit.close());
+    unawaited(progressCtrl.close());
+  });
+
+  testWidgets('2. Boot & Open Shift route captures (01A-01D, Lock, Elevation, Health, Scanner)', (
+    tester,
+  ) async {
+    _setViewport(tester, _tabletSize);
+
+    Future<OpenShiftCubit> makeOpenShiftCubit({required List<Operator> operators}) async {
+      final wal = _MockWalRepository();
+      final att = _MockAttestationPort();
+      when(wal.getTerminalConfig).thenAnswer((_) async => _seedConfig);
+      when(wal.getActiveOperators).thenAnswer((_) async => operators);
+      when(wal.getActiveShift).thenAnswer((_) async => null);
+      when(wal.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[]);
+      when(() => wal.saveShiftSession(any())).thenAnswer((_) async {});
+      when(att.verifyIntegrity).thenAnswer(
+        (_) async => const AttestationResult(
+          isDeviceTrusted: true,
+          isSimBound: true,
+          serverEpochMs: 1735000005000,
+          deviceClockDriftMs: 42,
+        ),
+      );
+      final cubit = OpenShiftCubit(
+        walRepository: wal,
+        attestationPort: att,
+        dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+        initialIdentity: const OpenShiftTerminalIdentity(
+          storeName: 'Kala Roastery',
+          branchCode: '104',
+          terminalId: 'AGT-9942',
+        ),
+      );
+      await cubit.initialize();
+      return cubit;
+    }
+
+    // 2a. OpenShift default
+    final kDefault = GlobalKey();
+    final cubitDefault = await makeOpenShiftCubit(
+      operators: <Operator>[_seedCashier, _seedSupervisor],
+    );
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kDefault,
+        child: BlocProvider<OpenShiftCubit>.value(
+          value: cubitDefault,
+          child: OpenShiftScreen(
+            onAuthenticated: (_) {},
+            onOpenTerminalHealth: () {},
+            onGuestSelfCheckout: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_default.png');
+
+    // 2b. Active PIN entered
+    cubitDefault
+      ..selectOperator(_seedCashier)
+      ..appendDigit('1')
+      ..appendDigit('2')
+      ..appendDigit('3');
+    await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_active.png');
+
+    // 2c. Invalid PIN error
+    cubitDefault
+      ..appendDigit('9')
+      ..appendDigit('9')
+      ..appendDigit('9');
+    await tester.pump();
+    await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_error.png');
+
+    // 2d. Custom opening float modal: focused + error + keyboard open
+    final floatKey = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: floatKey,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: Center(
+            child: SizedBox(
+              width: 460,
+              child: OpeningFloatCard(
+                openingFloatMinor: 1500000,
+                defaultFloatMinor: 1500000,
+                priorDropMinor: 500000,
+                onSelectDefault: () {},
+                onSelectPriorDrop: () {},
+                onCustomFloatChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('opening-float-edit-tap')));
+    await tester.pumpAndSettle();
+    final floatInput = find.byType(TextField).first;
+    await tester.tap(floatInput);
+    await tester.pump();
+    await _capture(
+      tester,
+      floatKey,
+      'screenshots/boot_open_shift/open_shift_float_modal_focused.png',
+    );
+
+    await tester.enterText(floatInput, '-5000');
+    await tester.tap(find.text('Apply Float'));
+    await tester.pump();
+    await _capture(
+      tester,
+      floatKey,
+      'screenshots/boot_open_shift/open_shift_float_modal_error.png',
+    );
+
+    // Close dialog cleanly before re-wrapping with keyboard open
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    // Re-wrap with keyboard open
+    final floatKbKey = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: floatKbKey,
+        keyboardHeight: _keyboardHeight,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: Center(
+            child: SizedBox(
+              width: 460,
+              child: OpeningFloatCard(
+                openingFloatMinor: 1500000,
+                defaultFloatMinor: 1500000,
+                priorDropMinor: 500000,
+                onSelectDefault: () {},
+                onSelectPriorDrop: () {},
+                onCustomFloatChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('opening-float-edit-tap')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField).first);
+    await _capture(
+      tester,
+      floatKbKey,
+      'screenshots/boot_open_shift/open_shift_float_modal_keyboard_open.png',
+      keyboardHeight: _keyboardHeight,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(cubitDefault.close());
+
+    // 2e. OpenShift empty operators
+    final kEmpty = GlobalKey();
+    final cubitEmpty = await makeOpenShiftCubit(operators: const <Operator>[]);
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEmpty,
+        child: BlocProvider<OpenShiftCubit>.value(
+          value: cubitEmpty,
+          child: OpenShiftScreen(onAuthenticated: (_) {}, onOpenTerminalHealth: () {}),
+        ),
+      ),
+    );
+    await _capture(tester, kEmpty, 'screenshots/boot_open_shift/open_shift_empty.png');
+    await cubitEmpty.close();
+
+    // 2f. Boot recovery unresolved modal (01C)
+    final walRec = _MockWalRepository();
+    final gwRec = _MockPaymentGateway();
+    const unresolvedLeg = PaymentLeg(
+      id: 'leg-unresolved-1',
+      orderId: 'ORD-0042',
+      legIndex: 1,
+      idempotencyKey: 'idem-0042',
+      tenderType: TenderType.qris,
+      amountMinor: 145000,
+      fsmState: PaymentLegState.unknownTimeout,
+      fsmRank: 4,
+      serverEventSeq: 1,
+      gatewayIntentId: 'gw-qris-9921',
+      createdAtServerMs: 1735000000000,
+      updatedAtServerMs: 1735000000000,
+    );
+    when(walRec.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[unresolvedLeg]);
+    final recCubit =
+        BootRecoveryCubit(
+          walRepository: walRec,
+          paymentGateway: gwRec,
+          dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+          terminalId: 'AGT-9942',
+        )..emit(
+          const BootRecoveryState(
+            terminalId: 'AGT-9942',
+            phase: BootRecoveryPhase.unresolved,
+            unresolvedLegs: <PaymentLeg>[unresolvedLeg],
+            elapsedMonotonicMs: 8000,
+            statusMessage: 'Unresolved payment detected. Inquiry required before continuing.',
+          ),
+        );
+    final kRec = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kRec,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: BlocProvider<BootRecoveryCubit>.value(
+            value: recCubit,
+            child: BootRecoveryModal(
+              onAcknowledgeAndContinue: () {},
+              onRequestSupervisorBypass: (_) async => null,
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_unresolved.png');
+    await recCubit.close();
+
+    // 2g. Terminal lockout 30s cooldown & hard lockdown (01D)
+    final kLockCooldown = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kLockCooldown,
+        child: Scaffold(
+          backgroundColor: AegisColors.surfaceSubtle,
+          body: Center(
+            child: SizedBox(
+              width: 480,
+              child: TerminalLockoutCard(
+                state: const PinLockoutState(
+                  tier: PinLockoutTier.cooldown30s,
+                  consecutiveFailures: 4,
+                  remainingMs: 28000,
+                ),
+                onScanSupervisorOverrideQr: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kLockCooldown,
+      'screenshots/boot_open_shift/terminal_lockout_cooldown.png',
+    );
+
+    final kLockHard = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kLockHard,
+        child: Scaffold(
+          backgroundColor: AegisColors.surfaceSubtle,
+          body: Center(
+            child: SizedBox(
+              width: 480,
+              child: TerminalLockoutCard(
+                state: const PinLockoutState(
+                  tier: PinLockoutTier.hardLockdown,
+                  consecutiveFailures: 8,
+                ),
+                onScanSupervisorOverrideQr: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kLockHard, 'screenshots/boot_open_shift/terminal_lockout_hard.png');
+
+    // 2h. Terminal Health Modal (01B)
+    final kHealth = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kHealth,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: TerminalHealthModal(
+              integrity: const TerminalIntegritySnapshot(
+                deviceIntegrity: IntegrityCheckStatus.verified,
+                hardwareSimBinding: IntegrityCheckStatus.verified,
+                serverClockDriftMs: 42,
+                walUnresolvedCount: 0,
+                attestationTtlHours: 24,
+              ),
+              peripherals: const PeripheralHealthSnapshot(
+                edcStatus: EdcHealthStatus.connected,
+                edcModelLabel: 'Verifone V240m (Simulated)',
+                printerStatus: PrinterStatus.paperOk,
+                printerModelLabel: 'Epson TM-T82III',
+              ),
+              onRunQuickCheck: () {},
+              onDone: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kHealth, 'screenshots/boot_open_shift/terminal_health_modal.png');
+
+    // 2i. Terminal Lock Modal
+    final walLock = _MockWalRepository();
+    when(() => walLock.saveShiftSession(any())).thenAnswer((_) async {});
+    final clockLock = FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000);
+    final lockoutCubit = PinLockoutCubit(
+      dualClock: clockLock,
+      walRepository: walLock,
+      terminalId: 'AGT-9942',
+      overrideSigningSecret: 'secret',
+    );
+    final lockCubit = TerminalLockCubit(
+      initialShift: _seedShift,
+      operators: <Operator>[_seedCashier, _seedSupervisor],
+      walRepository: walLock,
+      sessionContext: SessionContext(walRepository: walLock),
+      lockoutCubit: lockoutCubit,
+      clock: clockLock,
+    );
+    await lockCubit.lockShift();
+    final kLockModal = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kLockModal,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<TerminalLockCubit>.value(value: lockCubit),
+              BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+            ],
+            child: TerminalLockModal(
+              activeOwnerName: _seedCashier.displayName,
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kLockModal, 'screenshots/boot_open_shift/terminal_lock_modal.png');
+    await lockCubit.close();
+
+    // 2j. Supervisor Elevation Modal (default + refund field keyboard open)
+    final elevCubit = SupervisorElevationCubit(
+      operators: <Operator>[_seedSupervisor],
+      allowedReasonCodes: const <StructuredReasonCode>[
+        StructuredReasonCode.defectiveProduct,
+        StructuredReasonCode.duplicateCharge,
+        StructuredReasonCode.eodVarianceApproved,
+      ],
+      lockoutCubit: lockoutCubit,
+      refundBounds: const SupervisorRefundBounds(
+        maxRefundableMinor: 250000,
+        initialAmountMinor: 100000,
+      ),
+    )..selectReasonCode(StructuredReasonCode.defectiveProduct);
+
+    final kElev = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElev,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationCubit>.value(value: elevCubit),
+              BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              title: 'Supervisor Elevation Required',
+              actionSummary: 'Approve partial refund for Order #ORD-0041.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kElev, 'screenshots/boot_open_shift/supervisor_elevation_default.png');
+
+    final kElevKb = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElevKb,
+        keyboardHeight: _keyboardHeight,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationCubit>.value(value: elevCubit),
+              BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              title: 'Supervisor Elevation Required',
+              actionSummary: 'Approve partial refund for Order #ORD-0041.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final elevTextField = find.byType(TextField);
+    if (elevTextField.evaluate().isNotEmpty) {
+      await tester.tap(elevTextField.first);
+    }
+    await _capture(
+      tester,
+      kElevKb,
+      'screenshots/boot_open_shift/supervisor_elevation_keyboard_open.png',
+      keyboardHeight: _keyboardHeight,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(elevCubit.close());
+    unawaited(lockoutCubit.close());
+
+    // 2k. Operator Badge Scanner modal (default + keyboard open)
+    final kBadge = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kBadge,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: AegisModalSheet(
+              showCloseButton: false,
+              padding: EdgeInsets.zero,
+              maxWidth: 480,
+              child: BarcodeAndQrScannerModal(
+                mode: ScannerMode.operatorBadgeScan,
+                operators: <Operator>[_seedCashier, _seedSupervisor],
+                onScanResult: (_) {},
+                onClose: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kBadge,
+      'screenshots/boot_open_shift/operator_badge_scanner_default.png',
+    );
+
+    final kBadgeKb = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kBadgeKb,
+        keyboardHeight: _keyboardHeight,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: AegisModalSheet(
+              showCloseButton: false,
+              padding: EdgeInsets.zero,
+              maxWidth: 480,
+              child: BarcodeAndQrScannerModal(
+                mode: ScannerMode.operatorBadgeScan,
+                operators: <Operator>[_seedCashier, _seedSupervisor],
+                onScanResult: (_) {},
+                onClose: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final badgeField = find.byType(TextField);
+    if (badgeField.evaluate().isNotEmpty) {
+      await tester.tap(badgeField.first);
+    }
+    await _capture(
+      tester,
+      kBadgeKb,
+      'screenshots/boot_open_shift/operator_badge_scanner_keyboard_open.png',
+      keyboardHeight: _keyboardHeight,
+    );
+  });
+
+  testWidgets(
+    '3. Register route captures (02A, Keypad, Search, Drawers, Popovers, Scanner, Mobile)',
+    (tester) async {
+      Future<void> pumpRegister(
+        GlobalKey key, {
+        required Size size,
+        required List<CatalogItem> catalog,
+        required bool addCartItems,
+        double keyboardHeight = 0,
+        Future<void> Function(CartBloc cart, CatalogBloc cat)? afterPump,
+      }) async {
+        _setViewport(tester, size);
+        final wal = _MockWalRepository();
+        when(wal.getActiveCatalogItems).thenAnswer((_) async => catalog);
+        final heldRepo = _FakeHeldOrderRepo();
+        final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
+        final cartBloc = CartBloc(
+          heldOrderDao: heldRepo,
+          clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+          shiftId: 'shift-001',
+          operatorId: _seedCashier.id,
+        )..add(const CartStarted());
+
+        if (addCartItems && catalog.length >= 2) {
+          cartBloc
+            ..add(CartItemAdded(catalog[0]))
+            ..add(CartItemAdded(catalog[0]))
+            ..add(CartItemAdded(catalog[1]));
+        }
+
+        await tester.pumpWidget(
+          _wrapScreen(
+            boundaryKey: key,
+            keyboardHeight: keyboardHeight,
+            child: MultiBlocProvider(
+              providers: <BlocProvider<dynamic>>[
+                BlocProvider<CatalogBloc>.value(value: catalogBloc),
+                BlocProvider<CartBloc>.value(value: cartBloc),
+                BlocProvider<CustomAmountKeypadCubit>(create: (_) => CustomAmountKeypadCubit()),
+              ],
+              child: PosRegisterScreen(
+                storeName: 'Kala Roastery',
+                registerLabel: 'Reg 01',
+                cashierShortName: 'Ayu P.',
+                orderNumber: '#ORD-0042',
+                exceptionCount: 2,
+                offlineQueuedCount: 1,
+                onSessionTap: () {},
+                onScanBarcode: () {},
+                onOpenHeldOrders: () {},
+                onTaxInfoPressed: () {},
+                onHoldOrder: () {},
+                keypadChild: const CustomAmountKeypadPane(),
+                onSplitPayment: () {},
+                onCharge: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        if (afterPump != null) {
+          await afterPump(cartBloc, catalogBloc);
+        }
+        addTearDown(() async {
+          await cartBloc.close();
+          await catalogBloc.close();
+          await heldRepo.dispose();
+        });
+      }
+
+      // 3a. Tablet default populated
+      final kDefault = GlobalKey();
+      await pumpRegister(kDefault, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
+      await _capture(tester, kDefault, 'screenshots/register/register_default.png');
+
+      // 3b. Tablet empty catalog + empty cart
+      final kEmpty = GlobalKey();
+      await pumpRegister(
+        kEmpty,
+        size: _tabletSize,
+        catalog: const <CatalogItem>[],
+        addCartItems: false,
+      );
+      await _capture(tester, kEmpty, 'screenshots/register/register_empty.png');
+
+      // 3c. Search focused
+      final kSearch = GlobalKey();
+      await pumpRegister(kSearch, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
+      final searchField = find.byType(TextField).first;
+      await tester.tap(searchField);
+      await tester.enterText(searchField, 'Latte');
+      await tester.pump();
+      await _capture(tester, kSearch, 'screenshots/register/register_search_focused.png');
+
+      // 3d. Search keyboard open
+      final kSearchKb = GlobalKey();
+      await pumpRegister(
+        kSearchKb,
+        size: _tabletSize,
+        catalog: _seedCatalog,
+        addCartItems: true,
+        keyboardHeight: _keyboardHeight,
+      );
+      await tester.tap(find.byType(TextField).first);
+      await _capture(
+        tester,
+        kSearchKb,
+        'screenshots/register/register_search_keyboard_open.png',
+        keyboardHeight: _keyboardHeight,
+      );
+
+      // 3e. Custom amount keypad tab
+      final kKeypad = GlobalKey();
+      await pumpRegister(kKeypad, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
+      final keypadTab = find.text('Keypad');
+      if (keypadTab.evaluate().isNotEmpty) {
+        await tester.tap(keypadTab.first);
+        await tester.pumpAndSettle();
+      }
+      await _capture(tester, kKeypad, 'screenshots/register/register_keypad_tab.png');
+
+      // 3f. Custom amount keypad note keyboard open
+      final kKeypadKb = GlobalKey();
+      await pumpRegister(
+        kKeypadKb,
+        size: _tabletSize,
+        catalog: _seedCatalog,
+        addCartItems: true,
+        keyboardHeight: _keyboardHeight,
+      );
+      if (find.text('Keypad').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Keypad').first);
+        await tester.pumpAndSettle();
+      }
+      final noteField = find.byType(TextField);
+      if (noteField.evaluate().isNotEmpty) {
+        await tester.tap(noteField.last);
+      }
+      await _capture(
+        tester,
+        kKeypadKb,
+        'screenshots/register/register_keypad_note_keyboard_open.png',
+        keyboardHeight: _keyboardHeight,
+      );
+
+      // 3g. Mobile 390x844 responsive register
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      final kMobile = GlobalKey();
+      await pumpRegister(kMobile, size: _mobileSize, catalog: _seedCatalog, addCartItems: true);
+      await _capture(tester, kMobile, 'screenshots/register/register_mobile_default.png');
+
+      // Reset to tablet for overlays
+      _setViewport(tester, _tabletSize);
+
+      // 3h. Held Orders Drawer (populated, empty, keyboard open)
+      const heldOrder = Order(
+        id: 'held-1',
+        receiptNumber: '#HOLD-01',
+        shiftId: 'shift-001',
+        operatorId: 'op-cashier-01',
+        subtotalMinor: 70000,
+        discountMode: DiscountMode.none,
+        discountMinor: 0,
+        netTaxableMinor: 70000,
+        taxMinor: 7700,
+        cashRoundingMinor: 0,
+        mdrMinor: 0,
+        totalMinor: 77700,
+        refundableRemainingMinor: 77700,
+        status: OrderStatus.draft,
+        version: 1,
+        createdAtServerMs: 1735000000000,
+        updatedAtServerMs: 1735000000000,
+      );
+      final heldRepoPop = _FakeHeldOrderRepo(
+        seed: <HeldOrderSnapshot>[
+          const HeldOrderSnapshot(
+            order: heldOrder,
+            lineItems: <OrderLineItem>[
+              OrderLineItem(
+                id: 'hl-1',
+                orderId: 'held-1',
+                catalogItemId: 'c2',
+                sku: 'BEV-002',
+                name: 'Oat Milk Latte',
+                unitPriceMinor: 42000,
+                quantity: 1,
+                lineTotalMinor: 42000,
+              ),
+            ],
+          ),
+        ],
+      );
+      final cartHeld = CartBloc(
+        heldOrderDao: heldRepoPop,
+        clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+        shiftId: 'shift-001',
+        operatorId: _seedCashier.id,
+      )..add(const CartStarted());
+      await tester.pump();
+      final kHeldPop = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kHeldPop,
+          child: Scaffold(
+            backgroundColor: AegisColors.scrim,
+            body: BlocProvider<CartBloc>.value(
+              value: cartHeld,
+              child: const HeldOrdersDrawer(
+                currentOrderNumber: '#ORD-0042',
+                registerLabel: 'Reg 01',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, kHeldPop, 'screenshots/register/held_orders_drawer_default.png');
+
+      final kHeldKb = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kHeldKb,
+          keyboardHeight: _keyboardHeight,
+          child: Scaffold(
+            backgroundColor: AegisColors.scrim,
+            body: BlocProvider<CartBloc>.value(
+              value: cartHeld,
+              child: const HeldOrdersDrawer(
+                currentOrderNumber: '#ORD-0042',
+                registerLabel: 'Reg 01',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final heldField = find.byType(TextField);
+      if (heldField.evaluate().isNotEmpty) {
+        await tester.tap(heldField.first);
+      }
+      await _capture(
+        tester,
+        kHeldKb,
+        'screenshots/register/held_orders_drawer_keyboard_open.png',
+        keyboardHeight: _keyboardHeight,
+      );
+
+      final heldRepoEmpty = _FakeHeldOrderRepo();
+      final cartHeldEmpty = CartBloc(
+        heldOrderDao: heldRepoEmpty,
+        clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+        shiftId: 'shift-001',
+        operatorId: _seedCashier.id,
+      )..add(const CartStarted());
+      final kHeldEmpty = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kHeldEmpty,
+          child: Scaffold(
+            backgroundColor: AegisColors.scrim,
+            body: BlocProvider<CartBloc>.value(
+              value: cartHeldEmpty,
+              child: const HeldOrdersDrawer(
+                currentOrderNumber: '#ORD-0042',
+                registerLabel: 'Reg 01',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, kHeldEmpty, 'screenshots/register/held_orders_drawer_empty.png');
+      unawaited(cartHeld.close());
+      unawaited(cartHeldEmpty.close());
+      unawaited(heldRepoPop.dispose());
+      unawaited(heldRepoEmpty.dispose());
+
+      // 3i. SKU Scanner Modal (default + keyboard open)
+      final walSku = _MockWalRepository();
+      when(walSku.getActiveCatalogItems).thenAnswer((_) async => _seedCatalog);
+      final catSku = CatalogBloc(walRepository: walSku)..add(const CatalogLoadRequested());
+      final heldSku = _FakeHeldOrderRepo();
+      final cartSku = CartBloc(
+        heldOrderDao: heldSku,
+        clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+        shiftId: 'shift-001',
+        operatorId: _seedCashier.id,
+      )..add(const CartStarted());
+      final kSku = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kSku,
+          child: Scaffold(
+            backgroundColor: AegisColors.scrim,
+            body: MultiBlocProvider(
+              providers: <BlocProvider<dynamic>>[
+                BlocProvider<CatalogBloc>.value(value: catSku),
+                BlocProvider<CartBloc>.value(value: cartSku),
+              ],
+              child: const SkuScannerModal(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, kSku, 'screenshots/register/sku_scanner_modal_default.png');
+
+      final kSkuKb = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kSkuKb,
+          keyboardHeight: _keyboardHeight,
+          child: Scaffold(
+            backgroundColor: AegisColors.scrim,
+            body: MultiBlocProvider(
+              providers: <BlocProvider<dynamic>>[
+                BlocProvider<CatalogBloc>.value(value: catSku),
+                BlocProvider<CartBloc>.value(value: cartSku),
+              ],
+              child: const SkuScannerModal(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final skuField = find.byType(TextField);
+      if (skuField.evaluate().isNotEmpty) {
+        await tester.tap(skuField.first);
+      }
+      await _capture(
+        tester,
+        kSkuKb,
+        'screenshots/register/sku_scanner_modal_keyboard_open.png',
+        keyboardHeight: _keyboardHeight,
+      );
+
+      // 3j. Cashier Session Popover
+      final kSessionPop = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kSessionPop,
+          child: Scaffold(
+            backgroundColor: AegisColors.surfaceSubtle,
+            body: CashierSessionPopover(
+              anchorRect: const Rect.fromLTWH(20, 16, 200, 48),
+              operatorName: _seedCashier.displayName,
+              operatorRole: 'CASHIER',
+              shiftLabel: '#12',
+              shiftStartedTimeLabel: '08:00',
+              uptimeLabel: '2h 14m',
+              openingFloatMinor: 1500000,
+              exceptionCount: 2,
+              enableChaosEntry: true,
+              onClose: () {},
+              onLockTerminal: () {},
+              onOpenDiagnostics: () {},
+              onOpenSupervisorConsole: () {},
+              onOpenChaosConsole: () {},
+            ),
+          ),
+        ),
+      );
+      await _capture(tester, kSessionPop, 'screenshots/register/cashier_session_popover.png');
+
+      // 3k. Calculation Details Popover
+      cartSku.add(CartItemAdded(_seedCatalog[0]));
+      await tester.pump();
+      final kCalcPop = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kCalcPop,
+          child: Scaffold(
+            backgroundColor: AegisColors.surfaceSubtle,
+            body: Center(
+              child: SizedBox(
+                width: 360,
+                child: BlocProvider<CartBloc>.value(
+                  value: cartSku,
+                  child: const Material(
+                    color: AegisColors.surfaceContainer,
+                    borderRadius: AegisRadii.cardRadius,
+                    child: Padding(
+                      padding: EdgeInsets.all(AegisSpacing.md),
+                      child: CalculationDetailsPopover(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _capture(tester, kCalcPop, 'screenshots/register/calculation_details_popover.png');
+
+      unawaited(catSku.close());
+      unawaited(cartSku.close());
+      unawaited(heldSku.dispose());
+    },
+  );
+
+  testWidgets('4. Payment route captures (Choose, Cash, QRIS, EDC, Split, Compensation, Timeout)', (
+    tester,
+  ) async {
+    _setViewport(tester, _tabletSize);
+
+    // 4a. Choose payment method modal
+    final kChoose = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kChoose,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: ChoosePaymentMethodModal(
+              orderNumber: '#ORD-0042',
+              totalDueMinor: 108780,
+              cashRoundingDeltaMinor: 20,
+              dualClock: FakeDualClock(
+                initialMonotonicMs: 1000,
+                initialServerSyncedMs: 1735000005000,
+              ),
+              onTenderSelected: (_) {},
+              onOpenSplitPayment: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kChoose, 'screenshots/payment/choose_method_modal.png');
+
+    // 4b. Cash tender default & active input
+    final kCash = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kCash,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: CashTenderCalculatorScreen(
+            grossSalesMinor: 98000,
+            taxMinor: 10780,
+            onBack: () {},
+            onCompleteCashPayment:
+                ({required tenderedMinor, required changeDueMinor, required journal}) {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kCash, 'screenshots/payment/cash_tender_default.png');
+
+    final hundredBtn = find.text('Rp 150.000');
+    if (hundredBtn.evaluate().isNotEmpty) {
+      await tester.tap(hundredBtn.first);
+    } else if (find.text('Rp 100.000').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Rp 100.000').first);
+    }
+    await tester.pump();
+    await _capture(tester, kCash, 'screenshots/payment/cash_tender_active_input.png');
+
+    // 4c. Dynamic QRIS waiting & error
+    final kQris = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kQris,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: DynamicQrisExecutionScreen(
+            amountMinor: 108780,
+            remainingTtlMs: 285000,
+            canCheckStatus: true,
+            qrPayload: '00020101021226680016ID.CO.QRIS.WWW0118ID1020034567890001',
+            gatewayIntentId: 'gw-qris-9921',
+            onCheckStatus: () {},
+            onGenerateNewQr: () {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kQris, 'screenshots/payment/qris_execution_waiting.png');
+
+    final kQrisErr = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kQrisErr,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: DynamicQrisExecutionScreen(
+            amountMinor: 108780,
+            remainingTtlMs: 0,
+            canCheckStatus: false,
+            gatewayIntentId: 'gw-qris-9921',
+            errorMessage: 'QRIS intent expired before settlement webhook arrived.',
+            onCheckStatus: () {},
+            onGenerateNewQr: () {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kQrisErr, 'screenshots/payment/qris_execution_error.png');
+
+    // 4d. EDC Card waiting & error
+    final kEdc = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEdc,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: EdcCardExecutionScreen(
+            amountMinor: 108780,
+            phase: EdcCardPhase.waitingForCard,
+            idempotencyKey: 'idem-edc-0042',
+            onRetryWithIdempotencyKey: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEdc, 'screenshots/payment/edc_card_waiting.png');
+
+    final kEdcErr = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEdcErr,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: EdcCardExecutionScreen(
+            amountMinor: 108780,
+            phase: EdcCardPhase.cardRemovedEarly,
+            idempotencyKey: 'idem-edc-0042',
+            terminalErrorMessage: 'Early chip pull detected (EMV-69). Please re-insert card.',
+            onRetryWithIdempotencyKey: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEdcErr, 'screenshots/payment/edc_card_error.png');
+
+    // 4e. Split Tender Orchestrator Modal (default + keyboard open)
+    final conn = _MockConnectivity();
+    final connCtrl = StreamController<ConnectivityState>.broadcast();
+    when(conn.currentStatus).thenAnswer((_) async => ConnectivityState.online);
+    when(() => conn.statusStream).thenAnswer((_) => connCtrl.stream);
+    final walSplit = _MockWalRepository();
+    when(
+      () => walSplit.getOfflineCapSnapshot(
+        maskedCardHash: any(named: 'maskedCardHash'),
+        nowMonotonicMs: any(named: 'nowMonotonicMs'),
+      ),
+    ).thenAnswer(
+      (_) async => const OfflineCapSnapshot(
+        queuedCount: 0,
+        cumulativeExposureMinor: 0,
+        cardAttemptsLastHour: 0,
+      ),
+    );
+    const cartLine = CheckoutCartLine(
+      id: 'l1',
+      sku: 'BEV-001',
+      name: 'Kopi Susu Gula Aren',
+      unitPriceMinor: 100000,
+      quantity: 2,
+      catalogItemId: 'c1',
+    );
+    final pricing = OrderPricingCalculator.calculate(
+      subtotalMinor: 200000,
+      discountMode: DiscountMode.none,
+      hasCashTender: false,
+    );
+    final splitBloc =
+        CheckoutStagingBloc(
+          connectivityPort: conn,
+          walRepository: walSplit,
+          clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+        )..add(
+          CheckoutStagingStarted(
+            cartSnapshot: CheckoutCartSnapshot(
+              items: const <CheckoutCartLine>[cartLine],
+              pricing: pricing,
+            ),
+            shiftId: 'shift-001',
+            operatorId: _seedCashier.id,
+            isEdcConnected: true,
+          ),
+        );
+    final kSplit = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kSplit,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: BlocProvider<CheckoutStagingBloc>.value(
+              value: splitBloc,
+              child: SplitTenderOrchestratorModal(onClose: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _capture(tester, kSplit, 'screenshots/payment/split_tender_default.png');
+
+    final kSplitKb = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kSplitKb,
+        keyboardHeight: _keyboardHeight,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: BlocProvider<CheckoutStagingBloc>.value(
+              value: splitBloc,
+              child: SplitTenderOrchestratorModal(onClose: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    if (find.text('+ Cash').evaluate().isNotEmpty) {
+      await tester.tap(find.text('+ Cash').first);
+      await tester.pumpAndSettle();
+    }
+    final splitFields = find.byType(TextFormField);
+    if (splitFields.evaluate().isNotEmpty) {
+      await tester.tap(splitFields.first);
+    }
+    await _capture(
+      tester,
+      kSplitKb,
+      'screenshots/payment/split_tender_keyboard_open.png',
+      keyboardHeight: _keyboardHeight,
+    );
+    unawaited(splitBloc.close());
+    unawaited(connCtrl.close());
+
+    // 4f. Split Compensation (03D active + reversed)
+    final kComp = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kComp,
+        child: const Scaffold(
+          backgroundColor: AegisColors.surfaceSubtle,
+          body: SplitCompensationScreen(
+            leg1AmountMinor: 100000,
+            leg1RailLabel: 'EDC Card',
+            leg2DeclineReason: 'Insufficient wallet balance on Leg 2.',
+            leg1State: PaymentLegState.compensating,
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kComp, 'screenshots/payment/split_compensation_active.png');
+
+    final kCompRev = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kCompRev,
+        child: Scaffold(
+          backgroundColor: AegisColors.surfaceSubtle,
+          body: SplitCompensationScreen(
+            leg1AmountMinor: 100000,
+            leg1RailLabel: 'EDC Card',
+            leg2DeclineReason: 'Insufficient wallet balance on Leg 2.',
+            leg1State: PaymentLegState.reversed,
+            onReturnToCart: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kCompRev, 'screenshots/payment/split_compensation_reversed.png');
+
+    // 4g. Unknown Timeout Recovery Modal (03C)
+    final kTimeout = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kTimeout,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: UnknownTimeoutRecoveryModal(
+              orderReference: 'ORD-0042',
+              paymentMethodLabel: 'Dynamic QRIS',
+              amountMinor: 108780,
+              attemptNumber: 2,
+              maxAttempts: 5,
+              retryingInSeconds: 6,
+              canForceReversalInquiry: false,
+              onForceReversalInquiry: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kTimeout, 'screenshots/payment/unknown_timeout_recovery.png');
+  });
+
+  testWidgets('5. Receipt & Offline route captures (04A, 04B, Printer Switch, Offline Queue)', (
+    tester,
+  ) async {
+    _setViewport(tester, _tabletSize);
+
+    final kReceipt = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kReceipt,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: ReceiptConfirmedScreen(
+            orderId: 'ORD-0042',
+            amountMinor: 108780,
+            railLabel: 'QRIS',
+            printCount: 1,
+            onPrintReceipt: () {},
+            onStartNewSale: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kReceipt, 'screenshots/receipt/receipt_confirmed_default.png');
+
+    final kFault = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kFault,
+        child: Scaffold(
+          backgroundColor: AegisColors.surfaceSubtle,
+          body: PrinterFaultRecoveryCard(
+            faultCode: PrinterFaultCode.paperOut,
+            onRetryPrint: () {},
+            onSwitchPrinter: () {},
+            onQueueForLater: () {},
+            onStartNewSale: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kFault, 'screenshots/receipt/printer_fault_recovery.png');
+
+    final kSwitch = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kSwitch,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: PrinterSwitchModal(
+              printers: const <PrinterDeviceInfo>[
+                PrinterDeviceInfo(
+                  id: 'prn-1',
+                  name: 'Epson TM-T82III (Bar)',
+                  isConnected: true,
+                  hasPaper: false,
+                  isActive: true,
+                ),
+                PrinterDeviceInfo(
+                  id: 'prn-2',
+                  name: 'Star TSP143III (Kitchen)',
+                  isConnected: true,
+                  hasPaper: true,
+                ),
+                PrinterDeviceInfo(
+                  id: 'prn-3',
+                  name: 'Sunmi NT310 (Patio)',
+                  isConnected: false,
+                  hasPaper: true,
+                ),
+              ],
+              onSelectAndReprint: (_) {},
+              onClose: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kSwitch, 'screenshots/receipt/printer_switch_modal.png');
+
+    final kOffline = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kOffline,
+        child: Scaffold(
+          backgroundColor: AegisColors.scrim,
+          body: Center(
+            child: OfflineQueueModal(
+              queuedCount: 3,
+              aggregateExposureMinor: 425000,
+              declinedCount: 1,
+              isOnline: true,
+              onSyncNow: () {},
+              onClose: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kOffline, 'screenshots/receipt/offline_queue_modal.png');
+  });
+
+  testWidgets('6. Supervisor Console route captures (05A-05D, Detail Drawer, Keyboard Open)', (
+    tester,
+  ) async {
+    _setViewport(tester, _tabletSize);
+
+    const exceptions = <ExceptionDeskItem>[
+      ExceptionDeskItem(
+        exceptionId: 'exc-01',
+        exceptionType: 'LATE_WEBHOOK_CAPTURE',
+        orderId: 'ORD-0038',
+        summary: 'QRIS webhook arrived 15s post-expiry',
+        amountMinor: 145000,
+        targetOrderAlreadyPaid: false,
+      ),
+      ExceptionDeskItem(
+        exceptionId: 'exc-02',
+        exceptionType: 'STUCK_COMPENSATION',
+        orderId: 'ORD-0039',
+        summary: 'Split Leg 2 declined; Leg 1 reversal awaiting ack',
+        amountMinor: 210000,
+        targetOrderAlreadyPaid: true,
+      ),
+    ];
+
+    const history = <TransactionHistoryEntry>[
+      TransactionHistoryEntry(
+        orderId: 'ORD-0042',
+        rrn: 'RRN-261227-0042',
+        authCode: 'AUTH92',
+        maskedPan: '4532 •••• •••• 1188',
+        railLabel: 'EDC Card',
+        statusLabel: 'Settled',
+        amountMinor: 108780,
+        timestampLabel: '14:22',
+      ),
+      TransactionHistoryEntry(
+        orderId: 'ORD-0041',
+        rrn: 'QR-9921-4410',
+        authCode: 'QRIS81',
+        maskedPan: '-',
+        railLabel: 'QRIS',
+        statusLabel: 'Partially Refunded',
+        amountMinor: 225000,
+        timestampLabel: '13:55',
+      ),
+      TransactionHistoryEntry(
+        orderId: 'ORD-0040',
+        rrn: '-',
+        authCode: '-',
+        maskedPan: '-',
+        railLabel: 'Cash',
+        statusLabel: 'Settled',
+        amountMinor: 56000,
+        timestampLabel: '13:18',
+      ),
+    ];
+
+    // 6a. Exceptions populated & empty
+    final kExc = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kExc,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: SupervisorConsoleShell(
+            batchNumber: 12,
+            batchSettled: false,
+            openExceptionCount: exceptions.length,
+            activeTab: SupervisorTab.exceptions,
+            onSelectTab: (_) {},
+            onBackToRegister: () {},
+            tabContent: OperationalExceptionDesk(
+              items: exceptions,
+              onRequestSupervisorAction: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kExc, 'screenshots/supervisor/supervisor_exceptions_default.png');
+
+    final kExcEmpty = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kExcEmpty,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: SupervisorConsoleShell(
+            batchNumber: 12,
+            batchSettled: false,
+            openExceptionCount: 0,
+            activeTab: SupervisorTab.exceptions,
+            onSelectTab: (_) {},
+            onBackToRegister: () {},
+            tabContent: OperationalExceptionDesk(
+              items: const <ExceptionDeskItem>[],
+              onRequestSupervisorAction: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kExcEmpty, 'screenshots/supervisor/supervisor_exceptions_empty.png');
+
+    // 6b. Transaction History populated, empty & keyboard open
+    final kHist = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kHist,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: SupervisorConsoleShell(
+            batchNumber: 12,
+            batchSettled: false,
+            openExceptionCount: exceptions.length,
+            activeTab: SupervisorTab.historyReversals,
+            onSelectTab: (_) {},
+            onBackToRegister: () {},
+            tabContent: TransactionHistoryView(
+              entries: history,
+              searchQuery: '',
+              selectedStatus: 'All',
+              onSearchChanged: (_) {},
+              onStatusSelected: (_) {},
+              onSelectEntry: (_) {},
+              onOpenReceiptQrScan: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kHist, 'screenshots/supervisor/supervisor_history_default.png');
+
+    final kHistEmpty = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kHistEmpty,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: SupervisorConsoleShell(
+            batchNumber: 12,
+            batchSettled: false,
+            openExceptionCount: 0,
+            activeTab: SupervisorTab.historyReversals,
+            onSelectTab: (_) {},
+            onBackToRegister: () {},
+            tabContent: TransactionHistoryView(
+              entries: const <TransactionHistoryEntry>[],
+              searchQuery: '',
+              selectedStatus: 'All',
+              onSearchChanged: (_) {},
+              onStatusSelected: (_) {},
+              onSelectEntry: (_) {},
+              onOpenReceiptQrScan: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kHistEmpty, 'screenshots/supervisor/supervisor_history_empty.png');
+
+    final kHistKb = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kHistKb,
+        keyboardHeight: _keyboardHeight,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: SupervisorConsoleShell(
+            batchNumber: 12,
+            batchSettled: false,
+            openExceptionCount: exceptions.length,
+            activeTab: SupervisorTab.historyReversals,
+            onSelectTab: (_) {},
+            onBackToRegister: () {},
+            tabContent: TransactionHistoryView(
+              entries: history,
+              searchQuery: 'ORD-004',
+              selectedStatus: 'All',
+              onSearchChanged: (_) {},
+              onStatusSelected: (_) {},
+              onSelectEntry: (_) {},
+              onOpenReceiptQrScan: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final histSearch = find.byType(TextFormField);
+    if (histSearch.evaluate().isNotEmpty) {
+      await tester.tap(histSearch.first);
+    }
+    await _capture(
+      tester,
+      kHistKb,
+      'screenshots/supervisor/supervisor_history_keyboard_open.png',
+      keyboardHeight: _keyboardHeight,
+    );
+
+    // 6c. Transaction Detail Drawer (05C)
+    final kDetail = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kDetail,
+        child: Scaffold(
+          backgroundColor: AegisColors.surfaceSubtle,
+          body: TransactionDetailDrawer(
+            orderId: 'ORD-0042',
+            statusLabel: 'Settled',
+            operatorId: 'op-cashier-01',
+            timestampLabel: '27 Dec 2026 · 14:22',
+            railLabel: 'EDC Card',
+            maskedPan: '4532 •••• •••• 1188',
+            rrn: 'RRN-261227-0042',
+            authCode: 'AUTH92',
+            tid: 'AGT-9942',
+            originalMinor: 108780,
+            refundedMinor: 0,
+            availableMinor: 108780,
+            batchOpen: true,
+            ledgerLines: const <CoaLedgerLine>[
+              CoaLedgerLine(
+                accountCode: '1102',
+                accountName: 'Merchant Clearing',
+                debitMinor: 108780,
+                creditMinor: 0,
+              ),
+              CoaLedgerLine(
+                accountCode: '4100',
+                accountName: 'Gross Sales',
+                debitMinor: 0,
+                creditMinor: 98000,
+              ),
+              CoaLedgerLine(
+                accountCode: '2200',
+                accountName: 'PPN Output Tax',
+                debitMinor: 0,
+                creditMinor: 10780,
+              ),
+            ],
+            onTriggerReversal: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kDetail, 'screenshots/supervisor/transaction_detail_drawer.png');
+
+    // 6d. EOD Reconciliation (balanced & variance)
+    final kEodBal = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEodBal,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: SupervisorConsoleShell(
+            batchNumber: 12,
+            batchSettled: false,
+            openExceptionCount: 0,
+            activeTab: SupervisorTab.endOfDay,
+            onSelectTab: (_) {},
+            onBackToRegister: () {},
+            tabContent: EndOfDayReconciliationView(
+              batchNumber: 12,
+              localWalTotalMinor: 2450000,
+              edcBatchTotalMinor: 2450000,
+              acquirerTotalMinor: 2450000,
+              netVarianceMinor: 0,
+              missingRrns: const <String>[],
+              expectedCashMinor: 1850000,
+              countedCashMinor: 1850000,
+              canSettleBatch: true,
+              onSettleBatch: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEodBal, 'screenshots/supervisor/supervisor_eod_balanced.png');
+
+    final kEodVar = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEodVar,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: SupervisorConsoleShell(
+            batchNumber: 12,
+            batchSettled: false,
+            openExceptionCount: 2,
+            activeTab: SupervisorTab.endOfDay,
+            onSelectTab: (_) {},
+            onBackToRegister: () {},
+            tabContent: EndOfDayReconciliationView(
+              batchNumber: 12,
+              localWalTotalMinor: 2450000,
+              edcBatchTotalMinor: 2305000,
+              acquirerTotalMinor: 2450000,
+              netVarianceMinor: 145000,
+              missingRrns: const <String>['RRN-261227-0038'],
+              expectedCashMinor: 1850000,
+              countedCashMinor: 1800000,
+              canSettleBatch: false,
+              onSettleBatch: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEodVar, 'screenshots/supervisor/supervisor_eod_variance.png');
+  });
+
+  testWidgets('7. Chaos Console route captures (06A & 06B)', (tester) async {
+    _setViewport(tester, _tabletSize);
+
+    final kChaos = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kChaos,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: StagingChaosCockpit(
+            armedFaults: const <String>{'Charge Timeout', 'Jam Printer Post-Approval'},
+            fsmLogLines: const <String>[
+              '[STAGING] Chaos Cockpit ready.',
+              'ARMED: chargeTimeoutUnknownOutcome',
+              'ARMED: jamPrinterPostApproval',
+            ],
+            onBackToRegister: () {},
+            onToggleFault: (_, {required armed}) {},
+            onClearAllFaults: () {},
+            onResetSandboxDb: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kChaos, 'screenshots/chaos/chaos_cockpit_default.png');
+
+    final kLedger = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kLedger,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: LedgerLiveViewer(
+            ledgerHeadSequence: 104,
+            rows: const <LiveLedgerRow>[
+              LiveLedgerRow(
+                sequence: 102,
+                accountCode: '1102',
+                accountName: 'Merchant Clearing',
+                debitMinor: 108780,
+                creditMinor: 0,
+                entryHashPrefix: 'a8f31c90',
+              ),
+              LiveLedgerRow(
+                sequence: 103,
+                accountCode: '4100',
+                accountName: 'Gross Sales',
+                debitMinor: 0,
+                creditMinor: 98000,
+                entryHashPrefix: 'b7e24d11',
+              ),
+              LiveLedgerRow(
+                sequence: 104,
+                accountCode: '2200',
+                accountName: 'PPN Output Tax',
+                debitMinor: 0,
+                creditMinor: 10780,
+                entryHashPrefix: 'c9d40e55',
+              ),
+            ],
+            onBackToRegister: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kLedger, 'screenshots/chaos/ledger_live_viewer_default.png');
+
+    final kLedgerEmpty = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kLedgerEmpty,
+        child: Scaffold(
+          backgroundColor: AegisColors.surface,
+          body: LedgerLiveViewer(
+            ledgerHeadSequence: 0,
+            rows: const <LiveLedgerRow>[],
+            onBackToRegister: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kLedgerEmpty, 'screenshots/chaos/ledger_live_viewer_empty.png');
+  });
+}

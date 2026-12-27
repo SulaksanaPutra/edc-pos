@@ -230,6 +230,7 @@ class _RefundBoundsField extends StatelessWidget {
           key: const ValueKey<String>('supervisor-refund-input'),
           controller: controller,
           keyboardType: TextInputType.number,
+          scrollPadding: const EdgeInsets.only(bottom: 96),
           inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
           decoration: const InputDecoration(
             prefixText: 'Rp ',

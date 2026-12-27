@@ -19,7 +19,7 @@ final class AegisColors {
   static const Color onSurface = Color(0xFF1D1D1F);
   static const Color onSurfaceContainer = Color(0xFF1D1D1F);
   static const Color onSurfaceSubtle = Color(0xFF1D1D1F);
-  static const Color onSurfaceVariant = Color(0xFF6E6E73);
+  static const Color onSurfaceVariant = Color(0xFF636368);
 
   // Brand primary
   static const Color primary = Color(0xFF0071E3);

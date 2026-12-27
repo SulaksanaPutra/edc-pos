@@ -97,6 +97,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                     TextField(
                       key: const ValueKey<String>('custom-keypad-note'),
                       controller: _noteController,
+                      scrollPadding: const EdgeInsets.only(bottom: 96),
                       onChanged: cubit.setNote,
                       decoration: const InputDecoration(
                         labelText: 'Custom item note (optional)',

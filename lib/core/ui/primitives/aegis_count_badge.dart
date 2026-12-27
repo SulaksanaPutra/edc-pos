@@ -69,11 +69,11 @@ class AegisCountBadge extends StatelessWidget {
       AegisCountBadgeTone.warningSolid => const _CountBadgePalette(
         background: AegisColors.warning,
         border: AegisColors.warning,
-        foreground: AegisColors.onPrimary,
+        foreground: AegisColors.onWarning,
       ),
       AegisCountBadgeTone.criticalSolid => const _CountBadgePalette(
-        background: AegisColors.error,
-        border: AegisColors.error,
+        background: AegisColors.onErrorContainer,
+        border: AegisColors.onErrorContainer,
         foreground: AegisColors.onPrimary,
       ),
     };

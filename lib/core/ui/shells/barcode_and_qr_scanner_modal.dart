@@ -585,6 +585,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
           child: TextField(
             controller: _manualController,
             textInputAction: TextInputAction.done,
+            scrollPadding: const EdgeInsets.only(bottom: 96),
             onSubmitted: (_) => _submitManualInput(),
             style: AegisTypography.monoSm,
             decoration: InputDecoration(

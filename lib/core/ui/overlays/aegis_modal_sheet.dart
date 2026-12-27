@@ -94,6 +94,8 @@ class AegisModalSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final availableHeight = (viewport.height - keyboardInset).clamp(240.0, viewport.height);
     final isTablet = viewport.width >= AegisSpacing.tabletBreakpoint;
     final canShowClose = showCloseButton && !isBlocking;
     final hasHeader = title != null || leading != null || canShowClose;
@@ -150,24 +152,29 @@ class AegisModalSheet extends StatelessWidget {
       final clampedWidth = maxWidth.clamp(minDialogWidth, maxDialogWidth);
       return PopScope(
         canPop: !isBlocking,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: minDialogWidth,
-              maxWidth: clampedWidth,
-              maxHeight: viewport.height * mobileMaxHeightFactor,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AegisSpacing.xl),
-              child: Material(
-                color: AegisColors.surfaceContainer,
-                surfaceTintColor: Colors.transparent,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AegisRadii.sheetRadius,
-                  side: BorderSide(color: AegisColors.outlineVariant),
+        child: AnimatedPadding(
+          duration: AegisMotion.stateChange,
+          curve: AegisMotion.stateChangeCurve,
+          padding: EdgeInsets.only(bottom: keyboardInset),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: minDialogWidth,
+                maxWidth: clampedWidth,
+                maxHeight: availableHeight * mobileMaxHeightFactor,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AegisSpacing.xl),
+                child: Material(
+                  color: AegisColors.surfaceContainer,
+                  surfaceTintColor: Colors.transparent,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AegisRadii.sheetRadius,
+                    side: BorderSide(color: AegisColors.outlineVariant),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: body,
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: body,
               ),
             ),
           ),
@@ -177,22 +184,27 @@ class AegisModalSheet extends StatelessWidget {
 
     return PopScope(
       canPop: !isBlocking,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: viewport.width,
-            maxHeight: viewport.height * mobileMaxHeightFactor,
-          ),
-          child: Material(
-            color: AegisColors.surfaceContainer,
-            surfaceTintColor: Colors.transparent,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(AegisRadii.sheet)),
-              side: BorderSide(color: AegisColors.outlineVariant),
+      child: AnimatedPadding(
+        duration: AegisMotion.stateChange,
+        curve: AegisMotion.stateChangeCurve,
+        padding: EdgeInsets.only(bottom: keyboardInset),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: viewport.width,
+              maxHeight: availableHeight * mobileMaxHeightFactor,
             ),
-            clipBehavior: Clip.antiAlias,
-            child: SafeArea(top: false, child: body),
+            child: Material(
+              color: AegisColors.surfaceContainer,
+              surfaceTintColor: Colors.transparent,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(AegisRadii.sheet)),
+                side: BorderSide(color: AegisColors.outlineVariant),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SafeArea(top: false, child: body),
+            ),
           ),
         ),
       ),

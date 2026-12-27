@@ -66,18 +66,21 @@ class OpeningFloatCard extends StatelessWidget {
               key: const ValueKey<String>('opening-float-edit-tap'),
               borderRadius: AegisRadii.smRadius,
               onTap: () => _openCustomFloatSheet(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AegisSpacing.xs),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: AegisCurrencyText(
-                        amountMinor: openingFloatMinor,
-                        style: AegisTypography.headlineLg,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AegisSpacing.xs),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: AegisCurrencyText(
+                          amountMinor: openingFloatMinor,
+                          style: AegisTypography.headlineLg,
+                        ),
                       ),
-                    ),
-                    const Icon(Icons.edit_outlined, size: 18, color: AegisColors.primary),
-                  ],
+                      const Icon(Icons.edit_outlined, size: 18, color: AegisColors.primary),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -162,6 +165,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
               key: const ValueKey<String>('custom-float-input'),
               controller: _controller,
               keyboardType: TextInputType.number,
+              scrollPadding: const EdgeInsets.only(bottom: 96),
               inputFormatters: <TextInputFormatter>[
                 FilteringTextInputFormatter.allow(RegExp(r'^[0-9.-]*$')),
               ],

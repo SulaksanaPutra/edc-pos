@@ -77,6 +77,7 @@ class _SplitLegCardState extends State<_SplitLegCard> {
             key: ValueKey<String>('leg-amount-${widget.leg.id}'),
             controller: _controller,
             keyboardType: TextInputType.number,
+            scrollPadding: const EdgeInsets.only(bottom: 96),
             inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
             decoration: const InputDecoration(labelText: 'Leg Amount (IDR)'),
             onChanged: (value) {

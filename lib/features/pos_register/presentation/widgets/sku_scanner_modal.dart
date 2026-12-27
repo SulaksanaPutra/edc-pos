@@ -265,6 +265,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                       key: const ValueKey<String>('sku-manual-input'),
                       controller: _skuController,
                       textInputAction: TextInputAction.done,
+                      scrollPadding: const EdgeInsets.only(bottom: 96),
                       onSubmitted: _submitSku,
                       decoration: const InputDecoration(
                         labelText: 'Manual SKU',

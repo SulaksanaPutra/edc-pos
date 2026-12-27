@@ -97,18 +97,25 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
       backgroundColor: AegisColors.surfaceContainer,
       shape: const RoundedRectangleBorder(borderRadius: AegisRadii.sheetRadius),
       builder: (sheetContext) {
+        final keyboardInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
         final height = MediaQuery.sizeOf(sheetContext).height * 0.9;
-        return SizedBox(
-          height: height,
-          child: BlocProvider<CartBloc>.value(
-            value: cartBloc,
-            child: AegisCartPanel(
-              orderNumber: widget.orderNumber,
-              onOpenHeldOrders: widget.onOpenHeldOrders,
-              onTaxInfoPressed: widget.onTaxInfoPressed,
-              onHoldOrder: widget.onHoldOrder,
-              onSplitPayment: widget.onSplitPayment,
-              onCharge: widget.onCharge,
+        return Padding(
+          padding: EdgeInsets.only(bottom: keyboardInset),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: height,
+              child: BlocProvider<CartBloc>.value(
+                value: cartBloc,
+                child: AegisCartPanel(
+                  orderNumber: widget.orderNumber,
+                  onOpenHeldOrders: widget.onOpenHeldOrders,
+                  onTaxInfoPressed: widget.onTaxInfoPressed,
+                  onHoldOrder: widget.onHoldOrder,
+                  onSplitPayment: widget.onSplitPayment,
+                  onCharge: widget.onCharge,
+                ),
+              ),
             ),
           ),
         );
@@ -119,8 +126,10 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final cartBloc = context.read<CartBloc>();
+    final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
 
     return AegisResponsiveScaffold(
+      resizeToAvoidBottomInset: !isTablet,
       topBar: AegisTopStatusBar.activeRegister(
         storeName: widget.storeName,
         registerLabel: widget.registerLabel,

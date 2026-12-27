@@ -555,7 +555,8 @@ class _BootRouteHostState extends State<BootRouteHost> {
           }
           final result = await AegisModalSheet.show<ScannerResult>(
             context: scanContext,
-            title: 'Scan Operator Badge',
+            showCloseButton: false,
+            padding: EdgeInsets.zero,
             maxWidth: 480,
             child: BarcodeAndQrScannerModal(
               mode: ScannerMode.operatorBadgeScan,

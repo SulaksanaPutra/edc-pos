@@ -1,5 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/transaction_history_entry.dart';
@@ -56,6 +57,7 @@ class TransactionHistoryView extends StatelessWidget {
                         key: const ValueKey<String>('history-search-field'),
                         initialValue: searchQuery,
                         onChanged: onSearchChanged,
+                        scrollPadding: const EdgeInsets.only(bottom: 120),
                         decoration: const InputDecoration(
                           labelText: 'Search Order ID, RRN, Auth Code, or last-4',
                           border: OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
@@ -82,18 +84,12 @@ class TransactionHistoryView extends StatelessWidget {
                   runSpacing: AegisSpacing.xs,
                   children: <Widget>[
                     for (final status in statuses)
-                      OutlinedButton(
+                      AegisFilterChip(
                         key: ValueKey<String>('history-status-$status'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(88, 48),
-                          backgroundColor: status == selectedStatus
-                              ? AegisColors.surfaceContainer
-                              : null,
-                          shape: const RoundedRectangleBorder(borderRadius: AegisRadii.pillRadius),
-                          foregroundColor: AegisColors.onSurface,
-                        ),
-                        onPressed: () => onStatusSelected(status),
-                        child: Text(status),
+                        label: status,
+                        selected: status == selectedStatus,
+                        size: AegisFilterChipSize.compact,
+                        onSelected: (_) => onStatusSelected(status),
                       ),
                   ],
                 ),
