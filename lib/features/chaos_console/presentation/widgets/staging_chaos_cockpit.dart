@@ -36,6 +36,32 @@ class StagingChaosCockpit extends StatelessWidget {
     'Forced App Update Mid-Payment',
   ];
 
+  static const Map<String, String> faultDescriptions = <String, String>{
+    'Charge Timeout': 'Simulates a payment request hanging until it times out.',
+    'Duplicate Retry Race': 'Simulates two identical charge attempts arriving at the same time.',
+    'Out-of-Order PENDING after PAID':
+        'Simulates a stale pending update arriving after payment succeeded.',
+    'Late QRIS Webhook (+15s)':
+        'Simulates a QRIS payment confirmation arriving 15 seconds after expiry.',
+    'Early Chip Pull': 'Simulates the customer removing a chip card before reading completes.',
+    'Multi-Card NFC Clash': 'Simulates two contactless cards tapped on the reader at once.',
+    'Jam Printer Post-Approval':
+        'Simulates a receipt printer jam right after payment is approved.',
+    'Kill App Before EDC Ack':
+        'Simulates the app closing before confirming the card terminal result.',
+    'Concurrent Wallet Spend Race':
+        'Simulates two simultaneous charges against the same wallet balance.',
+    'Split-Tender Leg 2 Decline':
+        'Simulates the second payment declining during a split payment.',
+    'EOD Batch Mismatch':
+        'Simulates a difference between register totals and settlement totals.',
+    'Clock Skew +2h': 'Simulates the device clock running 2 hours ahead of server time.',
+    'Rooted / SIM Swap Signal': 'Simulates a tampered device or changed SIM security alert.',
+    'Mid-Flight KYC Freeze': 'Simulates a merchant account freeze triggered during a payment.',
+    'Forced App Update Mid-Payment':
+        'Simulates a required app update prompt appearing during checkout.',
+  };
+
   final Set<String> armedFaults;
   final List<String> fsmLogLines;
   final VoidCallback onBackToRegister;
@@ -54,7 +80,7 @@ class StagingChaosCockpit extends StatelessWidget {
             key: ValueKey<String>('chaos-staging-guard-banner'),
             tone: AegisCalloutTone.warning,
             title: 'STAGING / CHAOS MODE ONLY · DISABLED IN PRODUCTION',
-            message: 'Environment: staging_mock · MOCK_HAL_V2',
+            message: 'Simulated test environment · No real charges',
           ),
           const SizedBox(height: AegisSpacing.sm),
           Wrap(
@@ -85,27 +111,47 @@ class StagingChaosCockpit extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
-                  'Fault Injection Latches (${armedFaults.length}/15 Armed)',
+                  'Simulated Faults (${armedFaults.length}/15 Active)',
                   style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
                 ),
                 const SizedBox(height: AegisSpacing.xs),
                 for (final fault in faultCatalog)
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          fault,
-                          style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AegisSpacing.xs),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                fault,
+                                style: AegisTypography.bodyMd.copyWith(
+                                  color: AegisColors.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                faultDescriptions[fault] ?? '',
+                                style: AegisTypography.labelMd.copyWith(
+                                  color: AegisColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      AegisIosSwitch(
-                        key: ValueKey<String>('chaos-toggle-$fault'),
-                        value: armedFaults.contains(fault),
-                        tone: AegisSwitchTone.warning,
-                        semanticLabel: 'Toggle $fault fault',
-                        onChanged: (next) => onToggleFault(fault, armed: next),
-                      ),
-                    ],
+                        const SizedBox(width: AegisSpacing.sm),
+                        AegisIosSwitch(
+                          key: ValueKey<String>('chaos-toggle-$fault'),
+                          value: armedFaults.contains(fault),
+                          tone: AegisSwitchTone.warning,
+                          semanticLabel: 'Toggle $fault fault',
+                          onChanged: (next) => onToggleFault(fault, armed: next),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -117,13 +163,13 @@ class StagingChaosCockpit extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
-                  'Sanitized FSM Telemetry Stream',
+                  'Event Log',
                   style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
                 ),
                 const SizedBox(height: AegisSpacing.xs),
                 if (fsmLogLines.isEmpty)
                   Text(
-                    'No telemetry events recorded yet.',
+                    'No events recorded yet.',
                     style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
                   )
                 else

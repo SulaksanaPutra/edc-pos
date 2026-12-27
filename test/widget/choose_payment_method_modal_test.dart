@@ -52,8 +52,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.textContaining('TOTAL DUE'), findsNothing);
+      expect(find.text('ORDER #ORD-0102'), findsOneWidget);
       expect(find.text('PAX A920 Disconnected'), findsOneWidget);
       expect(find.text('Unavailable while offline'), findsOneWidget);
+      expect(find.textContaining('Cash rounding'), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-edc')));
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-qris')));
@@ -112,7 +115,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('PAX A920 Ready'), findsOneWidget);
+    expect(find.textContaining('TOTAL DUE'), findsNothing);
+    expect(find.text('ORDER #ORD-0103'), findsOneWidget);
+    expect(find.text('PAX A920 Ready'), findsNothing);
+    expect(find.text('Instant QRIS & E-Wallet verification'), findsNothing);
+    expect(find.text('Exact amount, no rounding adjustment'), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('tender-option-qris')));
     await tester.pump();
     expect(selected, <TenderType>[TenderType.qris]);
@@ -124,5 +131,38 @@ void main() {
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('shows offline cap disabled reason on EDC option when offline cap reached', (
+    tester,
+  ) async {
+    final clock = _FakeClock();
+    final selected = <TenderType>[];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: ChoosePaymentMethodModal(
+              orderNumber: '#ORD-0104',
+              totalDueMinor: 50000,
+              cashRoundingDeltaMinor: 0,
+              dualClock: clock,
+              isOnline: false,
+              isOfflineCapReached: true,
+              onTenderSelected: selected.add,
+              onOpenSplitPayment: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Offline Mode · Offline Cap Reached'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('tender-option-edc')));
+    await tester.pump();
+    expect(selected, isEmpty);
   });
 }

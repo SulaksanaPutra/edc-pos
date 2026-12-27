@@ -54,21 +54,6 @@ class AppBootstrapScreen extends StatelessWidget {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            Container(
-                              width: 44,
-                              height: 44,
-                              alignment: Alignment.center,
-                              decoration: const BoxDecoration(
-                                color: AegisColors.primaryContainer,
-                                borderRadius: AegisRadii.controlRadius,
-                              ),
-                              child: const Icon(
-                                Icons.point_of_sale_rounded,
-                                color: AegisColors.onPrimaryContainer,
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: AegisSpacing.md),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,7 +83,7 @@ class AppBootstrapScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: AegisSpacing.md),
                         Text(
-                          state.message,
+                          _friendlyStatusMessage(state.message),
                           key: const ValueKey<String>('bootstrap-status-message'),
                           style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
                         ),
@@ -130,23 +115,28 @@ class AppBootstrapScreen extends StatelessWidget {
                         ),
                         if (errorMessage != null) ...<Widget>[
                           const SizedBox(height: AegisSpacing.lg),
-                          AegisCalloutBanner(
-                            tone: AegisCalloutTone.warning,
-                            title: 'Sync Warning',
-                            message: errorMessage,
-                          ),
+                          () {
+                            final (warningTitle, warningMessage) = _friendlySyncWarning(
+                              errorMessage,
+                            );
+                            return AegisCalloutBanner(
+                              tone: AegisCalloutTone.warning,
+                              title: warningTitle,
+                              message: warningMessage,
+                            );
+                          }(),
                         ],
                         if (state.canContinueOffline) ...<Widget>[
                           const SizedBox(height: AegisSpacing.lg),
                           AegisPrimaryButton(
                             key: const ValueKey<String>('bootstrap-retry-button'),
-                            label: 'Retry API Sync',
+                            label: 'Retry Sync',
                             onPressed: () => unawaited(cubit.startBootstrap()),
                           ),
                           const SizedBox(height: AegisSpacing.sm),
                           AegisSecondaryButton(
                             key: const ValueKey<String>('bootstrap-continue-offline-button'),
-                            label: 'Continue with Local SQLite',
+                            label: 'Continue Offline',
                             isExpanded: true,
                             onPressed: cubit.continueOffline,
                           ),
@@ -162,6 +152,29 @@ class AppBootstrapScreen extends StatelessWidget {
       },
     );
   }
+}
+
+String _friendlyStatusMessage(String rawMessage) {
+  final normalized = rawMessage.toLowerCase();
+  if (normalized.contains('bff') ||
+      normalized.contains('endpoint') ||
+      normalized.contains('master data') ||
+      normalized.contains('504')) {
+    return "Couldn't connect to the server.";
+  }
+  return rawMessage;
+}
+
+(String, String) _friendlySyncWarning(String rawError) {
+  final normalized = rawError.toLowerCase();
+  final isTimeout =
+      normalized.contains('timeout') ||
+      normalized.contains('timed out') ||
+      normalized.contains('504');
+  return (
+    isTimeout ? 'Connection Timed Out' : 'Sync Unavailable',
+    'Check your internet connection and try again, or continue working offline.',
+  );
 }
 
 class _BootstrapStepRow extends StatelessWidget {
