@@ -162,7 +162,44 @@ void main() {
     await cubit.initialize();
     expect(cubit.state.hasExistingActiveShift, isTrue);
     expect(cubit.state.canOpenShift, isFalse);
+    expect(cubit.state.errorMessage, isNotNull);
     verifyNever(() => wal.saveShiftSession(any()));
+  });
+
+  test('closes leftover guest shift on initialize so staff can open a shift', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    when(wal.getActiveShift).thenAnswer(
+      (_) async => const ShiftSession(
+        id: 'guest-shift-12345',
+        terminalId: 'AGT-9942',
+        batchNumber: 1,
+        batchStatus: BatchStatus.open,
+        ownerOperatorId: 'guest',
+        activeOperatorId: 'guest',
+        openingFloatMinor: 0,
+        status: ShiftStatus.open,
+        openedAtServerMs: 1,
+        openedAtMonotonicMs: 1,
+      ),
+    );
+    final cubit = buildCubit(wal: wal, attestation: attestation);
+    addTearDown(cubit.close);
+
+    await cubit.initialize();
+    expect(cubit.state.hasExistingActiveShift, isFalse);
+    expect(cubit.state.errorMessage, isNull);
+    final captured = verify(() => wal.saveShiftSession(captureAny())).captured;
+    expect(captured, hasLength(1));
+    final closedGuest = captured.single as ShiftSession;
+    expect(closedGuest.id, 'guest-shift-12345');
+    expect(closedGuest.status, ShiftStatus.closed);
+
+    for (final d in '123456'.split('')) {
+      cubit.appendDigit(d);
+    }
+    expect(cubit.state.canOpenShift, isTrue);
   });
 
   test('supports badge scan, float presets, and rejects negative float', () async {

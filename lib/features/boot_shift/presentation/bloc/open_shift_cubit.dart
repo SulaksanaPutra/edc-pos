@@ -45,6 +45,18 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
   final PinHashVerifier _pinVerifier;
   final void Function(ShiftSession shift)? _onShiftOpened;
 
+  Future<ShiftSession?> _closeIfGuestShift(ShiftSession? shift) async {
+    if (shift == null ||
+        shift.status == ShiftStatus.closed ||
+        !shift.id.startsWith('guest-shift-')) {
+      return shift;
+    }
+    await _walRepository.saveShiftSession(
+      shift.copyWith(status: ShiftStatus.closed, closedAtServerMs: _dualClock.serverSyncedMs),
+    );
+    return null;
+  }
+
   Future<void> initialize() async {
     emit(
       state.copyWith(
@@ -56,7 +68,8 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     try {
       final config = await _walRepository.getTerminalConfig();
       final operators = await _walRepository.getActiveOperators();
-      final activeShift = await _walRepository.getActiveShift();
+      final activeShift = await _closeIfGuestShift(await _walRepository.getActiveShift());
+      final hasActiveShift = activeShift != null && activeShift.status != ShiftStatus.closed;
       final unresolvedLegs = await _walRepository.getUnresolvedLegs();
       final latestEod = await _walRepository.getLatestEodReconciliation();
       final attestation = await _attestationPort.verifyIntegrity();
@@ -79,7 +92,9 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
           defaultFloatMinor: defaultFloat,
           priorDropMinor: state.priorDropMinor ?? latestEod?.countedCashMinor,
           openingFloatMinor: defaultFloat,
-          hasExistingActiveShift: activeShift != null && activeShift.status != ShiftStatus.closed,
+          hasExistingActiveShift: hasActiveShift,
+          errorMessage: hasActiveShift ? 'An active shift is already open on this terminal.' : null,
+          clearErrorMessage: !hasActiveShift,
           isLoading: false,
           preFlight: state.preFlight.copyWith(
             isChecking: false,
@@ -250,7 +265,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     }
 
     try {
-      final existingShift = await _walRepository.getActiveShift();
+      final existingShift = await _closeIfGuestShift(await _walRepository.getActiveShift());
       if (isClosed) return false;
       if (existingShift != null && existingShift.status != ShiftStatus.closed) {
         emit(
