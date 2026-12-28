@@ -70,7 +70,7 @@ void main() {
         id: 'op-1',
         displayName: 'Sarah Kusuma',
         shortName: 'Sarah K.',
-        role: OperatorRole.cashier,
+        role: OperatorRole.staff,
         pinHash: 'salted-hash',
       );
       const item = CatalogItem(

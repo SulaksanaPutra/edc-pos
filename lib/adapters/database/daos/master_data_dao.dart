@@ -27,7 +27,7 @@ class MasterDataDao {
     id: guestOperatorId,
     displayName: 'Guest Self-Checkout',
     shortName: 'Guest',
-    role: OperatorRole.cashier,
+    role: OperatorRole.guest,
     pinHash: 'guest:self-checkout-no-pin',
     isActive: false,
   );

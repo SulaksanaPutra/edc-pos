@@ -35,7 +35,7 @@ void main() {
     id: 'op-cashier-01',
     displayName: 'Ayu Pratiwi',
     shortName: 'Ayu P.',
-    role: OperatorRole.cashier,
+    role: OperatorRole.staff,
     pinHash: Sha256Hasher.digestHex('op-cashier-01:123456'),
   );
   final supervisor = Operator(

@@ -262,8 +262,8 @@ String _operatorInitials(String name) {
 
 String _operatorRoleLabel(OperatorRole role) {
   return switch (role) {
-    OperatorRole.cashier => 'Cashier',
-    OperatorRole.seniorCashier => 'Senior Cashier',
+    OperatorRole.staff => 'Staff',
     OperatorRole.supervisor => 'Supervisor',
+    OperatorRole.guest => 'Guest',
   };
 }

@@ -153,7 +153,7 @@ void main() {
       id: 'op-test-01',
       displayName: 'Test Cashier',
       shortName: 'Test C.',
-      role: OperatorRole.cashier,
+      role: OperatorRole.staff,
       pinHash: 'sha256:test',
     );
     await db.customInsert(

@@ -102,7 +102,7 @@ void main() {
     id: 'op-cashier',
     displayName: 'Budi Santoso',
     shortName: 'Budi S.',
-    role: OperatorRole.cashier,
+    role: OperatorRole.staff,
     pinHash: Sha256Hasher.digestHex('op-cashier:111111'),
   );
   const lockedShift = ShiftSession(

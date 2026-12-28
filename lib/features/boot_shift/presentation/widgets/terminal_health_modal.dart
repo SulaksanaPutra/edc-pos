@@ -64,7 +64,6 @@ class TerminalHealthModal extends StatelessWidget {
 
     return ModalSheet(
       title: 'Terminal Health',
-      showCloseButton: false,
       maxWidth: targetDialogWidth,
       onClose: handleDone,
       footer: TerminalHealthModalFooter(

@@ -59,7 +59,7 @@ void main() {
           id: operatorId,
           displayName: 'Test Cashier',
           shortName: 'Cashier',
-          role: OperatorRole.cashier,
+          role: OperatorRole.staff,
           pinHash: 'sha256:cashier_test',
         ),
       );

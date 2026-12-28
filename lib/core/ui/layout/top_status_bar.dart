@@ -330,34 +330,23 @@ class TopStatusBar extends StatelessWidget {
       ),
     );
 
-    final statusEntries = <_StatusMenuEntry>[
-      _StatusMenuEntry(label: systemStatusLabel, tone: systemStatusTone, onTap: onSystemStatusTap),
-      _StatusMenuEntry(label: edcStatusLabel, tone: edcStatusTone, onTap: onEdcStatusTap),
-      _StatusMenuEntry(
-        label: printerStatusLabel,
-        tone: printerStatusTone,
-        onTap: onPrinterStatusTap,
-      ),
-    ];
-
-    if (isCompact) {
-      return Row(
-        children: <Widget>[
-          Expanded(child: identity),
-          const SizedBox(width: Spacing.sm),
-          _StatusDropdownButton(entries: statusEntries),
-        ],
-      );
-    }
-
-    final pills = _buildPeripheralPills(includeSystemReady: true);
+    final mergedTone = _highestHealthAlertTone() ?? systemStatusTone;
+    final mergedTap = onSystemStatusTap ?? onEdcStatusTap ?? onPrinterStatusTap;
+    final statusPill = StatusPill(
+      label: systemStatusLabel,
+      tone: mergedTone,
+      showDot: false,
+      showChevron: mergedTap != null,
+      isLive: true,
+      onTap: mergedTap,
+    );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Flexible(child: identity),
         const SizedBox(width: Spacing.md),
-        Flexible(child: pills),
+        statusPill,
       ],
     );
   }
@@ -778,39 +767,6 @@ class TopStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _buildPeripheralPills({required bool includeSystemReady}) {
-    return Wrap(
-      spacing: Spacing.sm,
-      runSpacing: Spacing.xs,
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: <Widget>[
-        if (includeSystemReady)
-          StatusPill(
-            label: systemStatusLabel,
-            tone: systemStatusTone,
-            showDot: false,
-            showChevron: onSystemStatusTap != null,
-            isLive: true,
-            onTap: onSystemStatusTap,
-          ),
-        StatusPill(
-          label: edcStatusLabel,
-          tone: edcStatusTone,
-          showDot: false,
-          isLive: true,
-          onTap: onEdcStatusTap,
-        ),
-        StatusPill(
-          label: printerStatusLabel,
-          tone: printerStatusTone,
-          showDot: false,
-          isLive: true,
-          onTap: onPrinterStatusTap,
-        ),
-      ],
-    );
-  }
 }
 
 @immutable

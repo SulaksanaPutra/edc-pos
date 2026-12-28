@@ -97,6 +97,7 @@ void main() {
           expect(find.text('Attestation token valid for 23 hours'), findsOneWidget);
           expect(find.text('Run Quick Check'), findsOneWidget);
           expect(find.text('Done'), findsOneWidget);
+          expect(find.byTooltip('Close'), findsOneWidget);
           expect(tester.takeException(), isNull);
 
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -164,7 +165,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Terminal Health'), findsOneWidget);
 
-      await tester.tapAt(const Offset(10, 10));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.text('Terminal Health'), findsNothing);
     });
