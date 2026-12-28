@@ -144,8 +144,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('assistance-notified-banner')), findsOneWidget);
 
-    // Staff taps Attendant Unlock -> enters Supervisor PIN 123456 -> unlocks /boot
+    // Staff taps Attendant Unlock -> continues to PIN -> enters Supervisor PIN 123456 -> unlocks /boot
     await tester.tap(find.byKey(const ValueKey<String>('assistance-attendant-unlock-btn')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
     await tester.pumpAndSettle();
 
     for (final digit in const <String>['1', '2', '3', '4', '5', '6']) {

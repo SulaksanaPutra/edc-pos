@@ -63,7 +63,6 @@ class SlideOverDrawer extends StatelessWidget {
     if (isTablet) {
       return showGeneralDialog<T>(
         context: context,
-        barrierDismissible: !isBlocking,
         barrierLabel: closeSemanticLabel,
         barrierColor: PosColors.scrim,
         transitionDuration: Motion.surfaceEnter,

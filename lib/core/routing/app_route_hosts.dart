@@ -7,8 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/overlays/anchored_popover.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/destructive_button.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
@@ -321,23 +324,37 @@ Future<void> _confirmAndHardRepopulateSqlite(
   if (!locator.isRegistered<MasterDataSyncPort>()) {
     return;
   }
-  final confirmed = await showDialog<bool>(
+  final confirmed = await ModalSheet.show<bool>(
     context: context,
-    barrierColor: PosColors.scrim,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Hard Repopulate SQLite'),
-      content: const Text(
-        'This will wipe all local SQLite tables (shifts, orders, catalog, operators) '
-        'and re-fetch fresh master data from the BFF API. Continue?',
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('Cancel'),
+    title: 'Hard Repopulate SQLite',
+    barrierDismissible: false,
+    maxWidth: 460,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const Text(
+          'This will wipe all local SQLite tables (shifts, orders, catalog, operators) '
+          'and re-fetch fresh master data from the BFF API. Continue?',
+          style: PosTypography.bodyMd,
         ),
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text('Hard Repopulate'),
+        const SizedBox(height: Spacing.lg),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: SecondaryButton(
+                label: 'Cancel',
+                onPressed: () => Navigator.of(context).pop(false),
+              ),
+            ),
+            const SizedBox(width: Spacing.md),
+            Expanded(
+              child: DestructiveButton(
+                label: 'Hard Repopulate',
+                onPressed: () => Navigator.of(context).pop(true),
+              ),
+            ),
+          ],
         ),
       ],
     ),
@@ -495,55 +512,63 @@ class _BootRouteHostState extends State<BootRouteHost> {
   }
 
   Future<void> _enterGuestSelfCheckout(BuildContext context) async {
-    final wal = widget.locator<WalRepositoryPort>();
-    final clock = widget.locator<DualClock>();
-    final masterDataSync = widget.locator.isRegistered<MasterDataSyncPort>()
-        ? widget.locator<MasterDataSyncPort>()
-        : null;
+    try {
+      final wal = widget.locator<WalRepositoryPort>();
+      final clock = widget.locator<DualClock>();
+      final masterDataSync = widget.locator.isRegistered<MasterDataSyncPort>()
+          ? widget.locator<MasterDataSyncPort>()
+          : null;
 
-    final config = masterDataSync != null
-        ? await masterDataSync.ensureGuestSelfCheckoutReady()
-        : await wal.getTerminalConfig();
-    final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
-    if (config == null || guestOperator == null) {
+      final config = masterDataSync != null
+          ? await masterDataSync.ensureGuestSelfCheckoutReady()
+          : await wal.getTerminalConfig();
+      final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
+      if (config == null || guestOperator == null) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Terminal is not provisioned for self-checkout yet.')),
+          );
+        }
+        return;
+      }
+
+      final existingShift = await wal.getActiveShift();
+      final ShiftSession shift;
+      if (existingShift != null && existingShift.status != ShiftStatus.closed) {
+        shift = existingShift;
+      } else {
+        final nowWallMs = clock.serverSyncedMs;
+        final nowMonoMs = clock.monotonicMs;
+        shift = ShiftSession(
+          id: 'guest-shift-$nowMonoMs',
+          terminalId: config.terminalId,
+          batchNumber: widget.coordinator.nextBatchNumber,
+          batchStatus: BatchStatus.open,
+          ownerOperatorId: guestOperator.id,
+          activeOperatorId: guestOperator.id,
+          openingFloatMinor: 0,
+          status: ShiftStatus.open,
+          openedAtServerMs: nowWallMs,
+          openedAtMonotonicMs: nowMonoMs,
+        );
+        await wal.saveShiftSession(shift);
+      }
+
+      widget.coordinator
+        ..isGuestSelfCheckout = true
+        ..activeShift = shift
+        ..activeOperator = guestOperator
+        ..terminalConfig = config;
+
+      if (context.mounted) {
+        context.go(Routes.register);
+      }
+    } on Object {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Terminal is not provisioned for self-checkout yet.')),
+          const SnackBar(content: Text('Could not open self-checkout. Please try again.')),
         );
       }
-      return;
-    }
-
-    final existingShift = await wal.getActiveShift();
-    final ShiftSession shift;
-    if (existingShift != null && existingShift.status != ShiftStatus.closed) {
-      shift = existingShift;
-    } else {
-      final nowWallMs = clock.serverSyncedMs;
-      final nowMonoMs = clock.monotonicMs;
-      shift = ShiftSession(
-        id: 'guest-shift-$nowMonoMs',
-        terminalId: config.terminalId,
-        batchNumber: widget.coordinator.nextBatchNumber,
-        batchStatus: BatchStatus.open,
-        ownerOperatorId: guestOperator.id,
-        activeOperatorId: guestOperator.id,
-        openingFloatMinor: 0,
-        status: ShiftStatus.open,
-        openedAtServerMs: nowWallMs,
-        openedAtMonotonicMs: nowMonoMs,
-      );
-      await wal.saveShiftSession(shift);
-    }
-
-    widget.coordinator
-      ..isGuestSelfCheckout = true
-      ..activeShift = shift
-      ..activeOperator = guestOperator
-      ..terminalConfig = config;
-
-    if (context.mounted) {
-      context.go(Routes.register);
     }
   }
 
@@ -755,9 +780,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         : null;
     final session = widget.coordinator.activeSelfCheckoutSession;
 
-    await showDialog<void>(
+    await ModalSheet.present<void>(
       context: context,
-      barrierColor: PosColors.scrim,
+      barrierDismissible: false,
       builder: (dialogContext) => SelfCheckoutAssistanceModal(
         initialRequested: session?.assistanceRequested ?? false,
         onRequestHelp: (reason) {
@@ -805,9 +830,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return;
     }
 
-    final authorized = await showDialog<bool>(
+    final authorized = await ModalSheet.present<bool>(
       context: context,
-      barrierColor: PosColors.scrim,
+      barrierDismissible: false,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<SupervisorElevationCubit>.value(value: elevationCubit),
@@ -849,9 +874,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final openedMs = shift?.openedAtMonotonicMs ?? clock.monotonicMs;
     final uptime = _formatUptime(clock.monotonicMs - openedMs);
 
-    await showDialog<void>(
+    await AnchoredPopover.present<void>(
       context: context,
-      barrierColor: Colors.transparent,
+      closeSemanticLabel: 'Close session menu',
       builder: (dialogContext) => CashierSessionPopover(
         anchorRect: anchorRect,
         operatorName: operator?.displayName ?? '-',
@@ -993,9 +1018,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return;
     }
 
-    final authorized = await showDialog<bool>(
+    final authorized = await ModalSheet.present<bool>(
       context: context,
-      barrierColor: PosColors.scrim,
+      barrierDismissible: false,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<SupervisorElevationCubit>.value(value: elevationCubit),
@@ -1059,7 +1084,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 : null,
             onExceptionTap: () => unawaited(_openSupervisorWithRbac(innerContext)),
             onOfflineQueueTap: () => unawaited(
-              showDialog<void>(
+              ModalSheet.present<void>(
                 context: innerContext,
                 builder: (dialogContext) => OfflineQueueModal(
                   queuedCount: _offlineCount,

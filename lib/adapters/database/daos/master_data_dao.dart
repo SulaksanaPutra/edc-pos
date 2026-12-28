@@ -144,10 +144,16 @@ class MasterDataDao {
 
   Future<void> _upsertTerminalConfig(TerminalConfig config) async {
     await _db.customInsert(
-      'INSERT OR REPLACE INTO terminal_configs ( '
+      'INSERT INTO terminal_configs ( '
       'terminal_id, store_name, branch_code, register_label, '
       'default_float_minor, inventory_tracking_enabled'
-      ' ) VALUES (?, ?, ?, ?, ?, ?)',
+      ' ) VALUES (?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(terminal_id) DO UPDATE SET '
+      'store_name = excluded.store_name, '
+      'branch_code = excluded.branch_code, '
+      'register_label = excluded.register_label, '
+      'default_float_minor = excluded.default_float_minor, '
+      'inventory_tracking_enabled = excluded.inventory_tracking_enabled',
       variables: <Variable<Object>>[
         Variable.withString(config.terminalId),
         Variable.withString(config.storeName),
@@ -161,9 +167,15 @@ class MasterDataDao {
 
   Future<void> _upsertOperator(Operator op) async {
     await _db.customInsert(
-      'INSERT OR REPLACE INTO operators ( '
+      'INSERT INTO operators ( '
       'id, display_name, short_name, role, pin_hash, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?)',
+      ' ) VALUES (?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'display_name = excluded.display_name, '
+      'short_name = excluded.short_name, '
+      'role = excluded.role, '
+      'pin_hash = excluded.pin_hash, '
+      'is_active = excluded.is_active',
       variables: <Variable<Object>>[
         Variable.withString(op.id),
         Variable.withString(op.displayName),
@@ -177,7 +189,9 @@ class MasterDataDao {
 
   Future<void> _upsertCategory(ProductCategory category) async {
     await _db.customInsert(
-      'INSERT OR REPLACE INTO catalog_categories (id, name) VALUES (?, ?)',
+      'INSERT INTO catalog_categories (id, name) VALUES (?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'name = excluded.name',
       variables: <Variable<Object>>[
         Variable.withString(category.id),
         Variable.withString(category.name),
@@ -187,9 +201,18 @@ class MasterDataDao {
 
   Future<void> _upsertCatalogItem(CatalogItem item) async {
     await _db.customInsert(
-      'INSERT OR REPLACE INTO catalog_items ( '
+      'INSERT INTO catalog_items ( '
       'id, sku, name, category_id, category_name, unit_price_minor, thumbnail_url, stock_count, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'sku = excluded.sku, '
+      'name = excluded.name, '
+      'category_id = excluded.category_id, '
+      'category_name = excluded.category_name, '
+      'unit_price_minor = excluded.unit_price_minor, '
+      'thumbnail_url = excluded.thumbnail_url, '
+      'stock_count = excluded.stock_count, '
+      'is_active = excluded.is_active',
       variables: <Variable<Object>>[
         Variable.withString(item.id),
         Variable.withString(item.sku),

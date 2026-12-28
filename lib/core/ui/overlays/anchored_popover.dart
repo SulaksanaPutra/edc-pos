@@ -31,6 +31,35 @@ class AnchoredPopover extends StatelessWidget {
   final VoidCallback? onClose;
   final String closeSemanticLabel;
 
+  static Future<T?> present<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    String closeSemanticLabel = 'Close',
+  }) {
+    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+    if (isTablet) {
+      return showGeneralDialog<T>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: closeSemanticLabel,
+        barrierColor: Colors.transparent,
+        transitionDuration: Motion.stateChange,
+        pageBuilder: (dialogContext, _, _) => builder(dialogContext),
+        transitionBuilder: (_, animation, _, dialogChild) =>
+            FadeTransition(opacity: animation, child: dialogChild),
+      );
+    }
+
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: PosColors.scrim,
+      elevation: 0,
+      builder: builder,
+    );
+  }
+
   static Future<T?> show<T>({
     required BuildContext context,
     required Rect anchorRect,

@@ -82,7 +82,6 @@ class TerminalHealthModal extends StatelessWidget {
             children: <Widget>[
               _buildIntegrityRow(
                 label: 'Device Integrity',
-                icon: LucideIcons.shieldCheck,
                 status: integrity.isChecking
                     ? IntegrityCheckStatus.checking
                     : integrity.deviceIntegrity,
@@ -92,7 +91,6 @@ class TerminalHealthModal extends StatelessWidget {
               ),
               _buildIntegrityRow(
                 label: 'Hardware & SIM Binding',
-                icon: LucideIcons.cpu,
                 status: integrity.isChecking
                     ? IntegrityCheckStatus.checking
                     : integrity.hardwareSimBinding,
@@ -102,7 +100,6 @@ class TerminalHealthModal extends StatelessWidget {
               ),
               _buildIntegrityRow(
                 label: 'Server Clock Sync',
-                icon: LucideIcons.clock,
                 status: integrity.clockSyncStatus,
                 verifiedText: integrity.clockSyncLabel,
                 warningText: integrity.clockSyncLabel,
@@ -110,7 +107,6 @@ class TerminalHealthModal extends StatelessWidget {
               ),
               _buildIntegrityRow(
                 label: 'Transaction Journal (WAL)',
-                icon: LucideIcons.database,
                 status: integrity.walStatus,
                 verifiedText: integrity.walLabel,
                 warningText: integrity.walLabel,
@@ -125,13 +121,11 @@ class TerminalHealthModal extends StatelessWidget {
             children: <Widget>[
               _buildPeripheralRow(
                 label: 'EDC Terminal',
-                icon: LucideIcons.store,
                 value: peripherals.edcDisplayLabel,
                 toneColor: _edcToneColor(peripherals),
               ),
               _buildPeripheralRow(
                 label: 'Receipt Printer',
-                icon: LucideIcons.printer,
                 value: peripherals.printerDisplayLabel,
                 toneColor: _printerToneColor(peripherals),
               ),
@@ -157,7 +151,6 @@ class TerminalHealthModal extends StatelessWidget {
 
   Widget _buildIntegrityRow({
     required String label,
-    required IconData icon,
     required IntegrityCheckStatus status,
     required String verifiedText,
     required String warningText,
@@ -199,8 +192,6 @@ class TerminalHealthModal extends StatelessWidget {
 
     return KeyValueRow(
       label: label,
-      leadingIcon: icon,
-      leadingIconColor: PosColors.onSurfaceVariant,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -227,14 +218,11 @@ class TerminalHealthModal extends StatelessWidget {
 
   Widget _buildPeripheralRow({
     required String label,
-    required IconData icon,
     required String value,
     required Color toneColor,
   }) {
     return KeyValueRow(
       label: label,
-      leadingIcon: icon,
-      leadingIconColor: PosColors.onSurfaceVariant,
       labelMaxLines: 1,
       labelSoftWrap: false,
       semanticLabel: '$label: $value',

@@ -292,6 +292,27 @@ Future<void> run() async {
       expectPass: false,
     );
 
+    // DB-06: FK-safe SQLite upserts (no INSERT OR REPLACE)
+    await runCase(
+      name: 'DB-06 rejects INSERT OR REPLACE in database DAOs',
+      verifier: 'verifications/tier1/db/verify_no_insert_or_replace.dart',
+      files: {
+        'lib/adapters/database/daos/master_data_dao.dart':
+            "const sql = 'INSERT OR REPLACE INTO terminal_configs (terminal_id) VALUES (?)';",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-06 allows ON CONFLICT DO UPDATE SET upserts in database DAOs',
+      verifier: 'verifications/tier1/db/verify_no_insert_or_replace.dart',
+      files: {
+        'lib/adapters/database/daos/master_data_dao.dart':
+            "const sql = 'INSERT INTO terminal_configs (terminal_id) VALUES (?) "
+            "ON CONFLICT(terminal_id) DO UPDATE SET terminal_id = excluded.terminal_id';",
+      },
+      expectPass: true,
+    );
+
     // STY-02: Zero double/num in lib/domain/
     await runCase(
       name: 'STY-02 rejects any double in lib/domain/ even with generic name x',
@@ -411,6 +432,15 @@ class CartState {
 
     // UI-12: Shared primitive & overlay layout composition
     await runCase(
+      name: 'UI-12 rejects raw showDialog/AlertDialog in lib/core/routing/',
+      verifier: 'verifications/tier1/ui/verify_layout_composition.dart',
+      files: {
+        'lib/core/routing/app_route_hosts.dart':
+            'Future<void> open(context) => showDialog(context: context, builder: (_) => AlertDialog());',
+      },
+      expectPass: false,
+    );
+    await runCase(
       name:
           'UI-12 rejects raw Dialog/showDialog/showModalBottomSheet, OutlinedButton, ListTile, Scaffold, and hand-rolled pill BoxDecoration',
       verifier: 'verifications/tier1/ui/verify_layout_composition.dart',
@@ -511,6 +541,73 @@ class CartState {
       files: {
         'lib/features/pos_register/presentation/widgets/a.dart':
             'Widget build(context) => CurrencyText(amountMinor: item.unitPriceMinor);',
+      },
+      expectPass: true,
+    );
+
+    // UI-16: Screenshot coverage & manifest drift gate
+    await runCase(
+      name: 'UI-16 rejects uncaptured modal, manifest drift, and missing elevation title',
+      verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
+      files: {
+        'tool/screenshots.sh':
+            '#!/usr/bin/env bash\n'
+            'echo "missing check"\n',
+        'tool/screenshot_manifest.txt': 'screenshots/boot/a.png\nscreenshots/boot/stale.png\n',
+        'test/qa_screenshot_capture_test.dart':
+            "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
+            "final p = 'screenshots/boot/a.png';\n"
+            "final q = 'screenshots/boot/unlisted.png';\n",
+        'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
+        'lib/features/boot/presentation/widgets/b_modal.dart': 'class BModal {}',
+        'lib/core/routing/app_route_hosts.dart':
+            "final m = SupervisorElevationModal(title: 'Missing Elevation Title');",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-16 passes when script, manifest, test, surfaces, and titles align',
+      verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
+      files: {
+        'tool/screenshots.sh':
+            '#!/usr/bin/env bash\n'
+            'TEST_FILE="test/qa_screenshot_capture_test.dart"\n'
+            'MANIFEST_FILE="tool/screenshot_manifest.txt"\n'
+            'if [[ ! -s "\$rel_path" ]]; then exit 1; fi\n',
+        'tool/screenshot_manifest.txt': 'screenshots/boot/a.png\n',
+        'test/qa_screenshot_capture_test.dart':
+            "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
+            "final title = 'Unlock Staff Controls';\n"
+            "final p = 'screenshots/boot/a.png';\n",
+        'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
+        'lib/core/routing/app_route_hosts.dart':
+            "final m = SupervisorElevationModal(title: 'Unlock Staff Controls');",
+      },
+      expectPass: true,
+    );
+
+    // UI-17: Explicit-only modal & drawer dismissal (barrierDismissible: false)
+    await runCase(
+      name: 'UI-17 rejects barrierDismissible: true, !isBlocking, and nullable ModalSheet default',
+      verifier: 'verifications/tier1/ui/verify_modal_barrier_dismissible.dart',
+      files: {
+        'lib/core/ui/overlays/modal_sheet.dart':
+            'Future<void> show({bool? barrierDismissible,}) => '
+            'showDialog(barrierDismissible: !isBlocking);',
+        'lib/features/pos_register/presentation/widgets/held_orders_drawer.dart':
+            'Future<void> show() => showGeneralDialog(barrierDismissible: true);',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-17 allows barrierDismissible: false default and anchored_popover.dart',
+      verifier: 'verifications/tier1/ui/verify_modal_barrier_dismissible.dart',
+      files: {
+        'lib/core/ui/overlays/modal_sheet.dart':
+            'Future<void> show({bool barrierDismissible = false}) => '
+            'showDialog(barrierDismissible: false);',
+        'lib/core/ui/overlays/anchored_popover.dart':
+            'Future<void> show() => showGeneralDialog(barrierDismissible: true);',
       },
       expectPass: true,
     );

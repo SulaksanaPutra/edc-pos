@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/operator_select_field.dart';
 
 class OpenShiftOperatorPane extends StatelessWidget {
   const OpenShiftOperatorPane({
@@ -57,33 +58,11 @@ class OpenShiftOperatorPane extends StatelessWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: DropdownButtonFormField<Operator>(
+                child: OperatorSelectField(
                   key: const ValueKey<String>('operator-dropdown'),
-                  initialValue: selected,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(borderRadius: Radii.controlRadius),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: Spacing.md,
-                      vertical: Spacing.sm,
-                    ),
-                  ),
-                  items: <DropdownMenuItem<Operator>>[
-                    for (final op in state.operators)
-                      DropdownMenuItem<Operator>(
-                        value: op,
-                        child: Text(
-                          op.displayName,
-                          overflow: TextOverflow.ellipsis,
-                          style: PosTypography.bodyMd,
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      onSelectOperator(value);
-                    }
-                  },
+                  operators: state.operators,
+                  selected: selected,
+                  onSelected: onSelectOperator,
                 ),
               ),
               const SizedBox(width: Spacing.sm),
@@ -123,8 +102,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
             const SizedBox(height: Spacing.md),
             SecondaryButton(
               key: const ValueKey<String>('guest-self-checkout-cta'),
-              label: 'Continue as Guest (Self-Checkout)',
-              leadingIcon: LucideIcons.shoppingBag,
+              label: 'Continue as Guest',
               isExpanded: true,
               onPressed: state.isSubmitting ? null : onGuest,
             ),

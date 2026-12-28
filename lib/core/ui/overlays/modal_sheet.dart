@@ -37,12 +37,14 @@ class ModalSheet extends StatelessWidget {
     required BuildContext context,
     required WidgetBuilder builder,
     bool isBlocking = false,
+    bool barrierDismissible = false,
   }) {
+    final allowBarrierDismiss = !isBlocking && barrierDismissible;
     final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
     if (isTablet) {
       return showDialog<T>(
         context: context,
-        barrierDismissible: !isBlocking,
+        barrierDismissible: allowBarrierDismiss,
         barrierColor: PosColors.scrim,
         builder: builder,
       );
@@ -51,8 +53,8 @@ class ModalSheet extends StatelessWidget {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
-      isDismissible: !isBlocking,
-      enableDrag: !isBlocking,
+      isDismissible: allowBarrierDismiss,
+      enableDrag: allowBarrierDismiss,
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
       elevation: 0,
@@ -67,12 +69,14 @@ class ModalSheet extends StatelessWidget {
     Widget? leading,
     Widget? footer,
     bool isBlocking = false,
+    bool barrierDismissible = false,
     bool showCloseButton = true,
     double maxWidth = defaultMaxWidth,
     EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.xl),
     VoidCallback? onClose,
     String closeSemanticLabel = 'Close',
   }) {
+    final allowBarrierDismiss = !isBlocking && barrierDismissible;
     final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
     Widget buildSheet(BuildContext sheetContext) => ModalSheet(
       title: title,
@@ -90,7 +94,7 @@ class ModalSheet extends StatelessWidget {
     if (isTablet) {
       return showDialog<T>(
         context: context,
-        barrierDismissible: !isBlocking,
+        barrierDismissible: allowBarrierDismiss,
         barrierColor: PosColors.scrim,
         builder: buildSheet,
       );
@@ -99,8 +103,8 @@ class ModalSheet extends StatelessWidget {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
-      isDismissible: !isBlocking,
-      enableDrag: !isBlocking,
+      isDismissible: allowBarrierDismiss,
+      enableDrag: allowBarrierDismiss,
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
       elevation: 0,
