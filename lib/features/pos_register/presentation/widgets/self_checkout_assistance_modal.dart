@@ -83,8 +83,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                   key: ValueKey<String>('assistance-notified-banner'),
                   tone: CalloutTone.success,
                   title: 'Help Is on the Way',
-                  message:
-                      'A store attendant has been notified and will be right with you. Please stay at this kiosk.',
+                  message: 'An attendant has been notified. Please wait here.',
                   isLiveRegion: true,
                 );
               }
@@ -93,7 +92,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    'Let us know how we can help, and a store attendant will come right over.',
+                    'Tell us what you need help with.',
                     style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                     textAlign: TextAlign.center,
                   ),

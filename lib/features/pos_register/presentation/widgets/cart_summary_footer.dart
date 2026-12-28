@@ -82,19 +82,23 @@ class CartSummaryFooter extends StatelessWidget {
                 'PPN 11%',
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
-              if (onTaxInfoPressed != null)
+              if (onTaxInfoPressed != null) ...<Widget>[
+                const SizedBox(width: Spacing.xs),
                 Semantics(
                   button: true,
                   label: 'PPN 11% tax breakdown info',
                   child: IconButton(
                     key: const ValueKey<String>('cart-tax-info-trigger'),
                     onPressed: onTaxInfoPressed,
-                    icon: const Icon(LucideIcons.info, size: PosIconSize.md),
+                    icon: const Icon(LucideIcons.info, size: PosIconSize.sm),
                     color: PosColors.onSurfaceVariant,
                     tooltip: 'PPN 11% tax breakdown',
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(),
                   ),
                 ),
+              ],
               const Spacer(),
               CurrencyText(amountMinor: state.taxMinor, style: PosTypography.bodyMd),
             ],
