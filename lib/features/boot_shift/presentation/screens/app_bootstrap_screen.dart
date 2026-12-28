@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
@@ -185,7 +186,11 @@ class _BootstrapStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leading = isDone
-        ? const Icon(Icons.check_circle_rounded, size: 18, color: PosColors.onSuccessContainer)
+        ? const Icon(
+            LucideIcons.circleCheck,
+            size: PosIconSize.md,
+            color: PosColors.onSuccessContainer,
+          )
         : isActive
         ? const SizedBox(
             width: 16,
@@ -195,7 +200,7 @@ class _BootstrapStepRow extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
             ),
           )
-        : const Icon(Icons.radio_button_unchecked, size: 18, color: PosColors.outline);
+        : const Icon(LucideIcons.circle, size: PosIconSize.md, color: PosColors.outline);
 
     return Row(
       children: <Widget>[

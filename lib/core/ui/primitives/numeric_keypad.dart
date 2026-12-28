@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 enum KeypadMode { pinCircular, currencyGrid }
@@ -96,7 +97,7 @@ class NumericKeypad extends StatelessWidget {
 
     final bottomRight = _ActionKey(
       key: const ValueKey<String>('keypad-backspace'),
-      icon: Icons.backspace_outlined,
+      icon: LucideIcons.delete,
       semanticLabel: 'Backspace',
       mode: mode,
       enabled: enabled,
@@ -215,7 +216,7 @@ class _ActionKey extends StatelessWidget {
 
     final Widget content;
     if (icon != null) {
-      content = Icon(icon, size: 22, color: PosColors.onSurface);
+      content = Icon(icon, size: PosIconSize.xl, color: PosColors.onSurface);
     } else {
       content = Text(
         label ?? '',

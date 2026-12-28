@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -142,7 +143,7 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
               const SizedBox(height: Spacing.md),
               if (state.heldOrders.isEmpty)
                 const EmptyState(
-                  icon: Icons.pause_circle_outline_rounded,
+                  icon: LucideIcons.circlePause,
                   title: 'No held orders',
                   message:
                       'Park the current cart to assist the next customer without losing items.',

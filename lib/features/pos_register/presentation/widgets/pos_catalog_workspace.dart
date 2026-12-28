@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
@@ -163,7 +164,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                     Expanded(
                       child: state.filteredItems.isEmpty
                           ? EmptyState(
-                              icon: Icons.search_off_rounded,
+                              icon: LucideIcons.searchX,
                               title: state.searchQuery.trim().isNotEmpty
                                   ? 'No matching items found'
                                   : 'No catalog items available',

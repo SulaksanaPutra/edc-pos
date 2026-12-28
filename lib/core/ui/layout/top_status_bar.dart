@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/segmented_control.dart';
@@ -418,8 +419,8 @@ class TopStatusBar extends StatelessWidget {
             if (tapSession != null) ...<Widget>[
               const SizedBox(width: Spacing.xs),
               const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 20,
+                LucideIcons.chevronDown,
+                size: PosIconSize.lg,
                 color: PosColors.onSurfaceVariant,
               ),
             ],
@@ -725,7 +726,11 @@ class TopStatusBar extends StatelessWidget {
     final warningText = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const Icon(Icons.science_outlined, size: 18, color: PosColors.onWarningContainer),
+        const Icon(
+          LucideIcons.flaskConical,
+          size: PosIconSize.md,
+          color: PosColors.onWarningContainer,
+        ),
         const SizedBox(width: Spacing.xs),
         Flexible(
           child: Text(
@@ -966,7 +971,7 @@ class _StatusDropdownButton extends StatelessWidget {
                           style: PosTypography.labelSm.copyWith(color: foreground),
                         ),
                       ),
-                      Icon(Icons.arrow_drop_down_rounded, size: 18, color: foreground),
+                      Icon(LucideIcons.chevronDown, size: PosIconSize.md, color: foreground),
                     ],
                   ),
                 ),
@@ -1019,8 +1024,8 @@ class _HeaderBackButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Icon(
-                    isLocked ? Icons.lock_outline : Icons.arrow_back_rounded,
-                    size: 18,
+                    isLocked ? LucideIcons.lock : LucideIcons.arrowLeft,
+                    size: PosIconSize.md,
                     color: effectiveColor,
                   ),
                   const SizedBox(width: Spacing.xs),

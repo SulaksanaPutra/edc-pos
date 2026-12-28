@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class SearchField extends StatefulWidget {
@@ -135,7 +136,11 @@ class _SearchFieldState extends State<SearchField> {
                 enabledBorder: fieldBorder,
                 disabledBorder: fieldBorder,
                 focusedBorder: focusedBorder,
-                prefixIcon: const Icon(Icons.search, size: 20, color: PosColors.onSurfaceVariant),
+                prefixIcon: const Icon(
+                  LucideIcons.search,
+                  size: PosIconSize.lg,
+                  color: PosColors.onSurfaceVariant,
+                ),
                 suffixIcon: _hasText
                     ? Semantics(
                         button: true,
@@ -146,8 +151,8 @@ class _SearchFieldState extends State<SearchField> {
                           onPressed: widget.enabled ? _handleClear : null,
                           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                           icon: const Icon(
-                            Icons.close,
-                            size: 18,
+                            LucideIcons.x,
+                            size: PosIconSize.md,
                             color: PosColors.onSurfaceVariant,
                           ),
                         ),
@@ -176,7 +181,11 @@ class _SearchFieldState extends State<SearchField> {
                   width: 48,
                   height: 48,
                   child: Center(
-                    child: Icon(Icons.qr_code_scanner, size: 22, color: PosColors.onPrimary),
+                    child: Icon(
+                      LucideIcons.scanQrCode,
+                      size: PosIconSize.xl,
+                      color: PosColors.onPrimary,
+                    ),
                   ),
                 ),
               ),

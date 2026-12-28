@@ -71,3 +71,11 @@ criteria:
     question: "Does features/chaos_console/ preserve intentional light-mode tokens, include a '← Register' back control, and horizontally scroll the 06B ledger?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_light_mode_06.dart"
     anti_gaming_note: "Blocks dark-terminal color regressions on Screen 06 while enforcing back-nav and horizontal overflow safety."
+
+  - id: TOK-09
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/tokens/verify_icon_size_tokens.dart
+    question: "Do all explicit icon sizes across `lib/` use `PosIconSize.*` tokens instead of raw numeric literals?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_icon_size_tokens.dart"
+    anti_gaming_note: "Bans raw numeric size: on Icon(...) and iconSize: outside tokens.dart so icon sizing stays standardized."

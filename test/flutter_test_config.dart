@@ -47,5 +47,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     ]);
   }
 
+  final lucideLoader = FontLoader('packages/lucide_icons_flutter/Lucide')
+    ..addFont(rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'));
+  await lucideLoader.load();
+
   await testMain();
 }

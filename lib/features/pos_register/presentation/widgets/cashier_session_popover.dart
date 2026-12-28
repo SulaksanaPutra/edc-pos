@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/anchored_popover.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
@@ -193,27 +194,27 @@ class CashierSessionPopover extends StatelessWidget {
           if (isGuestSelfCheckout && exitGuestCallback != null)
             _SessionActionTile(
               key: const ValueKey<String>('session-action-exit-guest'),
-              icon: Icons.logout_rounded,
+              icon: LucideIcons.logOut,
               label: 'Exit Self-Checkout (Staff Login)',
               onTap: exitGuestCallback,
             )
           else
             _SessionActionTile(
               key: const ValueKey<String>('session-action-lock'),
-              icon: Icons.lock_outline_rounded,
+              icon: LucideIcons.lock,
               label: 'Lock / Switch Cashier',
               onTap: onLockTerminal,
             ),
           _SessionActionTile(
             key: const ValueKey<String>('session-action-supervisor'),
-            icon: Icons.admin_panel_settings_outlined,
+            icon: LucideIcons.userCog,
             label: 'Supervisor & EOD',
             badgeCount: exceptionCount,
             onTap: onOpenSupervisorConsole,
           ),
           _SessionActionTile(
             key: const ValueKey<String>('session-action-diagnostics'),
-            icon: Icons.monitor_heart_outlined,
+            icon: LucideIcons.heartPulse,
             label: 'System Diagnostics',
             trailingBadgeLabel: diagnosticsStatusLabel,
             trailingBadgeTone: diagnosticsStatusTone,
@@ -256,7 +257,7 @@ class CashierSessionPopover extends StatelessWidget {
           if (!isGuestSelfCheckout && hardRepopulateCallback != null)
             _SessionActionTile(
               key: const ValueKey<String>('session-action-hard-repopulate'),
-              icon: Icons.storage_rounded,
+              icon: LucideIcons.database,
               label: 'Hard Repopulate SQLite',
               onTap: hardRepopulateCallback,
             ),
@@ -267,7 +268,7 @@ class CashierSessionPopover extends StatelessWidget {
             ),
             _SessionActionTile(
               key: const ValueKey<String>('session-action-chaos'),
-              icon: Icons.science_outlined,
+              icon: LucideIcons.flaskConical,
               label: 'Chaos Fault Console',
               trailingBadgeLabel: 'STAGING',
               trailingBadgeKey: const ValueKey<String>('session-chaos-staging-badge'),

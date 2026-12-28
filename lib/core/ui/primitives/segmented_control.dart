@@ -122,7 +122,11 @@ class SegmentedControl<T> extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: <Widget>[
                                     if (optionIcon != null) ...<Widget>[
-                                      Icon(optionIcon, size: 16, color: PosColors.onSurface),
+                                      Icon(
+                                        optionIcon,
+                                        size: PosIconSize.sm,
+                                        color: PosColors.onSurface,
+                                      ),
                                       const SizedBox(width: Spacing.xs),
                                     ],
                                     Flexible(

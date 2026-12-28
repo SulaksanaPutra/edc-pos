@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -79,12 +80,12 @@ class EdcCardExecutionScreen extends StatelessWidget {
 
   IconData get _icon {
     return switch (phase) {
-      EdcCardPhase.waitingForCard => Icons.contactless_rounded,
-      EdcCardPhase.readingChip => Icons.memory_rounded,
-      EdcCardPhase.authorizing => Icons.lock_clock_rounded,
-      EdcCardPhase.cardRemovedEarly => Icons.warning_amber_rounded,
-      EdcCardPhase.multiCardCollision => Icons.layers_clear_rounded,
-      EdcCardPhase.offlineQueued => Icons.cloud_queue_rounded,
+      EdcCardPhase.waitingForCard => LucideIcons.nfc,
+      EdcCardPhase.readingChip => LucideIcons.cpu,
+      EdcCardPhase.authorizing => LucideIcons.clock,
+      EdcCardPhase.cardRemovedEarly => LucideIcons.triangleAlert,
+      EdcCardPhase.multiCardCollision => LucideIcons.layers,
+      EdcCardPhase.offlineQueued => LucideIcons.cloudUpload,
     };
   }
 

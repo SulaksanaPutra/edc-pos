@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -44,7 +45,7 @@ class LedgerLiveViewer extends StatelessWidget {
                   foregroundColor: PosColors.onSurface,
                 ),
                 onPressed: onBackToRegister,
-                icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                icon: const Icon(LucideIcons.arrowLeft, size: PosIconSize.md),
                 label: const Text('Register'),
               ),
               Text(

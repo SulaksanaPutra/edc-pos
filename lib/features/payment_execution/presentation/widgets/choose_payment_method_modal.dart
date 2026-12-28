@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
@@ -138,7 +139,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             const SizedBox(height: Spacing.md),
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-edc'),
-              icon: Icons.credit_card_rounded,
+              icon: LucideIcons.creditCard,
               title: isCustomer ? 'Card (Tap or Insert)' : 'EDC Card (Chip or Tap)',
               subtitle: edcSubtitle,
               enabled: edcEnabled,
@@ -147,7 +148,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             const SizedBox(height: Spacing.sm),
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-qris'),
-              icon: Icons.qr_code_2_rounded,
+              icon: LucideIcons.qrCode,
               title: isCustomer ? 'QRIS / E-Wallet' : 'Dynamic QRIS / E-Wallet',
               subtitle: qrisSubtitle,
               enabled: qrisEnabled,
@@ -157,7 +158,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               const SizedBox(height: Spacing.sm),
               _TenderOptionCard(
                 key: const ValueKey<String>('tender-option-cash'),
-                icon: Icons.payments_outlined,
+                icon: LucideIcons.banknote,
                 title: 'Cash',
                 subtitle: cashSubtitle,
                 enabled: cashEnabled,
@@ -252,7 +253,7 @@ class _TenderOptionCard extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    enabled ? Icons.chevron_right_rounded : Icons.lock_outline_rounded,
+                    enabled ? LucideIcons.chevronRight : LucideIcons.lock,
                     color: PosColors.onSurface,
                   ),
                 ],

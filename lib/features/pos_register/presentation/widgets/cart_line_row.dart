@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/qty_stepper.dart';
@@ -84,7 +85,7 @@ class CartLineRow extends StatelessWidget {
                 tooltip: 'Remove Item',
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: onRemove,
-                icon: const Icon(Icons.delete_outline_rounded, color: PosColors.onErrorContainer),
+                icon: const Icon(LucideIcons.trash2, color: PosColors.onErrorContainer),
               ),
             ),
           ],

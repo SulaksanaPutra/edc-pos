@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -110,7 +111,11 @@ class QrCanvas extends StatelessWidget {
                     ),
                     child: const Padding(
                       padding: EdgeInsets.all(Spacing.xs),
-                      child: Icon(Icons.shield_rounded, size: 20, color: PosColors.primary),
+                      child: Icon(
+                        LucideIcons.shield,
+                        size: PosIconSize.lg,
+                        color: PosColors.primary,
+                      ),
                     ),
                   ),
                 if (isExpired)

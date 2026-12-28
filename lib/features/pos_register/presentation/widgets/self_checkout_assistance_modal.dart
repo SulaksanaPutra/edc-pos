@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
@@ -68,7 +69,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
         children: <Widget>[
           const Center(
             child: IconBadge(
-              icon: Icons.support_agent_rounded,
+              icon: LucideIcons.headset,
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,
             ),
@@ -132,7 +133,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
           SecondaryButton(
             key: const ValueKey<String>('assistance-attendant-unlock-btn'),
             label: 'Staff Login / Attendant Unlock',
-            leadingIcon: Icons.lock_open_rounded,
+            leadingIcon: LucideIcons.lockOpen,
             onPressed: widget.onAttendantUnlock,
           ),
           if (widget.onCancel != null) ...<Widget>[

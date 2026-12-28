@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/top_status_bar.dart';
@@ -256,7 +257,7 @@ void main() {
       );
 
       expect(find.text('Step 2 of 3'), findsOneWidget);
-      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.byIcon(LucideIcons.lock), findsOneWidget);
       await tester.tap(find.text('Back'));
       await tester.pump();
       expect(backTaps, 0);

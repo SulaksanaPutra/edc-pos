@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -177,7 +178,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.timer_off_outlined, size: 48, color: PosColors.onWarningContainer),
+            const Icon(
+              LucideIcons.timerOff,
+              size: PosIconSize.hero,
+              color: PosColors.onWarningContainer,
+            ),
             const SizedBox(height: Spacing.xs),
             Text(
               'QR Code Expired',
@@ -214,7 +219,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.cloud_off_rounded, size: 48, color: PosColors.onWarningContainer),
+            const Icon(
+              LucideIcons.cloudOff,
+              size: PosIconSize.hero,
+              color: PosColors.onWarningContainer,
+            ),
             const SizedBox(height: Spacing.xs),
             Text(
               'Awaiting Gateway QR Payload',

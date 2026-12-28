@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class QtyStepper extends StatelessWidget {
@@ -36,7 +37,7 @@ class QtyStepper extends StatelessWidget {
         children: <Widget>[
           _StepperButton(
             key: const ValueKey<String>('qty-stepper-decrement'),
-            icon: Icons.remove,
+            icon: LucideIcons.minus,
             semanticLabel: 'Decrease quantity for $itemName',
             onPressed: canDecrement ? onDecrement : null,
           ),
@@ -56,7 +57,7 @@ class QtyStepper extends StatelessWidget {
           ),
           _StepperButton(
             key: const ValueKey<String>('qty-stepper-increment'),
-            icon: Icons.add,
+            icon: LucideIcons.plus,
             semanticLabel: 'Increase quantity for $itemName',
             onPressed: canIncrement ? onIncrement : null,
           ),
@@ -102,7 +103,9 @@ class _StepperButton extends StatelessWidget {
           child: SizedBox(
             width: 48,
             height: 48,
-            child: Center(child: Icon(icon, size: 20, color: iconColor)),
+            child: Center(
+              child: Icon(icon, size: PosIconSize.lg, color: iconColor),
+            ),
           ),
         ),
       ),

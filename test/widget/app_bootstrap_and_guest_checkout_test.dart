@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
 import 'package:pos/core/routing/router.dart';
@@ -123,7 +124,7 @@ void main() {
 
     expect(find.byKey(const ValueKey<String>('bootstrap-progress-bar')), findsOneWidget);
     expect(find.text('Terminal Provisioning & Sync'), findsOneWidget);
-    expect(find.byIcon(Icons.point_of_sale_rounded), findsNothing);
+    expect(find.byIcon(LucideIcons.store), findsNothing);
     expect(becameReady, isFalse);
 
     sync.emitProgress(
@@ -190,7 +191,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.point_of_sale_rounded), findsNothing);
+    expect(find.byIcon(LucideIcons.store), findsNothing);
     expect(find.textContaining('BFF'), findsNothing);
     expect(find.textContaining('504'), findsNothing);
     expect(find.textContaining('endpoint'), findsNothing);

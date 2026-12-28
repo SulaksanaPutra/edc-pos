@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -78,7 +79,11 @@ class OpeningFloatCard extends StatelessWidget {
                           style: PosTypography.headlineLg,
                         ),
                       ),
-                      const Icon(Icons.edit_outlined, size: 18, color: PosColors.primary),
+                      const Icon(
+                        LucideIcons.pencil,
+                        size: PosIconSize.md,
+                        color: PosColors.primary,
+                      ),
                     ],
                   ),
                 ),

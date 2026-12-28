@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal_footer.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 
@@ -84,7 +84,11 @@ class TerminalHealthModal extends StatelessWidget {
       showCloseButton: false,
       maxWidth: targetDialogWidth,
       onClose: handleDone,
-      footer: _ModalFooter(isBusy: isBusy, onRunQuickCheck: onRunQuickCheck, onDone: handleDone),
+      footer: TerminalHealthModalFooter(
+        isBusy: isBusy,
+        onRunQuickCheck: onRunQuickCheck,
+        onDone: handleDone,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,7 +99,7 @@ class TerminalHealthModal extends StatelessWidget {
             children: <Widget>[
               _buildIntegrityRow(
                 label: 'Device Integrity',
-                icon: Icons.verified_user_outlined,
+                icon: LucideIcons.shieldCheck,
                 status: integrity.isChecking
                     ? IntegrityCheckStatus.checking
                     : integrity.deviceIntegrity,
@@ -105,7 +109,7 @@ class TerminalHealthModal extends StatelessWidget {
               ),
               _buildIntegrityRow(
                 label: 'Hardware & SIM Binding',
-                icon: Icons.memory_outlined,
+                icon: LucideIcons.cpu,
                 status: integrity.isChecking
                     ? IntegrityCheckStatus.checking
                     : integrity.hardwareSimBinding,
@@ -115,7 +119,7 @@ class TerminalHealthModal extends StatelessWidget {
               ),
               _buildIntegrityRow(
                 label: 'Server Clock Sync',
-                icon: Icons.schedule_outlined,
+                icon: LucideIcons.clock,
                 status: integrity.clockSyncStatus,
                 verifiedText: integrity.clockSyncLabel,
                 warningText: integrity.clockSyncLabel,
@@ -123,7 +127,7 @@ class TerminalHealthModal extends StatelessWidget {
               ),
               _buildIntegrityRow(
                 label: 'Transaction Journal (WAL)',
-                icon: Icons.storage_outlined,
+                icon: LucideIcons.database,
                 status: integrity.walStatus,
                 verifiedText: integrity.walLabel,
                 warningText: integrity.walLabel,
@@ -138,13 +142,13 @@ class TerminalHealthModal extends StatelessWidget {
             children: <Widget>[
               _buildPeripheralRow(
                 label: 'EDC Terminal',
-                icon: Icons.point_of_sale_outlined,
+                icon: LucideIcons.store,
                 value: peripherals.edcDisplayLabel,
                 toneColor: _edcToneColor(peripherals),
               ),
               _buildPeripheralRow(
                 label: 'Receipt Printer',
-                icon: Icons.print_outlined,
+                icon: LucideIcons.printer,
                 value: peripherals.printerDisplayLabel,
                 toneColor: _printerToneColor(peripherals),
               ),
@@ -191,13 +195,13 @@ class TerminalHealthModal extends StatelessWidget {
     final trailingWidget = switch (status) {
       IntegrityCheckStatus.verified => null,
       IntegrityCheckStatus.warning => const Icon(
-        Icons.warning_amber_rounded,
-        size: 18,
+        LucideIcons.triangleAlert,
+        size: PosIconSize.md,
         color: PosColors.onWarningContainer,
       ),
       IntegrityCheckStatus.failed => const Icon(
-        Icons.error_outline,
-        size: 18,
+        LucideIcons.circleAlert,
+        size: PosIconSize.md,
         color: PosColors.onErrorContainer,
       ),
       IntegrityCheckStatus.checking => const SizedBox(
@@ -281,47 +285,4 @@ class TerminalHealthModal extends StatelessWidget {
           PrinterStatus.lowBattery => PosColors.onWarningContainer,
           PrinterStatus.bluetoothTimeout => PosColors.onErrorContainer,
         };
-}
-
-class _ModalFooter extends StatelessWidget {
-  const _ModalFooter({required this.isBusy, required this.onRunQuickCheck, required this.onDone});
-
-  final bool isBusy;
-  final VoidCallback? onRunQuickCheck;
-  final VoidCallback onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    final quickCheckButton = SecondaryButton(
-      label: 'Run Quick Check',
-      leadingIcon: Icons.refresh,
-      isLoading: isBusy,
-      isExpanded: true,
-      onPressed: onRunQuickCheck,
-    );
-    final doneButton = PrimaryButton(label: 'Done', onPressed: onDone);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 420) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              quickCheckButton,
-              const SizedBox(height: Spacing.sm),
-              doneButton,
-            ],
-          );
-        }
-        return Row(
-          children: <Widget>[
-            Expanded(child: quickCheckButton),
-            const SizedBox(width: Spacing.md),
-            Expanded(child: doneButton),
-          ],
-        );
-      },
-    );
-  }
 }

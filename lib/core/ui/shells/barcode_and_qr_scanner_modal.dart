@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
@@ -446,8 +447,8 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                 foregroundColor: _torchEnabled ? PosColors.primary : PosColors.onSurface,
               ),
               icon: Icon(
-                _torchEnabled ? Icons.flashlight_on_rounded : Icons.flashlight_off_outlined,
-                size: 20,
+                _torchEnabled ? LucideIcons.flashlight : LucideIcons.flashlightOff,
+                size: PosIconSize.lg,
               ),
             ),
           ),
@@ -457,7 +458,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
               onPressed: _handleClose,
               tooltip: 'Close scanner',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(Icons.close, color: PosColors.onSurfaceVariant),
+              icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
             ),
           ],
         ],
@@ -555,8 +556,8 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                 child: Center(
                   child: widget.useMockViewfinder
                       ? const Icon(
-                          Icons.qr_code_scanner_rounded,
-                          size: 36,
+                          LucideIcons.scanQrCode,
+                          size: PosIconSize.xxl,
                           color: PosColors.surfaceSubtle,
                         )
                       : null,
@@ -630,8 +631,8 @@ class ScannerErrorFallback extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
-                isPermissionDenied ? Icons.no_photography_outlined : Icons.videocam_off_outlined,
-                size: 32,
+                isPermissionDenied ? LucideIcons.cameraOff : LucideIcons.videoOff,
+                size: PosIconSize.xxl,
                 color: PosColors.surfaceSubtle,
               ),
               const SizedBox(height: Spacing.sm),

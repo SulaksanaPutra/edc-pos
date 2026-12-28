@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class PrimaryButton extends StatefulWidget {
@@ -113,7 +114,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.lock_outline, size: 18, color: PosColors.onPrimary),
+          const Icon(LucideIcons.lock, size: PosIconSize.md, color: PosColors.onPrimary),
           const SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(
@@ -130,7 +131,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(widget.leadingIcon, size: 18, color: PosColors.onPrimary),
+          Icon(widget.leadingIcon, size: PosIconSize.md, color: PosColors.onPrimary),
           const SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(

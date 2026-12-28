@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
@@ -86,7 +87,7 @@ class StagingChaosCockpit extends StatelessWidget {
               SecondaryButton(
                 key: const ValueKey<String>('chaos-back-register-btn'),
                 label: 'Register',
-                leadingIcon: Icons.arrow_back_rounded,
+                leadingIcon: LucideIcons.arrowLeft,
                 onPressed: onBackToRegister,
               ),
               SecondaryButton(

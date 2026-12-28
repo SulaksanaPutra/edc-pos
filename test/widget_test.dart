@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/main.dart';
 
 void main() {
@@ -9,7 +9,7 @@ void main() {
     expect(find.text('0'), findsOneWidget);
     expect(find.text('1'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(LucideIcons.plus));
     await tester.pump();
 
     expect(find.text('0'), findsNothing);

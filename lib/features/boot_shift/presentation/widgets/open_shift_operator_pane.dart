@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -97,7 +98,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
                     foregroundColor: PosColors.onPrimaryContainer,
                     shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
                   ),
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  icon: const Icon(LucideIcons.scanQrCode),
                   onPressed: onScanBadge,
                 ),
               ),
@@ -123,7 +124,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
             SecondaryButton(
               key: const ValueKey<String>('guest-self-checkout-cta'),
               label: 'Continue as Guest (Self-Checkout)',
-              leadingIcon: Icons.shopping_bag_outlined,
+              leadingIcon: LucideIcons.shoppingBag,
               isExpanded: true,
               onPressed: state.isSubmitting ? null : onGuest,
             ),

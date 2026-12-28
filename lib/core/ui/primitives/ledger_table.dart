@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 
@@ -85,7 +86,7 @@ class DoubleEntryLedgerTable extends StatelessWidget {
     final footerBg = isBalanced ? PosColors.successContainer : PosColors.errorContainer;
     final footerBorder = isBalanced ? PosColors.success : PosColors.error;
     final footerFg = isBalanced ? PosColors.onSuccessContainer : PosColors.onErrorContainer;
-    final footerIcon = isBalanced ? Icons.verified_outlined : Icons.error_outline_rounded;
+    final footerIcon = isBalanced ? LucideIcons.badgeCheck : LucideIcons.circleAlert;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -135,7 +136,7 @@ class DoubleEntryLedgerTable extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
                 child: Row(
                   children: <Widget>[
-                    Icon(footerIcon, size: 18, color: footerFg),
+                    Icon(footerIcon, size: PosIconSize.md, color: footerFg),
                     const SizedBox(width: Spacing.sm),
                     Expanded(
                       child: Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/countdown_badge.dart';
@@ -49,7 +50,7 @@ class TerminalLockoutCard extends StatelessWidget {
         children: <Widget>[
           Center(
             child: IconBadge(
-              icon: isHardLockdown ? Icons.gpp_bad_outlined : Icons.lock_clock_outlined,
+              icon: isHardLockdown ? LucideIcons.shieldAlert : LucideIcons.clock,
               tone: isHardLockdown ? IconBadgeTone.criticalSoft : IconBadgeTone.warningSoft,
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,

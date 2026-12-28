@@ -89,7 +89,7 @@ class DestructiveButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(leadingIcon, size: 18, color: foregroundColor),
+          Icon(leadingIcon, size: PosIconSize.md, color: foregroundColor),
           const SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),

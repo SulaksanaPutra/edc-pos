@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 enum StatusTone { ready, warning, critical, offline, info, neutral }
@@ -100,7 +101,7 @@ class StatusPill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (leadingIcon != null) ...<Widget>[
-                Icon(leadingIcon, size: 14, color: palette.foreground),
+                Icon(leadingIcon, size: PosIconSize.xs, color: palette.foreground),
                 const SizedBox(width: Spacing.xs),
               ] else if (showDot) ...<Widget>[
                 SizedBox(
@@ -122,7 +123,7 @@ class StatusPill extends StatelessWidget {
               ),
               if (showChevron) ...<Widget>[
                 const SizedBox(width: Spacing.xs),
-                Icon(Icons.chevron_right_rounded, size: 16, color: palette.foreground),
+                Icon(LucideIcons.chevronRight, size: PosIconSize.sm, color: palette.foreground),
               ],
             ],
           ),

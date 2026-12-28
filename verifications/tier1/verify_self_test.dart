@@ -367,6 +367,48 @@ class CartState {
       },
       expectPass: true,
     );
+
+    // UI-10: Rounded outline icons (LucideIcons) enforcement
+    await runCase(
+      name: 'UI-10 rejects Material Icons.* and CupertinoIcons.* in lib/',
+      verifier: 'verifications/tier1/ui/verify_rounded_outline_icons.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart': 'final i = Icon(Icons.close);',
+        'lib/features/pos_register/presentation/widgets/b.dart':
+            'final i = Icon(CupertinoIcons.add);',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-10 allows LucideIcons.* in lib/',
+      verifier: 'verifications/tier1/ui/verify_rounded_outline_icons.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart': 'final i = Icon(LucideIcons.x);',
+      },
+      expectPass: true,
+    );
+
+    // TOK-09: Standardized icon size tokens enforcement
+    await runCase(
+      name: 'TOK-09 rejects raw numeric Icon(size:) and iconSize:',
+      verifier: 'verifications/tier1/tokens/verify_icon_size_tokens.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final i = Icon(LucideIcons.x, size: 19);',
+        'lib/features/pos_register/presentation/widgets/b.dart':
+            'final b = IconButton(iconSize: 22, onPressed: null, icon: Icon(LucideIcons.x));',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-09 allows PosIconSize.* tokens',
+      verifier: 'verifications/tier1/tokens/verify_icon_size_tokens.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final i = Icon(LucideIcons.x, size: PosIconSize.lg);',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

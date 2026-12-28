@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/docked_footer.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -88,7 +89,7 @@ class CartSummaryFooter extends StatelessWidget {
                   child: IconButton(
                     key: const ValueKey<String>('cart-tax-info-trigger'),
                     onPressed: onTaxInfoPressed,
-                    icon: const Icon(Icons.info_outline, size: 18),
+                    icon: const Icon(LucideIcons.info, size: PosIconSize.md),
                     color: PosColors.onSurfaceVariant,
                     tooltip: 'PPN 11% tax breakdown',
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

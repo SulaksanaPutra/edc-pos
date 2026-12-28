@@ -138,7 +138,11 @@ class KeyValueRow extends StatelessWidget {
         child: Row(
           children: <Widget>[
             if (iconData != null) ...<Widget>[
-              Icon(iconData, size: 20, color: leadingIconColor ?? PosColors.onSurfaceVariant),
+              Icon(
+                iconData,
+                size: PosIconSize.lg,
+                color: leadingIconColor ?? PosColors.onSurfaceVariant,
+              ),
               const SizedBox(width: Spacing.md),
             ],
             Expanded(

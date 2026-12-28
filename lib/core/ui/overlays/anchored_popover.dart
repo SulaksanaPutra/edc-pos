@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class AnchoredPopover extends StatelessWidget {
@@ -101,7 +102,7 @@ class AnchoredPopover extends StatelessWidget {
                   onPressed: handleClose,
                   tooltip: closeSemanticLabel,
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: const Icon(Icons.close, color: PosColors.onSurfaceVariant),
+                  icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
                 ),
               ],
             ),

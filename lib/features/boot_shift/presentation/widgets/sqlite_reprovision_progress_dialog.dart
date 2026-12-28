@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -153,7 +154,11 @@ class _ReprovisionStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leading = isDone
-        ? const Icon(Icons.check_circle_rounded, size: 16, color: PosColors.onSuccessContainer)
+        ? const Icon(
+            LucideIcons.circleCheck,
+            size: PosIconSize.sm,
+            color: PosColors.onSuccessContainer,
+          )
         : isActive
         ? const SizedBox(
             width: 14,
@@ -163,7 +168,7 @@ class _ReprovisionStepRow extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
             ),
           )
-        : const Icon(Icons.radio_button_unchecked, size: 16, color: PosColors.outline);
+        : const Icon(LucideIcons.circle, size: PosIconSize.sm, color: PosColors.outline);
 
     return Row(
       children: <Widget>[
