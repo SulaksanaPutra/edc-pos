@@ -243,19 +243,6 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
               leadingIcon: LucideIcons.headset,
               onPressed: onRequestAssistance,
             ),
-          if (onStaffLogin != null) ...<Widget>[
-            const SizedBox(width: Spacing.xs),
-            TextButton.icon(
-              key: const ValueKey<String>('self-checkout-staff-login-btn'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: PosColors.onSurfaceVariant,
-              ),
-              onPressed: onStaffLogin,
-              icon: const Icon(LucideIcons.lock, size: PosIconSize.md),
-              label: const Text('Staff Login'),
-            ),
-          ],
         ],
       ),
     );
