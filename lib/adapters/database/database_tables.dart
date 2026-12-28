@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
@@ -17,6 +16,7 @@ import 'package:pos/domain/enums/tender_type.dart';
 const List<String> kSchemaTableNames = <String>[
   'terminal_configs',
   'operators',
+  'catalog_categories',
   'catalog_items',
   'shift_sessions',
   'orders',
@@ -53,12 +53,22 @@ class Operators extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+class CatalogCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+}
+
 class CatalogItems extends Table {
   TextColumn get id => text().withLength(min: 36, max: 36)();
   TextColumn get sku => text()();
   TextColumn get name => text()();
-  TextColumn get category => textEnum<CatalogCategory>()();
+  TextColumn get categoryId => text()();
+  TextColumn get categoryName => text()();
   Int64Column get unitPriceMinor => int64()();
+  TextColumn get thumbnailUrl => text().nullable()();
   IntColumn get stockCount => integer().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant<bool>(true))();
 

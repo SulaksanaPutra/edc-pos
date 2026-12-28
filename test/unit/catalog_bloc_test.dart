@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/wal_repository_adapter.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
@@ -14,7 +13,8 @@ void main() {
       id: 'cat-bev-01',
       sku: 'BEV-ESP',
       name: 'Double Espresso',
-      category: CatalogCategory.bev,
+      categoryId: 'cat-bev',
+      categoryName: 'Beverages',
       unitPriceMinor: 32000,
       stockCount: 120,
     ),
@@ -22,7 +22,8 @@ void main() {
       id: 'cat-bev-02',
       sku: 'BEV-LAT',
       name: 'Oat Latte',
-      category: CatalogCategory.bev,
+      categoryId: 'cat-bev',
+      categoryName: 'Beverages',
       unitPriceMinor: 48000,
       stockCount: 85,
     ),
@@ -30,7 +31,8 @@ void main() {
       id: 'cat-bev-03',
       sku: 'BEV-MTC',
       name: 'Matcha Latte',
-      category: CatalogCategory.bev,
+      categoryId: 'cat-bev',
+      categoryName: 'Beverages',
       unitPriceMinor: 50000,
       stockCount: 55,
     ),
@@ -38,7 +40,8 @@ void main() {
       id: 'cat-pst-01',
       sku: 'PST-CRS',
       name: 'Butter Croissant',
-      category: CatalogCategory.pst,
+      categoryId: 'cat-pst',
+      categoryName: 'Pastries',
       unitPriceMinor: 38000,
       stockCount: 24,
     ),
@@ -46,7 +49,8 @@ void main() {
       id: 'cat-mrc-01',
       sku: 'MRC-KNT',
       name: 'House Roast 250g',
-      category: CatalogCategory.mrc,
+      categoryId: 'cat-mrc',
+      categoryName: 'Beans & Merch',
       unitPriceMinor: 165000,
       stockCount: 16,
     ),
@@ -80,12 +84,12 @@ void main() {
         ),
       );
 
-      env.bloc.add(const CatalogCategorySelected(CatalogCategory.bev));
+      env.bloc.add(const CatalogCategorySelected('cat-bev'));
       await expectLater(
         env.bloc.stream,
         emits(
           isA<CatalogState>()
-              .having((s) => s.selectedCategory, 'selectedCategory', CatalogCategory.bev)
+              .having((s) => s.selectedCategoryId, 'selectedCategoryId', 'cat-bev')
               .having((s) => s.filteredItems.length, 'bev count', 3),
         ),
       );

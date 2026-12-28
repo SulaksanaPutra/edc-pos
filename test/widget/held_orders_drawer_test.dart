@@ -9,7 +9,6 @@ import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
@@ -82,7 +81,8 @@ const CatalogItem _latte = CatalogItem(
   id: 'c1',
   sku: 'BEV-002',
   name: 'Oat Latte',
-  category: CatalogCategory.bev,
+  categoryId: 'cat-bev',
+      categoryName: 'Beverages',
   unitPriceMinor: 42000,
   stockCount: 8,
 );

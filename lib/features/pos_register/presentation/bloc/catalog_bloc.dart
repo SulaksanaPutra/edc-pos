@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -20,16 +19,19 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   Future<void> _onLoadRequested(CatalogLoadRequested event, Emitter<CatalogState> emit) async {
     emit(state.copyWith(status: CatalogStatus.loading, clearErrorMessage: true));
     try {
+      final categories = await _walRepository.getActiveCatalogCategories();
+      if (isClosed) return;
       final items = await _walRepository.getActiveCatalogItems();
       if (isClosed) return;
       final activeItems = items.where((item) => item.isActive).toList(growable: false);
       emit(
         state.copyWith(
           status: CatalogStatus.ready,
+          categories: categories,
           allItems: activeItems,
           filteredItems: _applyFilters(
             items: activeItems,
-            category: state.selectedCategory,
+            categoryId: state.selectedCategoryId,
             query: state.searchQuery,
           ),
           clearLastScannedItem: true,
@@ -45,11 +47,11 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   void _onCategorySelected(CatalogCategorySelected event, Emitter<CatalogState> emit) {
     emit(
       state.copyWith(
-        selectedCategory: event.category,
-        clearSelectedCategory: event.category == null,
+        selectedCategoryId: event.categoryId,
+        clearSelectedCategory: event.categoryId == null,
         filteredItems: _applyFilters(
           items: state.allItems,
-          category: event.category,
+          categoryId: event.categoryId,
           query: state.searchQuery,
         ),
       ),
@@ -62,7 +64,7 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
         searchQuery: event.query,
         filteredItems: _applyFilters(
           items: state.allItems,
-          category: state.selectedCategory,
+          categoryId: state.selectedCategoryId,
           query: event.query,
         ),
       ),
@@ -91,13 +93,13 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
 
   List<CatalogItem> _applyFilters({
     required List<CatalogItem> items,
-    required CatalogCategory? category,
+    required String? categoryId,
     required String query,
   }) {
     final normalizedQuery = query.trim().toLowerCase();
     return items
         .where((item) {
-          final matchesCategory = category == null || item.category == category;
+          final matchesCategory = categoryId == null || item.categoryId == categoryId;
           if (!matchesCategory) {
             return false;
           }

@@ -1,15 +1,16 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/domain/entities/product_category.dart';
 
 enum CatalogStatus { initial, loading, ready, failure }
 
 final class CatalogState extends Equatable {
   const CatalogState({
     this.status = CatalogStatus.initial,
+    this.categories = const <ProductCategory>[],
     this.allItems = const <CatalogItem>[],
     this.filteredItems = const <CatalogItem>[],
-    this.selectedCategory,
+    this.selectedCategoryId,
     this.searchQuery = '',
     this.lastScannedItem,
     this.scanNotFoundSku,
@@ -17,9 +18,10 @@ final class CatalogState extends Equatable {
   });
 
   final CatalogStatus status;
+  final List<ProductCategory> categories;
   final List<CatalogItem> allItems;
   final List<CatalogItem> filteredItems;
-  final CatalogCategory? selectedCategory;
+  final String? selectedCategoryId;
   final String searchQuery;
   final CatalogItem? lastScannedItem;
   final String? scanNotFoundSku;
@@ -27,9 +29,10 @@ final class CatalogState extends Equatable {
 
   CatalogState copyWith({
     CatalogStatus? status,
+    List<ProductCategory>? categories,
     List<CatalogItem>? allItems,
     List<CatalogItem>? filteredItems,
-    CatalogCategory? selectedCategory,
+    String? selectedCategoryId,
     bool clearSelectedCategory = false,
     String? searchQuery,
     CatalogItem? lastScannedItem,
@@ -41,9 +44,12 @@ final class CatalogState extends Equatable {
   }) {
     return CatalogState(
       status: status ?? this.status,
+      categories: categories ?? this.categories,
       allItems: allItems ?? this.allItems,
       filteredItems: filteredItems ?? this.filteredItems,
-      selectedCategory: clearSelectedCategory ? null : (selectedCategory ?? this.selectedCategory),
+      selectedCategoryId: clearSelectedCategory
+          ? null
+          : (selectedCategoryId ?? this.selectedCategoryId),
       searchQuery: searchQuery ?? this.searchQuery,
       lastScannedItem: clearLastScannedItem ? null : (lastScannedItem ?? this.lastScannedItem),
       scanNotFoundSku: clearScanNotFoundSku ? null : (scanNotFoundSku ?? this.scanNotFoundSku),
@@ -54,9 +60,10 @@ final class CatalogState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     status,
+    categories,
     allItems,
     filteredItems,
-    selectedCategory,
+    selectedCategoryId,
     searchQuery,
     lastScannedItem,
     scanNotFoundSku,

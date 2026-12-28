@@ -8,7 +8,6 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cart_panel.dart';
@@ -81,7 +80,8 @@ const CatalogItem _espresso = CatalogItem(
   id: 'cat-1',
   sku: 'BEV-001',
   name: 'Single Origin Espresso',
-  category: CatalogCategory.bev,
+  categoryId: 'cat-bev',
+      categoryName: 'Beverages',
   unitPriceMinor: 35000,
   stockCount: 14,
 );
@@ -90,7 +90,8 @@ const CatalogItem _croissant = CatalogItem(
   id: 'cat-2',
   sku: 'PST-001',
   name: 'Butter Croissant',
-  category: CatalogCategory.pst,
+  categoryId: 'cat-pst',
+      categoryName: 'Pastries',
   unitPriceMinor: 45000,
   stockCount: 0,
 );
@@ -115,7 +116,8 @@ void main() {
 
         final tileSize = tester.getSize(find.byType(ProductTile));
         expect(tileSize.height, greaterThanOrEqualTo(132));
-        expect(find.text('BEV'), findsOneWidget);
+        expect(find.text('Beverages'), findsOneWidget);
+        expect(find.text('BEV'), findsNothing);
         expect(find.text('Single Origin Espresso'), findsOneWidget);
         expect(find.text('Rp 35.000'), findsOneWidget);
         expect(find.textContaining('left'), findsNothing);
@@ -140,7 +142,8 @@ void main() {
       );
 
       expect(find.text('0 left'), findsOneWidget);
-      expect(find.text('PST'), findsOneWidget);
+      expect(find.text('Pastries'), findsOneWidget);
+      expect(find.text('PST'), findsNothing);
       expect(find.text('Rp 45.000'), findsOneWidget);
     });
   });

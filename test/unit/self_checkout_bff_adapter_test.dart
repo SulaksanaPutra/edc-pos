@@ -4,7 +4,6 @@ import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
@@ -14,7 +13,8 @@ void main() {
     id: 'cat-1',
     sku: 'BEV-ESP',
     name: 'Double Espresso',
-    category: CatalogCategory.bev,
+    categoryId: 'cat-bev',
+      categoryName: 'Beverages',
     unitPriceMinor: 32000,
     stockCount: 50,
   );

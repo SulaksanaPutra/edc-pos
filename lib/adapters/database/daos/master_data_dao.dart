@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 
@@ -42,6 +43,7 @@ class MasterDataDao {
     'orders',
     'shift_sessions',
     'catalog_items',
+    'catalog_categories',
     'operators',
     'terminal_configs',
   ];
@@ -51,6 +53,7 @@ class MasterDataDao {
   Future<void> upsertMasterData({
     TerminalConfig? config,
     List<Operator> operators = const <Operator>[],
+    List<ProductCategory> categories = const <ProductCategory>[],
     List<CatalogItem> catalogItems = const <CatalogItem>[],
   }) async {
     await _db.transaction(() async {
@@ -59,6 +62,9 @@ class MasterDataDao {
       }
       for (final op in operators) {
         await _upsertOperator(op);
+      }
+      for (final category in categories) {
+        await _upsertCategory(category);
       }
       for (final item in catalogItems) {
         await _upsertCatalogItem(item);
@@ -69,6 +75,7 @@ class MasterDataDao {
   Future<void> hardRepopulateMasterData({
     TerminalConfig? config,
     List<Operator> operators = const <Operator>[],
+    List<ProductCategory> categories = const <ProductCategory>[],
     List<CatalogItem> catalogItems = const <CatalogItem>[],
   }) async {
     await _db.transaction(() async {
@@ -80,6 +87,9 @@ class MasterDataDao {
       }
       for (final op in operators) {
         await _upsertOperator(op);
+      }
+      for (final category in categories) {
+        await _upsertCategory(category);
       }
       for (final item in catalogItems) {
         await _upsertCatalogItem(item);
@@ -165,17 +175,29 @@ class MasterDataDao {
     );
   }
 
+  Future<void> _upsertCategory(ProductCategory category) async {
+    await _db.customInsert(
+      'INSERT OR REPLACE INTO catalog_categories (id, name) VALUES (?, ?)',
+      variables: <Variable<Object>>[
+        Variable.withString(category.id),
+        Variable.withString(category.name),
+      ],
+    );
+  }
+
   Future<void> _upsertCatalogItem(CatalogItem item) async {
     await _db.customInsert(
       'INSERT OR REPLACE INTO catalog_items ( '
-      'id, sku, name, category, unit_price_minor, stock_count, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'id, sku, name, category_id, category_name, unit_price_minor, thumbnail_url, stock_count, is_active'
+      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       variables: <Variable<Object>>[
         Variable.withString(item.id),
         Variable.withString(item.sku),
         Variable.withString(item.name),
-        Variable.withString(item.category.wireValue),
+        Variable.withString(item.categoryId),
+        Variable.withString(item.categoryName),
         Variable.withInt(item.unitPriceMinor),
+        Variable<String>(item.thumbnailUrl),
         Variable<int>(item.stockCount),
         Variable.withInt(item.isActive ? 1 : 0),
       ],

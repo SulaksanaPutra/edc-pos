@@ -12,7 +12,6 @@ import 'package:pos/core/ui/app.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
@@ -25,7 +24,8 @@ Future<void> _seedSelfCheckoutDb(PosDatabase db) async {
         id: 'cat-sco-1',
         sku: 'BEV-ESP',
         name: 'Double Espresso',
-        category: CatalogCategory.bev,
+        categoryId: 'cat-bev',
+      categoryName: 'Beverages',
         unitPriceMinor: 32000,
         stockCount: 40,
       ),

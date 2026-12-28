@@ -7,6 +7,7 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
 import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
@@ -18,7 +19,6 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
@@ -66,12 +66,16 @@ final class _FakeHeldRepo implements HeldOrderRepositoryPort {
 
 final class _FakeWal implements WalRepositoryPort {
   @override
+  Future<List<ProductCategory>> getActiveCatalogCategories() async => const <ProductCategory>[];
+
+  @override
   Future<List<CatalogItem>> getActiveCatalogItems() async => const <CatalogItem>[
     CatalogItem(
       id: 'c1',
       sku: 'BEV-001',
       name: 'Single Origin Espresso',
-      category: CatalogCategory.bev,
+      categoryId: 'cat-bev',
+      categoryName: 'Beverages',
       unitPriceMinor: 35000,
       stockCount: 10,
     ),
@@ -79,7 +83,8 @@ final class _FakeWal implements WalRepositoryPort {
       id: 'c2',
       sku: 'PST-001',
       name: 'Butter Croissant',
-      category: CatalogCategory.pst,
+      categoryId: 'cat-pst',
+      categoryName: 'Pastries',
       unitPriceMinor: 45000,
       stockCount: 5,
     ),

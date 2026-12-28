@@ -4,15 +4,15 @@ import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/database_tables.dart';
 
 void main() {
-  group('PosDatabase 12-table v1 schema & FK enforcement (DB-01..DB-04)', () {
-    test('creates all 12 canonical domain tables on v1 initialization', () async {
+  group('PosDatabase 13-table v1 schema & FK enforcement (DB-01..DB-04)', () {
+    test('creates all 13 canonical domain tables on v1 initialization', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
       final tables = await db.pragmaDao.listUserTables();
       final expectedSorted = List<String>.of(kSchemaTableNames)..sort();
 
-      expect(tables.length, equals(12));
+      expect(tables.length, equals(13));
       expect(tables, equals(expectedSorted));
     });
 

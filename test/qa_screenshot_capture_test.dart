@@ -14,6 +14,7 @@ import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/operator.dart';
@@ -23,7 +24,6 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
@@ -462,7 +462,8 @@ const _seedCatalog = <CatalogItem>[
     id: 'c1',
     sku: 'BEV-001',
     name: 'Kopi Susu Gula Aren',
-    category: CatalogCategory.bev,
+    categoryId: 'cat-bev',
+      categoryName: 'Beverages',
     unitPriceMinor: 28000,
     stockCount: 24,
   ),
@@ -470,7 +471,8 @@ const _seedCatalog = <CatalogItem>[
     id: 'c2',
     sku: 'BEV-002',
     name: 'Oat Milk Latte',
-    category: CatalogCategory.bev,
+    categoryId: 'cat-bev',
+      categoryName: 'Beverages',
     unitPriceMinor: 42000,
     stockCount: 18,
   ),
@@ -478,7 +480,8 @@ const _seedCatalog = <CatalogItem>[
     id: 'c3',
     sku: 'BEV-003',
     name: 'Matcha Espresso Fusion',
-    category: CatalogCategory.bev,
+    categoryId: 'cat-bev',
+      categoryName: 'Beverages',
     unitPriceMinor: 46000,
     stockCount: 12,
   ),
@@ -486,7 +489,8 @@ const _seedCatalog = <CatalogItem>[
     id: 'c4',
     sku: 'PST-001',
     name: 'Butter Croissant',
-    category: CatalogCategory.pst,
+    categoryId: 'cat-pst',
+      categoryName: 'Pastries',
     unitPriceMinor: 32000,
     stockCount: 15,
   ),
@@ -494,7 +498,8 @@ const _seedCatalog = <CatalogItem>[
     id: 'c5',
     sku: 'PST-002',
     name: 'Sourdough Toast',
-    category: CatalogCategory.pst,
+    categoryId: 'cat-pst',
+      categoryName: 'Pastries',
     unitPriceMinor: 38000,
     stockCount: 9,
   ),
@@ -502,7 +507,8 @@ const _seedCatalog = <CatalogItem>[
     id: 'c6',
     sku: 'MRC-001',
     name: 'House Blend 250g',
-    category: CatalogCategory.mrc,
+    categoryId: 'cat-mrc',
+      categoryName: 'Beans & Merch',
     unitPriceMinor: 115000,
     stockCount: 7,
   ),
@@ -1086,6 +1092,15 @@ void main() {
       }) async {
         _setViewport(tester, size);
         final wal = _MockWalRepository();
+        when(wal.getActiveCatalogCategories).thenAnswer(
+          (_) async => catalog.isEmpty
+              ? const <ProductCategory>[]
+              : const <ProductCategory>[
+                  ProductCategory(id: 'cat-bev', name: 'Beverages'),
+                  ProductCategory(id: 'cat-pst', name: 'Pastries'),
+                  ProductCategory(id: 'cat-mrc', name: 'Beans & Merch'),
+                ],
+        );
         when(wal.getActiveCatalogItems).thenAnswer((_) async => catalog);
         final heldRepo = _FakeHeldOrderRepo();
         final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
@@ -1394,6 +1409,13 @@ void main() {
 
       // 3i. SKU Scanner Modal (default + keyboard open)
       final walSku = _MockWalRepository();
+      when(walSku.getActiveCatalogCategories).thenAnswer(
+        (_) async => const <ProductCategory>[
+          ProductCategory(id: 'cat-bev', name: 'Beverages'),
+          ProductCategory(id: 'cat-pst', name: 'Pastries'),
+          ProductCategory(id: 'cat-mrc', name: 'Beans & Merch'),
+        ],
+      );
       when(walSku.getActiveCatalogItems).thenAnswer((_) async => _seedCatalog);
       final catSku = CatalogBloc(walRepository: walSku)..add(const CatalogLoadRequested());
       final heldSku = _FakeHeldOrderRepo();

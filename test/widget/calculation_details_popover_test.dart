@@ -9,7 +9,6 @@ import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/account_code.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -78,7 +77,8 @@ void main() {
                     id: 'c1',
                     sku: 'BEV-001',
                     name: 'Espresso',
-                    category: CatalogCategory.bev,
+                    categoryId: 'cat-bev',
+      categoryName: 'Beverages',
                     unitPriceMinor: 100000,
                     stockCount: 5,
                   ),
@@ -158,7 +158,8 @@ void main() {
               id: 'c1',
               sku: 'BEV-001',
               name: 'Espresso',
-              category: CatalogCategory.bev,
+              categoryId: 'cat-bev',
+      categoryName: 'Beverages',
               unitPriceMinor: 100000,
               stockCount: 5,
             ),
