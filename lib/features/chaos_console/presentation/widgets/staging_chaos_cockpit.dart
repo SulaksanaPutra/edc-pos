@@ -45,16 +45,13 @@ class StagingChaosCockpit extends StatelessWidget {
         'Simulates a QRIS payment confirmation arriving 15 seconds after expiry.',
     'Early Chip Pull': 'Simulates the customer removing a chip card before reading completes.',
     'Multi-Card NFC Clash': 'Simulates two contactless cards tapped on the reader at once.',
-    'Jam Printer Post-Approval':
-        'Simulates a receipt printer jam right after payment is approved.',
+    'Jam Printer Post-Approval': 'Simulates a receipt printer jam right after payment is approved.',
     'Kill App Before EDC Ack':
         'Simulates the app closing before confirming the card terminal result.',
     'Concurrent Wallet Spend Race':
         'Simulates two simultaneous charges against the same wallet balance.',
-    'Split-Tender Leg 2 Decline':
-        'Simulates the second payment declining during a split payment.',
-    'EOD Batch Mismatch':
-        'Simulates a difference between register totals and settlement totals.',
+    'Split-Tender Leg 2 Decline': 'Simulates the second payment declining during a split payment.',
+    'EOD Batch Mismatch': 'Simulates a difference between register totals and settlement totals.',
     'Clock Skew +2h': 'Simulates the device clock running 2 hours ahead of server time.',
     'Rooted / SIM Swap Signal': 'Simulates a tampered device or changed SIM security alert.',
     'Mid-Flight KYC Freeze': 'Simulates a merchant account freeze triggered during a payment.',
@@ -119,7 +116,6 @@ class StagingChaosCockpit extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: AegisSpacing.xs),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: <Widget>[
                         Expanded(
                           child: Column(

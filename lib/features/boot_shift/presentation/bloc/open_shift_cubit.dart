@@ -66,9 +66,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
       final attestation = await _attestationPort.verifyIntegrity();
 
       final defaultFloat = config?.defaultFloatMinor ?? state.defaultFloatMinor;
-      if (isClosed) {
-        return;
-      }
+      if (isClosed) return;
       final resolvedIdentity = config == null
           ? state.identity
           : OpenShiftTerminalIdentity(
@@ -97,9 +95,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
         ),
       );
     } on Object {
-      if (isClosed) {
-        return;
-      }
+      if (isClosed) return;
       emit(
         state.copyWith(
           isLoading: false,
@@ -120,9 +116,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     );
     try {
       final attestation = await _attestationPort.verifyIntegrity();
-      if (isClosed) {
-        return;
-      }
+      if (isClosed) return;
       final isTrusted = attestation.isDeviceTrusted && attestation.isSimBound;
       if (isTrusted) {
         _dualClock.syncServerTime(attestation.serverEpochMs);
@@ -139,9 +133,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
         ),
       );
     } on Object {
-      if (isClosed) {
-        return;
-      }
+      if (isClosed) return;
       emit(
         state.copyWith(
           errorMessage: 'Unable to resync server clock. Please retry.',
@@ -268,9 +260,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
 
     try {
       final existingShift = await _walRepository.getActiveShift();
-      if (isClosed) {
-        return false;
-      }
+      if (isClosed) return false;
       if (existingShift != null && existingShift.status != ShiftStatus.closed) {
         emit(
           state.copyWith(
@@ -298,9 +288,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
       );
 
       await _walRepository.saveShiftSession(shift);
-      if (isClosed) {
-        return false;
-      }
+      if (isClosed) return false;
       emit(
         state.copyWith(
           isSubmitting: false,
@@ -312,9 +300,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
       _onShiftOpened?.call(shift);
       return true;
     } on Object {
-      if (isClosed) {
-        return false;
-      }
+      if (isClosed) return false;
       emit(
         state.copyWith(
           isSubmitting: false,

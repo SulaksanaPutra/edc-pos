@@ -34,12 +34,27 @@ class SelfCheckoutAssistanceModal extends StatefulWidget {
 }
 
 class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModal> {
-  String _selectedReason = SelfCheckoutAssistanceModal.customerReasons.first;
-  late bool _helpSent = widget.initialRequested;
+  final ValueNotifier<String> _selectedReason = ValueNotifier<String>(
+    SelfCheckoutAssistanceModal.customerReasons.first,
+  );
+  final ValueNotifier<bool> _helpSent = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    _helpSent.value = widget.initialRequested;
+  }
+
+  @override
+  void dispose() {
+    _selectedReason.dispose();
+    _helpSent.dispose();
+    super.dispose();
+  }
 
   void _sendRequest() {
-    widget.onRequestHelp(_selectedReason);
-    setState(() => _helpSent = true);
+    widget.onRequestHelp(_selectedReason.value);
+    _helpSent.value = true;
   }
 
   @override
@@ -60,43 +75,58 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
             ),
           ),
           const SizedBox(height: AegisSpacing.md),
-          if (_helpSent)
-            const AegisCalloutBanner(
-              key: ValueKey<String>('assistance-notified-banner'),
-              tone: AegisCalloutTone.success,
-              title: 'Help Is on the Way',
-              message:
-                  'A store attendant has been notified and will be right with you. Please stay at this kiosk.',
-              isLiveRegion: true,
-            )
-          else ...<Widget>[
-            Text(
-              'Let us know how we can help, and a store attendant will come right over.',
-              style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AegisSpacing.md),
-            Wrap(
-              spacing: AegisSpacing.sm,
-              runSpacing: AegisSpacing.xs,
-              children: <Widget>[
-                for (final reason in SelfCheckoutAssistanceModal.customerReasons)
-                  AegisFilterChip(
-                    key: ValueKey<String>('assistance-reason-$reason'),
-                    label: reason,
-                    selected: _selectedReason == reason,
-                    size: AegisFilterChipSize.compact,
-                    onSelected: (_) => setState(() => _selectedReason = reason),
+          ValueListenableBuilder<bool>(
+            valueListenable: _helpSent,
+            builder: (context, helpSent, _) {
+              if (helpSent) {
+                return const AegisCalloutBanner(
+                  key: ValueKey<String>('assistance-notified-banner'),
+                  tone: AegisCalloutTone.success,
+                  title: 'Help Is on the Way',
+                  message:
+                      'A store attendant has been notified and will be right with you. Please stay at this kiosk.',
+                  isLiveRegion: true,
+                );
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Let us know how we can help, and a store attendant will come right over.',
+                    style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+                    textAlign: TextAlign.center,
                   ),
-              ],
-            ),
-            const SizedBox(height: AegisSpacing.lg),
-            AegisPrimaryButton(
-              key: const ValueKey<String>('assistance-notify-btn'),
-              label: 'Call Store Attendant',
-              onPressed: _sendRequest,
-            ),
-          ],
+                  const SizedBox(height: AegisSpacing.md),
+                  ValueListenableBuilder<String>(
+                    valueListenable: _selectedReason,
+                    builder: (context, selectedReason, _) {
+                      return Wrap(
+                        spacing: AegisSpacing.sm,
+                        runSpacing: AegisSpacing.xs,
+                        children: <Widget>[
+                          for (final reason in SelfCheckoutAssistanceModal.customerReasons)
+                            AegisFilterChip(
+                              key: ValueKey<String>('assistance-reason-$reason'),
+                              label: reason,
+                              selected: selectedReason == reason,
+                              size: AegisFilterChipSize.compact,
+                              onSelected: (_) => _selectedReason.value = reason,
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AegisSpacing.lg),
+                  AegisPrimaryButton(
+                    key: const ValueKey<String>('assistance-notify-btn'),
+                    label: 'Call Store Attendant',
+                    onPressed: _sendRequest,
+                  ),
+                ],
+              );
+            },
+          ),
           const SizedBox(height: AegisSpacing.md),
           const Divider(height: 1, color: AegisColors.outlineVariant),
           const SizedBox(height: AegisSpacing.md),

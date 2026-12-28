@@ -119,7 +119,7 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text('Hold Current Order', style: AegisTypography.titleMd),
+                    const Text('Hold Current Order', style: AegisTypography.titleMd),
                     const SizedBox(height: AegisSpacing.xs),
                     TextField(
                       key: const ValueKey<String>('held-orders-note-field'),

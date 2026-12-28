@@ -85,10 +85,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            'Receipt',
-            style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-          ),
+          Text('Receipt', style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface)),
           const SizedBox(height: AegisSpacing.xs),
           Text(
             _printStatusText,
@@ -130,11 +127,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
                     onPressed: onSendDigitalReceipt == null
                         ? null
                         : () => onSendDigitalReceipt?.call(channels[i]),
-                    child: Text(
-                      channels[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: Text(channels[i], maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],

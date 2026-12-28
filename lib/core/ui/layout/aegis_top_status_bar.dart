@@ -346,16 +346,8 @@ class AegisTopStatusBar extends StatelessWidget {
     );
 
     final statusEntries = <_StatusMenuEntry>[
-      _StatusMenuEntry(
-        label: systemStatusLabel,
-        tone: systemStatusTone,
-        onTap: onSystemStatusTap,
-      ),
-      _StatusMenuEntry(
-        label: edcStatusLabel,
-        tone: edcStatusTone,
-        onTap: onEdcStatusTap,
-      ),
+      _StatusMenuEntry(label: systemStatusLabel, tone: systemStatusTone, onTap: onSystemStatusTap),
+      _StatusMenuEntry(label: edcStatusLabel, tone: edcStatusTone, onTap: onEdcStatusTap),
       _StatusMenuEntry(
         label: printerStatusLabel,
         tone: printerStatusTone,
@@ -854,11 +846,7 @@ class AegisTopStatusBar extends StatelessWidget {
 
 @immutable
 final class _StatusMenuEntry {
-  const _StatusMenuEntry({
-    required this.label,
-    required this.tone,
-    this.onTap,
-  });
+  const _StatusMenuEntry({required this.label, required this.tone, this.onTap});
 
   final String label;
   final AegisStatusTone tone;
@@ -932,7 +920,8 @@ class _StatusDropdownButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final highest = _highestSeverityEntry();
-    final isAlert = highest.tone == AegisStatusTone.critical ||
+    final isAlert =
+        highest.tone == AegisStatusTone.critical ||
         highest.tone == AegisStatusTone.warning ||
         highest.tone == AegisStatusTone.offline;
     final triggerLabel = entries.length == 1 || isAlert ? highest.label : 'Status';
@@ -950,9 +939,9 @@ class _StatusDropdownButton extends StatelessWidget {
         key: const ValueKey<String>('status-bar-dropdown-trigger'),
         tooltip: '',
         color: AegisColors.surfaceContainer,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: AegisRadii.smRadius,
-          side: const BorderSide(color: AegisColors.outlineVariant),
+          side: BorderSide(color: AegisColors.outlineVariant),
         ),
         onSelected: (index) {
           final callback = entries[index].onTap;

@@ -1,28 +1,28 @@
 # AGENTS.md — AegisTill mPOS Engineering & Verification Contract
 
-This file is the machine-checked operational contract for AI coding agents and human engineers working on AegisTill mPOS (Flutter 3.27.x / Dart >=3.6.0). Every path, command, and rule ID below is verified by `ARCH-08` (`verifications/tier1/arch/check_agents_md_drift.dart`).
+This file is the machine-checked operational contract for AI coding agents and human engineers working on AegisTill mPOS (Flutter 3.35.x / Dart >=3.9.2). Every path, command, and rule ID below is verified by `ARCH-08` (`verifications/tier1/arch/check_agents_md_drift.dart`).
 
 ## Mandatory Verification Commands
 
 ```bash
 # 1. Fast inner loop (routes only changed files via verifications/checklists/*.yaml)
-fvm dart run verifications/tier1/run_tier1_local.dart --aspect=changed
+dart run verifications/tier1/run_tier1_local.dart --aspect=changed
 
 # 2. Targeted aspect run: architecture | coding-style | design-tokens | financial-invariants | db-hal | security | ui-ux
-fvm dart run verifications/tier1/run_tier1_local.dart --aspect=design-tokens
+dart run verifications/tier1/run_tier1_local.dart --aspect=design-tokens
 
 # 3. Full pre-PR Tier 1 deterministic gate (mirrors CI; zero warnings allowed)
-fvm dart run verifications/tier1/run_tier1_local.dart --strict
+dart run verifications/tier1/run_tier1_local.dart --strict
 
 # 4. Self-test proving every deterministic gate catches synthetic violations
-fvm dart run verifications/tier1/verify_self_test.dart
+dart run verifications/tier1/verify_self_test.dart
 
 # 5. Tier 2 Visual 1:1 Golden Gate (1180x820 + 390x844, NO --update-goldens in CI!)
-fvm dart run verifications/tier2/golden_audit_runner.dart
+dart run verifications/tier2/golden_audit_runner.dart
 
 # 6. Tier 2 Production Binary Chaos-Strip Audit
-fvm flutter build apk --release -t lib/main_production.dart --dart-define=ENABLE_CHAOS=false
-fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release -t lib/main_production.dart --dart-define=ENABLE_CHAOS=false
+dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ## Non-Negotiable Architecture & Product Invariants

@@ -1,7 +1,7 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
+import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
 import 'package:aegistill_mpos/domain/entities/shift_session.dart';
@@ -149,10 +149,7 @@ void main() {
     }
 
     final pinCardFinder = find
-        .ancestor(
-          of: find.text('Enter 6-Digit Passcode'),
-          matching: find.byType(AegisSurfaceCard),
-        )
+        .ancestor(of: find.text('Enter 6-Digit Passcode'), matching: find.byType(AegisSurfaceCard))
         .first;
     expect(tester.getSize(pinCardFinder).height, greaterThanOrEqualTo(700));
     expect(tester.takeException(), isNull);

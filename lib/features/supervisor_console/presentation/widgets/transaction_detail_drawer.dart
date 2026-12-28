@@ -56,7 +56,7 @@ class TransactionDetailDrawer extends StatelessWidget {
     }
     if (trimmedId.startsWith('op-')) {
       return trimmedId
-          .replaceFirst(RegExp(r'^op-'), '')
+          .replaceFirst(RegExp('^op-'), '')
           .replaceAll(RegExp(r'-\d+$'), '')
           .replaceAll('-', ' ')
           .split(' ')

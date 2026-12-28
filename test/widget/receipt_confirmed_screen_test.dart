@@ -74,8 +74,12 @@ void main() {
         expect(badge.tone, AegisIconBadgeTone.successSoft);
 
         // Single centered vertical layout across both viewports
-        final heroRect = tester.getRect(find.byKey(const ValueKey<String>('receipt-confirmed-hero')));
-        final printBtnRect = tester.getRect(find.byKey(const ValueKey<String>('receipt-print-btn')));
+        final heroRect = tester.getRect(
+          find.byKey(const ValueKey<String>('receipt-confirmed-hero')),
+        );
+        final printBtnRect = tester.getRect(
+          find.byKey(const ValueKey<String>('receipt-print-btn')),
+        );
         final waBtn = find.byKey(const ValueKey<String>('receipt-dispatch-whatsapp'));
         final smsBtn = find.byKey(const ValueKey<String>('receipt-dispatch-sms'));
         final emailBtn = find.byKey(const ValueKey<String>('receipt-dispatch-email'));

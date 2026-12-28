@@ -226,9 +226,8 @@ void main() {
           onAuthorized: () => authorizedCount++,
         );
 
-        TextField refundField() => tester.widget<TextField>(
-          find.byKey(const ValueKey<String>('supervisor-refund-input')),
-        );
+        TextField refundField() =>
+            tester.widget<TextField>(find.byKey(const ValueKey<String>('supervisor-refund-input')));
 
         expect(refundField().controller?.text, '100.000');
 

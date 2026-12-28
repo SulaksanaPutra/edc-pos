@@ -233,7 +233,10 @@ void main() {
     });
 
     test('formats clockSyncLabel without unsupported plus-minus glyph', () {
-      expect(const TerminalIntegritySnapshot.nominal(serverClockDriftMs: 0).clockSyncLabel, 'Synced · +/-0.0s');
+      expect(
+        const TerminalIntegritySnapshot.nominal(serverClockDriftMs: 0).clockSyncLabel,
+        'Synced · +/-0.0s',
+      );
       expect(const TerminalIntegritySnapshot.nominal().clockSyncLabel, 'Synced · +/-0.2s');
       expect(
         const TerminalIntegritySnapshot(

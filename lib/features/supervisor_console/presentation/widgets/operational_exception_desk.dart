@@ -19,30 +19,35 @@ class OperationalExceptionDesk extends StatelessWidget {
 
   String _displayTitle(String rawType) {
     final normalized = rawType.toLowerCase().replaceAll('_', '');
-    return switch (normalized) {
-      'lateqris' || 'latewebhookcapture' => 'Late QRIS Capture',
-      'stuckcompensation' => 'Pending Split Reversal',
-      'offlinedeclined' || 'offlinecapturedeclined' => 'Offline Capture Declined',
-      'unresolvedtimeout' => 'Unresolved Timeout',
-      _ =>
-        rawType
-            .replaceAll('_', ' ')
-            .split(' ')
-            .where((part) => part.isNotEmpty)
-            .map((word) => '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
-            .join(' '),
-    };
+    if (normalized == 'lateqris' || normalized == 'latewebhookcapture') {
+      return 'Late QRIS Capture';
+    }
+    if (normalized == 'stuckcompensation') {
+      return 'Pending Split Reversal';
+    }
+    if (normalized == 'offlinedeclined' || normalized == 'offlinecapturedeclined') {
+      return 'Offline Capture Declined';
+    }
+    if (normalized == 'unresolvedtimeout') {
+      return 'Unresolved Timeout';
+    }
+    return rawType
+        .replaceAll('_', ' ')
+        .split(' ')
+        .where((part) => part.isNotEmpty)
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+        .join(' ');
   }
 
   String _displaySummary(String rawSummary) {
     return rawSummary
         .replaceAll(
-          RegExp(r'Split Leg 2 declined; Leg 1 reversal awaiting ack', caseSensitive: false),
+          RegExp('Split Leg 2 declined; Leg 1 reversal awaiting ack', caseSensitive: false),
           'Second payment declined; refund of first payment pending confirmation',
         )
         .replaceAll(RegExp(r'\bwebhook\b', caseSensitive: false), 'payment notice')
-        .replaceAll(RegExp(r'post-expiry', caseSensitive: false), 'after expiry')
-        .replaceAll(RegExp(r'awaiting ack', caseSensitive: false), 'pending confirmation')
+        .replaceAll(RegExp('post-expiry', caseSensitive: false), 'after expiry')
+        .replaceAll(RegExp('awaiting ack', caseSensitive: false), 'pending confirmation')
         .replaceAll(RegExp(r'\bLeg 1\b', caseSensitive: false), 'first payment')
         .replaceAll(RegExp(r'\bLeg 2\b', caseSensitive: false), 'second payment');
   }

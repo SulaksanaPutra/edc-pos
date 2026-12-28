@@ -170,13 +170,14 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (_showTerminalErrorBanner) ...<Widget>[
+                  if (_sanitizedTerminalErrorMessage case final errorMessage?
+                      when _showTerminalErrorBanner) ...<Widget>[
                     const SizedBox(height: AegisSpacing.md),
                     AegisCalloutBanner(
                       key: const ValueKey<String>('edc-fault-banner'),
                       tone: AegisCalloutTone.warning,
                       title: 'EDC Terminal Attention Required',
-                      message: _sanitizedTerminalErrorMessage!,
+                      message: errorMessage,
                       isLiveRegion: true,
                     ),
                   ],

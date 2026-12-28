@@ -4,7 +4,7 @@ AegisTill Self-Healing Enterprise mPOS & EDC Orchestration Engine built with Flu
 
 ## Prerequisites
 
-- **Flutter & Dart**: Dart SDK `^3.9.2` (see `pubspec.yaml`; CI/team workflows may also use `fvm` as documented in [AGENTS.md](AGENTS.md))
+- **Flutter & Dart**: Dart SDK `^3.9.2` (see `pubspec.yaml`)
 - **Target Platform**: Android or iOS device/emulator/simulator (uses native `sqlite3` / `sqlcipher_flutter_libs` via `package:drift/native.dart`)
 
 Install dependencies:

@@ -96,17 +96,17 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
   @override
   Widget build(BuildContext context) {
     final edcEnabled = widget.isEdcConnected && (widget.isOnline || !widget.isOfflineCapReached);
-    final String? edcSubtitle = !widget.isEdcConnected
+    final edcSubtitle = !widget.isEdcConnected
         ? 'PAX A920 Disconnected'
         : (!widget.isOnline && widget.isOfflineCapReached
               ? 'Offline Mode · Offline Cap Reached'
               : null);
 
     final qrisEnabled = widget.isOnline;
-    final String? qrisSubtitle = widget.isOnline ? null : 'Unavailable while offline';
+    final qrisSubtitle = widget.isOnline ? null : 'Unavailable while offline';
 
     final cashEnabled = !widget.isGuestSelfCheckout;
-    final String? cashSubtitle = widget.isGuestSelfCheckout
+    final cashSubtitle = widget.isGuestSelfCheckout
         ? 'Cashless rails only in Self-Checkout mode'
         : null;
 

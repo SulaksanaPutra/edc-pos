@@ -1,6 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
+import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,10 +36,7 @@ void main() {
 
         expect(find.text('Waiting to Sync'), findsOneWidget);
         expect(find.text('Total Amount'), findsOneWidget);
-        expect(
-          find.text('3 payments waiting to sync. They expire after 4 hours.'),
-          findsOneWidget,
-        );
+        expect(find.text('3 payments waiting to sync. They expire after 4 hours.'), findsOneWidget);
         expect(find.text('Sync Now'), findsOneWidget);
 
         final kpiLabelText = tester.widget<Text>(find.text('Waiting to Sync'));

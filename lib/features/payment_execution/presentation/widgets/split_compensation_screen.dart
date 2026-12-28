@@ -51,8 +51,8 @@ class SplitCompensationScreen extends StatelessWidget {
     final statusMessage = isCompensationFailed
         ? 'Could not cancel automatically. Please ask a supervisor to review.'
         : _isRollbackCommitted
-            ? 'The first payment hold has been released.'
-            : 'Cancelling the first payment so the customer is not charged.';
+        ? 'The first payment hold has been released.'
+        : 'Cancelling the first payment so the customer is not charged.';
     if (trimmedReason.isEmpty) {
       return statusMessage;
     }
