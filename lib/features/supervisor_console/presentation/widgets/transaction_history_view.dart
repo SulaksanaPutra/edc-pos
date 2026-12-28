@@ -3,6 +3,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 
@@ -66,15 +67,12 @@ class TransactionHistoryView extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     Expanded(
-                      child: TextFormField(
+                      child: PosTextField(
                         key: const ValueKey<String>('history-search-field'),
                         initialValue: searchQuery,
+                        labelText: 'Search Order ID, ref, or card last 4',
                         onChanged: onSearchChanged,
                         scrollPadding: const EdgeInsets.only(bottom: 120),
-                        decoration: const InputDecoration(
-                          labelText: 'Search Order ID, ref, or card last 4',
-                          border: OutlineInputBorder(borderRadius: Radii.controlRadius),
-                        ),
                       ),
                     ),
                     const SizedBox(width: Spacing.sm),

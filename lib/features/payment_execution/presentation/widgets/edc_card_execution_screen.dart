@@ -150,6 +150,9 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       children: <Widget>[
                         IconBadge(
                           icon: _icon,
+                          tone: _isFaultState
+                              ? IconBadgeTone.warningSoft
+                              : IconBadgeTone.primarySoft,
                           size: IconBadgeSize.xl,
                           shape: IconBadgeShape.circle,
                         ),

@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/domain/entities/operator.dart';
@@ -215,11 +216,11 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     ScannerMode.receiptLookupScan => 'Align receipt QR inside frame',
   };
 
-  String get _manualHint => switch (widget.mode) {
-    ScannerMode.operatorBadgeScan => 'Enter operator badge ID',
-    ScannerMode.supervisorOverrideQr => 'Paste signed override token payload',
-    ScannerMode.skuScan => 'Enter SKU or barcode manually',
-    ScannerMode.receiptLookupScan => 'Enter Order ID or RRN',
+  String get _manualLabel => switch (widget.mode) {
+    ScannerMode.operatorBadgeScan => 'Operator badge ID',
+    ScannerMode.supervisorOverrideQr => 'Override token payload',
+    ScannerMode.skuScan => 'SKU or barcode',
+    ScannerMode.receiptLookupScan => 'Order ID or RRN',
   };
 
   String get _submitLabel => switch (widget.mode) {
@@ -587,31 +588,12 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     return Row(
       children: <Widget>[
         Expanded(
-          child: TextField(
+          child: PosTextField(
             controller: _manualController,
+            labelText: _manualLabel,
+            isMonospace: true,
             textInputAction: TextInputAction.done,
-            scrollPadding: const EdgeInsets.only(bottom: 96),
             onSubmitted: (_) => _submitManualInput(),
-            style: PosTypography.monoSm,
-            decoration: InputDecoration(
-              hintText: _manualHint,
-              hintStyle: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
-              filled: true,
-              fillColor: PosColors.surfaceSubtle,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: Spacing.md,
-                vertical: Spacing.md,
-              ),
-              constraints: const BoxConstraints(minHeight: 48),
-              enabledBorder: const OutlineInputBorder(
-                borderRadius: Radii.controlRadius,
-                borderSide: BorderSide(color: PosColors.outlineVariant),
-              ),
-              focusedBorder: const OutlineInputBorder(
-                borderRadius: Radii.controlRadius,
-                borderSide: BorderSide(color: PosColors.primary, width: 2),
-              ),
-            ),
           ),
         ),
         const SizedBox(width: Spacing.sm),

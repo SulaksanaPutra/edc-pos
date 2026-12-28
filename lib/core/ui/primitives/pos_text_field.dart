@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+
+class PosTextField extends StatelessWidget {
+  const PosTextField({
+    required this.labelText,
+    this.controller,
+    this.initialValue,
+    this.focusNode,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.prefixText,
+    this.enabled = true,
+    this.readOnly = false,
+    this.showCursor,
+    this.enableInteractiveSelection,
+    this.isMonospace = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.scrollPadding = const EdgeInsets.only(bottom: 96),
+    this.onChanged,
+    this.onSubmitted,
+    super.key,
+  }) : assert(
+         controller == null || initialValue == null,
+         'Cannot provide both controller and initialValue.',
+       );
+
+  const PosTextField.currency({
+    required this.labelText,
+    this.controller,
+    this.focusNode,
+    this.helperText,
+    this.errorText,
+    this.enabled = true,
+    this.scrollPadding = const EdgeInsets.only(bottom: 96),
+    this.onSubmitted,
+    super.key,
+  }) : initialValue = null,
+       hintText = null,
+       prefixText = 'Rp ',
+       readOnly = true,
+       showCursor = false,
+       enableInteractiveSelection = false,
+       isMonospace = false,
+       keyboardType = TextInputType.none,
+       textInputAction = null,
+       onChanged = null;
+
+  final TextEditingController? controller;
+  final String? initialValue;
+  final FocusNode? focusNode;
+  final String labelText;
+  final String? hintText;
+  final String? helperText;
+  final String? errorText;
+  final String? prefixText;
+  final bool enabled;
+  final bool readOnly;
+  final bool? showCursor;
+  final bool? enableInteractiveSelection;
+  final bool isMonospace;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final EdgeInsets scrollPadding;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  static const OutlineInputBorder _defaultBorder = OutlineInputBorder(
+    borderRadius: Radii.controlRadius,
+    borderSide: BorderSide(color: PosColors.outlineVariant),
+  );
+
+  static const OutlineInputBorder _focusedBorder = OutlineInputBorder(
+    borderRadius: Radii.controlRadius,
+    borderSide: BorderSide(color: PosColors.primary, width: 1.5),
+  );
+
+  static const OutlineInputBorder _errorBorder = OutlineInputBorder(
+    borderRadius: Radii.controlRadius,
+    borderSide: BorderSide(color: PosColors.error, width: 1.5),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = isMonospace
+        ? PosTypography.monoSm.copyWith(color: PosColors.onSurface)
+        : PosTypography.bodyMd.copyWith(color: PosColors.onSurface);
+
+    final decoration = InputDecoration(
+      labelText: labelText,
+      floatingLabelBehavior: FloatingLabelBehavior.auto,
+      hintText: hintText,
+      hintStyle: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+      helperText: helperText,
+      helperStyle: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
+      errorText: errorText,
+      prefixText: prefixText,
+      filled: true,
+      fillColor: PosColors.surfaceContainer,
+      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.md),
+      constraints: const BoxConstraints(minHeight: 48),
+      border: _defaultBorder,
+      enabledBorder: _defaultBorder,
+      disabledBorder: _defaultBorder,
+      focusedBorder: _focusedBorder,
+      errorBorder: _errorBorder,
+      focusedErrorBorder: _errorBorder,
+    );
+
+    if (initialValue != null) {
+      return TextFormField(
+        initialValue: initialValue,
+        focusNode: focusNode,
+        enabled: enabled,
+        readOnly: readOnly,
+        showCursor: showCursor,
+        enableInteractiveSelection: enableInteractiveSelection,
+        keyboardType: keyboardType,
+        textInputAction: textInputAction,
+        scrollPadding: scrollPadding,
+        style: textStyle,
+        decoration: decoration,
+        onChanged: onChanged,
+        onFieldSubmitted: onSubmitted,
+      );
+    }
+
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      enabled: enabled,
+      readOnly: readOnly,
+      showCursor: showCursor,
+      enableInteractiveSelection: enableInteractiveSelection,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      scrollPadding: scrollPadding,
+      style: textStyle,
+      decoration: decoration,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+    );
+  }
+}

@@ -5,6 +5,7 @@ import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
@@ -206,20 +207,11 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            TextField(
+            PosTextField.currency(
               key: const ValueKey<String>('custom-float-input'),
               controller: _controller,
-              readOnly: true,
-              keyboardType: TextInputType.none,
-              enableInteractiveSelection: false,
-              showCursor: false,
-              scrollPadding: const EdgeInsets.only(bottom: 96),
-              decoration: InputDecoration(
-                labelText: 'Opening float (IDR)',
-                prefixText: 'Rp ',
-                errorText: errorText,
-                border: const OutlineInputBorder(borderRadius: Radii.controlRadius),
-              ),
+              labelText: 'Opening float (IDR)',
+              errorText: errorText,
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: Spacing.md),
