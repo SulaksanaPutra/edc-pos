@@ -64,14 +64,22 @@ List<Map<String, Object?>> _sampleOperators() {
   ];
 }
 
+List<Map<String, Object?>> _sampleCategories() {
+  return <Map<String, Object?>>[
+    <String, Object?>{'id': 'cat-bev', 'name': 'Beverages'},
+  ];
+}
+
 List<Map<String, Object?>> _sampleCatalog({int price = 35000, String name = 'Es Kopi Susu'}) {
   return <Map<String, Object?>>[
     <String, Object?>{
       'id': '22222222-2222-2222-2222-222222222222',
       'sku': 'COF-001',
       'name': name,
-      'category': 'BEV',
+      'category_id': 'cat-bev',
+      'category_name': 'Beverages',
       'unitPriceMinor': price,
+      'thumbnail_url': null,
       'stockCount': 50,
       'isActive': true,
     },
@@ -91,6 +99,7 @@ void main() {
               '/v1/terminal/config' => _jsonResponse(_sampleTerminalConfig()),
               '/v1/operators' => _jsonResponse(_sampleOperators()),
               '/v1/catalog/items' => _jsonResponse(_sampleCatalog()),
+              '/v1/catalog/categories' => _jsonResponse(_sampleCategories()),
               _ => _jsonResponse(<String, Object?>{'error': 'not found'}, statusCode: 404),
             };
           },
@@ -147,6 +156,7 @@ void main() {
                 '/v1/terminal/config' => _jsonResponse(_sampleTerminalConfig()),
                 '/v1/operators' => _jsonResponse(_sampleOperators()),
                 '/v1/catalog/items' => _jsonResponse(_sampleCatalog(price: catalogPrice)),
+              '/v1/catalog/categories' => _jsonResponse(_sampleCategories()),
                 _ => _jsonResponse(<String, Object?>{'error': 'not found'}, statusCode: 404),
               };
             },
@@ -213,6 +223,7 @@ void main() {
               '/v1/terminal/config' => _jsonResponse(_sampleTerminalConfig()),
               '/v1/operators' => _jsonResponse(_sampleOperators()),
               '/v1/catalog/items' => _jsonResponse(_sampleCatalog(price: catalogPrice)),
+              '/v1/catalog/categories' => _jsonResponse(_sampleCategories()),
               _ => _jsonResponse(<String, Object?>{'error': 'not found'}, statusCode: 404),
             };
           },
@@ -260,6 +271,7 @@ void main() {
               '/v1/terminal/config' => _jsonResponse(_sampleTerminalConfig()),
               '/v1/operators' => _jsonResponse(_sampleOperators()),
               '/v1/catalog/items' => _jsonResponse(_sampleCatalog(price: catalogPrice)),
+              '/v1/catalog/categories' => _jsonResponse(_sampleCategories()),
               _ => _jsonResponse(<String, Object?>{'error': 'not found'}, statusCode: 404),
             };
           },

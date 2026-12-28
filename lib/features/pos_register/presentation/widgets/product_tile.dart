@@ -3,10 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 
 class ProductTile extends StatelessWidget {
   const ProductTile({
@@ -16,29 +14,11 @@ class ProductTile extends StatelessWidget {
     this.inventoryTrackingEnabled = false,
   });
 
-  static const double minTileHeight = 132;
+  static const double minTileHeight = 200;
 
   final CatalogItem item;
   final ValueChanged<CatalogItem> onTap;
   final bool inventoryTrackingEnabled;
-
-  IconData _iconForCategory(CatalogCategory category) {
-    return switch (category) {
-      CatalogCategory.bev => LucideIcons.coffee,
-      CatalogCategory.pst => LucideIcons.croissant,
-      CatalogCategory.mrc => LucideIcons.shoppingBag,
-      CatalogCategory.custom => LucideIcons.filePenLine,
-    };
-  }
-
-  IconBadgeTone _toneForCategory(CatalogCategory category) {
-    return switch (category) {
-      CatalogCategory.bev => IconBadgeTone.primarySoft,
-      CatalogCategory.pst => IconBadgeTone.warningSoft,
-      CatalogCategory.mrc => IconBadgeTone.successSoft,
-      CatalogCategory.custom => IconBadgeTone.neutralSubtle,
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,52 +28,112 @@ class ProductTile extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: minTileHeight),
       child: SurfaceCard(
-        padding: const EdgeInsets.all(Spacing.md),
+        padding: EdgeInsets.zero,
         onTap: () => onTap(item),
-        semanticLabel: 'Add ${item.name}, ${item.category.wireValue}',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                IconBadge(
-                  icon: _iconForCategory(item.category),
-                  tone: _toneForCategory(item.category),
-                  size: IconBadgeSize.sm,
+        semanticLabel: item.categoryName.isNotEmpty
+            ? 'Add ${item.name}, ${item.categoryName}'
+            : 'Add ${item.name}',
+        child: ClipRRect(
+          borderRadius: Radii.cardRadius,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    _ProductThumbnail(url: item.thumbnailUrl),
+                    if (showStockBadge)
+                      Positioned(
+                        top: Spacing.xs,
+                        right: Spacing.xs,
+                        child: CountBadge(
+                          label: '$stock left',
+                          tone: stock > 0 ? CountBadgeTone.neutral : CountBadgeTone.warning,
+                        ),
+                      ),
+                  ],
                 ),
-                const SizedBox(width: Spacing.sm),
-                Expanded(
-                  child: Text(
-                    item.category.wireValue,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
-                  ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(Spacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (item.categoryName.isNotEmpty) ...<Widget>[
+                      Text(
+                        item.categoryName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: Spacing.xxs),
+                    ],
+                    Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                    ),
+                    const SizedBox(height: Spacing.xs),
+                    CurrencyText(
+                      amountMinor: item.unitPriceMinor,
+                      style: PosTypography.titleMd.copyWith(color: PosColors.primary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                if (showStockBadge)
-                  CountBadge(
-                    label: '$stock left',
-                    tone: stock > 0 ? CountBadgeTone.neutral : CountBadgeTone.warning,
-                  ),
-              ],
-            ),
-            const SizedBox(height: Spacing.sm),
-            Text(
-              item.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: PosTypography.titleMd,
-            ),
-            const SizedBox(height: Spacing.xs),
-            CurrencyText(
-              amountMinor: item.unitPriceMinor,
-              style: PosTypography.labelLg.copyWith(color: PosColors.primary),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductThumbnail extends StatelessWidget {
+  const _ProductThumbnail({this.url});
+
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = url?.trim();
+    final hasUrl = trimmed != null && trimmed.isNotEmpty;
+
+    if (!hasUrl) {
+      return const _DefaultThumbnail();
+    }
+
+    return Image.network(
+      trimmed,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => const _DefaultThumbnail(),
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) {
+          return child;
+        }
+        return const _DefaultThumbnail();
+      },
+    );
+  }
+}
+
+class _DefaultThumbnail extends StatelessWidget {
+  const _DefaultThumbnail();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: PosColors.surfaceSubtle,
+      child: Center(
+        child: Icon(
+          LucideIcons.image,
+          size: PosIconSize.xl,
+          color: PosColors.onSurfaceVariant,
         ),
       ),
     );

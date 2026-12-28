@@ -13,7 +13,6 @@ import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
@@ -78,7 +77,8 @@ void main() {
         id: 'cat-1',
         sku: 'BEV-001',
         name: 'Iced Coffee',
-        category: CatalogCategory.bev,
+        categoryId: 'cat-bev',
+      categoryName: 'Beverages',
         unitPriceMinor: 28000,
       );
       expect(TerminalConfig.fromJson(config.toJson()), equals(config));

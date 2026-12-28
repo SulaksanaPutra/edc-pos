@@ -120,12 +120,20 @@ class PragmaDao {
     )
     ''',
     '''
+    CREATE TABLE IF NOT EXISTS catalog_categories (
+      id TEXT NOT NULL PRIMARY KEY,
+      name TEXT NOT NULL
+    )
+    ''',
+    '''
     CREATE TABLE IF NOT EXISTS catalog_items (
       id TEXT NOT NULL PRIMARY KEY,
       sku TEXT NOT NULL,
       name TEXT NOT NULL,
-      category TEXT NOT NULL,
+      category_id TEXT NOT NULL,
+      category_name TEXT NOT NULL,
       unit_price_minor INTEGER NOT NULL,
+      thumbnail_url TEXT,
       stock_count INTEGER,
       is_active INTEGER NOT NULL DEFAULT 1
     )

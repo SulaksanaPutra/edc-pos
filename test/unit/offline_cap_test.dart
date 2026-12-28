@@ -13,7 +13,6 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/offline_replay_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
@@ -50,7 +49,8 @@ void main() {
         id: 'cat-bev-01',
         sku: 'BEV-ESP',
         name: 'Double Espresso',
-        category: CatalogCategory.bev,
+        categoryId: 'cat-bev',
+      categoryName: 'Beverages',
         unitPriceMinor: 32000,
         stockCount: 100,
       ),

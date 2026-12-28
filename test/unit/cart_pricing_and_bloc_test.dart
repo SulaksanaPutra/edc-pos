@@ -10,7 +10,6 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
@@ -26,7 +25,8 @@ void main() {
       id: 'cat-bev-02',
       sku: 'BEV-LAT',
       name: 'Oat Latte',
-      category: CatalogCategory.bev,
+      categoryId: 'cat-bev',
+      categoryName: 'Beverages',
       unitPriceMinor: 48000,
       stockCount: 85,
     );
@@ -34,7 +34,8 @@ void main() {
       id: 'cat-pst-01',
       sku: 'PST-CRS',
       name: 'Butter Croissant',
-      category: CatalogCategory.pst,
+      categoryId: 'cat-pst',
+      categoryName: 'Pastries',
       unitPriceMinor: 38000,
       stockCount: 24,
     );

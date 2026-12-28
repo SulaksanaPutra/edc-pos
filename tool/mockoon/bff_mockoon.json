@@ -89,10 +89,46 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000003",
-          "body": "[\n  { \"id\": \"cat-bev-01\", \"sku\": \"BEV-ESP\", \"name\": \"Double Espresso\", \"category\": \"BEV\", \"unitPriceMinor\": 32000, \"stockCount\": 120, \"isActive\": true },\n  { \"id\": \"cat-bev-02\", \"sku\": \"BEV-LAT\", \"name\": \"Oat Latte\", \"category\": \"BEV\", \"unitPriceMinor\": 48000, \"stockCount\": 85, \"isActive\": true },\n  { \"id\": \"cat-bev-03\", \"sku\": \"BEV-V60\", \"name\": \"Kintamani V60 Pour Over\", \"category\": \"BEV\", \"unitPriceMinor\": 52000, \"stockCount\": 40, \"isActive\": true },\n  { \"id\": \"cat-bev-04\", \"sku\": \"BEV-CBR\", \"name\": \"Cold Brew Tonic\", \"category\": \"BEV\", \"unitPriceMinor\": 46000, \"stockCount\": 60, \"isActive\": true },\n  { \"id\": \"cat-bev-05\", \"sku\": \"BEV-MTC\", \"name\": \"Uji Matcha Latte\", \"category\": \"BEV\", \"unitPriceMinor\": 50000, \"stockCount\": 55, \"isActive\": true },\n  { \"id\": \"cat-bev-06\", \"sku\": \"BEV-CHC\", \"name\": \"Single-Origin Bali Cacao\", \"category\": \"BEV\", \"unitPriceMinor\": 45000, \"stockCount\": 45, \"isActive\": true },\n  { \"id\": \"cat-pst-01\", \"sku\": \"PST-CRS\", \"name\": \"Butter Croissant\", \"category\": \"PST\", \"unitPriceMinor\": 38000, \"stockCount\": 32, \"isActive\": true },\n  { \"id\": \"cat-pst-02\", \"sku\": \"PST-KGL\", \"name\": \"Kouign-Amann\", \"category\": \"PST\", \"unitPriceMinor\": 42000, \"stockCount\": 24, \"isActive\": true },\n  { \"id\": \"cat-mrc-01\", \"sku\": \"MRC-BNS\", \"name\": \"Kintamani Natural 250g\", \"category\": \"MRC\", \"unitPriceMinor\": 165000, \"stockCount\": 18, \"isActive\": true },\n  { \"id\": \"cat-mrc-02\", \"sku\": \"MRC-FLR\", \"name\": \"Flores Bajawa Washed 250g\", \"category\": \"MRC\", \"unitPriceMinor\": 155000, \"stockCount\": 15, \"isActive\": true }\n]",
+          "body": "[\n  { \"id\": \"cat-bev-01\", \"sku\": \"BEV-ESP\", \"name\": \"Double Espresso\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 32000, \"thumbnail_url\": null, \"stockCount\": 120, \"isActive\": true },\n  { \"id\": \"cat-bev-02\", \"sku\": \"BEV-LAT\", \"name\": \"Oat Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 48000, \"thumbnail_url\": null, \"stockCount\": 85, \"isActive\": true },\n  { \"id\": \"cat-bev-03\", \"sku\": \"BEV-V60\", \"name\": \"Kintamani V60 Pour Over\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 52000, \"thumbnail_url\": null, \"stockCount\": 40, \"isActive\": true },\n  { \"id\": \"cat-bev-04\", \"sku\": \"BEV-CBR\", \"name\": \"Cold Brew Tonic\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 46000, \"thumbnail_url\": null, \"stockCount\": 60, \"isActive\": true },\n  { \"id\": \"cat-bev-05\", \"sku\": \"BEV-MTC\", \"name\": \"Uji Matcha Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 50000, \"thumbnail_url\": null, \"stockCount\": 55, \"isActive\": true },\n  { \"id\": \"cat-bev-06\", \"sku\": \"BEV-CHC\", \"name\": \"Single-Origin Bali Cacao\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 45000, \"thumbnail_url\": null, \"stockCount\": 45, \"isActive\": true },\n  { \"id\": \"cat-pst-01\", \"sku\": \"PST-CRS\", \"name\": \"Butter Croissant\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 38000, \"thumbnail_url\": null, \"stockCount\": 32, \"isActive\": true },\n  { \"id\": \"cat-pst-02\", \"sku\": \"PST-KGL\", \"name\": \"Kouign-Amann\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 42000, \"thumbnail_url\": null, \"stockCount\": 24, \"isActive\": true },\n  { \"id\": \"cat-mrc-01\", \"sku\": \"MRC-BNS\", \"name\": \"Kintamani Natural 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 165000, \"thumbnail_url\": null, \"stockCount\": 18, \"isActive\": true },\n  { \"id\": \"cat-mrc-02\", \"sku\": \"MRC-FLR\", \"name\": \"Flores Bajawa Washed 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 155000, \"thumbnail_url\": null, \"stockCount\": 15, \"isActive\": true }\n]",
           "latency": 0,
           "statusCode": 200,
           "label": "Catalog Items",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000099",
+      "type": "http",
+      "documentation": "Fetch catalog category list (id and name) for dynamic filter chips",
+      "method": "get",
+      "endpoint": "v1/catalog/categories",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000099",
+          "body": "[\n  { \"id\": \"cat-bev\", \"name\": \"Beverages\" },\n  { \"id\": \"cat-pst\", \"name\": \"Pastries\" },\n  { \"id\": \"cat-mrc\", \"name\": \"Beans & Merch\" }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Catalog Categories",
           "headers": [
             {
               "key": "Content-Type",
@@ -549,7 +585,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000114",
-          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"item\": {\n    \"id\": \"cat-bev-01\",\n    \"sku\": \"{{body 'barcode' 'BEV-ESP'}}\",\n    \"name\": \"Double Espresso\",\n    \"category\": \"BEV\",\n    \"unitPriceMinor\": 32000,\n    \"stockCount\": 120\n  }\n}",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"item\": {\n    \"id\": \"cat-bev-01\",\n    \"sku\": \"{{body 'barcode' 'BEV-ESP'}}\",\n    \"name\": \"Double Espresso\",\n    \"category_id\": \"cat-bev\",\n    \"category_name\": \"Beverages\",\n    \"unitPriceMinor\": 32000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 120\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "Item Found",

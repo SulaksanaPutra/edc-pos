@@ -7,6 +7,7 @@ import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
@@ -249,6 +250,8 @@ final class BffSyncAdapter implements MasterDataSyncPort {
       }
       final catRes = await dio.get<List<Object?>>('/v1/catalog/items');
       final catalogItems = _parseCatalogItems(catRes.data);
+      final categoriesRes = await dio.get<List<Object?>>('/v1/catalog/categories');
+      final categories = _parseCategories(categoriesRes.data);
 
       if (emitDetailedProgress) {
         _emitProgress(
@@ -269,12 +272,14 @@ final class BffSyncAdapter implements MasterDataSyncPort {
         await _dao.hardRepopulateMasterData(
           config: config,
           operators: operators,
+          categories: categories,
           catalogItems: catalogItems,
         );
       } else {
         await _dao.upsertMasterData(
           config: config,
           operators: operators,
+          categories: categories,
           catalogItems: catalogItems,
         );
       }
@@ -378,6 +383,19 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     return result;
   }
 
+  List<ProductCategory> _parseCategories(List<Object?>? categoriesData) {
+    if (categoriesData == null) {
+      return const <ProductCategory>[];
+    }
+    final result = <ProductCategory>[];
+    for (final raw in categoriesData) {
+      if (raw is Map<String, Object?>) {
+        result.add(ProductCategory.fromJson(raw));
+      }
+    }
+    return result;
+  }
+
   List<CatalogItem> _parseCatalogItems(List<Object?>? catData) {
     if (catData == null) {
       return const <CatalogItem>[];
@@ -385,9 +403,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     final result = <CatalogItem>[];
     for (final raw in catData) {
       if (raw is Map<String, Object?>) {
-        final normalized = Map<String, Object?>.from(raw)
-          ..update('category', (v) => v is String ? v.toUpperCase() : v);
-        result.add(CatalogItem.fromJson(normalized));
+        result.add(CatalogItem.fromJson(raw));
       }
     }
     return result;

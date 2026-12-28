@@ -8,7 +8,6 @@ import 'package:pos/core/ui/primitives/search_field.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/segmented_control.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/features/pos_register/application/register_workspace_mode.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
@@ -138,29 +137,33 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: <Widget>[
-                          PosFilterChip(
-                            key: const ValueKey<String>('pos-category-all'),
-                            label: 'All Items',
-                            selected: state.selectedCategory == null,
-                            onSelected: (_) => catalogBloc.add(const CatalogCategorySelected(null)),
-                          ),
-                          for (final category in CatalogCategory.values) ...<Widget>[
-                            const SizedBox(width: Spacing.xs),
+                    if (state.categories.isNotEmpty) ...<Widget>[
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: <Widget>[
                             PosFilterChip(
-                              key: ValueKey<String>('pos-category-${category.wireValue}'),
-                              label: category.wireValue,
-                              selected: state.selectedCategory == category,
-                              onSelected: (_) => catalogBloc.add(CatalogCategorySelected(category)),
+                              key: const ValueKey<String>('pos-category-all'),
+                              label: 'All Items',
+                              selected: state.selectedCategoryId == null,
+                              onSelected: (_) =>
+                                  catalogBloc.add(const CatalogCategorySelected(null)),
                             ),
+                            for (final category in state.categories) ...<Widget>[
+                              const SizedBox(width: Spacing.xs),
+                              PosFilterChip(
+                                key: ValueKey<String>('pos-category-${category.id}'),
+                                label: category.name,
+                                selected: state.selectedCategoryId == category.id,
+                                onSelected: (_) =>
+                                    catalogBloc.add(CatalogCategorySelected(category.id)),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: Spacing.md),
+                      const SizedBox(height: Spacing.md),
+                    ],
                     Expanded(
                       child: state.filteredItems.isEmpty
                           ? EmptyState(
@@ -185,7 +188,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                                 crossAxisCount: isTablet ? 3 : 2,
                                 mainAxisSpacing: Spacing.md,
                                 crossAxisSpacing: Spacing.md,
-                                mainAxisExtent: 148,
+                                mainAxisExtent: 236,
                               ),
                               itemCount: state.filteredItems.length,
                               itemBuilder: (context, index) {

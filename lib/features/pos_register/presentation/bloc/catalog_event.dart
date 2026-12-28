@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 
 sealed class CatalogEvent extends Equatable {
   const CatalogEvent();
@@ -13,12 +12,12 @@ final class CatalogLoadRequested extends CatalogEvent {
 }
 
 final class CatalogCategorySelected extends CatalogEvent {
-  const CatalogCategorySelected(this.category);
+  const CatalogCategorySelected(this.categoryId);
 
-  final CatalogCategory? category;
+  final String? categoryId;
 
   @override
-  List<Object?> get props => <Object?>[category];
+  List<Object?> get props => <Object?>[categoryId];
 }
 
 final class CatalogSearchChanged extends CatalogEvent {

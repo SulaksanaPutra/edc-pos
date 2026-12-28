@@ -489,6 +489,32 @@ class CartState {
       expectPass: true,
     );
 
+    // UI-15: No hardcoded dynamic data in presentation layer
+    await runCase(
+      name:
+          'UI-15 rejects hardcoded IDR prices, CatalogCategory UI maps, entity constructors, and mock fixtures in presentation widgets',
+      verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final price = Text("Rp 28.000");\n'
+            'final cats = CatalogCategory.values;\n'
+            'final item = CatalogItem(name: "Test");\n'
+            'final dummyItems = [];',
+        'lib/features/pos_register/presentation/widgets/b.dart':
+            'IconData _iconForCategory(CatalogCategory c) => switch (c) { CatalogCategory.bev => LucideIcons.coffee };',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-15 allows dynamic state rendering and CurrencyText in presentation widgets',
+      verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'Widget build(context) => CurrencyText(amountMinor: item.unitPriceMinor);',
+      },
+      expectPass: true,
+    );
+
     // TOK-09: Standardized icon size tokens enforcement
     await runCase(
       name: 'TOK-09 rejects raw numeric Icon(size:) and iconSize:',

@@ -10,12 +10,12 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
@@ -100,9 +100,26 @@ class WalDao {
     );
   }
 
+  Future<List<ProductCategory>> getActiveCatalogCategories() async {
+    final rows = await _db.customSelect('SELECT * FROM catalog_categories ORDER BY name').get();
+    return rows
+        .map((row) => ProductCategory(id: row.read<String>('id'), name: row.read<String>('name')))
+        .toList();
+  }
+
+  Future<void> insertCatalogCategoryIfAbsent(ProductCategory category) async {
+    await _db.customInsert(
+      'INSERT OR IGNORE INTO catalog_categories (id, name) VALUES (?, ?)',
+      variables: <Variable<Object>>[
+        Variable.withString(category.id),
+        Variable.withString(category.name),
+      ],
+    );
+  }
+
   Future<List<CatalogItem>> getActiveCatalogItems() async {
     final rows = await _db
-        .customSelect('SELECT * FROM catalog_items WHERE is_active = 1 ORDER BY category, sku')
+        .customSelect('SELECT * FROM catalog_items WHERE is_active = 1 ORDER BY category_name, sku')
         .get();
     return rows
         .map(
@@ -110,8 +127,10 @@ class WalDao {
             id: row.read<String>('id'),
             sku: row.read<String>('sku'),
             name: row.read<String>('name'),
-            category: CatalogCategory.fromWireValue(row.read<String>('category')),
+            categoryId: row.read<String>('category_id'),
+            categoryName: row.read<String>('category_name'),
             unitPriceMinor: row.read<int>('unit_price_minor'),
+            thumbnailUrl: row.readNullable<String>('thumbnail_url'),
             stockCount: row.readNullable<int>('stock_count'),
             isActive: row.read<int>('is_active') != 0,
           ),
@@ -122,14 +141,16 @@ class WalDao {
   Future<void> insertCatalogItemIfAbsent(CatalogItem item) async {
     await _db.customInsert(
       'INSERT OR IGNORE INTO catalog_items ( '
-      'id, sku, name, category, unit_price_minor, stock_count, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'id, sku, name, category_id, category_name, unit_price_minor, thumbnail_url, stock_count, is_active'
+      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       variables: <Variable<Object>>[
         Variable.withString(item.id),
         Variable.withString(item.sku),
         Variable.withString(item.name),
-        Variable.withString(item.category.wireValue),
+        Variable.withString(item.categoryId),
+        Variable.withString(item.categoryName),
         Variable.withInt(item.unitPriceMinor),
+        Variable<String>(item.thumbnailUrl),
         Variable<int>(item.stockCount),
         Variable.withInt(item.isActive ? 1 : 0),
       ],

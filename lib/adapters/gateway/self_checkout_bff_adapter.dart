@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -138,8 +137,10 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
               id: (itemJson['id'] as String?) ?? trimmed,
               sku: (itemJson['sku'] as String?) ?? trimmed,
               name: (itemJson['name'] as String?) ?? 'Item',
-              category: CatalogCategory.fromWireValue((itemJson['category'] as String?) ?? 'BEV'),
+              categoryId: (itemJson['category_id'] as String?) ?? '',
+              categoryName: (itemJson['category_name'] as String?) ?? '',
               unitPriceMinor: (itemJson['unitPriceMinor'] as int?) ?? 0,
+              thumbnailUrl: itemJson['thumbnail_url'] as String?,
               stockCount: (itemJson['stockCount'] as int?) ?? 0,
             ),
           );

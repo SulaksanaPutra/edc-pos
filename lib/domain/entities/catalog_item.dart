@@ -1,13 +1,14 @@
 import 'package:equatable/equatable.dart';
-import 'package:pos/domain/enums/catalog_category.dart';
 
 class CatalogItem extends Equatable {
   const CatalogItem({
     required this.id,
     required this.sku,
     required this.name,
-    required this.category,
+    required this.categoryId,
+    required this.categoryName,
     required this.unitPriceMinor,
+    this.thumbnailUrl,
     this.stockCount,
     this.isActive = true,
   });
@@ -17,8 +18,10 @@ class CatalogItem extends Equatable {
       id: _req<String>(json, 'id'),
       sku: _req<String>(json, 'sku'),
       name: _req<String>(json, 'name'),
-      category: CatalogCategory.fromWireValue(_req<String>(json, 'category')),
+      categoryId: _req<String>(json, 'category_id'),
+      categoryName: _req<String>(json, 'category_name'),
       unitPriceMinor: _req<int>(json, 'unitPriceMinor'),
+      thumbnailUrl: json['thumbnail_url'] as String?,
       stockCount: json['stockCount'] as int?,
       isActive: (json['isActive'] as bool?) ?? true,
     );
@@ -27,8 +30,10 @@ class CatalogItem extends Equatable {
   final String id;
   final String sku;
   final String name;
-  final CatalogCategory category;
+  final String categoryId;
+  final String categoryName;
   final int unitPriceMinor;
+  final String? thumbnailUrl;
   final int? stockCount;
   final bool isActive;
 
@@ -36,8 +41,11 @@ class CatalogItem extends Equatable {
     String? id,
     String? sku,
     String? name,
-    CatalogCategory? category,
+    String? categoryId,
+    String? categoryName,
     int? unitPriceMinor,
+    String? thumbnailUrl,
+    bool clearThumbnailUrl = false,
     int? stockCount,
     bool? isActive,
   }) {
@@ -45,8 +53,10 @@ class CatalogItem extends Equatable {
       id: id ?? this.id,
       sku: sku ?? this.sku,
       name: name ?? this.name,
-      category: category ?? this.category,
+      categoryId: categoryId ?? this.categoryId,
+      categoryName: categoryName ?? this.categoryName,
       unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
+      thumbnailUrl: clearThumbnailUrl ? null : (thumbnailUrl ?? this.thumbnailUrl),
       stockCount: stockCount ?? this.stockCount,
       isActive: isActive ?? this.isActive,
     );
@@ -57,8 +67,10 @@ class CatalogItem extends Equatable {
       'id': id,
       'sku': sku,
       'name': name,
-      'category': category.wireValue,
+      'category_id': categoryId,
+      'category_name': categoryName,
       'unitPriceMinor': unitPriceMinor,
+      'thumbnail_url': thumbnailUrl,
       'stockCount': stockCount,
       'isActive': isActive,
     };
@@ -66,7 +78,17 @@ class CatalogItem extends Equatable {
 
   @override
   List<Object?> get props {
-    return <Object?>[id, sku, name, category, unitPriceMinor, stockCount, isActive];
+    return <Object?>[
+      id,
+      sku,
+      name,
+      categoryId,
+      categoryName,
+      unitPriceMinor,
+      thumbnailUrl,
+      stockCount,
+      isActive,
+    ];
   }
 }
 
