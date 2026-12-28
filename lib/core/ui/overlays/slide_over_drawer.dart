@@ -14,6 +14,7 @@ class SlideOverDrawer extends StatelessWidget {
     this.onClose,
     this.closeSemanticLabel = 'Close',
     this.padding = const EdgeInsets.all(Spacing.lg),
+    this.fillViewport = false,
   });
 
   static const double minDrawerWidth = 440;
@@ -30,6 +31,7 @@ class SlideOverDrawer extends StatelessWidget {
   final VoidCallback? onClose;
   final String closeSemanticLabel;
   final EdgeInsetsGeometry padding;
+  final bool fillViewport;
 
   static Future<T?> show<T>({
     required BuildContext context,
@@ -42,6 +44,7 @@ class SlideOverDrawer extends StatelessWidget {
     VoidCallback? onClose,
     String closeSemanticLabel = 'Close',
     EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.lg),
+    bool fillViewport = false,
   }) {
     final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
     Widget buildDrawer(BuildContext drawerContext) => SlideOverDrawer(
@@ -53,6 +56,7 @@ class SlideOverDrawer extends StatelessWidget {
       onClose: onClose ?? () => Navigator.of(drawerContext).maybePop(),
       closeSemanticLabel: closeSemanticLabel,
       padding: padding,
+      fillViewport: fillViewport,
       child: child,
     );
 
@@ -131,7 +135,24 @@ class SlideOverDrawer extends StatelessWidget {
         header,
         const Divider(height: 1, color: PosColors.outlineVariant),
         Expanded(
-          child: SingleChildScrollView(padding: padding, child: child),
+          child: fillViewport
+              ? LayoutBuilder(
+                  builder: (context, constraints) {
+                    final resolvedPadding = padding.resolve(Directionality.of(context));
+                    final minHeight = (constraints.maxHeight - resolvedPadding.vertical).clamp(
+                      0.0,
+                      double.infinity,
+                    );
+                    return SingleChildScrollView(
+                      padding: resolvedPadding,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: minHeight),
+                        child: child,
+                      ),
+                    );
+                  },
+                )
+              : SingleChildScrollView(padding: padding, child: child),
         ),
         if (footerWidget != null) ...[
           const Divider(height: 1, color: PosColors.outlineVariant),

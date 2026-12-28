@@ -545,13 +545,12 @@ class TopStatusBar extends StatelessWidget {
     );
 
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Flexible(child: identityTrigger),
         if (statusPills.isNotEmpty) ...<Widget>[
           const SizedBox(width: Spacing.md),
-          Expanded(
-            child: Align(alignment: Alignment.centerRight, child: wrappedPills),
-          ),
+          Flexible(child: wrappedPills),
         ],
       ],
     );
