@@ -50,7 +50,7 @@ class IosSwitch extends StatelessWidget {
                   curve: Motion.stateChangeCurve,
                   width: 48,
                   height: 28,
-                  padding: const EdgeInsets.all(2),
+                  padding: const EdgeInsets.all(Spacing.xxs),
                   decoration: BoxDecoration(color: trackColor, borderRadius: Radii.pillRadius),
                   child: AnimatedAlign(
                     duration: Motion.stateChange,

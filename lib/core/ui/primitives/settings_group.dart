@@ -32,14 +32,7 @@ class SettingsGroup extends StatelessWidget {
             padding: const EdgeInsets.only(left: Spacing.md, right: Spacing.md, bottom: Spacing.sm),
             child: Semantics(
               header: true,
-              child: Text(
-                sectionHeader.toUpperCase(),
-                style: PosTypography.labelSm.copyWith(
-                  fontSize: 11,
-                  letterSpacing: 0.6,
-                  color: PosColors.onSurfaceVariant,
-                ),
-              ),
+              child: Text(sectionHeader.toUpperCase(), style: PosTypography.overline),
             ),
           ),
         ],

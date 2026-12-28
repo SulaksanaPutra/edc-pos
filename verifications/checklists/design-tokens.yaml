@@ -28,9 +28,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_typography_tokens.dart
-    question: "Are feature screens free of raw TextStyle(fontSize: ...) declarations?"
+    question: "Are all files in lib/** outside tokens.dart free of raw fontSize: declarations (including TextStyle and copyWith)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_typography_tokens.dart"
-    anti_gaming_note: "Requires PosTypography.* or Theme.of(context).textTheme across lib/features/**."
+    anti_gaming_note: "Requires PosTypography.* tokens across both lib/core/ui/** and lib/features/**."
 
   - id: TOK-04
     constraint: must_have
@@ -79,3 +79,27 @@ criteria:
     question: "Do all explicit icon sizes across `lib/` use `PosIconSize.*` tokens instead of raw numeric literals?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_icon_size_tokens.dart"
     anti_gaming_note: "Bans raw numeric size: on Icon(...) and iconSize: outside tokens.dart so icon sizing stays standardized."
+
+  - id: TOK-10
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/tokens/verify_typography_pairings.dart
+    question: "Do components obey typography hierarchy and container-size pairing rules (no display/headlineLg in compact controls or rows, no displayLg+headlineLg mixing, overline restricted to SettingsGroup)?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_typography_pairings.dart"
+    anti_gaming_note: "Enforces docs/design/edc_pos_design_system.md typography hierarchy across primitives and feature row widgets."
+
+  - id: TOK-11
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/tokens/verify_spacing_tokens.dart
+    question: "Do all visual gaps, padding, and Wrap spacing values across `lib/` use `Spacing.*` tokens instead of raw numeric literals?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_spacing_tokens.dart"
+    anti_gaming_note: "Bans raw non-zero numbers in EdgeInsets.*, pure gap SizedBox, and spacing/runSpacing (excluding scrollPadding keyboard clearance)."
+
+  - id: TOK-12
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/tokens/verify_semantic_container_pairs.dart
+    question: "Do tonal and solid semantic containers pair matching text, icon, and border colors from the same semantic tone?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_semantic_container_pairs.dart"
+    anti_gaming_note: "Prevents cross-tone mismatches (e.g. error text inside warningContainer), raw base hues on pastel containers, and neutral text on solid semantic CTAs."

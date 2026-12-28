@@ -128,7 +128,7 @@ class StagingChaosCockpit extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: Spacing.xxs),
                               Text(
                                 faultDescriptions[fault] ?? '',
                                 style: PosTypography.labelMd.copyWith(

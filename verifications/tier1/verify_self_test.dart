@@ -67,6 +67,27 @@ Future<void> main() async {
       expectPass: true,
     );
 
+    // TOK-03: Zero raw fontSize: outside tokens.dart
+    await runCase(
+      name: 'TOK-03 rejects raw fontSize: in TextStyle and copyWith outside tokens.dart',
+      verifier: 'verifications/tier1/tokens/verify_typography_tokens.dart',
+      files: {
+        'lib/core/ui/primitives/a.dart': 'final s = PosTypography.labelSm.copyWith(fontSize: 11);',
+        'lib/features/pos_register/presentation/widgets/b.dart':
+            'final s = const TextStyle(fontSize: 18);',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-03 allows PosTypography tokens and fontSize inside tokens.dart',
+      verifier: 'verifications/tier1/tokens/verify_typography_tokens.dart',
+      files: {
+        'lib/core/theme/tokens.dart': 'final s = const TextStyle(fontSize: 11);',
+        'lib/core/ui/primitives/a.dart': 'final s = PosTypography.overline;',
+      },
+      expectPass: true,
+    );
+
     // TOK-07: Em-dash & USD vs Dart string interpolation
     await runCase(
       name: 'TOK-07 rejects em-dash and literal USD',
@@ -406,6 +427,89 @@ class CartState {
       files: {
         'lib/features/pos_register/presentation/widgets/a.dart':
             'final i = Icon(LucideIcons.x, size: PosIconSize.lg);',
+      },
+      expectPass: true,
+    );
+
+    // TOK-10: Typography hierarchy & container pairing rules
+    await runCase(
+      name:
+          'TOK-10 rejects displayLg in row widget, overline outside SettingsGroup, and displayLg+headlineLg pairing',
+      verifier: 'verifications/tier1/tokens/verify_typography_pairings.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/cart_line_row.dart':
+            'final s = PosTypography.displayLg;',
+        'lib/features/pos_register/presentation/widgets/bad_hero.dart':
+            'final a = PosTypography.displayLg; final b = PosTypography.headlineLg;',
+        'lib/features/pos_register/presentation/widgets/bad_overline.dart':
+            'final s = PosTypography.overline;',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-10 allows valid typography pairings and overline in SettingsGroup',
+      verifier: 'verifications/tier1/tokens/verify_typography_pairings.dart',
+      files: {
+        'lib/core/ui/primitives/settings_group.dart': 'final s = PosTypography.overline;',
+        'lib/features/pos_register/presentation/widgets/cart_line_row.dart':
+            'final s = PosTypography.titleMd;',
+        'lib/features/payment_execution/presentation/widgets/total_card.dart':
+            'final a = PosTypography.displayLg; final b = PosTypography.labelMd;',
+      },
+      expectPass: true,
+    );
+
+    // TOK-11: Spacing & gap token enforcement
+    await runCase(
+      name: 'TOK-11 rejects raw EdgeInsets, SizedBox gap, and Wrap spacing literals',
+      verifier: 'verifications/tier1/tokens/verify_spacing_tokens.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final p = EdgeInsets.all(12); final g = SizedBox(height: 8); final w = Wrap(spacing: 6);',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-11 allows Spacing.* tokens, zero literals, and scrollPadding clearance',
+      verifier: 'verifications/tier1/tokens/verify_spacing_tokens.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final p = EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: 0); '
+            'final g = SizedBox(height: Spacing.sm); '
+            'final t = PosTextField(scrollPadding: const EdgeInsets.only(bottom: 96));',
+      },
+      expectPass: true,
+    );
+
+    // TOK-12: Semantic container-to-foreground color pairing
+    await runCase(
+      name: 'TOK-12 rejects cross-tone colors inside tonal container and palette',
+      verifier: 'verifications/tier1/tokens/verify_semantic_container_pairs.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final w = DecoratedBox('
+            'decoration: BoxDecoration(color: PosColors.warningContainer), '
+            'child: Icon(LucideIcons.info, color: PosColors.onErrorContainer),);',
+        'lib/core/ui/primitives/b.dart':
+            'const p = _TonePalette('
+            'background: PosColors.successContainer, '
+            'foreground: PosColors.success,);',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-12 allows matching semantic container and foreground pairs',
+      verifier: 'verifications/tier1/tokens/verify_semantic_container_pairs.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final w = DecoratedBox('
+            'decoration: BoxDecoration(color: PosColors.warningContainer, '
+            'border: Border.all(color: PosColors.warning)), '
+            'child: Icon(LucideIcons.triangleAlert, color: PosColors.onWarningContainer),);',
+        'lib/core/ui/primitives/b.dart':
+            'const p = _TonePalette('
+            'background: PosColors.successContainer, '
+            'foreground: PosColors.onSuccessContainer,);',
       },
       expectPass: true,
     );
