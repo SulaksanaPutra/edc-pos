@@ -65,7 +65,7 @@ void main() {
 
         expect(find.text('Ledger Balanced'), findsOneWidget);
         expect(find.text('Double-Entry Verification (Balanced)'), findsNothing);
-        expect(find.text('Payment Details'), findsOneWidget);
+        expect(find.text('Amount'), findsOneWidget);
         expect(find.textContaining('op-cashier-01'), findsNothing);
         final cta = find.byKey(const ValueKey<String>('drawer-reversal-cta'));
         await tester.ensureVisible(cta);

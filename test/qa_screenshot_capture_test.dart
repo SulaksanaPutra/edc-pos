@@ -11,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
@@ -2137,43 +2138,48 @@ void main() {
       _wrapScreen(
         boundaryKey: kDetail,
         child: Scaffold(
-          backgroundColor: PosColors.surfaceSubtle,
-          body: TransactionDetailDrawer(
-            orderId: '20261201042',
-            statusLabel: 'Settled',
-            operatorId: 'op-cashier-01',
-            operatorName: 'Ayu P.',
-            timestampLabel: '27 Dec 2026 · 14:22',
-            railLabel: 'EDC Card',
-            maskedPan: '4532 •••• •••• 1188',
-            rrn: 'RRN-261227-0042',
-            authCode: 'AUTH92',
-            tid: 'AGT-9942',
-            originalMinor: 108780,
-            refundedMinor: 0,
-            availableMinor: 108780,
-            batchOpen: true,
-            ledgerLines: const <CoaLedgerLine>[
-              CoaLedgerLine(
-                accountCode: '1102',
-                accountName: 'Merchant Clearing',
-                debitMinor: 108780,
-                creditMinor: 0,
-              ),
-              CoaLedgerLine(
-                accountCode: '4100',
-                accountName: 'Gross Sales',
-                debitMinor: 0,
-                creditMinor: 98000,
-              ),
-              CoaLedgerLine(
-                accountCode: '2200',
-                accountName: 'PPN Output Tax',
-                debitMinor: 0,
-                creditMinor: 10780,
-              ),
-            ],
-            onTriggerReversal: () {},
+          backgroundColor: PosColors.scrim,
+          body: SlideOverDrawer(
+            title: 'Transaction Details',
+            onClose: () {},
+            child: TransactionDetailDrawer(
+              orderId: '20261201042',
+              statusLabel: 'Settled',
+              operatorId: 'op-cashier-01',
+              operatorName: 'Ayu P.',
+              timestampLabel: '27 Dec 2026 · 14:22',
+              railLabel: 'EDC Card',
+              maskedPan: '4532 •••• •••• 1188',
+              rrn: 'RRN-261227-0042',
+              authCode: 'AUTH92',
+              tid: 'AGT-9942',
+              originalMinor: 108780,
+              refundedMinor: 0,
+              availableMinor: 108780,
+              batchOpen: true,
+              isEmbeddedInDrawer: true,
+              ledgerLines: const <CoaLedgerLine>[
+                CoaLedgerLine(
+                  accountCode: '1102',
+                  accountName: 'Merchant Clearing',
+                  debitMinor: 108780,
+                  creditMinor: 0,
+                ),
+                CoaLedgerLine(
+                  accountCode: '4100',
+                  accountName: 'Gross Sales',
+                  debitMinor: 0,
+                  creditMinor: 98000,
+                ),
+                CoaLedgerLine(
+                  accountCode: '2200',
+                  accountName: 'PPN Output Tax',
+                  debitMinor: 0,
+                  creditMinor: 10780,
+                ),
+              ],
+              onTriggerReversal: () {},
+            ),
           ),
         ),
       ),

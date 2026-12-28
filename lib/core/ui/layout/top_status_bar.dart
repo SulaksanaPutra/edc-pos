@@ -634,11 +634,24 @@ class TopStatusBar extends StatelessWidget {
 
   Widget _buildSupervisorConsole({required bool isCompact}) {
     final batchLabel = isBatchOpen ? 'Batch #$batchNumber · Open' : 'Batch #$batchNumber · Settled';
-    final batchPill = StatusPill(
+    final batchMeta = Row(
       key: const ValueKey<String>('supervisor-batch-pill'),
-      label: batchLabel,
-      tone: isBatchOpen ? StatusTone.ready : StatusTone.neutral,
-      isLive: true,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        const SizedBox(
+          height: Spacing.lg,
+          child: VerticalDivider(width: Spacing.xs, thickness: 1, color: PosColors.outlineVariant),
+        ),
+        const SizedBox(width: Spacing.sm),
+        Flexible(
+          child: Text(
+            batchLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
+          ),
+        ),
+      ],
     );
 
     final backButton = _HeaderBackButton(
@@ -667,16 +680,7 @@ class TopStatusBar extends StatelessWidget {
             children: <Widget>[
               backButton,
               const SizedBox(width: Spacing.xs),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: PosTypography.titleMd,
-                ),
-              ),
-              const SizedBox(width: Spacing.xs),
-              Flexible(child: batchPill),
+              Flexible(child: batchMeta),
             ],
           ),
           if (tabs.isNotEmpty) ...<Widget>[const SizedBox(height: Spacing.xs), tabControl],
@@ -687,29 +691,12 @@ class TopStatusBar extends StatelessWidget {
     return Row(
       children: <Widget>[
         backButton,
-        const SizedBox(width: Spacing.sm),
-        Flexible(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: PosTypography.titleMd,
-          ),
-        ),
+        const SizedBox(width: Spacing.xs),
+        Expanded(child: batchMeta),
         if (tabs.isNotEmpty) ...<Widget>[
           const SizedBox(width: Spacing.md),
-          Expanded(
-            flex: 2,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: tabControl,
-              ),
-            ),
-          ),
+          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: tabControl),
         ],
-        const SizedBox(width: Spacing.md),
-        batchPill,
       ],
     );
   }

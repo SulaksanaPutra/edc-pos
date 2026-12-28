@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -83,12 +84,14 @@ import 'package:pos/features/pos_register/presentation/widgets/self_checkout_ass
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
@@ -1624,6 +1627,59 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
     });
   }
 
+  Future<void> _openTransactionDetail(TransactionHistoryEntry entry) async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final ledgerEntries = await wal.getLedgerEntriesForOrder(entry.orderId);
+    if (!mounted) {
+      return;
+    }
+
+    final ledgerLines = ledgerEntries
+        .map((LedgerEntry line) {
+          final parts = line.accountCode.code.split('-');
+          final code = parts.first;
+          final name = parts.length > 1 ? parts.sublist(1).join(' ') : line.accountCode.code;
+          return CoaLedgerLine(
+            accountCode: code,
+            accountName: name,
+            debitMinor: line.debitMinor,
+            creditMinor: line.creditMinor,
+          );
+        })
+        .toList(growable: false);
+
+    final operatorId = widget.coordinator.operatorId;
+    final operatorName = widget.coordinator.activeOperator?.shortName;
+    final terminalId = widget.coordinator.terminalConfig?.terminalId ?? '-';
+    final isVoided = entry.statusLabel == 'Voided';
+    final refundedMinor = isVoided ? entry.amountMinor : 0;
+    final availableMinor = entry.amountMinor - refundedMinor;
+
+    await SlideOverDrawer.show<void>(
+      context: context,
+      title: 'Transaction Details',
+      child: TransactionDetailDrawer(
+        orderId: entry.orderId,
+        statusLabel: entry.statusLabel,
+        operatorId: operatorId,
+        operatorName: operatorName,
+        timestampLabel: entry.timestampLabel,
+        railLabel: entry.railLabel,
+        maskedPan: entry.maskedPan,
+        rrn: entry.rrn,
+        authCode: entry.authCode,
+        tid: terminalId,
+        originalMinor: entry.amountMinor,
+        refundedMinor: refundedMinor,
+        availableMinor: availableMinor,
+        batchOpen: widget.coordinator.activeShift?.batchStatus != BatchStatus.settled,
+        ledgerLines: ledgerLines,
+        isEmbeddedInDrawer: true,
+        onTriggerReversal: () => Navigator.of(context).maybePop(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final batchNum = widget.coordinator.activeShift?.batchNumber ?? 1;
@@ -1641,7 +1697,7 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
         selectedStatus: _historyStatus,
         onSearchChanged: (value) => setState(() => _historyQuery = value),
         onStatusSelected: (value) => setState(() => _historyStatus = value),
-        onSelectEntry: (_) {},
+        onSelectEntry: (entry) => unawaited(_openTransactionDetail(entry)),
         onOpenReceiptQrScan: () {},
       ),
       SupervisorTab.endOfDay => EndOfDayReconciliationView(

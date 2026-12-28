@@ -3,6 +3,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 
@@ -24,6 +25,7 @@ class TransactionDetailDrawer extends StatelessWidget {
     required this.ledgerLines,
     required this.onTriggerReversal,
     this.operatorName,
+    this.isEmbeddedInDrawer = false,
     super.key,
   });
 
@@ -31,6 +33,7 @@ class TransactionDetailDrawer extends StatelessWidget {
   final String statusLabel;
   final String operatorId;
   final String? operatorName;
+  final bool isEmbeddedInDrawer;
   final String timestampLabel;
   final String railLabel;
   final String maskedPan;
@@ -66,6 +69,17 @@ class TransactionDetailDrawer extends StatelessWidget {
     return trimmedId;
   }
 
+  StatusTone get _statusTone {
+    final normalized = statusLabel.toLowerCase();
+    if (normalized == 'settled') {
+      return StatusTone.ready;
+    }
+    if (normalized.contains('refund') || normalized == 'unsettled') {
+      return StatusTone.warning;
+    }
+    return StatusTone.neutral;
+  }
+
   bool _hasValue(String value) {
     final trimmed = value.trim();
     return trimmed.isNotEmpty && trimmed != '-';
@@ -76,152 +90,179 @@ class TransactionDetailDrawer extends StatelessWidget {
     final totalDebit = ledgerLines.fold<int>(0, (sum, line) => sum + line.debitMinor);
     final totalCredit = ledgerLines.fold<int>(0, (sum, line) => sum + line.creditMinor);
     final balanced = totalDebit == totalCredit;
-    final detailRows = <(String, String)>[
-      if (_hasValue(railLabel)) ('Method', railLabel),
-      if (_hasValue(maskedPan)) ('Card', maskedPan),
-      if (_hasValue(rrn)) ('Reference', rrn),
-      if (_hasValue(authCode)) ('Auth Code', authCode),
-      if (_hasValue(tid)) ('Terminal', tid),
+    final hasRefundActivity = refundedMinor > 0;
+
+    final detailRows = <(String, String, bool)>[
+      if (_hasValue(_displayOperator)) ('Cashier', _displayOperator, false),
+      if (_hasValue(timestampLabel)) ('Time', timestampLabel, true),
+      if (_hasValue(railLabel)) ('Method', railLabel, false),
+      if (_hasValue(maskedPan)) ('Card', maskedPan, true),
+      if (_hasValue(rrn)) ('Reference', rrn, true),
+      if (_hasValue(authCode)) ('Auth Code', authCode, true),
+      if (_hasValue(tid)) ('Terminal', tid, true),
     ];
+
+    final summaryHeader = Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            'Order $orderId',
+            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+          ),
+        ),
+        const SizedBox(width: Spacing.sm),
+        StatusPill(label: statusLabel, tone: _statusTone, showDot: false),
+      ],
+    );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (isEmbeddedInDrawer)
+          summaryHeader
+        else
+          SurfaceCard(padding: const EdgeInsets.all(Spacing.xl), child: summaryHeader),
+        if (hasRefundActivity) ...<Widget>[
+          const SizedBox(height: Spacing.md),
+          InsetContainer(
+            tone: InsetContainerTone.warning,
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: _RefundMetric(
+                    label: 'Refunded',
+                    amountMinor: refundedMinor,
+                    foregroundColor: PosColors.onWarningContainer,
+                  ),
+                ),
+                const SizedBox(width: Spacing.md),
+                Expanded(
+                  child: _RefundMetric(
+                    label: 'Available',
+                    amountMinor: availableMinor,
+                    foregroundColor: PosColors.onWarningContainer,
+                    alignEnd: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: Spacing.lg),
+        InsetContainer(
+          hasBorder: true,
+          padding: const EdgeInsets.all(Spacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text(
+                    'Amount',
+                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
+                  ),
+                  const SizedBox(width: Spacing.md),
+                  CurrencyText(
+                    amountMinor: originalMinor,
+                    style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
+                  ),
+                ],
+              ),
+              for (var i = 0; i < detailRows.length; i++) ...<Widget>[
+                const Divider(color: PosColors.outlineVariant, height: Spacing.lg),
+                _DetailRow(
+                  label: detailRows[i].$1,
+                  value: detailRows[i].$2,
+                  isMonospace: detailRows[i].$3,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: Spacing.md),
+        SurfaceCard(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
+          child: ExpansionTile(
+            key: const ValueKey<String>('drawer-coa-disclosure'),
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: Spacing.md),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            title: Text(
+              balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',
+              style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
+            ),
+            children: <Widget>[
+              for (final line in ledgerLines)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          '${line.accountCode} ${line.accountName}',
+                          style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+                        ),
+                      ),
+                      const SizedBox(width: Spacing.sm),
+                      CurrencyText(
+                        amountMinor: line.debitMinor > 0 ? line.debitMinor : line.creditMinor,
+                        style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Spacing.lg),
+        PrimaryButton(
+          key: const ValueKey<String>('drawer-reversal-cta'),
+          label: batchOpen ? 'Void Transaction' : 'Issue Refund',
+          onPressed: availableMinor > 0 ? onTriggerReversal : null,
+        ),
+      ],
+    );
+
+    if (isEmbeddedInDrawer) {
+      return content;
+    }
 
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Spacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SurfaceCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Order #$orderId · $statusLabel',
-                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    CurrencyText(
-                      amountMinor: originalMinor,
-                      style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    Text(
-                      '$_displayOperator · $timestampLabel',
-                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              if (detailRows.isNotEmpty) ...<Widget>[
-                const SizedBox(height: Spacing.sm),
-                InsetContainer(
-                  hasBorder: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Text(
-                        'Payment Details',
-                        style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                      ),
-                      const SizedBox(height: Spacing.sm),
-                      for (var i = 0; i < detailRows.length; i++) ...<Widget>[
-                        _DetailRow(label: detailRows[i].$1, value: detailRows[i].$2),
-                        if (i < detailRows.length - 1) const SizedBox(height: Spacing.xs),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: Spacing.sm),
-              InsetContainer(
-                hasBorder: true,
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: _RefundMetric(label: 'Original', amountMinor: originalMinor),
-                    ),
-                    Expanded(
-                      child: _RefundMetric(label: 'Refunded', amountMinor: refundedMinor),
-                    ),
-                    Expanded(
-                      child: _RefundMetric(label: 'Available', amountMinor: availableMinor),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Spacing.sm),
-              SurfaceCard(
-                child: ExpansionTile(
-                  key: const ValueKey<String>('drawer-coa-disclosure'),
-                  title: Text(
-                    balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',
-                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                  ),
-                  children: <Widget>[
-                    for (final line in ledgerLines)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.sm,
-                          vertical: Spacing.xs,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                '${line.accountCode} ${line.accountName}',
-                                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
-                              ),
-                            ),
-                            CurrencyText(
-                              amountMinor: line.debitMinor > 0 ? line.debitMinor : line.creditMinor,
-                              style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Spacing.md),
-              PrimaryButton(
-                key: const ValueKey<String>('drawer-reversal-cta'),
-                label: batchOpen ? 'Void Transaction' : 'Issue Refund',
-                onPressed: availableMinor > 0 ? onTriggerReversal : null,
-              ),
-            ],
-          ),
-        ),
+        child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.xl), child: content),
       ),
     );
   }
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+  const _DetailRow({required this.label, required this.value, required this.isMonospace});
 
   final String label;
   final String value;
+  final bool isMonospace;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
+        Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
+        const SizedBox(width: Spacing.md),
         Expanded(
-          child: Text(
-            label,
-            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
-          ),
-        ),
-        const SizedBox(width: Spacing.sm),
-        Flexible(
-          flex: 2,
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
+            style: PosTypography.bodyMd.copyWith(
+              color: PosColors.onSurface,
+              fontWeight: FontWeight.w500,
+              fontFeatures: isMonospace ? PosTypography.tabularFeatures : null,
+            ),
           ),
         ),
       ],
@@ -230,21 +271,28 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _RefundMetric extends StatelessWidget {
-  const _RefundMetric({required this.label, required this.amountMinor});
+  const _RefundMetric({
+    required this.label,
+    required this.amountMinor,
+    required this.foregroundColor,
+    this.alignEnd = false,
+  });
 
   final String label;
   final int amountMinor;
+  final Color foregroundColor;
+  final bool alignEnd;
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant)),
-        const SizedBox(height: Spacing.xs),
+        Text(label, style: PosTypography.labelSm.copyWith(color: foregroundColor)),
+        const SizedBox(height: Spacing.xxs),
         CurrencyText(
           amountMinor: amountMinor,
-          style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
+          style: PosTypography.labelLg.copyWith(color: foregroundColor),
         ),
       ],
     );

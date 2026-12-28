@@ -4,12 +4,11 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/search_field.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 
-class TransactionHistoryView extends StatelessWidget {
+class TransactionHistoryView extends StatefulWidget {
   const TransactionHistoryView({
     required this.entries,
     required this.searchQuery,
@@ -20,6 +19,8 @@ class TransactionHistoryView extends StatelessWidget {
     required this.onOpenReceiptQrScan,
     super.key,
   });
+
+  static const double _maxContentWidth = 820;
 
   static const List<String> statuses = <String>[
     'All',
@@ -37,6 +38,36 @@ class TransactionHistoryView extends StatelessWidget {
   final ValueChanged<TransactionHistoryEntry> onSelectEntry;
   final VoidCallback onOpenReceiptQrScan;
 
+  @override
+  State<TransactionHistoryView> createState() => _TransactionHistoryViewState();
+}
+
+class _TransactionHistoryViewState extends State<TransactionHistoryView> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.text = widget.searchQuery;
+  }
+
+  @override
+  void didUpdateWidget(covariant TransactionHistoryView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.searchQuery != _searchController.text) {
+      _searchController.value = TextEditingValue(
+        text: widget.searchQuery,
+        selection: TextSelection.collapsed(offset: widget.searchQuery.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   String _subtitleFor(TransactionHistoryEntry entry) {
     final parts = <String>[];
     final cleanRrn = entry.rrn.trim();
@@ -53,113 +84,99 @@ class TransactionHistoryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = entries
-        .where((entry) => entry.matches(query: searchQuery, statusFilter: selectedStatus))
+    final filtered = widget.entries
+        .where(
+          (entry) => entry.matches(query: widget.searchQuery, statusFilter: widget.selectedStatus),
+        )
         .toList(growable: false);
 
     return Padding(
-      padding: const EdgeInsets.all(Spacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SurfaceCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: PosTextField(
-                        key: const ValueKey<String>('history-search-field'),
-                        initialValue: searchQuery,
-                        labelText: 'Search Order ID, ref, or card last 4',
-                        onChanged: onSearchChanged,
-                        scrollPadding: const EdgeInsets.only(bottom: 120),
-                      ),
+      padding: const EdgeInsets.all(Spacing.xl),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: TransactionHistoryView._maxContentWidth),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SearchField(
+                key: const ValueKey<String>('history-search-field'),
+                controller: _searchController,
+                hintText: 'Search Order ID, ref, or card last 4',
+                onChanged: widget.onSearchChanged,
+                onScanTap: widget.onOpenReceiptQrScan,
+                scanButtonKey: const ValueKey<String>('history-qr-scan-btn'),
+                scanSemanticLabel: 'Scan receipt QR code',
+              ),
+              const SizedBox(height: Spacing.sm),
+              Wrap(
+                spacing: Spacing.sm,
+                runSpacing: Spacing.xs,
+                children: <Widget>[
+                  for (final status in TransactionHistoryView.statuses)
+                    PosFilterChip(
+                      key: ValueKey<String>('history-status-$status'),
+                      label: status,
+                      selected: status == widget.selectedStatus,
+                      onSelected: (_) => widget.onStatusSelected(status),
                     ),
-                    const SizedBox(width: Spacing.sm),
-                    SecondaryButton(
-                      key: const ValueKey<String>('history-qr-scan-btn'),
-                      label: 'Scan QR',
-                      leadingIcon: LucideIcons.scanQrCode,
-                      onPressed: onOpenReceiptQrScan,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Spacing.sm),
-                Wrap(
-                  spacing: Spacing.xs,
-                  runSpacing: Spacing.xs,
-                  children: <Widget>[
-                    for (final status in statuses)
-                      PosFilterChip(
-                        key: ValueKey<String>('history-status-$status'),
-                        label: status,
-                        selected: status == selectedStatus,
-                        size: PosFilterChipSize.compact,
-                        onSelected: (_) => onStatusSelected(status),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Spacing.md),
-          Expanded(
-            child: filtered.isEmpty
-                ? const EmptyState(
-                    icon: LucideIcons.searchX,
-                    title: 'No matching transactions',
-                    message: 'Try a different order number, search term, or status filter.',
-                  )
-                : ListView.separated(
-                    itemCount: filtered.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: Spacing.xs),
-                    itemBuilder: (context, index) {
-                      final entry = filtered[index];
-                      return SurfaceCard(
-                        child: InkWell(
-                          key: ValueKey<String>('history-row-${entry.orderId}'),
-                          borderRadius: Radii.controlRadius,
-                          onTap: () => onSelectEntry(entry),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-                            child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: Spacing.md,
-                              runSpacing: Spacing.xs,
+                ],
+              ),
+              const SizedBox(height: Spacing.lg),
+              Expanded(
+                child: filtered.isEmpty
+                    ? const EmptyState(
+                        icon: LucideIcons.searchX,
+                        title: 'No matching transactions',
+                        message: 'Try a different order number, search term, or status filter.',
+                      )
+                    : ListView.separated(
+                        itemCount: filtered.length,
+                        separatorBuilder: (context, index) => const SizedBox(height: Spacing.sm),
+                        itemBuilder: (context, index) {
+                          final entry = filtered[index];
+                          return SurfaceCard(
+                            key: ValueKey<String>('history-row-${entry.orderId}'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Spacing.lg,
+                              vertical: Spacing.md,
+                            ),
+                            onTap: () => widget.onSelectEntry(entry),
+                            child: Row(
                               children: <Widget>[
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      'Order #${entry.orderId} · ${entry.railLabel}',
-                                      style: PosTypography.titleMd.copyWith(
-                                        color: PosColors.onSurface,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        'Order #${entry.orderId} · ${entry.railLabel}',
+                                        style: PosTypography.titleMd.copyWith(
+                                          color: PosColors.onSurface,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      _subtitleFor(entry),
-                                      style: PosTypography.bodyMd.copyWith(
-                                        color: PosColors.onSurfaceVariant,
+                                      const SizedBox(height: Spacing.xxs),
+                                      Text(
+                                        _subtitleFor(entry),
+                                        style: PosTypography.monoSm.copyWith(
+                                          color: PosColors.onSurfaceVariant,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
+                                const SizedBox(width: Spacing.md),
                                 CurrencyText(
                                   amountMinor: entry.amountMinor,
                                   style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                          );
+                        },
+                      ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
