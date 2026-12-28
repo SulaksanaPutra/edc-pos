@@ -715,6 +715,238 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000017",
+      "type": "http",
+      "documentation": "Fetch active promotional coupons for register and self-checkout",
+      "method": "get",
+      "endpoint": "v1/coupons",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000017",
+          "body": "[\n  { \"code\": \"MEMBER10\", \"label\": \"Member 10% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1000, \"minSubtotalMinor\": 0 },\n  { \"code\": \"WELCOME15\", \"label\": \"Welcome 15% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1500, \"minSubtotalMinor\": 50000 },\n  { \"code\": \"HEMAT10K\", \"label\": \"Rp 10.000 off\", \"discountType\": \"FIXED\", \"fixedAmountMinor\": 10000, \"minSubtotalMinor\": 50000 },\n  { \"code\": \"KOPI20\", \"label\": \"Coffee Promo 20% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 2000, \"minSubtotalMinor\": 0 }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Active Coupons",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000018",
+      "type": "http",
+      "documentation": "Validate and redeem a coupon or promo code for Cashier Register and Self-Checkout",
+      "method": "post",
+      "endpoint": "v1/coupons/redeem",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000118",
+          "body": "{\n  \"code\": \"MEMBER10\",\n  \"label\": \"Member 10% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1000,\n  \"minSubtotalMinor\": 0\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon MEMBER10 (10% off)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "MEMBER10",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000218",
+          "body": "{\n  \"code\": \"WELCOME15\",\n  \"label\": \"Welcome 15% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1500,\n  \"minSubtotalMinor\": 50000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon WELCOME15 (15% off, min Rp 50.000)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "WELCOME15",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000318",
+          "body": "{\n  \"code\": \"HEMAT10K\",\n  \"label\": \"Rp 10.000 off\",\n  \"discountType\": \"FIXED\",\n  \"fixedAmountMinor\": 10000,\n  \"minSubtotalMinor\": 50000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon HEMAT10K (Rp 10.000 off, min Rp 50.000)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "HEMAT10K",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000418",
+          "body": "{\n  \"code\": \"KOPI20\",\n  \"label\": \"Coffee Promo 20% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 2000,\n  \"minSubtotalMinor\": 0\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon KOPI20 (20% off)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "KOPI20",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000518",
+          "body": "{\n  \"errorCode\": \"COUPON_EXPIRED\",\n  \"errorMessage\": \"This coupon code has expired.\",\n  \"retryable\": false,\n  \"serverEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Coupon Expired",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "EXPIRED",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000618",
+          "body": "{\n  \"errorCode\": \"COUPON_NOT_FOUND\",\n  \"errorMessage\": \"Coupon code not found. Please check and try again.\",\n  \"retryable\": false,\n  \"serverEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "Coupon Not Found (Default)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -781,6 +1013,14 @@
     {
       "type": "route",
       "uuid": "10000001-0000-4000-8000-000000000016"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000017"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000018"
     }
   ],
   "proxyMode": false,

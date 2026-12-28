@@ -92,6 +92,7 @@ import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -1025,6 +1026,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           create: (_) => CartBloc(
             heldOrderDao: widget.locator<HeldOrderRepositoryPort>(),
             clock: widget.locator<DualClock>(),
+            couponPort: widget.locator.isRegistered<CouponPort>()
+                ? widget.locator<CouponPort>()
+                : null,
             shiftId: widget.coordinator.shiftId,
             operatorId: widget.coordinator.operatorId,
           )..add(const CartStarted()),

@@ -6,6 +6,7 @@ import 'package:pos/adapters/database/wal_repository_adapter.dart';
 import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
 import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
+import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
 import 'package:pos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
@@ -19,6 +20,7 @@ import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -73,7 +75,8 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(
       SelfCheckoutBffAdapter(walRepository: walRepository, clock: clock, dio: bffDio),
-    );
+    )
+    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffDio));
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

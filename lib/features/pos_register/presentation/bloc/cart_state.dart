@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
@@ -66,6 +67,9 @@ final class CartState extends Equatable {
   const CartState({
     this.items = const <CartLineItem>[],
     this.discountMode = DiscountMode.none,
+    this.appliedCoupon,
+    this.isApplyingCoupon = false,
+    this.couponErrorMessage,
     this.pricing = kEmptyCartPricing,
     this.mdrBasisPoints = 0,
     this.heldOrdersCount = 0,
@@ -77,6 +81,9 @@ final class CartState extends Equatable {
 
   final List<CartLineItem> items;
   final DiscountMode discountMode;
+  final AppliedCoupon? appliedCoupon;
+  final bool isApplyingCoupon;
+  final String? couponErrorMessage;
   final OrderPricingBreakdown pricing;
   final int mdrBasisPoints;
   final int heldOrdersCount;
@@ -98,6 +105,11 @@ final class CartState extends Equatable {
   CartState copyWith({
     List<CartLineItem>? items,
     DiscountMode? discountMode,
+    AppliedCoupon? appliedCoupon,
+    bool clearAppliedCoupon = false,
+    bool? isApplyingCoupon,
+    String? couponErrorMessage,
+    bool clearCouponErrorMessage = false,
     OrderPricingBreakdown? pricing,
     int? mdrBasisPoints,
     int? heldOrdersCount,
@@ -111,6 +123,11 @@ final class CartState extends Equatable {
     return CartState(
       items: items ?? this.items,
       discountMode: discountMode ?? this.discountMode,
+      appliedCoupon: clearAppliedCoupon ? null : (appliedCoupon ?? this.appliedCoupon),
+      isApplyingCoupon: isApplyingCoupon ?? this.isApplyingCoupon,
+      couponErrorMessage: clearCouponErrorMessage
+          ? null
+          : (couponErrorMessage ?? this.couponErrorMessage),
       pricing: pricing ?? this.pricing,
       mdrBasisPoints: mdrBasisPoints ?? this.mdrBasisPoints,
       heldOrdersCount: heldOrdersCount ?? this.heldOrdersCount,
@@ -127,6 +144,9 @@ final class CartState extends Equatable {
   List<Object?> get props => <Object?>[
     items,
     discountMode,
+    appliedCoupon,
+    isApplyingCoupon,
+    couponErrorMessage,
     pricing,
     mdrBasisPoints,
     heldOrdersCount,

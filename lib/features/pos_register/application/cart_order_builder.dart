@@ -1,3 +1,4 @@
+import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
@@ -18,6 +19,7 @@ final class CartOrderBuilder {
     required List<CartLineItem> items,
     required DiscountMode discountMode,
     required int mdrBasisPoints,
+    AppliedCoupon? appliedCoupon,
   }) {
     final subtotalMinor = items.fold<int>(0, (sum, item) => sum + item.lineTotalMinor);
     return OrderPricingCalculator.calculate(
@@ -25,6 +27,7 @@ final class CartOrderBuilder {
       discountMode: discountMode,
       hasCashTender: false,
       mdrBasisPoints: mdrBasisPoints,
+      appliedCoupon: appliedCoupon,
     );
   }
 
@@ -100,6 +103,56 @@ final class CartOrderBuilder {
           ),
         )
         .toList(growable: false);
+  }
+
+  List<CartLineItem> addCatalogItem(
+    List<CartLineItem> current,
+    String sku,
+    String name,
+    String catalogItemId,
+    int unitPriceMinor,
+  ) {
+    final existingIndex = current.indexWhere(
+      (line) => line.sku == sku && line.catalogItemId == catalogItemId,
+    );
+    final updated = List<CartLineItem>.of(current);
+    if (existingIndex >= 0) {
+      final existing = updated[existingIndex];
+      updated[existingIndex] = existing.copyWith(quantity: existing.quantity + 1);
+    } else {
+      updated.add(
+        CartLineItem(
+          id: uuid.v7(),
+          catalogItemId: catalogItemId,
+          sku: sku,
+          name: name,
+          unitPriceMinor: unitPriceMinor,
+          quantity: 1,
+        ),
+      );
+    }
+    return updated;
+  }
+
+  List<CartLineItem> incrementLineItem(List<CartLineItem> current, String lineItemId) {
+    final index = current.indexWhere((line) => line.id == lineItemId);
+    if (index < 0) return current;
+    final updated = List<CartLineItem>.of(current);
+    updated[index] = updated[index].copyWith(quantity: updated[index].quantity + 1);
+    return updated;
+  }
+
+  List<CartLineItem> decrementLineItem(List<CartLineItem> current, String lineItemId) {
+    final index = current.indexWhere((line) => line.id == lineItemId);
+    if (index < 0) return current;
+    final updated = List<CartLineItem>.of(current);
+    final item = updated[index];
+    if (item.quantity <= 1) {
+      updated.removeAt(index);
+    } else {
+      updated[index] = item.copyWith(quantity: item.quantity - 1);
+    }
+    return updated;
   }
 
   List<CartLineItem> toCartLineItems(List<OrderLineItem> rows) {

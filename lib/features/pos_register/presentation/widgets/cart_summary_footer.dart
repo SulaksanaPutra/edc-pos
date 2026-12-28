@@ -3,18 +3,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/docked_footer.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_bar.dart';
 
 class CartSummaryFooter extends StatelessWidget {
   const CartSummaryFooter({
     required this.state,
     required this.isCompact,
-    required this.onDiscountChanged,
+    required this.onRedeemCoupon,
+    required this.onRemoveCoupon,
     required this.onHoldOrder,
     required this.onSplitPayment,
     required this.onCharge,
@@ -26,7 +26,8 @@ class CartSummaryFooter extends StatelessWidget {
   final CartState state;
   final bool isCompact;
   final AccessMode accessMode;
-  final ValueChanged<DiscountMode> onDiscountChanged;
+  final ValueChanged<String> onRedeemCoupon;
+  final VoidCallback onRemoveCoupon;
   final VoidCallback? onTaxInfoPressed;
   final VoidCallback onHoldOrder;
   final VoidCallback onSplitPayment;
@@ -43,34 +44,22 @@ class CartSummaryFooter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (!isSelfCheckout) ...<Widget>[
-            Wrap(
-              spacing: Spacing.sm,
-              runSpacing: Spacing.xs,
-              children: <Widget>[
-                PosFilterChip(
-                  key: const ValueKey<String>('cart-discount-none'),
-                  label: 'None',
-                  selected: state.discountMode == DiscountMode.none,
-                  size: PosFilterChipSize.compact,
-                  onSelected: (_) => onDiscountChanged(DiscountMode.none),
-                ),
-                PosFilterChip(
-                  key: const ValueKey<String>('cart-discount-member'),
-                  label: 'Member 10%',
-                  selected: state.discountMode == DiscountMode.member10,
-                  size: PosFilterChipSize.compact,
-                  onSelected: (_) => onDiscountChanged(DiscountMode.member10),
-                ),
-              ],
-            ),
-            const SizedBox(height: Spacing.sm),
-          ],
+          CouponRedeemBar(
+            appliedCoupon: state.appliedCoupon,
+            subtotalMinor: state.subtotalMinor,
+            isApplying: state.isApplyingCoupon,
+            errorMessage: state.couponErrorMessage,
+            onApply: onRedeemCoupon,
+            onRemove: onRemoveCoupon,
+          ),
+          const SizedBox(height: Spacing.sm),
           _SummaryRow(label: 'Subtotal', amountMinor: state.subtotalMinor),
           if (state.discountMinor > 0) ...<Widget>[
             const SizedBox(height: Spacing.xs),
             _SummaryRow(
-              label: 'Discount (10%)',
+              label: state.appliedCoupon != null
+                  ? 'Coupon (${state.appliedCoupon!.code})'
+                  : 'Discount (10%)',
               amountMinor: -state.discountMinor,
               valueColor: PosColors.onSuccessContainer,
             ),
