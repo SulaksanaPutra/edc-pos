@@ -87,7 +87,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
           OpeningFloatCard(
             openingFloatMinor: state.openingFloatMinor,
             defaultFloatMinor: state.defaultFloatMinor,
-            priorDropMinor: state.effectivePriorDropMinor,
+            priorDropMinor: state.priorDropMinor,
             onSelectDefault: onSelectDefaultFloat,
             onSelectPriorDrop: onSelectPriorDropFloat,
             onCustomFloatChanged: onCustomFloatChanged,

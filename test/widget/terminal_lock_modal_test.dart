@@ -89,6 +89,9 @@ final class _NoopWal implements WalRepositoryPort {
   Future<List<PaymentLeg>> getUnresolvedLegs() async => const <PaymentLeg>[];
   @override
   Future<void> saveEodReconciliation(EodReconciliation reconciliation) async {}
+
+  @override
+  Future<EodReconciliation?> getLatestEodReconciliation() async => null;
   @override
   Future<void> saveExceptionEvent(ExceptionEvent event) async {}
   @override

@@ -57,5 +57,6 @@ abstract interface class WalRepositoryPort {
   Future<void> saveExceptionEvent(ExceptionEvent event);
   Future<List<ExceptionEvent>> getOpenExceptions();
   Future<void> saveEodReconciliation(EodReconciliation reconciliation);
+  Future<EodReconciliation?> getLatestEodReconciliation();
   Future<void> checkpointWalTruncate();
 }

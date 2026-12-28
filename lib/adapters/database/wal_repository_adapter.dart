@@ -104,5 +104,8 @@ class WalRepositoryImpl implements WalRepositoryPort {
       _dao.saveEodReconciliation(reconciliation);
 
   @override
+  Future<EodReconciliation?> getLatestEodReconciliation() => _dao.getLatestEodReconciliation();
+
+  @override
   Future<void> checkpointWalTruncate() => _database.checkpointWalTruncate();
 }
