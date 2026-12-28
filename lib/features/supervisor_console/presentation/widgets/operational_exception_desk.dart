@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
@@ -13,6 +12,8 @@ class OperationalExceptionDesk extends StatelessWidget {
     required this.onRequestSupervisorAction,
     super.key,
   });
+
+  static const double _maxContentWidth = 820;
 
   final List<ExceptionDeskItem> items;
   final ValueChanged<ExceptionDeskItem> onRequestSupervisorAction;
@@ -52,49 +53,57 @@ class OperationalExceptionDesk extends StatelessWidget {
         .replaceAll(RegExp(r'\bLeg 2\b', caseSensitive: false), 'second payment');
   }
 
-  Widget _buildExceptionCard(ExceptionDeskItem item) {
+  Widget _buildExceptionCard(ExceptionDeskItem item, {required bool stretchActionToBottom}) {
     return SurfaceCard(
       key: ValueKey<String>('exception-card-${item.exceptionId}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: Spacing.sm,
-            runSpacing: Spacing.xs,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                '${_displayTitle(item.exceptionType)} · #${item.orderId}',
-                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _displayTitle(item.exceptionType),
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                    ),
+                    const SizedBox(height: Spacing.xxs),
+                    Text(
+                      'Order ${item.orderId}',
+                      style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: Spacing.md),
               CurrencyText(
                 amountMinor: item.amountMinor,
                 style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
               ),
             ],
           ),
-          const SizedBox(height: Spacing.xs),
+          const SizedBox(height: Spacing.sm),
           Text(
             _displaySummary(item.summary),
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
           if (item.exceptionType == 'lateQris' && item.targetOrderAlreadyPaid) ...<Widget>[
-            const SizedBox(height: Spacing.sm),
+            const SizedBox(height: Spacing.md),
             const CalloutBanner(
               tone: CalloutTone.warning,
               title: 'Double-Payment Guard Active',
               message: 'Order is already paid. Use Auto-Refund with Supervisor PIN.',
             ),
           ],
-          const SizedBox(height: Spacing.md),
-          Align(
-            alignment: Alignment.centerRight,
-            child: PrimaryButton(
-              key: ValueKey<String>('exception-cta-${item.exceptionId}'),
-              label: item.primaryActionLabel,
-              onPressed: () => onRequestSupervisorAction(item),
-            ),
+          if (stretchActionToBottom) const Spacer(),
+          const SizedBox(height: Spacing.lg),
+          PrimaryButton(
+            key: ValueKey<String>('exception-cta-${item.exceptionId}'),
+            label: item.primaryActionLabel,
+            onPressed: () => onRequestSupervisorAction(item),
           ),
         ],
       ),
@@ -104,41 +113,61 @@ class OperationalExceptionDesk extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Spacing.md),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
-          final twoColWidth = (constraints.maxWidth - Spacing.md) / 2;
+      padding: const EdgeInsets.all(Spacing.xl),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (items.isEmpty) {
+                return const CalloutBanner(
+                  tone: CalloutTone.success,
+                  title: 'All Exceptions Resolved',
+                  message: 'No open anomalies remain for this shift.',
+                );
+              }
 
-          if (items.isEmpty) {
-            return const CalloutBanner(
-              tone: CalloutTone.success,
-              title: 'All Exceptions Resolved',
-              message: 'No open anomalies remain for this shift.',
-            );
-          }
+              final useTwoColumns = constraints.maxWidth >= 600;
+              if (useTwoColumns) {
+                final rows = <Widget>[];
+                for (var i = 0; i < items.length; i += 2) {
+                  final first = items[i];
+                  final second = i + 1 < items.length ? items[i + 1] : null;
+                  if (i > 0) {
+                    rows.add(const SizedBox(height: Spacing.md));
+                  }
+                  rows.add(
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(child: _buildExceptionCard(first, stretchActionToBottom: true)),
+                          const SizedBox(width: Spacing.md),
+                          Expanded(
+                            child: second == null
+                                ? const SizedBox.shrink()
+                                : _buildExceptionCard(second, stretchActionToBottom: true),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+              }
 
-          if (isTablet) {
-            return Wrap(
-              spacing: Spacing.md,
-              runSpacing: Spacing.md,
-              children: <Widget>[
-                for (final item in items)
-                  SizedBox(width: twoColWidth, child: _buildExceptionCard(item)),
-              ],
-            );
-          }
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (final item in items) ...<Widget>[
-                _buildExceptionCard(item),
-                const SizedBox(height: Spacing.sm),
-              ],
-            ],
-          );
-        },
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (var i = 0; i < items.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(height: Spacing.md),
+                    _buildExceptionCard(items[i], stretchActionToBottom: false),
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

@@ -14,6 +14,7 @@ class SearchField extends StatefulWidget {
     this.onSubmitted,
     this.onClear,
     this.onScanTap,
+    this.scanButtonKey = const ValueKey<String>('pos-search-field-scan'),
     this.scanSemanticLabel = 'Scan barcode or QR code',
     this.height = 52,
     this.enabled = true,
@@ -26,6 +27,7 @@ class SearchField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
   final VoidCallback? onScanTap;
+  final Key scanButtonKey;
   final String scanSemanticLabel;
   final double height;
   final bool enabled;
@@ -174,7 +176,7 @@ class _SearchFieldState extends State<SearchField> {
               borderRadius: Radii.controlRadius,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                key: const ValueKey<String>('pos-search-field-scan'),
+                key: widget.scanButtonKey,
                 onTap: widget.enabled ? onScanTap : null,
                 borderRadius: Radii.controlRadius,
                 child: const SizedBox(

@@ -22,6 +22,8 @@ class EndOfDayReconciliationView extends StatelessWidget {
     super.key,
   });
 
+  static const double _maxContentWidth = 820;
+
   final int batchNumber;
   final int localWalTotalMinor;
   final int edcBatchTotalMinor;
@@ -37,131 +39,142 @@ class EndOfDayReconciliationView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cashDeltaMinor = countedCashMinor - expectedCashMinor;
     final cleanMatch = netVarianceMinor == 0 && missingRrns.isEmpty && cashDeltaMinor == 0;
+    final isCashBalanced = cashDeltaMinor == 0;
+    final differenceTone = isCashBalanced ? InsetContainerTone.success : InsetContainerTone.warning;
+    final differenceColor = isCashBalanced
+        ? PosColors.onSuccessContainer
+        : PosColors.onWarningContainer;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Spacing.md),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
-          final kpiCards = <Widget>[
-            _SourceSummaryCard(label: 'Register Total', amountMinor: localWalTotalMinor),
-            _SourceSummaryCard(label: 'Card Terminal Total', amountMinor: edcBatchTotalMinor),
-            _SourceSummaryCard(label: 'Bank Settlement Total', amountMinor: acquirerTotalMinor),
-          ];
+      padding: const EdgeInsets.all(Spacing.xl),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isTablet =
+                  ResponsiveScaffold.isTabletWidth(constraints.maxWidth) ||
+                  constraints.maxWidth >= 600;
+              final kpiCards = <Widget>[
+                _SourceSummaryCard(label: 'Register Total', amountMinor: localWalTotalMinor),
+                _SourceSummaryCard(label: 'Card Terminal Total', amountMinor: edcBatchTotalMinor),
+                _SourceSummaryCard(label: 'Bank Settlement Total', amountMinor: acquirerTotalMinor),
+              ];
 
-          final cashDrawerCard = InsetContainer(
-            hasBorder: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(
-                  'Cash Drawer Verification',
-                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                ),
-                const SizedBox(height: Spacing.xs),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              final matchBanner = CalloutBanner(
+                key: const ValueKey<String>('eod-reconciliation-banner'),
+                tone: cleanMatch ? CalloutTone.success : CalloutTone.warning,
+                title: cleanMatch ? 'Totals Match' : 'Totals Do Not Match',
+                message: cleanMatch
+                    ? 'Register, card terminal, and bank settlement totals match.'
+                    : 'Missing references: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
+              );
+
+              final settleButton = PrimaryButton(
+                key: const ValueKey<String>('eod-settle-batch-btn'),
+                label: 'Close Batch #$batchNumber & End Shift',
+                isExpanded: !isTablet,
+                onPressed: canSettleBatch ? onSettleBatch : null,
+              );
+
+              final cashDrawerCard = SurfaceCard(
+                padding: const EdgeInsets.all(Spacing.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      'Expected Cash',
-                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
+                      'Cash Drawer Verification',
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     ),
-                    CurrencyText(
-                      amountMinor: expectedCashMinor,
-                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      'Counted Cash',
-                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
-                    ),
-                    CurrencyText(
-                      amountMinor: countedCashMinor,
-                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text(
-                      'Difference',
-                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
-                    ),
-                    CurrencyText(
-                      amountMinor: cashDeltaMinor,
-                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-
-          final matchBanner = CalloutBanner(
-            key: const ValueKey<String>('eod-reconciliation-banner'),
-            tone: cleanMatch ? CalloutTone.success : CalloutTone.warning,
-            title: cleanMatch ? 'Totals Match' : 'Totals Do Not Match',
-            message: cleanMatch
-                ? 'Register, card terminal, and bank settlement totals match.'
-                : 'Missing references: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
-          );
-
-          final settleButton = PrimaryButton(
-            key: const ValueKey<String>('eod-settle-batch-btn'),
-            label: 'Close Batch #$batchNumber & End Shift',
-            onPressed: canSettleBatch ? onSettleBatch : null,
-          );
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (isTablet)
-                Row(
-                  children: <Widget>[
-                    Expanded(child: kpiCards[0]),
-                    const SizedBox(width: Spacing.md),
-                    Expanded(child: kpiCards[1]),
-                    const SizedBox(width: Spacing.md),
-                    Expanded(child: kpiCards[2]),
-                  ],
-                )
-              else
-                Wrap(spacing: Spacing.sm, runSpacing: Spacing.sm, children: kpiCards),
-              const SizedBox(height: Spacing.md),
-              if (isTablet)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(child: cashDrawerCard),
-                    const SizedBox(width: Spacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                    const SizedBox(height: Spacing.lg),
+                    _CashDrawerRow(label: 'Expected Cash', amountMinor: expectedCashMinor),
+                    const Divider(color: PosColors.outlineVariant, height: Spacing.section),
+                    _CashDrawerRow(label: 'Counted Cash', amountMinor: countedCashMinor),
+                    const SizedBox(height: Spacing.md),
+                    InsetContainer(
+                      tone: differenceTone,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Spacing.lg,
+                        vertical: Spacing.md,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          matchBanner,
-                          const SizedBox(height: Spacing.md),
-                          settleButton,
+                          Text(
+                            'Difference',
+                            style: PosTypography.labelLg.copyWith(color: differenceColor),
+                          ),
+                          CurrencyText(
+                            amountMinor: cashDeltaMinor,
+                            style: PosTypography.labelLg.copyWith(color: differenceColor),
+                          ),
                         ],
                       ),
                     ),
+                    const SizedBox(height: Spacing.lg),
+                    if (isTablet)
+                      Align(alignment: Alignment.centerRight, child: settleButton)
+                    else
+                      settleButton,
                   ],
-                )
-              else ...<Widget>[
-                matchBanner,
-                const SizedBox(height: Spacing.md),
-                cashDrawerCard,
-                const SizedBox(height: Spacing.md),
-                settleButton,
-              ],
-            ],
-          );
-        },
+                ),
+              );
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  matchBanner,
+                  const SizedBox(height: Spacing.lg),
+                  if (isTablet)
+                    Row(
+                      children: <Widget>[
+                        Expanded(child: kpiCards[0]),
+                        const SizedBox(width: Spacing.md),
+                        Expanded(child: kpiCards[1]),
+                        const SizedBox(width: Spacing.md),
+                        Expanded(child: kpiCards[2]),
+                      ],
+                    )
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        kpiCards[0],
+                        const SizedBox(height: Spacing.sm),
+                        kpiCards[1],
+                        const SizedBox(height: Spacing.sm),
+                        kpiCards[2],
+                      ],
+                    ),
+                  const SizedBox(height: Spacing.lg),
+                  cashDrawerCard,
+                ],
+              );
+            },
+          ),
+        ),
       ),
+    );
+  }
+}
+
+class _CashDrawerRow extends StatelessWidget {
+  const _CashDrawerRow({required this.label, required this.amountMinor});
+
+  final String label;
+  final int amountMinor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Text(label, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
+        CurrencyText(
+          amountMinor: amountMinor,
+          style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
+        ),
+      ],
     );
   }
 }
@@ -174,20 +187,17 @@ class _SourceSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 160),
-      child: SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
-            const SizedBox(height: Spacing.xs),
-            CurrencyText(
-              amountMinor: amountMinor,
-              style: PosTypography.headlineMd.copyWith(color: PosColors.onSurface),
-            ),
-          ],
-        ),
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
+          const SizedBox(height: Spacing.xs),
+          CurrencyText(
+            amountMinor: amountMinor,
+            style: PosTypography.headlineMd.copyWith(color: PosColors.onSurface),
+          ),
+        ],
       ),
     );
   }
