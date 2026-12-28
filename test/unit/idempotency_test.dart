@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/domain/fsm/idempotency_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/fsm/idempotency_guard.dart';
 
 void main() {
   group('IdempotencyGuard (FIN-05, FIN-06)', () {

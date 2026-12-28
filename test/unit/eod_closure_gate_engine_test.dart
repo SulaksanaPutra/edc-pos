@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/features/supervisor_console/application/eod_closure_gate_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/features/supervisor_console/application/eod_closure_gate_engine.dart';
 
 void main() {
   const engine = EodClosureGateEngine();

@@ -1,13 +1,13 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 
 class EdcCardExecutionScreen extends StatelessWidget {
   const EdcCardExecutionScreen({
@@ -95,7 +95,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
-          child: AegisSurfaceCard(
+          child: SurfaceCard(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,7 +106,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'EDC Card Payment',
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -115,55 +115,55 @@ class EdcCardExecutionScreen extends StatelessWidget {
                         key: const ValueKey<String>('edc-phase-badge'),
                         decoration: BoxDecoration(
                           color: _isFaultState
-                              ? AegisColors.warningContainer
-                              : AegisColors.surfaceContainer,
-                          borderRadius: AegisRadii.pillRadius,
+                              ? PosColors.warningContainer
+                              : PosColors.surfaceContainer,
+                          borderRadius: Radii.pillRadius,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: AegisSpacing.sm,
-                            vertical: AegisSpacing.xs,
+                            horizontal: Spacing.sm,
+                            vertical: Spacing.xs,
                           ),
                           child: Text(
                             _isHardLocked ? 'Locked' : 'EMV / NFC',
-                            style: AegisTypography.labelSm.copyWith(
+                            style: PosTypography.labelSm.copyWith(
                               color: _isFaultState
-                                  ? AegisColors.onWarningContainer
-                                  : AegisColors.onSurface,
+                                  ? PosColors.onWarningContainer
+                                  : PosColors.onSurface,
                             ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AegisSpacing.xs),
-                  AegisCurrencyText(
+                  const SizedBox(height: Spacing.xs),
+                  CurrencyText(
                     key: const ValueKey<String>('edc-amount-text'),
                     amountMinor: amountMinor,
-                    style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
+                    style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                   ),
-                  const SizedBox(height: AegisSpacing.md),
-                  AegisInsetContainer(
+                  const SizedBox(height: Spacing.md),
+                  InsetContainer(
                     hasBorder: true,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        AegisIconBadge(
+                        IconBadge(
                           icon: _icon,
-                          size: AegisIconBadgeSize.xl,
-                          shape: AegisIconBadgeShape.circle,
+                          size: IconBadgeSize.xl,
+                          shape: IconBadgeShape.circle,
                         ),
-                        const SizedBox(height: AegisSpacing.sm),
+                        const SizedBox(height: Spacing.sm),
                         Text(
                           _headline,
                           key: const ValueKey<String>('edc-phase-headline'),
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: AegisSpacing.xs),
+                        const SizedBox(height: Spacing.xs),
                         Text(
                           _subtitle,
-                          style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -171,36 +171,36 @@ class EdcCardExecutionScreen extends StatelessWidget {
                   ),
                   if (_sanitizedTerminalErrorMessage case final errorMessage?
                       when _showTerminalErrorBanner) ...<Widget>[
-                    const SizedBox(height: AegisSpacing.md),
-                    AegisCalloutBanner(
+                    const SizedBox(height: Spacing.md),
+                    CalloutBanner(
                       key: const ValueKey<String>('edc-fault-banner'),
-                      tone: AegisCalloutTone.warning,
+                      tone: CalloutTone.warning,
                       title: 'EDC Terminal Attention Required',
                       message: errorMessage,
                       isLiveRegion: true,
                     ),
                   ],
                   if (isVelocityLocked) ...<Widget>[
-                    const SizedBox(height: AegisSpacing.md),
-                    const AegisCalloutBanner(
+                    const SizedBox(height: Spacing.md),
+                    const CalloutBanner(
                       key: ValueKey<String>('edc-velocity-guard-banner'),
-                      tone: AegisCalloutTone.warning,
+                      tone: CalloutTone.warning,
                       title: 'Card Attempt Limit Reached',
                       message: 'More than 3 card attempts within 60 seconds. Wait before retrying.',
                       isLiveRegion: true,
                     ),
                   ],
-                  const SizedBox(height: AegisSpacing.md),
+                  const SizedBox(height: Spacing.md),
                   if (_isFaultState)
-                    AegisPrimaryButton(
+                    PrimaryButton(
                       key: const ValueKey<String>('edc-idempotent-retry-btn'),
                       label: 'Retry Card Read',
                       onPressed: isVelocityLocked || onRetryWithIdempotencyKey == null
                           ? null
                           : () => onRetryWithIdempotencyKey?.call(idempotencyKey),
                     ),
-                  if (_isFaultState) const SizedBox(height: AegisSpacing.sm),
-                  AegisSecondaryButton(
+                  if (_isFaultState) const SizedBox(height: Spacing.sm),
+                  SecondaryButton(
                     key: const ValueKey<String>('edc-cancel-btn'),
                     label: 'Cancel Transaction',
                     onPressed: _isHardLocked ? null : onCancel,

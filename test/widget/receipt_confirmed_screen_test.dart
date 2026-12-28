@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/features/receipt_offline/application/receipt_print_formatter.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 
 void main() {
   test('ReceiptPrintFormatter injects DUPLICATE header when WAL printCount >= 1', () {
@@ -39,7 +39,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: ReceiptConfirmedScreen(
                 orderId: '202612011042',
@@ -69,9 +69,9 @@ void main() {
           find.byKey(const ValueKey<String>('receipt-confirmed-hero')),
         );
         final heroDecoration = heroBox.decoration as BoxDecoration;
-        expect(heroDecoration.color, AegisColors.surfaceContainer);
-        final badge = tester.widget<AegisIconBadge>(find.byType(AegisIconBadge));
-        expect(badge.tone, AegisIconBadgeTone.successSoft);
+        expect(heroDecoration.color, PosColors.surfaceContainer);
+        final badge = tester.widget<IconBadge>(find.byType(IconBadge));
+        expect(badge.tone, IconBadgeTone.successSoft);
 
         // Single centered vertical layout across both viewports
         final heroRect = tester.getRect(
@@ -125,7 +125,7 @@ void main() {
   testWidgets('ReceiptConfirmedScreen formats printCount 0 and >1 without jargon', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: ReceiptConfirmedScreen(
             orderId: '202612012001',
@@ -144,7 +144,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: ReceiptConfirmedScreen(
             orderId: '202612012001',

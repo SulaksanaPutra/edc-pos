@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
 import 'package:flutter/services.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/ports/attestation_port.dart';
 
 class PlatformAttestationAdapter implements AttestationPort {
   PlatformAttestationAdapter({MethodChannel methodChannel = defaultMethodChannel})
     : _methodChannel = methodChannel;
 
-  static const MethodChannel defaultMethodChannel = MethodChannel('com.aegistill.pos/attestation');
+  static const MethodChannel defaultMethodChannel = MethodChannel('com.pos/attestation');
 
   final MethodChannel _methodChannel;
 

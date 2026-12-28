@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/bff_sync_adapter.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 class _StubHttpClientAdapter implements HttpClientAdapter {
   _StubHttpClientAdapter({required this.handler});
@@ -81,7 +81,7 @@ List<Map<String, Object?>> _sampleCatalog({int price = 35000, String name = 'Es 
 void main() {
   group('BffSyncAdapter', () {
     test('provisionAndSyncMasterData emits progress stages and populates SQLite', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final wal = WalRepositoryImpl(db);
       final dio = Dio(BaseOptions(baseUrl: 'http://localhost:3001'))
@@ -132,7 +132,7 @@ void main() {
     test(
       'hardRepopulateDatabase wipes shift/stale rows in FK-safe order and repopulates',
       () async {
-        final db = AegisDatabase(NativeDatabase.memory());
+        final db = PosDatabase(NativeDatabase.memory());
         addTearDown(db.close);
         final wal = WalRepositoryImpl(db);
         var catalogPrice = 35000;
@@ -190,7 +190,7 @@ void main() {
     );
 
     test('realtime sync uses SSE when available and triggers incremental sync on event', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final wal = WalRepositoryImpl(db);
       final sseController = StreamController<Uint8List>();
@@ -246,7 +246,7 @@ void main() {
     });
 
     test('realtime sync falls back to auto-polling when SSE endpoint returns 404', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final wal = WalRepositoryImpl(db);
       var catalogPrice = 35000;
@@ -290,7 +290,7 @@ void main() {
     test(
       'ensureGuestSelfCheckoutReady seeds hidden guest operator without polluting active staff',
       () async {
-        final db = AegisDatabase(NativeDatabase.memory());
+        final db = PosDatabase(NativeDatabase.memory());
         addTearDown(db.close);
         final wal = WalRepositoryImpl(db);
         final adapter = BffSyncAdapter(database: db, clock: FakeDualClock());

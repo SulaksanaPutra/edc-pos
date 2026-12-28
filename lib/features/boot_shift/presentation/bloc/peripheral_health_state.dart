@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 enum EdcConnectionState { unknown, ready, reconnecting, disconnected }
 

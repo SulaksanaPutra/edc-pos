@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
 
 class CustomAmountKeypadCubit extends Cubit<CustomAmountKeypadState> {
   CustomAmountKeypadCubit() : super(const CustomAmountKeypadState());

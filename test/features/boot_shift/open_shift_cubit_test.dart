@@ -1,18 +1,18 @@
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
 
@@ -173,7 +173,7 @@ void main() {
     await cubit.initialize();
     expect(cubit.selectOperatorByBadgePayload('badge:op-sup-01'), isTrue);
     expect(cubit.state.selectedOperator?.id, 'op-sup-01');
-    expect(cubit.selectOperatorByBadgePayload('aegistill:badge:OP-CASHIER-01'), isTrue);
+    expect(cubit.selectOperatorByBadgePayload('pos:badge:OP-CASHIER-01'), isTrue);
     expect(cubit.state.selectedOperator?.id, 'op-cashier-01');
     expect(cubit.selectOperatorByBadgePayload('op:op-sup-01'), isTrue);
     expect(cubit.state.selectedOperator?.id, 'op-sup-01');

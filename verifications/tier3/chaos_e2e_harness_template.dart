@@ -1,6 +1,6 @@
 /// UI-06 (Tier 3): Spec 00 — 19 Failure Modes E2E Chaos Graduation Matrix.
 /// Wire this list into your staging integration_test/ suite using SimulatedHalEdcAdapter & SandboxPaymentGatewayAdapter.
-const List<String> aegisTill19FailureModes = [
+const List<String> pos19FailureModes = [
   'FM-01: Power loss / battery pull mid-EDC chip read (WAL recovery on boot 01C)',
   'FM-02: Network drop during QRIS authorization (UNKNOWN_TIMEOUT -> inquiry reconciliation 03C)',
   'FM-03: Late out-of-order PENDING webhook arriving after PAID (monotonic FSM rejection)',

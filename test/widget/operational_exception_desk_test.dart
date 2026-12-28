@@ -1,8 +1,8 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/exception_desk_item.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -37,7 +37,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: OperationalExceptionDesk(
                 items: items,

@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_countdown_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/countdown_badge.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 
 class TerminalLockoutCard extends StatelessWidget {
   const TerminalLockoutCard({
@@ -40,56 +40,54 @@ class TerminalLockoutCard extends StatelessWidget {
         ? 'Try again when the timer ends.'
         : 'Too many wrong PINs. Try again in 5 minutes.';
 
-    return AegisSurfaceCard(
+    return SurfaceCard(
       key: const ValueKey<String>('terminal-lockout-card'),
-      padding: const EdgeInsets.all(AegisSpacing.xl),
+      padding: const EdgeInsets.all(Spacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Center(
-            child: AegisIconBadge(
+            child: IconBadge(
               icon: isHardLockdown ? Icons.gpp_bad_outlined : Icons.lock_clock_outlined,
-              tone: isHardLockdown
-                  ? AegisIconBadgeTone.criticalSoft
-                  : AegisIconBadgeTone.warningSoft,
-              size: AegisIconBadgeSize.xl,
-              shape: AegisIconBadgeShape.circle,
+              tone: isHardLockdown ? IconBadgeTone.criticalSoft : IconBadgeTone.warningSoft,
+              size: IconBadgeSize.xl,
+              shape: IconBadgeShape.circle,
             ),
           ),
-          const SizedBox(height: AegisSpacing.md),
-          Text(title, style: AegisTypography.headlineMd, textAlign: TextAlign.center),
-          const SizedBox(height: AegisSpacing.xs),
+          const SizedBox(height: Spacing.md),
+          Text(title, style: PosTypography.headlineMd, textAlign: TextAlign.center),
+          const SizedBox(height: Spacing.xs),
           Text(
             subtitle,
-            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: AegisSpacing.lg),
+          const SizedBox(height: Spacing.lg),
           if (!isHardLockdown) ...<Widget>[
             Center(
-              child: AegisCountdownBadge(
+              child: CountdownBadge(
                 key: const ValueKey<String>('lockout-hero-countdown'),
                 remainingMs: state.remainingMs,
-                variant: AegisCountdownVariant.hero,
-                tone: AegisCountdownTone.critical,
+                variant: CountdownVariant.hero,
+                tone: CountdownTone.critical,
                 showHoursWhenNeeded: false,
                 semanticLabel:
-                    'Lockout time remaining ${AegisCountdownBadge.formatRemainingMs(state.remainingMs, showHoursWhenNeeded: false)}',
+                    'Lockout time remaining ${CountdownBadge.formatRemainingMs(state.remainingMs, showHoursWhenNeeded: false)}',
               ),
             ),
           ] else ...<Widget>[
             if (overrideError != null) ...<Widget>[
-              AegisCalloutBanner(
+              CalloutBanner(
                 key: const ValueKey<String>('override-error-banner'),
-                tone: AegisCalloutTone.critical,
+                tone: CalloutTone.critical,
                 title: 'Override Rejected',
                 message: overrideError,
                 isLiveRegion: true,
               ),
-              const SizedBox(height: AegisSpacing.lg),
+              const SizedBox(height: Spacing.lg),
             ],
-            AegisPrimaryButton(
+            PrimaryButton(
               key: const ValueKey<String>('scan-supervisor-override-btn'),
               label: 'Scan Override QR',
               onPressed: onScanSupervisorOverrideQr,

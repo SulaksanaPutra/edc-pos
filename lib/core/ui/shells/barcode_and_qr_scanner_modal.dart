@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/domain/entities/operator.dart';
 
 enum ScannerMode { operatorBadgeScan, supervisorOverrideQr, skuScan, receiptLookupScan }
 
@@ -79,7 +79,7 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     VoidCallback? onClose,
     VoidCallback? onDone,
   }) {
-    final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
+    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
     Widget buildModal(BuildContext _) => BarcodeAndQrScannerModal(
       mode: mode,
       operators: operators,
@@ -99,7 +99,7 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
       return showDialog<ScannerResult>(
         context: context,
         barrierDismissible: !isBlocking,
-        barrierColor: AegisColors.scrim,
+        barrierColor: PosColors.scrim,
         builder: buildModal,
       );
     }
@@ -110,7 +110,7 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
       isDismissible: !isBlocking,
       enableDrag: !isBlocking,
       backgroundColor: Colors.transparent,
-      barrierColor: AegisColors.scrim,
+      barrierColor: PosColors.scrim,
       elevation: 0,
       builder: buildModal,
     );
@@ -124,7 +124,7 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
 
     final lower = trimmed.toLowerCase();
     var normalized = lower;
-    const prefixes = <String>['aegistill:badge:', 'badge:', 'op:'];
+    const prefixes = <String>['pos:badge:', 'badge:', 'op:'];
     for (final prefix in prefixes) {
       if (lower.startsWith(prefix)) {
         normalized = lower.substring(prefix.length).trim();
@@ -266,7 +266,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     if (trimmed.isEmpty) {
       setState(() {
         _feedback = const _ScanFeedback(
-          tone: AegisCalloutTone.warning,
+          tone: CalloutTone.warning,
           title: 'Code required',
           message: 'Scan a code or enter a value manually before submitting.',
         );
@@ -291,7 +291,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     if (operator == null) {
       setState(() {
         _feedback = _ScanFeedback(
-          tone: AegisCalloutTone.warning,
+          tone: CalloutTone.warning,
           title: 'Badge not recognized',
           message: 'No active operator matches "$rawPayload".',
         );
@@ -307,7 +307,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     setState(() {
       _lastResult = result;
       _feedback = _ScanFeedback(
-        tone: AegisCalloutTone.success,
+        tone: CalloutTone.success,
         title: operator.displayName,
         message: '${operator.role.wireValue} · ${operator.id}',
       );
@@ -322,7 +322,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     if (normalized == null) {
       setState(() {
         _feedback = const _ScanFeedback(
-          tone: AegisCalloutTone.warning,
+          tone: CalloutTone.warning,
           title: 'Override payload required',
           message: 'Scan or paste a signed supervisor override QR payload.',
         );
@@ -335,7 +335,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     setState(() {
       _lastResult = result;
       _feedback = _ScanFeedback(
-        tone: AegisCalloutTone.success,
+        tone: CalloutTone.success,
         title: 'Override payload captured',
         message: preview,
       );
@@ -349,7 +349,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     final result = ScannerResult(mode: widget.mode, rawPayload: rawPayload);
     setState(() {
       _lastResult = result;
-      _feedback = _ScanFeedback(tone: AegisCalloutTone.success, title: title, message: rawPayload);
+      _feedback = _ScanFeedback(tone: CalloutTone.success, title: title, message: rawPayload);
     });
     _manualController.clear();
     widget.onRawCodeSubmitted?.call(rawPayload);
@@ -378,37 +378,37 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
   Widget build(BuildContext context) {
     final feedback = _feedback;
 
-    return AegisModalSheet(
+    return ModalSheet(
       isBlocking: widget.isBlocking,
       showCloseButton: false,
-      maxWidth: AegisModalSheet.minDialogWidth,
+      maxWidth: ModalSheet.minDialogWidth,
       padding: EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _buildHeader(),
-          const Divider(height: 1, color: AegisColors.outlineVariant),
+          const Divider(height: 1, color: PosColors.outlineVariant),
           Padding(
-            padding: const EdgeInsets.all(AegisSpacing.xl),
+            padding: const EdgeInsets.all(Spacing.xl),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _buildViewfinder(),
                 if (feedback != null) ...<Widget>[
-                  const SizedBox(height: AegisSpacing.md),
-                  AegisCalloutBanner(
+                  const SizedBox(height: Spacing.md),
+                  CalloutBanner(
                     tone: feedback.tone,
                     title: feedback.title,
                     message: feedback.message,
                     isLiveRegion: true,
                   ),
                 ],
-                const SizedBox(height: AegisSpacing.md),
+                const SizedBox(height: Spacing.md),
                 _buildManualInputRow(),
-                const SizedBox(height: AegisSpacing.lg),
-                AegisPrimaryButton(label: 'Done Scanning', onPressed: _handleDone),
+                const SizedBox(height: Spacing.lg),
+                PrimaryButton(label: 'Done Scanning', onPressed: _handleDone),
               ],
             ),
           ),
@@ -419,18 +419,13 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AegisSpacing.xl,
-        AegisSpacing.md,
-        AegisSpacing.sm,
-        AegisSpacing.md,
-      ),
+      padding: const EdgeInsets.fromLTRB(Spacing.xl, Spacing.md, Spacing.sm, Spacing.md),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Text(
               _modalTitle,
-              style: AegisTypography.titleMd,
+              style: PosTypography.titleMd,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -445,9 +440,9 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               style: IconButton.styleFrom(
                 backgroundColor: _torchEnabled
-                    ? AegisColors.primaryContainer
-                    : AegisColors.surfaceSubtle,
-                foregroundColor: _torchEnabled ? AegisColors.primary : AegisColors.onSurface,
+                    ? PosColors.primaryContainer
+                    : PosColors.surfaceSubtle,
+                foregroundColor: _torchEnabled ? PosColors.primary : PosColors.onSurface,
               ),
               icon: Icon(
                 _torchEnabled ? Icons.flashlight_on_rounded : Icons.flashlight_off_outlined,
@@ -456,12 +451,12 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
             ),
           ),
           if (!widget.isBlocking) ...<Widget>[
-            const SizedBox(width: AegisSpacing.xs),
+            const SizedBox(width: Spacing.xs),
             IconButton(
               onPressed: _handleClose,
               tooltip: 'Close scanner',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(Icons.close, color: AegisColors.onSurfaceVariant),
+              icon: const Icon(Icons.close, color: PosColors.onSurfaceVariant),
             ),
           ],
         ],
@@ -476,9 +471,9 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     return AspectRatio(
       aspectRatio: 16 / 10,
       child: ClipRRect(
-        borderRadius: AegisRadii.controlRadius,
+        borderRadius: Radii.controlRadius,
         child: DecoratedBox(
-          decoration: const BoxDecoration(color: AegisColors.onSurface),
+          decoration: const BoxDecoration(color: PosColors.onSurface),
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -486,13 +481,11 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                 MobileScanner(
                   controller: controller,
                   onDetect: _handleBarcodeCapture,
-                  errorBuilder: (context, error) => AegisScannerErrorFallback(
-                    error: error,
-                    fallbackHint: _cameraErrorFallbackHint,
-                  ),
+                  errorBuilder: (context, error) =>
+                      ScannerErrorFallback(error: error, fallbackHint: _cameraErrorFallbackHint),
                 )
               else
-                const ColoredBox(color: AegisColors.onSurface),
+                const ColoredBox(color: PosColors.onSurface),
               if (widget.useMockViewfinder || controller == null)
                 _buildReticleOverlay()
               else
@@ -507,14 +500,14 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                 ),
               if (widget.useMockViewfinder && mockPayload != null)
                 Positioned(
-                  right: AegisSpacing.sm,
-                  bottom: AegisSpacing.sm,
+                  right: Spacing.sm,
+                  bottom: Spacing.sm,
                   child: Semantics(
                     button: true,
                     label: 'Simulate scan',
                     child: Material(
-                      color: AegisColors.primaryContainer,
-                      shape: const RoundedRectangleBorder(borderRadius: AegisRadii.pillRadius),
+                      color: PosColors.primaryContainer,
+                      shape: const RoundedRectangleBorder(borderRadius: Radii.pillRadius),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () => _handlePayload(mockPayload),
@@ -522,14 +515,14 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: AegisSpacing.md,
-                              vertical: AegisSpacing.sm,
+                              horizontal: Spacing.md,
+                              vertical: Spacing.sm,
                             ),
                             child: Center(
                               child: Text(
                                 'Simulate Scan',
-                                style: AegisTypography.labelSm.copyWith(
-                                  color: AegisColors.onPrimaryContainer,
+                                style: PosTypography.labelSm.copyWith(
+                                  color: PosColors.onPrimaryContainer,
                                 ),
                               ),
                             ),
@@ -549,7 +542,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
   Widget _buildReticleOverlay() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AegisSpacing.lg),
+        padding: const EdgeInsets.all(Spacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -557,33 +550,30 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
               width: 220,
               height: 108,
               child: CustomPaint(
-                painter: const _ReticlePainter(color: AegisColors.primary),
+                painter: const _ReticlePainter(color: PosColors.primary),
                 child: Center(
                   child: widget.useMockViewfinder
                       ? const Icon(
                           Icons.qr_code_scanner_rounded,
                           size: 36,
-                          color: AegisColors.surfaceSubtle,
+                          color: PosColors.surfaceSubtle,
                         )
                       : null,
                 ),
               ),
             ),
-            const SizedBox(height: AegisSpacing.md),
+            const SizedBox(height: Spacing.md),
             DecoratedBox(
               decoration: const BoxDecoration(
-                color: AegisColors.scrim,
-                borderRadius: AegisRadii.pillRadius,
+                color: PosColors.scrim,
+                borderRadius: Radii.pillRadius,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AegisSpacing.md,
-                  vertical: AegisSpacing.xs,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
                 child: Text(
                   _guideLabel,
                   textAlign: TextAlign.center,
-                  style: AegisTypography.labelSm.copyWith(color: AegisColors.onPrimary),
+                  style: PosTypography.labelSm.copyWith(color: PosColors.onPrimary),
                 ),
               ),
             ),
@@ -602,37 +592,37 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
             textInputAction: TextInputAction.done,
             scrollPadding: const EdgeInsets.only(bottom: 96),
             onSubmitted: (_) => _submitManualInput(),
-            style: AegisTypography.monoSm,
+            style: PosTypography.monoSm,
             decoration: InputDecoration(
               hintText: _manualHint,
-              hintStyle: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+              hintStyle: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
               filled: true,
-              fillColor: AegisColors.surfaceSubtle,
+              fillColor: PosColors.surfaceSubtle,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: AegisSpacing.md,
-                vertical: AegisSpacing.md,
+                horizontal: Spacing.md,
+                vertical: Spacing.md,
               ),
               constraints: const BoxConstraints(minHeight: 48),
               enabledBorder: const OutlineInputBorder(
-                borderRadius: AegisRadii.controlRadius,
-                borderSide: BorderSide(color: AegisColors.outlineVariant),
+                borderRadius: Radii.controlRadius,
+                borderSide: BorderSide(color: PosColors.outlineVariant),
               ),
               focusedBorder: const OutlineInputBorder(
-                borderRadius: AegisRadii.controlRadius,
-                borderSide: BorderSide(color: AegisColors.primary, width: 2),
+                borderRadius: Radii.controlRadius,
+                borderSide: BorderSide(color: PosColors.primary, width: 2),
               ),
             ),
           ),
         ),
-        const SizedBox(width: AegisSpacing.sm),
-        AegisSecondaryButton(label: _submitLabel, onPressed: _submitManualInput),
+        const SizedBox(width: Spacing.sm),
+        SecondaryButton(label: _submitLabel, onPressed: _submitManualInput),
       ],
     );
   }
 }
 
-class AegisScannerErrorFallback extends StatelessWidget {
-  const AegisScannerErrorFallback({
+class ScannerErrorFallback extends StatelessWidget {
+  const ScannerErrorFallback({
     required this.error,
     this.fallbackHint = 'Enter the code manually below.',
     super.key,
@@ -650,29 +640,29 @@ class AegisScannerErrorFallback extends StatelessWidget {
         : fallbackHint;
 
     return ColoredBox(
-      color: AegisColors.onSurface,
+      color: PosColors.onSurface,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(AegisSpacing.lg),
+          padding: const EdgeInsets.all(Spacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
                 isPermissionDenied ? Icons.no_photography_outlined : Icons.videocam_off_outlined,
                 size: 32,
-                color: AegisColors.surfaceSubtle,
+                color: PosColors.surfaceSubtle,
               ),
-              const SizedBox(height: AegisSpacing.sm),
+              const SizedBox(height: Spacing.sm),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: AegisTypography.titleMd.copyWith(color: AegisColors.onPrimary),
+                style: PosTypography.titleMd.copyWith(color: PosColors.onPrimary),
               ),
-              const SizedBox(height: AegisSpacing.xs),
+              const SizedBox(height: Spacing.xs),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: AegisTypography.labelMd.copyWith(color: AegisColors.surfaceSubtle),
+                style: PosTypography.labelMd.copyWith(color: PosColors.surfaceSubtle),
               ),
             ],
           ),
@@ -686,7 +676,7 @@ class AegisScannerErrorFallback extends StatelessWidget {
 final class _ScanFeedback {
   const _ScanFeedback({required this.tone, required this.title, required this.message});
 
-  final AegisCalloutTone tone;
+  final CalloutTone tone;
   final String title;
   final String message;
 }

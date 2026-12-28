@@ -1,8 +1,8 @@
-AegisTill Flutter mPOS Architectural & Interface Specification
+POS Flutter mPOS Architectural & Interface Specification
 
 # 1. Screen Overview & Purpose
 
-The Payment Execution screen serves as the mission-critical active transaction view within the AegisTill Flutter mPOS ecosystem. It orchestrates external Electronic Data Capture (EDC via Bluetooth/USB/Serial HAL), dynamic QRIS generation, and cloud-native e-wallet checkouts.
+The Payment Execution screen serves as the mission-critical active transaction view within the POS Flutter mPOS ecosystem. It orchestrates external Electronic Data Capture (EDC via Bluetooth/USB/Serial HAL), dynamic QRIS generation, and cloud-native e-wallet checkouts.
 
 To maintain absolute financial integrity under hostile edge network environments and arbitrary peripheral disconnects, this screen operates as an event-driven frontend client backed by:
 
@@ -70,7 +70,7 @@ The UI adapts dynamically to single-tender transactions and multi-tender splits 
 
 # 3. User Journey & Interaction Flow
 
-Cashier Action / Event AegisTill Core Logic Hardware / Gateway
+Cashier Action / Event POS Core Logic Hardware / Gateway
 
 \| \| \|
 
@@ -218,4 +218,4 @@ If the merchant account permissions are altered or suspended upstream while the 
 
 - Constraint: Multi-tender checkout requires holding balances (such as gift cards, reward points, or e-wallets) while physical cards run through local terminals. Complete app power death during this step can leave Leg 1 funds reserved.
 
-- Mitigation Strategy: Reservations require a server-enforced Time-To-Live (TTL, standard 180 seconds). If AegisTill fails to post a final commit message before the lease expires, the backend datastore releases the hold automatically without cashier intervention.
+- Mitigation Strategy: Reservations require a server-enforced Time-To-Live (TTL, standard 180 seconds). If POS fails to post a final commit message before the lease expires, the backend datastore releases the hold automatically without cashier intervention.

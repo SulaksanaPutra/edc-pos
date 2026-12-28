@@ -374,13 +374,13 @@ int _lineAt(String text, int offset) {
 String _detectPackageName(String root) {
   final f = File('$root/pubspec.yaml');
   if (!f.existsSync()) {
-    return 'aegistill_mpos';
+    return 'pos';
   }
   return RegExp(
         r'^name:\s*([a-zA-Z0-9_]+)',
         multiLine: true,
       ).firstMatch(f.readAsStringSync())?.group(1) ??
-      'aegistill_mpos';
+      'pos';
 }
 
 String _arg(List<String> args, String prefix, String fallback) {

@@ -266,10 +266,10 @@ int _leadingSpaces(String line) {
 const String _bffOpenApiYaml = r'''
 openapi: 3.1.0
 info:
-  title: AegisTill Cloud BFF Payment Gateway API
+  title: POS Cloud BFF Payment Gateway API
   version: 1.0.0
   description: >
-    Deterministic OpenAPI 3.1 contract for AegisTill Cloud BFF payment intents,
+    Deterministic OpenAPI 3.1 contract for POS Cloud BFF payment intents,
     inquiries, holds/releases, voids, refunds, and acquirer clearing snapshots.
     All monetary values are integer IDR minor units (int64).
 paths:

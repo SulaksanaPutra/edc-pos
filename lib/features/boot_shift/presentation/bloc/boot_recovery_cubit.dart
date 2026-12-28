@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/exception_event.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/exception_status.dart';
-import 'package:aegistill_mpos/domain/enums/exception_type.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/domain/fsm/payment_leg_fsm.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/exception_event.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
 class BootRecoveryCubit extends Cubit<BootRecoveryState> {

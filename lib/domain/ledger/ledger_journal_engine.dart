@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_hash_chain.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_journal_lines.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_journal_models.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/ledger/ledger_hash_chain.dart';
+import 'package:pos/domain/ledger/ledger_journal_lines.dart';
+import 'package:pos/domain/ledger/ledger_journal_models.dart';
 
 final class LedgerJournalEngine {
   const LedgerJournalEngine({LedgerEntryIdFactory? idFactory})

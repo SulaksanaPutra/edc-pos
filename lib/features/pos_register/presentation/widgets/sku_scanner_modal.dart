@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
 
 class SkuScannerModal extends StatefulWidget {
   const SkuScannerModal({
@@ -40,7 +40,7 @@ class SkuScannerModal extends StatefulWidget {
   }) {
     return showDialog<void>(
       context: context,
-      barrierColor: AegisColors.scrim,
+      barrierColor: PosColors.scrim,
       builder: (dialogContext) => BlocProvider<CatalogBloc>.value(
         value: catalogBloc,
         child: BlocProvider<CartBloc>.value(
@@ -148,7 +148,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
 
   @override
   Widget build(BuildContext context) {
-    return AegisModalSheet(
+    return ModalSheet(
       maxWidth: 480,
       title: 'Scan Product Barcode',
       onClose: widget.onDone,
@@ -157,18 +157,18 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            AegisInsetContainer(
+            InsetContainer(
               hasBorder: true,
               child: _scannerController != null
                   ? ClipRRect(
-                      borderRadius: AegisRadii.controlRadius,
+                      borderRadius: Radii.controlRadius,
                       child: SizedBox(
                         height: 168,
                         child: MobileScanner(
                           key: const ValueKey<String>('sku-live-mobile-scanner'),
                           controller: _scannerController,
                           onDetect: _handleBarcodeCapture,
-                          errorBuilder: (context, error) => AegisScannerErrorFallback(
+                          errorBuilder: (context, error) => ScannerErrorFallback(
                             key: const ValueKey<String>('sku-scanner-error-fallback'),
                             error: error,
                             fallbackHint: 'Enter SKU manually below.',
@@ -177,32 +177,32 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                       ),
                     )
                   : const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AegisSpacing.sm),
+                      padding: EdgeInsets.symmetric(vertical: Spacing.sm),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          AegisIconBadge(
+                          IconBadge(
                             icon: Icons.qr_code_scanner_rounded,
-                            size: AegisIconBadgeSize.xl,
-                            shape: AegisIconBadgeShape.circle,
+                            size: IconBadgeSize.xl,
+                            shape: IconBadgeShape.circle,
                           ),
-                          SizedBox(height: AegisSpacing.sm),
+                          SizedBox(height: Spacing.sm),
                           Text(
                             'Continuous 1D/2D SKU Scanner Ready',
-                            style: AegisTypography.titleMd,
+                            style: PosTypography.titleMd,
                             textAlign: TextAlign.center,
                           ),
-                          SizedBox(height: AegisSpacing.xs),
+                          SizedBox(height: Spacing.xs),
                           Text(
                             'Scan multiple items back-to-back without closing.',
-                            style: AegisTypography.bodyMd,
+                            style: PosTypography.bodyMd,
                             textAlign: TextAlign.center,
                           ),
                         ],
                       ),
                     ),
             ),
-            const SizedBox(height: AegisSpacing.md),
+            const SizedBox(height: Spacing.md),
             ValueListenableBuilder<CatalogItem?>(
               valueListenable: _lastAddedItem,
               builder: (context, matched, _) {
@@ -210,17 +210,15 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                   return const SizedBox.shrink();
                 }
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: AegisSpacing.sm),
-                  child: AegisCalloutBanner(
+                  padding: const EdgeInsets.only(bottom: Spacing.sm),
+                  child: CalloutBanner(
                     key: const ValueKey<String>('sku-scan-match-banner'),
-                    tone: AegisCalloutTone.success,
+                    tone: CalloutTone.success,
                     title: '${matched.name} · +1 Added',
                     message: 'SKU: ${matched.sku}',
-                    trailing: AegisCurrencyText(
+                    trailing: CurrencyText(
                       amountMinor: matched.unitPriceMinor,
-                      style: AegisTypography.titleMd.copyWith(
-                        color: AegisColors.onSuccessContainer,
-                      ),
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
                     ),
                     isLiveRegion: true,
                   ),
@@ -234,10 +232,10 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                   return const SizedBox.shrink();
                 }
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: AegisSpacing.sm),
-                  child: AegisCalloutBanner(
+                  padding: const EdgeInsets.only(bottom: Spacing.sm),
+                  child: CalloutBanner(
                     key: const ValueKey<String>('sku-scan-unknown-banner'),
-                    tone: AegisCalloutTone.warning,
+                    tone: CalloutTone.warning,
                     title: 'SKU not found: $missingSku',
                     message: 'Check the barcode or enter a valid catalog SKU.',
                     isLiveRegion: true,
@@ -274,10 +272,10 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AegisSpacing.sm),
+                  const SizedBox(width: Spacing.sm),
                   SizedBox(
                     width: 96,
-                    child: AegisPrimaryButton(
+                    child: PrimaryButton(
                       key: const ValueKey<String>('sku-manual-add-btn'),
                       label: 'Add',
                       enableTapGuard: false,
@@ -287,11 +285,11 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                 ],
               ),
             ),
-            const SizedBox(height: AegisSpacing.md),
+            const SizedBox(height: Spacing.md),
             ValueListenableBuilder<int>(
               valueListenable: _sessionAddedCount,
               builder: (context, addedCount, _) {
-                return AegisSecondaryButton(
+                return SecondaryButton(
                   key: const ValueKey<String>('sku-done-scanning-btn'),
                   label: addedCount > 0 ? 'Done Scanning ($addedCount added)' : 'Done Scanning',
                   onPressed: widget.onDone ?? () => Navigator.of(context).maybePop(),

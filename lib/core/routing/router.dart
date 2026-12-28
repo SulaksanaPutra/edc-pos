@@ -1,0 +1,112 @@
+import 'package:flutter/widgets.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pos/core/routing/app_route_hosts.dart';
+import 'package:pos/core/routing/route_shell_screen.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/domain/enums/access_mode.dart';
+
+GoRouter createPosRouter({
+  required SingleFlightNavGuard navGuard,
+  required String environmentLabel,
+  required bool chaosEnabled,
+  String initialLocation = Routes.boot,
+  AccessMode initialAccessMode = AccessMode.cashierAdmin,
+  WidgetBuilder? chaosRouteBuilder,
+  GetIt? locator,
+}) {
+  final coordinator = AppRouteCoordinator(initialAccessMode: initialAccessMode);
+  final routes = <RouteBase>[
+    GoRoute(
+      path: Routes.boot,
+      builder: (context, state) => locator != null
+          ? BootRouteHost(locator: locator, coordinator: coordinator)
+          : RouteShellScreen(
+              routePath: Routes.boot,
+              title: 'Pre-Flight Boot',
+              subtitle: 'Terminal integrity, dual clock, and WAL recovery bootstrap.',
+              environmentLabel: environmentLabel,
+              chaosEnabled: chaosEnabled,
+              navGuard: navGuard,
+            ),
+    ),
+    GoRoute(
+      path: Routes.register,
+      builder: (context, state) => locator != null
+          ? RegisterRouteHost(
+              locator: locator,
+              coordinator: coordinator,
+              chaosEnabled: chaosEnabled,
+            )
+          : RouteShellScreen(
+              routePath: Routes.register,
+              title: 'Register',
+              subtitle: 'Catalog selection, cart management, and checkout launcher.',
+              environmentLabel: environmentLabel,
+              chaosEnabled: chaosEnabled,
+              navGuard: navGuard,
+            ),
+    ),
+    GoRoute(
+      path: Routes.payment,
+      builder: (context, state) => locator != null
+          ? PaymentRouteHost(locator: locator, coordinator: coordinator)
+          : RouteShellScreen(
+              routePath: Routes.payment,
+              title: 'Payment',
+              subtitle: 'Single-flight guarded payment leg orchestration.',
+              environmentLabel: environmentLabel,
+              chaosEnabled: chaosEnabled,
+              navGuard: navGuard,
+            ),
+    ),
+    GoRoute(
+      path: Routes.receipt,
+      builder: (context, state) => locator != null
+          ? ReceiptRouteHost(locator: locator, coordinator: coordinator)
+          : RouteShellScreen(
+              routePath: Routes.receipt,
+              title: 'Receipt',
+              subtitle: 'Verified receipt summary, reprint, and offline queue status.',
+              environmentLabel: environmentLabel,
+              chaosEnabled: chaosEnabled,
+              navGuard: navGuard,
+            ),
+    ),
+    GoRoute(
+      path: Routes.supervisor,
+      builder: (context, state) => locator != null
+          ? SupervisorRouteHost(locator: locator, coordinator: coordinator)
+          : RouteShellScreen(
+              routePath: Routes.supervisor,
+              title: 'Supervisor Console',
+              subtitle: 'Shift sessions, exceptions, and end-of-day reconciliation.',
+              environmentLabel: environmentLabel,
+              chaosEnabled: chaosEnabled,
+              navGuard: navGuard,
+            ),
+    ),
+  ];
+
+  if (chaosEnabled && chaosRouteBuilder != null) {
+    routes.add(
+      GoRoute(path: Routes.chaos, builder: (context, state) => chaosRouteBuilder(context)),
+    );
+  }
+
+  return GoRouter(
+    initialLocation: initialLocation,
+    refreshListenable: navGuard,
+    redirect: navGuard.redirect,
+    routes: routes,
+    errorBuilder: (context, state) => RouteShellScreen(
+      routePath: state.uri.toString(),
+      title: 'Route Not Available',
+      subtitle: 'The requested route is not registered in this build flavor.',
+      environmentLabel: environmentLabel,
+      chaosEnabled: chaosEnabled,
+      navGuard: navGuard,
+    ),
+  );
+}

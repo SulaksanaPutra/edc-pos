@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
 
 @immutable
 final class OrderPricingBreakdown {

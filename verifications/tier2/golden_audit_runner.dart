@@ -12,7 +12,7 @@ Future<void> main(List<String> args) async {
     exit(1);
   }
   final text = cfg.readAsStringSync();
-  for (final requiredToken in ['AegisSans', 'AegisMono', 'obscureText: false']) {
+  for (final requiredToken in ['PosSans', 'PosMono', 'obscureText: false']) {
     if (!text.contains(requiredToken)) {
       stderr.writeln(
         'FAIL [UI-01/UI-02]: test/flutter_test_config.dart missing required config "$requiredToken".',

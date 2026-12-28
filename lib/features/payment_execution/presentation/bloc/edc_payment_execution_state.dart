@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:pos/ports/edc_driver_port.dart';
 
 final class EdcPaymentExecutionState extends Equatable {
   const EdcPaymentExecutionState({

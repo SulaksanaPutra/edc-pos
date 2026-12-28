@@ -1,6 +1,6 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-02: Zero raw BorderRadius/Radius constructors in lib/features/** (use AegisRadii.*).
+/// TOK-02: Zero raw BorderRadius/Radius constructors in lib/features/** (use Radii.*).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features');
@@ -19,7 +19,7 @@ void main(List<String> args) {
             ruleId: 'TOK-02',
             file: rel,
             line: i + 1,
-            message: 'Raw corner radius constructor in feature screen (use AegisRadii.*)',
+            message: 'Raw corner radius constructor in feature screen (use Radii.*)',
           ),
         );
       }

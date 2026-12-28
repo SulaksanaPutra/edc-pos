@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_anchored_popover.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/anchored_popover.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 
 const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
@@ -20,16 +20,16 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
 
 Widget _harness(Widget child) {
   return MaterialApp(
-    theme: AegisTheme.light,
+    theme: PosTheme.light,
     home: Scaffold(
-      backgroundColor: AegisColors.surface,
+      backgroundColor: PosColors.surface,
       body: SafeArea(child: child),
     ),
   );
 }
 
 void main() {
-  group('AegisModalSheet', () {
+  group('ModalSheet', () {
     testWidgets('renders centered 480-600dp dialog at 1180x820 and dismisses on backdrop', (
       tester,
     ) async {
@@ -39,7 +39,7 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: ElevatedButton(
-                onPressed: () => AegisModalSheet.show<void>(
+                onPressed: () => ModalSheet.show<void>(
                   context: context,
                   title: 'Terminal Health',
                   child: const Text('All checks green'),
@@ -55,14 +55,14 @@ void main() {
       await tester.pumpAndSettle();
 
       final material = tester.widget<Material>(
-        find.descendant(of: find.byType(AegisModalSheet), matching: find.byType(Material)).first,
+        find.descendant(of: find.byType(ModalSheet), matching: find.byType(Material)).first,
       );
-      expect(material.color, AegisColors.surfaceContainer);
+      expect(material.color, PosColors.surfaceContainer);
       expect(material.surfaceTintColor, Colors.transparent);
       expect(material.elevation, 0);
 
       final dialogSize = tester.getSize(
-        find.descendant(of: find.byType(AegisModalSheet), matching: find.byType(Material)).first,
+        find.descendant(of: find.byType(ModalSheet), matching: find.byType(Material)).first,
       );
       expect(dialogSize.width, inInclusiveRange(480, 600));
       expect(find.text('All checks green'), findsOneWidget);
@@ -81,7 +81,7 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: ElevatedButton(
-                onPressed: () => AegisModalSheet.show<void>(
+                onPressed: () => ModalSheet.show<void>(
                   context: context,
                   title: 'Unresolved Payment Found',
                   isBlocking: true,
@@ -98,7 +98,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final popScope = tester.widget<PopScope<dynamic>>(
-        find.descendant(of: find.byType(AegisModalSheet), matching: find.byType(PopScope)).first,
+        find.descendant(of: find.byType(ModalSheet), matching: find.byType(PopScope)).first,
       );
       expect(popScope.canPop, isFalse);
 
@@ -114,7 +114,7 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: ElevatedButton(
-                onPressed: () => AegisModalSheet.show<void>(
+                onPressed: () => ModalSheet.show<void>(
                   context: context,
                   title: 'Mobile Sheet',
                   child: const Text('Mobile sheet content'),
@@ -132,7 +132,7 @@ void main() {
     });
   });
 
-  group('AegisSlideOverDrawer', () {
+  group('SlideOverDrawer', () {
     testWidgets('renders right-anchored 440-480dp drawer at 1180x820 and full-screen at 390x844', (
       tester,
     ) async {
@@ -142,7 +142,7 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: ElevatedButton(
-                onPressed: () => AegisSlideOverDrawer.show<void>(
+                onPressed: () => SlideOverDrawer.show<void>(
                   context: context,
                   title: 'Order History',
                   child: const Text('Receipt #1001'),
@@ -158,9 +158,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final drawerSize = tester.getSize(
-        find
-            .descendant(of: find.byType(AegisSlideOverDrawer), matching: find.byType(Material))
-            .first,
+        find.descendant(of: find.byType(SlideOverDrawer), matching: find.byType(Material)).first,
       );
       expect(drawerSize.width, inInclusiveRange(440, 480));
       expect(find.text('Receipt #1001'), findsOneWidget);
@@ -177,7 +175,7 @@ void main() {
     });
   });
 
-  group('AegisAnchoredPopover', () {
+  group('AnchoredPopover', () {
     testWidgets('renders floating popover at 1180x820 and bottom sheet at 390x844', (tester) async {
       await _setViewport(tester, _tabletSize);
       await tester.pumpWidget(
@@ -185,7 +183,7 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: ElevatedButton(
-                onPressed: () => AegisAnchoredPopover.show<void>(
+                onPressed: () => AnchoredPopover.show<void>(
                   context: context,
                   anchorRect: const Rect.fromLTWH(800, 16, 120, 40),
                   title: 'Peripheral Status',

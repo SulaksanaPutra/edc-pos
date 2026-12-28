@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/ui/layout/top_status_bar.dart';
+import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -20,7 +20,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: SupervisorConsoleShell(
                 batchNumber: 12,
@@ -36,7 +36,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(AegisTopStatusBar), findsOneWidget);
+        expect(find.byType(TopStatusBar), findsOneWidget);
         expect(find.text('Exceptions (3)'), findsOneWidget);
         expect(find.text('Batch #12 · Open'), findsOneWidget);
         expect(find.text('Batch #12 · Open · 3 Exceptions'), findsNothing);

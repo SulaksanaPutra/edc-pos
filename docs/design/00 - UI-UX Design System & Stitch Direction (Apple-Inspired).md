@@ -1,6 +1,6 @@
 # 1. Visual Philosophy: Calm Precision (Apple HIG for POS)
 
-AegisTill handles complex, high-stakes edge payment recovery (WAL, monotonic FSMs, ISO-8583 reversals), but the cashier interface must feel effortlessly calm, fast, and unmistakable—like an Apple Retail Store iPad POS or modern iPadOS utility.
+POS handles complex, high-stakes edge payment recovery (WAL, monotonic FSMs, ISO-8583 reversals), but the cashier interface must feel effortlessly calm, fast, and unmistakable—like an Apple Retail Store iPad POS or modern iPadOS utility.
 
 - **Clarity Over Telemetry:** Technical mechanics (attestation, WAL scans, clock sync, MAC addresses) stay invisible during normal operations. Collapse them into a single clean status pill ("System Ready") that reveals details only when tapped or when a failure occurs.
 

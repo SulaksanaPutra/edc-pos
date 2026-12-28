@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_hash_chain.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_line_spec.dart';
+import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/ledger/ledger_hash_chain.dart';
+import 'package:pos/domain/ledger/ledger_line_spec.dart';
 
 final class LedgerJournalLines {
   const LedgerJournalLines._();

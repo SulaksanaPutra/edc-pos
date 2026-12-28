@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/adapters/gateway/system_dual_clock_adapter.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:dio/dio.dart';
+import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:uuid/uuid.dart';
 
 final class CloudBffGatewayException implements Exception {

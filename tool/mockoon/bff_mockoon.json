@@ -1,0 +1,768 @@
+{
+  "uuid": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "lastMigration": 33,
+  "name": "POS Cloud BFF (Local Mockoon)",
+  "endpointPrefix": "",
+  "latency": 120,
+  "port": 3001,
+  "hostname": "0.0.0.0",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "10000001-0000-4000-8000-000000000001",
+      "type": "http",
+      "documentation": "Fetch TerminalConfig for local SQLite cache",
+      "method": "get",
+      "endpoint": "v1/terminal/config",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000001",
+          "body": "{\n  \"terminalId\": \"Test-001\",\n  \"storeName\": \"Dummy Store\",\n  \"branchCode\": \"test-001\",\n  \"registerLabel\": \"Register 01\",\n  \"defaultFloatMinor\": 1500000,\n  \"inventoryTrackingEnabled\": true\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "TerminalConfig",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000002",
+      "type": "http",
+      "documentation": "Fetch active Operators for local SQLite cache",
+      "method": "get",
+      "endpoint": "v1/operators",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000002",
+          "body": "[\n  {\n    \"id\": \"op-cashier-01\",\n    \"displayName\": \"Ayu Pratiwi\",\n    \"shortName\": \"Ayu P.\",\n    \"role\": \"cashier\",\n    \"pinHash\": \"sha256:cashier_demo_pin_hash_01\",\n    \"isActive\": true\n  },\n  {\n    \"id\": \"op-supervisor-01\",\n    \"displayName\": \"Made Wijaya\",\n    \"shortName\": \"Made W.\",\n    \"role\": \"supervisor\",\n    \"pinHash\": \"sha256:supervisor_demo_pin_hash_01\",\n    \"isActive\": true\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Active Operators",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000003",
+      "type": "http",
+      "documentation": "Fetch active CatalogItems for local SQLite cache",
+      "method": "get",
+      "endpoint": "v1/catalog/items",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000003",
+          "body": "[\n  { \"id\": \"cat-bev-01\", \"sku\": \"BEV-ESP\", \"name\": \"Double Espresso\", \"category\": \"BEV\", \"unitPriceMinor\": 32000, \"stockCount\": 120, \"isActive\": true },\n  { \"id\": \"cat-bev-02\", \"sku\": \"BEV-LAT\", \"name\": \"Oat Latte\", \"category\": \"BEV\", \"unitPriceMinor\": 48000, \"stockCount\": 85, \"isActive\": true },\n  { \"id\": \"cat-bev-03\", \"sku\": \"BEV-V60\", \"name\": \"Kintamani V60 Pour Over\", \"category\": \"BEV\", \"unitPriceMinor\": 52000, \"stockCount\": 40, \"isActive\": true },\n  { \"id\": \"cat-bev-04\", \"sku\": \"BEV-CBR\", \"name\": \"Cold Brew Tonic\", \"category\": \"BEV\", \"unitPriceMinor\": 46000, \"stockCount\": 60, \"isActive\": true },\n  { \"id\": \"cat-bev-05\", \"sku\": \"BEV-MTC\", \"name\": \"Uji Matcha Latte\", \"category\": \"BEV\", \"unitPriceMinor\": 50000, \"stockCount\": 55, \"isActive\": true },\n  { \"id\": \"cat-bev-06\", \"sku\": \"BEV-CHC\", \"name\": \"Single-Origin Bali Cacao\", \"category\": \"BEV\", \"unitPriceMinor\": 45000, \"stockCount\": 45, \"isActive\": true },\n  { \"id\": \"cat-pst-01\", \"sku\": \"PST-CRS\", \"name\": \"Butter Croissant\", \"category\": \"PST\", \"unitPriceMinor\": 38000, \"stockCount\": 32, \"isActive\": true },\n  { \"id\": \"cat-pst-02\", \"sku\": \"PST-KGL\", \"name\": \"Kouign-Amann\", \"category\": \"PST\", \"unitPriceMinor\": 42000, \"stockCount\": 24, \"isActive\": true },\n  { \"id\": \"cat-mrc-01\", \"sku\": \"MRC-BNS\", \"name\": \"Kintamani Natural 250g\", \"category\": \"MRC\", \"unitPriceMinor\": 165000, \"stockCount\": 18, \"isActive\": true },\n  { \"id\": \"cat-mrc-02\", \"sku\": \"MRC-FLR\", \"name\": \"Flores Bajawa Washed 250g\", \"category\": \"MRC\", \"unitPriceMinor\": 155000, \"stockCount\": 15, \"isActive\": true }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Catalog Items",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000004",
+      "type": "http",
+      "documentation": "Authorize idempotent payment intent (returns PENDING + dynamic EMVCo qrPayload for QRIS/E-Wallet)",
+      "method": "post",
+      "endpoint": "v1/payments/authorize",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000014",
+          "body": "{{#with (concat 'qris-' (faker 'string.alphanumeric' 10)) as |intentId|}}{{setGlobalVar (concat 'state_' intentId) 'PENDING'}}{\n  \"gatewayIntentId\": \"{{intentId}}\",\n  \"state\": \"PENDING\",\n  \"serverEventSeq\": 1,\n  \"qrPayload\": \"00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210{{intentId}}0303UMI52045812530336054{{body 'amountMinor'}}5802ID5903POS6008Denpasar62180114{{body 'orderId'}}6304A1B2\",\n  \"approvalCode\": null,\n  \"rrn\": null,\n  \"maskedPan\": null,\n  \"errorCode\": null,\n  \"errorMessage\": null\n}{{/with}}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "QRIS/E-Wallet PENDING with Dynamic QR",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "tenderType",
+              "value": "^(qris|ewallet|loyalty_wallet)$",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000004",
+          "body": "{\n  \"gatewayIntentId\": \"intent-{{faker 'string.uuid'}}\",\n  \"state\": \"PAID\",\n  \"serverEventSeq\": 1,\n  \"approvalCode\": \"APPR{{faker 'string.numeric' 4}}\",\n  \"rrn\": \"RRN{{faker 'string.numeric' 8}}\",\n  \"maskedPan\": \"**** 4242\",\n  \"errorCode\": null,\n  \"errorMessage\": null\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Authorized PAID",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000005",
+      "type": "http",
+      "documentation": "Place pre-authorization hold (bff-openapi.yaml)",
+      "method": "post",
+      "endpoint": "v1/payments/holds",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000005",
+          "body": "{\n  \"gatewayIntentId\": \"hold-{{faker 'string.uuid'}}\",\n  \"state\": \"HELD\",\n  \"serverEventSeq\": 1,\n  \"approvalCode\": \"HOLD101\",\n  \"rrn\": \"RRN{{faker 'string.numeric' 8}}\",\n  \"maskedPan\": \"**** 4242\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Held",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000006",
+      "type": "http",
+      "documentation": "Commit hold (bff-openapi.yaml)",
+      "method": "post",
+      "endpoint": "v1/payments/holds/:gatewayIntentId/commit",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000006",
+          "body": "{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"PAID\",\n  \"serverEventSeq\": 2,\n  \"approvalCode\": \"APPR992\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Committed",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000007",
+      "type": "http",
+      "documentation": "Release hold (bff-openapi.yaml)",
+      "method": "post",
+      "endpoint": "v1/payments/holds/:gatewayIntentId/release",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000007",
+          "body": "{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"REVERSED\",\n  \"serverEventSeq\": 2\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Released",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000008",
+      "type": "http",
+      "documentation": "Query payment intent status (reads state triggered via /v1/mock/payments/:gatewayIntentId/trigger)",
+      "method": "get",
+      "endpoint": "v1/payments/:gatewayIntentId/status",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000008",
+          "body": "{{#with (getGlobalVar (concat 'state_' (urlParam 'gatewayIntentId'))) as |currentState|}}{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"{{#if currentState}}{{currentState}}{{else}}PENDING{{/if}}\",\n  \"serverEventSeq\": {{#if (eq currentState 'PAID')}}2{{else}}1{{/if}},\n  \"approvalCode\": {{#if (eq currentState 'PAID')}}\"APPR{{faker 'string.numeric' 4}}\"{{else}}null{{/if}},\n  \"rrn\": {{#if (eq currentState 'PAID')}}\"RRN{{faker 'string.numeric' 8}}\"{{else}}null{{/if}},\n  \"errorCode\": {{#if (eq currentState 'FAILED')}}\"MOCK_PAYMENT_FAILED\"{{else}}null{{/if}},\n  \"errorMessage\": {{#if (eq currentState 'FAILED')}}\"Simulated gateway decline via trigger endpoint\"{{else}}null{{/if}}\n}{{/with}}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Dynamic Status From Trigger State",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000012",
+      "type": "http",
+      "documentation": "Mock trigger endpoint to transition a payment intent asynchronously (PENDING -> PAID | FAILED | EXPIRED)",
+      "method": "post",
+      "endpoint": "v1/mock/payments/:gatewayIntentId/trigger",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000012",
+          "body": "{{setGlobalVar (concat 'state_' (urlParam 'gatewayIntentId')) (body 'state' 'PAID')}}{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"{{body 'state' 'PAID'}}\",\n  \"serverEventSeq\": 2\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Triggered State Update",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000009",
+      "type": "http",
+      "documentation": "Void payment (aligned with CloudBffGatewayAdapter)",
+      "method": "post",
+      "endpoint": "v1/payments/:gatewayIntentId/void",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000009",
+          "body": "{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"REVERSED\",\n  \"serverEventSeq\": 3\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Voided",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000010",
+      "type": "http",
+      "documentation": "Refund payment (aligned with CloudBffGatewayAdapter)",
+      "method": "post",
+      "endpoint": "v1/payments/:gatewayIntentId/refund",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000010",
+          "body": "{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"REVERSED\",\n  \"serverEventSeq\": 4\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Refunded",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000011",
+      "type": "http",
+      "documentation": "Acquirer clearing summary (bff-openapi.yaml)",
+      "method": "get",
+      "endpoint": "v1/clearing/batches/:batchId/summary",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000011",
+          "body": "{\n  \"batchId\": \"{{urlParam 'batchId'}}\",\n  \"cardTotalMinor\": 0,\n  \"qrisWalletTotalMinor\": 0,\n  \"transactionCount\": 0,\n  \"missingRrns\": []\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Clearing Summary",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000013",
+      "type": "http",
+      "documentation": "Start a customer SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000013",
+          "body": "{\n  \"sessionId\": \"sco-{{faker 'string.alphanumeric' 8}}\",\n  \"terminalId\": \"{{body 'terminalId' 'KIOSK-SCO-01'}}\",\n  \"status\": \"ACTIVE\",\n  \"assistanceRequested\": false,\n  \"ttlMs\": 900000,\n  \"createdAtServerMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 201,
+          "label": "Self-Checkout Session Started",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000113",
+          "body": "{\n  \"errorCode\": \"KIOSK_UNAVAILABLE\",\n  \"errorMessage\": \"This kiosk is temporarily unavailable. Please ask an attendant.\",\n  \"retryable\": true,\n  \"serverEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 503,
+          "label": "Kiosk Unavailable",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "terminalId",
+              "value": "OFFLINE",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000014",
+      "type": "http",
+      "documentation": "Scan item barcode in active SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions/:sessionId/scan",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000114",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"item\": {\n    \"id\": \"cat-bev-01\",\n    \"sku\": \"{{body 'barcode' 'BEV-ESP'}}\",\n    \"name\": \"Double Espresso\",\n    \"category\": \"BEV\",\n    \"unitPriceMinor\": 32000,\n    \"stockCount\": 120\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Item Found",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000214",
+          "body": "{\n  \"errorCode\": \"ITEM_NOT_FOUND\",\n  \"errorMessage\": \"We could not find that item. Please scan again or tap Need Help.\",\n  \"retryable\": true,\n  \"serverEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 404,
+          "label": "Item Not Found",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "barcode",
+              "value": "UNKNOWN",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000015",
+      "type": "http",
+      "documentation": "Request or resolve attendant assistance in SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions/:sessionId/assistance",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000015",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"terminalId\": \"KIOSK-SCO-01\",\n  \"status\": \"ASSISTANCE_PENDING\",\n  \"assistanceRequested\": true,\n  \"assistanceReason\": \"{{body 'reason' 'Customer requested help'}}\",\n  \"createdAtServerMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Assistance Recorded",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000016",
+      "type": "http",
+      "documentation": "Complete and close active SelfCheckoutSession",
+      "method": "post",
+      "endpoint": "v1/self-checkout/sessions/:sessionId/complete",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000016",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"terminalId\": \"KIOSK-SCO-01\",\n  \"status\": \"COMPLETED\",\n  \"assistanceRequested\": false,\n  \"createdAtServerMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Session Completed",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000001"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000002"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000003"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000004"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000005"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000006"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000007"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000008"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000012"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000009"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000010"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000011"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000013"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000014"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000015"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000016"
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [],
+  "proxyReqHeaders": [],
+  "proxyResHeaders": [],
+  "data": [],
+  "callbacks": []
+}

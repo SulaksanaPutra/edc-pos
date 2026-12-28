@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
-import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
+import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:pos/ports/held_order_repository_port.dart';
 
 final class _FakeClock implements DualClock {
   @override
@@ -113,7 +113,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,
               child: BlocProvider<CustomAmountKeypadCubit>.value(

@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/self_checkout_session.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/ports/self_checkout_session_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:dio/dio.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/self_checkout_session.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/ports/self_checkout_session_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
   SelfCheckoutBffAdapter({

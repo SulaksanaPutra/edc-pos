@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/adapters/gateway/self_checkout_bff_adapter.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/self_checkout_session.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/self_checkout_session.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
 

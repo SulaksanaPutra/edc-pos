@@ -1,18 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:aegistill_mpos/adapters/edc/hal_exceptions.dart';
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/services.dart';
+import 'package:pos/adapters/edc/hal_exceptions.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 class EscPosPrinterAdapter implements ReceiptPrinterPort {
   EscPosPrinterAdapter({MethodChannel methodChannel = defaultMethodChannel})
     : _methodChannel = methodChannel;
 
-  static const MethodChannel defaultMethodChannel = MethodChannel(
-    'com.aegistill.pos/esc_pos_printer',
-  );
+  static const MethodChannel defaultMethodChannel = MethodChannel('com.pos/esc_pos_printer');
 
   static const String duplicateHeader = '*** DUPLICATE COPY / REPRINT ***';
 

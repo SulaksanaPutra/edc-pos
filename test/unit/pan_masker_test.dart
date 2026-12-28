@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/utils/pan_masker.dart';
 
 void main() {
   group('PanMasker.mask', () {

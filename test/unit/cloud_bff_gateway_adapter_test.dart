@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
 
 final class _MockHttpClientAdapter implements HttpClientAdapter {
   _MockHttpClientAdapter(this._handler);

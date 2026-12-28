@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/features/chaos_console/application/tier3_chaos_matrix_part1_runner.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/features/chaos_console/application/tier3_chaos_matrix_part1_runner.dart';
 
 void main() {
   test('FM-01 through FM-09 pass with SUM(DR) == SUM(CR) ledger conservation', () {

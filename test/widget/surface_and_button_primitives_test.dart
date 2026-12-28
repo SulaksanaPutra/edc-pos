@@ -1,48 +1,44 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_destructive_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/destructive_button.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
-    theme: AegisTheme.light,
+    theme: PosTheme.light,
     home: Scaffold(
-      backgroundColor: AegisColors.surface,
+      backgroundColor: PosColors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(padding: const EdgeInsets.all(AegisSpacing.lg), child: child),
+        child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
       ),
     ),
   );
 }
 
 void main() {
-  group('AegisSurfaceCard & AegisInsetContainer', () {
-    testWidgets('AegisSurfaceCard renders flat white card with zero tint/elevation', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_wrap(const AegisSurfaceCard(child: Text('Static Card Content'))));
+  group('SurfaceCard & InsetContainer', () {
+    testWidgets('SurfaceCard renders flat white card with zero tint/elevation', (tester) async {
+      await tester.pumpWidget(_wrap(const SurfaceCard(child: Text('Static Card Content'))));
 
       final material = tester.widget<Material>(
-        find.descendant(of: find.byType(AegisSurfaceCard), matching: find.byType(Material)),
+        find.descendant(of: find.byType(SurfaceCard), matching: find.byType(Material)),
       );
-      expect(material.color, AegisColors.surfaceContainer);
+      expect(material.color, PosColors.surfaceContainer);
       expect(material.surfaceTintColor, Colors.transparent);
       expect(material.elevation, 0);
       expect(find.text('Static Card Content'), findsOneWidget);
     });
 
-    testWidgets('AegisSurfaceCard interactive variant handles tap and button semantics', (
-      tester,
-    ) async {
+    testWidgets('SurfaceCard interactive variant handles tap and button semantics', (tester) async {
       var tapped = 0;
       await tester.pumpWidget(
         _wrap(
-          AegisSurfaceCard(
+          SurfaceCard(
             semanticLabel: 'Open order',
             onTap: () => tapped++,
             child: const Text('Tap Card'),
@@ -57,27 +53,27 @@ void main() {
       expect(find.bySemanticsLabel('Open order'), findsOneWidget);
     });
 
-    testWidgets('AegisInsetContainer renders surfaceSubtle with optional border', (tester) async {
+    testWidgets('InsetContainer renders surfaceSubtle with optional border', (tester) async {
       await tester.pumpWidget(
-        _wrap(const AegisInsetContainer(hasBorder: true, child: Text('Float Summary'))),
+        _wrap(const InsetContainer(hasBorder: true, child: Text('Float Summary'))),
       );
 
       final container = tester.widget<Container>(find.byType(Container).first);
       final decoration = container.decoration as BoxDecoration?;
-      expect(decoration?.color, AegisColors.surfaceSubtle);
+      expect(decoration?.color, PosColors.surfaceSubtle);
       expect(decoration?.border, isNotNull);
       expect(find.text('Float Summary'), findsOneWidget);
     });
   });
 
-  group('AegisPrimaryButton', () {
+  group('PrimaryButton', () {
     testWidgets('enforces minHeight >= 52dp and coalesces rapid taps for 750ms', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        _wrap(AegisPrimaryButton(label: 'Charge Rp 50.000', onPressed: () => taps++)),
+        _wrap(PrimaryButton(label: 'Charge Rp 50.000', onPressed: () => taps++)),
       );
 
-      final size = tester.getSize(find.byType(AegisPrimaryButton));
+      final size = tester.getSize(find.byType(PrimaryButton));
       expect(size.height, greaterThanOrEqualTo(52.0));
 
       await tester.tap(find.text('Charge Rp 50.000'));
@@ -98,11 +94,11 @@ void main() {
         _wrap(
           Column(
             children: [
-              AegisPrimaryButton(label: 'Disabled', isEnabled: false, onPressed: () => taps++),
-              const SizedBox(height: AegisSpacing.sm),
-              AegisPrimaryButton(label: 'Loading', isLoading: true, onPressed: () => taps++),
-              const SizedBox(height: AegisSpacing.sm),
-              AegisPrimaryButton(label: 'Locked', isLocked: true, onPressed: () => taps++),
+              PrimaryButton(label: 'Disabled', isEnabled: false, onPressed: () => taps++),
+              const SizedBox(height: Spacing.sm),
+              PrimaryButton(label: 'Loading', isLoading: true, onPressed: () => taps++),
+              const SizedBox(height: Spacing.sm),
+              PrimaryButton(label: 'Locked', isLocked: true, onPressed: () => taps++),
             ],
           ),
         ),
@@ -119,16 +115,16 @@ void main() {
     });
   });
 
-  group('AegisSecondaryButton & AegisDestructiveButton', () {
-    testWidgets('AegisSecondaryButton supports enabled and locked states', (tester) async {
+  group('SecondaryButton & DestructiveButton', () {
+    testWidgets('SecondaryButton supports enabled and locked states', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         _wrap(
           Column(
             children: [
-              AegisSecondaryButton(label: 'Hold Order', onPressed: () => taps++),
-              const SizedBox(height: AegisSpacing.sm),
-              AegisSecondaryButton(label: 'Void Locked', isLocked: true, onPressed: () => taps++),
+              SecondaryButton(label: 'Hold Order', onPressed: () => taps++),
+              const SizedBox(height: Spacing.sm),
+              SecondaryButton(label: 'Void Locked', isLocked: true, onPressed: () => taps++),
             ],
           ),
         ),
@@ -141,31 +137,29 @@ void main() {
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     });
 
-    testWidgets('AegisDestructiveButton renders all 4 variants with #FFFFFF on #FF3B30', (
-      tester,
-    ) async {
+    testWidgets('DestructiveButton renders all 4 variants with #FFFFFF on #FF3B30', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         _wrap(
           Column(
             children: [
-              AegisDestructiveButton(label: 'Void Solid', onPressed: () => taps++),
-              const SizedBox(height: AegisSpacing.sm),
-              AegisDestructiveButton(
+              DestructiveButton(label: 'Void Solid', onPressed: () => taps++),
+              const SizedBox(height: Spacing.sm),
+              DestructiveButton(
                 label: 'Void Outlined',
-                variant: AegisDestructiveVariant.outlined,
+                variant: DestructiveVariant.outlined,
                 onPressed: () => taps++,
               ),
-              const SizedBox(height: AegisSpacing.sm),
-              AegisDestructiveButton(
+              const SizedBox(height: Spacing.sm),
+              DestructiveButton(
                 label: 'Void Tonal',
-                variant: AegisDestructiveVariant.tonal,
+                variant: DestructiveVariant.tonal,
                 onPressed: () => taps++,
               ),
-              const SizedBox(height: AegisSpacing.sm),
-              AegisDestructiveButton(
+              const SizedBox(height: Spacing.sm),
+              DestructiveButton(
                 label: 'Void Text',
-                variant: AegisDestructiveVariant.textOnly,
+                variant: DestructiveVariant.textOnly,
                 onPressed: () => taps++,
               ),
             ],
@@ -174,7 +168,7 @@ void main() {
       );
 
       final solidText = tester.widget<Text>(find.text('Void Solid'));
-      expect(solidText.style?.color, AegisColors.onError);
+      expect(solidText.style?.color, PosColors.onError);
 
       await tester.tap(find.text('Void Solid'));
       await tester.tap(find.text('Void Outlined'));

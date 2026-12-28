@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.action,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final trailingAction = action;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            IconBadge(
+              icon: icon,
+              tone: IconBadgeTone.neutralSubtle,
+              size: IconBadgeSize.xl,
+              shape: IconBadgeShape.circle,
+            ),
+            const SizedBox(height: Spacing.md),
+            Text(title, style: PosTypography.titleMd, textAlign: TextAlign.center),
+            const SizedBox(height: Spacing.xs),
+            Text(
+              message,
+              style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
+            if (trailingAction != null) ...<Widget>[
+              const SizedBox(height: Spacing.md),
+              trailingAction,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

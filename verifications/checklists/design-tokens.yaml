@@ -12,7 +12,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_no_hardcoded_colors.dart
-    question: "Are all UI screens and components free of hardcoded Color(0x...), Color.fromARGB/RGBO, or Colors.* literals outside aegistill_tokens.dart?"
+    question: "Are all UI screens and components free of hardcoded Color(0x...), Color.fromARGB/RGBO, or Colors.* literals outside tokens.dart?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_no_hardcoded_colors.dart"
     anti_gaming_note: "Allows Colors.transparent only; ignores comments so docstrings do not false-positive."
 
@@ -22,7 +22,7 @@ criteria:
     verifier: verifications/tier1/tokens/verify_no_hardcoded_radii.dart
     question: "Are feature screens free of raw BorderRadius.circular(<num>) and Radius.circular(<num>) literals?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_no_hardcoded_radii.dart"
-    anti_gaming_note: "Permits literals only in aegistill_tokens.dart and lib/core/ui/primitives/."
+    anti_gaming_note: "Permits literals only in tokens.dart and lib/core/ui/primitives/."
 
   - id: TOK-03
     constraint: must_have
@@ -30,13 +30,13 @@ criteria:
     verifier: verifications/tier1/tokens/verify_typography_tokens.dart
     question: "Are feature screens free of raw TextStyle(fontSize: ...) declarations?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_typography_tokens.dart"
-    anti_gaming_note: "Requires AegisTypography.* or Theme.of(context).textTheme across lib/features/**."
+    anti_gaming_note: "Requires PosTypography.* or Theme.of(context).textTheme across lib/features/**."
 
   - id: TOK-04
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_tabular_numerals.dart
-    question: "Do all currency displays use AegisCurrencyText and do timers/counters declare FontFeature.tabularFigures()?"
+    question: "Do all currency displays use CurrencyText and do timers/counters declare FontFeature.tabularFigures()?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_tabular_numerals.dart"
     anti_gaming_note: "Blocks raw 'Rp ' string formatting inside lib/features/** and verifies tabularFigures() in countdown/currency primitives."
 
@@ -44,7 +44,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_m3_surface_tint.dart
-    question: "Does aegistill_theme.dart explicitly set surfaceTintColor: Colors.transparent and elevation: 0 on Card, Dialog, and BottomSheet themes?"
+    question: "Does theme.dart explicitly set surfaceTintColor: Colors.transparent and elevation: 0 on Card, Dialog, and BottomSheet themes?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_m3_surface_tint.dart"
     anti_gaming_note: "Prevents Material 3 default lavender surface tint from drifting the flat Apple HIG aesthetic."
 
@@ -54,7 +54,7 @@ criteria:
     verifier: verifications/tier1/tokens/verify_touch_targets.dart
     question: "Do primary cashier primitives enforce minimum touch target height >= 48.0dp?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_touch_targets.dart"
-    anti_gaming_note: "Inspects AegisPrimaryButton, AegisProductTile, and AegisNumericKeypad for explicit >= 48.0 constraints."
+    anti_gaming_note: "Inspects PrimaryButton, ProductTile, and NumericKeypad for explicit >= 48.0 constraints."
 
   - id: TOK-07
     constraint: must_have

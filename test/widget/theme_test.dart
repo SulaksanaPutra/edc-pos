@@ -1,16 +1,16 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
 
 void main() {
-  group('AegisTheme & Design Tokens', () {
+  group('PosTheme & Design Tokens', () {
     test('ThemeData disables M3 surfaceTintColor and elevation (TOK-05)', () {
-      final theme = AegisTheme.light;
+      final theme = PosTheme.light;
 
       expect(theme.useMaterial3, isTrue);
       expect(theme.brightness, Brightness.light);
-      expect(theme.scaffoldBackgroundColor, AegisColors.surface);
+      expect(theme.scaffoldBackgroundColor, PosColors.surface);
       expect(theme.cardTheme.elevation, 0);
       expect(theme.cardTheme.surfaceTintColor, Colors.transparent);
       expect(theme.dialogTheme.elevation, 0);
@@ -23,30 +23,30 @@ void main() {
       expect(theme.appBarTheme.surfaceTintColor, Colors.transparent);
     });
 
-    test('AegisColors matches canonical Stitch hex tokens and ADR-0002', () {
-      expect(AegisColors.surface, const Color(0xFFF5F5F7));
-      expect(AegisColors.surfaceContainer, const Color(0xFFFFFFFF));
-      expect(AegisColors.surfaceSubtle, const Color(0xFFEFEFF4));
-      expect(AegisColors.onSurface, const Color(0xFF1D1D1F));
-      expect(AegisColors.primary, const Color(0xFF0071E3));
-      expect(AegisColors.error, const Color(0xFFFF3B30));
-      expect(AegisColors.onError, const Color(0xFFFFFFFF));
-      expect(AegisTheme.light.colorScheme.onError, const Color(0xFFFFFFFF));
+    test('PosColors matches canonical Stitch hex tokens and ADR-0002', () {
+      expect(PosColors.surface, const Color(0xFFF5F5F7));
+      expect(PosColors.surfaceContainer, const Color(0xFFFFFFFF));
+      expect(PosColors.surfaceSubtle, const Color(0xFFEFEFF4));
+      expect(PosColors.onSurface, const Color(0xFF1D1D1F));
+      expect(PosColors.primary, const Color(0xFF0071E3));
+      expect(PosColors.error, const Color(0xFFFF3B30));
+      expect(PosColors.onError, const Color(0xFFFFFFFF));
+      expect(PosTheme.light.colorScheme.onError, const Color(0xFFFFFFFF));
     });
 
-    test('AegisTypography defines all 10 styles and tabular figures', () {
-      expect(AegisTypography.displayLg.fontSize, 36);
-      expect(AegisTypography.displayLg.fontFeatures, contains(const FontFeature.tabularFigures()));
-      expect(AegisTypography.displayLgMobile.fontSize, 28);
-      expect(AegisTypography.headlineLg.fontSize, 24);
-      expect(AegisTypography.headlineMd.fontSize, 20);
-      expect(AegisTypography.titleMd.fontSize, 17);
-      expect(AegisTypography.bodyMd.fontSize, 15);
-      expect(AegisTypography.labelLg.fontSize, 16);
-      expect(AegisTypography.labelMd.fontSize, 14);
-      expect(AegisTypography.labelSm.fontSize, 12);
-      expect(AegisTypography.monoSm.fontSize, 13);
-      expect(AegisTypography.monoSm.fontFeatures, contains(const FontFeature.tabularFigures()));
+    test('PosTypography defines all 10 styles and tabular figures', () {
+      expect(PosTypography.displayLg.fontSize, 36);
+      expect(PosTypography.displayLg.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(PosTypography.displayLgMobile.fontSize, 28);
+      expect(PosTypography.headlineLg.fontSize, 24);
+      expect(PosTypography.headlineMd.fontSize, 20);
+      expect(PosTypography.titleMd.fontSize, 17);
+      expect(PosTypography.bodyMd.fontSize, 15);
+      expect(PosTypography.labelLg.fontSize, 16);
+      expect(PosTypography.labelMd.fontSize, 14);
+      expect(PosTypography.labelSm.fontSize, 12);
+      expect(PosTypography.monoSm.fontSize, 13);
+      expect(PosTypography.monoSm.fontFeatures, contains(const FontFeature.tabularFigures()));
     });
 
     for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -59,13 +59,13 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: const Scaffold(
               body: Center(
                 child: Card(
                   child: Padding(
-                    padding: EdgeInsets.all(AegisSpacing.lg),
-                    child: Text('Rp 163.836', style: AegisTypography.displayLg),
+                    padding: EdgeInsets.all(Spacing.lg),
+                    child: Text('Rp 163.836', style: PosTypography.displayLg),
                   ),
                 ),
               ),

@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_docked_footer.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_responsive_scaffold.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_settings_group.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/open_shift_operator_pane.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/open_shift_pin_pane.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/docked_footer.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/top_status_bar.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/open_shift_operator_pane.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/open_shift_pin_pane.dart';
 
 class OpenShiftScreen extends StatelessWidget {
   const OpenShiftScreen({
@@ -40,7 +40,7 @@ class OpenShiftScreen extends StatelessWidget {
       return;
     }
     unawaited(
-      AegisModalSheet.show<void>(
+      ModalSheet.show<void>(
         context: context,
         title: 'Terminal Health',
         maxWidth: 460,
@@ -76,7 +76,7 @@ class OpenShiftScreen extends StatelessWidget {
       },
       builder: (context, state) {
         final cubit = context.read<OpenShiftCubit>();
-        final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
+        final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
 
         final systemLabel = state.preFlight.isAttestationFatal
             ? 'Integrity Alert'
@@ -86,12 +86,12 @@ class OpenShiftScreen extends StatelessWidget {
             ? 'WAL Recovery'
             : 'System Ready';
         final systemTone = state.preFlight.isAttestationFatal
-            ? AegisStatusTone.critical
+            ? StatusTone.critical
             : (state.preFlight.isClockSkewBlocked || state.preFlight.isWalDirty)
-            ? AegisStatusTone.warning
-            : AegisStatusTone.neutral;
+            ? StatusTone.warning
+            : StatusTone.neutral;
 
-        final topBar = AegisTopStatusBar.preShift(
+        final topBar = TopStatusBar.preShift(
           storeName: state.identity.storeName,
           branchCode: state.identity.branchCode,
           terminalId: state.identity.terminalId,
@@ -99,14 +99,12 @@ class OpenShiftScreen extends StatelessWidget {
           systemStatusTone: systemTone,
           onSystemStatusTap: () => _handleHealthTap(context, state),
           edcStatusLabel: state.peripherals.edcConnected ? 'EDC' : 'EDC Offline',
-          edcStatusTone: state.peripherals.edcConnected
-              ? AegisStatusTone.neutral
-              : AegisStatusTone.critical,
+          edcStatusTone: state.peripherals.edcConnected ? StatusTone.neutral : StatusTone.critical,
           onEdcStatusTap: () => _handleHealthTap(context, state),
           printerStatusLabel: state.peripherals.isPrinterReady ? 'Printer' : 'Printer Fault',
           printerStatusTone: state.peripherals.isPrinterReady
-              ? AegisStatusTone.neutral
-              : AegisStatusTone.warning,
+              ? StatusTone.neutral
+              : StatusTone.warning,
           onPrinterStatusTap: () => _handleHealthTap(context, state),
         );
 
@@ -120,7 +118,7 @@ class OpenShiftScreen extends StatelessWidget {
           onGuestSelfCheckout: onGuestSelfCheckout,
         );
 
-        final openShiftCta = AegisPrimaryButton(
+        final openShiftCta = PrimaryButton(
           key: const ValueKey<String>('open-shift-cta'),
           label: 'Open Shift',
           isEnabled: state.canOpenShift,
@@ -139,7 +137,7 @@ class OpenShiftScreen extends StatelessWidget {
           onResyncClock: () => unawaited(cubit.resyncClock()),
         );
 
-        return AegisResponsiveScaffold(
+        return ResponsiveScaffold(
           topBar: topBar,
           primaryFlex: 42,
           secondaryFlex: 58,
@@ -157,17 +155,14 @@ class OpenShiftScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 leftPane,
-                const SizedBox(height: AegisSpacing.lg),
+                const SizedBox(height: Spacing.lg),
                 rightPane,
               ],
             ),
           ),
           bottomDock: isTablet
               ? null
-              : AegisDockedFooter(
-                  padding: const EdgeInsets.all(AegisSpacing.lg),
-                  child: openShiftCta,
-                ),
+              : DockedFooter(padding: const EdgeInsets.all(Spacing.lg), child: openShiftCta),
         );
       },
     );
@@ -186,7 +181,7 @@ class _FallbackHealthSummary extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        AegisSettingsGroup(
+        SettingsGroup(
           header: 'CORE INTEGRITY CHECKS',
           children: <Widget>[
             ListTile(
@@ -207,8 +202,8 @@ class _FallbackHealthSummary extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AegisSpacing.lg),
-        AegisSettingsGroup(
+        const SizedBox(height: Spacing.lg),
+        SettingsGroup(
           header: 'HARDWARE PERIPHERALS',
           children: <Widget>[
             ListTile(title: const Text('EDC Terminal'), trailing: Text(state.peripherals.edcLabel)),

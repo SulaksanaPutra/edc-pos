@@ -1,8 +1,8 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/receipt_offline/application/printer_device_info.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -17,7 +17,7 @@ void main() {
         String? selectedPrinterId;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: Center(
                 child: PrinterSwitchModal(
@@ -65,7 +65,7 @@ void main() {
   testWidgets('renders loading, empty, and error states with retry action', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: PrinterSwitchModal(
             printers: const <PrinterDeviceInfo>[],
@@ -79,7 +79,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: PrinterSwitchModal(
             printers: const <PrinterDeviceInfo>[],
@@ -94,7 +94,7 @@ void main() {
     var retried = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: PrinterSwitchModal(
             printers: const <PrinterDeviceInfo>[],

@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 
 class FsmTransitionException implements Exception {
   const FsmTransitionException({

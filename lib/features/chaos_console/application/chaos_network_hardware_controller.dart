@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/features/chaos_console/application/chaos_telemetry_event.dart';
+import 'package:pos/features/chaos_console/application/chaos_telemetry_event.dart';
 
 class ChaosNetworkHardwareController {
   ChaosNetworkHardwareController();

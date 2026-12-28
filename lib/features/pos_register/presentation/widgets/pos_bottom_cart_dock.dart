@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_docked_footer.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/docked_footer.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 
 class PosBottomCartDock extends StatelessWidget {
   const PosBottomCartDock({required this.onReviewCart, this.isSelfCheckout = false, super.key});
@@ -20,13 +20,10 @@ class PosBottomCartDock extends StatelessWidget {
         final itemCount = state.totalQuantity;
         final itemLabel = itemCount == 1 ? '1 item' : '$itemCount items';
 
-        return AegisDockedFooter(
+        return DockedFooter(
           key: const ValueKey<String>('pos-bottom-cart-dock'),
           constraints: const BoxConstraints(minHeight: 68),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AegisSpacing.md,
-            vertical: AegisSpacing.sm,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -36,20 +33,17 @@ class PosBottomCartDock extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       itemLabel,
-                      style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                     ),
-                    const SizedBox(height: AegisSpacing.xs),
-                    AegisCurrencyText(
-                      amountMinor: state.totalMinor,
-                      style: AegisTypography.titleMd,
-                    ),
+                    const SizedBox(height: Spacing.xs),
+                    CurrencyText(amountMinor: state.totalMinor, style: PosTypography.titleMd),
                   ],
                 ),
               ),
-              const SizedBox(width: AegisSpacing.md),
+              const SizedBox(width: Spacing.md),
               SizedBox(
                 width: 156,
-                child: AegisPrimaryButton(
+                child: PrimaryButton(
                   key: const ValueKey<String>('pos-review-cart-btn'),
                   label: isSelfCheckout ? 'View Basket & Pay' : 'Review Cart',
                   enableTapGuard: false,

@@ -30,7 +30,7 @@ class SqlCipherKeyStore {
     : _storage = storage ?? const FlutterSecureKeyValueStorage(),
       _random = random ?? Random.secure();
 
-  static const String defaultStorageKey = 'aegistill_sqlcipher_master_key_v1';
+  static const String defaultStorageKey = 'pos_sqlcipher_master_key_v1';
   static const int keyByteLength = 32;
   static const int hexKeyLength = keyByteLength * 2;
   static final RegExp _hexKeyPattern = RegExp(r'^[0-9a-fA-F]{64}$');

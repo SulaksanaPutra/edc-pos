@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
 
 enum CatalogStatus { initial, loading, ready, failure }
 

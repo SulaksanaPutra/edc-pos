@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/features/receipt_offline/application/printer_fault_code.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
 
 class PrinterFaultRecoveryCard extends StatelessWidget {
   const PrinterFaultRecoveryCard({
@@ -37,39 +37,39 @@ class PrinterFaultRecoveryCard extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AegisSpacing.md),
-          child: AegisSurfaceCard(
+          padding: const EdgeInsets.all(Spacing.md),
+          child: SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                AegisCalloutBanner(
+                CalloutBanner(
                   key: const ValueKey<String>('printer-fault-banner'),
-                  tone: AegisCalloutTone.warning,
+                  tone: CalloutTone.warning,
                   title: _faultTitle,
                   message: 'Payment is saved. Reprint a duplicate copy or start the next sale.',
                   isLiveRegion: true,
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                AegisSecondaryButton(
+                const SizedBox(height: Spacing.md),
+                SecondaryButton(
                   key: const ValueKey<String>('printer-retry-btn'),
                   label: 'Retry Print (Duplicate Copy)',
                   onPressed: onRetryPrint,
                 ),
-                const SizedBox(height: AegisSpacing.sm),
-                AegisSecondaryButton(
+                const SizedBox(height: Spacing.sm),
+                SecondaryButton(
                   key: const ValueKey<String>('printer-switch-btn'),
                   label: 'Switch Printer',
                   onPressed: onSwitchPrinter,
                 ),
-                const SizedBox(height: AegisSpacing.sm),
-                AegisSecondaryButton(
+                const SizedBox(height: Spacing.sm),
+                SecondaryButton(
                   key: const ValueKey<String>('printer-queue-later-btn'),
                   label: 'Queue for Later',
                   onPressed: onQueueForLater,
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                AegisPrimaryButton(
+                const SizedBox(height: Spacing.md),
+                PrimaryButton(
                   key: const ValueKey<String>('printer-fault-start-new-sale-btn'),
                   label: 'Start New Sale',
                   onPressed: onStartNewSale,

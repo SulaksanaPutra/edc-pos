@@ -1,15 +1,15 @@
 import 'dart:convert';
 
-import 'package:aegistill_mpos/adapters/edc/hal_exceptions.dart';
-import 'package:aegistill_mpos/adapters/edc/platform_channel_edc_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/platform_connectivity_adapter.dart';
-import 'package:aegistill_mpos/adapters/printer/esc_pos_printer_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/platform_attestation_adapter.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/edc/hal_exceptions.dart';
+import 'package:pos/adapters/edc/platform_channel_edc_adapter.dart';
+import 'package:pos/adapters/gateway/platform_connectivity_adapter.dart';
+import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
+import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,8 +17,8 @@ void main() {
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
   group('PlatformChannelEdcAdapter', () {
-    const methodChannel = MethodChannel('com.aegistill.pos/edc_hardware');
-    const telemetryChannel = EventChannel('com.aegistill.pos/edc_telemetry');
+    const methodChannel = MethodChannel('com.pos/edc_hardware');
+    const telemetryChannel = EventChannel('com.pos/edc_telemetry');
 
     tearDown(() {
       messenger
@@ -90,7 +90,7 @@ void main() {
   });
 
   group('EscPosPrinterAdapter', () {
-    const channel = MethodChannel('com.aegistill.pos/esc_pos_printer');
+    const channel = MethodChannel('com.pos/esc_pos_printer');
 
     tearDown(() {
       messenger.setMockMethodCallHandler(channel, null);
@@ -140,7 +140,7 @@ void main() {
   });
 
   group('PlatformAttestationAdapter', () {
-    const channel = MethodChannel('com.aegistill.pos/attestation');
+    const channel = MethodChannel('com.pos/attestation');
 
     tearDown(() {
       messenger.setMockMethodCallHandler(channel, null);
@@ -178,7 +178,7 @@ void main() {
   });
 
   group('PlatformConnectivityAdapter', () {
-    const methodChannel = MethodChannel('com.aegistill.pos/connectivity');
+    const methodChannel = MethodChannel('com.pos/connectivity');
 
     tearDown(() {
       messenger.setMockMethodCallHandler(methodChannel, null);

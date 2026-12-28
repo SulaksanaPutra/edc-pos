@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/financial/idr_formatter.dart';
 
 @immutable
 final class MoneyIdr implements Comparable<MoneyIdr> {

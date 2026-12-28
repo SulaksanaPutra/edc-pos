@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/routing/routes.dart';
 
 enum ActivePaymentPhase {
   idle,
@@ -49,8 +49,8 @@ class SingleFlightNavGuard extends ChangeNotifier {
   }
 
   String? evaluateRedirect(String targetLocation) {
-    if (isLocked && targetLocation != AegisRoutes.payment) {
-      return AegisRoutes.payment;
+    if (isLocked && targetLocation != Routes.payment) {
+      return Routes.payment;
     }
     return null;
   }

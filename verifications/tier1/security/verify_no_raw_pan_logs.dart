@@ -52,7 +52,7 @@ void main(List<String> args) {
           ruleId: 'SEC-02',
           file: 'lib/features/chaos_console/presentation/widgets/fsm_log_stream.dart',
           line: 1,
-          message: 'AegisFsmLogStream must sanitize every log line with PanMasker.sanitize()',
+          message: 'FsmLogStream must sanitize every log line with PanMasker.sanitize()',
         ),
       );
     }

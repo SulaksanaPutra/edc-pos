@@ -1,4 +1,4 @@
-AegisTill Flutter mPOS Technical Specification — Client UI Layer & Transaction Resilience Architecture.
+POS Flutter mPOS Technical Specification — Client UI Layer & Transaction Resilience Architecture.
 
 # 1. Screen Overview & Purpose
 

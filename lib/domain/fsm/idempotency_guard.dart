@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/fsm/idempotency_decision.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/fsm/idempotency_decision.dart';
 import 'package:uuid/uuid.dart';
 
-export 'package:aegistill_mpos/domain/fsm/idempotency_decision.dart';
-export 'package:aegistill_mpos/domain/fsm/idempotency_status.dart';
+export 'package:pos/domain/fsm/idempotency_decision.dart';
+export 'package:pos/domain/fsm/idempotency_status.dart';
 
 final class IdempotencyGuard {
   IdempotencyGuard({

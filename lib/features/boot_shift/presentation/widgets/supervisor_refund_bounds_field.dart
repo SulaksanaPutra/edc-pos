@@ -19,25 +19,25 @@ class _PinStepSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AegisInsetContainer(
+    return InsetContainer(
       key: const ValueKey<String>('supervisor-pin-summary'),
       hasBorder: true,
-      padding: const EdgeInsets.symmetric(horizontal: AegisSpacing.md, vertical: AegisSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AegisSpacing.md,
-        runSpacing: AegisSpacing.xs,
+        spacing: Spacing.md,
+        runSpacing: Spacing.xs,
         children: <Widget>[
           if (selectedReason case final reason?)
             Text(
               _labelForReason(reason),
-              style: AegisTypography.labelLg.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
             ),
           if (refundMinor case final amount?)
-            AegisCurrencyText(
+            CurrencyText(
               amountMinor: amount,
-              style: AegisTypography.labelLg.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
             ),
         ],
       ),
@@ -65,10 +65,10 @@ class _RefundBoundsField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: 'Refund amount (IDR)',
         helperText: 'Max ${IdrFormatter.format(bounds.maxRefundableMinor)}',
-        helperStyle: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+        helperStyle: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
         prefixText: 'Rp ',
         errorText: errorText,
-        border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
+        border: const OutlineInputBorder(borderRadius: Radii.controlRadius),
       ),
     );
   }

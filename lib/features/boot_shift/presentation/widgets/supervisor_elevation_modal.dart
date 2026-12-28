@@ -1,23 +1,23 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_pin_dots.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 
 part 'supervisor_refund_bounds_field.dart';
 
@@ -132,18 +132,18 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (state.allowedReasonCodes.isNotEmpty) ...<Widget>[
-          const Text('Reason Code', style: AegisTypography.labelLg),
-          const SizedBox(height: AegisSpacing.xs),
+          const Text('Reason Code', style: PosTypography.labelLg),
+          const SizedBox(height: Spacing.xs),
           Wrap(
-            spacing: AegisSpacing.sm,
-            runSpacing: AegisSpacing.xs,
+            spacing: Spacing.sm,
+            runSpacing: Spacing.xs,
             children: state.allowedReasonCodes
                 .map(
-                  (code) => AegisFilterChip(
+                  (code) => PosFilterChip(
                     key: ValueKey<String>('reason-chip-${code.wireValue}'),
                     label: _labelForReason(code),
                     selected: state.selectedReasonCode == code,
-                    size: AegisFilterChipSize.compact,
+                    size: PosFilterChipSize.compact,
                     onSelected: (_) => cubit.selectReasonCode(code),
                   ),
                 )
@@ -151,31 +151,31 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           ),
         ],
         if (state.refundBounds case final bounds?) ...<Widget>[
-          const SizedBox(height: AegisSpacing.md),
+          const SizedBox(height: Spacing.md),
           _RefundBoundsField(
             bounds: bounds,
             controller: _refundController,
             errorText: !state.isRefundValid ? state.errorMessage : null,
           ),
-          const SizedBox(height: AegisSpacing.sm),
-          AegisNumericKeypad(
-            mode: AegisKeypadMode.currencyGrid,
-            spacing: AegisSpacing.sm,
+          const SizedBox(height: Spacing.sm),
+          NumericKeypad(
+            mode: KeypadMode.currencyGrid,
+            spacing: Spacing.sm,
             onDigitPressed: (d) => _appendRefundDigits(cubit, d),
             onBackspace: () => _backspaceRefund(cubit),
           ),
         ],
         if (state.requiresVelocityReauth) ...<Widget>[
-          const SizedBox(height: AegisSpacing.md),
-          const AegisCalloutBanner(
+          const SizedBox(height: Spacing.md),
+          const CalloutBanner(
             key: ValueKey<String>('velocity-reauth-banner'),
-            tone: AegisCalloutTone.warning,
+            tone: CalloutTone.warning,
             title: 'Velocity Suspicion Re-Authentication',
             message:
                 'ERR_VELOCITY_SUSPICION detected. Confirm you verified the customer and terminal activity.',
             isLiveRegion: true,
           ),
-          const SizedBox(height: AegisSpacing.xs),
+          const SizedBox(height: Spacing.xs),
           CheckboxListTile(
             key: const ValueKey<String>('velocity-reauth-checkbox'),
             contentPadding: EdgeInsets.zero,
@@ -183,12 +183,12 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
             onChanged: (v) => cubit.setVelocityReauthConfirmed(confirmed: v ?? false),
             title: const Text(
               'I confirm secondary velocity verification',
-              style: AegisTypography.bodyMd,
+              style: PosTypography.bodyMd,
             ),
           ),
         ],
-        const SizedBox(height: AegisSpacing.md),
-        AegisPrimaryButton(
+        const SizedBox(height: Spacing.md),
+        PrimaryButton(
           key: const ValueKey<String>('supervisor-continue-pin-btn'),
           label: 'Continue to PIN',
           isEnabled: canContinue,
@@ -212,41 +212,41 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
       children: <Widget>[
         if (selectedReason != null || refundMinor != null) ...<Widget>[
           _PinStepSummary(selectedReason: selectedReason, refundMinor: refundMinor),
-          const SizedBox(height: AegisSpacing.md),
+          const SizedBox(height: Spacing.md),
         ],
-        const Center(child: Text('Enter Supervisor PIN', style: AegisTypography.labelLg)),
-        const SizedBox(height: AegisSpacing.sm),
+        const Center(child: Text('Enter Supervisor PIN', style: PosTypography.labelLg)),
+        const SizedBox(height: Spacing.sm),
         Center(
-          child: AegisPinDots(
+          child: PinDots(
             enteredLength: state.enteredPin.length,
             hasError: state.errorMessage != null || lockoutState.inlineWarning != null,
             errorMessage: state.errorMessage ?? lockoutState.inlineWarning,
             shakeKey: state.shakeKey + lockoutState.shakeKey,
           ),
         ),
-        const SizedBox(height: AegisSpacing.md),
+        const SizedBox(height: Spacing.md),
         Center(
-          child: AegisNumericKeypad(
+          child: NumericKeypad(
             onDigitPressed: cubit.appendDigit,
             onBackspace: cubit.backspace,
             onClear: cubit.clearPin,
           ),
         ),
-        const SizedBox(height: AegisSpacing.md),
+        const SizedBox(height: Spacing.md),
         if (_hasDetailsStep)
           Row(
             children: <Widget>[
               Expanded(
-                child: AegisSecondaryButton(
+                child: SecondaryButton(
                   key: const ValueKey<String>('supervisor-back-btn'),
                   label: 'Back',
                   onPressed: () => _step.value = _ElevationStep.details,
                 ),
               ),
-              const SizedBox(width: AegisSpacing.md),
+              const SizedBox(width: Spacing.md),
               Expanded(
                 flex: 2,
-                child: AegisPrimaryButton(
+                child: PrimaryButton(
                   key: const ValueKey<String>('supervisor-authorize-btn'),
                   label: 'Authorize Action',
                   isEnabled: state.canSubmit,
@@ -256,7 +256,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
             ],
           )
         else
-          AegisPrimaryButton(
+          PrimaryButton(
             key: const ValueKey<String>('supervisor-authorize-btn'),
             label: 'Authorize Action',
             isEnabled: state.canSubmit,
@@ -274,7 +274,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           builder: (context, state) {
             final cubit = context.read<SupervisorElevationCubit>();
 
-            return AegisModalSheet(
+            return ModalSheet(
               title: widget.title,
               maxWidth: 520,
               child: lockoutState.isKeypadLocked

@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
 
 class ChaosStagingBannerStrip extends StatelessWidget {
   const ChaosStagingBannerStrip({required this.onBackToRegister, super.key});
@@ -15,8 +15,8 @@ class ChaosStagingBannerStrip extends StatelessWidget {
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(120, 48),
-              shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-              foregroundColor: AegisColors.onSurface,
+              shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+              foregroundColor: PosColors.onSurface,
             ),
             onPressed: onBackToRegister,
             child: const Text('← Register'),

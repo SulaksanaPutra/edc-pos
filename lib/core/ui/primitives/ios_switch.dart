@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+
+enum SwitchTone { primary, warning }
+
+class IosSwitch extends StatelessWidget {
+  const IosSwitch({
+    required this.value,
+    required this.onChanged,
+    required this.semanticLabel,
+    super.key,
+    this.tone = SwitchTone.primary,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String semanticLabel;
+  final SwitchTone tone;
+
+  Color get _activeTrackColor => switch (tone) {
+    SwitchTone.primary => PosColors.primary,
+    SwitchTone.warning => PosColors.warning,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onChanged != null;
+    final trackColor = value ? _activeTrackColor : PosColors.outlineVariant;
+
+    return Semantics(
+      toggled: value,
+      enabled: enabled,
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.4,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: Radii.pillRadius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: enabled ? () => onChanged?.call(!value) : null,
+            borderRadius: Radii.pillRadius,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Center(
+                child: AnimatedContainer(
+                  duration: Motion.stateChange,
+                  curve: Motion.stateChangeCurve,
+                  width: 48,
+                  height: 28,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(color: trackColor, borderRadius: Radii.pillRadius),
+                  child: AnimatedAlign(
+                    duration: Motion.stateChange,
+                    curve: Motion.stateChangeCurve,
+                    alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+                    child: const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: PosColors.surfaceContainer,
+                          borderRadius: Radii.pillRadius,
+                          border: Border.fromBorderSide(
+                            BorderSide(color: PosColors.outlineVariant),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

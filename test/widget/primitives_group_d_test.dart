@@ -1,35 +1,32 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_pin_dots.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_settings_group.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/primitives/settings_group.dart';
 
 void main() {
   Widget wrap(Widget child) {
     return MaterialApp(
-      theme: AegisTheme.light,
+      theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AegisSpacing.lg),
-            child: child,
-          ),
+          child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
         ),
       ),
     );
   }
 
-  group('AegisNumericKeypad', () {
+  group('NumericKeypad', () {
     test('buildDigitOrder is deterministic and shuffles with seed', () {
-      final standard = AegisNumericKeypad.buildDigitOrder();
+      final standard = NumericKeypad.buildDigitOrder();
       expect(standard, <String>['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
 
-      final firstRun = AegisNumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
-      final secondRun = AegisNumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
-      final otherSeed = AegisNumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 99);
+      final firstRun = NumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
+      final secondRun = NumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
+      final otherSeed = NumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 99);
 
       expect(firstRun, equals(secondRun));
       expect(firstRun.toSet().length, 10);
@@ -46,7 +43,7 @@ void main() {
 
       await tester.pumpWidget(
         wrap(
-          AegisNumericKeypad(
+          NumericKeypad(
             onDigitPressed: tapped.add,
             onClear: () => cleared++,
             onBackspace: () => backspaced++,
@@ -71,8 +68,8 @@ void main() {
       final tapped = <String>[];
       await tester.pumpWidget(
         wrap(
-          AegisNumericKeypad(
-            mode: AegisKeypadMode.currencyGrid,
+          NumericKeypad(
+            mode: KeypadMode.currencyGrid,
             onDigitPressed: tapped.add,
             onBackspace: () {},
           ),
@@ -88,13 +85,13 @@ void main() {
     });
   });
 
-  group('AegisPinDots, AegisSettingsGroup, AegisCalloutBanner', () {
-    testWidgets('AegisPinDots announces count only and shows error caption', (
+  group('PinDots, SettingsGroup, CalloutBanner', () {
+    testWidgets('PinDots announces count only and shows error caption', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
         wrap(
-          const AegisPinDots(
+          const PinDots(
             enteredLength: 4,
             hasError: true,
             errorMessage: 'Incorrect supervisor PIN',
@@ -108,21 +105,21 @@ void main() {
       expect(find.text('Incorrect supervisor PIN'), findsOneWidget);
     });
 
-    testWidgets('AegisSettingsGroup renders header, rows, and footer', (WidgetTester tester) async {
+    testWidgets('SettingsGroup renders header, rows, and footer', (WidgetTester tester) async {
       var tapped = 0;
       await tester.pumpWidget(
         wrap(
-          AegisSettingsGroup(
+          SettingsGroup(
             header: 'Terminal Hardware',
             footer: 'Managed via local HAL',
             children: <Widget>[
-              AegisKeyValueRow(
+              KeyValueRow(
                 label: 'EDC Reader',
                 value: 'COM3',
                 isMonoValue: true,
                 onTap: () => tapped++,
               ),
-              const AegisKeyValueRow(label: 'Printer', value: 'Ready'),
+              const KeyValueRow(label: 'Printer', value: 'Ready'),
             ],
           ),
         ),
@@ -135,15 +132,15 @@ void main() {
       expect(tapped, 1);
     });
 
-    testWidgets('AegisCalloutBanner renders all 4 semantic tones', (WidgetTester tester) async {
+    testWidgets('CalloutBanner renders all 4 semantic tones', (WidgetTester tester) async {
       await tester.pumpWidget(
         wrap(
           Column(
             children: <Widget>[
-              for (final tone in AegisCalloutTone.values)
+              for (final tone in CalloutTone.values)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AegisSpacing.sm),
-                  child: AegisCalloutBanner(
+                  padding: const EdgeInsets.only(bottom: Spacing.sm),
+                  child: CalloutBanner(
                     tone: tone,
                     title: 'Alert ${tone.name}',
                     message: 'Details for ${tone.name}',
@@ -154,7 +151,7 @@ void main() {
         ),
       );
 
-      for (final tone in AegisCalloutTone.values) {
+      for (final tone in CalloutTone.values) {
         expect(find.text('Alert ${tone.name}'), findsOneWidget);
       }
     });

@@ -1,5 +1,5 @@
-name: aegistill_mpos
-description: "AegisTill Self-Healing Enterprise mPOS & EDC Orchestration Engine."
+name: pos
+description: "POS Self-Healing Enterprise mPOS & EDC Orchestration Engine."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -47,13 +47,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: AegisDisplay
+    - family: PosDisplay
       fonts:
         - asset: assets/fonts/Alata-Regular.ttf
     - family: Alata
       fonts:
         - asset: assets/fonts/Alata-Regular.ttf
-    - family: AegisSans
+    - family: PosSans
       fonts:
         - asset: assets/fonts/InstrumentSans-Regular.ttf
           weight: 400
@@ -73,7 +73,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/InstrumentSans-Bold.ttf
           weight: 700
-    - family: AegisMono
+    - family: PosMono
       fonts:
         - asset: assets/fonts/SourceCodePro-Regular.ttf
           weight: 400

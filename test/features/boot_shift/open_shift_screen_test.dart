@@ -1,24 +1,24 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
 
@@ -101,7 +101,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: BlocProvider<OpenShiftCubit>.value(
           value: cubit,
           child: OpenShiftScreen(
@@ -141,15 +141,15 @@ void main() {
     expect(find.textContaining('104'), findsNothing);
     expect(find.text('AGT-9942'), findsNothing);
 
-    final pills = tester.widgetList<AegisStatusPill>(find.byType(AegisStatusPill)).toList();
+    final pills = tester.widgetList<StatusPill>(find.byType(StatusPill)).toList();
     expect(pills, hasLength(3));
     for (final pill in pills) {
       expect(pill.showDot, isFalse);
-      expect(pill.tone, AegisStatusTone.neutral);
+      expect(pill.tone, StatusTone.neutral);
     }
 
     final pinCardFinder = find
-        .ancestor(of: find.text('Enter 6-Digit Passcode'), matching: find.byType(AegisSurfaceCard))
+        .ancestor(of: find.text('Enter 6-Digit Passcode'), matching: find.byType(SurfaceCard))
         .first;
     expect(tester.getSize(pinCardFinder).height, greaterThanOrEqualTo(700));
     expect(tester.takeException(), isNull);
@@ -165,19 +165,17 @@ void main() {
     await pumpScreen(tester, viewport: const Size(1180, 820), deviceTrusted: false);
     expect(find.byKey(const ValueKey<String>('fatal-attestation-banner')), findsOneWidget);
     expect(find.text('Enter 6-Digit Passcode'), findsNothing);
-    final integrityPill = tester.widget<AegisStatusPill>(
-      find.widgetWithText(AegisStatusPill, 'Integrity Alert'),
+    final integrityPill = tester.widget<StatusPill>(
+      find.widgetWithText(StatusPill, 'Integrity Alert'),
     );
-    expect(integrityPill.tone, AegisStatusTone.critical);
+    expect(integrityPill.tone, StatusTone.critical);
   });
 
   testWidgets('renders clock skew banner when drift exceeds 2.0s', (tester) async {
     await pumpScreen(tester, viewport: const Size(1180, 820), driftMs: 3200);
     expect(find.byKey(const ValueKey<String>('clock-skew-banner')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('resync-clock-btn')), findsOneWidget);
-    final skewPill = tester.widget<AegisStatusPill>(
-      find.widgetWithText(AegisStatusPill, 'Clock Skew'),
-    );
-    expect(skewPill.tone, AegisStatusTone.warning);
+    final skewPill = tester.widget<StatusPill>(find.widgetWithText(StatusPill, 'Clock Skew'));
+    expect(skewPill.tone, StatusTone.warning);
   });
 }

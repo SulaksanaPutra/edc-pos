@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
+import 'package:pos/core/utils/pan_masker.dart';
 
 enum HalErrorCode {
   disconnected,

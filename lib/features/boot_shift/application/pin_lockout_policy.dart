@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/override_verification_result.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/supervisor_override_payload.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/features/boot_shift/application/override_verification_result.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:pos/features/boot_shift/application/supervisor_override_payload.dart';
 
 abstract final class PinLockoutPolicy {
   static const int inlineWarningMaxFailures = 3;
@@ -13,7 +13,7 @@ abstract final class PinLockoutPolicy {
   static const int cooldown30sDurationMs = 30 * 1000;
   static const int lockout5mDurationMs = 5 * 60 * 1000;
 
-  static const String payloadPrefix = 'aegistill-override:v1:';
+  static const String payloadPrefix = 'pos-override:v1:';
 
   static PinLockoutTier tierForFailures(int consecutiveFailures) {
     if (consecutiveFailures <= 0) {

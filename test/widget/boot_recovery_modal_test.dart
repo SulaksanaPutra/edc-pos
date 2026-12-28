@@ -1,29 +1,29 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/aegis_date_time_formatter.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
-import 'package:aegistill_mpos/domain/entities/exception_event.dart';
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/refund_record.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/eod_reconciliation.dart';
+import 'package:pos/domain/entities/exception_event.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/entities/offline_queue_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/refund_record.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 final class _TestClock implements DualClock {
   int _mono = 500;
@@ -173,7 +173,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: BlocProvider<BootRecoveryCubit>.value(
               value: cubit,
               child: Scaffold(
@@ -194,10 +194,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Unresolved Payment Found'), findsOneWidget);
-        expect(
-          find.text(AegisDateTimeFormatter.formatServerTimestamp(1735000000000)),
-          findsOneWidget,
-        );
+        expect(find.text(DateTimeFormatter.formatServerTimestamp(1735000000000)), findsOneWidget);
         expect(find.text('2024-12-24 00:26:40 UTC'), findsNothing);
         expect(find.text('EDC-7788'), findsOneWidget);
         expect(find.text('POS-TERM-07'), findsOneWidget);

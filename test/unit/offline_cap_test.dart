@@ -1,30 +1,30 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_exceptions.dart';
-import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/offline_replay_status.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/wal_repository_exceptions.dart';
+import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/offline_queue_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/offline_replay_status.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
 void main() {
-  Future<(AegisDatabase, WalRepositoryImpl)> openTestRepo() async {
-    final database = AegisDatabase(NativeDatabase.memory());
+  Future<(PosDatabase, WalRepositoryImpl)> openTestRepo() async {
+    final database = PosDatabase(NativeDatabase.memory());
     final repository = WalRepositoryImpl(database);
     await repository.dao.insertTerminalConfigIfAbsent(
       const TerminalConfig(

@@ -1,19 +1,19 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
 part 'split_leg_card.dart';
 
@@ -53,58 +53,58 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               !(state.railAvailability[TenderType.edcCard]?.isAvailable ?? true),
         );
         final canLockSplit = state.legs.length >= 2 && state.canLock;
-        final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
+        final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
 
-        final totalsSummary = AegisInsetContainer(
+        final totalsSummary = InsetContainer(
           hasBorder: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
                 'Remaining',
-                style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+                style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
-              const SizedBox(height: AegisSpacing.xs),
-              AegisCurrencyText(
+              const SizedBox(height: Spacing.xs),
+              CurrencyText(
                 key: const ValueKey<String>('split-remaining-amount'),
                 amountMinor: state.remainingToAllocateMinor,
-                style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
+                style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
               ),
-              const SizedBox(height: AegisSpacing.xs),
+              const SizedBox(height: Spacing.xs),
               Row(
                 children: <Widget>[
                   Expanded(
                     child: Text(
                       'Order Total',
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: AegisSpacing.xs),
-                  AegisCurrencyText(
+                  const SizedBox(width: Spacing.xs),
+                  CurrencyText(
                     amountMinor: state.orderTotalMinor,
-                    style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                    style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                   ),
                 ],
               ),
               if (state.cashRoundingMinor != 0) ...<Widget>[
-                const SizedBox(height: AegisSpacing.xs),
+                const SizedBox(height: Spacing.xs),
                 Row(
                   children: <Widget>[
                     Expanded(
                       child: Text(
                         'Cash Rounding (50 IDR)',
-                        style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                        style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: AegisSpacing.xs),
-                    AegisCurrencyText(
+                    const SizedBox(width: Spacing.xs),
+                    CurrencyText(
                       amountMinor: state.cashRoundingMinor,
                       showPlusSign: true,
-                      style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                     ),
                   ],
                 ),
@@ -114,9 +114,9 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
         );
 
         final edcOfflineBanner = hasUnavailableEdcLeg
-            ? const AegisCalloutBanner(
+            ? const CalloutBanner(
                 key: ValueKey<String>('split-edc-offline-guard'),
-                tone: AegisCalloutTone.warning,
+                tone: CalloutTone.warning,
                 title: 'EDC Terminal Disconnected',
                 message: 'Remove the EDC card payment or reconnect the terminal to continue.',
                 isLiveRegion: true,
@@ -126,12 +126,12 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
         final methodChips = <Widget>[
           Text(
             'Add Payment Method',
-            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+            style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
-          const SizedBox(height: AegisSpacing.xs),
+          const SizedBox(height: Spacing.xs),
           Wrap(
-            spacing: AegisSpacing.xs,
-            runSpacing: AegisSpacing.xs,
+            spacing: Spacing.xs,
+            runSpacing: Spacing.xs,
             children: <Widget>[
               _TenderChip(
                 key: const ValueKey<String>('add-tender-cash'),
@@ -161,7 +161,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                     (state.railAvailability[TenderType.loyaltyWallet]?.isAvailable ?? true),
                 onTap: () => bloc.add(const TenderLegAdded(TenderType.loyaltyWallet)),
               ),
-              AegisSecondaryButton(
+              SecondaryButton(
                 key: const ValueKey<String>('split-evenly-btn'),
                 label: 'Split Evenly',
                 onPressed: state.legs.length >= 2
@@ -171,19 +171,19 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
             ],
           ),
           if (!state.isOnline) ...<Widget>[
-            const SizedBox(height: AegisSpacing.xs),
+            const SizedBox(height: Spacing.xs),
             Text(
               'Offline Mode: QRIS and Loyalty Points are unavailable.',
               key: const ValueKey<String>('split-offline-caption'),
-              style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
             ),
           ],
         ];
 
         final legListAndAction = <Widget>[
-          if (state.legs.isNotEmpty) const SizedBox(height: AegisSpacing.md),
+          if (state.legs.isNotEmpty) const SizedBox(height: Spacing.md),
           for (var index = 0; index < state.legs.length; index++) ...<Widget>[
-            if (index > 0) const SizedBox(height: AegisSpacing.sm),
+            if (index > 0) const SizedBox(height: Spacing.sm),
             _SplitLegCard(
               leg: state.legs[index],
               title: 'Payment ${index + 1} · ${_labelForTender(state.legs[index].tenderType)}',
@@ -195,8 +195,8 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
             ),
           ],
-          const SizedBox(height: AegisSpacing.md),
-          AegisPrimaryButton(
+          const SizedBox(height: Spacing.md),
+          PrimaryButton(
             key: const ValueKey<String>('split-lock-and-pay-btn'),
             label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
             isEnabled: canLockSplit,
@@ -205,7 +205,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
           ),
         ];
 
-        return AegisModalSheet(
+        return ModalSheet(
           maxWidth: 820,
           title: 'Split Payment',
           onClose: onClose,
@@ -221,13 +221,13 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                         children: <Widget>[
                           ...methodChips,
                           if (edcOfflineBanner != null) ...<Widget>[
-                            const SizedBox(height: AegisSpacing.sm),
+                            const SizedBox(height: Spacing.sm),
                             edcOfflineBanner,
                           ],
                         ],
                       ),
                     ),
-                    const SizedBox(width: AegisSpacing.xl),
+                    const SizedBox(width: Spacing.xl),
                     Expanded(
                       flex: 6,
                       child: Column(
@@ -244,10 +244,10 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                   children: <Widget>[
                     totalsSummary,
                     if (edcOfflineBanner != null) ...<Widget>[
-                      const SizedBox(height: AegisSpacing.sm),
+                      const SizedBox(height: Spacing.sm),
                       edcOfflineBanner,
                     ],
-                    const SizedBox(height: AegisSpacing.md),
+                    const SizedBox(height: Spacing.md),
                     ...methodChips,
                     ...legListAndAction,
                   ],
@@ -267,7 +267,7 @@ class _TenderChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AegisFilterChip(
+    return PosFilterChip(
       label: label,
       selected: false,
       onSelected: enabled ? (_) => onTap() : null,

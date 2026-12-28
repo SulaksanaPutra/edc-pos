@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
 
 class LedgerEntry extends Equatable {
   const LedgerEntry({

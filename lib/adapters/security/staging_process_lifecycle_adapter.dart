@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
+import 'package:pos/ports/process_lifecycle_port.dart';
 
 typedef ProcessRestartCallback = FutureOr<void> Function();
 

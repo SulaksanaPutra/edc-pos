@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:drift/drift.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/operator_role.dart';
 
 class MasterDataCounts {
   const MasterDataCounts({
@@ -46,7 +46,7 @@ class MasterDataDao {
     'terminal_configs',
   ];
 
-  final AegisDatabase _db;
+  final PosDatabase _db;
 
   Future<void> upsertMasterData({
     TerminalConfig? config,
@@ -105,7 +105,7 @@ class MasterDataDao {
       }
       const fallbackConfig = TerminalConfig(
         terminalId: 'KIOSK-SCO-01',
-        storeName: 'AegisTill Self-Checkout',
+        storeName: 'POS Self-Checkout',
         branchCode: 'SCO-01',
         registerLabel: 'Self-Checkout',
         defaultFloatMinor: 0,

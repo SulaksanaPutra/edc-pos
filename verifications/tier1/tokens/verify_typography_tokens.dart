@@ -18,7 +18,7 @@ void main(List<String> args) {
             file: rel,
             line: lineNumberAtOffset(clean, span.offset),
             message:
-                'Raw TextStyle(fontSize: ...) forbidden in features (use AegisTypography.* or textTheme)',
+                'Raw TextStyle(fontSize: ...) forbidden in features (use PosTypography.* or textTheme)',
           ),
         );
       }

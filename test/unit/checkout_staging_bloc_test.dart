@@ -1,31 +1,31 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
-import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
-import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/offline_replay_status.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/order_pricing_breakdown.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/checkout_cart_line.dart';
+import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
+import 'package:pos/domain/entities/offline_queue_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/offline_replay_status.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
+import 'package:pos/ports/connectivity_port.dart';
 
 final class _FakeConnectivityPort implements ConnectivityPort {
   _FakeConnectivityPort(this._current);
@@ -110,7 +110,7 @@ Future<void> _flush() => Future<void>.delayed(Duration.zero);
 void main() {
   group('CheckoutStagingBloc', () {
     test('auto-populates remainder and updates synchronously on leg edits', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final repo = WalRepositoryImpl(db);
       await _seedShift(repo);
@@ -153,7 +153,7 @@ void main() {
     });
 
     test('splits indivisible Rp 100.001 evenly using Hare-Niemeyer conservation', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final repo = WalRepositoryImpl(db);
       await _seedShift(repo);
@@ -190,7 +190,7 @@ void main() {
     });
 
     test('toggles dynamic Rp 50 cash rounding on add/remove Cash leg', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final repo = WalRepositoryImpl(db);
       await _seedShift(repo);
@@ -228,7 +228,7 @@ void main() {
     });
 
     test('gates offline rails and evaluates EDC offline caps', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final repo = WalRepositoryImpl(db);
       await _seedShift(repo);
@@ -339,7 +339,7 @@ void main() {
     });
 
     test('coalesces double-tap within 750ms and commits 1 locked Order + legs', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final repo = WalRepositoryImpl(db);
       await _seedShift(repo);

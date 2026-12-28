@@ -1,15 +1,15 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
-export 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier.dart';
+export 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 
 class OpenShiftCubit extends Cubit<OpenShiftState> {
   OpenShiftCubit({
@@ -152,7 +152,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     final trimmed = rawPayload.trim();
     final lower = trimmed.toLowerCase();
     var id = lower;
-    const prefixes = <String>['aegistill:badge:', 'badge:', 'op:'];
+    const prefixes = <String>['pos:badge:', 'badge:', 'op:'];
     for (final prefix in prefixes) {
       if (lower.startsWith(prefix)) {
         id = lower.substring(prefix.length).trim();

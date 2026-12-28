@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
 
 @immutable
 class HeldOrderSnapshot {

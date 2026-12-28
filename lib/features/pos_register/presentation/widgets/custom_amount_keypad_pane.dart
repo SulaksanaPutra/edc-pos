@@ -1,18 +1,18 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
 
 class CustomAmountKeypadPane extends StatefulWidget {
   const CustomAmountKeypadPane({super.key, this.onItemAdded});
@@ -66,33 +66,33 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
 
         return Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: AegisSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 540),
-              child: AegisSurfaceCard(
+              child: SurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    AegisInsetContainer(
+                    InsetContainer(
                       hasBorder: true,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: <Widget>[
                           const Align(
                             alignment: Alignment.centerLeft,
-                            child: Text('Custom Item Amount (IDR)', style: AegisTypography.labelMd),
+                            child: Text('Custom Item Amount (IDR)', style: PosTypography.labelMd),
                           ),
-                          const SizedBox(height: AegisSpacing.xs),
-                          AegisCurrencyText(
+                          const SizedBox(height: Spacing.xs),
+                          CurrencyText(
                             key: const ValueKey<String>('custom-keypad-amount'),
                             amountMinor: state.amountMinor,
-                            style: AegisTypography.displayLg,
+                            style: PosTypography.displayLg,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: AegisSpacing.sm),
+                    const SizedBox(height: Spacing.sm),
                     TextField(
                       key: const ValueKey<String>('custom-keypad-note'),
                       controller: _noteController,
@@ -103,7 +103,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                         hintText: 'e.g., Catering Deposit',
                       ),
                     ),
-                    const SizedBox(height: AegisSpacing.sm),
+                    const SizedBox(height: Spacing.sm),
                     SingleChildScrollView(
                       key: const ValueKey<String>('custom-keypad-presets-scroll'),
                       scrollDirection: Axis.horizontal,
@@ -114,15 +114,15 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                             i < CustomAmountKeypadPane.additivePresetsMinor.length;
                             i++
                           ) ...<Widget>[
-                            if (i > 0) const SizedBox(width: AegisSpacing.xs),
-                            AegisFilterChip(
+                            if (i > 0) const SizedBox(width: Spacing.xs),
+                            PosFilterChip(
                               key: ValueKey<String>(
                                 'custom-keypad-preset-${CustomAmountKeypadPane.additivePresetsMinor[i]}',
                               ),
                               label:
                                   '+${IdrFormatter.format(CustomAmountKeypadPane.additivePresetsMinor[i])}',
                               selected: false,
-                              size: AegisFilterChipSize.compact,
+                              size: PosFilterChipSize.compact,
                               onSelected: (_) =>
                                   cubit.addPreset(CustomAmountKeypadPane.additivePresetsMinor[i]),
                             ),
@@ -130,23 +130,23 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: AegisSpacing.md),
-                    AegisNumericKeypad(
-                      mode: AegisKeypadMode.currencyGrid,
+                    const SizedBox(height: Spacing.md),
+                    NumericKeypad(
+                      mode: KeypadMode.currencyGrid,
                       onDigitPressed: cubit.appendDigit,
                       onBackspace: cubit.backspace,
                     ),
-                    const SizedBox(height: AegisSpacing.md),
+                    const SizedBox(height: Spacing.md),
                     Row(
                       children: <Widget>[
-                        AegisSecondaryButton(
+                        SecondaryButton(
                           key: const ValueKey<String>('custom-keypad-clear-btn'),
                           label: 'Clear',
                           onPressed: () => _handleClear(cubit),
                         ),
-                        const SizedBox(width: AegisSpacing.sm),
+                        const SizedBox(width: Spacing.sm),
                         Expanded(
-                          child: AegisPrimaryButton(
+                          child: PrimaryButton(
                             key: const ValueKey<String>('custom-keypad-add-btn'),
                             label: addLabel,
                             isEnabled: state.canSubmit,

@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/opening_float_card.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
 
 class OpenShiftOperatorPane extends StatelessWidget {
   const OpenShiftOperatorPane({
@@ -32,27 +32,27 @@ class OpenShiftOperatorPane extends StatelessWidget {
     final selected = state.selectedOperator;
     final errorText = state.errorMessage;
 
-    return AegisSurfaceCard(
-      padding: const EdgeInsets.all(AegisSpacing.xl),
+    return SurfaceCard(
+      padding: const EdgeInsets.all(Spacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Text('Open Shift', style: AegisTypography.headlineLg),
-          const SizedBox(height: AegisSpacing.xs),
+          const Text('Open Shift', style: PosTypography.headlineLg),
+          const SizedBox(height: Spacing.xs),
           Text(
             'Verify your profile and starting drawer float to begin.',
-            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
-          const SizedBox(height: AegisSpacing.section),
+          const SizedBox(height: Spacing.section),
           Text(
             'OPERATOR',
-            style: AegisTypography.labelSm.copyWith(
-              color: AegisColors.onSurfaceVariant,
+            style: PosTypography.labelSm.copyWith(
+              color: PosColors.onSurfaceVariant,
               letterSpacing: 0.6,
             ),
           ),
-          const SizedBox(height: AegisSpacing.sm),
+          const SizedBox(height: Spacing.sm),
           Row(
             children: <Widget>[
               Expanded(
@@ -61,10 +61,10 @@ class OpenShiftOperatorPane extends StatelessWidget {
                   initialValue: selected,
                   isExpanded: true,
                   decoration: const InputDecoration(
-                    border: OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
+                    border: OutlineInputBorder(borderRadius: Radii.controlRadius),
                     contentPadding: EdgeInsets.symmetric(
-                      horizontal: AegisSpacing.md,
-                      vertical: AegisSpacing.sm,
+                      horizontal: Spacing.md,
+                      vertical: Spacing.sm,
                     ),
                   ),
                   items: <DropdownMenuItem<Operator>>[
@@ -74,7 +74,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
                         child: Text(
                           op.displayName,
                           overflow: TextOverflow.ellipsis,
-                          style: AegisTypography.bodyMd,
+                          style: PosTypography.bodyMd,
                         ),
                       ),
                   ],
@@ -85,7 +85,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
                   },
                 ),
               ),
-              const SizedBox(width: AegisSpacing.sm),
+              const SizedBox(width: Spacing.sm),
               SizedBox(
                 width: 48,
                 height: 48,
@@ -93,9 +93,9 @@ class OpenShiftOperatorPane extends StatelessWidget {
                   key: const ValueKey<String>('operator-badge-scan-btn'),
                   tooltip: 'Scan staff badge QR',
                   style: IconButton.styleFrom(
-                    backgroundColor: AegisColors.primaryContainer,
-                    foregroundColor: AegisColors.onPrimaryContainer,
-                    shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
+                    backgroundColor: PosColors.primaryContainer,
+                    foregroundColor: PosColors.onPrimaryContainer,
+                    shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
                   ),
                   icon: const Icon(Icons.qr_code_scanner_rounded),
                   onPressed: onScanBadge,
@@ -103,7 +103,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AegisSpacing.xl),
+          const SizedBox(height: Spacing.xl),
           OpeningFloatCard(
             openingFloatMinor: state.openingFloatMinor,
             defaultFloatMinor: state.defaultFloatMinor,
@@ -113,18 +113,14 @@ class OpenShiftOperatorPane extends StatelessWidget {
             onCustomFloatChanged: onCustomFloatChanged,
           ),
           if (errorText != null) ...<Widget>[
-            const SizedBox(height: AegisSpacing.lg),
-            AegisCalloutBanner(
-              tone: AegisCalloutTone.critical,
-              title: errorText,
-              isLiveRegion: true,
-            ),
+            const SizedBox(height: Spacing.lg),
+            CalloutBanner(tone: CalloutTone.critical, title: errorText, isLiveRegion: true),
           ],
           if (onGuestSelfCheckout case final VoidCallback onGuest) ...<Widget>[
-            const SizedBox(height: AegisSpacing.lg),
-            const Divider(height: 1, color: AegisColors.outlineVariant),
-            const SizedBox(height: AegisSpacing.md),
-            AegisSecondaryButton(
+            const SizedBox(height: Spacing.lg),
+            const Divider(height: 1, color: PosColors.outlineVariant),
+            const SizedBox(height: Spacing.md),
+            SecondaryButton(
               key: const ValueKey<String>('guest-self-checkout-cta'),
               label: 'Continue as Guest (Self-Checkout)',
               leadingIcon: Icons.shopping_bag_outlined,

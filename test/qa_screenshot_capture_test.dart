@@ -2,105 +2,105 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
-import 'package:aegistill_mpos/core/utils/session_context.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/checkout_cart_line.dart';
-import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/order_pricing_calculator.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/opening_float_card.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
-import 'package:aegistill_mpos/features/chaos_console/application/live_ledger_row.dart';
-import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
-import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
-import 'package:aegistill_mpos/features/receipt_offline/application/printer_device_info.dart';
-import 'package:aegistill_mpos/features/receipt_offline/application/printer_fault_code.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/coa_ledger_line.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/exception_desk_item.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/transaction_history_entry.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
-import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
+import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/checkout_cart_line.dart';
+import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/order_pricing_calculator.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
+import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
+import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
+import 'package:pos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
+import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
+import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
+import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
+import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
+import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
+import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
+import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
+import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
+import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/held_order_repository_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
 
@@ -183,7 +183,7 @@ Future<void> _loadFontFamily(String family, List<String> paths) async {
 }
 
 Future<void> _loadAppFonts() async {
-  await _loadFontFamily('AegisDisplay', <String>['assets/fonts/Alata-Regular.ttf']);
+  await _loadFontFamily('PosDisplay', <String>['assets/fonts/Alata-Regular.ttf']);
   await _loadFontFamily('Alata', <String>['assets/fonts/Alata-Regular.ttf']);
   const sansPaths = <String>[
     'assets/fonts/InstrumentSans-Regular.ttf',
@@ -191,14 +191,14 @@ Future<void> _loadAppFonts() async {
     'assets/fonts/InstrumentSans-SemiBold.ttf',
     'assets/fonts/InstrumentSans-Bold.ttf',
   ];
-  await _loadFontFamily('AegisSans', sansPaths);
+  await _loadFontFamily('PosSans', sansPaths);
   await _loadFontFamily('Instrument Sans', sansPaths);
   const monoPaths = <String>[
     'assets/fonts/SourceCodePro-Regular.ttf',
     'assets/fonts/SourceCodePro-Medium.ttf',
     'assets/fonts/SourceCodePro-SemiBold.ttf',
   ];
-  await _loadFontFamily('AegisMono', monoPaths);
+  await _loadFontFamily('PosMono', monoPaths);
   await _loadFontFamily('Source Code Pro', monoPaths);
 
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
@@ -287,7 +287,7 @@ Widget _wrapScreen({
   return MaterialApp(
     key: ValueKey<GlobalKey>(boundaryKey),
     debugShowCheckedModeBanner: false,
-    theme: AegisTheme.light,
+    theme: PosTheme.light,
     builder: (context, inner) {
       final base = MediaQuery.of(context);
       return RepaintBoundary(
@@ -337,7 +337,7 @@ class _SoftKeyboardOverlay extends StatelessWidget {
                 child: const Text(
                   'SIMULATED SOFT KEYBOARD (viewInsets.bottom = 300px)',
                   style: TextStyle(
-                    fontFamily: 'AegisMono',
+                    fontFamily: 'PosMono',
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF475569),
@@ -374,7 +374,7 @@ class _SoftKeyboardOverlay extends StatelessWidget {
                             child: Text(
                               key,
                               style: const TextStyle(
-                                fontFamily: 'AegisSans',
+                                fontFamily: 'PosSans',
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
                                 color: Color(0xFF0F172A),
@@ -414,7 +414,7 @@ class _SoftKeyboardOverlay extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'AegisSans',
+            fontFamily: 'PosSans',
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: isPrimary ? Colors.white : const Color(0xFF0F172A),
@@ -704,7 +704,7 @@ void main() {
       _wrapScreen(
         boundaryKey: floatKey,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: Center(
             child: SizedBox(
               width: 460,
@@ -804,7 +804,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kRec,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: BlocProvider<BootRecoveryCubit>.value(
             value: recCubit,
             child: BootRecoveryModal(
@@ -824,7 +824,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kLockCooldown,
         child: Scaffold(
-          backgroundColor: AegisColors.surfaceSubtle,
+          backgroundColor: PosColors.surfaceSubtle,
           body: Center(
             child: SizedBox(
               width: 480,
@@ -852,7 +852,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kLockHard,
         child: Scaffold(
-          backgroundColor: AegisColors.surfaceSubtle,
+          backgroundColor: PosColors.surfaceSubtle,
           body: Center(
             child: SizedBox(
               width: 480,
@@ -876,7 +876,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kHealth,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: TerminalHealthModal(
               integrity: const TerminalIntegritySnapshot(
@@ -925,7 +925,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kLockModal,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
               BlocProvider<TerminalLockCubit>.value(value: lockCubit),
@@ -965,7 +965,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kElev,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
               BlocProvider<SupervisorElevationCubit>.value(value: elevCubit),
@@ -989,7 +989,7 @@ void main() {
         boundaryKey: kElevKb,
         keyboardHeight: _keyboardHeight,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
               BlocProvider<SupervisorElevationCubit>.value(value: elevCubit),
@@ -1026,7 +1026,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kBadge,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: BarcodeAndQrScannerModal(
               mode: ScannerMode.operatorBadgeScan,
@@ -1050,7 +1050,7 @@ void main() {
         boundaryKey: kBadgeKb,
         keyboardHeight: _keyboardHeight,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: BarcodeAndQrScannerModal(
               mode: ScannerMode.operatorBadgeScan,
@@ -1280,7 +1280,7 @@ void main() {
         _wrapScreen(
           boundaryKey: kHeldPop,
           child: Scaffold(
-            backgroundColor: AegisColors.scrim,
+            backgroundColor: PosColors.scrim,
             body: BlocProvider<CartBloc>.value(
               value: cartHeld,
               child: const HeldOrdersDrawer(
@@ -1300,7 +1300,7 @@ void main() {
           boundaryKey: kHeldKb,
           keyboardHeight: _keyboardHeight,
           child: Scaffold(
-            backgroundColor: AegisColors.scrim,
+            backgroundColor: PosColors.scrim,
             body: BlocProvider<CartBloc>.value(
               value: cartHeld,
               child: const HeldOrdersDrawer(
@@ -1335,7 +1335,7 @@ void main() {
         _wrapScreen(
           boundaryKey: kHeldEmpty,
           child: Scaffold(
-            backgroundColor: AegisColors.scrim,
+            backgroundColor: PosColors.scrim,
             body: BlocProvider<CartBloc>.value(
               value: cartHeldEmpty,
               child: const HeldOrdersDrawer(
@@ -1369,7 +1369,7 @@ void main() {
         _wrapScreen(
           boundaryKey: kSku,
           child: Scaffold(
-            backgroundColor: AegisColors.scrim,
+            backgroundColor: PosColors.scrim,
             body: MultiBlocProvider(
               providers: <BlocProvider<dynamic>>[
                 BlocProvider<CatalogBloc>.value(value: catSku),
@@ -1389,7 +1389,7 @@ void main() {
           boundaryKey: kSkuKb,
           keyboardHeight: _keyboardHeight,
           child: Scaffold(
-            backgroundColor: AegisColors.scrim,
+            backgroundColor: PosColors.scrim,
             body: MultiBlocProvider(
               providers: <BlocProvider<dynamic>>[
                 BlocProvider<CatalogBloc>.value(value: catSku),
@@ -1418,7 +1418,7 @@ void main() {
         _wrapScreen(
           boundaryKey: kSessionPop,
           child: Scaffold(
-            backgroundColor: AegisColors.surfaceSubtle,
+            backgroundColor: PosColors.surfaceSubtle,
             body: CashierSessionPopover(
               anchorRect: const Rect.fromLTWH(20, 16, 200, 48),
               operatorName: _seedCashier.displayName,
@@ -1448,17 +1448,17 @@ void main() {
         _wrapScreen(
           boundaryKey: kCalcPop,
           child: Scaffold(
-            backgroundColor: AegisColors.surfaceSubtle,
+            backgroundColor: PosColors.surfaceSubtle,
             body: Center(
               child: SizedBox(
                 width: 360,
                 child: BlocProvider<CartBloc>.value(
                   value: cartSku,
                   child: const Material(
-                    color: AegisColors.surfaceContainer,
-                    borderRadius: AegisRadii.cardRadius,
+                    color: PosColors.surfaceContainer,
+                    borderRadius: Radii.cardRadius,
                     child: Padding(
-                      padding: EdgeInsets.all(AegisSpacing.md),
+                      padding: EdgeInsets.all(Spacing.md),
                       child: CalculationDetailsPopover(),
                     ),
                   ),
@@ -1487,7 +1487,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kChoose,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: ChoosePaymentMethodModal(
               orderNumber: '#20261201042',
@@ -1512,7 +1512,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kCash,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: CashTenderCalculatorScreen(
             grossSalesMinor: 98000,
             taxMinor: 10780,
@@ -1540,7 +1540,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kQris,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: DynamicQrisExecutionScreen(
             amountMinor: 108780,
             remainingTtlMs: 285000,
@@ -1561,7 +1561,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kQrisErr,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: DynamicQrisExecutionScreen(
             amountMinor: 108780,
             remainingTtlMs: 0,
@@ -1583,7 +1583,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kEdc,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: EdcCardExecutionScreen(
             amountMinor: 108780,
             phase: EdcCardPhase.waitingForCard,
@@ -1601,7 +1601,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kEdcErr,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: EdcCardExecutionScreen(
             amountMinor: 108780,
             phase: EdcCardPhase.cardRemovedEarly,
@@ -1667,7 +1667,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kSplit,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: BlocProvider<CheckoutStagingBloc>.value(
               value: splitBloc,
@@ -1686,7 +1686,7 @@ void main() {
         boundaryKey: kSplitKb,
         keyboardHeight: _keyboardHeight,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: BlocProvider<CheckoutStagingBloc>.value(
               value: splitBloc,
@@ -1720,7 +1720,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kComp,
         child: const Scaffold(
-          backgroundColor: AegisColors.surfaceSubtle,
+          backgroundColor: PosColors.surfaceSubtle,
           body: SplitCompensationScreen(
             leg1AmountMinor: 100000,
             leg1RailLabel: 'EDC Card',
@@ -1737,7 +1737,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kCompRev,
         child: Scaffold(
-          backgroundColor: AegisColors.surfaceSubtle,
+          backgroundColor: PosColors.surfaceSubtle,
           body: SplitCompensationScreen(
             leg1AmountMinor: 100000,
             leg1RailLabel: 'EDC Card',
@@ -1756,7 +1756,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kTimeout,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: UnknownTimeoutRecoveryModal(
               orderReference: '20261201042',
@@ -1785,7 +1785,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kReceipt,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: ReceiptConfirmedScreen(
             orderId: '20261201042',
             amountMinor: 108780,
@@ -1804,7 +1804,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kFault,
         child: Scaffold(
-          backgroundColor: AegisColors.surfaceSubtle,
+          backgroundColor: PosColors.surfaceSubtle,
           body: PrinterFaultRecoveryCard(
             faultCode: PrinterFaultCode.paperOut,
             onRetryPrint: () {},
@@ -1822,7 +1822,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kSwitch,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: PrinterSwitchModal(
               printers: const <PrinterDeviceInfo>[
@@ -1860,7 +1860,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kOffline,
         child: Scaffold(
-          backgroundColor: AegisColors.scrim,
+          backgroundColor: PosColors.scrim,
           body: Center(
             child: OfflineQueueModal(
               queuedCount: 3,
@@ -1940,7 +1940,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kExc,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: SupervisorConsoleShell(
             batchNumber: 12,
             batchSettled: false,
@@ -1963,7 +1963,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kExcEmpty,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: SupervisorConsoleShell(
             batchNumber: 12,
             batchSettled: false,
@@ -1987,7 +1987,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kHist,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: SupervisorConsoleShell(
             batchNumber: 12,
             batchSettled: false,
@@ -2015,7 +2015,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kHistEmpty,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: SupervisorConsoleShell(
             batchNumber: 12,
             batchSettled: false,
@@ -2044,7 +2044,7 @@ void main() {
         boundaryKey: kHistKb,
         keyboardHeight: _keyboardHeight,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: SupervisorConsoleShell(
             batchNumber: 12,
             batchSettled: false,
@@ -2082,7 +2082,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kDetail,
         child: Scaffold(
-          backgroundColor: AegisColors.surfaceSubtle,
+          backgroundColor: PosColors.surfaceSubtle,
           body: TransactionDetailDrawer(
             orderId: '20261201042',
             statusLabel: 'Settled',
@@ -2131,7 +2131,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kEodBal,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: SupervisorConsoleShell(
             batchNumber: 12,
             batchSettled: false,
@@ -2162,7 +2162,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kEodVar,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: SupervisorConsoleShell(
             batchNumber: 12,
             batchSettled: false,
@@ -2197,7 +2197,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kChaos,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: StagingChaosCockpit(
             armedFaults: const <String>{'Charge Timeout', 'Jam Printer Post-Approval'},
             fsmLogLines: const <String>[
@@ -2220,7 +2220,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kLedger,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: LedgerLiveViewer(
             ledgerHeadSequence: 104,
             rows: const <LiveLedgerRow>[
@@ -2261,7 +2261,7 @@ void main() {
       _wrapScreen(
         boundaryKey: kLedgerEmpty,
         child: Scaffold(
-          backgroundColor: AegisColors.surface,
+          backgroundColor: PosColors.surface,
           body: LedgerLiveViewer(
             ledgerHeadSequence: 0,
             rows: const <LiveLedgerRow>[],

@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/fsm/idempotency_status.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/fsm/idempotency_status.dart';
 
 @immutable
 final class IdempotencyDecision extends Equatable {

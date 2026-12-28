@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
 class GatewayPaymentRequest {
   const GatewayPaymentRequest({

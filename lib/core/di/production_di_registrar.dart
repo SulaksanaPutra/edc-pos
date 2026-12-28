@@ -1,30 +1,30 @@
 import 'dart:io';
 
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store_adapter.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/adapters/edc/platform_channel_edc_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/bff_sync_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/platform_connectivity_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/self_checkout_bff_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/system_dual_clock_adapter.dart';
-import 'package:aegistill_mpos/adapters/printer/esc_pos_printer_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/platform_attestation_adapter.dart';
-import 'package:aegistill_mpos/core/di/shared_di_registrar.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
-import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
-import 'package:aegistill_mpos/ports/self_checkout_session_port.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/sqlcipher_key_store_adapter.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/edc/platform_channel_edc_adapter.dart';
+import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
+import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
+import 'package:pos/adapters/gateway/platform_connectivity_adapter.dart';
+import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
+import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
+import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
+import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/core/di/shared_di_registrar.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/process_lifecycle_port.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
+import 'package:pos/ports/self_checkout_session_port.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
 
@@ -39,10 +39,10 @@ class ProductionProcessLifecycleAdapter implements ProcessLifecyclePort {
 
 Future<GetIt> registerProductionDependencies({
   GetIt? locator,
-  AegisDatabase? databaseOverride,
+  PosDatabase? databaseOverride,
   Dio? dioOverride,
   DualClock? clockOverride,
-  String databasePath = 'aegistill_production.sqlite',
+  String databasePath = 'pos_production.sqlite',
   bool resetExisting = false,
   bool deferInitialSync = false,
 }) async {
@@ -57,7 +57,7 @@ Future<GetIt> registerProductionDependencies({
   }
   final database =
       databaseOverride ??
-      AegisDatabase(
+      PosDatabase(
         NativeDatabase.createInBackground(File(databasePath)),
         keyStore: SqlCipherKeyStore(),
       );

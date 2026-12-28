@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 
 final class _FakeClock implements DualClock {
   int _mono = 1000;
@@ -33,7 +33,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: Scaffold(
             body: Center(
               child: ChoosePaymentMethodModal(
@@ -98,7 +98,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: ChoosePaymentMethodModal(
@@ -141,7 +141,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: ChoosePaymentMethodModal(

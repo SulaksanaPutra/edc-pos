@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Captures AegisTill mPOS UI screenshots across all routes, tabs, modals,
+# Captures POS UI screenshots across all routes, tabs, modals,
 # drawers, empty/error states, and simulated soft-keyboard-open states.
 #
 # Usage:

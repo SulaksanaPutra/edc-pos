@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/edc_health_status.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/foundation.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/edc_health_status.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 @immutable
 class PeripheralHealthSnapshot {

@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
+import 'package:pos/core/constants/pos_invariants.dart';
 
 abstract final class IdrRounding {
   static final BigInt _bpsScale = BigInt.from(PosInvariants.basisPointsScale);

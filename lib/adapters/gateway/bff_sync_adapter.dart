@@ -1,18 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/daos/master_data_dao.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:dio/dio.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/master_data_dao.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 final class BffSyncAdapter implements MasterDataSyncPort {
   BffSyncAdapter({
-    required AegisDatabase database,
+    required PosDatabase database,
     Dio? dio,
     DualClock? clock,
     String sseEndpointPath = '/v1/sync/events',
@@ -23,7 +23,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
        _sseEndpointPath = sseEndpointPath;
 
   final Dio? _dio;
-  final AegisDatabase _db;
+  final PosDatabase _db;
   final MasterDataDao _dao;
   final DualClock? _clock;
   final String _sseEndpointPath;

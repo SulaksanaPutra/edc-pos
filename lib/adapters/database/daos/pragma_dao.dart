@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store_adapter.dart';
 import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/adapters/database/sqlcipher_key_store_adapter.dart';
 
 @immutable
 class PragmaSnapshot {

@@ -1,6 +1,6 @@
 # 1. Screen Overview & Purpose
 
-The Exception Desk, Void/Refund & End-of-Day (EOD) Reconciliation screen serves as the supervisor and finance-grade operations center within the AegisTill Flutter mPOS application. In field operations, discrepancies frequently arise from asynchronous payment webhooks (e.g., late dynamic QRIS payments), communication drops during card authorization, and edge-case splits. This module is engineered to eliminate midnight spreadsheet reconciliations, manual ledger corrections, and post-shift financial drift.
+The Exception Desk, Void/Refund & End-of-Day (EOD) Reconciliation screen serves as the supervisor and finance-grade operations center within the POS Flutter mPOS application. In field operations, discrepancies frequently arise from asynchronous payment webhooks (e.g., late dynamic QRIS payments), communication drops during card authorization, and edge-case splits. This module is engineered to eliminate midnight spreadsheet reconciliations, manual ledger corrections, and post-shift financial drift.
 
 ## Core Objectives
 
@@ -255,7 +255,7 @@ Zero out balance in WAL Append Partial/Full Refund Leg to WAL
 
 ## Late QRIS/QR Settlement Capture
 
-- **Symptom:** The customer’s banking app debits funds, but due to cellular latency, the acquirer webhook hits the AegisTill ingestion gateway after the local POS timeout has expired and marked the order canceled.
+- **Symptom:** The customer’s banking app debits funds, but due to cellular latency, the acquirer webhook hits the POS ingestion gateway after the local POS timeout has expired and marked the order canceled.
 
 - **Safeguard:** The webhook is written to the persistent unmatched_payment_events table and pushed to Tab 1 via a reactive WebSocket channel. The supervisor can resolve the balance directly from the UI without manual database interventions.
 

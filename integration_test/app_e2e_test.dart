@@ -1,24 +1,24 @@
-import 'package:aegistill_mpos/core/ui/primitives/aegis_qr_canvas.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
-import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/aegis_product_tile.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
-import 'package:aegistill_mpos/main_staging.dart' as app;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:pos/core/ui/primitives/qr_canvas.dart';
+import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
+import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
+import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
+import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/pos_register/presentation/widgets/product_tile.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:pos/main_staging.dart' as app;
 
 const String kBffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
 
@@ -137,11 +137,11 @@ void main() {
       //    Discount + Tax Breakdown, Hold & Recall Order (02F)
       // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
-      await _pumpUntilFound(tester, find.byType(AegisProductTile));
+      await _pumpUntilFound(tester, find.byType(ProductTile));
       await _reviewPause('Screen 02A: POS Register catalog loaded');
 
       // Add catalog item
-      await tester.tap(find.byType(AegisProductTile).first);
+      await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
       await _reviewPause('Added first catalog item to cart');
 
@@ -157,7 +157,7 @@ void main() {
 
       await tester.tap(find.text('Catalog'));
       await tester.pumpAndSettle();
-      await _pumpUntilFound(tester, find.byType(AegisProductTile));
+      await _pumpUntilFound(tester, find.byType(ProductTile));
 
       // Apply Member 10% discount & inspect PPN 11% Calculation Details
       await _ensureCartPanelVisible(tester);
@@ -225,8 +225,8 @@ void main() {
       // 4. Sale #2 — Dynamic QRIS / E-Wallet Payment (03B -> 04A)
       // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
-      await _pumpUntilFound(tester, find.byType(AegisProductTile));
-      await tester.tap(find.byType(AegisProductTile).first);
+      await _pumpUntilFound(tester, find.byType(ProductTile));
+      await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
 
       await _ensureCartPanelVisible(tester);
@@ -238,7 +238,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _pumpUntilFound(tester, find.byType(DynamicQrisExecutionScreen));
-      await _pumpUntilFound(tester, find.byType(AegisQrCanvas));
+      await _pumpUntilFound(tester, find.byType(QrCanvas));
       await _reviewPause('Screen 03B: Dynamic QRIS / E-Wallet Canvas rendered from gateway');
 
       if (kBffBaseUrl.isNotEmpty) {
@@ -270,8 +270,8 @@ void main() {
       // 4b. Sale #2b — EDC Card Payment via SimulatedHalEdcAdapter (03A -> 04A)
       // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
-      await _pumpUntilFound(tester, find.byType(AegisProductTile));
-      await tester.tap(find.byType(AegisProductTile).first);
+      await _pumpUntilFound(tester, find.byType(ProductTile));
+      await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
 
       await _ensureCartPanelVisible(tester);
@@ -295,8 +295,8 @@ void main() {
       // 5. Sale #3 — Split Payment across Cash + EDC Card (02B -> 04A)
       // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
-      await _pumpUntilFound(tester, find.byType(AegisProductTile));
-      await tester.tap(find.byType(AegisProductTile).first);
+      await _pumpUntilFound(tester, find.byType(ProductTile));
+      await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
 
       await _ensureCartPanelVisible(tester);
@@ -353,8 +353,8 @@ void main() {
 
       // Run a Cash sale with printer jammed; payment succeeds and reprint surfaces graceful fault
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
-      await _pumpUntilFound(tester, find.byType(AegisProductTile));
-      await tester.tap(find.byType(AegisProductTile).first);
+      await _pumpUntilFound(tester, find.byType(ProductTile));
+      await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
 
       await _ensureCartPanelVisible(tester);

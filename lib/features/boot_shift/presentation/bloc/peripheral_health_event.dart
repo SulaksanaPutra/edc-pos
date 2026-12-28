@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_state.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/peripheral_health_state.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 sealed class PeripheralHealthEvent extends Equatable {
   const PeripheralHealthEvent();

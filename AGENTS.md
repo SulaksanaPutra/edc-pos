@@ -1,6 +1,6 @@
-# AGENTS.md — AegisTill mPOS Engineering & Verification Contract
+# AGENTS.md — POS Engineering & Verification Contract
 
-This file is the machine-checked operational contract for AI coding agents and human engineers working on AegisTill mPOS (Flutter 3.35.x / Dart >=3.9.2). Every path, command, and rule ID below is verified by `ARCH-08` (`verifications/tier1/arch/check_agents_md_drift.dart`).
+This file is the machine-checked operational contract for AI coding agents and human engineers working on POS (Flutter 3.35.x / Dart >=3.9.2). Every path, command, and rule ID below is verified by `ARCH-08` (`verifications/tier1/arch/check_agents_md_drift.dart`).
 
 ## Mandatory Verification Commands
 
@@ -28,8 +28,8 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 ## Non-Negotiable Architecture & Product Invariants
 
 1. **Hexagonal + Feature-First + BLoC**: `lib/domain/` and `lib/ports/` are 100% pure Dart (zero Flutter, Drift, Dio, or Adapter imports).
-2. **Design Tokens Only**: All colors, radii, spacing, and typography live in `lib/core/theme/aegistill_tokens.dart` and `lib/core/theme/aegistill_theme.dart`.
-3. **Intentional Light-Mode Console (Screen 06)**: `lib/features/chaos_console/` MUST use light-mode surfaces (`AegisColors.surface` / `AegisColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B ledger in horizontal scroll protection, and be 100% stripped from `lib/main_production.dart`.
+2. **Design Tokens Only**: All colors, radii, spacing, and typography live in `lib/core/theme/tokens.dart` and `lib/core/theme/theme.dart`.
+3. **Intentional Light-Mode Console (Screen 06)**: `lib/features/chaos_console/` MUST use light-mode surfaces (`PosColors.surface` / `PosColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B ledger in horizontal scroll protection, and be 100% stripped from `lib/main_production.dart`.
 4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units) or `MoneyIdr`. Zero `double`/`num` money types and zero USD (`$`) currency strings.
 5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero `DateTime.now()` in `lib/domain/fsm/`).
 
@@ -50,7 +50,7 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **FIN-08** (`verifications/tier1/financial/verify_variance_abs_aggregation.dart`): Requires `.varianceMinor.abs()` in EOD variance folds so opposite-sign rail discrepancies cannot cancel to `0`.
 - **SEC-07** (`verifications/tier1/security/verify_chaos_release_lock.dart`): Requires `!kReleaseMode` alongside any `ENABLE_CHAOS` check in `lib/**`.
 - **UI-07** (`verifications/tier1/ui/verify_form_field_key_stability.dart`): Bans volatile `ValueKey` paired with `initialValue` on `TextFormField` (prevents focus/cursor drop on keystroke).
-- **UI-08** (`verifications/tier1/ui/verify_tablet_taste_and_copy.dart`): Enforces modal soft-keyboard `viewInsets` handling, bans internal `WAL`/`FM-0x` jargon in cashier/supervisor UI copy, and enforces `AegisSegmentedControl` tab uniformity.
+- **UI-08** (`verifications/tier1/ui/verify_tablet_taste_and_copy.dart`): Enforces modal soft-keyboard `viewInsets` handling, bans internal `WAL`/`FM-0x` jargon in cashier/supervisor UI copy, and enforces `SegmentedControl` tab uniformity.
 - **FIN-09** (`verifications/tier1/financial/verify_positive_monetary_guards.dart`): Requires `<= 0` guards on monetary entrypoints (`evaluateEligibility`, `executeRefund`, `executeVoid`).
 - **SEC-08** (`verifications/tier1/security/verify_uuid_case_normalization.dart`): Requires `.toLowerCase()` normalization for case-insensitive UUID deduplication.
 - **STY-12** (`verifications/tier1/style/verify_single_idempotency_resolution.dart`): Requires single `idempotencyKey` resolution per gateway request so header and body never diverge.

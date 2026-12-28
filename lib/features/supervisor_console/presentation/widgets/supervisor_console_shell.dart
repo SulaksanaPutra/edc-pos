@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/ui/layout/top_status_bar.dart';
+import 'package:pos/core/ui/primitives/segmented_control.dart';
+import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 
 class SupervisorConsoleShell extends StatelessWidget {
   const SupervisorConsoleShell({
@@ -36,13 +36,13 @@ class SupervisorConsoleShell extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        AegisTopStatusBar.supervisorConsole(
+        TopStatusBar.supervisorConsole(
           title: 'Supervisor Console',
           batchNumber: batchNumber,
           isBatchOpen: !batchSettled,
-          tabs: <AegisSegmentOption<String>>[
+          tabs: <SegmentOption<String>>[
             for (final tab in SupervisorTab.values)
-              AegisSegmentOption<String>(
+              SegmentOption<String>(
                 value: tab.name,
                 itemKey: ValueKey<String>('supervisor-tab-${tab.name}'),
                 label: _tabLabel(tab),

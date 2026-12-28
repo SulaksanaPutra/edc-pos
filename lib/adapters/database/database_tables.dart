@@ -1,20 +1,20 @@
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/exception_status.dart';
-import 'package:aegistill_mpos/domain/enums/exception_type.dart';
-import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
-import 'package:aegistill_mpos/domain/enums/offline_replay_status.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:drift/drift.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/enums/offline_replay_status.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
-const List<String> kAegisSchemaTableNames = <String>[
+const List<String> kSchemaTableNames = <String>[
   'terminal_configs',
   'operators',
   'catalog_items',

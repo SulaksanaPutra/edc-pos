@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
 class PaymentLeg extends Equatable {
   const PaymentLeg({

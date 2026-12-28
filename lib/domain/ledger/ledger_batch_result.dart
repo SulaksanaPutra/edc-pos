@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
 
 @immutable
 final class LedgerBatchResult extends Equatable {

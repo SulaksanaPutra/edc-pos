@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/financial/order_pricing_breakdown.dart';
-import 'package:aegistill_mpos/domain/financial/order_pricing_calculator.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/domain/financial/order_pricing_calculator.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:uuid/uuid.dart';
 
 final class CartOrderBuilder {

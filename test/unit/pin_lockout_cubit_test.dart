@@ -1,24 +1,24 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
-import 'package:aegistill_mpos/domain/entities/exception_event.dart';
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/refund_record.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/exception_status.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_policy.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/eod_reconciliation.dart';
+import 'package:pos/domain/entities/exception_event.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/entities/offline_queue_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/refund_record.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 final class _MutableFakeDualClock implements DualClock {
   _MutableFakeDualClock();
@@ -231,7 +231,7 @@ void main() {
 
         // Tampered payload rejected
         final badResult = await cubit.submitSupervisorOverrideQr(
-          'aegistill-override:v1:$terminalId:sup-01:nonce-1:1735000000000:${'0' * 64}',
+          'pos-override:v1:$terminalId:sup-01:nonce-1:1735000000000:${'0' * 64}',
         );
         expect(badResult, isFalse);
         expect(cubit.state.isHardLockdown, isTrue);

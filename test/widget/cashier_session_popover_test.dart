@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
-import 'package:aegistill_mpos/features/pos_register/application/staging_chaos_tap_detector.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/features/pos_register/application/staging_chaos_tap_detector.dart';
+import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 
 final class _SteppableClock implements DualClock {
   int _mono = 1000;
@@ -65,7 +65,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: CashierSessionPopover(
                 anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
@@ -161,7 +161,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: CashierSessionPopover(
             anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
@@ -199,7 +199,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: Scaffold(
             body: CashierSessionPopover(
               anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
@@ -208,7 +208,7 @@ void main() {
               shiftLabel: 'Morning',
               shiftStartedTimeLabel: '08:00',
               openingFloatMinor: 500000,
-              printerStatusTone: AegisStatusTone.warning,
+              printerStatusTone: StatusTone.warning,
               onLockTerminal: () {},
               onOpenDiagnostics: () => diagTaps++,
               onOpenSupervisorConsole: () {},
@@ -225,7 +225,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: Scaffold(
             body: CashierSessionPopover(
               anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
@@ -234,7 +234,7 @@ void main() {
               shiftLabel: 'Morning',
               shiftStartedTimeLabel: '08:00',
               openingFloatMinor: 500000,
-              edcStatusTone: AegisStatusTone.critical,
+              edcStatusTone: StatusTone.critical,
               onLockTerminal: () {},
               onOpenDiagnostics: () => diagTaps++,
               onOpenSupervisorConsole: () {},

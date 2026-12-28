@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_velocity_guard.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 
 void main() {
   test('EdcCardVelocityGuard enforces >3 attempts per 60s monotonic window', () {
@@ -29,7 +29,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: EdcCardExecutionScreen(
                 amountMinor: 111000,
@@ -50,7 +50,7 @@ void main() {
         String? retriedKey;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: EdcCardExecutionScreen(
                 amountMinor: 111000,
@@ -91,7 +91,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
             amountMinor: 111000,
@@ -107,7 +107,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
             amountMinor: 111000,
@@ -124,7 +124,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
             amountMinor: 111000,
@@ -142,7 +142,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
             amountMinor: 111000,

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
 
 class SandboxWebhookEvent {
   const SandboxWebhookEvent({
@@ -655,7 +655,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
   String _approvalCodeFor(int seq) => 'APV${seq.toString().padLeft(6, '0')}';
 
   String _buildQrPayload(String intentId, int amountMinor) =>
-      PanMasker.sanitize('QRIS:AEGISTILL:$intentId:$amountMinor:IDR');
+      PanMasker.sanitize('QRIS:POS:$intentId:$amountMinor:IDR');
 
   void _addToClearing(TenderType tenderType, int amountMinor) {
     switch (tenderType) {

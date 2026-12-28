@@ -1,0 +1,12 @@
+name: pos_lints
+description: Type-resolved Dart AST custom_lint rules closing regex blind spots for POS.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  analyzer: ^6.7.0
+  analyzer_plugin: ^0.11.3
+  custom_lint_builder: ^0.6.7

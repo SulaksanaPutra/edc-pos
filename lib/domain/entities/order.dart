@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/order_status.dart';
 
 class Order extends Equatable {
   const Order({

@@ -1,13 +1,13 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_anchored_popover.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_ledger_table.dart';
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/anchored_popover.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/ledger_table.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 
 class CalculationDetailsPopover extends StatefulWidget {
   const CalculationDetailsPopover({super.key});
@@ -17,7 +17,7 @@ class CalculationDetailsPopover extends StatefulWidget {
     required Rect anchorRect,
     required CartBloc cartBloc,
   }) {
-    return AegisAnchoredPopover.show<void>(
+    return AnchoredPopover.show<void>(
       context: context,
       anchorRect: anchorRect,
       title: 'Calculation Details',
@@ -41,12 +41,12 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
     super.dispose();
   }
 
-  List<AegisLedgerEntryRow> _buildPreviewRows(CartState state) {
-    final rows = <AegisLedgerEntryRow>[];
+  List<LedgerEntryRow> _buildPreviewRows(CartState state) {
+    final rows = <LedgerEntryRow>[];
     var seq = 1;
     if (state.totalMinor > 0) {
       rows.add(
-        AegisLedgerEntryRow(
+        LedgerEntryRow(
           sequence: seq++,
           debitAccount: AccountCode.merchantClearing.code,
           creditAccount: AccountCode.grossSales.code,
@@ -58,7 +58,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
     }
     if (state.taxMinor > 0) {
       rows.add(
-        AegisLedgerEntryRow(
+        LedgerEntryRow(
           sequence: seq++,
           debitAccount: AccountCode.grossSales.code,
           creditAccount: AccountCode.taxPayable.code,
@@ -70,7 +70,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
     }
     if (state.mdrMinor > 0) {
       rows.add(
-        AegisLedgerEntryRow(
+        LedgerEntryRow(
           sequence: seq++,
           debitAccount: AccountCode.mdrExpense.code,
           creditAccount: AccountCode.merchantClearing.code,
@@ -111,19 +111,19 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              AegisInsetContainer(
+              InsetContainer(
                 hasBorder: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     for (var i = 0; i < breakdownRows.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: AegisSpacing.sm),
+                      if (i > 0) const SizedBox(height: Spacing.sm),
                       breakdownRows[i],
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: AegisSpacing.md),
+              const SizedBox(height: Spacing.md),
               ValueListenableBuilder<bool>(
                 valueListenable: _showCoaNotifier,
                 builder: (context, expanded, _) {
@@ -135,15 +135,15 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                         style: TextButton.styleFrom(
                           minimumSize: const Size(48, 48),
                           alignment: Alignment.centerLeft,
-                          foregroundColor: AegisColors.primary,
+                          foregroundColor: PosColors.primary,
                         ),
                         onPressed: () => _showCoaNotifier.value = !expanded,
                         icon: Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
-                        label: const Text('Account Details', style: AegisTypography.labelLg),
+                        label: const Text('Account Details', style: PosTypography.labelLg),
                       ),
                       if (expanded) ...<Widget>[
-                        const SizedBox(height: AegisSpacing.xs),
-                        AegisDoubleEntryLedgerTable(
+                        const SizedBox(height: Spacing.xs),
+                        DoubleEntryLedgerTable(
                           key: const ValueKey<String>('calc-details-coa-table'),
                           entries: previewRows,
                         ),
@@ -181,13 +181,13 @@ class _CalcRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Flexible(
-          child: Text(label, style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface)),
+          child: Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurface)),
         ),
-        const SizedBox(width: AegisSpacing.sm),
-        AegisCurrencyText(
+        const SizedBox(width: Spacing.sm),
+        CurrencyText(
           amountMinor: signedAmount,
           showPlusSign: showSign,
-          style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurface),
+          style: PosTypography.monoSm.copyWith(color: PosColors.onSurface),
         ),
       ],
     );

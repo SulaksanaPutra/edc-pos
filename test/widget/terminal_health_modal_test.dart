@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 void main() {
   Future<void> pumpModalHost(
@@ -19,7 +19,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Builder(
             builder: (context) => Center(
@@ -188,7 +188,7 @@ void main() {
               'PAX A920 Bluetooth MAC: 88:C6:22:A1:0F:22 '
               'offset=0x4a2f deadbeefdeadbeefdeadbeefdeadbeef',
           printerStatus: PrinterStatus.bluetoothTimeout,
-          printerModelLabel: 'ESC/POS 88:C6:22:A1 key=secret123 aegistill.db',
+          printerModelLabel: 'ESC/POS 88:C6:22:A1 key=secret123 pos.db',
         ),
       );
       addTearDown(integrity.dispose);
@@ -215,7 +215,7 @@ void main() {
       expect(renderedTexts, isNot(contains('offset=0x4a2f')));
       expect(renderedTexts, isNot(contains('deadbeef')));
       expect(renderedTexts, isNot(contains('secret123')));
-      expect(renderedTexts, isNot(contains('aegistill.db')));
+      expect(renderedTexts, isNot(contains('pos.db')));
     });
 
     test('clamps negative walUnresolvedCount consistently across walStatus and walLabel', () {

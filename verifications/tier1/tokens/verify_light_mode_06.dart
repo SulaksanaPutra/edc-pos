@@ -26,7 +26,7 @@ void main(List<String> args) {
             file: rel,
             line: i + 1,
             message:
-                'Screen 06 must stay light-mode (AegisColors.surface / surfaceSubtle); dark theme/hex forbidden',
+                'Screen 06 must stay light-mode (PosColors.surface / surfaceSubtle); dark theme/hex forbidden',
           ),
         );
       }

@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/adapters/database/daos/pragma_dao.dart';
-import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store_adapter.dart';
 import 'package:drift/drift.dart';
+import 'package:pos/adapters/database/daos/pragma_dao.dart';
+import 'package:pos/adapters/database/sqlcipher_key_store_adapter.dart';
 
-class AegisDatabase extends GeneratedDatabase {
-  AegisDatabase(super.executor, {this.keyStore, this.targetSchemaVersion = currentSchemaVersion});
+class PosDatabase extends GeneratedDatabase {
+  PosDatabase(super.executor, {this.keyStore, this.targetSchemaVersion = currentSchemaVersion});
 
   static const int currentSchemaVersion = 1;
 

@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 
 class TransactionHistoryView extends StatelessWidget {
   const TransactionHistoryView({
@@ -55,11 +55,11 @@ class TransactionHistoryView extends StatelessWidget {
         .toList(growable: false);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AegisSpacing.md),
+      padding: const EdgeInsets.all(Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AegisSurfaceCard(
+          SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -73,17 +73,17 @@ class TransactionHistoryView extends StatelessWidget {
                         scrollPadding: const EdgeInsets.only(bottom: 120),
                         decoration: const InputDecoration(
                           labelText: 'Search Order ID, ref, or card last 4',
-                          border: OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
+                          border: OutlineInputBorder(borderRadius: Radii.controlRadius),
                         ),
                       ),
                     ),
-                    const SizedBox(width: AegisSpacing.sm),
+                    const SizedBox(width: Spacing.sm),
                     OutlinedButton.icon(
                       key: const ValueKey<String>('history-qr-scan-btn'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(112, 48),
-                        shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                        foregroundColor: AegisColors.onSurface,
+                        shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+                        foregroundColor: PosColors.onSurface,
                       ),
                       onPressed: onOpenReceiptQrScan,
                       icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
@@ -91,17 +91,17 @@ class TransactionHistoryView extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AegisSpacing.sm),
+                const SizedBox(height: Spacing.sm),
                 Wrap(
-                  spacing: AegisSpacing.xs,
-                  runSpacing: AegisSpacing.xs,
+                  spacing: Spacing.xs,
+                  runSpacing: Spacing.xs,
                   children: <Widget>[
                     for (final status in statuses)
-                      AegisFilterChip(
+                      PosFilterChip(
                         key: ValueKey<String>('history-status-$status'),
                         label: status,
                         selected: status == selectedStatus,
-                        size: AegisFilterChipSize.compact,
+                        size: PosFilterChipSize.compact,
                         onSelected: (_) => onStatusSelected(status),
                       ),
                   ],
@@ -109,55 +109,55 @@ class TransactionHistoryView extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AegisSpacing.md),
+          const SizedBox(height: Spacing.md),
           if (filtered.isEmpty)
-            AegisInsetContainer(
+            InsetContainer(
               hasBorder: true,
               child: Text(
                 'No matching transactions found.',
-                style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
               ),
             )
           else
             for (final entry in filtered) ...<Widget>[
-              AegisSurfaceCard(
+              SurfaceCard(
                 child: InkWell(
                   key: ValueKey<String>('history-row-${entry.orderId}'),
-                  borderRadius: AegisRadii.controlRadius,
+                  borderRadius: Radii.controlRadius,
                   onTap: () => onSelectEntry(entry),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AegisSpacing.xs),
+                    padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
                     child: Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AegisSpacing.md,
-                      runSpacing: AegisSpacing.xs,
+                      spacing: Spacing.md,
+                      runSpacing: Spacing.xs,
                       children: <Widget>[
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
                               'Order #${entry.orderId} · ${entry.railLabel}',
-                              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                              style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
                             Text(
                               _subtitleFor(entry),
-                              style: AegisTypography.bodyMd.copyWith(
-                                color: AegisColors.onSurfaceVariant,
+                              style: PosTypography.bodyMd.copyWith(
+                                color: PosColors.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
-                        AegisCurrencyText(
+                        CurrencyText(
                           amountMinor: entry.amountMinor,
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: AegisSpacing.xs),
+              const SizedBox(height: Spacing.xs),
             ],
         ],
       ),

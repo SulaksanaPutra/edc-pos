@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
 sealed class CheckoutStagingEvent extends Equatable {
   const CheckoutStagingEvent();

@@ -1,8 +1,8 @@
-Technical layout, interaction architecture, and runtime behavior for the AegisTill chaos engineering and live audit instrumentation console.
+Technical layout, interaction architecture, and runtime behavior for the POS chaos engineering and live audit instrumentation console.
 
 # 1. Screen Overview & Purpose
 
-The Chaos Fault-Injector & Audit Console serves as the staging and demonstration centerpiece of AegisTill, differentiating the architecture from conventional POS applications. It provides engineers, QA leads, and enterprise stakeholders an operational cockpit to inject any of the 19 critical real-world payment, hardware, network, and security faults live.
+The Chaos Fault-Injector & Audit Console serves as the staging and demonstration centerpiece of POS, differentiating the architecture from conventional POS applications. It provides engineers, QA leads, and enterprise stakeholders an operational cockpit to inject any of the 19 critical real-world payment, hardware, network, and security faults live.
 
 Users observe the system's Write-Ahead Log (WAL), Finite State Machine (FSM), and Hardware Abstraction Layer (HAL) detect anomalies, halt catastrophic failures, and self-heal in real time. To protect production workloads and guarantee zero surface area expansion, the screen and all underlying chaos injection interceptors are strictly compiled out of production binaries using Dart flavor declarations and compile-time constant flags (--dart-define=ENABLE_CHAOS=true).
 
@@ -146,7 +146,7 @@ v
 
 - **Step 3 (Fault Execution):** At the exact moment the EDC driver receives terminal authorization but before it can write the completion acknowledgement, the native chaos hook executes dart:io exit(0). The application closes instantly, simulating a complete battery disconnection or kernel panic.
 
-- **Step 4 (Recovery & Reconciliation):** The tester relaunches AegisTill. Screen 01 (Boot Recovery) initializes, reads the uncommitted WAL record, discovers the unacknowledged transaction, and automatically fires an idempotency-bound reversal payload to the processing network. The tester navigates back to Screen 06 to verify the complete FSM recovery cascade, double-entry reversal entries, and sanitized logs.
+- **Step 4 (Recovery & Reconciliation):** The tester relaunches POS. Screen 01 (Boot Recovery) initializes, reads the uncommitted WAL record, discovers the unacknowledged transaction, and automatically fires an idempotency-bound reversal payload to the processing network. The tester navigates back to Screen 06 to verify the complete FSM recovery cascade, double-entry reversal entries, and sanitized logs.
 
 # 4. Edge Cases Handled on This Screen
 

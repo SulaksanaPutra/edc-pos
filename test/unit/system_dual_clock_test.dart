@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:aegistill_mpos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 
 final class _FakeStopwatch implements Stopwatch {
   int elapsedMs = 0;

@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/features/supervisor_console/application/eod_rail_reconciliation.dart';
+import 'package:pos/features/supervisor_console/application/eod_rail_reconciliation.dart';
 
 class EodReconciliationEngine {
   const EodReconciliationEngine();

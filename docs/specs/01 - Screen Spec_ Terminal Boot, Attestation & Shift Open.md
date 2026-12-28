@@ -1,4 +1,4 @@
-AegisTill Mobile Point-of-Sale (Flutter) Engineering Architecture & Component Specification
+POS Mobile Point-of-Sale (Flutter) Engineering Architecture & Component Specification
 
 # 1. Screen Overview & Purpose
 
@@ -169,7 +169,7 @@ NO
 
 ### Step 1: Automated Integrity Checks
 
-- Cashier boots or wakes the AegisTill POS terminal.
+- Cashier boots or wakes the POS terminal.
 
 - The application runs the PreFlightIntegrityBloc.
 
@@ -201,7 +201,7 @@ NO
 
 ## 4.1 Crash Before EDC Acknowledgement
 
-- **Scenario:** The terminal displays "Tap Card," the customer presents the card, the EDC completes the balance deduction, but before the EDC can transmit the authorization payload to the AegisTill tablet via Bluetooth, the app is killed (e.g., battery detachment, sudden OS termination).
+- **Scenario:** The terminal displays "Tap Card," the customer presents the card, the EDC completes the balance deduction, but before the EDC can transmit the authorization payload to the POS tablet via Bluetooth, the app is killed (e.g., battery detachment, sudden OS termination).
 
 - **Mitigation:** The application writes every payment intent to the WAL in the state IN_FLIGHT_AWAITING_ACK *before* delegating control to the EDC. On the subsequent boot, BootRecoveryService detects this record, contacts the EDC integration layer via a handshake inquiry using the original terminal_rrn and idempotency_key, and executes an ISO-8583 message 0400 reversal or captures the missing receipt payload, preventing duplicate customer deductions.
 
@@ -215,7 +215,7 @@ NO
 
 - **Scenario:** An unauthorized user modifies the system settings to set the clock back 3 hours to allow an expired cashier shift token, or the system RTC battery fails, resetting epoch to 1970.
 
-- **Mitigation:** AegisTill does not rely on Android/iOS wall-clock time (DateTime.now()). At boot, it polls the central server via an authenticated NTP/HTTPS head response, captures monotonic uptime (SystemClock.elapsedRealtime()), and computes:\
+- **Mitigation:** POS does not rely on Android/iOS wall-clock time (DateTime.now()). At boot, it polls the central server via an authenticated NTP/HTTPS head response, captures monotonic uptime (SystemClock.elapsedRealtime()), and computes:\
   \$\$\text{TrueTime} = \text{ServerEpoch}*{\text{sync}} + (\text{CurrentMonotonicUptime} - \text{MonotonicUptime}*{\text{sync}})\$\$
 
 - If the terminal cannot contact the server and the drift between wall time and stored monotonic expectations exceeds policy thresholds (\>2.0 seconds), the screen locks with a Clock Skew Error, blocking shift creation until a cryptographic time-check completes.
@@ -224,7 +224,7 @@ NO
 
 - **Scenario:** The physical SD card or storage partition is cloned to an unapproved terminal, or a SIM card with a non-whitelisted ICCID is inserted, or Magisk/Frida is loaded into memory.
 
-- **Mitigation:** Pre-flight checks compute a digest using the hardware secure enclave (AndroidKeyStore / Apple Secure Enclave) and query platform APIs for ICCID binding. If root hooks are identified or keystore tokens fail validation, AegisTill executes a defensive zeroization routine: cached JWTs, sensitive local SQLite records, and offline master keys are immediately wiped. A telemetry alert is dispatched, and the UI shifts to a hard lockdown screen.
+- **Mitigation:** Pre-flight checks compute a digest using the hardware secure enclave (AndroidKeyStore / Apple Secure Enclave) and query platform APIs for ICCID binding. If root hooks are identified or keystore tokens fail validation, POS executes a defensive zeroization routine: cached JWTs, sensitive local SQLite records, and offline master keys are immediately wiped. A telemetry alert is dispatched, and the UI shifts to a hard lockdown screen.
 
 ## 4.5 PIN Brute Force & Velocity Protection
 

@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
 
 class UnknownTimeoutRecoveryModal extends StatelessWidget {
   const UnknownTimeoutRecoveryModal({
@@ -39,7 +39,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
 
     return PopScope(
       canPop: false,
-      child: AegisModalSheet(
+      child: ModalSheet(
         maxWidth: 480,
         isBlocking: true,
         title: 'Payment Status Unknown',
@@ -49,67 +49,67 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               const Center(
-                child: AegisIconBadge(
+                child: IconBadge(
                   icon: Icons.hourglass_top_rounded,
-                  tone: AegisIconBadgeTone.warningSoft,
-                  size: AegisIconBadgeSize.xl,
-                  shape: AegisIconBadgeShape.circle,
+                  tone: IconBadgeTone.warningSoft,
+                  size: IconBadgeSize.xl,
+                  shape: IconBadgeShape.circle,
                 ),
               ),
-              const SizedBox(height: AegisSpacing.md),
-              const AegisCalloutBanner(
+              const SizedBox(height: Spacing.md),
+              const CalloutBanner(
                 key: ValueKey<String>('timeout-do-not-recharge-callout'),
-                tone: AegisCalloutTone.warning,
+                tone: CalloutTone.warning,
                 title: 'Do not charge again',
                 message: 'Checking if the payment went through.',
                 isLiveRegion: true,
               ),
-              const SizedBox(height: AegisSpacing.md),
+              const SizedBox(height: Spacing.md),
               LinearProgressIndicator(
                 key: const ValueKey<String>('timeout-inquiry-progress'),
                 value: progress,
-                color: AegisColors.warning,
-                backgroundColor: AegisColors.outlineVariant,
+                color: PosColors.warning,
+                backgroundColor: PosColors.outlineVariant,
               ),
-              const SizedBox(height: AegisSpacing.xs),
+              const SizedBox(height: Spacing.xs),
               Text(
                 statusLine,
                 key: const ValueKey<String>('timeout-status-line'),
-                style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
               ),
-              const SizedBox(height: AegisSpacing.md),
-              AegisInsetContainer(
+              const SizedBox(height: Spacing.md),
+              InsetContainer(
                 hasBorder: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     _ReferenceRow(label: 'Order Ref', value: orderReference),
-                    const SizedBox(height: AegisSpacing.xs),
+                    const SizedBox(height: Spacing.xs),
                     _ReferenceRow(label: 'Method', value: paymentMethodLabel),
-                    const SizedBox(height: AegisSpacing.xs),
+                    const SizedBox(height: Spacing.xs),
                     Row(
                       children: <Widget>[
                         Expanded(
                           child: Text(
                             'Amount',
-                            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                            style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: AegisSpacing.xs),
-                        AegisCurrencyText(
+                        const SizedBox(width: Spacing.xs),
+                        CurrencyText(
                           amountMinor: amountMinor,
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AegisSpacing.md),
-              AegisSecondaryButton(
+              const SizedBox(height: Spacing.md),
+              SecondaryButton(
                 key: const ValueKey<String>('timeout-force-reversal-btn'),
                 label: 'Cancel & Check Reversal',
                 onPressed: canForceReversalInquiry ? onForceReversalInquiry : null,
@@ -135,13 +135,13 @@ class _ReferenceRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+            style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: AegisSpacing.xs),
-        Text(value, style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurface)),
+        const SizedBox(width: Spacing.xs),
+        Text(value, style: PosTypography.monoSm.copyWith(color: PosColors.onSurface)),
       ],
     );
   }

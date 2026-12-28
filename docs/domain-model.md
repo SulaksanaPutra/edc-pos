@@ -1,6 +1,6 @@
-# AegisTill mPOS — Domain Model, Lifecycles & Invariants
+# POS — Domain Model, Lifecycles & Invariants
 
-This document defines the canonical domain entities, state machines, accounting laws, security boundaries, and testable invariants for AegisTill mPOS. All persistence schemas (`lib/adapters/database/`), pure-Dart domain logic (`lib/domain/`), Hexagonal ports (`lib/ports/`), and feature BLoCs (`lib/features/`) MUST conform to this model.
+This document defines the canonical domain entities, state machines, accounting laws, security boundaries, and testable invariants for POS. All persistence schemas (`lib/adapters/database/`), pure-Dart domain logic (`lib/domain/`), Hexagonal ports (`lib/ports/`), and feature BLoCs (`lib/features/`) MUST conform to this model.
 
 ---
 

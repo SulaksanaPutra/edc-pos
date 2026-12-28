@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/features/supervisor_console/application/reversal_execution_result.dart';
+import 'package:pos/features/supervisor_console/application/reversal_execution_result.dart';
 
 class VoidRefundEngine {
   const VoidRefundEngine({this.maxCardRefundsPerWindow = 3});

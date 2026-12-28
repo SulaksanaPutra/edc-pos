@@ -1,13 +1,13 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/domain/financial/idr_formatter.dart';
 
 class OpeningFloatCard extends StatelessWidget {
   const OpeningFloatCard({
@@ -28,7 +28,7 @@ class OpeningFloatCard extends StatelessWidget {
   final ValueChanged<int> onCustomFloatChanged;
 
   Future<void> _openCustomFloatSheet(BuildContext context) async {
-    final updated = await AegisModalSheet.show<int>(
+    final updated = await ModalSheet.show<int>(
       context: context,
       title: 'Edit Opening Cash Float',
       maxWidth: 480,
@@ -44,7 +44,7 @@ class OpeningFloatCard extends StatelessWidget {
     final isDefaultSelected = openingFloatMinor == defaultFloatMinor;
     final isPriorDropSelected = openingFloatMinor == priorDropMinor;
 
-    return AegisInsetContainer(
+    return InsetContainer(
       hasBorder: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,55 +52,55 @@ class OpeningFloatCard extends StatelessWidget {
         children: <Widget>[
           Text(
             'OPENING CASH FLOAT',
-            style: AegisTypography.labelSm.copyWith(
-              color: AegisColors.onSurfaceVariant,
+            style: PosTypography.labelSm.copyWith(
+              color: PosColors.onSurfaceVariant,
               letterSpacing: 0.6,
             ),
           ),
-          const SizedBox(height: AegisSpacing.sm),
+          const SizedBox(height: Spacing.sm),
           Semantics(
             button: true,
             label: 'Edit opening cash float amount',
             child: InkWell(
               key: const ValueKey<String>('opening-float-edit-tap'),
-              borderRadius: AegisRadii.smRadius,
+              borderRadius: Radii.smRadius,
               onTap: () => _openCustomFloatSheet(context),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AegisSpacing.xs),
+                  padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
                   child: Row(
                     children: <Widget>[
                       Expanded(
-                        child: AegisCurrencyText(
+                        child: CurrencyText(
                           amountMinor: openingFloatMinor,
-                          style: AegisTypography.headlineLg,
+                          style: PosTypography.headlineLg,
                         ),
                       ),
-                      const Icon(Icons.edit_outlined, size: 18, color: AegisColors.primary),
+                      const Icon(Icons.edit_outlined, size: 18, color: PosColors.primary),
                     ],
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: AegisSpacing.md),
+          const SizedBox(height: Spacing.md),
           Wrap(
-            spacing: AegisSpacing.sm,
-            runSpacing: AegisSpacing.sm,
+            spacing: Spacing.sm,
+            runSpacing: Spacing.sm,
             children: <Widget>[
-              AegisFilterChip(
+              PosFilterChip(
                 key: const ValueKey<String>('float-preset-default'),
                 label: 'Default Rp 1.5M',
                 selected: isDefaultSelected,
-                size: AegisFilterChipSize.compact,
+                size: PosFilterChipSize.compact,
                 onSelected: (_) => onSelectDefault(),
               ),
-              AegisFilterChip(
+              PosFilterChip(
                 key: const ValueKey<String>('float-preset-prior-drop'),
                 label: 'Prior Drop',
                 selected: isPriorDropSelected,
-                size: AegisFilterChipSize.compact,
+                size: PosFilterChipSize.compact,
                 onSelected: (_) => onSelectPriorDrop(),
               ),
             ],
@@ -218,29 +218,29 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
                 labelText: 'Opening float (IDR)',
                 prefixText: 'Rp ',
                 errorText: errorText,
-                border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
+                border: const OutlineInputBorder(borderRadius: Radii.controlRadius),
               ),
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: AegisSpacing.md),
-            AegisNumericKeypad(
-              mode: AegisKeypadMode.currencyGrid,
-              spacing: AegisSpacing.sm,
+            const SizedBox(height: Spacing.md),
+            NumericKeypad(
+              mode: KeypadMode.currencyGrid,
+              spacing: Spacing.sm,
               onDigitPressed: _appendDigits,
               onBackspace: _backspace,
             ),
-            const SizedBox(height: AegisSpacing.lg),
+            const SizedBox(height: Spacing.lg),
             Row(
               children: <Widget>[
                 Expanded(
-                  child: AegisSecondaryButton(
+                  child: SecondaryButton(
                     label: 'Cancel',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
-                const SizedBox(width: AegisSpacing.md),
+                const SizedBox(width: Spacing.md),
                 Expanded(
-                  child: AegisPrimaryButton(
+                  child: PrimaryButton(
                     key: const ValueKey<String>('custom-float-apply'),
                     label: 'Apply Float',
                     enableTapGuard: false,

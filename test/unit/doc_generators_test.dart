@@ -31,7 +31,7 @@ void main() {
 
   group('ADR-0005 deterministic doc generators', () {
     test('ERD generator extracts 12 Drift tables with zero-byte repeat diff', () {
-      final tmp = Directory.systemTemp.createTempSync('aegis_erd_test_');
+      final tmp = Directory.systemTemp.createTempSync('erd_test_');
       addTearDown(() => tmp.deleteSync(recursive: true));
       final snap = '${tmp.path}/drift_schema_v1.json';
       final erd = '${tmp.path}/erd.md';
@@ -71,7 +71,7 @@ void main() {
     });
 
     test('Module map generator is deterministic and flags layer violations', () {
-      final tmp = Directory.systemTemp.createTempSync('aegis_modmap_test_');
+      final tmp = Directory.systemTemp.createTempSync('modmap_test_');
       addTearDown(() => tmp.deleteSync(recursive: true));
       File('${tmp.path}/pubspec.yaml').writeAsStringSync('name: sample_app\n');
       _write(

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:pos/core/time/dual_clock.dart';
 
 final class SystemDualClock implements DualClock {
   SystemDualClock({Stopwatch? stopwatch, int Function()? wallClockMsProvider})

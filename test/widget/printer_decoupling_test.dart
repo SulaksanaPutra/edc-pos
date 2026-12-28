@@ -1,8 +1,8 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/receipt_offline/application/printer_fault_code.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
 
 void main() {
   for (final fault in const <PrinterFaultCode>[
@@ -15,7 +15,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: Scaffold(
             body: PrinterFaultRecoveryCard(
               faultCode: fault,

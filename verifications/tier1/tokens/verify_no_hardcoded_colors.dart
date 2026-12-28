@@ -1,14 +1,11 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-01: Zero Color(0x...), Color.fromARGB/RGBO, or Colors.<name> outside aegistill_tokens.dart & aegistill_theme.dart.
+/// TOK-01: Zero Color(0x...), Color.fromARGB/RGBO, or Colors.<name> outside tokens.dart & theme.dart.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
-  final allowedFiles = {
-    'lib/core/theme/aegistill_tokens.dart',
-    'lib/core/theme/aegistill_theme.dart',
-  };
+  final allowedFiles = {'lib/core/theme/tokens.dart', 'lib/core/theme/theme.dart'};
   final rawColorRx = RegExp(r'\bColor\s*\(|\bColor\.from(?:ARGB|RGBO)\s*\(');
   final materialColorRx = RegExp(r'\bColors\.(?!transparent\b)[a-zA-Z0-9_]+');
 
@@ -23,8 +20,7 @@ void main(List<String> args) {
             ruleId: 'TOK-01',
             file: rel,
             line: i + 1,
-            message:
-                'Hardcoded color literal forbidden outside aegistill_tokens.dart (use AegisColors.*)',
+            message: 'Hardcoded color literal forbidden outside tokens.dart (use PosColors.*)',
           ),
         );
       }

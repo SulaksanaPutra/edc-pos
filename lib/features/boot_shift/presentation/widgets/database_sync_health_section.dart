@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_destructive_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_settings_group.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/destructive_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 class DatabaseSyncHealthSection extends StatelessWidget {
   const DatabaseSyncHealthSection({
@@ -31,10 +31,10 @@ class DatabaseSyncHealthSection extends StatelessWidget {
 
   Color _transportColor(RealtimeSyncStatus status) {
     return switch (status.transport) {
-      RealtimeSyncTransport.sse => AegisColors.onSuccessContainer,
-      RealtimeSyncTransport.polling => AegisColors.primary,
-      RealtimeSyncTransport.offline => AegisColors.onSurfaceVariant,
-      RealtimeSyncTransport.idle => AegisColors.onSurfaceVariant,
+      RealtimeSyncTransport.sse => PosColors.onSuccessContainer,
+      RealtimeSyncTransport.polling => PosColors.primary,
+      RealtimeSyncTransport.offline => PosColors.onSurfaceVariant,
+      RealtimeSyncTransport.idle => PosColors.onSurfaceVariant,
     };
   }
 
@@ -52,21 +52,21 @@ class DatabaseSyncHealthSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            AegisSettingsGroup(
+            SettingsGroup(
               header: 'Database & Realtime Sync',
               useSubtleSurface: true,
               children: <Widget>[
-                AegisKeyValueRow(
+                KeyValueRow(
                   label: 'Realtime Transport',
                   leadingIcon: Icons.sync_rounded,
                   leadingIconColor: transportColor,
                   semanticLabel: 'Realtime Transport: $transportLabel',
                   trailing: Text(
                     transportLabel,
-                    style: AegisTypography.labelSm.copyWith(color: transportColor),
+                    style: PosTypography.labelSm.copyWith(color: transportColor),
                   ),
                 ),
-                AegisKeyValueRow(
+                KeyValueRow(
                   label: 'Sync Status',
                   leadingIcon: Icons.cloud_done_outlined,
                   semanticLabel: 'Sync Status: ${status.syncCount} completed',
@@ -76,32 +76,30 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(AegisColors.primary),
+                            valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
                           ),
                         )
                       : Text(
                           '${status.syncCount} synced',
-                          style: AegisTypography.labelSm.copyWith(
-                            color: AegisColors.onSurfaceVariant,
-                          ),
+                          style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
                         ),
                 ),
               ],
             ),
             if (lastError != null) ...<Widget>[
-              const SizedBox(height: AegisSpacing.xs),
+              const SizedBox(height: Spacing.xs),
               Text(
                 lastError,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AegisTypography.labelSm.copyWith(color: AegisColors.onWarningContainer),
+                style: PosTypography.labelSm.copyWith(color: PosColors.onWarningContainer),
               ),
             ],
-            const SizedBox(height: AegisSpacing.sm),
+            const SizedBox(height: Spacing.sm),
             Row(
               children: <Widget>[
                 Expanded(
-                  child: AegisSecondaryButton(
+                  child: SecondaryButton(
                     key: const ValueKey<String>('health-sync-now-button'),
                     label: 'Sync Now',
                     leadingIcon: Icons.sync_rounded,
@@ -110,9 +108,9 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                     onPressed: isBusy ? null : onSyncNow,
                   ),
                 ),
-                const SizedBox(width: AegisSpacing.sm),
+                const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: AegisDestructiveButton(
+                  child: DestructiveButton(
                     key: const ValueKey<String>('health-hard-repopulate-button'),
                     label: 'Hard Repopulate',
                     isLoading: isHardRepopulating,

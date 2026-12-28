@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/shift_status.dart';
 
 class ShiftSession extends Equatable {
   const ShiftSession({

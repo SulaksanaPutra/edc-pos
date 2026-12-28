@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
 import 'package:flutter/services.dart';
+import 'package:pos/ports/connectivity_port.dart';
 
 class PlatformConnectivityAdapter implements ConnectivityPort {
   PlatformConnectivityAdapter({
@@ -8,11 +8,9 @@ class PlatformConnectivityAdapter implements ConnectivityPort {
   }) : _methodChannel = methodChannel,
        _eventChannel = eventChannel;
 
-  static const MethodChannel defaultMethodChannel = MethodChannel('com.aegistill.pos/connectivity');
+  static const MethodChannel defaultMethodChannel = MethodChannel('com.pos/connectivity');
 
-  static const EventChannel defaultEventChannel = EventChannel(
-    'com.aegistill.pos/connectivity_events',
-  );
+  static const EventChannel defaultEventChannel = EventChannel('com.pos/connectivity_events');
 
   static const Map<String, ConnectivityState> _stateByName = <String, ConnectivityState>{
     'ONLINE': ConnectivityState.online,

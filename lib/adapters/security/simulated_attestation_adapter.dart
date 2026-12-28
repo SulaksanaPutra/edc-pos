@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/ports/attestation_port.dart';
 
 class SimulatedAttestationAdapter implements AttestationPort {
   SimulatedAttestationAdapter({
     FaultInjectionRegistry? faultRegistry,
     DualClock? clock,
     this.clockSkewFaultMs = 7200000,
-    this.overrideTokenPrefix = 'AEGIS-OVR.',
+    this.overrideTokenPrefix = 'POS-OVR.',
   }) : _faultRegistry = faultRegistry ?? FaultInjectionRegistry(),
        _clock = clock ?? FakeDualClock() {
     _faultSubscription = _faultRegistry.changes.listen((_) {

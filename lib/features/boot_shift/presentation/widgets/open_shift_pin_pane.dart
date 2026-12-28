@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_pin_dots.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 
 class OpenShiftPinPane extends StatelessWidget {
   const OpenShiftPinPane({
@@ -33,23 +33,23 @@ class OpenShiftPinPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.preFlight.isAttestationFatal) {
-      return AegisSurfaceCard(
-        padding: const EdgeInsets.all(AegisSpacing.xl),
+      return SurfaceCard(
+        padding: const EdgeInsets.all(Spacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             const Center(
-              child: AegisIconBadge(
+              child: IconBadge(
                 icon: Icons.gpp_bad_outlined,
-                tone: AegisIconBadgeTone.criticalSoft,
-                size: AegisIconBadgeSize.xl,
+                tone: IconBadgeTone.criticalSoft,
+                size: IconBadgeSize.xl,
               ),
             ),
-            const SizedBox(height: AegisSpacing.lg),
-            AegisCalloutBanner(
+            const SizedBox(height: Spacing.lg),
+            CalloutBanner(
               key: const ValueKey<String>('fatal-attestation-banner'),
-              tone: AegisCalloutTone.critical,
+              tone: CalloutTone.critical,
               title: 'Security Violation: Tampered Device',
               message:
                   state.preFlight.failureReason ??
@@ -63,29 +63,29 @@ class OpenShiftPinPane extends StatelessWidget {
     }
 
     if (state.preFlight.isClockSkewBlocked) {
-      return AegisSurfaceCard(
-        padding: const EdgeInsets.all(AegisSpacing.xl),
+      return SurfaceCard(
+        padding: const EdgeInsets.all(Spacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             const Center(
-              child: AegisIconBadge(
+              child: IconBadge(
                 icon: Icons.schedule_rounded,
-                tone: AegisIconBadgeTone.warningSoft,
-                size: AegisIconBadgeSize.xl,
+                tone: IconBadgeTone.warningSoft,
+                size: IconBadgeSize.xl,
               ),
             ),
-            const SizedBox(height: AegisSpacing.lg),
-            AegisCalloutBanner(
+            const SizedBox(height: Spacing.lg),
+            CalloutBanner(
               key: const ValueKey<String>('clock-skew-banner'),
-              tone: AegisCalloutTone.critical,
+              tone: CalloutTone.critical,
               title: 'Clock Skew Exceeds Policy (>2.0s)',
               message:
                   'Terminal clock drift is ${state.preFlight.clockDriftMs}ms. '
                   'Resync server clock to unlock authentication.',
               isLiveRegion: true,
-              action: AegisSecondaryButton(
+              action: SecondaryButton(
                 key: const ValueKey<String>('resync-clock-btn'),
                 label: 'Resync Server Clock',
                 onPressed: onResyncClock,
@@ -98,8 +98,8 @@ class OpenShiftPinPane extends StatelessWidget {
 
     final header = Row(
       children: <Widget>[
-        const Expanded(child: Text('Enter 6-Digit Passcode', style: AegisTypography.titleMd)),
-        AegisSecondaryButton(
+        const Expanded(child: Text('Enter 6-Digit Passcode', style: PosTypography.titleMd)),
+        SecondaryButton(
           key: const ValueKey<String>('keypad-shuffle-toggle'),
           label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
           leadingIcon: Icons.shuffle_rounded,
@@ -112,16 +112,16 @@ class OpenShiftPinPane extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Center(
-          child: AegisPinDots(
+          child: PinDots(
             enteredLength: state.enteredPin.length,
             hasError: state.pinError != null,
             errorMessage: state.pinError,
             shakeKey: state.shakeKey,
           ),
         ),
-        const SizedBox(height: AegisSpacing.xl),
+        const SizedBox(height: Spacing.xl),
         Center(
-          child: AegisNumericKeypad(
+          child: NumericKeypad(
             randomizeDigits: state.randomizeDigits,
             shuffleSeed: state.shuffleSeed,
             onDigitPressed: onDigitPressed,
@@ -132,17 +132,17 @@ class OpenShiftPinPane extends StatelessWidget {
       ],
     );
 
-    return AegisSurfaceCard(
-      padding: const EdgeInsets.all(AegisSpacing.xl),
+    return SurfaceCard(
+      padding: const EdgeInsets.all(Spacing.xl),
       child: showCtaInsideCard
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 header,
-                const SizedBox(height: AegisSpacing.xl),
+                const SizedBox(height: Spacing.xl),
                 pinEntryContent,
                 const Spacer(),
-                const SizedBox(height: AegisSpacing.xl),
+                const SizedBox(height: Spacing.xl),
                 openShiftCta,
               ],
             )
@@ -151,7 +151,7 @@ class OpenShiftPinPane extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 header,
-                const SizedBox(height: AegisSpacing.xl),
+                const SizedBox(height: Spacing.xl),
                 pinEntryContent,
               ],
             ),

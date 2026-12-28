@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/enums/exception_status.dart';
-import 'package:aegistill_mpos/domain/enums/exception_type.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
 
 class ExceptionEvent extends Equatable {
   const ExceptionEvent({

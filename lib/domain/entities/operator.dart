@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/operator_role.dart';
 
 class Operator extends Equatable {
   const Operator({

@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/cash_rounding_calculator.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/cash_settlement_journal.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
+import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
 
 void main() {
   test('CashRoundingCalculator applies exact Rp 50 half-to-even rounding and balanced journal', () {
@@ -39,7 +39,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: CashTenderCalculatorScreen(
                 grossSalesMinor: 45000,
@@ -57,16 +57,16 @@ void main() {
 
         expect(find.byKey(const ValueKey<String>('cash-rounding-delta-pill')), findsOneWidget);
 
-        final keypad = tester.widget<AegisNumericKeypad>(find.byType(AegisNumericKeypad));
-        expect(keypad.mode, AegisKeypadMode.currencyGrid);
+        final keypad = tester.widget<NumericKeypad>(find.byType(NumericKeypad));
+        expect(keypad.mode, KeypadMode.currencyGrid);
 
         final chip1Finder = find.byKey(const ValueKey<String>('cash-quick-chip-1'));
-        expect(tester.widget<AegisFilterChip>(chip1Finder).selected, isFalse);
+        expect(tester.widget<PosFilterChip>(chip1Finder).selected, isFalse);
 
         await tester.tap(chip1Finder);
         await tester.pumpAndSettle();
 
-        expect(tester.widget<AegisFilterChip>(chip1Finder).selected, isTrue);
+        expect(tester.widget<PosFilterChip>(chip1Finder).selected, isTrue);
 
         final completeBtn = find.byKey(const ValueKey<String>('cash-complete-btn'));
         await tester.ensureVisible(completeBtn);
@@ -89,13 +89,13 @@ void main() {
     );
   }
 
-  testWidgets('shared AegisNumericKeypad updates tendered amount and change due', (tester) async {
+  testWidgets('shared NumericKeypad updates tendered amount and change due', (tester) async {
     int? committedTendered;
     int? committedChange;
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: CashTenderCalculatorScreen(
             grossSalesMinor: 45000,

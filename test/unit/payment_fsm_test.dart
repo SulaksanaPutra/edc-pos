@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/fsm/fsm_transition_exception.dart';
-import 'package:aegistill_mpos/domain/fsm/payment_leg_fsm.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/fsm/fsm_transition_exception.dart';
+import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 
 void main() {
   const expectedMatrix = <PaymentLegState, Set<PaymentLegState>>{

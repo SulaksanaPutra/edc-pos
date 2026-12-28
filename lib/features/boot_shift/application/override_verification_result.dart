@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/features/boot_shift/application/supervisor_override_payload.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/features/boot_shift/application/supervisor_override_payload.dart';
 
 final class OverrideVerificationResult extends Equatable {
   const OverrideVerificationResult({required this.isValid, this.payload, this.failureReason});
