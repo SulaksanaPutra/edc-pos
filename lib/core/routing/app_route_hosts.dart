@@ -817,12 +817,12 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     );
     final elevationCubit = SupervisorElevationCubit(
       operators: operators,
-      allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
+      allowedReasonCodes: const <StructuredReasonCode>[],
       lockoutCubit: lockoutCubit,
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
           ? widget.locator<PinHashVerifier>()
           : null,
-    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+    );
 
     if (!context.mounted) {
       await elevationCubit.close();
@@ -1005,12 +1005,12 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     );
     final elevationCubit = SupervisorElevationCubit(
       operators: operators,
-      allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
+      allowedReasonCodes: const <StructuredReasonCode>[],
       lockoutCubit: lockoutCubit,
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
           ? widget.locator<PinHashVerifier>()
           : null,
-    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+    );
 
     if (!context.mounted) {
       await elevationCubit.close();

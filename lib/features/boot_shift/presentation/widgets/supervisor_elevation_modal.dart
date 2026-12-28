@@ -216,7 +216,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           const SizedBox(height: Spacing.md),
         ],
         const Center(child: Text('Enter Supervisor PIN', style: PosTypography.labelLg)),
-        const SizedBox(height: Spacing.sm),
+        const SizedBox(height: Spacing.lg),
         Center(
           child: PinDots(
             enteredLength: state.enteredPin.length,

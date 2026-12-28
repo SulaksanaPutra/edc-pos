@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -14,19 +16,20 @@ class SelfCheckoutAssistanceModal extends StatefulWidget {
     required this.onAttendantUnlock,
     super.key,
     this.initialRequested = false,
+    this.recallCooldownSeconds = 30,
     this.onCancel,
   });
 
   final ValueChanged<String> onRequestHelp;
   final VoidCallback onAttendantUnlock;
   final bool initialRequested;
+  final int recallCooldownSeconds;
   final VoidCallback? onCancel;
 
   static const List<String> customerReasons = <String>[
     "Item Won't Scan",
-    'Remove an Item',
-    'Payment Question',
-    'Other Help',
+    'Payment Help',
+    'Anything Else',
   ];
 
   @override
@@ -38,23 +41,53 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
     SelfCheckoutAssistanceModal.customerReasons.first,
   );
   final ValueNotifier<bool> _helpSent = ValueNotifier<bool>(false);
+  final ValueNotifier<int> _remainingSeconds = ValueNotifier<int>(0);
+  Timer? _recallTimer;
 
   @override
   void initState() {
     super.initState();
     _helpSent.value = widget.initialRequested;
+    if (widget.initialRequested) {
+      _startRecallCountdown();
+    }
   }
 
   @override
   void dispose() {
+    _recallTimer?.cancel();
     _selectedReason.dispose();
     _helpSent.dispose();
+    _remainingSeconds.dispose();
     super.dispose();
+  }
+
+  void _startRecallCountdown() {
+    _recallTimer?.cancel();
+    final seconds = widget.recallCooldownSeconds < 0 ? 0 : widget.recallCooldownSeconds;
+    _remainingSeconds.value = seconds;
+    if (seconds == 0) {
+      return;
+    }
+    _recallTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final next = _remainingSeconds.value - 1;
+      if (next <= 0) {
+        _remainingSeconds.value = 0;
+        timer.cancel();
+      } else {
+        _remainingSeconds.value = next;
+      }
+    });
   }
 
   void _sendRequest() {
     widget.onRequestHelp(_selectedReason.value);
     _helpSent.value = true;
+    _startRecallCountdown();
   }
 
   @override
@@ -79,12 +112,33 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
             valueListenable: _helpSent,
             builder: (context, helpSent, _) {
               if (helpSent) {
-                return const CalloutBanner(
-                  key: ValueKey<String>('assistance-notified-banner'),
-                  tone: CalloutTone.success,
-                  title: 'Help Is on the Way',
-                  message: 'An attendant has been notified. Please wait here.',
-                  isLiveRegion: true,
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    const CalloutBanner(
+                      key: ValueKey<String>('assistance-notified-banner'),
+                      tone: CalloutTone.success,
+                      title: 'Help Is on the Way',
+                      message: 'An attendant has been notified. Please wait here.',
+                      isLiveRegion: true,
+                    ),
+                    const SizedBox(height: Spacing.md),
+                    ValueListenableBuilder<int>(
+                      valueListenable: _remainingSeconds,
+                      builder: (context, remaining, _) {
+                        final canRecall = remaining <= 0;
+                        return PrimaryButton(
+                          key: const ValueKey<String>('assistance-recall-btn'),
+                          label: canRecall
+                              ? 'Call Store Attendant Again'
+                              : 'Call Again in ${remaining}s',
+                          isEnabled: canRecall,
+                          onPressed: canRecall ? _sendRequest : null,
+                        );
+                      },
+                    ),
+                  ],
                 );
               }
               return Column(
@@ -101,6 +155,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                     valueListenable: _selectedReason,
                     builder: (context, selectedReason, _) {
                       return Wrap(
+                        alignment: WrapAlignment.center,
                         spacing: Spacing.sm,
                         runSpacing: Spacing.xs,
                         children: <Widget>[
@@ -131,7 +186,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
           const SizedBox(height: Spacing.md),
           SecondaryButton(
             key: const ValueKey<String>('assistance-attendant-unlock-btn'),
-            label: 'Staff Login / Attendant Unlock',
+            label: 'Staff Login',
             leadingIcon: LucideIcons.lockOpen,
             onPressed: widget.onAttendantUnlock,
           ),

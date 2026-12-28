@@ -41,10 +41,11 @@ final class SupervisorElevationState extends Equatable {
     return amount != null && bounds.isWithinBounds(amount);
   }
 
+  bool get isReasonSatisfied => allowedReasonCodes.isEmpty || selectedReasonCode != null;
+
   bool get isVelocitySatisfied => !requiresVelocityReauth || velocityReauthConfirmed;
 
-  bool get canSubmit =>
-      selectedReasonCode != null && isRefundValid && isVelocitySatisfied && isPinComplete;
+  bool get canSubmit => isReasonSatisfied && isRefundValid && isVelocitySatisfied && isPinComplete;
 
   SupervisorElevationState copyWith({
     StructuredReasonCode? selectedReasonCode,

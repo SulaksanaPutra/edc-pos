@@ -16,8 +16,7 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
     SupervisorRefundBounds? refundBounds,
     bool requiresVelocityReauth = false,
     PinHashVerifier? pinVerifier,
-  }) : assert(allowedReasonCodes.isNotEmpty, 'allowedReasonCodes must not be empty'),
-       _operators = List<Operator>.unmodifiable(operators),
+  }) : _operators = List<Operator>.unmodifiable(operators),
        _lockoutCubit = lockoutCubit,
        _pinVerifier = pinVerifier ?? defaultVerifyPinHash,
        super(
@@ -96,7 +95,7 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
       return null;
     }
     final reasonCode = state.selectedReasonCode;
-    if (reasonCode == null) {
+    if (state.allowedReasonCodes.isNotEmpty && reasonCode == null) {
       emit(state.copyWith(errorMessage: 'Select a structured reason code to continue.'));
       return null;
     }

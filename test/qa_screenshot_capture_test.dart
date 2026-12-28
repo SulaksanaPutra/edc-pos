@@ -2820,9 +2820,9 @@ void main() {
     );
     final scElevCubit = SupervisorElevationCubit(
       operators: <Operator>[_seedSupervisor],
-      allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
+      allowedReasonCodes: const <StructuredReasonCode>[],
       lockoutCubit: scLockoutCubit,
-    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+    );
     final kScUnlock = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(

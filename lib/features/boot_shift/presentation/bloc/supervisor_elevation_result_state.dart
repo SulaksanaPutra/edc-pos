@@ -5,14 +5,14 @@ final class SupervisorElevationResult extends Equatable {
   const SupervisorElevationResult({
     required this.supervisorId,
     required this.supervisorName,
-    required this.reasonCode,
+    this.reasonCode,
     this.refundAmountMinor,
     this.velocityReauthConfirmed = false,
   });
 
   final String supervisorId;
   final String supervisorName;
-  final StructuredReasonCode reasonCode;
+  final StructuredReasonCode? reasonCode;
   final int? refundAmountMinor;
   final bool velocityReauthConfirmed;
 

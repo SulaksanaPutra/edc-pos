@@ -144,12 +144,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('assistance-notified-banner')), findsOneWidget);
 
-    // Staff taps Attendant Unlock -> continues to PIN -> enters Supervisor PIN 123456 -> unlocks /boot
+    // Staff taps Staff Login -> goes straight to PIN -> enters Supervisor PIN 123456 -> unlocks /boot
     await tester.tap(find.byKey(const ValueKey<String>('assistance-attendant-unlock-btn')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
-    await tester.pumpAndSettle();
+    expect(find.text('EOD Variance Approved'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')), findsNothing);
+    expect(find.text('Enter Supervisor PIN'), findsOneWidget);
 
     for (final digit in const <String>['1', '2', '3', '4', '5', '6']) {
       await tester.tap(find.byKey(ValueKey<String>('keypad-digit-$digit')));
