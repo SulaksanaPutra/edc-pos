@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 class AppBootstrapCubit extends Cubit<AppBootstrapState> {
   AppBootstrapCubit({

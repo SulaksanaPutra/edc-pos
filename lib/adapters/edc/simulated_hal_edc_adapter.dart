@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/ports/edc_driver_port.dart';
 
 class SimulatedHalEdcAdapter implements EdcDriverPort {
   SimulatedHalEdcAdapter({

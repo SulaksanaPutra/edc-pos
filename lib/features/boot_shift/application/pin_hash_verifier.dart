@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
 
 typedef PinHashVerifier = bool Function(Operator operator, String pin);
 

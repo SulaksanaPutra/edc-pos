@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 @immutable
 class AppBootstrapState {

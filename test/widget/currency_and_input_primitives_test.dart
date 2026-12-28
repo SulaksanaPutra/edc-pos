@@ -1,22 +1,19 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_ios_switch.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_qty_stepper.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_search_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/ios_switch.dart';
+import 'package:pos/core/ui/primitives/qty_stepper.dart';
+import 'package:pos/core/ui/primitives/search_field.dart';
 
 void main() {
   Widget wrap(Widget child) {
     return MaterialApp(
-      theme: AegisTheme.light,
+      theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AegisSpacing.lg),
-            child: child,
-          ),
+          child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
         ),
       ),
     );
@@ -27,16 +24,16 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
   }
 
-  group('AegisCurrencyText', () {
+  group('CurrencyText', () {
     testWidgets('formats positive, negative, and zero IDR with tabular figures', (tester) async {
       await tester.pumpWidget(
         wrap(
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              AegisCurrencyText(amountMinor: 163836),
-              AegisCurrencyText(amountMinor: -16400),
-              AegisCurrencyText(amountMinor: 0, showPlusSign: true),
+              CurrencyText(amountMinor: 163836),
+              CurrencyText(amountMinor: -16400),
+              CurrencyText(amountMinor: 0, showPlusSign: true),
             ],
           ),
         ),
@@ -51,14 +48,14 @@ void main() {
     });
   });
 
-  group('AegisQtyStepper', () {
+  group('QtyStepper', () {
     testWidgets('enforces 48dp hit zones, semantics, and callbacks', (tester) async {
       var qty = 2;
       await tester.pumpWidget(
         wrap(
           StatefulBuilder(
             builder: (context, setState) {
-              return AegisQtyStepper(
+              return QtyStepper(
                 quantity: qty,
                 itemName: 'Kopi Susu',
                 onDecrement: () => setState(() => qty--),
@@ -89,44 +86,37 @@ void main() {
     });
   });
 
-  group('AegisSearchField', () {
+  group('SearchField', () {
     testWidgets('shows clear button when non-empty and fires scan callback', (tester) async {
       var lastValue = '';
       var scanTaps = 0;
 
       await tester.pumpWidget(
-        wrap(
-          AegisSearchField(onChanged: (value) => lastValue = value, onScanTap: () => scanTaps++),
-        ),
+        wrap(SearchField(onChanged: (value) => lastValue = value, onScanTap: () => scanTaps++)),
       );
 
-      expect(find.byKey(const ValueKey<String>('aegis-search-field-clear')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('pos-search-field-clear')), findsNothing);
 
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('aegis-search-field-input')),
-        'Latte',
-      );
+      await tester.enterText(find.byKey(const ValueKey<String>('pos-search-field-input')), 'Latte');
       await tester.pump();
       expect(lastValue, 'Latte');
-      expect(find.byKey(const ValueKey<String>('aegis-search-field-clear')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('pos-search-field-clear')), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey<String>('aegis-search-field-clear')));
+      await tester.tap(find.byKey(const ValueKey<String>('pos-search-field-clear')));
       await tester.pump();
       expect(lastValue, '');
 
-      final scanSize = tester.getSize(
-        find.byKey(const ValueKey<String>('aegis-search-field-scan')),
-      );
+      final scanSize = tester.getSize(find.byKey(const ValueKey<String>('pos-search-field-scan')));
       expect(scanSize.width, 48);
       expect(scanSize.height, 48);
 
-      await tester.tap(find.byKey(const ValueKey<String>('aegis-search-field-scan')));
+      await tester.tap(find.byKey(const ValueKey<String>('pos-search-field-scan')));
       await tester.pump();
       expect(scanTaps, 1);
     });
   });
 
-  group('AegisIosSwitch', () {
+  group('IosSwitch', () {
     testWidgets('toggles value with primary and warning tones and >= 48dp target', (tester) async {
       var primaryOn = false;
       var warningOn = true;
@@ -137,14 +127,14 @@ void main() {
             builder: (context, setState) {
               return Column(
                 children: <Widget>[
-                  AegisIosSwitch(
+                  IosSwitch(
                     value: primaryOn,
                     semanticLabel: 'Randomize PIN keypad',
                     onChanged: (value) => setState(() => primaryOn = value),
                   ),
-                  AegisIosSwitch(
+                  IosSwitch(
                     value: warningOn,
-                    tone: AegisSwitchTone.warning,
+                    tone: SwitchTone.warning,
                     semanticLabel: 'Inject timeout fault',
                     onChanged: (value) => setState(() => warningOn = value),
                   ),
@@ -182,20 +172,20 @@ void main() {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const AegisCurrencyText(amountMinor: 163836),
-                const SizedBox(height: AegisSpacing.md),
-                AegisQtyStepper(
+                const CurrencyText(amountMinor: 163836),
+                const SizedBox(height: Spacing.md),
+                QtyStepper(
                   quantity: 2,
                   itemName: 'Kopi Susu',
                   onDecrement: () {},
                   onIncrement: () {},
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                AegisSearchField(onChanged: (_) {}, onScanTap: () {}),
-                const SizedBox(height: AegisSpacing.md),
-                AegisIosSwitch(
+                const SizedBox(height: Spacing.md),
+                SearchField(onChanged: (_) {}, onScanTap: () {}),
+                const SizedBox(height: Spacing.md),
+                IosSwitch(
                   value: true,
-                  tone: AegisSwitchTone.warning,
+                  tone: SwitchTone.warning,
                   semanticLabel: 'Enable chaos fault',
                   onChanged: (_) {},
                 ),

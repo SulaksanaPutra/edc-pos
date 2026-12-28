@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/features/supervisor_console/application/eod_closure_decision.dart';
+import 'package:pos/features/supervisor_console/application/eod_closure_decision.dart';
 
 class EodClosureGateEngine {
   const EodClosureGateEngine();

@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 
 final class PinLockoutState extends Equatable {
   const PinLockoutState({

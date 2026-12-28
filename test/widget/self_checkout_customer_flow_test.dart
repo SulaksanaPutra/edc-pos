@@ -1,24 +1,24 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/daos/master_data_dao.dart';
-import 'package:aegistill_mpos/core/di/staging_di_registrar.dart';
-import 'package:aegistill_mpos/core/routing/aegis_router.dart';
-import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
-import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
-import 'package:aegistill_mpos/core/ui/aegis_app.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/enums/access_mode.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/screens/open_shift_screen.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/master_data_dao.dart';
+import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/router.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/core/ui/app.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
-Future<void> _seedSelfCheckoutDb(AegisDatabase db) async {
+Future<void> _seedSelfCheckoutDb(PosDatabase db) async {
   await MasterDataDao(db).upsertMasterData(
     catalogItems: const <CatalogItem>[
       CatalogItem(
@@ -51,22 +51,22 @@ void main() {
     addTearDown(tester.view.reset);
 
     final sl = GetIt.asNewInstance();
-    final db = AegisDatabase(NativeDatabase.memory());
+    final db = PosDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await _seedSelfCheckoutDb(db);
     await registerStagingDependencies(locator: sl, databaseOverride: db);
 
-    final router = createAegisRouter(
+    final router = createPosRouter(
       navGuard: sl<SingleFlightNavGuard>(),
       environmentLabel: 'STAGING',
       chaosEnabled: true,
-      initialLocation: AegisRoutes.register,
+      initialLocation: Routes.register,
       initialAccessMode: AccessMode.selfCheckout,
       locator: sl,
     );
 
     await tester.pumpWidget(
-      AegisApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+      PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
     );
     await tester.pumpAndSettle();
 
@@ -112,7 +112,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final sl = GetIt.asNewInstance();
-    final db = AegisDatabase(NativeDatabase.memory());
+    final db = PosDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await _seedSelfCheckoutDb(db);
     await registerStagingDependencies(locator: sl, databaseOverride: db);
@@ -121,17 +121,17 @@ void main() {
     final ops = await sl<WalRepositoryPort>().getActiveOperators();
     expect(ops.any((Operator o) => o.role == OperatorRole.supervisor), isTrue);
 
-    final router = createAegisRouter(
+    final router = createPosRouter(
       navGuard: sl<SingleFlightNavGuard>(),
       environmentLabel: 'STAGING',
       chaosEnabled: true,
-      initialLocation: AegisRoutes.register,
+      initialLocation: Routes.register,
       initialAccessMode: AccessMode.selfCheckout,
       locator: sl,
     );
 
     await tester.pumpWidget(
-      AegisApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+      PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
     );
     await tester.pumpAndSettle();
 

@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+
+class QtyStepper extends StatelessWidget {
+  const QtyStepper({
+    required this.quantity,
+    required this.itemName,
+    super.key,
+    this.onDecrement,
+    this.onIncrement,
+    this.minQuantity = 1,
+    this.maxQuantity,
+  });
+
+  final int quantity;
+  final String itemName;
+  final VoidCallback? onDecrement;
+  final VoidCallback? onIncrement;
+  final int minQuantity;
+  final int? maxQuantity;
+
+  @override
+  Widget build(BuildContext context) {
+    final canDecrement = onDecrement != null && quantity >= minQuantity;
+    final maxQty = maxQuantity;
+    final canIncrement = onIncrement != null && (maxQty == null || quantity < maxQty);
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: PosColors.surfaceSubtle,
+        borderRadius: Radii.controlRadius,
+        border: Border.fromBorderSide(BorderSide(color: PosColors.outlineVariant)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _StepperButton(
+            key: const ValueKey<String>('qty-stepper-decrement'),
+            icon: Icons.remove,
+            semanticLabel: 'Decrease quantity for $itemName',
+            onPressed: canDecrement ? onDecrement : null,
+          ),
+          Semantics(
+            label: 'Quantity for $itemName: $quantity',
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 32),
+              child: Text(
+                '$quantity',
+                textAlign: TextAlign.center,
+                style: PosTypography.labelLg.copyWith(
+                  color: PosColors.onSurface,
+                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          _StepperButton(
+            key: const ValueKey<String>('qty-stepper-increment'),
+            icon: Icons.add,
+            semanticLabel: 'Increase quantity for $itemName',
+            onPressed: canIncrement ? onIncrement : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepperButton extends StatelessWidget {
+  const _StepperButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final iconColor = enabled
+        ? PosColors.onSurface
+        : PosColors.onSurfaceVariant.withValues(alpha: 0.4);
+
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: Radii.controlRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: Radii.controlRadius,
+          splashColor: PosColors.outlineVariant,
+          highlightColor: PosColors.outlineVariant,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(child: Icon(icon, size: 20, color: iconColor)),
+          ),
+        ),
+      ),
+    );
+  }
+}

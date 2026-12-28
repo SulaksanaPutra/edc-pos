@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
 
 class OperationalExceptionDesk extends StatelessWidget {
   const OperationalExceptionDesk({
@@ -52,7 +52,7 @@ class OperationalExceptionDesk extends StatelessWidget {
   }
 
   Widget _buildExceptionCard(ExceptionDeskItem item) {
-    return AegisSurfaceCard(
+    return SurfaceCard(
       key: ValueKey<String>('exception-card-${item.exceptionId}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,36 +60,36 @@ class OperationalExceptionDesk extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AegisSpacing.sm,
-            runSpacing: AegisSpacing.xs,
+            spacing: Spacing.sm,
+            runSpacing: Spacing.xs,
             children: <Widget>[
               Text(
                 '${_displayTitle(item.exceptionType)} · #${item.orderId}',
-                style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
               ),
-              AegisCurrencyText(
+              CurrencyText(
                 amountMinor: item.amountMinor,
-                style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
               ),
             ],
           ),
-          const SizedBox(height: AegisSpacing.xs),
+          const SizedBox(height: Spacing.xs),
           Text(
             _displaySummary(item.summary),
-            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
           if (item.exceptionType == 'lateQris' && item.targetOrderAlreadyPaid) ...<Widget>[
-            const SizedBox(height: AegisSpacing.sm),
-            const AegisCalloutBanner(
-              tone: AegisCalloutTone.warning,
+            const SizedBox(height: Spacing.sm),
+            const CalloutBanner(
+              tone: CalloutTone.warning,
               title: 'Double-Payment Guard Active',
               message: 'Order is already paid. Use Auto-Refund with Supervisor PIN.',
             ),
           ],
-          const SizedBox(height: AegisSpacing.md),
+          const SizedBox(height: Spacing.md),
           Align(
             alignment: Alignment.centerRight,
-            child: AegisPrimaryButton(
+            child: PrimaryButton(
               key: ValueKey<String>('exception-cta-${item.exceptionId}'),
               label: item.primaryActionLabel,
               onPressed: () => onRequestSupervisorAction(item),
@@ -103,15 +103,15 @@ class OperationalExceptionDesk extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AegisSpacing.md),
+      padding: const EdgeInsets.all(Spacing.md),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isTablet = constraints.maxWidth >= AegisSpacing.tabletBreakpoint - 64;
-          final twoColWidth = (constraints.maxWidth - AegisSpacing.md) / 2;
+          final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint - 64;
+          final twoColWidth = (constraints.maxWidth - Spacing.md) / 2;
 
           if (items.isEmpty) {
-            return const AegisCalloutBanner(
-              tone: AegisCalloutTone.success,
+            return const CalloutBanner(
+              tone: CalloutTone.success,
               title: 'All Exceptions Resolved',
               message: 'No open anomalies remain for this shift.',
             );
@@ -119,8 +119,8 @@ class OperationalExceptionDesk extends StatelessWidget {
 
           if (isTablet) {
             return Wrap(
-              spacing: AegisSpacing.md,
-              runSpacing: AegisSpacing.md,
+              spacing: Spacing.md,
+              runSpacing: Spacing.md,
               children: <Widget>[
                 for (final item in items)
                   SizedBox(width: twoColWidth, child: _buildExceptionCard(item)),
@@ -133,7 +133,7 @@ class OperationalExceptionDesk extends StatelessWidget {
             children: <Widget>[
               for (final item in items) ...<Widget>[
                 _buildExceptionCard(item),
-                const SizedBox(height: AegisSpacing.sm),
+                const SizedBox(height: Spacing.sm),
               ],
             ],
           );

@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 
 class PrinterSwitchModal extends StatelessWidget {
   const PrinterSwitchModal({
@@ -26,7 +26,7 @@ class PrinterSwitchModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AegisModalSheet(
+    return ModalSheet(
       maxWidth: 480,
       title: 'Switch Thermal Printer',
       onClose: onClose,
@@ -38,45 +38,45 @@ class PrinterSwitchModal extends StatelessWidget {
             if (isLoading)
               const Padding(
                 key: ValueKey<String>('printer-switch-loading'),
-                padding: EdgeInsets.symmetric(vertical: AegisSpacing.lg),
+                padding: EdgeInsets.symmetric(vertical: Spacing.lg),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    CircularProgressIndicator(color: AegisColors.primary),
-                    SizedBox(height: AegisSpacing.sm),
-                    Text('Loading printers...', style: AegisTypography.bodyMd),
+                    CircularProgressIndicator(color: PosColors.primary),
+                    SizedBox(height: Spacing.sm),
+                    Text('Loading printers...', style: PosTypography.bodyMd),
                   ],
                 ),
               )
             else if (errorMessage case final message? when message.isNotEmpty) ...<Widget>[
-              AegisCalloutBanner(
+              CalloutBanner(
                 key: const ValueKey<String>('printer-switch-error'),
-                tone: AegisCalloutTone.warning,
+                tone: CalloutTone.warning,
                 title: 'Unable to load printers',
                 message: message,
                 isLiveRegion: true,
               ),
               if (onRetry != null) ...<Widget>[
-                const SizedBox(height: AegisSpacing.md),
-                AegisPrimaryButton(
+                const SizedBox(height: Spacing.md),
+                PrimaryButton(
                   key: const ValueKey<String>('printer-switch-retry-btn'),
                   label: 'Retry',
                   onPressed: onRetry,
                 ),
               ],
             ] else if (printers.isEmpty)
-              AegisInsetContainer(
+              InsetContainer(
                 key: const ValueKey<String>('printer-switch-empty'),
                 hasBorder: true,
                 child: Text(
                   'No printers configured',
-                  style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+                  style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
               )
             else
               for (final printer in printers) ...<Widget>[
-                AegisInsetContainer(
+                InsetContainer(
                   key: ValueKey<String>('printer-row-${printer.id}'),
                   hasBorder: true,
                   child: Column(
@@ -87,7 +87,7 @@ class PrinterSwitchModal extends StatelessWidget {
                           Expanded(
                             child: Text(
                               printer.name,
-                              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                              style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -95,31 +95,31 @@ class PrinterSwitchModal extends StatelessWidget {
                           DecoratedBox(
                             decoration: BoxDecoration(
                               color: printer.isConnected && printer.hasPaper
-                                  ? AegisColors.successContainer
-                                  : AegisColors.warningContainer,
-                              borderRadius: AegisRadii.pillRadius,
+                                  ? PosColors.successContainer
+                                  : PosColors.warningContainer,
+                              borderRadius: Radii.pillRadius,
                             ),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: AegisSpacing.sm,
-                                vertical: AegisSpacing.xs,
+                                horizontal: Spacing.sm,
+                                vertical: Spacing.xs,
                               ),
                               child: Text(
                                 !printer.isConnected
                                     ? 'Offline'
                                     : (!printer.hasPaper ? 'Paper Out' : 'Ready'),
-                                style: AegisTypography.labelSm.copyWith(
+                                style: PosTypography.labelSm.copyWith(
                                   color: printer.isConnected && printer.hasPaper
-                                      ? AegisColors.onSuccessContainer
-                                      : AegisColors.onWarningContainer,
+                                      ? PosColors.onSuccessContainer
+                                      : PosColors.onWarningContainer,
                                 ),
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: AegisSpacing.sm),
-                      AegisPrimaryButton(
+                      const SizedBox(height: Spacing.sm),
+                      PrimaryButton(
                         key: ValueKey<String>('printer-select-${printer.id}'),
                         label: printer.isActive
                             ? 'Active · Reprint Duplicate'
@@ -131,7 +131,7 @@ class PrinterSwitchModal extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: AegisSpacing.sm),
+                const SizedBox(height: Spacing.sm),
               ],
           ],
         ),

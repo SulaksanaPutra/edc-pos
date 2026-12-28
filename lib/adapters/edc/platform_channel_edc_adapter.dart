@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/adapters/edc/hal_exceptions.dart';
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:flutter/services.dart';
+import 'package:pos/adapters/edc/hal_exceptions.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/ports/edc_driver_port.dart';
 
 class PlatformChannelEdcAdapter implements EdcDriverPort {
   PlatformChannelEdcAdapter({
@@ -12,11 +12,9 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
   }) : _methodChannel = methodChannel,
        _telemetryChannel = telemetryChannel;
 
-  static const MethodChannel defaultMethodChannel = MethodChannel('com.aegistill.pos/edc_hardware');
+  static const MethodChannel defaultMethodChannel = MethodChannel('com.pos/edc_hardware');
 
-  static const EventChannel defaultTelemetryChannel = EventChannel(
-    'com.aegistill.pos/edc_telemetry',
-  );
+  static const EventChannel defaultTelemetryChannel = EventChannel('com.pos/edc_telemetry');
 
   static const Map<String, EdcTerminalPhase> _phaseByName = <String, EdcTerminalPhase>{
     'IDLE': EdcTerminalPhase.idle,

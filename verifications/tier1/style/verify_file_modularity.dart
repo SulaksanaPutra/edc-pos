@@ -1,7 +1,7 @@
 import '../lib/gate_utils.dart';
 
 /// STY-04: Enforces <= 300 non-blank lines per file and max 1 top-level public type per file
-/// (allowing sealed union hierarchies in *_state.dart, *_event.dart, and aegis_failure.dart).
+/// (allowing sealed union hierarchies in *_state.dart, *_event.dart, and failure.dart).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [...listDartFiles(root, 'lib/domain'), ...listDartFiles(root, 'lib/features')];
@@ -28,9 +28,7 @@ void main(List<String> args) {
     }
 
     final isUnionFile =
-        rel.endsWith('_state.dart') ||
-        rel.endsWith('_event.dart') ||
-        rel.endsWith('aegis_failure.dart');
+        rel.endsWith('_state.dart') || rel.endsWith('_event.dart') || rel.endsWith('failure.dart');
     if (!isUnionFile) {
       final clean = stripDartCommentsPreservingLines(raw);
       final publicTypes = publicTypeRx.allMatches(clean).map((m) => m.group(1)!).toList();

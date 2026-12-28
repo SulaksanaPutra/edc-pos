@@ -91,7 +91,7 @@ class _SplitLegCardState extends State<_SplitLegCard> {
 
   @override
   Widget build(BuildContext context) {
-    return AegisInsetContainer(
+    return InsetContainer(
       hasBorder: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,7 +102,7 @@ class _SplitLegCardState extends State<_SplitLegCard> {
               Expanded(
                 child: Text(
                   widget.isUnavailable ? '${widget.title} · Unavailable' : widget.title,
-                  style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                 ),
               ),
               IconButton(
@@ -110,11 +110,11 @@ class _SplitLegCardState extends State<_SplitLegCard> {
                 tooltip: 'Remove ${widget.title}',
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: widget.onRemove,
-                icon: const Icon(Icons.delete_outline_rounded, color: AegisColors.onSurface),
+                icon: const Icon(Icons.delete_outline_rounded, color: PosColors.onSurface),
               ),
             ],
           ),
-          const SizedBox(height: AegisSpacing.xs),
+          const SizedBox(height: Spacing.xs),
           TextFormField(
             key: ValueKey<String>('leg-amount-${widget.leg.id}'),
             controller: _controller,
@@ -136,17 +136,17 @@ class _SplitLegCardState extends State<_SplitLegCard> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const SizedBox(height: AegisSpacing.sm),
-                  AegisNumericKeypad(
-                    mode: AegisKeypadMode.currencyGrid,
-                    spacing: AegisSpacing.xs,
+                  const SizedBox(height: Spacing.sm),
+                  NumericKeypad(
+                    mode: KeypadMode.currencyGrid,
+                    spacing: Spacing.xs,
                     onDigitPressed: _appendDigits,
                     onBackspace: _backspace,
                   ),
-                  const SizedBox(height: AegisSpacing.xs),
+                  const SizedBox(height: Spacing.xs),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: AegisSecondaryButton(label: 'Done', onPressed: _focusNode.unfocus),
+                    child: SecondaryButton(label: 'Done', onPressed: _focusNode.unfocus),
                   ),
                 ],
               );

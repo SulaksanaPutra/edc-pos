@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/features/supervisor_console/application/exception_resolution_engine.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/exception_resolution_type.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/features/supervisor_console/application/exception_resolution_engine.dart';
+import 'package:pos/features/supervisor_console/application/exception_resolution_type.dart';
 
 void main() {
   test(

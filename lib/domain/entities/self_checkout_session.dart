@@ -1,8 +1,8 @@
-import 'package:aegistill_mpos/domain/enums/self_checkout_session_status.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/enums/self_checkout_session_status.dart';
 
-export 'package:aegistill_mpos/domain/enums/self_checkout_session_status.dart';
+export 'package:pos/domain/enums/self_checkout_session_status.dart';
 
 @immutable
 final class SelfCheckoutSession extends Equatable {

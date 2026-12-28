@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
+import 'package:pos/ports/connectivity_port.dart';
 
 class SimulatedConnectivityAdapter implements ConnectivityPort {
   SimulatedConnectivityAdapter({ConnectivityState initialState = ConnectivityState.online})

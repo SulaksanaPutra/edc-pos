@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
 
 enum SyncStage {
   idle,

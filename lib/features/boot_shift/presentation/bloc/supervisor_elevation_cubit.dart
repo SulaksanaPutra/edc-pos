@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 
 class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
   SupervisorElevationCubit({

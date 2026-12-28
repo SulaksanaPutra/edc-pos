@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/features/chaos_console/application/chaos_full_registry_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/features/chaos_console/application/chaos_full_registry_controller.dart';
 
 void main() {
   test('supports all 15 fault latches, Clear All Faults, and Reset Sandbox DB', () {

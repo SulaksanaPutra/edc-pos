@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/self_checkout_session.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/self_checkout_session.dart';
 
 @immutable
 final class SelfCheckoutApiError extends Equatable {

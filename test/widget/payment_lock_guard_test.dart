@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 
 void main() {
   for (final phase in const <EdcCardPhase>[EdcCardPhase.readingChip, EdcCardPhase.authorizing]) {
@@ -13,7 +13,7 @@ void main() {
       var cancelled = false;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: Scaffold(
             body: EdcCardExecutionScreen(
               amountMinor: 111000,
@@ -42,7 +42,7 @@ void main() {
   testWidgets('UI-03: 03C UnknownTimeoutRecoveryModal is non-dismissible', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: UnknownTimeoutRecoveryModal(

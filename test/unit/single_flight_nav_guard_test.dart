@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
-import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/routing/single_flight_nav_guard.dart';
 
 void main() {
   group('SingleFlightNavGuard', () {
@@ -8,9 +8,9 @@ void main() {
       final guard = SingleFlightNavGuard();
       expect(guard.phase, ActivePaymentPhase.idle);
       expect(guard.isLocked, isFalse);
-      expect(guard.evaluateRedirect(AegisRoutes.register), isNull);
-      expect(guard.evaluateRedirect(AegisRoutes.receipt), isNull);
-      expect(guard.evaluateRedirect(AegisRoutes.supervisor), isNull);
+      expect(guard.evaluateRedirect(Routes.register), isNull);
+      expect(guard.evaluateRedirect(Routes.receipt), isNull);
+      expect(guard.evaluateRedirect(Routes.supervisor), isNull);
     });
 
     test('blocks navigation away from /payment during locked phases', () {
@@ -25,11 +25,11 @@ void main() {
       for (final phase in lockedPhases) {
         guard.phase = phase;
         expect(guard.isLocked, isTrue);
-        expect(guard.evaluateRedirect(AegisRoutes.payment), isNull);
-        expect(guard.evaluateRedirect(AegisRoutes.register), AegisRoutes.payment);
-        expect(guard.evaluateRedirect(AegisRoutes.boot), AegisRoutes.payment);
-        expect(guard.evaluateRedirect(AegisRoutes.receipt), AegisRoutes.payment);
-        expect(guard.evaluateRedirect(AegisRoutes.supervisor), AegisRoutes.payment);
+        expect(guard.evaluateRedirect(Routes.payment), isNull);
+        expect(guard.evaluateRedirect(Routes.register), Routes.payment);
+        expect(guard.evaluateRedirect(Routes.boot), Routes.payment);
+        expect(guard.evaluateRedirect(Routes.receipt), Routes.payment);
+        expect(guard.evaluateRedirect(Routes.supervisor), Routes.payment);
       }
     });
 

@@ -1,11 +1,11 @@
 import 'dart:math';
 
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_journal_engine.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
 
 void main() {
   group('Sha256Hasher', () {

@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
-import 'package:aegistill_mpos/features/chaos_console/application/live_ledger_row.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
 
 class LedgerLiveViewer extends StatelessWidget {
   const LedgerLiveViewer({
@@ -26,22 +26,22 @@ class LedgerLiveViewer extends StatelessWidget {
     final balanced = deltaMinor == 0;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AegisSpacing.md),
+      padding: const EdgeInsets.all(Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AegisSpacing.sm,
-            runSpacing: AegisSpacing.sm,
+            spacing: Spacing.sm,
+            runSpacing: Spacing.sm,
             children: <Widget>[
               OutlinedButton.icon(
                 key: const ValueKey<String>('ledger-back-register-btn'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(120, 48),
-                  shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                  foregroundColor: AegisColors.onSurface,
+                  shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+                  foregroundColor: PosColors.onSurface,
                 ),
                 onPressed: onBackToRegister,
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
@@ -49,23 +49,23 @@ class LedgerLiveViewer extends StatelessWidget {
               ),
               Text(
                 'Latest Entry #$ledgerHeadSequence',
-                style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurface),
+                style: PosTypography.monoSm.copyWith(color: PosColors.onSurface),
               ),
             ],
           ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisSurfaceCard(
+          const SizedBox(height: Spacing.md),
+          SurfaceCard(
             child: rows.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AegisSpacing.md,
-                      vertical: AegisSpacing.lg,
+                      horizontal: Spacing.md,
+                      vertical: Spacing.lg,
                     ),
                     child: Text(
                       'No ledger entries yet. Complete a transaction to see entries here.',
                       key: const ValueKey<String>('ledger-empty-state-text'),
                       textAlign: TextAlign.center,
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                     ),
                   )
                 : SingleChildScrollView(
@@ -84,8 +84,8 @@ class LedgerLiveViewer extends StatelessWidget {
                             cells: <DataCell>[
                               DataCell(Text('#${row.sequence}')),
                               DataCell(Text('${row.accountCode}-${row.accountName}')),
-                              DataCell(AegisCurrencyText(amountMinor: row.debitMinor)),
-                              DataCell(AegisCurrencyText(amountMinor: row.creditMinor)),
+                              DataCell(CurrencyText(amountMinor: row.debitMinor)),
+                              DataCell(CurrencyText(amountMinor: row.creditMinor)),
                               DataCell(Text(row.entryHashPrefix)),
                             ],
                           ),
@@ -93,10 +93,10 @@ class LedgerLiveViewer extends StatelessWidget {
                     ),
                   ),
           ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisCalloutBanner(
+          const SizedBox(height: Spacing.md),
+          CalloutBanner(
             key: const ValueKey<String>('ledger-conservation-banner'),
-            tone: balanced ? AegisCalloutTone.success : AegisCalloutTone.warning,
+            tone: balanced ? CalloutTone.success : CalloutTone.warning,
             title: balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',
             message: balanced
                 ? 'Total debits equal total credits (difference: Rp 0).'

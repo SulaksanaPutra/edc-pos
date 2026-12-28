@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/core/theme/tokens.dart';
+
+class RouteShellScreen extends StatelessWidget {
+  const RouteShellScreen({
+    required this.routePath,
+    required this.title,
+    required this.subtitle,
+    required this.environmentLabel,
+    required this.chaosEnabled,
+    required this.navGuard,
+    super.key,
+  });
+
+  final String routePath;
+  final String title;
+  final String subtitle;
+  final String environmentLabel;
+  final bool chaosEnabled;
+  final SingleFlightNavGuard navGuard;
+
+  @override
+  Widget build(BuildContext context) {
+    final routes = chaosEnabled
+        ? const <(String, String)>[
+            (Routes.boot, 'Boot'),
+            (Routes.register, 'Register'),
+            (Routes.payment, 'Payment'),
+            (Routes.receipt, 'Receipt'),
+            (Routes.supervisor, 'Supervisor'),
+            (Routes.chaos, 'Chaos Console'),
+          ]
+        : const <(String, String)>[
+            (Routes.boot, 'Boot'),
+            (Routes.register, 'Register'),
+            (Routes.payment, 'Payment'),
+            (Routes.receipt, 'Receipt'),
+            (Routes.supervisor, 'Supervisor'),
+          ];
+
+    return ListenableBuilder(
+      listenable: navGuard,
+      builder: (context, _) {
+        final isLocked = navGuard.isLocked;
+        return Scaffold(
+          backgroundColor: PosColors.surface,
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint;
+                final horizontalPadding = isTablet ? Spacing.pageMargin : Spacing.pageMarginMobile;
+                return SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: horizontalPadding,
+                    vertical: Spacing.section,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          _HeaderCard(
+                            environmentLabel: environmentLabel,
+                            routePath: routePath,
+                            title: title,
+                            subtitle: subtitle,
+                            isLocked: isLocked,
+                            phaseLabel: navGuard.phase.label,
+                          ),
+                          const SizedBox(height: Spacing.lg),
+                          Material(
+                            color: PosColors.surfaceContainer,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: Radii.cardRadius,
+                              side: BorderSide(color: PosColors.outlineVariant),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(Spacing.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    'Navigation Routes',
+                                    style: PosTypography.titleMd.copyWith(
+                                      color: PosColors.onSurface,
+                                    ),
+                                  ),
+                                  const SizedBox(height: Spacing.md),
+                                  Wrap(
+                                    spacing: Spacing.sm,
+                                    runSpacing: Spacing.sm,
+                                    children: <Widget>[
+                                      for (final entry in routes)
+                                        _RouteButton(
+                                          label: entry.$2,
+                                          targetPath: entry.$1,
+                                          isActive: entry.$1 == routePath,
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HeaderCard extends StatelessWidget {
+  const _HeaderCard({
+    required this.environmentLabel,
+    required this.routePath,
+    required this.title,
+    required this.subtitle,
+    required this.isLocked,
+    required this.phaseLabel,
+  });
+
+  final String environmentLabel;
+  final String routePath;
+  final String title;
+  final String subtitle;
+  final bool isLocked;
+  final String phaseLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final badgeBg = isLocked ? PosColors.warningContainer : PosColors.primaryContainer;
+    final badgeFg = isLocked ? PosColors.onWarningContainer : PosColors.onPrimaryContainer;
+
+    return Material(
+      color: PosColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: Radii.cardRadius,
+        side: BorderSide(color: PosColors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Wrap(
+              spacing: Spacing.sm,
+              runSpacing: Spacing.sm,
+              children: <Widget>[
+                DecoratedBox(
+                  decoration: BoxDecoration(color: badgeBg, borderRadius: Radii.pillRadius),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Spacing.md,
+                      vertical: Spacing.xs,
+                    ),
+                    child: Text(
+                      environmentLabel,
+                      style: PosTypography.labelSm.copyWith(color: badgeFg),
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: PosColors.surfaceSubtle,
+                    borderRadius: Radii.pillRadius,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Spacing.md,
+                      vertical: Spacing.xs,
+                    ),
+                    child: Text(
+                      routePath,
+                      style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceSubtle),
+                    ),
+                  ),
+                ),
+                if (isLocked)
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: PosColors.errorContainer,
+                      borderRadius: Radii.pillRadius,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Spacing.md,
+                        vertical: Spacing.xs,
+                      ),
+                      child: Text(
+                        'LOCKED: $phaseLabel',
+                        style: PosTypography.labelSm.copyWith(color: PosColors.onErrorContainer),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: Spacing.md),
+            Text(title, style: PosTypography.headlineLg.copyWith(color: PosColors.onSurface)),
+            const SizedBox(height: Spacing.xs),
+            Text(subtitle, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RouteButton extends StatelessWidget {
+  const _RouteButton({required this.label, required this.targetPath, required this.isActive});
+
+  final String label;
+  final String targetPath;
+  final bool isActive;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isActive) {
+      return ElevatedButton(
+        onPressed: () => context.go(targetPath),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: PosColors.primary,
+          foregroundColor: PosColors.onPrimary,
+          minimumSize: const Size(48, 48),
+          shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+        ),
+        child: Text(label),
+      );
+    }
+    return OutlinedButton(
+      onPressed: () => context.go(targetPath),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: PosColors.onSurface,
+        minimumSize: const Size(48, 48),
+        side: const BorderSide(color: PosColors.outline),
+        shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+      ),
+      child: Text(label),
+    );
+  }
+}

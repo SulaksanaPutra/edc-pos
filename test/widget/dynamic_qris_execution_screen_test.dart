@@ -1,8 +1,8 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/qris_expiry_guard.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
 
 void main() {
   test('QrisExpiryGuard enforces 5-min TTL, 5s debounce, and 60s late-webhook grace', () {
@@ -46,10 +46,10 @@ void main() {
 
         var polled = false;
         const testQrPayload =
-            '00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210TESTINTENT0303UMI52045812530336054550005802ID5914AegisTill mPOS6008Denpasar6304A1B2';
+            '00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210TESTINTENT0303UMI52045812530336054550005802ID5903POS6008Denpasar6304A1B2';
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: DynamicQrisExecutionScreen(
                 amountMinor: 55000,
@@ -82,7 +82,7 @@ void main() {
         // Missing gateway payload -> waiting/error state, never a hardcoded QR
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: DynamicQrisExecutionScreen(
                 amountMinor: 55000,
@@ -110,7 +110,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: DynamicQrisExecutionScreen(
                 amountMinor: 55000,

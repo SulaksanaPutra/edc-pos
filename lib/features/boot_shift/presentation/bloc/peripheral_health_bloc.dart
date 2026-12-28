@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_event.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_state.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/peripheral_health_event.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/peripheral_health_state.dart';
+import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
-export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_event.dart';
-export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_state.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/peripheral_health_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/peripheral_health_state.dart';
 
 class PeripheralHealthBloc extends Bloc<PeripheralHealthEvent, PeripheralHealthState> {
   PeripheralHealthBloc({

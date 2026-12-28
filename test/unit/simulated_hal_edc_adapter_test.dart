@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/adapters/edc/simulated_hal_edc_adapter.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/ports/edc_driver_port.dart';
 
 void main() {
   group('SimulatedHalEdcAdapter', () {

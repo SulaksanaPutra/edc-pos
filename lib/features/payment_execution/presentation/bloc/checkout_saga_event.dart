@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 
 sealed class CheckoutSagaEvent extends Equatable {
   const CheckoutSagaEvent();

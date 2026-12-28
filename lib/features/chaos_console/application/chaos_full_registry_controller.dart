@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/features/chaos_console/application/chaos_sandbox_reset_result.dart';
+import 'package:pos/features/chaos_console/application/chaos_sandbox_reset_result.dart';
 
 class ChaosFullRegistryController {
   ChaosFullRegistryController();

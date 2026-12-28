@@ -1,36 +1,36 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/adapters/edc/simulated_hal_edc_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/bff_sync_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/self_checkout_bff_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/simulated_connectivity_adapter.dart';
-import 'package:aegistill_mpos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/staging_process_lifecycle_adapter.dart';
-import 'package:aegistill_mpos/core/di/shared_di_registrar.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
-import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
-import 'package:aegistill_mpos/ports/self_checkout_session_port.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
+import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
+import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
+import 'package:pos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
+import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
+import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
+import 'package:pos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
+import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
+import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
+import 'package:pos/core/di/shared_di_registrar.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/process_lifecycle_port.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
+import 'package:pos/ports/self_checkout_session_port.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
 
 Future<GetIt> registerStagingDependencies({
   GetIt? locator,
-  AegisDatabase? databaseOverride,
+  PosDatabase? databaseOverride,
   DualClock? clockOverride,
   FaultInjectionRegistry? faultRegistryOverride,
   Duration? edcStepDelayOverride,
@@ -51,7 +51,7 @@ Future<GetIt> registerStagingDependencies({
   if (databaseOverride == null) {
     open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
   }
-  final database = databaseOverride ?? AegisDatabase(NativeDatabase.memory());
+  final database = databaseOverride ?? PosDatabase(NativeDatabase.memory());
   final walRepository = WalRepositoryImpl(database);
 
   const bffBaseUrl = String.fromEnvironment('BFF_BASE_URL');

@@ -1,13 +1,13 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_qr_canvas.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/qr_canvas.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 
 class DynamicQrisExecutionScreen extends StatelessWidget {
   const DynamicQrisExecutionScreen({
@@ -63,7 +63,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
-        child: AegisSurfaceCard(
+        child: SurfaceCard(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,7 +74,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     const Expanded(
                       child: Text(
                         'Dynamic QRIS / E-Wallet',
-                        style: AegisTypography.titleMd,
+                        style: PosTypography.titleMd,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -82,40 +82,36 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     DecoratedBox(
                       key: const ValueKey<String>('qris-ttl-badge'),
                       decoration: BoxDecoration(
-                        color: _isExpired
-                            ? AegisColors.warningContainer
-                            : AegisColors.surfaceContainer,
-                        borderRadius: AegisRadii.pillRadius,
+                        color: _isExpired ? PosColors.warningContainer : PosColors.surfaceContainer,
+                        borderRadius: Radii.pillRadius,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AegisSpacing.sm,
-                          vertical: AegisSpacing.xs,
+                          horizontal: Spacing.sm,
+                          vertical: Spacing.xs,
                         ),
                         child: Text(
                           _isExpired ? 'Expired 00:00' : 'Expires $countdown',
-                          style: AegisTypography.labelSm.copyWith(
-                            color: _isExpired
-                                ? AegisColors.onWarningContainer
-                                : AegisColors.onSurface,
+                          style: PosTypography.labelSm.copyWith(
+                            color: _isExpired ? PosColors.onWarningContainer : PosColors.onSurface,
                           ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AegisSpacing.xs),
-                AegisCurrencyText(
+                const SizedBox(height: Spacing.xs),
+                CurrencyText(
                   key: const ValueKey<String>('qris-amount-text'),
                   amountMinor: amountMinor,
-                  style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
+                  style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: AegisSpacing.md),
+                const SizedBox(height: Spacing.md),
                 Center(
                   child: SizedBox(
                     width: 248,
                     height: 248,
-                    child: AegisInsetContainer(
+                    child: InsetContainer(
                       key: const ValueKey<String>('qris-canvas-box'),
                       hasBorder: true,
                       child: _buildCanvasContent(payload),
@@ -123,34 +119,34 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   ),
                 ),
                 if (!_isExpired && activeError != null && activeError.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AegisSpacing.md),
-                  AegisCalloutBanner(
+                  const SizedBox(height: Spacing.md),
+                  CalloutBanner(
                     key: const ValueKey<String>('qris-gateway-error-banner'),
-                    tone: AegisCalloutTone.warning,
+                    tone: CalloutTone.warning,
                     title: 'Payment Temporarily Unavailable',
                     message: _friendlyErrorMessage(activeError),
                     isLiveRegion: true,
                   ),
                 ],
                 if (_isExpired) ...<Widget>[
-                  const SizedBox(height: AegisSpacing.md),
-                  const AegisCalloutBanner(
+                  const SizedBox(height: Spacing.md),
+                  const CalloutBanner(
                     key: ValueKey<String>('qris-expired-banner'),
-                    tone: AegisCalloutTone.warning,
+                    tone: CalloutTone.warning,
                     title: 'QRIS Code Expired at 00:00',
                     message: 'Generate a new QR code to let the customer pay.',
                     isLiveRegion: true,
                   ),
                 ],
-                const SizedBox(height: AegisSpacing.md),
+                const SizedBox(height: Spacing.md),
                 if (_isExpired || (!_hasQrPayload && !isAuthorizing))
-                  AegisPrimaryButton(
+                  PrimaryButton(
                     key: const ValueKey<String>('qris-regenerate-btn'),
                     label: _isExpired ? 'Generate New QRIS' : 'Try Again',
                     onPressed: onGenerateNewQr,
                   )
                 else
-                  AegisPrimaryButton(
+                  PrimaryButton(
                     key: const ValueKey<String>('qris-check-status-btn'),
                     label: isAuthorizing
                         ? 'Requesting Dynamic QRIS...'
@@ -161,8 +157,8 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                         ? onCheckStatus
                         : null,
                   ),
-                const SizedBox(height: AegisSpacing.sm),
-                AegisSecondaryButton(
+                const SizedBox(height: Spacing.sm),
+                SecondaryButton(
                   key: const ValueKey<String>('qris-cancel-btn'),
                   label: 'Cancel Payment',
                   onPressed: onCancel,
@@ -181,12 +177,12 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.timer_off_rounded, size: 48, color: AegisColors.onWarningContainer),
-            const SizedBox(height: AegisSpacing.xs),
+            const Icon(Icons.timer_off_rounded, size: 48, color: PosColors.onWarningContainer),
+            const SizedBox(height: Spacing.xs),
             Text(
               'QR Code Expired',
               key: const ValueKey<String>('qris-expired-mask'),
-              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
               textAlign: TextAlign.center,
             ),
           ],
@@ -200,11 +196,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const CircularProgressIndicator(color: AegisColors.primary),
-            const SizedBox(height: AegisSpacing.sm),
+            const CircularProgressIndicator(color: PosColors.primary),
+            const SizedBox(height: Spacing.sm),
             Text(
               'Contacting Payment Gateway...',
-              style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
               textAlign: TextAlign.center,
             ),
           ],
@@ -218,11 +214,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.cloud_off_rounded, size: 48, color: AegisColors.onWarningContainer),
-            const SizedBox(height: AegisSpacing.xs),
+            const Icon(Icons.cloud_off_rounded, size: 48, color: PosColors.onWarningContainer),
+            const SizedBox(height: Spacing.xs),
             Text(
               'Awaiting Gateway QR Payload',
-              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
               textAlign: TextAlign.center,
             ),
           ],
@@ -231,11 +227,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
     }
 
     return Center(
-      child: AegisQrCanvas(
+      child: QrCanvas(
         key: const ValueKey<String>('qris-dynamic-qr-canvas'),
         data: payload,
         qrSize: 184,
-        quietZonePadding: AegisSpacing.md,
+        quietZonePadding: Spacing.md,
         semanticLabel: 'Dynamic QRIS code for $payload',
       ),
     );

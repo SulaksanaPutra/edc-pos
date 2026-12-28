@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/split_compensation_journal.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/features/payment_execution/application/split_compensation_journal.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
 
 void main() {
   test('SplitCompensationJournal posts balanced offsetting lines or logs stuckCompensation', () {
@@ -40,7 +40,7 @@ void main() {
         var returned = false;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: SplitCompensationScreen(
                 leg1AmountMinor: 55000,
@@ -83,7 +83,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: SplitCompensationScreen(
                 leg1AmountMinor: 55000,
@@ -128,7 +128,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: const Scaffold(
           body: SplitCompensationScreen(
             leg1AmountMinor: 55000,

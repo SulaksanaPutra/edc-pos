@@ -1,33 +1,33 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_responsive_scaffold.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_anchored_popover.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_countdown_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_destructive_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_ios_switch.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_ledger_table.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_numeric_keypad.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_pin_dots.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_qr_canvas.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_qty_stepper.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_search_field.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_settings_group.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/top_status_bar.dart';
+import 'package:pos/core/ui/overlays/anchored_popover.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/count_badge.dart';
+import 'package:pos/core/ui/primitives/countdown_badge.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/destructive_button.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/ios_switch.dart';
+import 'package:pos/core/ui/primitives/ledger_table.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/qr_canvas.dart';
+import 'package:pos/core/ui/primitives/qty_stepper.dart';
+import 'package:pos/core/ui/primitives/search_field.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/segmented_control.dart';
+import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
 
 const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
@@ -50,7 +50,7 @@ Future<void> _expectGuidelines(WidgetTester tester) async {
 }
 
 Widget _harness(Widget child) {
-  return MaterialApp(theme: AegisTheme.light, home: child);
+  return MaterialApp(theme: PosTheme.light, home: child);
 }
 
 Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
@@ -58,92 +58,81 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AegisSurfaceCard(
+        SurfaceCard(
           semanticLabel: 'Order Summary Card',
           onTap: onAction,
-          child: const AegisInsetContainer(
-            hasBorder: true,
-            child: AegisCurrencyText(amountMinor: 150000),
-          ),
+          child: const InsetContainer(hasBorder: true, child: CurrencyText(amountMinor: 150000)),
         ),
-        const SizedBox(height: AegisSpacing.md),
-        AegisPrimaryButton(label: 'Charge Order', onPressed: onAction),
-        const SizedBox(height: AegisSpacing.sm),
-        AegisSecondaryButton(label: 'Hold Order', isExpanded: true, onPressed: onAction),
-        const SizedBox(height: AegisSpacing.sm),
-        AegisDestructiveButton(label: 'Void Sale', isExpanded: true, onPressed: onAction),
-        const SizedBox(height: AegisSpacing.md),
+        const SizedBox(height: Spacing.md),
+        PrimaryButton(label: 'Charge Order', onPressed: onAction),
+        const SizedBox(height: Spacing.sm),
+        SecondaryButton(label: 'Hold Order', isExpanded: true, onPressed: onAction),
+        const SizedBox(height: Spacing.sm),
+        DestructiveButton(label: 'Void Sale', isExpanded: true, onPressed: onAction),
+        const SizedBox(height: Spacing.md),
         Wrap(
-          spacing: AegisSpacing.sm,
-          runSpacing: AegisSpacing.sm,
+          spacing: Spacing.sm,
+          runSpacing: Spacing.sm,
           children: [
-            const AegisCountBadge(label: '3'),
-            const AegisIconBadge(icon: Icons.point_of_sale, semanticLabel: 'POS Terminal'),
-            AegisFilterChip(label: 'Coffee', selected: true, onSelected: (_) => onAction()),
-            AegisStatusPill(
+            const CountBadge(label: '3'),
+            const IconBadge(icon: Icons.point_of_sale, semanticLabel: 'POS Terminal'),
+            PosFilterChip(label: 'Coffee', selected: true, onSelected: (_) => onAction()),
+            StatusPill(
               label: 'System Ready',
-              tone: AegisStatusTone.ready,
+              tone: StatusTone.ready,
               showChevron: true,
               onTap: onAction,
             ),
           ],
         ),
-        const SizedBox(height: AegisSpacing.md),
-        AegisSegmentedControl<String>(
-          size: AegisSegmentedSize.cashier,
+        const SizedBox(height: Spacing.md),
+        SegmentedControl<String>(
+          size: SegmentedSize.cashier,
           selectedValue: 'none',
           onChanged: (_) => onAction(),
           options: const [
-            AegisSegmentOption<String>(value: 'none', label: 'None'),
-            AegisSegmentOption<String>(value: 'member', label: 'Member 10%'),
+            SegmentOption<String>(value: 'none', label: 'None'),
+            SegmentOption<String>(value: 'member', label: 'Member 10%'),
           ],
         ),
-        const SizedBox(height: AegisSpacing.md),
-        AegisIosSwitch(
+        const SizedBox(height: Spacing.md),
+        IosSwitch(
           value: true,
           semanticLabel: 'Enable Printer Backup',
           onChanged: (_) => onAction(),
         ),
-        const SizedBox(height: AegisSpacing.md),
-        AegisQtyStepper(
-          quantity: 2,
-          itemName: 'Latte',
-          onDecrement: onAction,
-          onIncrement: onAction,
-        ),
-        const SizedBox(height: AegisSpacing.md),
-        AegisSearchField(onScanTap: onAction, onClear: onAction),
-        const SizedBox(height: AegisSpacing.md),
-        const AegisCalloutBanner(
-          tone: AegisCalloutTone.warning,
+        const SizedBox(height: Spacing.md),
+        QtyStepper(quantity: 2, itemName: 'Latte', onDecrement: onAction, onIncrement: onAction),
+        const SizedBox(height: Spacing.md),
+        SearchField(onScanTap: onAction, onClear: onAction),
+        const SizedBox(height: Spacing.md),
+        const CalloutBanner(
+          tone: CalloutTone.warning,
           title: 'Printer Paper Low',
           message: 'Switch to backup printer before next shift.',
         ),
-        const SizedBox(height: AegisSpacing.md),
-        const AegisPinDots(enteredLength: 3),
-        const SizedBox(height: AegisSpacing.md),
-        AegisNumericKeypad(onDigitPressed: (_) => onAction(), onBackspace: onAction),
-        const SizedBox(height: AegisSpacing.md),
-        const AegisSettingsGroup(
+        const SizedBox(height: Spacing.md),
+        const PinDots(enteredLength: 3),
+        const SizedBox(height: Spacing.md),
+        NumericKeypad(onDigitPressed: (_) => onAction(), onBackspace: onAction),
+        const SizedBox(height: Spacing.md),
+        const SettingsGroup(
           header: 'CHECKS',
           children: [
-            Padding(
-              padding: EdgeInsets.all(AegisSpacing.md),
-              child: Text('Device Integrity: Verified'),
-            ),
+            Padding(padding: EdgeInsets.all(Spacing.md), child: Text('Device Integrity: Verified')),
           ],
         ),
-        const SizedBox(height: AegisSpacing.md),
-        const AegisCountdownBadge(remainingMs: 90000, prefix: 'Expires in'),
-        const SizedBox(height: AegisSpacing.md),
-        const AegisQrCanvas(
+        const SizedBox(height: Spacing.md),
+        const CountdownBadge(remainingMs: 90000, prefix: 'Expires in'),
+        const SizedBox(height: Spacing.md),
+        const QrCanvas(
           data: '00020101021226680016ID.CO.QRIS.WWW',
           semanticLabel: 'QRIS Payment Code',
         ),
-        const SizedBox(height: AegisSpacing.md),
-        const AegisDoubleEntryLedgerTable(
+        const SizedBox(height: Spacing.md),
+        const DoubleEntryLedgerTable(
           entries: [
-            AegisLedgerEntryRow(
+            LedgerEntryRow(
               sequence: 1,
               debitAccount: '1020-MERCHANT_CLEARING',
               creditAccount: '4010-GROSS_SALES',
@@ -159,20 +148,20 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
 }
 
 void main() {
-  group('AegisResponsiveScaffold', () {
+  group('ResponsiveScaffold', () {
     test('computes deterministic breakpoint and margins at 900dp', () {
-      expect(AegisResponsiveScaffold.isTabletWidth(900), isTrue);
-      expect(AegisResponsiveScaffold.isTabletWidth(899.9), isFalse);
-      expect(AegisResponsiveScaffold.pageMarginForWidth(1180), AegisSpacing.pageMargin);
-      expect(AegisResponsiveScaffold.pageMarginForWidth(390), AegisSpacing.pageMarginMobile);
+      expect(ResponsiveScaffold.isTabletWidth(900), isTrue);
+      expect(ResponsiveScaffold.isTabletWidth(899.9), isFalse);
+      expect(ResponsiveScaffold.pageMarginForWidth(1180), Spacing.pageMargin);
+      expect(ResponsiveScaffold.pageMarginForWidth(390), Spacing.pageMarginMobile);
     });
 
     testWidgets('renders split-pane tablet layout with 20dp margins at 1180x820', (tester) async {
       await _setViewport(tester, _tabletSize);
       await tester.pumpWidget(
         _harness(
-          const AegisResponsiveScaffold(
-            topBar: AegisTopStatusBar.preShift(
+          const ResponsiveScaffold(
+            topBar: TopStatusBar.preShift(
               storeName: 'Dummy Store',
               branchCode: '#104',
               terminalId: 'AGT-9942',
@@ -190,7 +179,7 @@ void main() {
 
       final leftRect = tester.getRect(find.text('Left Pane'));
       final rightRect = tester.getRect(find.text('Right Pane'));
-      expect(leftRect.left, AegisSpacing.pageMargin);
+      expect(leftRect.left, Spacing.pageMargin);
       expect(rightRect.left, greaterThan(leftRect.right));
       expect(tester.takeException(), isNull);
     });
@@ -201,8 +190,8 @@ void main() {
       await _setViewport(tester, _mobileSize);
       await tester.pumpWidget(
         _harness(
-          const AegisResponsiveScaffold(
-            topBar: AegisTopStatusBar.preShift(
+          const ResponsiveScaffold(
+            topBar: TopStatusBar.preShift(
               storeName: 'Dummy Store',
               branchCode: '#104',
               terminalId: 'AGT-9942',
@@ -219,7 +208,7 @@ void main() {
       expect(find.text('Mobile Dock'), findsOneWidget);
 
       final leftRect = tester.getRect(find.text('Left Pane'));
-      expect(leftRect.left, AegisSpacing.pageMarginMobile);
+      expect(leftRect.left, Spacing.pageMarginMobile);
       expect(tester.takeException(), isNull);
     });
   });
@@ -237,8 +226,8 @@ void main() {
           var taps = 0;
           await tester.pumpWidget(
             _harness(
-              AegisResponsiveScaffold(
-                topBar: AegisTopStatusBar.activeRegister(
+              ResponsiveScaffold(
+                topBar: TopStatusBar.activeRegister(
                   storeName: 'Dummy Store',
                   registerLabel: 'Reg 01',
                   cashierShortName: 'Rina S.',
@@ -250,10 +239,10 @@ void main() {
                   onPrinterStatusTap: () => taps++,
                 ),
                 primaryPane: _buildAllPrimitivesShowcase(onAction: () => taps++),
-                secondaryPane: const AegisSurfaceCard(child: Text('Cart Panel')),
+                secondaryPane: const SurfaceCard(child: Text('Cart Panel')),
                 bottomDock: Padding(
-                  padding: const EdgeInsets.all(AegisSpacing.md),
-                  child: AegisPrimaryButton(label: 'Review Cart', onPressed: () => taps++),
+                  padding: const EdgeInsets.all(Spacing.md),
+                  child: PrimaryButton(label: 'Review Cart', onPressed: () => taps++),
                 ),
               ),
             ),
@@ -272,39 +261,39 @@ void main() {
         try {
           await tester.pumpWidget(
             _harness(
-              AegisResponsiveScaffold(
+              ResponsiveScaffold(
                 body: Builder(
                   builder: (context) => Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      AegisPrimaryButton(
+                      PrimaryButton(
                         label: 'Open Modal',
                         onPressed: () async {
-                          await AegisModalSheet.show<void>(
+                          await ModalSheet.show<void>(
                             context: context,
                             title: 'Terminal Health',
                             child: const Text('All checks passed.'),
                           );
                         },
                       ),
-                      const SizedBox(height: AegisSpacing.sm),
-                      AegisSecondaryButton(
+                      const SizedBox(height: Spacing.sm),
+                      SecondaryButton(
                         label: 'Open Drawer',
                         isExpanded: true,
                         onPressed: () async {
-                          await AegisSlideOverDrawer.show<void>(
+                          await SlideOverDrawer.show<void>(
                             context: context,
                             title: 'Held Orders',
                             child: const Text('No held orders.'),
                           );
                         },
                       ),
-                      const SizedBox(height: AegisSpacing.sm),
-                      AegisSecondaryButton(
+                      const SizedBox(height: Spacing.sm),
+                      SecondaryButton(
                         label: 'Open Popover',
                         isExpanded: true,
                         onPressed: () async {
-                          await AegisAnchoredPopover.show<void>(
+                          await AnchoredPopover.show<void>(
                             context: context,
                             anchorRect: const Rect.fromLTWH(100, 120, 120, 48),
                             title: 'Calculation Details',

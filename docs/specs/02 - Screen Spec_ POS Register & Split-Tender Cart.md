@@ -1,4 +1,4 @@
-AegisTill Flutter mPOS • Core Transaction Engine
+POS Flutter mPOS • Core Transaction Engine
 
 # 1. Screen Overview & Purpose
 

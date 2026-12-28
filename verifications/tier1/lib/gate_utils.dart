@@ -1,6 +1,6 @@
 import 'dart:io';
 
-/// Shared zero-dependency utilities for all AegisTill Tier 1 verification gates.
+/// Shared zero-dependency utilities for all POS Tier 1 verification gates.
 class GateViolation {
   GateViolation({
     required this.ruleId,
@@ -298,13 +298,9 @@ List<({String uri, int line})> extractImportDirectives(String source) {
   return results;
 }
 
-/// Resolves a Dart import URI (package:aegistill_mpos/... or relative) to a repo-relative `lib/...` path.
+/// Resolves a Dart import URI (package:pos/... or relative) to a repo-relative `lib/...` path.
 /// Returns null for external packages or `dart:*` SDK imports.
-String? resolveLocalLibPath(
-  String importerRelPath,
-  String uri, {
-  String packageName = 'aegistill_mpos',
-}) {
+String? resolveLocalLibPath(String importerRelPath, String uri, {String packageName = 'pos'}) {
   if (uri.startsWith('dart:')) return null;
   if (uri.startsWith('package:$packageName/')) {
     return 'lib/${uri.substring('package:$packageName/'.length)}';
@@ -325,15 +321,15 @@ String? resolveLocalLibPath(
   return parts.join('/');
 }
 
-/// Reads package name from pubspec.yaml if present, falling back to `aegistill_mpos`.
+/// Reads package name from pubspec.yaml if present, falling back to `pos`.
 String detectPackageName(String root) {
   final pubspec = File('$root/pubspec.yaml');
-  if (!pubspec.existsSync()) return 'aegistill_mpos';
+  if (!pubspec.existsSync()) return 'pos';
   final m = RegExp(
     r'^name:\s*([a-zA-Z0-9_]+)',
     multiLine: true,
   ).firstMatch(pubspec.readAsStringSync());
-  return m?.group(1) ?? 'aegistill_mpos';
+  return m?.group(1) ?? 'pos';
 }
 
 /// Minimal glob matcher supporting `**` and `*` for checklist `path_triggers`.

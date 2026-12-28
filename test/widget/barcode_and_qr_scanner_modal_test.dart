@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/enums/operator_role.dart';
 
 const List<Operator> _testOperators = <Operator>[
   Operator(
@@ -45,7 +45,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: BarcodeAndQrScannerModal(
             mode: mode,
@@ -81,7 +81,7 @@ void main() {
       );
       expect(
         BarcodeAndQrScannerModal.resolveOperatorBadge(
-          'aegistill:badge:op-supervisor-01',
+          'pos:badge:op-supervisor-01',
           operators,
         )?.displayName,
         'Made Wijaya',
@@ -187,7 +187,7 @@ void main() {
       }
     });
 
-    testWidgets('show() renders a single AegisModalSheet without nested card', (tester) async {
+    testWidgets('show() renders a single ModalSheet without nested card', (tester) async {
       tester.view.physicalSize = const Size(1180, 820);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -195,7 +195,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
@@ -217,7 +217,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AegisModalSheet), findsOneWidget);
+      expect(find.byType(ModalSheet), findsOneWidget);
       final closeFinder = find.byTooltip('Close scanner');
       expect(closeFinder, findsOneWidget);
       final closeSize = tester.getSize(closeFinder);
@@ -229,12 +229,12 @@ void main() {
       expect(closeButton.style, isNull);
     });
 
-    testWidgets('AegisScannerErrorFallback hides raw plugin exceptions', (tester) async {
+    testWidgets('ScannerErrorFallback hides raw plugin exceptions', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: const Scaffold(
-            body: AegisScannerErrorFallback(
+            body: ScannerErrorFallback(
               error: MobileScannerException(
                 errorCode: MobileScannerErrorCode.genericError,
                 errorDetails: MobileScannerErrorDetails(
@@ -254,9 +254,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: const Scaffold(
-            body: AegisScannerErrorFallback(
+            body: ScannerErrorFallback(
               error: MobileScannerException(errorCode: MobileScannerErrorCode.permissionDenied),
               fallbackHint: 'Enter the badge ID manually below.',
             ),

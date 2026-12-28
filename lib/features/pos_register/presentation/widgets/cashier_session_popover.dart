@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_anchored_popover.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
-import 'package:aegistill_mpos/features/pos_register/application/staging_chaos_tap_detector.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/anchored_popover.dart';
+import 'package:pos/core/ui/primitives/count_badge.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/features/pos_register/application/staging_chaos_tap_detector.dart';
 
 part 'cashier_session_action_tile.dart';
 
@@ -25,13 +25,13 @@ class CashierSessionPopover extends StatelessWidget {
     this.uptimeLabel,
     this.exceptionCount = 0,
     this.systemStatusLabel = 'System Ready',
-    this.systemStatusTone = AegisStatusTone.neutral,
+    this.systemStatusTone = StatusTone.neutral,
     this.edcStatusLabel = 'EDC',
-    this.edcStatusTone = AegisStatusTone.neutral,
+    this.edcStatusTone = StatusTone.neutral,
     this.printerStatusLabel = 'Printer',
-    this.printerStatusTone = AegisStatusTone.neutral,
+    this.printerStatusTone = StatusTone.neutral,
     this.isGuestSelfCheckout = false,
-    this.enableChaosEntry = kAegisEnableChaos,
+    this.enableChaosEntry = kEnableChaos,
     this.onSystemStatusTap,
     this.onEdcStatusTap,
     this.onPrinterStatusTap,
@@ -50,11 +50,11 @@ class CashierSessionPopover extends StatelessWidget {
   final int openingFloatMinor;
   final int exceptionCount;
   final String systemStatusLabel;
-  final AegisStatusTone systemStatusTone;
+  final StatusTone systemStatusTone;
   final String edcStatusLabel;
-  final AegisStatusTone edcStatusTone;
+  final StatusTone edcStatusTone;
   final String printerStatusLabel;
-  final AegisStatusTone printerStatusTone;
+  final StatusTone printerStatusTone;
   final bool isGuestSelfCheckout;
   final VoidCallback onLockTerminal;
   final VoidCallback onOpenDiagnostics;
@@ -91,15 +91,15 @@ class CashierSessionPopover extends StatelessWidget {
         .join(' ');
   }
 
-  (String, AegisCountBadgeTone) get _diagnosticsSummary {
-    final tones = <AegisStatusTone>[systemStatusTone, edcStatusTone, printerStatusTone];
-    if (tones.contains(AegisStatusTone.critical)) {
-      return ('Fault', AegisCountBadgeTone.criticalSolid);
+  (String, CountBadgeTone) get _diagnosticsSummary {
+    final tones = <StatusTone>[systemStatusTone, edcStatusTone, printerStatusTone];
+    if (tones.contains(StatusTone.critical)) {
+      return ('Fault', CountBadgeTone.criticalSolid);
     }
-    if (tones.contains(AegisStatusTone.warning)) {
-      return ('Alert', AegisCountBadgeTone.warning);
+    if (tones.contains(StatusTone.warning)) {
+      return ('Alert', CountBadgeTone.warning);
     }
-    return ('Ready', AegisCountBadgeTone.neutral);
+    return ('Ready', CountBadgeTone.neutral);
   }
 
   @override
@@ -111,7 +111,7 @@ class CashierSessionPopover extends StatelessWidget {
     final roleDisplay = _formattedRole;
     final (diagnosticsStatusLabel, diagnosticsStatusTone) = _diagnosticsSummary;
 
-    return AegisAnchoredPopover(
+    return AnchoredPopover(
       anchorRect: anchorRect,
       title: 'Cashier Session',
       onClose: onClose,
@@ -119,7 +119,7 @@ class CashierSessionPopover extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          AegisInsetContainer(
+          InsetContainer(
             hasBorder: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,22 +133,22 @@ class CashierSessionPopover extends StatelessWidget {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(
-                        color: AegisColors.primary,
-                        borderRadius: AegisRadii.pillRadius,
+                        color: PosColors.primary,
+                        borderRadius: Radii.pillRadius,
                       ),
                       child: Text(
                         _initials,
-                        style: AegisTypography.titleMd.copyWith(color: AegisColors.onPrimary),
+                        style: PosTypography.titleMd.copyWith(color: PosColors.onPrimary),
                       ),
                     ),
-                    const SizedBox(width: AegisSpacing.sm),
+                    const SizedBox(width: Spacing.sm),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
                             operatorName,
-                            style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -156,9 +156,7 @@ class CashierSessionPopover extends StatelessWidget {
                             uptimeLabel != null
                                 ? '$roleDisplay · $uptimeLabel uptime'
                                 : '$roleDisplay · Shift $shiftLabel (since $shiftStartedTimeLabel)',
-                            style: AegisTypography.bodyMd.copyWith(
-                              color: AegisColors.onSurfaceVariant,
-                            ),
+                            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -167,31 +165,31 @@ class CashierSessionPopover extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AegisSpacing.sm),
-                const Divider(height: 1, color: AegisColors.outlineVariant),
-                const SizedBox(height: AegisSpacing.sm),
+                const SizedBox(height: Spacing.sm),
+                const Divider(height: 1, color: PosColors.outlineVariant),
+                const SizedBox(height: Spacing.sm),
                 Row(
                   children: <Widget>[
                     Expanded(
                       child: Text(
                         'Opening Float',
-                        style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                        style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: AegisSpacing.xs),
-                    AegisCurrencyText(
+                    const SizedBox(width: Spacing.xs),
+                    CurrencyText(
                       key: const ValueKey<String>('cashier-opening-float'),
                       amountMinor: openingFloatMinor,
-                      style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AegisSpacing.sm),
+          const SizedBox(height: Spacing.sm),
           if (isGuestSelfCheckout && exitGuestCallback != null)
             _SessionActionTile(
               key: const ValueKey<String>('session-action-exit-guest'),
@@ -223,12 +221,12 @@ class CashierSessionPopover extends StatelessWidget {
             onTap: onOpenDiagnostics,
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AegisSpacing.sm),
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
             child: Wrap(
-              spacing: AegisSpacing.xs,
-              runSpacing: AegisSpacing.xs,
+              spacing: Spacing.xs,
+              runSpacing: Spacing.xs,
               children: <Widget>[
-                AegisStatusPill(
+                StatusPill(
                   key: const ValueKey<String>('session-status-system'),
                   label: systemStatusLabel,
                   tone: systemStatusTone,
@@ -236,7 +234,7 @@ class CashierSessionPopover extends StatelessWidget {
                   isLive: true,
                   onTap: onSystemStatusTap ?? onOpenDiagnostics,
                 ),
-                AegisStatusPill(
+                StatusPill(
                   key: const ValueKey<String>('session-status-edc'),
                   label: edcStatusLabel,
                   tone: edcStatusTone,
@@ -244,7 +242,7 @@ class CashierSessionPopover extends StatelessWidget {
                   isLive: true,
                   onTap: onEdcStatusTap ?? onOpenDiagnostics,
                 ),
-                AegisStatusPill(
+                StatusPill(
                   key: const ValueKey<String>('session-status-printer'),
                   label: printerStatusLabel,
                   tone: printerStatusTone,
@@ -264,8 +262,8 @@ class CashierSessionPopover extends StatelessWidget {
             ),
           if (showChaosEntry) ...<Widget>[
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: AegisSpacing.xs),
-              child: Divider(height: 1, color: AegisColors.outlineVariant),
+              padding: EdgeInsets.symmetric(vertical: Spacing.xs),
+              child: Divider(height: 1, color: PosColors.outlineVariant),
             ),
             _SessionActionTile(
               key: const ValueKey<String>('session-action-chaos'),

@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_settings_group.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 class TerminalHealthModal extends StatelessWidget {
   const TerminalHealthModal({
@@ -34,7 +34,7 @@ class TerminalHealthModal extends StatelessWidget {
     VoidCallback? onDone,
     Widget? extraSection,
   }) {
-    final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
+    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
 
     Widget buildLiveSheet(BuildContext sheetContext) {
       return ValueListenableBuilder<TerminalIntegritySnapshot>(
@@ -59,7 +59,7 @@ class TerminalHealthModal extends StatelessWidget {
     if (isTablet) {
       return showDialog<void>(
         context: context,
-        barrierColor: AegisColors.scrim,
+        barrierColor: PosColors.scrim,
         builder: buildLiveSheet,
       );
     }
@@ -68,7 +68,7 @@ class TerminalHealthModal extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: AegisColors.scrim,
+      barrierColor: PosColors.scrim,
       elevation: 0,
       builder: buildLiveSheet,
     );
@@ -79,7 +79,7 @@ class TerminalHealthModal extends StatelessWidget {
     final isBusy = integrity.isChecking || peripherals.isPinging;
     final handleDone = onDone ?? () => Navigator.of(context).maybePop();
 
-    return AegisModalSheet(
+    return ModalSheet(
       title: 'Terminal Health',
       showCloseButton: false,
       maxWidth: targetDialogWidth,
@@ -89,7 +89,7 @@ class TerminalHealthModal extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AegisSettingsGroup(
+          SettingsGroup(
             header: 'Core Integrity Checks',
             useSubtleSurface: true,
             children: <Widget>[
@@ -131,8 +131,8 @@ class TerminalHealthModal extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AegisSpacing.lg),
-          AegisSettingsGroup(
+          const SizedBox(height: Spacing.lg),
+          SettingsGroup(
             header: 'Hardware Peripherals',
             useSubtleSurface: true,
             children: <Widget>[
@@ -151,16 +151,16 @@ class TerminalHealthModal extends StatelessWidget {
             ],
           ),
           if (extraSection case final Widget section) ...<Widget>[
-            const SizedBox(height: AegisSpacing.lg),
+            const SizedBox(height: Spacing.lg),
             section,
           ],
-          const SizedBox(height: AegisSpacing.md),
+          const SizedBox(height: Spacing.md),
           Text(
             integrity.attestationTtlLabel,
             textAlign: TextAlign.center,
-            style: AegisTypography.labelSm.copyWith(
+            style: PosTypography.labelSm.copyWith(
               fontWeight: FontWeight.w400,
-              color: AegisColors.onSurfaceVariant,
+              color: PosColors.onSurfaceVariant,
             ),
           ),
         ],
@@ -183,38 +183,38 @@ class TerminalHealthModal extends StatelessWidget {
       IntegrityCheckStatus.checking => 'Checking...',
     };
     final toneColor = switch (status) {
-      IntegrityCheckStatus.verified => AegisColors.onSuccessContainer,
-      IntegrityCheckStatus.warning => AegisColors.onWarningContainer,
-      IntegrityCheckStatus.failed => AegisColors.onErrorContainer,
-      IntegrityCheckStatus.checking => AegisColors.onSurfaceVariant,
+      IntegrityCheckStatus.verified => PosColors.onSuccessContainer,
+      IntegrityCheckStatus.warning => PosColors.onWarningContainer,
+      IntegrityCheckStatus.failed => PosColors.onErrorContainer,
+      IntegrityCheckStatus.checking => PosColors.onSurfaceVariant,
     };
     final trailingIcon = switch (status) {
       IntegrityCheckStatus.verified => const Icon(
         Icons.check,
         size: 18,
-        color: AegisColors.onSuccessContainer,
+        color: PosColors.onSuccessContainer,
       ),
       IntegrityCheckStatus.warning => const Icon(
         Icons.warning_amber_rounded,
         size: 18,
-        color: AegisColors.onWarningContainer,
+        color: PosColors.onWarningContainer,
       ),
       IntegrityCheckStatus.failed => const Icon(
         Icons.error_outline,
         size: 18,
-        color: AegisColors.onErrorContainer,
+        color: PosColors.onErrorContainer,
       ),
       IntegrityCheckStatus.checking => const SizedBox(
         width: 16,
         height: 16,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(AegisColors.primary),
+          valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
         ),
       ),
     };
 
-    return AegisKeyValueRow(
+    return KeyValueRow(
       label: label,
       value: statusText,
       leadingIcon: icon,
@@ -232,7 +232,7 @@ class TerminalHealthModal extends StatelessWidget {
     required String value,
     required Color toneColor,
   }) {
-    return AegisKeyValueRow(
+    return KeyValueRow(
       label: label,
       leadingIcon: icon,
       labelMaxLines: 1,
@@ -244,29 +244,29 @@ class TerminalHealthModal extends StatelessWidget {
           textAlign: TextAlign.end,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AegisTypography.labelSm.copyWith(color: toneColor),
+          style: PosTypography.labelSm.copyWith(color: toneColor),
         ),
       ),
     );
   }
 
   Color _edcToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
-      ? AegisColors.onSurfaceVariant
+      ? PosColors.onSurfaceVariant
       : switch (snapshot.edcStatus) {
-          EdcHealthStatus.connected => AegisColors.onSuccessContainer,
-          EdcHealthStatus.reconnecting => AegisColors.onWarningContainer,
-          EdcHealthStatus.disconnected => AegisColors.onErrorContainer,
-          EdcHealthStatus.checking => AegisColors.onSurfaceVariant,
+          EdcHealthStatus.connected => PosColors.onSuccessContainer,
+          EdcHealthStatus.reconnecting => PosColors.onWarningContainer,
+          EdcHealthStatus.disconnected => PosColors.onErrorContainer,
+          EdcHealthStatus.checking => PosColors.onSurfaceVariant,
         };
 
   Color _printerToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
-      ? AegisColors.onSurfaceVariant
+      ? PosColors.onSurfaceVariant
       : switch (snapshot.printerStatus) {
-          PrinterStatus.paperOk => AegisColors.onSuccessContainer,
-          PrinterStatus.paperOut => AegisColors.onErrorContainer,
-          PrinterStatus.lidOpen => AegisColors.onWarningContainer,
-          PrinterStatus.lowBattery => AegisColors.onWarningContainer,
-          PrinterStatus.bluetoothTimeout => AegisColors.onErrorContainer,
+          PrinterStatus.paperOk => PosColors.onSuccessContainer,
+          PrinterStatus.paperOut => PosColors.onErrorContainer,
+          PrinterStatus.lidOpen => PosColors.onWarningContainer,
+          PrinterStatus.lowBattery => PosColors.onWarningContainer,
+          PrinterStatus.bluetoothTimeout => PosColors.onErrorContainer,
         };
 }
 
@@ -279,14 +279,14 @@ class _ModalFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quickCheckButton = AegisSecondaryButton(
+    final quickCheckButton = SecondaryButton(
       label: 'Run Quick Check',
       leadingIcon: Icons.refresh,
       isLoading: isBusy,
       isExpanded: true,
       onPressed: onRunQuickCheck,
     );
-    final doneButton = AegisPrimaryButton(label: 'Done', onPressed: onDone);
+    final doneButton = PrimaryButton(label: 'Done', onPressed: onDone);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -296,7 +296,7 @@ class _ModalFooter extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               quickCheckButton,
-              const SizedBox(height: AegisSpacing.sm),
+              const SizedBox(height: Spacing.sm),
               doneButton,
             ],
           );
@@ -304,7 +304,7 @@ class _ModalFooter extends StatelessWidget {
         return Row(
           children: <Widget>[
             Expanded(child: quickCheckButton),
-            const SizedBox(width: AegisSpacing.md),
+            const SizedBox(width: Spacing.md),
             Expanded(child: doneButton),
           ],
         );

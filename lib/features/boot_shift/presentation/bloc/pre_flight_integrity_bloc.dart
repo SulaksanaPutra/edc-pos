@@ -1,13 +1,13 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/session_context.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_event.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_state.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pre_flight_integrity_event.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pre_flight_integrity_state.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
-export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_event.dart';
-export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_state.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/pre_flight_integrity_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/pre_flight_integrity_state.dart';
 
 class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightIntegrityState> {
   PreFlightIntegrityBloc({

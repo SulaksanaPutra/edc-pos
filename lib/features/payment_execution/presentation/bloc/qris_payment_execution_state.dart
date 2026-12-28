@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/features/payment_execution/application/qris_expiry_guard.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
 
 final class QrisPaymentExecutionState extends Equatable {
   const QrisPaymentExecutionState({

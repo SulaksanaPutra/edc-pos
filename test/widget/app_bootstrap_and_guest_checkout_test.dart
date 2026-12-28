@@ -1,25 +1,25 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/core/di/staging_di_registrar.dart';
-import 'package:aegistill_mpos/core/routing/aegis_router.dart';
-import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/ui/aegis_app.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/screens/pos_register_screen.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/router.dart';
+import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
+import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 class _ControlledMasterDataSync implements MasterDataSyncPort {
   _ControlledMasterDataSync({required this.provisionCompleter});
@@ -105,7 +105,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: BlocProvider<AppBootstrapCubit>(
           create: (_) {
             final cubit = AppBootstrapCubit(masterDataSync: sync);
@@ -162,7 +162,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: BlocProvider<AppBootstrapCubit>(
           create: (_) {
             final cubit = AppBootstrapCubit(masterDataSync: sync);
@@ -218,11 +218,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     final sl = GetIt.asNewInstance();
-    final db = AegisDatabase(NativeDatabase.memory());
+    final db = PosDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await registerStagingDependencies(locator: sl, databaseOverride: db);
 
-    final router = createAegisRouter(
+    final router = createPosRouter(
       navGuard: sl<SingleFlightNavGuard>(),
       environmentLabel: 'STAGING',
       chaosEnabled: true,
@@ -230,7 +230,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      AegisApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+      PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
     );
     await tester.pumpAndSettle();
 
@@ -256,7 +256,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Builder(
           builder: (context) {
             capturedContext = context;
@@ -304,29 +304,27 @@ void main() {
     expect(find.byKey(const ValueKey<String>('sqlite-reprovision-dialog')), findsNothing);
   });
 
-  testWidgets('AegisSlideOverDrawer respects top and bottom SafeArea insets on tablet', (
-    tester,
-  ) async {
+  testWidgets('SlideOverDrawer respects top and bottom SafeArea insets on tablet', (tester) async {
     const topInset = 44.0;
     const bottomInset = 34.0;
     const viewport = Size(1180, 820);
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: const MediaQuery(
           data: MediaQueryData(
             size: viewport,
             padding: EdgeInsets.only(top: topInset, bottom: bottomInset),
           ),
-          child: AegisSlideOverDrawer(title: 'Held Orders', child: Text('Drawer Body')),
+          child: SlideOverDrawer(title: 'Held Orders', child: Text('Drawer Body')),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     final materialRect = tester.getRect(
-      find.descendant(of: find.byType(AegisSlideOverDrawer), matching: find.byType(Material)).first,
+      find.descendant(of: find.byType(SlideOverDrawer), matching: find.byType(Material)).first,
     );
     expect(materialRect.top, greaterThanOrEqualTo(topInset));
     expect(materialRect.bottom, lessThanOrEqualTo(viewport.height - bottomInset));

@@ -1,13 +1,13 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/payment_navigation_guard.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/aegis_payment_hero_card.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/aegis_saga_stepper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/features/payment_execution/application/payment_navigation_guard.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/payment_hero_card.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/saga_stepper.dart';
 
 const List<PaymentLeg> _sampleLegs = <PaymentLeg>[
   PaymentLeg(
@@ -80,7 +80,7 @@ void main() {
 
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
-      'renders AegisSagaStepper, AegisPaymentHeroCard PopScope lock, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      'renders SagaStepper, PaymentHeroCard PopScope lock, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
       (tester) async {
         tester.view.physicalSize = viewport;
         tester.view.devicePixelRatio = 1.0;
@@ -89,23 +89,23 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: SingleChildScrollView(
-                padding: const EdgeInsets.all(AegisSpacing.md),
+                padding: const EdgeInsets.all(Spacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const AegisSagaStepper(legs: _sampleLegs, activeLegIndex: 1),
-                    const SizedBox(height: AegisSpacing.md),
-                    AegisPaymentHeroCard(
+                    const SagaStepper(legs: _sampleLegs, activeLegIndex: 1),
+                    const SizedBox(height: Spacing.md),
+                    PaymentHeroCard(
                       isNavigationLocked: true,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Text(
                             'Authorizing with Card Issuer',
-                            style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                           ),
                         ],
                       ),

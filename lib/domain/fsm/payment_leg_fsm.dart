@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/fsm/fsm_transition_exception.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/fsm/fsm_transition_exception.dart';
 
 final class PaymentLegFsm {
   const PaymentLegFsm._();

@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
 
 class CatalogItem extends Equatable {
   const CatalogItem({

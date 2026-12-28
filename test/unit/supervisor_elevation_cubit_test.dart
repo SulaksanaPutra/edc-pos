@@ -1,25 +1,25 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/eod_reconciliation.dart';
-import 'package:aegistill_mpos/domain/entities/exception_event.dart';
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/entities/offline_queue_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/refund_record.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/eod_reconciliation.dart';
+import 'package:pos/domain/entities/exception_event.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/entities/offline_queue_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/refund_record.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 final class _FakeClock implements DualClock {
   @override

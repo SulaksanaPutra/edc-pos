@@ -20,7 +20,7 @@ void main(List<String> args) {
             ruleId: 'SEC-04',
             file: rel,
             line: i + 1,
-            message: 'Unjustified analyzer suppression forbidden (append "// # ticket: AEGIS-XXX")',
+            message: 'Unjustified analyzer suppression forbidden (append "// # ticket: POS-XXX")',
           ),
         );
       }

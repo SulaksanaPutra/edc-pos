@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/qris_expiry_guard.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:uuid/uuid.dart';
 
 class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {

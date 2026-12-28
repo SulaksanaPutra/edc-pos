@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
 
 void main() {
   group('FakeDualClock', () {

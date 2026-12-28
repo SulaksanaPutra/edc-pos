@@ -1,17 +1,17 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_responsive_scaffold.dart';
-import 'package:aegistill_mpos/core/ui/layout/aegis_top_status_bar.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
-import 'package:aegistill_mpos/domain/enums/access_mode.dart';
-import 'package:aegistill_mpos/features/pos_register/application/register_workspace_mode.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/aegis_cart_panel.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/pos_bottom_cart_dock.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/pos_catalog_workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/top_status_bar.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/features/pos_register/application/register_workspace_mode.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/pos_register/presentation/widgets/cart_panel.dart';
+import 'package:pos/features/pos_register/presentation/widgets/pos_bottom_cart_dock.dart';
+import 'package:pos/features/pos_register/presentation/widgets/pos_catalog_workspace.dart';
 
 class PosRegisterScreen extends StatefulWidget {
   const PosRegisterScreen({
@@ -27,11 +27,11 @@ class PosRegisterScreen extends StatefulWidget {
     this.isOffline = false,
     this.offlineQueuedCount = 0,
     this.systemStatusLabel = 'System Ready',
-    this.systemStatusTone = AegisStatusTone.neutral,
+    this.systemStatusTone = StatusTone.neutral,
     this.edcStatusLabel = 'EDC',
-    this.edcStatusTone = AegisStatusTone.neutral,
+    this.edcStatusTone = StatusTone.neutral,
     this.printerStatusLabel = 'Printer',
-    this.printerStatusTone = AegisStatusTone.neutral,
+    this.printerStatusTone = StatusTone.neutral,
     this.inventoryTrackingEnabled = false,
     this.accessMode = AccessMode.cashierAdmin,
     this.onRequestAssistance,
@@ -57,11 +57,11 @@ class PosRegisterScreen extends StatefulWidget {
   final bool isOffline;
   final int offlineQueuedCount;
   final String systemStatusLabel;
-  final AegisStatusTone systemStatusTone;
+  final StatusTone systemStatusTone;
   final String edcStatusLabel;
-  final AegisStatusTone edcStatusTone;
+  final StatusTone edcStatusTone;
   final String printerStatusLabel;
-  final AegisStatusTone printerStatusTone;
+  final StatusTone printerStatusTone;
   final bool inventoryTrackingEnabled;
   final AccessMode accessMode;
   final VoidCallback? onRequestAssistance;
@@ -101,8 +101,8 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AegisColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(borderRadius: AegisRadii.sheetRadius),
+      backgroundColor: PosColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(borderRadius: Radii.sheetRadius),
       builder: (sheetContext) {
         final keyboardInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
         final height = MediaQuery.sizeOf(sheetContext).height * 0.9;
@@ -114,7 +114,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
               height: height,
               child: BlocProvider<CartBloc>.value(
                 value: cartBloc,
-                child: AegisCartPanel(
+                child: CartPanel(
                   accessMode: widget.accessMode,
                   orderNumber: widget.orderNumber,
                   onOpenHeldOrders: widget.onOpenHeldOrders,
@@ -134,7 +134,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final cartBloc = context.read<CartBloc>();
-    final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
+    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
     final isSelfCheckout = widget.accessMode.isSelfCheckout;
 
     final topBar = isSelfCheckout
@@ -143,7 +143,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
             onRequestAssistance: widget.onRequestAssistance,
             onStaffLogin: widget.onStaffLogin ?? widget.onSessionTap,
           )
-        : AegisTopStatusBar.activeRegister(
+        : TopStatusBar.activeRegister(
             storeName: widget.storeName,
             registerLabel: widget.registerLabel,
             cashierShortName: widget.cashierShortName,
@@ -165,7 +165,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
             onPrinterStatusTap: widget.onPrinterStatusTap,
           );
 
-    return AegisResponsiveScaffold(
+    return ResponsiveScaffold(
       resizeToAvoidBottomInset: !isTablet,
       topBar: topBar,
       primaryPane: ValueListenableBuilder<RegisterWorkspaceMode>(
@@ -180,7 +180,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
           keypadChild: widget.keypadChild,
         ),
       ),
-      secondaryPane: AegisCartPanel(
+      secondaryPane: CartPanel(
         accessMode: widget.accessMode,
         orderNumber: widget.orderNumber,
         onOpenHeldOrders: widget.onOpenHeldOrders,
@@ -210,13 +210,13 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedStore = storeName.trim().isEmpty ? 'AegisTill' : storeName.trim();
+    final resolvedStore = storeName.trim().isEmpty ? 'POS' : storeName.trim();
     return Container(
       key: const ValueKey<String>('self-checkout-welcome-bar'),
-      padding: const EdgeInsets.symmetric(horizontal: AegisSpacing.lg, vertical: AegisSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
       decoration: const BoxDecoration(
-        color: AegisColors.surfaceContainer,
-        border: Border(bottom: BorderSide(color: AegisColors.outlineVariant)),
+        color: PosColors.surfaceContainer,
+        border: Border(bottom: BorderSide(color: PosColors.outlineVariant)),
       ),
       child: Row(
         children: <Widget>[
@@ -231,13 +231,13 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     'Welcome to $resolvedStore · Self-Checkout',
-                    style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                    style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     'Scan or tap your first item to begin',
-                    style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -245,21 +245,21 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: AegisSpacing.sm),
+          const SizedBox(width: Spacing.sm),
           if (onRequestAssistance != null)
-            AegisSecondaryButton(
+            SecondaryButton(
               key: const ValueKey<String>('self-checkout-need-help-btn'),
               label: 'Need Help',
               leadingIcon: Icons.support_agent_rounded,
               onPressed: onRequestAssistance,
             ),
           if (onStaffLogin != null) ...<Widget>[
-            const SizedBox(width: AegisSpacing.xs),
+            const SizedBox(width: Spacing.xs),
             TextButton.icon(
               key: const ValueKey<String>('self-checkout-staff-login-btn'),
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                foregroundColor: AegisColors.onSurfaceVariant,
+                foregroundColor: PosColors.onSurfaceVariant,
               ),
               onPressed: onStaffLogin,
               icon: const Icon(Icons.lock_outline_rounded, size: 18),

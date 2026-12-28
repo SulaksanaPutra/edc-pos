@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/edc_card_velocity_guard.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/edc_payment_execution_state.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_state.dart';
+import 'package:pos/ports/edc_driver_port.dart';
 import 'package:uuid/uuid.dart';
 
 class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {

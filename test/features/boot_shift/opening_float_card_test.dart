@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/opening_float_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
 
 void main() {
   Future<List<int>> pumpCardAndOpenModal(
@@ -15,7 +15,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: OpeningFloatCard(

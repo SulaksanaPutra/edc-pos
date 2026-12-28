@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
 
 class SelfCheckoutAssistanceModal extends StatefulWidget {
   const SelfCheckoutAssistanceModal({
@@ -58,7 +58,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
 
   @override
   Widget build(BuildContext context) {
-    return AegisModalSheet(
+    return ModalSheet(
       title: 'Attendant Assistance Needed',
       maxWidth: 500,
       onClose: widget.onCancel,
@@ -67,20 +67,20 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           const Center(
-            child: AegisIconBadge(
+            child: IconBadge(
               icon: Icons.support_agent_rounded,
-              size: AegisIconBadgeSize.xl,
-              shape: AegisIconBadgeShape.circle,
+              size: IconBadgeSize.xl,
+              shape: IconBadgeShape.circle,
             ),
           ),
-          const SizedBox(height: AegisSpacing.md),
+          const SizedBox(height: Spacing.md),
           ValueListenableBuilder<bool>(
             valueListenable: _helpSent,
             builder: (context, helpSent, _) {
               if (helpSent) {
-                return const AegisCalloutBanner(
+                return const CalloutBanner(
                   key: ValueKey<String>('assistance-notified-banner'),
-                  tone: AegisCalloutTone.success,
+                  tone: CalloutTone.success,
                   title: 'Help Is on the Way',
                   message:
                       'A store attendant has been notified and will be right with you. Please stay at this kiosk.',
@@ -93,31 +93,31 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                 children: <Widget>[
                   Text(
                     'Let us know how we can help, and a store attendant will come right over.',
-                    style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+                    style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: AegisSpacing.md),
+                  const SizedBox(height: Spacing.md),
                   ValueListenableBuilder<String>(
                     valueListenable: _selectedReason,
                     builder: (context, selectedReason, _) {
                       return Wrap(
-                        spacing: AegisSpacing.sm,
-                        runSpacing: AegisSpacing.xs,
+                        spacing: Spacing.sm,
+                        runSpacing: Spacing.xs,
                         children: <Widget>[
                           for (final reason in SelfCheckoutAssistanceModal.customerReasons)
-                            AegisFilterChip(
+                            PosFilterChip(
                               key: ValueKey<String>('assistance-reason-$reason'),
                               label: reason,
                               selected: selectedReason == reason,
-                              size: AegisFilterChipSize.compact,
+                              size: PosFilterChipSize.compact,
                               onSelected: (_) => _selectedReason.value = reason,
                             ),
                         ],
                       );
                     },
                   ),
-                  const SizedBox(height: AegisSpacing.lg),
-                  AegisPrimaryButton(
+                  const SizedBox(height: Spacing.lg),
+                  PrimaryButton(
                     key: const ValueKey<String>('assistance-notify-btn'),
                     label: 'Call Store Attendant',
                     onPressed: _sendRequest,
@@ -126,22 +126,22 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
               );
             },
           ),
-          const SizedBox(height: AegisSpacing.md),
-          const Divider(height: 1, color: AegisColors.outlineVariant),
-          const SizedBox(height: AegisSpacing.md),
-          AegisSecondaryButton(
+          const SizedBox(height: Spacing.md),
+          const Divider(height: 1, color: PosColors.outlineVariant),
+          const SizedBox(height: Spacing.md),
+          SecondaryButton(
             key: const ValueKey<String>('assistance-attendant-unlock-btn'),
             label: 'Staff Login / Attendant Unlock',
             leadingIcon: Icons.lock_open_rounded,
             onPressed: widget.onAttendantUnlock,
           ),
           if (widget.onCancel != null) ...<Widget>[
-            const SizedBox(height: AegisSpacing.sm),
+            const SizedBox(height: Spacing.sm),
             TextButton(
               key: const ValueKey<String>('assistance-cancel-btn'),
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                foregroundColor: AegisColors.onSurfaceVariant,
+                foregroundColor: PosColors.onSurfaceVariant,
               ),
               onPressed: widget.onCancel,
               child: const Text('Return to Basket'),

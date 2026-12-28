@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
 
 class EodReconciliation extends Equatable {
   const EodReconciliation({

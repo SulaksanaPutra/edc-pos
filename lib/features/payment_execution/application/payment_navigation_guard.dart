@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 
 final class PaymentNavigationGuard {
   const PaymentNavigationGuard._();

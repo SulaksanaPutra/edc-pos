@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/fsm/reversal_action.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/fsm/reversal_action.dart';
 
 @immutable
 final class ReversalValidationResult extends Equatable {

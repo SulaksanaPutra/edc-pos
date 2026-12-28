@@ -1,8 +1,8 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/supervisor_console/application/coa_ledger_line.dart';
-import 'package:aegistill_mpos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -39,7 +39,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: TransactionDetailDrawer(
                 orderId: '20261201501',

@@ -1,30 +1,30 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/core/utils/session_context.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_bloc.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pre_flight_integrity_bloc.dart';
 
 void main() {
   group('PreFlightIntegrityBloc', () {
     Future<
       (
-        AegisDatabase db,
+        PosDatabase db,
         WalRepositoryImpl wal,
         FakeDualClock clock,
         FaultInjectionRegistry registry,
@@ -34,7 +34,7 @@ void main() {
       )
     >
     buildHarness() async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       final wal = WalRepositoryImpl(db);
       await wal.dao.insertTerminalConfigIfAbsent(
         const TerminalConfig(

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# AegisTill mPOS — Interactive Dev, Demo, Test & Build Runner
+# POS — Interactive Dev, Demo, Test & Build Runner
 #
 # Usage:
 #   ./run.sh                    # Open interactive menu
@@ -25,15 +25,15 @@ set -euo pipefail
 #   --bff-url <url>             Override BFF_BASE_URL explicitly (skips auto-Mockoon)
 #   --no-mockoon                Do not auto-start Mockoon CLI
 
-DEVICE="${AEGIS_DEVICE:-}"
+DEVICE="${POS_DEVICE:-}"
 DEVICE_EXPLICIT=false
 [[ -n "$DEVICE" ]] && DEVICE_EXPLICIT=true
-MOCKOON_PORT="${AEGIS_MOCKOON_PORT:-3001}"
-MOCKOON_DATA="tool/mockoon/aegistill_bff_mockoon.json"
-AUTO_MOCKOON="${AEGIS_AUTO_MOCKOON:-1}"
+MOCKOON_PORT="${POS_MOCKOON_PORT:-3001}"
+MOCKOON_DATA="tool/mockoon/bff_mockoon.json"
+AUTO_MOCKOON="${POS_AUTO_MOCKOON:-1}"
 MOCKOON_PID=""
-STEP_MS="${AEGIS_STEP_MS:-2000}"
-BFF_URL="${AEGIS_BFF_URL:-}"
+STEP_MS="${POS_STEP_MS:-2000}"
+BFF_URL="${POS_BFF_URL:-}"
 ACTION=""
 
 # Use fvm only when both fvm and .fvm/ are present
@@ -399,7 +399,7 @@ ensure_mockoon() {
     return 0
   fi
 
-  local log_file="/tmp/aegistill_mockoon_${MOCKOON_PORT}.log"
+  local log_file="/tmp/pos_mockoon_${MOCKOON_PORT}.log"
   echo -n "🚀 Starting Mockoon BFF on port ${MOCKOON_PORT} (log: ${log_file})"
   "${mockoon_cmd[@]}" start --data "$MOCKOON_DATA" --port "$MOCKOON_PORT" --hostname 0.0.0.0 >"$log_file" 2>&1 &
   MOCKOON_PID=$!
@@ -551,7 +551,7 @@ show_menu() {
     fi
     echo ""
     echo "============================================================"
-    echo "  AegisTill mPOS Runner"
+    echo "  POS Runner"
     echo "  Device: ${DEVICE:-auto} | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Demo PIN: 123456"
     echo "============================================================"
     echo "  RUN APP"

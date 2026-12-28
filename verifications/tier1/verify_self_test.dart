@@ -156,7 +156,7 @@ Future<void> main() async {
       verifier: 'verifications/tier1/security/verify_suppression_gate.dart',
       files: {
         'lib/app.dart':
-            '// ignore: unused_local_variable // # ticket: AEGIS-104\n'
+            '// ignore: unused_local_variable // # ticket: POS-104\n'
             'final x = 1;',
       },
       expectPass: true,

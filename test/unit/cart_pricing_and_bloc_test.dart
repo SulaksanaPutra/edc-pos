@@ -1,22 +1,22 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/daos/held_order_dao.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/features/pos_register/application/cart_order_builder.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/held_order_dao.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/features/pos_register/application/cart_order_builder.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 
 void main() {
   group('CartBloc pricing & Held Order persistence', () {
@@ -39,9 +39,9 @@ void main() {
       stockCount: 24,
     );
 
-    Future<({AegisDatabase db, HeldOrderDao heldDao, FakeDualClock clock, CartBloc bloc})>
+    Future<({PosDatabase db, HeldOrderDao heldDao, FakeDualClock clock, CartBloc bloc})>
     setUpEnv() async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       final repo = WalRepositoryImpl(db);
       await repo.dao.insertTerminalConfigIfAbsent(
         const TerminalConfig(

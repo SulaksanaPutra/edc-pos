@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/sqlcipher_key_store_adapter.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/sqlcipher_key_store_adapter.dart';
 
 class _InMemoryKeyValueStorage implements KeyValueStorage {
   final Map<String, String> _values = <String, String>{};
@@ -34,15 +34,15 @@ void main() {
     });
 
     test('applies WAL, FULL synchronous, foreign_keys ON, busy_timeout 5000', () async {
-      final tempDir = await Directory.systemTemp.createTemp('aegistill_db_');
+      final tempDir = await Directory.systemTemp.createTemp('pos_db_');
       addTearDown(() async {
         if (tempDir.existsSync()) {
           await tempDir.delete(recursive: true);
         }
       });
 
-      final dbFile = File('${tempDir.path}/aegis_pragma_test.sqlite');
-      final db = AegisDatabase(NativeDatabase(dbFile));
+      final dbFile = File('${tempDir.path}/pragma_test.sqlite');
+      final db = PosDatabase(NativeDatabase(dbFile));
       addTearDown(db.close);
 
       final snapshot = await db.readPragmaSnapshot();

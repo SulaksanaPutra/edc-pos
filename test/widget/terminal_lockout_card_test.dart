@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 
 void main() {
   Future<void> pumpCard(
@@ -19,7 +19,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: SingleChildScrollView(

@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 import 'package:drift/drift.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/ports/held_order_repository_port.dart';
 
-export 'package:aegistill_mpos/ports/held_order_repository_port.dart';
+export 'package:pos/ports/held_order_repository_port.dart';
 
 class HeldOrderDao implements HeldOrderRepositoryPort {
   HeldOrderDao(this._db);

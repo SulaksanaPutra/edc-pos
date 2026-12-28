@@ -1,11 +1,11 @@
 {
-    "name": "AegisTill",
-    "short_name": "AegisTill",
+    "name": "POS",
+    "short_name": "POS",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F5F5F7",
     "theme_color": "#0071E3",
-    "description": "AegisTill Self-Healing Enterprise mPOS & EDC Orchestration Engine.",
+    "description": "POS Self-Healing Enterprise mPOS & EDC Orchestration Engine.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:pos/core/time/dual_clock.dart';
 
-const bool kAegisEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
+const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
 
 final class StagingChaosTapDetector {
   StagingChaosTapDetector({
     required DualClock clock,
-    this.isChaosEnabled = kAegisEnableChaos,
+    this.isChaosEnabled = kEnableChaos,
     this.requiredTaps = 5,
     this.windowMs = 2000,
   }) : _clock = clock;

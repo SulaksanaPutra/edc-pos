@@ -1,23 +1,23 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/database_tables.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/database_tables.dart';
 
 void main() {
-  group('AegisDatabase 12-table v1 schema & FK enforcement (DB-01..DB-04)', () {
+  group('PosDatabase 12-table v1 schema & FK enforcement (DB-01..DB-04)', () {
     test('creates all 12 canonical domain tables on v1 initialization', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
       final tables = await db.pragmaDao.listUserTables();
-      final expectedSorted = List<String>.of(kAegisSchemaTableNames)..sort();
+      final expectedSorted = List<String>.of(kSchemaTableNames)..sort();
 
       expect(tables.length, equals(12));
       expect(tables, equals(expectedSorted));
     });
 
     test('enforces foreign key constraints on orders and payment_legs', () async {
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
       final orderFks = await db.pragmaDao.listForeignKeys('orders');

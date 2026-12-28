@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
 class ChoosePaymentMethodModal extends StatefulWidget {
   const ChoosePaymentMethodModal({
@@ -48,7 +48,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     bool isOfflineCapReached = false,
     bool isGuestSelfCheckout = false,
   }) {
-    return AegisModalSheet.show<void>(
+    return ModalSheet.show<void>(
       context: context,
       maxWidth: 480,
       padding: EdgeInsets.zero,
@@ -109,7 +109,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
 
     final isCustomer = widget.isGuestSelfCheckout;
 
-    return AegisModalSheet(
+    return ModalSheet(
       maxWidth: 480,
       title: isCustomer ? 'Select Payment Method' : 'Choose Payment Method',
       child: SingleChildScrollView(
@@ -117,25 +117,25 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            AegisInsetContainer(
+            InsetContainer(
               hasBorder: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
                     isCustomer ? 'TOTAL TO PAY' : 'ORDER ${widget.orderNumber}',
-                    style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                   ),
-                  const SizedBox(height: AegisSpacing.xs),
-                  AegisCurrencyText(
+                  const SizedBox(height: Spacing.xs),
+                  CurrencyText(
                     key: const ValueKey<String>('payment-method-total-due'),
                     amountMinor: widget.totalDueMinor,
-                    style: AegisTypography.displayLg,
+                    style: PosTypography.displayLg,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: AegisSpacing.md),
+            const SizedBox(height: Spacing.md),
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-edc'),
               icon: Icons.credit_card_rounded,
@@ -144,7 +144,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               enabled: edcEnabled,
               onTap: () => _handleSelect(TenderType.edcCard),
             ),
-            const SizedBox(height: AegisSpacing.sm),
+            const SizedBox(height: Spacing.sm),
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-qris'),
               icon: Icons.qr_code_2_rounded,
@@ -154,7 +154,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               onTap: () => _handleSelect(TenderType.qris),
             ),
             if (!isCustomer) ...<Widget>[
-              const SizedBox(height: AegisSpacing.sm),
+              const SizedBox(height: Spacing.sm),
               _TenderOptionCard(
                 key: const ValueKey<String>('tender-option-cash'),
                 icon: Icons.payments_outlined,
@@ -163,12 +163,12 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                 enabled: cashEnabled,
                 onTap: () => _handleSelect(TenderType.cash),
               ),
-              const SizedBox(height: AegisSpacing.md),
+              const SizedBox(height: Spacing.md),
               TextButton(
                 key: const ValueKey<String>('payment-method-split-btn'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  foregroundColor: AegisColors.primary,
+                  foregroundColor: PosColors.primary,
                 ),
                 onPressed: () {
                   if (_acquireSingleFlight()) {
@@ -177,7 +177,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                 },
                 child: const Text(
                   'Split Payment',
-                  style: AegisTypography.labelLg,
+                  style: PosTypography.labelLg,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -213,10 +213,10 @@ class _TenderOptionCard extends StatelessWidget {
       enabled: enabled,
       label: activeSubtitle == null ? title : '$title, $activeSubtitle',
       child: Material(
-        color: enabled ? AegisColors.surfaceContainer : AegisColors.surfaceSubtle,
+        color: enabled ? PosColors.surfaceContainer : PosColors.surfaceSubtle,
         shape: const RoundedRectangleBorder(
-          borderRadius: AegisRadii.controlRadius,
-          side: BorderSide(color: AegisColors.outlineVariant),
+          borderRadius: Radii.controlRadius,
+          side: BorderSide(color: PosColors.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -224,19 +224,14 @@ class _TenderOptionCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 68),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AegisSpacing.md,
-                vertical: AegisSpacing.sm,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
               child: Row(
                 children: <Widget>[
-                  AegisIconBadge(
+                  IconBadge(
                     icon: icon,
-                    tone: enabled
-                        ? AegisIconBadgeTone.primarySoft
-                        : AegisIconBadgeTone.neutralSubtle,
+                    tone: enabled ? IconBadgeTone.primarySoft : IconBadgeTone.neutralSubtle,
                   ),
-                  const SizedBox(width: AegisSpacing.md),
+                  const SizedBox(width: Spacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,13 +239,13 @@ class _TenderOptionCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           title,
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                         ),
                         if (activeSubtitle != null) ...<Widget>[
-                          const SizedBox(height: AegisSpacing.xs),
+                          const SizedBox(height: Spacing.xs),
                           Text(
                             activeSubtitle,
-                            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                           ),
                         ],
                       ],
@@ -258,7 +253,7 @@ class _TenderOptionCard extends StatelessWidget {
                   ),
                   Icon(
                     enabled ? Icons.chevron_right_rounded : Icons.lock_outline_rounded,
-                    color: AegisColors.onSurface,
+                    color: PosColors.onSurface,
                   ),
                 ],
               ),

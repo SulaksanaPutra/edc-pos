@@ -5,7 +5,7 @@
 
 ## Context
 
-AegisTill mPOS specifies enterprise resilience guarantees (encrypted SQLite WAL, monotonic FSM, split-tender compensation sagas, 3-way EOD reconciliation, and 19 edge failure modes) alongside external cloud gateways (Xendit, Midtrans, Stripe Terminal), a Cloud Backend-for-Frontend (BFF), and physical Smart EDC hardware (PAX A920 / Sunmi V2s).
+POS specifies enterprise resilience guarantees (encrypted SQLite WAL, monotonic FSM, split-tender compensation sagas, 3-way EOD reconciliation, and 19 edge failure modes) alongside external cloud gateways (Xendit, Midtrans, Stripe Terminal), a Cloud Backend-for-Frontend (BFF), and physical Smart EDC hardware (PAX A920 / Sunmi V2s).
 
 Additionally, repository metadata had drifted across files:
 - `AGENTS.md` and `docs/specs/09` pinned Flutter `3.27.x` (Dart `>=3.6.0`) via FVM and included Web alongside Android/iOS.
@@ -34,4 +34,4 @@ We needed to establish the exact repository runtime boundary, data provisioning 
 - **Positive:** Every one of the 19 failure modes, WAL crash recovery flows, double-entry ledger invariants, and EOD reconciliations can run deterministically offline/locally with zero cloud credentials, zero network flakiness, and zero secret-key leakage in mobile binaries.
 - **Positive:** Swapping to a real Cloud BFF or physical PAX/Sunmi terminal requires zero changes to `lib/domain/`, `lib/ports/`, or `lib/features/`.
 - **Tradeoff:** Production adapters (`CloudBffGatewayAdapter`, `PlatformChannelEdcAdapter`) depend on external BFF/native implementations configured at deployment time; they must remain complete, non-stubbed adapter implementations (no `TODO` / `UnimplementedError`) to satisfy `SEC-05`.
-- **Follow-up:** Update `AGENTS.md` toolchain notes and wire `pubspec.yaml` dependencies + `packages/aegistill_lints` during the bootstrap spec.
+- **Follow-up:** Update `AGENTS.md` toolchain notes and wire `pubspec.yaml` dependencies + `packages/pos_lints` during the bootstrap spec.

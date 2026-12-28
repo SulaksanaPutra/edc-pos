@@ -20,7 +20,7 @@ Future<void> _loadFontFamilyIfPresent(String family, List<String> paths) async {
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  await _loadFontFamilyIfPresent('AegisDisplay', const <String>['assets/fonts/Alata-Regular.ttf']);
+  await _loadFontFamilyIfPresent('PosDisplay', const <String>['assets/fonts/Alata-Regular.ttf']);
   await _loadFontFamilyIfPresent('Alata', const <String>['assets/fonts/Alata-Regular.ttf']);
 
   const sansPaths = <String>[
@@ -29,7 +29,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'assets/fonts/InstrumentSans-SemiBold.ttf',
     'assets/fonts/InstrumentSans-Bold.ttf',
   ];
-  await _loadFontFamilyIfPresent('AegisSans', sansPaths);
+  await _loadFontFamilyIfPresent('PosSans', sansPaths);
   await _loadFontFamilyIfPresent('Instrument Sans', sansPaths);
 
   const monoPaths = <String>[
@@ -37,7 +37,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     'assets/fonts/SourceCodePro-Medium.ttf',
     'assets/fonts/SourceCodePro-SemiBold.ttf',
   ];
-  await _loadFontFamilyIfPresent('AegisMono', monoPaths);
+  await _loadFontFamilyIfPresent('PosMono', monoPaths);
   await _loadFontFamilyIfPresent('Source Code Pro', monoPaths);
 
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];

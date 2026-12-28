@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/entities/checkout_cart_snapshot.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
 final class StagedTenderLeg extends Equatable {
   const StagedTenderLeg({required this.id, required this.tenderType, required this.amountMinor});

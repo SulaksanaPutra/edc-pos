@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/database/wal_repository_adapter.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/catalog_state.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
 
 void main() {
   const testCatalog = <CatalogItem>[
@@ -53,8 +53,8 @@ void main() {
   ];
 
   group('CatalogBloc', () {
-    Future<({AegisDatabase db, CatalogBloc bloc})> setUpEnv() async {
-      final db = AegisDatabase(NativeDatabase.memory());
+    Future<({PosDatabase db, CatalogBloc bloc})> setUpEnv() async {
+      final db = PosDatabase(NativeDatabase.memory());
       final repo = WalRepositoryImpl(db);
       for (final item in testCatalog) {
         await repo.dao.insertCatalogItemIfAbsent(item);

@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 class OpenShiftTerminalIdentity extends Equatable {
   const OpenShiftTerminalIdentity({

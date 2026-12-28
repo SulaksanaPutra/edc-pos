@@ -1,12 +1,12 @@
-import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/order_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
+import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
 final class CheckoutStagingCalculator {
   const CheckoutStagingCalculator();

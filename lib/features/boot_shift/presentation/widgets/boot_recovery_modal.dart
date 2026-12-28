@@ -1,18 +1,18 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/utils/aegis_date_time_formatter.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
+import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 
 class BootRecoveryModal extends StatelessWidget {
   const BootRecoveryModal({
@@ -31,7 +31,7 @@ class BootRecoveryModal extends StatelessWidget {
     required Future<SupervisorElevationResult?> Function(BuildContext context)
     onRequestSupervisorBypass,
   }) {
-    return AegisModalSheet.show<void>(
+    return ModalSheet.show<void>(
       context: context,
       isBlocking: true,
       showCloseButton: false,
@@ -54,13 +54,13 @@ class BootRecoveryModal extends StatelessWidget {
         final leg = state.activeLeg;
         final isInquiring = state.phase == BootRecoveryPhase.inquiring;
 
-        return AegisModalSheet(
+        return ModalSheet(
           isBlocking: true,
           showCloseButton: false,
           title: 'Unresolved Payment Found',
-          leading: const AegisIconBadge(
+          leading: const IconBadge(
             icon: Icons.warning_amber_rounded,
-            tone: AegisIconBadgeTone.warningSoft,
+            tone: IconBadgeTone.warningSoft,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -69,10 +69,10 @@ class BootRecoveryModal extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'A previous payment did not finish before shutdown. Reconcile status before opening a shift.',
-                  style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+                  style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                AegisInsetContainer(
+                const SizedBox(height: Spacing.md),
+                InsetContainer(
                   hasBorder: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,51 +80,49 @@ class BootRecoveryModal extends StatelessWidget {
                       _MetadataRow(
                         label: 'Transaction Amount',
                         valueWidget: leg != null
-                            ? AegisCurrencyText(
+                            ? CurrencyText(
                                 key: const ValueKey<String>('boot-recovery-amount'),
                                 amountMinor: leg.amountMinor,
-                                style: AegisTypography.labelLg,
+                                style: PosTypography.labelLg,
                               )
-                            : const Text('Cleared', style: AegisTypography.labelLg),
+                            : const Text('Cleared', style: PosTypography.labelLg),
                       ),
-                      const Divider(height: AegisSpacing.md, color: AegisColors.outlineVariant),
+                      const Divider(height: Spacing.md, color: PosColors.outlineVariant),
                       _MetadataRow(
                         label: 'Timestamp',
                         valueWidget: Text(
                           leg != null
-                              ? AegisDateTimeFormatter.formatServerTimestamp(leg.createdAtServerMs)
+                              ? DateTimeFormatter.formatServerTimestamp(leg.createdAtServerMs)
                               : 'N/A',
-                          style: AegisTypography.monoSm,
+                          style: PosTypography.monoSm,
                         ),
                       ),
-                      const Divider(height: AegisSpacing.md, color: AegisColors.outlineVariant),
+                      const Divider(height: Spacing.md, color: PosColors.outlineVariant),
                       _MetadataRow(
                         label: 'Internal Reference',
                         valueWidget: Text(
                           leg != null ? (leg.edcReference ?? leg.idempotencyKey) : 'N/A',
-                          style: AegisTypography.monoSm,
+                          style: PosTypography.monoSm,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Divider(height: AegisSpacing.md, color: AegisColors.outlineVariant),
+                      const Divider(height: Spacing.md, color: PosColors.outlineVariant),
                       _MetadataRow(
                         label: 'Terminal ID',
-                        valueWidget: Text(state.terminalId, style: AegisTypography.monoSm),
+                        valueWidget: Text(state.terminalId, style: PosTypography.monoSm),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: AegisSpacing.md),
-                AegisCalloutBanner(
+                const SizedBox(height: Spacing.md),
+                CalloutBanner(
                   title: state.errorMessage != null ? 'Inquiry Delayed' : 'Recovery Status',
-                  tone: state.errorMessage != null
-                      ? AegisCalloutTone.warning
-                      : AegisCalloutTone.info,
+                  tone: state.errorMessage != null ? CalloutTone.warning : CalloutTone.info,
                   message: state.errorMessage ?? state.statusMessage,
                 ),
-                const SizedBox(height: AegisSpacing.md),
+                const SizedBox(height: Spacing.md),
                 if (!state.canAcknowledge) ...<Widget>[
-                  AegisSecondaryButton(
+                  SecondaryButton(
                     key: const ValueKey<String>('boot-recovery-retry-btn'),
                     label: isInquiring ? 'Checking Gateway Status...' : 'Reconcile Payment Status',
                     isExpanded: true,
@@ -132,22 +130,22 @@ class BootRecoveryModal extends StatelessWidget {
                     isEnabled: !isInquiring && leg != null,
                     onPressed: isInquiring ? null : cubit.reconcileActiveLeg,
                   ),
-                  const SizedBox(height: AegisSpacing.sm),
+                  const SizedBox(height: Spacing.sm),
                 ],
-                AegisPrimaryButton(
+                PrimaryButton(
                   key: const ValueKey<String>('boot-recovery-acknowledge-btn'),
                   label: 'Acknowledge & Continue',
                   isEnabled: state.canAcknowledge,
                   enableTapGuard: false,
                   onPressed: state.canAcknowledge ? onAcknowledgeAndContinue : null,
                 ),
-                const SizedBox(height: AegisSpacing.xs),
+                const SizedBox(height: Spacing.xs),
                 TextButton(
                   key: const ValueKey<String>('boot-recovery-bypass-btn'),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    foregroundColor: AegisColors.onWarningContainer,
-                    disabledForegroundColor: AegisColors.onSurfaceVariant,
+                    foregroundColor: PosColors.onWarningContainer,
+                    disabledForegroundColor: PosColors.onSurfaceVariant,
                   ),
                   onPressed: state.canBypass
                       ? () async {
@@ -161,7 +159,7 @@ class BootRecoveryModal extends StatelessWidget {
                     state.canBypass
                         ? 'Supervisor Exception Bypass'
                         : 'Supervisor Exception Bypass (${state.bypassRemainingSeconds}s)',
-                    style: AegisTypography.labelLg,
+                    style: PosTypography.labelLg,
                   ),
                 ),
               ],
@@ -184,8 +182,8 @@ class _MetadataRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        Text(label, style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface)),
-        const SizedBox(width: AegisSpacing.sm),
+        Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurface)),
+        const SizedBox(width: Spacing.sm),
         Flexible(child: valueWidget),
       ],
     );

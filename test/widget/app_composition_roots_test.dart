@@ -1,37 +1,37 @@
-import 'package:aegistill_mpos/adapters/database/app_database.dart';
-import 'package:aegistill_mpos/adapters/edc/platform_channel_edc_adapter.dart';
-import 'package:aegistill_mpos/adapters/edc/simulated_hal_edc_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/cloud_bff_gateway_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/platform_connectivity_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/simulated_connectivity_adapter.dart';
-import 'package:aegistill_mpos/adapters/printer/esc_pos_printer_adapter.dart';
-import 'package:aegistill_mpos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/platform_attestation_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/staging_process_lifecycle_adapter.dart';
-import 'package:aegistill_mpos/core/di/production_di_registrar.dart';
-import 'package:aegistill_mpos/core/di/staging_di_registrar.dart';
-import 'package:aegistill_mpos/core/routing/aegis_route_shell_screen.dart';
-import 'package:aegistill_mpos/core/routing/aegis_router.dart';
-import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
-import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/ui/aegis_app.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/domain/fsm/idempotency_guard.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_journal_engine.dart';
-import 'package:aegistill_mpos/ports/attestation_port.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
-import 'package:aegistill_mpos/ports/process_lifecycle_port.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/edc/platform_channel_edc_adapter.dart';
+import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
+import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
+import 'package:pos/adapters/gateway/platform_connectivity_adapter.dart';
+import 'package:pos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
+import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
+import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
+import 'package:pos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
+import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
+import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
+import 'package:pos/core/di/production_di_registrar.dart';
+import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/route_shell_screen.dart';
+import 'package:pos/core/routing/router.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/domain/fsm/idempotency_guard.dart';
+import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/process_lifecycle_port.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 void main() {
   const viewports = <Size>[Size(1180, 820), Size(390, 844)];
@@ -39,7 +39,7 @@ void main() {
   group('Staging composition root', () {
     test('registers simulated adapters and FaultInjectionRegistry', () async {
       final sl = GetIt.asNewInstance();
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
       await registerStagingDependencies(locator: sl, databaseOverride: db);
@@ -68,16 +68,16 @@ void main() {
           addTearDown(tester.view.reset);
 
           final sl = GetIt.asNewInstance();
-          final db = AegisDatabase(NativeDatabase.memory());
+          final db = PosDatabase(NativeDatabase.memory());
           addTearDown(db.close);
           await registerStagingDependencies(locator: sl, databaseOverride: db);
           final navGuard = sl<SingleFlightNavGuard>();
-          final router = createAegisRouter(
+          final router = createPosRouter(
             navGuard: navGuard,
             environmentLabel: 'STAGING',
             chaosEnabled: true,
-            chaosRouteBuilder: (context) => AegisRouteShellScreen(
-              routePath: AegisRoutes.chaos,
+            chaosRouteBuilder: (context) => RouteShellScreen(
+              routePath: Routes.chaos,
               title: 'Chaos Console',
               subtitle: 'Staging-only fault injection and telemetry route slot.',
               environmentLabel: 'STAGING',
@@ -87,7 +87,7 @@ void main() {
           );
 
           await tester.pumpWidget(
-            AegisApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+            PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
           );
           await tester.pumpAndSettle();
           expect(find.text('Pre-Flight Boot'), findsOneWidget);
@@ -97,21 +97,21 @@ void main() {
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
 
-          router.go(AegisRoutes.chaos);
+          router.go(Routes.chaos);
           await tester.pumpAndSettle();
           expect(find.text('/chaos'), findsOneWidget);
 
-          router.go(AegisRoutes.payment);
+          router.go(Routes.payment);
           await tester.pumpAndSettle();
           navGuard.phase = ActivePaymentPhase.authorizing;
           await tester.pumpAndSettle();
-          router.go(AegisRoutes.register);
+          router.go(Routes.register);
           await tester.pumpAndSettle();
           expect(find.text('LOCKED: AUTHORIZING'), findsOneWidget);
 
           navGuard.unlock();
           await tester.pumpAndSettle();
-          router.go(AegisRoutes.register);
+          router.go(Routes.register);
           await tester.pumpAndSettle();
           expect(find.text('/register'), findsOneWidget);
         } finally {
@@ -124,7 +124,7 @@ void main() {
   group('Production composition root', () {
     test('registers exclusively production adapters without FaultInjectionRegistry', () async {
       final sl = GetIt.asNewInstance();
-      final db = AegisDatabase(NativeDatabase.memory());
+      final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
       await registerProductionDependencies(locator: sl, databaseOverride: db);
@@ -151,17 +151,17 @@ void main() {
           addTearDown(tester.view.reset);
 
           final sl = GetIt.asNewInstance();
-          final db = AegisDatabase(NativeDatabase.memory());
+          final db = PosDatabase(NativeDatabase.memory());
           addTearDown(db.close);
           await registerProductionDependencies(locator: sl, databaseOverride: db);
-          final router = createAegisRouter(
+          final router = createPosRouter(
             navGuard: sl<SingleFlightNavGuard>(),
             environmentLabel: 'PRODUCTION',
             chaosEnabled: false,
           );
 
           await tester.pumpWidget(
-            AegisApp(router: router, environmentLabel: 'PRODUCTION', chaosEnabled: false),
+            PosApp(router: router, environmentLabel: 'PRODUCTION', chaosEnabled: false),
           );
           await tester.pumpAndSettle();
           expect(find.text('Pre-Flight Boot'), findsOneWidget);
@@ -171,7 +171,7 @@ void main() {
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
 
-          router.go(AegisRoutes.chaos);
+          router.go(Routes.chaos);
           await tester.pumpAndSettle();
           expect(find.text('Route Not Available'), findsOneWidget);
         } finally {

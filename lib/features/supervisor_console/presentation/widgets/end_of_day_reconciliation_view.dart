@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
 
 class EndOfDayReconciliationView extends StatelessWidget {
   const EndOfDayReconciliationView({
@@ -38,36 +38,36 @@ class EndOfDayReconciliationView extends StatelessWidget {
     final cleanMatch = netVarianceMinor == 0 && missingRrns.isEmpty && cashDeltaMinor == 0;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AegisSpacing.md),
+      padding: const EdgeInsets.all(Spacing.md),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isTablet = constraints.maxWidth >= AegisSpacing.tabletBreakpoint - 64;
+          final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint - 64;
           final kpiCards = <Widget>[
             _SourceSummaryCard(label: 'Register Total', amountMinor: localWalTotalMinor),
             _SourceSummaryCard(label: 'Card Terminal Total', amountMinor: edcBatchTotalMinor),
             _SourceSummaryCard(label: 'Bank Settlement Total', amountMinor: acquirerTotalMinor),
           ];
 
-          final cashDrawerCard = AegisInsetContainer(
+          final cashDrawerCard = InsetContainer(
             hasBorder: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
                   'Cash Drawer Verification',
-                  style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: AegisSpacing.xs),
+                const SizedBox(height: Spacing.xs),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Text(
                       'Expected Cash',
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                     ),
-                    AegisCurrencyText(
+                    CurrencyText(
                       amountMinor: expectedCashMinor,
-                      style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                     ),
                   ],
                 ),
@@ -76,11 +76,11 @@ class EndOfDayReconciliationView extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       'Counted Cash',
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                     ),
-                    AegisCurrencyText(
+                    CurrencyText(
                       amountMinor: countedCashMinor,
-                      style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                     ),
                   ],
                 ),
@@ -89,11 +89,11 @@ class EndOfDayReconciliationView extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       'Difference',
-                      style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                     ),
-                    AegisCurrencyText(
+                    CurrencyText(
                       amountMinor: cashDeltaMinor,
-                      style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                      style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                     ),
                   ],
                 ),
@@ -101,16 +101,16 @@ class EndOfDayReconciliationView extends StatelessWidget {
             ),
           );
 
-          final matchBanner = AegisCalloutBanner(
+          final matchBanner = CalloutBanner(
             key: const ValueKey<String>('eod-reconciliation-banner'),
-            tone: cleanMatch ? AegisCalloutTone.success : AegisCalloutTone.warning,
+            tone: cleanMatch ? CalloutTone.success : CalloutTone.warning,
             title: cleanMatch ? 'Totals Match' : 'Totals Do Not Match',
             message: cleanMatch
                 ? 'Register, card terminal, and bank settlement totals match.'
                 : 'Missing references: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
           );
 
-          final settleButton = AegisPrimaryButton(
+          final settleButton = PrimaryButton(
             key: const ValueKey<String>('eod-settle-batch-btn'),
             label: 'Close Batch #$batchNumber & End Shift',
             onPressed: canSettleBatch ? onSettleBatch : null,
@@ -123,27 +123,27 @@ class EndOfDayReconciliationView extends StatelessWidget {
                 Row(
                   children: <Widget>[
                     Expanded(child: kpiCards[0]),
-                    const SizedBox(width: AegisSpacing.md),
+                    const SizedBox(width: Spacing.md),
                     Expanded(child: kpiCards[1]),
-                    const SizedBox(width: AegisSpacing.md),
+                    const SizedBox(width: Spacing.md),
                     Expanded(child: kpiCards[2]),
                   ],
                 )
               else
-                Wrap(spacing: AegisSpacing.sm, runSpacing: AegisSpacing.sm, children: kpiCards),
-              const SizedBox(height: AegisSpacing.md),
+                Wrap(spacing: Spacing.sm, runSpacing: Spacing.sm, children: kpiCards),
+              const SizedBox(height: Spacing.md),
               if (isTablet)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Expanded(child: cashDrawerCard),
-                    const SizedBox(width: AegisSpacing.md),
+                    const SizedBox(width: Spacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           matchBanner,
-                          const SizedBox(height: AegisSpacing.md),
+                          const SizedBox(height: Spacing.md),
                           settleButton,
                         ],
                       ),
@@ -152,9 +152,9 @@ class EndOfDayReconciliationView extends StatelessWidget {
                 )
               else ...<Widget>[
                 matchBanner,
-                const SizedBox(height: AegisSpacing.md),
+                const SizedBox(height: Spacing.md),
                 cashDrawerCard,
-                const SizedBox(height: AegisSpacing.md),
+                const SizedBox(height: Spacing.md),
                 settleButton,
               ],
             ],
@@ -175,18 +175,15 @@ class _SourceSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 160),
-      child: AegisSurfaceCard(
+      child: SurfaceCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              label,
-              style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
-            ),
-            const SizedBox(height: AegisSpacing.xs),
-            AegisCurrencyText(
+            Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
+            const SizedBox(height: Spacing.xs),
+            CurrencyText(
               amountMinor: amountMinor,
-              style: AegisTypography.headlineMd.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.headlineMd.copyWith(color: PosColors.onSurface),
             ),
           ],
         ),

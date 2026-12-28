@@ -1,4 +1,4 @@
-Architectural Specification and Production Implementation for the AegisTill POS Embedded Engine.
+Architectural Specification and Production Implementation for the POS Embedded Engine.
 
 # 1. Overview & Persistence Strategy
 
@@ -88,7 +88,7 @@ PRAGMA busy_timeout = 5000;
 
 # 2. Complete Drift (SQLite) Database Schema
 
-The following production Dart code provides the complete table definitions for the AegisTill database engine. Save this file as lib/data/local/database_schema.dart.
+The following production Dart code provides the complete table definitions for the POS database engine. Save this file as lib/data/local/database_schema.dart.
 
 import 'package:drift/drift.dart';
 
@@ -957,7 +957,7 @@ await db.updatePaymentLegState(legId: legId, state: target, seq: seq, edcRef: ed
 
 ## 4.2 Boot Recovery Service (Screen 01 App-Launch Guard)
 
-When AegisTill launches on Screen 01 (Initial App Setup / Register Unlock), it runs a recovery scan across the local WAL. If a previous app instance crashed mid-transaction, leaving records in IN_FLIGHT, UNKNOWN_TIMEOUT, or COMPENSATING, register access is locked until each leg is queried and transitioned to a terminal status.
+When POS launches on Screen 01 (Initial App Setup / Register Unlock), it runs a recovery scan across the local WAL. If a previous app instance crashed mid-transaction, leaving records in IN_FLIGHT, UNKNOWN_TIMEOUT, or COMPENSATING, register access is locked until each leg is queried and transitioned to a terminal status.
 
 class BootRecoveryService {
 

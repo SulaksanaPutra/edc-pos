@@ -1,18 +1,18 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/session_context.dart';
-import 'package:aegistill_mpos/domain/entities/exception_event.dart';
-import 'package:aegistill_mpos/domain/entities/operator.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/enums/exception_status.dart';
-import 'package:aegistill_mpos/domain/enums/exception_type.dart';
-import 'package:aegistill_mpos/domain/enums/operator_role.dart';
-import 'package:aegistill_mpos/domain/enums/shift_status.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/terminal_lock_mode.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lock_state.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/exception_event.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_state.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 class TerminalLockCubit extends Cubit<TerminalLockState> {
   TerminalLockCubit({

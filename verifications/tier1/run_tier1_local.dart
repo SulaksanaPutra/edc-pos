@@ -68,7 +68,7 @@ Future<void> main(List<String> args) async {
   }
 
   stdout.writeln(
-    '=== AegisTill Tier 1 Gate (${strict ? "STRICT" : requestedAspect ?? "ALL"}) — ${tier1Criteria.length} checks ===',
+    '=== POS Tier 1 Gate (${strict ? "STRICT" : requestedAspect ?? "ALL"}) — ${tier1Criteria.length} checks ===',
   );
 
   var failed = 0;

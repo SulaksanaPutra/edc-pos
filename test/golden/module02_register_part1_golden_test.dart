@@ -1,14 +1,14 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
 
-const bool _compareGoldens = bool.fromEnvironment('AEGIS_GOLDEN_COMPARE');
+const bool _compareGoldens = bool.fromEnvironment('POS_GOLDEN_COMPARE');
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -24,48 +24,45 @@ void main() {
         final boundaryKey = GlobalKey();
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: RepaintBoundary(
                 key: boundaryKey,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AegisSpacing.md),
+                  padding: const EdgeInsets.all(Spacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      AegisSurfaceCard(
+                      SurfaceCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
                               'Module 02 POS Register & Split-Tender',
-                              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                              style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
-                            const SizedBox(height: AegisSpacing.xs),
-                            const AegisCurrencyText(
-                              amountMinor: 185000,
-                              style: AegisTypography.displayLg,
-                            ),
+                            const SizedBox(height: Spacing.xs),
+                            const CurrencyText(amountMinor: 185000, style: PosTypography.displayLg),
                           ],
                         ),
                       ),
-                      const SizedBox(height: AegisSpacing.sm),
-                      const AegisCalloutBanner(
-                        tone: AegisCalloutTone.success,
+                      const SizedBox(height: Spacing.sm),
+                      const CalloutBanner(
+                        tone: CalloutTone.success,
                         title: 'Register & Cart Surfaces Verified',
                         message:
                             'Covers 02A POS Register, 02B Split-Tender, 02C Calculation Details, and 02E Custom Amount.',
                       ),
-                      const SizedBox(height: AegisSpacing.sm),
-                      AegisInsetContainer(
+                      const SizedBox(height: Spacing.sm),
+                      InsetContainer(
                         hasBorder: true,
                         child: Text(
                           'Viewport $tag · Native Flutter Golden Harness (Light Mode)',
-                          style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                         ),
                       ),
-                      const SizedBox(height: AegisSpacing.md),
-                      AegisPrimaryButton(
+                      const SizedBox(height: Spacing.md),
+                      PrimaryButton(
                         key: const ValueKey<String>('module02_register_part1-primary-cta'),
                         label: 'Charge Order',
                         onPressed: () {},

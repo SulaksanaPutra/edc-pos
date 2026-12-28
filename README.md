@@ -1,6 +1,6 @@
-# AegisTill mPOS (`aegistill_mpos`)
+# POS (`pos`)
 
-AegisTill Self-Healing Enterprise mPOS & EDC Orchestration Engine built with Flutter, BLoC, Drift/SQLCipher, and a Hexagonal (Ports & Adapters) architecture.
+POS Self-Healing Enterprise mPOS & EDC Orchestration Engine built with Flutter, BLoC, Drift/SQLCipher, and a Hexagonal (Ports & Adapters) architecture.
 
 ## Prerequisites
 
@@ -27,7 +27,7 @@ flutter devices
 
 `lib/main_staging.dart` wires `registerStagingDependencies()` (`lib/core/di/staging_di_registrar.dart`), which provides:
 
-- In-memory Drift database (`NativeDatabase.memory()`) synced from `BFF_BASE_URL` via `BffSyncAdapter` (e.g., local Mockoon server from `tool/mockoon/aegistill_bff_mockoon.json`)
+- In-memory Drift database (`NativeDatabase.memory()`) synced from `BFF_BASE_URL` via `BffSyncAdapter` (e.g., local Mockoon server from `tool/mockoon/bff_mockoon.json`)
 - Simulated EDC, ESC/POS printer, payment gateway, attestation, and connectivity adapters
 - `FakeDualClock`
 - Staging `/chaos` route (`Chaos Console`), enabled by default in non-release builds (`ENABLE_CHAOS` defaults to `true`)
@@ -44,7 +44,7 @@ flutter run -t lib/main_staging.dart --dart-define=ENABLE_CHAOS=false
 
 ### Production
 
-`lib/main_production.dart` wires `registerProductionDependencies()` (`lib/core/di/production_di_registrar.dart`), which uses SQLCipher-encrypted storage (`aegistill_production.sqlite`), platform/Cloud BFF adapters, `SystemDualClock`, and strips `chaos_console` and all simulated adapters.
+`lib/main_production.dart` wires `registerProductionDependencies()` (`lib/core/di/production_di_registrar.dart`), which uses SQLCipher-encrypted storage (`pos_production.sqlite`), platform/Cloud BFF adapters, `SystemDualClock`, and strips `chaos_console` and all simulated adapters.
 
 ```bash
 flutter run -t lib/main_production.dart --dart-define=ENABLE_CHAOS=false
@@ -60,7 +60,7 @@ flutter build apk --release -t lib/main_production.dart --dart-define=ENABLE_CHA
 
 - `lib/domain/` & `lib/ports/` — Pure Dart domain logic, FSMs, and port interfaces
 - `lib/adapters/` — Concrete database, EDC, gateway, printer, and security adapters
-- `lib/core/` — Dependency injection, routing (`lib/core/routing/aegis_routes.dart`), theme tokens, and shared UI
+- `lib/core/` — Dependency injection, routing (`lib/core/routing/routes.dart`), theme tokens, and shared UI
 - `lib/features/` — Feature modules:
   - `boot_shift` (`/boot`)
   - `pos_register` (`/register`)

@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/di/staging_di_registrar.dart';
-import 'package:aegistill_mpos/core/routing/aegis_router.dart';
-import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
-import 'package:aegistill_mpos/core/routing/single_flight_nav_guard.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/aegis_app.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/domain/enums/access_mode.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
-import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
-import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/router.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
+import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS', defaultValue: true);
 
@@ -25,11 +25,11 @@ Future<void> main() async {
   final sl = await registerStagingDependencies(deferInitialSync: true);
   final navGuard = sl<SingleFlightNavGuard>();
   final masterDataSync = sl<MasterDataSyncPort>();
-  final router = createAegisRouter(
+  final router = createPosRouter(
     navGuard: navGuard,
     environmentLabel: 'STAGING',
     chaosEnabled: kEnableChaos,
-    initialLocation: AegisRoutes.register,
+    initialLocation: Routes.register,
     initialAccessMode: AccessMode.selfCheckout,
     locator: sl,
     chaosRouteBuilder: kEnableChaos
@@ -40,7 +40,7 @@ Future<void> main() async {
         : null,
   );
   runApp(
-    AegisApp(
+    PosApp(
       router: router,
       environmentLabel: 'STAGING',
       chaosEnabled: kEnableChaos,
@@ -95,12 +95,12 @@ class _StagingChaosRouteHostState extends State<_StagingChaosRouteHost> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AegisColors.surface,
+      backgroundColor: PosColors.surface,
       body: SafeArea(
         child: StagingChaosCockpit(
           armedFaults: _armedLabels,
           fsmLogLines: _logs,
-          onBackToRegister: () => context.go(AegisRoutes.register),
+          onBackToRegister: () => context.go(Routes.register),
           onToggleFault: (faultName, {required bool armed}) {
             final faultId = _faultMap[faultName];
             if (faultId == null) {

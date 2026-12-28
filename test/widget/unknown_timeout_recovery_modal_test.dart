@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/timeout_backoff_scheduler.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/features/payment_execution/application/timeout_backoff_scheduler.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 
 final class _SteppableClock implements DualClock {
   int _mono = 10000;
@@ -65,7 +65,7 @@ void main() {
         var forced = false;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: Center(
                 child: UnknownTimeoutRecoveryModal(
@@ -119,7 +119,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: UnknownTimeoutRecoveryModal(

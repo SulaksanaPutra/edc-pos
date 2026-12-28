@@ -1,14 +1,14 @@
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/entities/shift_session.dart';
-import 'package:aegistill_mpos/domain/enums/batch_status.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/fsm/payment_leg_fsm.dart';
-import 'package:aegistill_mpos/domain/fsm/reversal_action.dart';
-import 'package:aegistill_mpos/domain/fsm/reversal_validation_result.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/domain/fsm/reversal_action.dart';
+import 'package:pos/domain/fsm/reversal_validation_result.dart';
 
-export 'package:aegistill_mpos/domain/fsm/reversal_action.dart';
-export 'package:aegistill_mpos/domain/fsm/reversal_validation_result.dart';
+export 'package:pos/domain/fsm/reversal_action.dart';
+export 'package:pos/domain/fsm/reversal_validation_result.dart';
 
 final class RefundVoidGuard {
   const RefundVoidGuard._();

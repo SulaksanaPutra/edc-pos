@@ -29,7 +29,7 @@ migrate_working_dir/
 build/
 .fvm/
 
-# AegisTill verification temp artifacts
+# POS verification temp artifacts
 .tmp_self_test/
 
 # Android / iOS generated

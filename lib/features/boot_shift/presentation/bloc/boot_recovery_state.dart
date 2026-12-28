@@ -1,6 +1,6 @@
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 
 final class BootRecoveryState extends Equatable {
   const BootRecoveryState({

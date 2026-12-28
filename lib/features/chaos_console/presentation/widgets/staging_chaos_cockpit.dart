@@ -1,10 +1,10 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_ios_switch.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/ios_switch.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
 
 class StagingChaosCockpit extends StatelessWidget {
   const StagingChaosCockpit({
@@ -68,52 +68,52 @@ class StagingChaosCockpit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AegisSpacing.md),
+      padding: const EdgeInsets.all(Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const AegisCalloutBanner(
+          const CalloutBanner(
             key: ValueKey<String>('chaos-staging-guard-banner'),
-            tone: AegisCalloutTone.warning,
+            tone: CalloutTone.warning,
             title: 'STAGING / CHAOS MODE ONLY · DISABLED IN PRODUCTION',
             message: 'Simulated test environment · No real charges',
           ),
-          const SizedBox(height: AegisSpacing.sm),
+          const SizedBox(height: Spacing.sm),
           Wrap(
-            spacing: AegisSpacing.sm,
-            runSpacing: AegisSpacing.sm,
+            spacing: Spacing.sm,
+            runSpacing: Spacing.sm,
             children: <Widget>[
-              AegisSecondaryButton(
+              SecondaryButton(
                 key: const ValueKey<String>('chaos-back-register-btn'),
                 label: 'Register',
                 leadingIcon: Icons.arrow_back_rounded,
                 onPressed: onBackToRegister,
               ),
-              AegisSecondaryButton(
+              SecondaryButton(
                 key: const ValueKey<String>('chaos-clear-all-btn'),
                 label: 'Clear All Faults',
                 onPressed: onClearAllFaults,
               ),
-              AegisSecondaryButton(
+              SecondaryButton(
                 key: const ValueKey<String>('chaos-reset-db-btn'),
                 label: 'Reset Sandbox DB',
                 onPressed: onResetSandboxDb,
               ),
             ],
           ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisSurfaceCard(
+          const SizedBox(height: Spacing.md),
+          SurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
                   'Simulated Faults (${armedFaults.length}/15 Active)',
-                  style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: AegisSpacing.xs),
+                const SizedBox(height: Spacing.xs),
                 for (final fault in faultCatalog)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AegisSpacing.xs),
+                    padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
                     child: Row(
                       children: <Widget>[
                         Expanded(
@@ -122,26 +122,26 @@ class StagingChaosCockpit extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 fault,
-                                style: AegisTypography.bodyMd.copyWith(
-                                  color: AegisColors.onSurface,
+                                style: PosTypography.bodyMd.copyWith(
+                                  color: PosColors.onSurface,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 faultDescriptions[fault] ?? '',
-                                style: AegisTypography.labelMd.copyWith(
-                                  color: AegisColors.onSurfaceVariant,
+                                style: PosTypography.labelMd.copyWith(
+                                  color: PosColors.onSurfaceVariant,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: AegisSpacing.sm),
-                        AegisIosSwitch(
+                        const SizedBox(width: Spacing.sm),
+                        IosSwitch(
                           key: ValueKey<String>('chaos-toggle-$fault'),
                           value: armedFaults.contains(fault),
-                          tone: AegisSwitchTone.warning,
+                          tone: SwitchTone.warning,
                           semanticLabel: 'Toggle $fault fault',
                           onChanged: (next) => onToggleFault(fault, armed: next),
                         ),
@@ -151,21 +151,21 @@ class StagingChaosCockpit extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AegisSpacing.md),
-          AegisInsetContainer(
+          const SizedBox(height: Spacing.md),
+          InsetContainer(
             hasBorder: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
                   'Event Log',
-                  style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: AegisSpacing.xs),
+                const SizedBox(height: Spacing.xs),
                 if (fsmLogLines.isEmpty)
                   Text(
                     'No events recorded yet.',
-                    style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                    style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                   )
                 else
                   for (final line in fsmLogLines)
@@ -173,7 +173,7 @@ class StagingChaosCockpit extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       child: Text(
                         line,
-                        style: AegisTypography.monoSm.copyWith(color: AegisColors.onSurface),
+                        style: PosTypography.monoSm.copyWith(color: PosColors.onSurface),
                       ),
                     ),
               ],

@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
-import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
-import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
-import 'package:aegistill_mpos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 
 abstract final class OrderPricingCalculator {
   static OrderPricingBreakdown calculate({

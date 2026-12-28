@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/adapters/edc/simulated_hal_edc_adapter.dart';
-import 'package:aegistill_mpos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_bloc.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
+import 'package:pos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/peripheral_health_bloc.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 void main() {
   group('PeripheralHealthBloc', () {

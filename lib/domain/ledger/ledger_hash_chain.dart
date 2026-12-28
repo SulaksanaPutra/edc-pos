@@ -1,13 +1,13 @@
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_batch_result.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_entry_id_factory.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_line_spec.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_verification_result.dart';
-import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/ledger/ledger_batch_result.dart';
+import 'package:pos/domain/ledger/ledger_entry_id_factory.dart';
+import 'package:pos/domain/ledger/ledger_line_spec.dart';
+import 'package:pos/domain/ledger/ledger_verification_result.dart';
+import 'package:pos/domain/ledger/sha256_hasher.dart';
 
 final class LedgerHashChain {
   const LedgerHashChain._();

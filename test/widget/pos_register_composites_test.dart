@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
-import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/aegis_cart_panel.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/widgets/aegis_product_tile.dart';
-import 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/enums/catalog_category.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/pos_register/presentation/widgets/cart_panel.dart';
+import 'package:pos/features/pos_register/presentation/widgets/product_tile.dart';
+import 'package:pos/ports/held_order_repository_port.dart';
 
 final class _FakeDualClock implements DualClock {
   @override
@@ -96,31 +96,31 @@ const CatalogItem _croissant = CatalogItem(
 );
 
 void main() {
-  group('AegisProductTile', () {
+  group('ProductTile', () {
     testWidgets(
       'enforces minHeight >= 132dp, omits stock badge when disabled, and triggers onTap',
       (tester) async {
         CatalogItem? tapped;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: SizedBox(
                 width: 220,
-                child: AegisProductTile(item: _espresso, onTap: (item) => tapped = item),
+                child: ProductTile(item: _espresso, onTap: (item) => tapped = item),
               ),
             ),
           ),
         );
 
-        final tileSize = tester.getSize(find.byType(AegisProductTile));
+        final tileSize = tester.getSize(find.byType(ProductTile));
         expect(tileSize.height, greaterThanOrEqualTo(132));
         expect(find.text('BEV'), findsOneWidget);
         expect(find.text('Single Origin Espresso'), findsOneWidget);
         expect(find.text('Rp 35.000'), findsOneWidget);
         expect(find.textContaining('left'), findsNothing);
 
-        await tester.tap(find.byType(AegisProductTile));
+        await tester.tap(find.byType(ProductTile));
         await tester.pump();
         expect(tapped, equals(_espresso));
       },
@@ -129,15 +129,11 @@ void main() {
     testWidgets('shows stock badge only when inventoryTrackingEnabled is true', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: Scaffold(
             body: SizedBox(
               width: 220,
-              child: AegisProductTile(
-                item: _croissant,
-                inventoryTrackingEnabled: true,
-                onTap: (_) {},
-              ),
+              child: ProductTile(item: _croissant, inventoryTrackingEnabled: true, onTap: (_) {}),
             ),
           ),
         ),
@@ -149,7 +145,7 @@ void main() {
     });
   });
 
-  group('AegisCartPanel', () {
+  group('CartPanel', () {
     late _InMemoryHeldOrderRepo repo;
     late CartBloc cartBloc;
 
@@ -192,7 +188,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AegisTheme.light,
+          theme: PosTheme.light,
           home: BlocProvider<CartBloc>.value(
             value: cartBloc,
             child: Scaffold(
@@ -201,7 +197,7 @@ void main() {
                 child: SizedBox(
                   width: viewport.width >= 900 ? 440 : viewport.width,
                   height: viewport.width >= 900 ? viewport.height : viewport.height * 0.9,
-                  child: AegisCartPanel(
+                  child: CartPanel(
                     orderNumber: '#20261201042',
                     onOpenHeldOrders: onOpenHeldOrders,
                     onTaxInfoPressed: onTaxInfoPressed,

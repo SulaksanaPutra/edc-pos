@@ -1,6 +1,6 @@
-# AegisTill mPOS — Ubiquitous Language Glossary
+# POS — Ubiquitous Language Glossary
 
-This glossary defines the canonical domain, accounting, hardware, and resilience terminology used across AegisTill mPOS documentation, architecture, tests, and code.
+This glossary defines the canonical domain, accounting, hardware, and resilience terminology used across POS documentation, architecture, tests, and code.
 
 ---
 

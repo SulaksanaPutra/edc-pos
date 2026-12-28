@@ -1,48 +1,48 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_filter_chip.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/count_badge.dart';
+import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/segmented_control.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
-    theme: AegisTheme.light,
+    theme: PosTheme.light,
     home: Scaffold(
-      backgroundColor: AegisColors.surface,
+      backgroundColor: PosColors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(padding: const EdgeInsets.all(AegisSpacing.lg), child: child),
+        child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
       ),
     ),
   );
 }
 
 void main() {
-  group('AegisStatusPill & AegisCountBadge', () {
+  group('StatusPill & CountBadge', () {
     testWidgets('renders all status tones and expands tap target >= 48dp', (tester) async {
       var tapped = 0;
       await tester.pumpWidget(
         _wrap(
           Wrap(
-            spacing: AegisSpacing.sm,
-            runSpacing: AegisSpacing.sm,
+            spacing: Spacing.sm,
+            runSpacing: Spacing.sm,
             children: <Widget>[
-              for (final tone in AegisStatusTone.values)
-                AegisStatusPill(
+              for (final tone in StatusTone.values)
+                StatusPill(
                   label: tone.name,
                   tone: tone,
-                  showChevron: tone == AegisStatusTone.ready,
-                  onTap: tone == AegisStatusTone.ready ? () => tapped++ : null,
+                  showChevron: tone == StatusTone.ready,
+                  onTap: tone == StatusTone.ready ? () => tapped++ : null,
                 ),
             ],
           ),
         ),
       );
 
-      final tappablePill = find.byType(AegisStatusPill).first;
+      final tappablePill = find.byType(StatusPill).first;
       final size = tester.getSize(tappablePill);
       expect(size.height, greaterThanOrEqualTo(48));
 
@@ -51,14 +51,14 @@ void main() {
       expect(tapped, 1);
     });
 
-    testWidgets('AegisCountBadge enforces tabular figures across tones', (tester) async {
+    testWidgets('CountBadge enforces tabular figures across tones', (tester) async {
       await tester.pumpWidget(
         _wrap(
           const Row(
             children: <Widget>[
-              AegisCountBadge(label: '12'),
-              SizedBox(width: AegisSpacing.sm),
-              AegisCountBadge(label: '3', tone: AegisCountBadgeTone.warning),
+              CountBadge(label: '12'),
+              SizedBox(width: Spacing.sm),
+              CountBadge(label: '3', tone: CountBadgeTone.warning),
             ],
           ),
         ),
@@ -69,42 +69,42 @@ void main() {
     });
   });
 
-  group('AegisIconBadge, AegisSegmentedControl, AegisFilterChip', () {
-    testWidgets('AegisIconBadge renders icon and initials at exact sizes', (tester) async {
+  group('IconBadge, SegmentedControl, PosFilterChip', () {
+    testWidgets('IconBadge renders icon and initials at exact sizes', (tester) async {
       await tester.pumpWidget(
         _wrap(
           const Row(
             children: <Widget>[
-              AegisIconBadge(icon: Icons.point_of_sale, size: AegisIconBadgeSize.lg),
-              SizedBox(width: AegisSpacing.sm),
-              AegisIconBadge(
+              IconBadge(icon: Icons.point_of_sale, size: IconBadgeSize.lg),
+              SizedBox(width: Spacing.sm),
+              IconBadge(
                 initials: 'SP',
-                shape: AegisIconBadgeShape.circle,
-                size: AegisIconBadgeSize.xl,
-                tone: AegisIconBadgeTone.solidPrimary,
+                shape: IconBadgeShape.circle,
+                size: IconBadgeSize.xl,
+                tone: IconBadgeTone.solidPrimary,
               ),
             ],
           ),
         ),
       );
 
-      expect(tester.getSize(find.byType(AegisIconBadge).first), const Size(48, 48));
-      expect(tester.getSize(find.byType(AegisIconBadge).last), const Size(64, 64));
+      expect(tester.getSize(find.byType(IconBadge).first), const Size(48, 48));
+      expect(tester.getSize(find.byType(IconBadge).last), const Size(64, 64));
       expect(find.text('SP'), findsOneWidget);
     });
 
-    testWidgets('AegisSegmentedControl switches selected option on tap', (tester) async {
+    testWidgets('SegmentedControl switches selected option on tap', (tester) async {
       var selected = 'catalog';
       await tester.pumpWidget(
         _wrap(
           StatefulBuilder(
             builder: (context, setState) {
-              return AegisSegmentedControl<String>(
+              return SegmentedControl<String>(
                 selectedValue: selected,
-                size: AegisSegmentedSize.cashier,
-                options: const <AegisSegmentOption<String>>[
-                  AegisSegmentOption<String>(value: 'catalog', label: 'Catalog', badgeText: '12'),
-                  AegisSegmentOption<String>(value: 'keypad', label: 'Keypad'),
+                size: SegmentedSize.cashier,
+                options: const <SegmentOption<String>>[
+                  SegmentOption<String>(value: 'catalog', label: 'Catalog', badgeText: '12'),
+                  SegmentOption<String>(value: 'keypad', label: 'Keypad'),
                 ],
                 onChanged: (value) => setState(() => selected = value),
               );
@@ -118,17 +118,17 @@ void main() {
       expect(selected, 'keypad');
     });
 
-    testWidgets('AegisFilterChip toggles selection with >= 48dp hit target', (tester) async {
+    testWidgets('PosFilterChip toggles selection with >= 48dp hit target', (tester) async {
       var selected = false;
       await tester.pumpWidget(
         _wrap(
           StatefulBuilder(
             builder: (context, setState) {
-              return AegisFilterChip(
+              return PosFilterChip(
                 label: 'Coffee',
                 selected: selected,
-                size: AegisFilterChipSize.compact,
-                style: AegisFilterChipStyle.highContrastInk,
+                size: PosFilterChipSize.compact,
+                style: PosFilterChipStyle.highContrastInk,
                 onSelected: (next) => setState(() => selected = next),
               );
             },
@@ -136,7 +136,7 @@ void main() {
         ),
       );
 
-      final chipFinder = find.byType(AegisFilterChip);
+      final chipFinder = find.byType(PosFilterChip);
       expect(tester.getSize(chipFinder).height, greaterThanOrEqualTo(48));
 
       await tester.tap(chipFinder);

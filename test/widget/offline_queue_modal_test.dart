@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -18,7 +18,7 @@ void main() {
         var synced = false;
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: Center(
                 child: OfflineQueueModal(
@@ -40,17 +40,17 @@ void main() {
         expect(find.text('Sync Now'), findsOneWidget);
 
         final kpiLabelText = tester.widget<Text>(find.text('Waiting to Sync'));
-        expect(kpiLabelText.style?.fontSize, AegisTypography.labelMd.fontSize);
+        expect(kpiLabelText.style?.fontSize, PosTypography.labelMd.fontSize);
 
         final kpiCountText = tester.widget<Text>(
           find.byKey(const ValueKey<String>('offline-kpi-count')),
         );
-        expect(kpiCountText.style?.fontSize, AegisTypography.headlineMd.fontSize);
+        expect(kpiCountText.style?.fontSize, PosTypography.headlineMd.fontSize);
 
-        final kpiExposureText = tester.widget<AegisCurrencyText>(
+        final kpiExposureText = tester.widget<CurrencyText>(
           find.byKey(const ValueKey<String>('offline-kpi-exposure')),
         );
-        expect(kpiExposureText.style?.fontSize, AegisTypography.headlineMd.fontSize);
+        expect(kpiExposureText.style?.fontSize, PosTypography.headlineMd.fontSize);
 
         for (final banned in const <String>[
           'FIFO',
@@ -93,7 +93,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: OfflineQueueModal(

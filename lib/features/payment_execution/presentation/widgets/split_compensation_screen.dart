@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_callout_banner.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 
 class SplitCompensationScreen extends StatelessWidget {
   const SplitCompensationScreen({
@@ -73,7 +73,7 @@ class SplitCompensationScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
-          child: AegisSurfaceCard(
+          child: SurfaceCard(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +84,7 @@ class SplitCompensationScreen extends StatelessWidget {
                       const Expanded(
                         child: Text(
                           'Split Payment Cancelled',
-                          style: AegisTypography.titleMd,
+                          style: PosTypography.titleMd,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -93,37 +93,37 @@ class SplitCompensationScreen extends StatelessWidget {
                         key: const ValueKey<String>('comp-state-badge'),
                         decoration: BoxDecoration(
                           color: _isRollbackCommitted
-                              ? AegisColors.successContainer
-                              : AegisColors.warningContainer,
-                          borderRadius: AegisRadii.pillRadius,
+                              ? PosColors.successContainer
+                              : PosColors.warningContainer,
+                          borderRadius: Radii.pillRadius,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: AegisSpacing.sm,
-                            vertical: AegisSpacing.xs,
+                            horizontal: Spacing.sm,
+                            vertical: Spacing.xs,
                           ),
                           child: Text(
                             _stateLabel,
-                            style: AegisTypography.labelSm.copyWith(
+                            style: PosTypography.labelSm.copyWith(
                               color: _isRollbackCommitted
-                                  ? AegisColors.onSuccessContainer
-                                  : AegisColors.onWarningContainer,
+                                  ? PosColors.onSuccessContainer
+                                  : PosColors.onWarningContainer,
                             ),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AegisSpacing.md),
-                  AegisCalloutBanner(
+                  const SizedBox(height: Spacing.md),
+                  CalloutBanner(
                     key: const ValueKey<String>('comp-decline-banner'),
-                    tone: AegisCalloutTone.warning,
+                    tone: CalloutTone.warning,
                     title: 'Second Payment Declined',
                     message: _declineMessage,
                     isLiveRegion: true,
                   ),
-                  const SizedBox(height: AegisSpacing.md),
-                  AegisInsetContainer(
+                  const SizedBox(height: Spacing.md),
+                  InsetContainer(
                     hasBorder: true,
                     child: Row(
                       children: <Widget>[
@@ -133,33 +133,29 @@ class SplitCompensationScreen extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 'First Payment · $leg1RailLabel',
-                                style: AegisTypography.titleMd.copyWith(
-                                  color: AegisColors.onSurface,
-                                ),
+                                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: AegisSpacing.xs),
+                              const SizedBox(height: Spacing.xs),
                               Text(
                                 _cardSubtitle,
-                                style: AegisTypography.bodyMd.copyWith(
-                                  color: AegisColors.onSurface,
-                                ),
+                                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: AegisSpacing.sm),
-                        AegisCurrencyText(
+                        const SizedBox(width: Spacing.sm),
+                        CurrencyText(
                           key: const ValueKey<String>('comp-leg1-amount'),
                           amountMinor: leg1AmountMinor,
-                          style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: AegisSpacing.md),
-                  AegisPrimaryButton(
+                  const SizedBox(height: Spacing.md),
+                  PrimaryButton(
                     key: const ValueKey<String>('comp-return-to-cart-btn'),
                     label: _isRollbackCommitted ? 'Return to Cart' : 'Releasing Payment...',
                     onPressed: _isRollbackCommitted ? onReturnToCart : null,

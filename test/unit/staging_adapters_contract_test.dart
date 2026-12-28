@@ -1,14 +1,14 @@
-import 'package:aegistill_mpos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
-import 'package:aegistill_mpos/adapters/gateway/simulated_connectivity_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/simulated_attestation_adapter.dart';
-import 'package:aegistill_mpos/adapters/security/staging_process_lifecycle_adapter.dart';
-import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
+import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
+import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
+import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
+import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
 
 void main() {
   group('SandboxPaymentGatewayAdapter', () {
@@ -91,7 +91,7 @@ void main() {
 
       final clean = await attestation.verifyIntegrity();
       expect(clean.isDeviceTrusted, isTrue);
-      expect(await attestation.verifySupervisorOverrideQr('AEGIS-OVR.SUP1'), isTrue);
+      expect(await attestation.verifySupervisorOverrideQr('POS-OVR.SUP1'), isTrue);
 
       registry.arm(ChaosFaultId.skewDeviceClock);
       final skewed = await attestation.verifyIntegrity();
@@ -101,7 +101,7 @@ void main() {
       final rooted = await attestation.verifyIntegrity();
       expect(rooted.isDeviceTrusted, isFalse);
       expect(rooted.isSimBound, isFalse);
-      expect(await attestation.verifySupervisorOverrideQr('AEGIS-OVR.SUP1'), isFalse);
+      expect(await attestation.verifySupervisorOverrideQr('POS-OVR.SUP1'), isFalse);
 
       await attestation.dispose();
       await registry.dispose();

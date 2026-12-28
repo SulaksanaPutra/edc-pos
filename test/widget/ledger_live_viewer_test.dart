@@ -1,8 +1,8 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/features/chaos_console/application/live_ledger_row.dart';
-import 'package:aegistill_mpos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
+import 'package:pos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -44,7 +44,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: AegisTheme.light,
+            theme: PosTheme.light,
             home: Scaffold(
               body: LedgerLiveViewer(
                 ledgerHeadSequence: 3,
@@ -85,7 +85,7 @@ void main() {
   testWidgets('renders empty state and unbalanced copy clearly', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: LedgerLiveViewer(
             ledgerHeadSequence: 0,
@@ -106,7 +106,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AegisTheme.light,
+        theme: PosTheme.light,
         home: Scaffold(
           body: LedgerLiveViewer(
             ledgerHeadSequence: 1,

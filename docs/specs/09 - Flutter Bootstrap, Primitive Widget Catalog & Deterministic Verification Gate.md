@@ -1,9 +1,9 @@
-**AegisTill Self-Healing Enterprise mPOS & EDC Orchestration Engine**\
+**POS Self-Healing Enterprise mPOS & EDC Orchestration Engine**\
 *Target Platforms: 10-inch Countertop Tablet Landscape (1180x820) & Handheld Smart EDC Portrait (390x844 · PAX A920 / Sunmi V2s)*
 
 # Executive Summary
 
-This document is the authoritative engineering bootstrap and enforcement contract for implementing AegisTill mPOS in Flutter so an AI coding agent or human engineer can build the entire 26-screen system with 1:1 visual fidelity, zero cross-screen drift, and mathematically verified financial invariants. It synthesizes the Apple HIG Design System (Doc 00), all Stitch screen specs (Docs 01-06), the Drift/SQLCipher WAL & FSM Blueprint (Doc 07), the Sandbox HAL Integration Guide (Doc 08), and a 3-tier deterministic verification gate modeled after [SulaksanaPutra/expense-app](https://github.com/SulaksanaPutra/expense-app) and adapted natively to Flutter/Dart.
+This document is the authoritative engineering bootstrap and enforcement contract for implementing POS in Flutter so an AI coding agent or human engineer can build the entire 26-screen system with 1:1 visual fidelity, zero cross-screen drift, and mathematically verified financial invariants. It synthesizes the Apple HIG Design System (Doc 00), all Stitch screen specs (Docs 01-06), the Drift/SQLCipher WAL & FSM Blueprint (Doc 07), the Sandbox HAL Integration Guide (Doc 08), and a 3-tier deterministic verification gate modeled after [SulaksanaPutra/expense-app](https://github.com/SulaksanaPutra/expense-app) and adapted natively to Flutter/Dart.
 
 Part 1: Step-by-Step Flutter Project Bootstrap
 
@@ -27,9 +27,9 @@ Run these commands in order to scaffold the repository with strict flavor isolat
 
 fvm use 3.27.4 --force
 
-fvm flutter create --org com.aegistill --platforms=android,ios,web aegistill_mpos
+fvm flutter create --org com.pos --platforms=android,ios,web pos
 
-cd aegistill_mpos
+cd pos
 
 \# 2. Scaffold Hexagonal + Feature-First directories
 
@@ -116,7 +116,7 @@ run: testMain,
 
 Future\<void\> \_loadAppFonts() async {
 
-final inter = FontLoader('AegisSans')
+final inter = FontLoader('PosSans')
 
 ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
 
@@ -126,7 +126,7 @@ final inter = FontLoader('AegisSans')
 
 ..addFont(rootBundle.load('assets/fonts/Inter-Bold.ttf'));
 
-final mono = FontLoader('AegisMono')
+final mono = FontLoader('PosMono')
 
 ..addFont(rootBundle.load('assets/fonts/JetBrainsMono-Regular.ttf'))
 
@@ -138,21 +138,21 @@ await Future.wait(\[inter.load(), mono.load()\]);
 
 # 1.6 ThemeData Hardening (Eliminating Material 3 Visual Drift)
 
-Material 3 (useMaterial3: true) adds unwanted purple surfaceTintColor, elevated drop shadows, and oversized tap padding that break the Apple HIG flat aesthetic. Lock lib/core/theme/aegistill_theme.dart with:
+Material 3 (useMaterial3: true) adds unwanted purple surfaceTintColor, elevated drop shadows, and oversized tap padding that break the Apple HIG flat aesthetic. Lock lib/core/theme/theme.dart with:
 
-- scaffoldBackgroundColor: AegisColors.canvas (#F5F5F7)
+- scaffoldBackgroundColor: PosColors.canvas (#F5F5F7)
 
-- cardTheme: CardThemeData(color: AegisColors.surface, surfaceTintColor: Colors.transparent, elevation: 0, shape: RoundedRectangleBorder(borderRadius: AegisRadii.card, side: BorderSide(color: AegisColors.border, width: 1)))
+- cardTheme: CardThemeData(color: PosColors.surface, surfaceTintColor: Colors.transparent, elevation: 0, shape: RoundedRectangleBorder(borderRadius: Radii.card, side: BorderSide(color: PosColors.border, width: 1)))
 
-- dialogTheme and bottomSheetTheme: surfaceTintColor: Colors.transparent, backgroundColor: AegisColors.surface
+- dialogTheme and bottomSheetTheme: surfaceTintColor: Colors.transparent, backgroundColor: PosColors.surface
 
 - materialTapTargetSize: MaterialTapTargetSize.shrinkWrap (touch targets are explicitly sized to 48-56dp inside our primitives)
 
 Part 2: Complete Design Token & Layout Constraint Specification
 
-All visual values MUST live exclusively in lib/core/theme/aegistill_tokens.dart (exposed via ThemeExtension\<AegisTokens\>). Direct hex literals or Colors.\* in feature screens are blocked by Gate TOK-01.
+All visual values MUST live exclusively in lib/core/theme/tokens.dart (exposed via ThemeExtension\<PosTokens\>). Direct hex literals or Colors.\* in feature screens are blocked by Gate TOK-01.
 
-# 2.1 Color Token Table (AegisColors)
+# 2.1 Color Token Table (PosColors)
 
 | Token Category | Dart Constant | Hex Value | Strict Usage Rule |
 |----|----|----|----|
@@ -173,11 +173,11 @@ All visual values MUST live exclusively in lib/core/theme/aegistill_tokens.dart 
 | Warning | warning / warningSoft / warningInk | \#FF9500 / \#FFF7ED / \#9A3412 | Exception pill, 1C Boot Recovery header, 3C Timeout Recovery, 4B Printer Fault, 6A Staging Guard (#FFFBEB / \#FDE68A / \#92400E), Chaos Switch ON (#F59E0B) |
 | Critical | critical / criticalSoft / criticalInk | \#FF3B30 / \#FEF2F2 / \#991B1B | 1D PIN Lockout, 3D Leg 2 Declined, 5A Reversal Pending, 5C Refund CTA, Reset Sandbox DB |
 
-# 2.2 Typography & Numeric Constraints (AegisTypography)
+# 2.2 Typography & Numeric Constraints (PosTypography)
 
-- **Primary Font Family**: AegisSans (SF Pro Display/Text on iOS/macOS, bundled Inter on Android/Test).
+- **Primary Font Family**: PosSans (SF Pro Display/Text on iOS/macOS, bundled Inter on Android/Test).
 
-- **Monospace Font Family**: AegisMono (SF Mono / JetBrains Mono) — strictly restricted to Order IDs (#ORD-4092), RRN, Auth codes, Terminal IDs (AGT-9942), Double-Entry Ledger rows, and Screen 06A/06B inspector panes.
+- **Monospace Font Family**: PosMono (SF Mono / JetBrains Mono) — strictly restricted to Order IDs (#ORD-4092), RRN, Auth codes, Terminal IDs (AGT-9942), Double-Entry Ledger rows, and Screen 06A/06B inspector panes.
 
 - **Tabular Figures Rule**: Every currency amount (Rp XX.XXX), quantity counter, timestamp, and countdown timer MUST set fontFeatures: const \[FontFeature.tabularFigures()\].
 
@@ -203,7 +203,7 @@ All visual values MUST live exclusively in lib/core/theme/aegistill_tokens.dart 
 
 - **Spacing Grid**: Strict 4pt base scale (xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24).
 
-- **Corner Radii (AegisRadii)**:
+- **Corner Radii (Radii)**:
 
   - sheet: 20dp (Centered modals 1C, 2B, 2G, 2H, 3C, 4C, slide-over drawer leading edge 2F)
 
@@ -249,49 +249,49 @@ Every single visual element across all 26 Stitch screens (plus added Cash Tender
 
 | \# | Widget Class & File Path | Key Props / API | Visual Spec & States | Used On Screens |
 |----|----|----|----|----|
-| 1 | AegisSurfaceCard(aegis_surface_card.dart) | child, padding, radius (default 16), borderColor, backgroundColor, onTap | \#FFFFFF fill, 1px \#E5E5EA hairline, zero M3 tint, optional press ripple | All (01-06) |
-| 2 | AegisInsetContainer(aegis_inset_container.dart) | child, padding, radius (default 12), bordered | \#F2F2F7 fill, optional 0.5px \#E5E5EA stroke | 01A, 01B, 02B, 02E, 02H, 04C, 05C |
-| 3 | AegisPrimaryButton(aegis_primary_button.dart) | label, icon, onPressed, isLoading, isLocked, height (default 50) | \#0071E3 fill, white bold text, radius 12/14, 50% opacity when disabled, spinner when loading | 01A, 01C, 02A, 02B, 02E, 02F, 02G, 03B, 03E, 04A, 04B, 05A, 05D |
-| 4 | AegisSecondaryButton(aegis_secondary_button.dart) | label, icon, iconColor, onPressed, height (default 44), isLocked | \#FFFFFF fill, 1px \#E5E5EA border, \#1D1D1F text; muted \#F9FAFB + lock icon when isLocked | 01D, 02A, 03A, 03C, 04A, 04B, 06A, 06B |
-| 5 | AegisDestructiveButton(aegis_destructive_button.dart) | label, variant (solid \| outlined \| tonal \| textOnly), onPressed | Solid \#FF3B30 (05C), Outlined \#FF3B3033 (05A), Tonal \#FEE2E2 (06A), Text-only \#FF3B30 (02F) | 02F, 05A, 05C, 06A, 06B |
-| 6 | AegisStatusPill(aegis_status_pill.dart) | label, tone (ready \| warning \| critical \| offline \| info \| neutral), leadingIcon, showChevron, onTap | 999px pill, 6px semantic dot, tabular text; supports interactive tap for diagnostics/offline/exceptions | 01A, 02A-02I, 04A-04C, 05A-05D, 06A |
-| 7 | AegisCountBadge(aegis_count_badge.dart) | label, tone (blueSoft \| neutral \| amber \| greenSoft) | Compact 999px pill: \#E8F2FD/#0071E3 ("4 items"), \#F2F2F7 ("Held (2)"), \#FEF3C7 (exception count) | 02A, 02F, 02G, 02I |
-| 8 | AegisIconBadge(aegis_icon_badge.dart) | icon, size (36 \| 44 \| 48 \| 64), tone (blueSoft \| greenSoft \| redSoft \| solidBlue), circular | Rounded 12px or circular icon container for store badge, catalog tiles, tender cards, confirmation check, lockout | 01A, 01D, 02A, 02B, 02H, 02I, 03A, 03D, 04A |
-| 9 | AegisSegmentedControl\<T\>(aegis_segmented_control.dart) | segments, selected, onChanged, trackColor (#F2F2F7 \| \#E5E5EA) | Sliding pure-white active pill with subtle shadow (0 1px 3px rgba(0,0,0,0.12)), 40px height | 02A/02E, 04A, 04C, 05A-05D, 06A/06B |
-| 10 | AegisFilterChip(aegis_filter_chip.dart) | label, icon, selected, activeStyle (blueSoft \| charcoal), onTap | 999px pill; blueSoft (#E8F2FD + \#0071E3 border) on Register 02A, charcoal (#1D1D1F) on History 05B | 02A, 05B |
-| 11 | AegisCurrencyText(aegis_currency_text.dart) | amountMinor (int ONLY), style, showSign, color | Formats integer IDR (Rp 163.836 / -Rp 16.400) with mandatory tabularFigures(); rejects double at compile time | All (01-06) |
-| 12 | AegisQtyStepper(aegis_qty_stepper.dart) | quantity, onIncrement, onDecrement | Pill container \#F2F2F7 with 1px \#E5E5EA, circular - / + buttons (40-44dp hit zone), bold tabular count | 02A-02I |
-| 13 | AegisSearchField(aegis_search_field.dart) | controller, placeholder, onChanged, onScanTap | 44dp height, \#FFFFFF fill, 1px \#E5E5EA, radius 12, leading search icon, optional trailing \#0071E3 barcode button | 02A, 05B |
-| 14 | AegisNumericKeypad(aegis_numeric_keypad.dart) | mode (pinCircular \| currencyGrid), randomizeDigits, onDigit, onClear, onBackspace, onTripleZero | 3x4 tactile grid; 64x64 circular keys (01A) or 56dp rounded-12 keys with 000 (02E) | 01A, 02E |
-| 15 | AegisPinDots(aegis_pin_dots.dart) | length (default 6), filledCount, hasError | 6 circular 12px dots (#1D1D1F filled, \#C7C7CC hollow); shake + red tint on error | 01A |
-| 16 | AegisIosSwitch(aegis_ios_switch.dart) | value, onChanged, activeColor (default \#F59E0B), semanticLabel | 44x26dp iOS-style switch with smooth thumb translation for Chaos Fault injectors | 06A, 06B |
-| 17 | AegisSettingsGroup & AegisKeyValueRow(aegis_settings_group.dart) | sectionHeader, children, label, value, leadingIcon, trailing, isMonoValue | Apple Settings grouped card with uppercase 11px header and 0.5px row dividers | 01B, 01C, 02C, 05C, 06A |
-| 18 | AegisCalloutBanner(aegis_callout_banner.dart) | title, message, tone (amber \| green \| red \| blue), actions, icon | Rounded 10-14dp semantic container for inline alerts, printer recovery, EOD clearance, and Staging Guard | 01C, 02D, 02G, 04B, 05D, 06A, 06B |
-| 19 | AegisQrCanvas(aegis_qr_canvas.dart) | payload, size (160 \| 240), centerBadgeLabel | Pure-white 24px quiet zone + crisp high-contrast vector QR code (qr_flutter) | 01D (override), 03B (QRIS), 04A (receipt) |
-| 20 | AegisCountdownBadge(aegis_countdown_badge.dart) | remainingDuration, prefix, tone (red \| amber), size (pill \| hero) | Monotonic-clock-driven MM:SS tabular display; pill (03B "Expires in 04:42") or 44pt hero (01D "04:59") | 01D, 03B |
+| 1 | SurfaceCard(surface_card.dart) | child, padding, radius (default 16), borderColor, backgroundColor, onTap | \#FFFFFF fill, 1px \#E5E5EA hairline, zero M3 tint, optional press ripple | All (01-06) |
+| 2 | InsetContainer(inset_container.dart) | child, padding, radius (default 12), bordered | \#F2F2F7 fill, optional 0.5px \#E5E5EA stroke | 01A, 01B, 02B, 02E, 02H, 04C, 05C |
+| 3 | PrimaryButton(primary_button.dart) | label, icon, onPressed, isLoading, isLocked, height (default 50) | \#0071E3 fill, white bold text, radius 12/14, 50% opacity when disabled, spinner when loading | 01A, 01C, 02A, 02B, 02E, 02F, 02G, 03B, 03E, 04A, 04B, 05A, 05D |
+| 4 | SecondaryButton(secondary_button.dart) | label, icon, iconColor, onPressed, height (default 44), isLocked | \#FFFFFF fill, 1px \#E5E5EA border, \#1D1D1F text; muted \#F9FAFB + lock icon when isLocked | 01D, 02A, 03A, 03C, 04A, 04B, 06A, 06B |
+| 5 | DestructiveButton(destructive_button.dart) | label, variant (solid \| outlined \| tonal \| textOnly), onPressed | Solid \#FF3B30 (05C), Outlined \#FF3B3033 (05A), Tonal \#FEE2E2 (06A), Text-only \#FF3B30 (02F) | 02F, 05A, 05C, 06A, 06B |
+| 6 | StatusPill(status_pill.dart) | label, tone (ready \| warning \| critical \| offline \| info \| neutral), leadingIcon, showChevron, onTap | 999px pill, 6px semantic dot, tabular text; supports interactive tap for diagnostics/offline/exceptions | 01A, 02A-02I, 04A-04C, 05A-05D, 06A |
+| 7 | CountBadge(count_badge.dart) | label, tone (blueSoft \| neutral \| amber \| greenSoft) | Compact 999px pill: \#E8F2FD/#0071E3 ("4 items"), \#F2F2F7 ("Held (2)"), \#FEF3C7 (exception count) | 02A, 02F, 02G, 02I |
+| 8 | IconBadge(icon_badge.dart) | icon, size (36 \| 44 \| 48 \| 64), tone (blueSoft \| greenSoft \| redSoft \| solidBlue), circular | Rounded 12px or circular icon container for store badge, catalog tiles, tender cards, confirmation check, lockout | 01A, 01D, 02A, 02B, 02H, 02I, 03A, 03D, 04A |
+| 9 | SegmentedControl\<T\>(segmented_control.dart) | segments, selected, onChanged, trackColor (#F2F2F7 \| \#E5E5EA) | Sliding pure-white active pill with subtle shadow (0 1px 3px rgba(0,0,0,0.12)), 40px height | 02A/02E, 04A, 04C, 05A-05D, 06A/06B |
+| 10 | PosFilterChip(filter_chip.dart) | label, icon, selected, activeStyle (blueSoft \| charcoal), onTap | 999px pill; blueSoft (#E8F2FD + \#0071E3 border) on Register 02A, charcoal (#1D1D1F) on History 05B | 02A, 05B |
+| 11 | CurrencyText(currency_text.dart) | amountMinor (int ONLY), style, showSign, color | Formats integer IDR (Rp 163.836 / -Rp 16.400) with mandatory tabularFigures(); rejects double at compile time | All (01-06) |
+| 12 | QtyStepper(qty_stepper.dart) | quantity, onIncrement, onDecrement | Pill container \#F2F2F7 with 1px \#E5E5EA, circular - / + buttons (40-44dp hit zone), bold tabular count | 02A-02I |
+| 13 | SearchField(search_field.dart) | controller, placeholder, onChanged, onScanTap | 44dp height, \#FFFFFF fill, 1px \#E5E5EA, radius 12, leading search icon, optional trailing \#0071E3 barcode button | 02A, 05B |
+| 14 | NumericKeypad(numeric_keypad.dart) | mode (pinCircular \| currencyGrid), randomizeDigits, onDigit, onClear, onBackspace, onTripleZero | 3x4 tactile grid; 64x64 circular keys (01A) or 56dp rounded-12 keys with 000 (02E) | 01A, 02E |
+| 15 | PinDots(pin_dots.dart) | length (default 6), filledCount, hasError | 6 circular 12px dots (#1D1D1F filled, \#C7C7CC hollow); shake + red tint on error | 01A |
+| 16 | IosSwitch(ios_switch.dart) | value, onChanged, activeColor (default \#F59E0B), semanticLabel | 44x26dp iOS-style switch with smooth thumb translation for Chaos Fault injectors | 06A, 06B |
+| 17 | SettingsGroup & KeyValueRow(settings_group.dart) | sectionHeader, children, label, value, leadingIcon, trailing, isMonoValue | Apple Settings grouped card with uppercase 11px header and 0.5px row dividers | 01B, 01C, 02C, 05C, 06A |
+| 18 | CalloutBanner(callout_banner.dart) | title, message, tone (amber \| green \| red \| blue), actions, icon | Rounded 10-14dp semantic container for inline alerts, printer recovery, EOD clearance, and Staging Guard | 01C, 02D, 02G, 04B, 05D, 06A, 06B |
+| 19 | QrCanvas(qr_canvas.dart) | payload, size (160 \| 240), centerBadgeLabel | Pure-white 24px quiet zone + crisp high-contrast vector QR code (qr_flutter) | 01D (override), 03B (QRIS), 04A (receipt) |
+| 20 | CountdownBadge(countdown_badge.dart) | remainingDuration, prefix, tone (red \| amber), size (pill \| hero) | Monotonic-clock-driven MM:SS tabular display; pill (03B "Expires in 04:42") or 44pt hero (01D "04:59") | 01D, 03B |
 
 # 3.2 Composite Domain Components & Overlays (lib/core/ui/overlays/ & Feature Widgets)
 
 | \# | Component Class & Path | Role & Composition | Responsive & Behavioral Rules | Used On Screens |
 |----|----|----|----|----|
-| 21 | AegisModalSheet(core/ui/overlays/aegis_modal_sheet.dart) | Frosted-glass dimmed dialog (480-640dp, radius 20) with header/body/footer | Supports isDismissible: false + PopScope(canPop: false) for blocking 01C Boot Recovery & 03C Timeout Recovery; becomes bottom sheet on 390px | 01B, 01C, 01D (QR), 02B, 02D, 02G, 02H, 03C, 04B (printer), 04C |
-| 22 | AegisSlideOverDrawer(core/ui/overlays/aegis_slide_over_drawer.dart) | Right-anchored 440-480dp full-height sheet (20px left radius) | Adapts to full-screen navigation push on 390px portrait | 02F (Held Orders), 05C (Transaction Detail) |
-| 23 | AegisAnchoredPopover(core/ui/overlays/aegis_anchored_popover.dart) | 310-320dp floating overlay anchored to trigger widget with caret | Dismisses on outside tap; zero full-screen blur scrim | 02C (Tax/Ledger Details), 02I (Cashier Menu) |
-| 24 | AegisTopStatusBar(core/ui/layout/aegis_top_status_bar.dart) | Unified top bar supporting 3 variants: registerFloating, minimalNav, stagingGuard | Reads SessionContext & live peripheral/exception BLoCs; stagingGuard ALWAYS includes ← Register button | All (01-06) |
-| 25 | AegisProductTile(features/pos_register/.../product_tile.dart) | Catalog grid card (AegisSurfaceCard + AegisIconBadge + SKU tag + AegisCurrencyText) | 3-column grid on tablet, 2-column grid on handheld; \>= 112dp height | 02A |
-| 26 | AegisCartPanel(features/pos_register/.../cart_panel.dart) | Header (Current Order, AegisCountBadge, Held (n), Order ID, Clear), line items, discount toggle, financial summary, action footer | Right 38% pane on tablet; 64dp sticky bottom dock + 90% bottom sheet on 390px | 02A-02I |
-| 27 | AegisSagaStepper(features/payment_execution/.../saga_stepper.dart) | Multi-leg split-tender status pills (Paid, Authorizing, Releasing Hold..., Declined) | Horizontal row on tablet; stacked 2-row capsules on 390px; previous legs non-interactive | 03A, 03B (when split), 03D |
-| 28 | AegisPaymentHeroCard(features/payment_execution/.../payment_hero_card.dart) | Centered 540-560dp card (24px radius) switching between EDC pulse (03A), Dynamic QRIS (03B), Saga Compensation checklist (03D), and Cash Tender calculator (03E) | Hard-locks Cancel button during READING_CHIP and AUTHORIZING FSM states | 03A, 03B, 03D, 03E |
-| 29 | AegisDoubleEntryLedgerTable(core/ui/primitives/aegis_ledger_table.dart) | Balanced DR/CR monospace audit table with IDR AegisCurrencyText, status pill, and hash | Wrapped in SingleChildScrollView(scrollDirection: Axis.horizontal) so Cryptographic Hash never clips; light-mode surface on 06B | 02C (disclosure), 05C, 06B |
-| 30 | AegisFsmLogStream(features/chaos_console/.../fsm_log_stream.dart) | Light-mode monospaced live tail log viewer (#F9FAFB canvas, semantic amber/blue/green rows, LIVE TAIL (100ms) badge) | Enforces PanMasker.sanitize() on every line before render so PAN/PIN/Track-2 never appear | 06A |
+| 21 | ModalSheet(core/ui/overlays/modal_sheet.dart) | Frosted-glass dimmed dialog (480-640dp, radius 20) with header/body/footer | Supports isDismissible: false + PopScope(canPop: false) for blocking 01C Boot Recovery & 03C Timeout Recovery; becomes bottom sheet on 390px | 01B, 01C, 01D (QR), 02B, 02D, 02G, 02H, 03C, 04B (printer), 04C |
+| 22 | SlideOverDrawer(core/ui/overlays/slide_over_drawer.dart) | Right-anchored 440-480dp full-height sheet (20px left radius) | Adapts to full-screen navigation push on 390px portrait | 02F (Held Orders), 05C (Transaction Detail) |
+| 23 | AnchoredPopover(core/ui/overlays/anchored_popover.dart) | 310-320dp floating overlay anchored to trigger widget with caret | Dismisses on outside tap; zero full-screen blur scrim | 02C (Tax/Ledger Details), 02I (Cashier Menu) |
+| 24 | TopStatusBar(core/ui/layout/top_status_bar.dart) | Unified top bar supporting 3 variants: registerFloating, minimalNav, stagingGuard | Reads SessionContext & live peripheral/exception BLoCs; stagingGuard ALWAYS includes ← Register button | All (01-06) |
+| 25 | ProductTile(features/pos_register/.../product_tile.dart) | Catalog grid card (SurfaceCard + IconBadge + SKU tag + CurrencyText) | 3-column grid on tablet, 2-column grid on handheld; \>= 112dp height | 02A |
+| 26 | CartPanel(features/pos_register/.../cart_panel.dart) | Header (Current Order, CountBadge, Held (n), Order ID, Clear), line items, discount toggle, financial summary, action footer | Right 38% pane on tablet; 64dp sticky bottom dock + 90% bottom sheet on 390px | 02A-02I |
+| 27 | SagaStepper(features/payment_execution/.../saga_stepper.dart) | Multi-leg split-tender status pills (Paid, Authorizing, Releasing Hold..., Declined) | Horizontal row on tablet; stacked 2-row capsules on 390px; previous legs non-interactive | 03A, 03B (when split), 03D |
+| 28 | PaymentHeroCard(features/payment_execution/.../payment_hero_card.dart) | Centered 540-560dp card (24px radius) switching between EDC pulse (03A), Dynamic QRIS (03B), Saga Compensation checklist (03D), and Cash Tender calculator (03E) | Hard-locks Cancel button during READING_CHIP and AUTHORIZING FSM states | 03A, 03B, 03D, 03E |
+| 29 | DoubleEntryLedgerTable(core/ui/primitives/ledger_table.dart) | Balanced DR/CR monospace audit table with IDR CurrencyText, status pill, and hash | Wrapped in SingleChildScrollView(scrollDirection: Axis.horizontal) so Cryptographic Hash never clips; light-mode surface on 06B | 02C (disclosure), 05C, 06B |
+| 30 | FsmLogStream(features/chaos_console/.../fsm_log_stream.dart) | Light-mode monospaced live tail log viewer (#F9FAFB canvas, semantic amber/blue/green rows, LIVE TAIL (100ms) badge) | Enforces PanMasker.sanitize() on every line before render so PAN/PIN/Track-2 never appear | 06A |
 
 Part 4: Opinionated Architecture, Folder Structure, File Naming & Layering Rules
 
 # 4.1 Chosen Architectural Pattern & Rationale
 
-AegisTill adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, combining Flutter's official Separation-of-Concerns architecture guide ([Flutter App Architecture Guide](https://docs.flutter.dev/app-architecture/guide)) with the Hexagonal WAL/FSM topology mandated in Specs 00, 07, and 08.
+POS adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, combining Flutter's official Separation-of-Concerns architecture guide ([Flutter App Architecture Guide](https://docs.flutter.dev/app-architecture/guide)) with the Hexagonal WAL/FSM topology mandated in Specs 00, 07, and 08.
 
-**Why this exact pattern is mandatory for AegisTill:**
+**Why this exact pattern is mandatory for POS:**
 
 6.  **Hardware & Gateway Decoupling (Hexagonal Ports & Adapters)**: The business core (Write-Ahead Log + Monotonic FSM + Saga Coordinator) must run identically on a PAX A920 Smart EDC (AIDL), a countertop iPad (TCP/BLE companion), a Staging Mock HAL, and headless CI tests. Keeping lib/domain/ and lib/ports/ 100% pure Dart (zero flutter/material.dart, zero drift, zero dio) guarantees that every one of the 19 edge failure modes can be property-tested in milliseconds without touching hardware.
 
@@ -303,11 +303,11 @@ AegisTill adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, 
 
 # 4.2 Authoritative Folder Structure
 
-aegistill_mpos/
+pos/
 
 ├── AGENTS.md \# Machine-readable agent contract (verified for drift by ARCH-08)
 
-├── pubspec.yaml \# Locked dependency stack + bundled AegisSans & AegisMono fonts
+├── pubspec.yaml \# Locked dependency stack + bundled PosSans & PosMono fonts
 
 ├── analysis_options.yaml \# very_good_analysis + custom strict rules + import_lint
 
@@ -317,15 +317,15 @@ AegisTill adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, 
 
 │ ├── main_production.dart \# Production composition root (ENABLE_CHAOS=false, zero chaos imports)
 
-│ ├── app.dart \# Root MaterialApp.router wired with AegisTheme & GoRouter
+│ ├── app.dart \# Root MaterialApp.router wired with PosTheme & GoRouter
 
 │ ├── core/
 
 │ │ ├── theme/
 
-│ │ │ ├── aegistill_tokens.dart \# SINGLE source of truth for all colors, typography, radii, spacing
+│ │ │ ├── tokens.dart \# SINGLE source of truth for all colors, typography, radii, spacing
 
-│ │ │ └── aegistill_theme.dart \# Hardened ThemeData (M3 surfaceTintColor: transparent, elevation: 0)
+│ │ │ └── theme.dart \# Hardened ThemeData (M3 surfaceTintColor: transparent, elevation: 0)
 
 │ │ ├── clock/
 
@@ -337,7 +337,7 @@ AegisTill adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, 
 
 │ │ ├── errors/
 
-│ │ │ └── aegis_failure.dart \# Sealed Failure hierarchy (HardwareFault, TimeoutUnknown, LedgerDrift)
+│ │ │ └── failure.dart \# Sealed Failure hierarchy (HardwareFault, TimeoutUnknown, LedgerDrift)
 
 │ │ ├── utils/
 
@@ -355,11 +355,11 @@ AegisTill adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, 
 
 │ │ └── ui/
 
-│ │ ├── primitives/ \# 20 pure atomic widgets (AegisSurfaceCard, AegisCurrencyText, etc.)
+│ │ ├── primitives/ \# 20 pure atomic widgets (SurfaceCard, CurrencyText, etc.)
 
-│ │ ├── overlays/ \# AegisModalSheet, AegisSlideOverDrawer, AegisAnchoredPopover
+│ │ ├── overlays/ \# ModalSheet, SlideOverDrawer, AnchoredPopover
 
-│ │ └── layout/ \# AegisTopStatusBar, AegisResponsiveScaffold (1180x820 vs 390x844)
+│ │ └── layout/ \# TopStatusBar, ResponsiveScaffold (1180x820 vs 390x844)
 
 │ ├── domain/ \# 100% PURE DART (zero Flutter, Drift, Dio, or Adapter imports)
 
@@ -413,7 +413,7 @@ AegisTill adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, 
 
 ├── test/
 
-│ ├── flutter_test_config.dart \# Global FontLoader (AegisSans + AegisMono) + Alchemist config
+│ ├── flutter_test_config.dart \# Global FontLoader (PosSans + PosMono) + Alchemist config
 
 │ ├── unit/ \# Pure domain, Banker's rounding, FSM monotonic & PBT (glados) tests
 
@@ -511,14 +511,14 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart
 
 | Rule ID | Tier | Verifier | Deterministic Enforcement Rule & Anti-Gaming Note |
 |----|----|----|----|
-| TOK-01 | 1 | verify_no_hardcoded_colors.dart | Zero Color(0x...), Color.fromARGB(...), Color.fromRGBO(...), or Colors.\<name\> literals outside lib/core/theme/aegistill_tokens.dart and aegistill_theme.dart (exception: Colors.transparent). |
-| TOK-02 | 1 | verify_no_hardcoded_radii.dart | Zero BorderRadius.circular(\<num\>) or Radius.circular(\<num\>) outside aegistill_tokens.dart and lib/core/ui/primitives/. Feature screens MUST use AegisRadii.\*. |
-| TOK-03 | 1 | verify_typography_tokens.dart | Zero raw TextStyle(fontSize: ...) declarations in lib/features/\*\*; screens MUST reference AegisTypography.\* or Theme.of(context).textTheme. |
-| TOK-04 | 1 | verify_tabular_numerals.dart | Every currency display MUST use AegisCurrencyText; every timer/counter style MUST declare FontFeature.tabularFigures(). |
-| TOK-05 | 1 | verify_m3_surface_tint.dart | aegistill_theme.dart MUST explicitly set surfaceTintColor: Colors.transparent and elevation: 0 on CardThemeData, DialogThemeData, and BottomSheetThemeData. |
-| TOK-06 | 1 | verify_touch_targets.dart | Widget test & static AST check confirming all primary cashier buttons (AegisPrimaryButton, AegisProductTile, AegisNumericKeypad keys) enforce minHeight \>= 48.0. |
+| TOK-01 | 1 | verify_no_hardcoded_colors.dart | Zero Color(0x...), Color.fromARGB(...), Color.fromRGBO(...), or Colors.\<name\> literals outside lib/core/theme/tokens.dart and theme.dart (exception: Colors.transparent). |
+| TOK-02 | 1 | verify_no_hardcoded_radii.dart | Zero BorderRadius.circular(\<num\>) or Radius.circular(\<num\>) outside tokens.dart and lib/core/ui/primitives/. Feature screens MUST use Radii.\*. |
+| TOK-03 | 1 | verify_typography_tokens.dart | Zero raw TextStyle(fontSize: ...) declarations in lib/features/\*\*; screens MUST reference PosTypography.\* or Theme.of(context).textTheme. |
+| TOK-04 | 1 | verify_tabular_numerals.dart | Every currency display MUST use CurrencyText; every timer/counter style MUST declare FontFeature.tabularFigures(). |
+| TOK-05 | 1 | verify_m3_surface_tint.dart | theme.dart MUST explicitly set surfaceTintColor: Colors.transparent and elevation: 0 on CardThemeData, DialogThemeData, and BottomSheetThemeData. |
+| TOK-06 | 1 | verify_touch_targets.dart | Widget test & static AST check confirming all primary cashier buttons (PrimaryButton, ProductTile, NumericKeypad keys) enforce minHeight \>= 48.0. |
 | TOK-07 | 1 | verify_copy_hygiene.dart | Zero em-dash characters (—) in any user-facing string literal under lib/ (Anti-Slop Rule R-02); zero USD (\$) currency literals anywhere in lib/ (including Screen 06B). |
-| TOK-08 | 1 | verify_light_mode_06.dart | Confirms features/chaos_console/ uses light-mode inspector tokens (AegisColors.surface / AegisColors.surfaceSubtle), includes a ← Register navigation control, and wraps the 06B ledger table in horizontal scroll protection. |
+| TOK-08 | 1 | verify_light_mode_06.dart | Confirms features/chaos_console/ uses light-mode inspector tokens (PosColors.surface / PosColors.surfaceSubtle), includes a ← Register navigation control, and wraps the 06B ledger table in horizontal scroll protection. |
 
 ## C. Financial, Currency, FSM & Clock Invariants (verifications/checklists/financial-invariants.yaml)
 
@@ -594,7 +594,7 @@ tier: 1
 
 verifier: verify_no_hardcoded_colors
 
-question: "Are all UI screens and components free of hardcoded Color(0x...) or Colors.\* literals outside aegistill_tokens.dart?"
+question: "Are all UI screens and components free of hardcoded Color(0x...) or Colors.\* literals outside tokens.dart?"
 
 evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_no_hardcoded_colors.dart"
 
@@ -632,7 +632,7 @@ anti_gaming_note: "Scans lib/features/\*\* including Screen 06B Double-Entry Led
 
 # 5.5 Recommended AI Agent Build Order (With Mandatory Gate Checkpoints)
 
-12. **Milestone 0 (Bootstrap & Gate First)**: Scaffold folders, lock pubspec.yaml, bundle fonts, write aegistill_tokens.dart + aegistill_theme.dart + verifications/tier1/\*\*. Run verify_self_test.dart -\> MUST pass before writing any screen.
+12. **Milestone 0 (Bootstrap & Gate First)**: Scaffold folders, lock pubspec.yaml, bundle fonts, write tokens.dart + theme.dart + verifications/tier1/\*\*. Run verify_self_test.dart -\> MUST pass before writing any screen.
 
 13. **Milestone 1 (Core Primitives)**: Build all 20 primitives in lib/core/ui/primitives/ + 3 overlays in lib/core/ui/overlays/ with Alchemist golden tests. Run --aspect=design-tokens -\> MUST pass.
 

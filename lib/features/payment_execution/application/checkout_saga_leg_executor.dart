@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/fsm/payment_leg_fsm.dart';
-import 'package:aegistill_mpos/ports/edc_driver_port.dart';
-import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/payment_gateway_port.dart';
 
 final class CheckoutSagaLegExecutor {
   const CheckoutSagaLegExecutor({

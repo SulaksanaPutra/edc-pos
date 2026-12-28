@@ -1,16 +1,16 @@
-import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_countdown_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_ledger_table.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_qr_canvas.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/countdown_badge.dart';
+import 'package:pos/core/ui/primitives/ledger_table.dart';
+import 'package:pos/core/ui/primitives/qr_canvas.dart';
 
 void main() {
   const sampleHash = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
 
-  const sampleRows = <AegisLedgerEntryRow>[
-    AegisLedgerEntryRow(
+  const sampleRows = <LedgerEntryRow>[
+    LedgerEntryRow(
       sequence: 1,
       debitAccount: '1020-MERCHANT_CLEARING',
       creditAccount: '4010-GROSS_SALES',
@@ -18,7 +18,7 @@ void main() {
       status: 'COMMITTED',
       cryptographicHash: sampleHash,
     ),
-    AegisLedgerEntryRow(
+    LedgerEntryRow(
       sequence: 2,
       debitAccount: '1020-MERCHANT_CLEARING',
       creditAccount: '2010-TAX_PAYABLE',
@@ -30,13 +30,10 @@ void main() {
 
   Widget wrap(Widget child) {
     return MaterialApp(
-      theme: AegisTheme.light,
+      theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AegisSpacing.lg),
-            child: child,
-          ),
+          child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
         ),
       ),
     );
@@ -47,7 +44,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
   }
 
-  group('AegisQrCanvas', () {
+  group('QrCanvas', () {
     testWidgets('renders quiet-zone border, preset sizes, shield badge, and expired mask', (
       tester,
     ) async {
@@ -55,11 +52,11 @@ void main() {
         wrap(
           const Column(
             children: <Widget>[
-              AegisQrCanvas(data: '00020101021226590014COM.AEGISTILL', showCenterShieldBadge: true),
-              SizedBox(height: AegisSpacing.lg),
-              AegisQrCanvas(
-                data: 'https://receipt.aegistill.id/r/202612011001',
-                sizeVariant: AegisQrSizeVariant.receipt,
+              QrCanvas(data: '00020101021226590014COM.POS', showCenterShieldBadge: true),
+              SizedBox(height: Spacing.lg),
+              QrCanvas(
+                data: 'https://receipt.pos.id/r/202612011001',
+                sizeVariant: QrSizeVariant.receipt,
                 isExpired: true,
               ),
             ],
@@ -67,14 +64,14 @@ void main() {
         ),
       );
 
-      expect(find.byKey(const ValueKey<String>('aegis-qr-quiet-zone')), findsNWidgets(2));
-      expect(find.byKey(const ValueKey<String>('aegis-qr-shield-badge')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('aegis-qr-expired-overlay')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('pos-qr-quiet-zone')), findsNWidgets(2));
+      expect(find.byKey(const ValueKey<String>('pos-qr-shield-badge')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('pos-qr-expired-overlay')), findsOneWidget);
       expect(find.text('00:00'), findsOneWidget);
     });
   });
 
-  group('AegisCountdownBadge', () {
+  group('CountdownBadge', () {
     testWidgets('formats monotonic milliseconds in pill and hero variants with tabular figures', (
       tester,
     ) async {
@@ -82,24 +79,24 @@ void main() {
         wrap(
           const Column(
             children: <Widget>[
-              AegisCountdownBadge(
+              CountdownBadge(
                 remainingMs: 282000,
                 prefix: 'Expires in ',
-                tone: AegisCountdownTone.warning,
+                tone: CountdownTone.warning,
                 icon: Icons.timer_outlined,
               ),
-              SizedBox(height: AegisSpacing.md),
-              AegisCountdownBadge(
+              SizedBox(height: Spacing.md),
+              CountdownBadge(
                 remainingMs: 13320000,
                 prefix: 'TTL: ',
                 suffix: ' left',
-                tone: AegisCountdownTone.info,
+                tone: CountdownTone.info,
               ),
-              SizedBox(height: AegisSpacing.md),
-              AegisCountdownBadge(
+              SizedBox(height: Spacing.md),
+              CountdownBadge(
                 remainingMs: 30000,
-                variant: AegisCountdownVariant.hero,
-                tone: AegisCountdownTone.critical,
+                variant: CountdownVariant.hero,
+                tone: CountdownTone.critical,
               ),
             ],
           ),
@@ -109,24 +106,24 @@ void main() {
       expect(find.text('Expires in 04:42'), findsOneWidget);
       expect(find.text('TTL: 3h 42m left'), findsOneWidget);
       expect(find.text('00:30'), findsOneWidget);
-      expect(AegisCountdownBadge.formatRemainingMs(-500), '00:00');
+      expect(CountdownBadge.formatRemainingMs(-500), '00:00');
     });
   });
 
-  group('AegisDoubleEntryLedgerTable', () {
+  group('DoubleEntryLedgerTable', () {
     testWidgets('renders balanced and unbalanced footers with horizontal scroll at 1180 and 390', (
       tester,
     ) async {
       await setViewport(tester, const Size(1180, 820));
-      await tester.pumpWidget(wrap(const AegisDoubleEntryLedgerTable(entries: sampleRows)));
+      await tester.pumpWidget(wrap(const DoubleEntryLedgerTable(entries: sampleRows)));
 
-      expect(find.byKey(const ValueKey<String>('aegis-ledger-horizontal-scroll')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('pos-ledger-horizontal-scroll')), findsOneWidget);
       expect(find.text('Balanced'), findsOneWidget);
       expect(find.text(sampleHash), findsNWidgets(2));
 
       await setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(
-        wrap(const AegisDoubleEntryLedgerTable(entries: sampleRows, netDeltaMinor: 5000)),
+        wrap(const DoubleEntryLedgerTable(entries: sampleRows, netDeltaMinor: 5000)),
       );
       expect(find.text('Unbalanced Ledger Alert'), findsOneWidget);
     });

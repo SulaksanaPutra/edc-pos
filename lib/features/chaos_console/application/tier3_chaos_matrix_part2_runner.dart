@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/features/chaos_console/application/tier3_part2_scenario_report.dart';
+import 'package:pos/features/chaos_console/application/tier3_part2_scenario_report.dart';
 
 class Tier3ChaosMatrixPart2Runner {
   const Tier3ChaosMatrixPart2Runner();

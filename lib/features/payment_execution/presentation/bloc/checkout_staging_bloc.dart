@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/enums/tender_type.dart';
-import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
-import 'package:aegistill_mpos/features/payment_execution/application/checkout_staging_calculator.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
-import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
-import 'package:aegistill_mpos/ports/connectivity_port.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/features/payment_execution/application/checkout_staging_calculator.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
+import 'package:pos/ports/connectivity_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
 typedef IdGenerator = String Function();

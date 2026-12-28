@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/features/chaos_console/application/chaos_network_hardware_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/features/chaos_console/application/chaos_network_hardware_controller.dart';
 
 void main() {
   test('arms and disarms all 8 Network & Hardware faults with structured telemetry', () {

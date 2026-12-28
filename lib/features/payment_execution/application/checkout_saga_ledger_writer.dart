@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_batch_result.dart';
-import 'package:aegistill_mpos/domain/ledger/ledger_journal_engine.dart';
-import 'package:aegistill_mpos/ports/wal_repository_port.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/ledger/ledger_batch_result.dart';
+import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
 final class CheckoutSagaLedgerWriter {

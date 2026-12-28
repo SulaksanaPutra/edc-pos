@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/enums/account_code.dart';
-import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
 
 @immutable
 final class LedgerLineSpec extends Equatable {

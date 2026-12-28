@@ -1,17 +1,17 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_slide_over_drawer.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_empty_state.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
-import 'package:aegistill_mpos/domain/entities/order.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/empty_state.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 
 class HeldOrdersDrawer extends StatefulWidget {
   const HeldOrdersDrawer({
@@ -31,7 +31,7 @@ class HeldOrdersDrawer extends StatefulWidget {
     required String currentOrderNumber,
     required String registerLabel,
   }) {
-    final isTablet = MediaQuery.sizeOf(context).width >= AegisSpacing.tabletBreakpoint;
+    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
     Widget buildRoute(BuildContext routeContext) => BlocProvider<CartBloc>.value(
       value: cartBloc,
       child: HeldOrdersDrawer(
@@ -45,8 +45,8 @@ class HeldOrdersDrawer extends StatefulWidget {
         context: context,
         barrierDismissible: true,
         barrierLabel: 'Close Held Orders',
-        barrierColor: AegisColors.scrim,
-        transitionDuration: AegisMotion.surfaceEnter,
+        barrierColor: PosColors.scrim,
+        transitionDuration: Motion.surfaceEnter,
         pageBuilder: (dialogContext, _, _) => buildRoute(dialogContext),
       );
     }
@@ -84,7 +84,7 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
         final bloc = context.read<CartBloc>();
         final hasActiveItems = !state.isEmpty;
 
-        return AegisSlideOverDrawer(
+        return SlideOverDrawer(
           title: 'Held Orders',
           onClose: widget.onClose,
           footer: Row(
@@ -93,17 +93,17 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                 child: Text(
                   'Active Register: ${widget.registerLabel}',
                   key: const ValueKey<String>('held-orders-register-footer'),
-                  style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
+                  style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: AegisSpacing.sm),
+              const SizedBox(width: Spacing.sm),
               Text(
                 '${state.heldOrdersCount} held',
                 key: const ValueKey<String>('held-orders-count-badge'),
-                style: AegisTypography.labelMd.copyWith(
-                  color: AegisColors.onSurface,
+                style: PosTypography.labelMd.copyWith(
+                  color: PosColors.onSurface,
                   fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                 ),
               ),
@@ -113,13 +113,13 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              AegisSurfaceCard(
+              SurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const Text('Hold Current Order', style: AegisTypography.titleMd),
-                    const SizedBox(height: AegisSpacing.xs),
+                    const Text('Hold Current Order', style: PosTypography.titleMd),
+                    const SizedBox(height: Spacing.xs),
                     TextField(
                       key: const ValueKey<String>('held-orders-note-field'),
                       controller: _noteController,
@@ -130,8 +130,8 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                         hintText: 'e.g., Table 4 waiting for friend',
                       ),
                     ),
-                    const SizedBox(height: AegisSpacing.sm),
-                    AegisPrimaryButton(
+                    const SizedBox(height: Spacing.sm),
+                    PrimaryButton(
                       key: const ValueKey<String>('held-orders-hold-now-btn'),
                       label: 'Hold Now',
                       isEnabled: hasActiveItems,
@@ -141,9 +141,9 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                   ],
                 ),
               ),
-              const SizedBox(height: AegisSpacing.md),
+              const SizedBox(height: Spacing.md),
               if (state.heldOrders.isEmpty)
-                const AegisEmptyState(
+                const EmptyState(
                   icon: Icons.pause_circle_outline_rounded,
                   title: 'No held orders',
                   message:
@@ -158,7 +158,7 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         for (var index = 0; index < state.heldOrders.length; index++) ...<Widget>[
-                          if (index > 0) const SizedBox(height: AegisSpacing.sm),
+                          if (index > 0) const SizedBox(height: Spacing.sm),
                           _HeldOrderCard(
                             order: state.heldOrders[index],
                             isConfirmingDiscard: pendingDiscardId == state.heldOrders[index].id,
@@ -210,7 +210,7 @@ class _HeldOrderCard extends StatelessWidget {
         ? order.receiptNumber.substring(1)
         : order.receiptNumber;
 
-    return AegisInsetContainer(
+    return InsetContainer(
       hasBorder: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -219,28 +219,28 @@ class _HeldOrderCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(displayReceiptNumber, style: AegisTypography.monoSm),
-              AegisCurrencyText(amountMinor: order.totalMinor, style: AegisTypography.titleMd),
+              Text(displayReceiptNumber, style: PosTypography.monoSm),
+              CurrencyText(amountMinor: order.totalMinor, style: PosTypography.titleMd),
             ],
           ),
           if (note != null && note.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AegisSpacing.xs),
-            Text(note, style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface)),
+            const SizedBox(height: Spacing.xs),
+            Text(note, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface)),
           ],
-          const SizedBox(height: AegisSpacing.sm),
+          const SizedBox(height: Spacing.sm),
           if (isConfirmingDiscard)
             Row(
               children: <Widget>[
                 Expanded(
-                  child: AegisSecondaryButton(
+                  child: SecondaryButton(
                     key: ValueKey<String>('held-order-cancel-discard-${order.id}'),
                     label: 'Keep',
                     onPressed: onCancelDiscard,
                   ),
                 ),
-                const SizedBox(width: AegisSpacing.xs),
+                const SizedBox(width: Spacing.xs),
                 Expanded(
-                  child: AegisPrimaryButton(
+                  child: PrimaryButton(
                     key: ValueKey<String>('held-order-confirm-discard-${order.id}'),
                     label: 'Confirm Discard',
                     enableTapGuard: false,
@@ -252,14 +252,14 @@ class _HeldOrderCard extends StatelessWidget {
           else
             Row(
               children: <Widget>[
-                AegisSecondaryButton(
+                SecondaryButton(
                   key: ValueKey<String>('held-order-discard-${order.id}'),
                   label: 'Discard',
                   onPressed: onRequestDiscard,
                 ),
-                const SizedBox(width: AegisSpacing.sm),
+                const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: AegisPrimaryButton(
+                  child: PrimaryButton(
                     key: ValueKey<String>('held-order-resume-${order.id}'),
                     label: 'Resume Order',
                     enableTapGuard: false,

@@ -14,7 +14,7 @@ class ReceiptPrintFormatter {
       lines.add(duplicateHeader);
     }
     lines
-      ..add('AEGISTILL MPOS RECEIPT')
+      ..add('POS RECEIPT')
       ..add('ORDER: $orderId')
       ..add('RAIL: $railLabel')
       ..add('TOTAL IDR: $amountMinor')

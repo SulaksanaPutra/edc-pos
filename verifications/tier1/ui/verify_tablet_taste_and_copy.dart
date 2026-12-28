@@ -1,10 +1,10 @@
 import '../lib/gate_utils.dart';
 
 /// UI-08: Enforces tablet UI/UX taste, keyboard inset safety, and copy hygiene:
-/// 1. `AegisModalSheet` must handle `viewInsets` so soft keyboards never obscure focused inputs.
+/// 1. `ModalSheet` must handle `viewInsets` so soft keyboards never obscure focused inputs.
 /// 2. Cashier & supervisor presentation copy (excluding `chaos_console/` and diagnostics modals)
 ///    must not expose internal failure codes (`FM-0x`) or storage jargon (`WAL`).
-/// 3. `SupervisorConsoleShell` must use `AegisSegmentedControl` for tab uniformity.
+/// 3. `SupervisorConsoleShell` must use `SegmentedControl` for tab uniformity.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');
@@ -16,28 +16,28 @@ void main(List<String> args) {
     final rel = toRelativePath(root, file.path);
     final cleaned = stripDartCommentsPreservingLines(file.readAsStringSync());
 
-    if (rel == 'lib/core/ui/overlays/aegis_modal_sheet.dart' && !cleaned.contains('viewInsetsOf')) {
+    if (rel == 'lib/core/ui/overlays/modal_sheet.dart' && !cleaned.contains('viewInsetsOf')) {
       violations.add(
         GateViolation(
           ruleId: 'UI-08',
           file: rel,
           line: 1,
           message:
-              'AegisModalSheet must read MediaQuery.viewInsetsOf(context).bottom to prevent soft keyboards from obscuring focused inputs.',
+              'ModalSheet must read MediaQuery.viewInsetsOf(context).bottom to prevent soft keyboards from obscuring focused inputs.',
         ),
       );
     }
 
     if (rel ==
             'lib/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart' &&
-        !cleaned.contains('AegisSegmentedControl') &&
-        !cleaned.contains('AegisTopStatusBar.supervisorConsole')) {
+        !cleaned.contains('SegmentedControl') &&
+        !cleaned.contains('TopStatusBar.supervisorConsole')) {
       violations.add(
         GateViolation(
           ruleId: 'UI-08',
           file: rel,
           line: 1,
-          message: 'SupervisorConsoleShell must use AegisSegmentedControl for tab uniformity.',
+          message: 'SupervisorConsoleShell must use SegmentedControl for tab uniformity.',
         ),
       );
     }

@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/core/time/dual_clock.dart';
+import 'package:pos/core/time/dual_clock.dart';
 
 final class FakeDualClock implements DualClock {
   FakeDualClock({

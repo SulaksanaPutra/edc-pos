@@ -1,5 +1,5 @@
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
 
 void main() {
   group('FaultInjectionRegistry', () {

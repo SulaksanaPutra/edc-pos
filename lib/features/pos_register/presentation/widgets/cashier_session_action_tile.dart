@@ -8,7 +8,7 @@ class _SessionActionTile extends StatelessWidget {
     super.key,
     this.badgeCount = 0,
     this.trailingBadgeLabel,
-    this.trailingBadgeTone = AegisCountBadgeTone.neutral,
+    this.trailingBadgeTone = CountBadgeTone.neutral,
     this.trailingBadgeKey,
   });
 
@@ -17,7 +17,7 @@ class _SessionActionTile extends StatelessWidget {
   final VoidCallback onTap;
   final int badgeCount;
   final String? trailingBadgeLabel;
-  final AegisCountBadgeTone trailingBadgeTone;
+  final CountBadgeTone trailingBadgeTone;
   final Key? trailingBadgeKey;
 
   @override
@@ -26,40 +26,33 @@ class _SessionActionTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: AegisRadii.controlRadius,
+      borderRadius: Radii.controlRadius,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AegisSpacing.sm,
-            vertical: AegisSpacing.xs,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.xs),
           child: Row(
             children: <Widget>[
-              Icon(icon, size: 20, color: AegisColors.onSurface),
-              const SizedBox(width: AegisSpacing.sm),
+              Icon(icon, size: 20, color: PosColors.onSurface),
+              const SizedBox(width: Spacing.sm),
               Expanded(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
+                  style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                 ),
               ),
               if (badgeCount > 0) ...<Widget>[
-                const SizedBox(width: AegisSpacing.xs),
-                AegisCountBadge(
+                const SizedBox(width: Spacing.xs),
+                CountBadge(
                   key: const ValueKey<String>('supervisor-exception-badge'),
                   label: '$badgeCount open',
-                  tone: AegisCountBadgeTone.criticalSolid,
+                  tone: CountBadgeTone.criticalSolid,
                 ),
               ] else if (trailingLabel != null) ...<Widget>[
-                const SizedBox(width: AegisSpacing.xs),
-                AegisCountBadge(
-                  key: trailingBadgeKey,
-                  label: trailingLabel,
-                  tone: trailingBadgeTone,
-                ),
+                const SizedBox(width: Spacing.xs),
+                CountBadge(key: trailingBadgeKey, label: trailingLabel, tone: trailingBadgeTone),
               ],
             ],
           ),

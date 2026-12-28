@@ -1,7 +1,7 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
-/// TOK-04: Enforces AegisCurrencyText for currency display and FontFeature.tabularFigures() on currency/timer primitives.
+/// TOK-04: Enforces CurrencyText for currency display and FontFeature.tabularFigures() on currency/timer primitives.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
@@ -18,7 +18,7 @@ void main(List<String> args) {
             file: rel,
             line: i + 1,
             message:
-                'Raw "Rp " currency formatting forbidden in features (use AegisCurrencyText with int minor units)',
+                'Raw "Rp " currency formatting forbidden in features (use CurrencyText with int minor units)',
           ),
         );
       }
@@ -26,8 +26,8 @@ void main(List<String> args) {
   }
 
   for (final rel in [
-    'lib/core/ui/primitives/aegis_currency_text.dart',
-    'lib/core/ui/primitives/aegis_countdown_badge.dart',
+    'lib/core/ui/primitives/currency_text.dart',
+    'lib/core/ui/primitives/countdown_badge.dart',
   ]) {
     final f = File('$root/$rel');
     if (f.existsSync()) {

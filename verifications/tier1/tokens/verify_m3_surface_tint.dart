@@ -1,10 +1,10 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
-/// TOK-05: aegistill_theme.dart must disable Material 3 surfaceTintColor and elevation on Card/Dialog/BottomSheet.
+/// TOK-05: theme.dart must disable Material 3 surfaceTintColor and elevation on Card/Dialog/BottomSheet.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
-  final rel = 'lib/core/theme/aegistill_theme.dart';
+  final rel = 'lib/core/theme/theme.dart';
   final file = File('$root/$rel');
   final violations = <GateViolation>[];
 
@@ -21,7 +21,7 @@ void main(List<String> args) {
           ruleId: 'TOK-05',
           file: rel,
           line: 1,
-          message: 'Missing $themeWidget hardening in aegistill_theme.dart',
+          message: 'Missing $themeWidget hardening in theme.dart',
         ),
       );
     }

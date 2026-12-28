@@ -1,4 +1,4 @@
-import 'package:aegistill_mpos/features/payment_execution/application/cash_settlement_journal.dart';
+import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 
 class CashRoundingCalculator {
   const CashRoundingCalculator._();

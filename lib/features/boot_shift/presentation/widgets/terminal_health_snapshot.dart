@@ -1,9 +1,9 @@
-import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/integrity_check_status.dart';
 import 'package:flutter/foundation.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/integrity_check_status.dart';
 
-export 'package:aegistill_mpos/features/boot_shift/presentation/widgets/edc_health_status.dart';
-export 'package:aegistill_mpos/features/boot_shift/presentation/widgets/integrity_check_status.dart';
-export 'package:aegistill_mpos/features/boot_shift/presentation/widgets/peripheral_health_snapshot.dart';
+export 'package:pos/features/boot_shift/presentation/widgets/edc_health_status.dart';
+export 'package:pos/features/boot_shift/presentation/widgets/integrity_check_status.dart';
+export 'package:pos/features/boot_shift/presentation/widgets/peripheral_health_snapshot.dart';
 
 const int kMaxClockDriftMs = 2000;
 

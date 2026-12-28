@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
-import 'package:aegistill_mpos/core/utils/pan_masker.dart';
-import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
+import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 
 class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
   SimulatedEscPosPrinterAdapter({FaultInjectionRegistry? faultRegistry, this.telemetrySink})
@@ -64,13 +64,13 @@ class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
     return <PrinterDevice>[
       PrinterDevice(
         deviceId: _defaultPrinterId,
-        name: 'AegisTill Internal Thermal 58mm',
+        name: 'POS Internal Thermal 58mm',
         status: effectiveStatus,
         isActive: _activePrinterId == _defaultPrinterId,
       ),
       PrinterDevice(
         deviceId: 'sim-bt-printer-02',
-        name: 'AegisTill Bluetooth Portable 80mm',
+        name: 'POS Bluetooth Portable 80mm',
         status: effectiveStatus,
         isActive: _activePrinterId == 'sim-bt-printer-02',
       ),

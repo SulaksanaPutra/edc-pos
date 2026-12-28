@@ -1,11 +1,11 @@
-import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/surface_card.dart';
 
 class ReceiptConfirmedScreen extends StatelessWidget {
   const ReceiptConfirmedScreen({
@@ -46,52 +46,52 @@ class ReceiptConfirmedScreen extends StatelessWidget {
     final heroCard = DecoratedBox(
       key: const ValueKey<String>('receipt-confirmed-hero'),
       decoration: BoxDecoration(
-        color: AegisColors.surfaceContainer,
-        borderRadius: AegisRadii.heroCardRadius,
-        border: Border.all(color: AegisColors.outlineVariant),
+        color: PosColors.surfaceContainer,
+        borderRadius: Radii.heroCardRadius,
+        border: Border.all(color: PosColors.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AegisSpacing.xl),
+        padding: const EdgeInsets.all(Spacing.xl),
         child: Column(
           children: <Widget>[
-            const AegisIconBadge(
+            const IconBadge(
               icon: Icons.check_circle_rounded,
-              tone: AegisIconBadgeTone.successSoft,
-              size: AegisIconBadgeSize.xl,
-              shape: AegisIconBadgeShape.circle,
+              tone: IconBadgeTone.successSoft,
+              size: IconBadgeSize.xl,
+              shape: IconBadgeShape.circle,
             ),
-            const SizedBox(height: AegisSpacing.sm),
+            const SizedBox(height: Spacing.sm),
             Text(
               isSelfCheckout ? 'Thank You! Payment Confirmed' : 'Payment Confirmed',
-              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSuccessContainer),
+              style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
             ),
-            const SizedBox(height: AegisSpacing.xs),
-            AegisCurrencyText(
+            const SizedBox(height: Spacing.xs),
+            CurrencyText(
               amountMinor: amountMinor,
-              style: AegisTypography.displayLg.copyWith(color: AegisColors.onSurface),
+              style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
             ),
-            const SizedBox(height: AegisSpacing.xs),
+            const SizedBox(height: Spacing.xs),
             Text(
               'Order #$orderId · $railLabel',
-              style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+              style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
             ),
           ],
         ),
       ),
     );
 
-    final printerCard = AegisSurfaceCard(
+    final printerCard = SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('Receipt', style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface)),
-          const SizedBox(height: AegisSpacing.xs),
+          Text('Receipt', style: PosTypography.titleMd.copyWith(color: PosColors.onSurface)),
+          const SizedBox(height: Spacing.xs),
           Text(
             _printStatusText,
-            style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
+            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
-          const SizedBox(height: AegisSpacing.sm),
-          AegisSecondaryButton(
+          const SizedBox(height: Spacing.sm),
+          SecondaryButton(
             key: const ValueKey<String>('receipt-print-btn'),
             label: printCount >= 1 ? 'Reprint Receipt' : 'Print Receipt',
             onPressed: onPrintReceipt,
@@ -100,28 +100,28 @@ class ReceiptConfirmedScreen extends StatelessWidget {
       ),
     );
 
-    final digitalCard = AegisInsetContainer(
+    final digitalCard = InsetContainer(
       hasBorder: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             'Digital Receipt',
-            style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
           ),
-          const SizedBox(height: AegisSpacing.sm),
+          const SizedBox(height: Spacing.sm),
           Row(
             children: <Widget>[
               for (var i = 0; i < channels.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: AegisSpacing.sm),
+                if (i > 0) const SizedBox(width: Spacing.sm),
                 Expanded(
                   child: OutlinedButton(
                     key: ValueKey<String>('receipt-dispatch-${channels[i].toLowerCase()}'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: AegisSpacing.sm),
-                      shape: const RoundedRectangleBorder(borderRadius: AegisRadii.controlRadius),
-                      foregroundColor: AegisColors.onSurface,
+                      padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
+                      shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+                      foregroundColor: PosColors.onSurface,
                     ),
                     onPressed: onSendDigitalReceipt == null
                         ? null
@@ -136,7 +136,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
       ),
     );
 
-    final startNewSaleButton = AegisPrimaryButton(
+    final startNewSaleButton = PrimaryButton(
       key: const ValueKey<String>('receipt-start-new-sale-btn'),
       label: isSelfCheckout ? 'Done · Start Next Order' : 'Start New Sale',
       onPressed: onStartNewSale,
@@ -146,16 +146,16 @@ class ReceiptConfirmedScreen extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AegisSpacing.pageMargin),
+          padding: const EdgeInsets.all(Spacing.pageMargin),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               heroCard,
-              const SizedBox(height: AegisSpacing.md),
+              const SizedBox(height: Spacing.md),
               printerCard,
-              const SizedBox(height: AegisSpacing.md),
+              const SizedBox(height: Spacing.md),
               digitalCard,
-              const SizedBox(height: AegisSpacing.md),
+              const SizedBox(height: Spacing.md),
               startNewSaleButton,
             ],
           ),

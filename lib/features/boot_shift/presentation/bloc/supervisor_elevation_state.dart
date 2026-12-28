@@ -1,7 +1,7 @@
-import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
-import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 
 final class SupervisorElevationState extends Equatable {
   const SupervisorElevationState({

@@ -1,6 +1,6 @@
 # 1. Overview & Architecture Role
 
-AegisTill decouples state orchestration from physical and cloud I/O using a Hexagonal Architecture. The business core—governed by a write-ahead log (WAL) and a monotonic finite-state machine (FSM)—never communicates directly with network sockets, vendor SDKs, or hardware drivers. Instead, it defines strict abstraction boundaries via three primary ports:
+POS decouples state orchestration from physical and cloud I/O using a Hexagonal Architecture. The business core—governed by a write-ahead log (WAL) and a monotonic finite-state machine (FSM)—never communicates directly with network sockets, vendor SDKs, or hardware drivers. Instead, it defines strict abstraction boundaries via three primary ports:
 
 - PaymentGatewayAdapter: Orchestrates external cloud APIs (Xendit, Midtrans, Stripe) for dynamic QRIS, e-wallet push notifications, card pre-authorizations, status inquiries, and idempotent refunds.
 
@@ -10,7 +10,7 @@ AegisTill decouples state orchestration from physical and cloud I/O using a Hexa
 
  +-------------------------------------------------------+
 
-\| AegisTill Core Domain Engine \|
+\| POS Core Domain Engine \|
 
 \| +---------------------+ +---------------------+ \|
 
@@ -67,7 +67,7 @@ The sandbox layer emulates real-world bank network dynamics, latency spikes, tra
 
   - Payload: {"external_id": "inv_01H...", "type": "DYNAMIC", "currency": "IDR", "amount": 75000}
 
-  - Response contains qr_string rendered via AegisTill's high-contrast QR widget.
+  - Response contains qr_string rendered via POS's high-contrast QR widget.
 
 - **E-Wallet Direct Charge**: POST https://api.xendit.co/ewallets/charges
 
@@ -915,9 +915,9 @@ import 'package:flutter/services.dart';
 
 class ProductionEdcDriver implements EdcDriver {
 
-static const MethodChannel \_platform = MethodChannel('com.aegistill.pos/edc_hardware');
+static const MethodChannel \_platform = MethodChannel('com.pos/edc_hardware');
 
-static const EventChannel \_events = EventChannel('com.aegistill.pos/edc_telemetry');
+static const EventChannel \_events = EventChannel('com.pos/edc_telemetry');
 
 final StreamController\<EdcState\> \_stateController = StreamController\<EdcState\>.broadcast();
 
@@ -1043,7 +1043,7 @@ default: return EdcState.failed;
 
 # 5. End-to-End Verification Checklist
 
-The following matrix maps the 19 standard operational and edge-case failure modes to reproducible test triggers and asserts exact system responses within the AegisTill runtime.
+The following matrix maps the 19 standard operational and edge-case failure modes to reproducible test triggers and asserts exact system responses within the POS runtime.
 
 | ID | Failure Mode Description | Trigger / Injection Hook | Expected Passing App Behavior |
 |----|----|----|----|
@@ -1075,7 +1075,7 @@ Under no circumstances should production gateway API Secret Keys (e.g., xnd_prod
 
  +-----------------------+
 
-\| AegisTill Flutter \|
+\| POS Flutter \|
 
 \| Client Binary \|
 
@@ -1091,7 +1091,7 @@ HTTPS / mTLS
 
 +-----------v-----------+
 
-\| AegisTill Cloud BFF \| \<--- Holds Gateway API Secret Keys
+\| POS Cloud BFF \| \<--- Holds Gateway API Secret Keys
 
 \| (Node / Go / Java) \| \<--- Verifies Inbound Webhook Signatures
 
