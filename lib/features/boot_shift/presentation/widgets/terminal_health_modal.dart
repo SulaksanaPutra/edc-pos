@@ -188,12 +188,8 @@ class TerminalHealthModal extends StatelessWidget {
       IntegrityCheckStatus.failed => PosColors.onErrorContainer,
       IntegrityCheckStatus.checking => PosColors.onSurfaceVariant,
     };
-    final trailingIcon = switch (status) {
-      IntegrityCheckStatus.verified => const Icon(
-        Icons.check,
-        size: 18,
-        color: PosColors.onSuccessContainer,
-      ),
+    final trailingWidget = switch (status) {
+      IntegrityCheckStatus.verified => null,
       IntegrityCheckStatus.warning => const Icon(
         Icons.warning_amber_rounded,
         size: 18,
@@ -216,10 +212,26 @@ class TerminalHealthModal extends StatelessWidget {
 
     return KeyValueRow(
       label: label,
-      value: statusText,
       leadingIcon: icon,
-      leadingIconColor: toneColor,
-      trailing: trailingIcon,
+      leadingIconColor: PosColors.onSurfaceVariant,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              statusText,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: PosTypography.labelMd.copyWith(color: toneColor),
+            ),
+          ),
+          if (trailingWidget != null) ...<Widget>[
+            const SizedBox(width: Spacing.xs),
+            trailingWidget,
+          ],
+        ],
+      ),
       labelMaxLines: 1,
       labelSoftWrap: false,
       semanticLabel: '$label: $statusText',
@@ -235,6 +247,7 @@ class TerminalHealthModal extends StatelessWidget {
     return KeyValueRow(
       label: label,
       leadingIcon: icon,
+      leadingIconColor: PosColors.onSurfaceVariant,
       labelMaxLines: 1,
       labelSoftWrap: false,
       semanticLabel: '$label: $value',
@@ -244,7 +257,7 @@ class TerminalHealthModal extends StatelessWidget {
           textAlign: TextAlign.end,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: PosTypography.labelSm.copyWith(color: toneColor),
+          style: PosTypography.labelMd.copyWith(color: toneColor),
         ),
       ),
     );

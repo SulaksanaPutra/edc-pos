@@ -9,6 +9,7 @@ import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
@@ -260,16 +261,13 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
-                    child: TextField(
+                    child: PosTextField(
                       key: const ValueKey<String>('sku-manual-input'),
                       controller: _skuController,
+                      labelText: 'Manual SKU',
+                      hintText: 'e.g., BEV-001',
                       textInputAction: TextInputAction.done,
-                      scrollPadding: const EdgeInsets.only(bottom: 96),
                       onSubmitted: _submitSku,
-                      decoration: const InputDecoration(
-                        labelText: 'Manual SKU',
-                        hintText: 'e.g., BEV-001',
-                      ),
                     ),
                   ),
                   const SizedBox(width: Spacing.sm),

@@ -350,6 +350,23 @@ class CartState {
       },
       expectPass: true,
     );
+
+    // UI-09: Shared input field primitive enforcement
+    await runCase(
+      name: 'UI-09 rejects raw TextField and TextFormField outside primitives',
+      verifier: 'verifications/tier1/ui/verify_input_field_primitives.dart',
+      files: {'lib/features/pos_register/presentation/widgets/a.dart': 'final w = TextField();'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-09 allows PosTextField in features and TextField inside primitives',
+      verifier: 'verifications/tier1/ui/verify_input_field_primitives.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart': 'final w = PosTextField();',
+        'lib/core/ui/primitives/pos_text_field.dart': 'final w = TextField();',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

@@ -972,7 +972,7 @@ void main() {
               BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
             ],
             child: SupervisorElevationModal(
-              title: 'Approve Partial Refund · #20261201041',
+              title: 'Approve Partial Refund · 20261201041',
               actionSummary: 'Approve partial refund for Order #20261201041.',
               terminalId: 'AGT-9942',
               onScanSupervisorOverrideQr: () {},
@@ -983,11 +983,10 @@ void main() {
     );
     await _capture(tester, kElev, 'screenshots/boot_open_shift/supervisor_elevation_default.png');
 
-    final kElevKb = GlobalKey();
+    final kElevFocused = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
-        boundaryKey: kElevKb,
-        keyboardHeight: _keyboardHeight,
+        boundaryKey: kElevFocused,
         child: Scaffold(
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
@@ -996,7 +995,7 @@ void main() {
               BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
             ],
             child: SupervisorElevationModal(
-              title: 'Approve Partial Refund · #20261201041',
+              title: 'Approve Partial Refund · 20261201041',
               actionSummary: 'Approve partial refund for Order #20261201041.',
               terminalId: 'AGT-9942',
               onScanSupervisorOverrideQr: () {},
@@ -1011,9 +1010,8 @@ void main() {
     }
     await _capture(
       tester,
-      kElevKb,
-      'screenshots/boot_open_shift/supervisor_elevation_keyboard_open.png',
-      keyboardHeight: _keyboardHeight,
+      kElevFocused,
+      'screenshots/boot_open_shift/supervisor_elevation_focused.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -1118,7 +1116,7 @@ void main() {
                 storeName: 'Dummy Store',
                 registerLabel: 'Reg 01',
                 cashierShortName: 'Ayu P.',
-                orderNumber: '#20261201042',
+                orderNumber: '20261201042',
                 exceptionCount: 2,
                 offlineQueuedCount: 1,
                 onSessionTap: () {},
@@ -1490,7 +1488,7 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: Center(
             child: ChoosePaymentMethodModal(
-              orderNumber: '#20261201042',
+              orderNumber: '20261201042',
               totalDueMinor: 108780,
               cashRoundingDeltaMinor: 20,
               dualClock: FakeDualClock(
@@ -1680,11 +1678,10 @@ void main() {
     await tester.pumpAndSettle();
     await _capture(tester, kSplit, 'screenshots/payment/split_tender_default.png');
 
-    final kSplitKb = GlobalKey();
+    final kSplitFocused = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
-        boundaryKey: kSplitKb,
-        keyboardHeight: _keyboardHeight,
+        boundaryKey: kSplitFocused,
         child: Scaffold(
           backgroundColor: PosColors.scrim,
           body: Center(
@@ -1701,16 +1698,11 @@ void main() {
       await tester.tap(find.text('+ Cash').first);
       await tester.pumpAndSettle();
     }
-    final splitFields = find.byType(TextFormField);
+    final splitFields = find.byType(TextField);
     if (splitFields.evaluate().isNotEmpty) {
       await tester.tap(splitFields.first);
     }
-    await _capture(
-      tester,
-      kSplitKb,
-      'screenshots/payment/split_tender_keyboard_open.png',
-      keyboardHeight: _keyboardHeight,
-    );
+    await _capture(tester, kSplitFocused, 'screenshots/payment/split_tender_focused.png');
     unawaited(splitBloc.close());
     unawaited(connCtrl.close());
 

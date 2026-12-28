@@ -72,3 +72,11 @@ criteria:
     question: "Do modal sheets handle soft keyboard viewInsets, avoid engineering jargon in cashier/supervisor copy, and use uniform segmented controls?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_tablet_taste_and_copy.dart"
     anti_gaming_note: "Prevents Focus Not Obscured regressions, internal WAL/FM-0x copy leaks, and inconsistent tab bars."
+
+  - id: UI-09
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_input_field_primitives.dart
+    question: "Are all text and currency inputs built using shared primitives (`PosTextField` / `PosSearchField`) instead of raw `TextField` / `TextFormField`?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_input_field_primitives.dart"
+    anti_gaming_note: "Bans raw TextField(/TextFormField( outside lib/core/ui/primitives/ so input styling cannot drift across modals and screens."

@@ -5,6 +5,7 @@ import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
@@ -93,15 +94,12 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       ),
                     ),
                     const SizedBox(height: Spacing.sm),
-                    TextField(
+                    PosTextField(
                       key: const ValueKey<String>('custom-keypad-note'),
                       controller: _noteController,
-                      scrollPadding: const EdgeInsets.only(bottom: 96),
+                      labelText: 'Custom item note (optional)',
+                      hintText: 'e.g., Catering Deposit',
                       onChanged: cubit.setNote,
-                      decoration: const InputDecoration(
-                        labelText: 'Custom item note (optional)',
-                        hintText: 'e.g., Catering Deposit',
-                      ),
                     ),
                     const SizedBox(height: Spacing.sm),
                     SingleChildScrollView(

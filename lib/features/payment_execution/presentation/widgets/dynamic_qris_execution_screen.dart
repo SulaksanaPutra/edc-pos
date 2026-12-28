@@ -177,7 +177,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.timer_off_rounded, size: 48, color: PosColors.onWarningContainer),
+            const Icon(Icons.timer_off_outlined, size: 48, color: PosColors.onWarningContainer),
             const SizedBox(height: Spacing.xs),
             Text(
               'QR Code Expired',

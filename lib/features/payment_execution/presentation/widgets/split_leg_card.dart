@@ -115,16 +115,11 @@ class _SplitLegCardState extends State<_SplitLegCard> {
             ],
           ),
           const SizedBox(height: Spacing.xs),
-          TextFormField(
+          PosTextField.currency(
             key: ValueKey<String>('leg-amount-${widget.leg.id}'),
             controller: _controller,
             focusNode: _focusNode,
-            readOnly: true,
-            keyboardType: TextInputType.none,
-            enableInteractiveSelection: false,
-            showCursor: false,
-            scrollPadding: const EdgeInsets.only(bottom: 96),
-            decoration: const InputDecoration(labelText: 'Amount', prefixText: 'Rp '),
+            labelText: 'Amount',
           ),
           ListenableBuilder(
             listenable: _focusNode,

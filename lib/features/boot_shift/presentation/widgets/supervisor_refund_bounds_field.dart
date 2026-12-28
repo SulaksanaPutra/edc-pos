@@ -54,22 +54,11 @@ class _RefundBoundsField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return PosTextField.currency(
       key: const ValueKey<String>('supervisor-refund-input'),
       controller: controller,
-      readOnly: true,
-      keyboardType: TextInputType.none,
-      enableInteractiveSelection: false,
-      showCursor: false,
-      scrollPadding: const EdgeInsets.only(bottom: 96),
-      decoration: InputDecoration(
-        labelText: 'Refund amount (IDR)',
-        helperText: 'Max ${IdrFormatter.format(bounds.maxRefundableMinor)}',
-        helperStyle: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
-        prefixText: 'Rp ',
-        errorText: errorText,
-        border: const OutlineInputBorder(borderRadius: Radii.controlRadius),
-      ),
+      labelText: 'Refund amount (Max ${IdrFormatter.format(bounds.maxRefundableMinor)})',
+      errorText: errorText,
     );
   }
 }

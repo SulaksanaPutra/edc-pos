@@ -5,6 +5,7 @@ import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
@@ -120,15 +121,12 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                   children: <Widget>[
                     const Text('Hold Current Order', style: PosTypography.titleMd),
                     const SizedBox(height: Spacing.xs),
-                    TextField(
+                    PosTextField(
                       key: const ValueKey<String>('held-orders-note-field'),
                       controller: _noteController,
                       enabled: hasActiveItems,
-                      scrollPadding: const EdgeInsets.only(bottom: 96),
-                      decoration: const InputDecoration(
-                        labelText: 'Optional note',
-                        hintText: 'e.g., Table 4 waiting for friend',
-                      ),
+                      labelText: 'Optional note',
+                      hintText: 'e.g., Table 4 waiting for friend',
                     ),
                     const SizedBox(height: Spacing.sm),
                     PrimaryButton(
