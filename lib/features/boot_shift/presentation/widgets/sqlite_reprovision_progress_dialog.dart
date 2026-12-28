@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 class SqliteReprovisionProgressDialog extends StatelessWidget {
@@ -24,10 +24,9 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
   }) async {
     final navigator = Navigator.of(context, rootNavigator: true);
     unawaited(
-      showDialog<void>(
+      ModalSheet.present<void>(
         context: context,
-        barrierDismissible: false,
-        barrierColor: PosColors.scrim,
+        isBlocking: true,
         builder: (_) => SqliteReprovisionProgressDialog(
           progressStream: masterDataSync.progressStream,
           title: title,
@@ -52,93 +51,84 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
       totalSteps: 5,
     );
 
-    return PopScope(
-      canPop: false,
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.all(Spacing.xl),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: StreamBuilder<SyncProgressSnapshot>(
-            stream: progressStream,
-            initialData: initialSnapshot,
-            builder: (context, asyncSnapshot) {
-              final snapshot = asyncSnapshot.data ?? initialSnapshot;
-              final progress = snapshot.totalSteps <= 0
-                  ? null
-                  : (snapshot.completedSteps / snapshot.totalSteps).clamp(0.0, 1.0);
+    return ModalSheet(
+      key: const ValueKey<String>('sqlite-reprovision-dialog'),
+      isBlocking: true,
+      showCloseButton: false,
+      maxWidth: 420,
+      child: StreamBuilder<SyncProgressSnapshot>(
+        stream: progressStream,
+        initialData: initialSnapshot,
+        builder: (context, asyncSnapshot) {
+          final snapshot = asyncSnapshot.data ?? initialSnapshot;
+          final progress = snapshot.totalSteps <= 0
+              ? null
+              : (snapshot.completedSteps / snapshot.totalSteps).clamp(0.0, 1.0);
 
-              return SurfaceCard(
-                key: const ValueKey<String>('sqlite-reprovision-dialog'),
-                padding: const EdgeInsets.all(Spacing.xl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
-                          ),
-                        ),
-                        const SizedBox(width: Spacing.md),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                          ),
-                        ),
-                      ],
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
                     ),
-                    const SizedBox(height: Spacing.lg),
-                    LinearProgressIndicator(
-                      key: const ValueKey<String>('reprovision-progress-bar'),
-                      value: progress,
-                      minHeight: 6,
-                      backgroundColor: PosColors.surfaceSubtle,
-                      valueColor: const AlwaysStoppedAnimation<Color>(PosColors.primary),
+                  ),
+                  const SizedBox(width: Spacing.md),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     ),
-                    const SizedBox(height: Spacing.md),
-                    Text(
-                      snapshot.message,
-                      key: const ValueKey<String>('reprovision-status-message'),
-                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
-                    ),
-                    const SizedBox(height: Spacing.lg),
-                    _ReprovisionStepRow(
-                      label: 'Fetch Terminal Configuration',
-                      isDone: snapshot.completedSteps >= 3,
-                      isActive: snapshot.stage == SyncStage.fetchingTerminalConfig,
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    _ReprovisionStepRow(
-                      label: 'Fetch Active Operators',
-                      isDone: snapshot.completedSteps >= 4,
-                      isActive: snapshot.stage == SyncStage.fetchingOperators,
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    _ReprovisionStepRow(
-                      label: 'Fetch Product Catalog',
-                      isDone: snapshot.completedSteps >= 5,
-                      isActive: snapshot.stage == SyncStage.fetchingCatalog,
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    _ReprovisionStepRow(
-                      label: 'Wipe & Repopulate SQLite Tables',
-                      isDone: snapshot.stage == SyncStage.completed,
-                      isActive: snapshot.stage == SyncStage.provisioningSqlite,
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Spacing.lg),
+              LinearProgressIndicator(
+                key: const ValueKey<String>('reprovision-progress-bar'),
+                value: progress,
+                minHeight: 6,
+                backgroundColor: PosColors.surfaceSubtle,
+                valueColor: const AlwaysStoppedAnimation<Color>(PosColors.primary),
+              ),
+              const SizedBox(height: Spacing.md),
+              Text(
+                snapshot.message,
+                key: const ValueKey<String>('reprovision-status-message'),
+                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
+              ),
+              const SizedBox(height: Spacing.lg),
+              _ReprovisionStepRow(
+                label: 'Fetch Terminal Configuration',
+                isDone: snapshot.completedSteps >= 3,
+                isActive: snapshot.stage == SyncStage.fetchingTerminalConfig,
+              ),
+              const SizedBox(height: Spacing.xs),
+              _ReprovisionStepRow(
+                label: 'Fetch Active Operators',
+                isDone: snapshot.completedSteps >= 4,
+                isActive: snapshot.stage == SyncStage.fetchingOperators,
+              ),
+              const SizedBox(height: Spacing.xs),
+              _ReprovisionStepRow(
+                label: 'Fetch Product Catalog',
+                isDone: snapshot.completedSteps >= 5,
+                isActive: snapshot.stage == SyncStage.fetchingCatalog,
+              ),
+              const SizedBox(height: Spacing.xs),
+              _ReprovisionStepRow(
+                label: 'Wipe & Repopulate SQLite Tables',
+                isDone: snapshot.stage == SyncStage.completed,
+                isActive: snapshot.stage == SyncStage.provisioningSqlite,
+              ),
+            ],
+          );
+        },
       ),
     );
   }

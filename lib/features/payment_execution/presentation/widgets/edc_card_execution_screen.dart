@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 
@@ -112,28 +113,11 @@ class EdcCardExecutionScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      DecoratedBox(
+                      StatusPill(
                         key: const ValueKey<String>('edc-phase-badge'),
-                        decoration: BoxDecoration(
-                          color: _isFaultState
-                              ? PosColors.warningContainer
-                              : PosColors.surfaceContainer,
-                          borderRadius: Radii.pillRadius,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Spacing.sm,
-                            vertical: Spacing.xs,
-                          ),
-                          child: Text(
-                            _isHardLocked ? 'Locked' : 'EMV / NFC',
-                            style: PosTypography.labelSm.copyWith(
-                              color: _isFaultState
-                                  ? PosColors.onWarningContainer
-                                  : PosColors.onSurface,
-                            ),
-                          ),
-                        ),
+                        label: _isHardLocked ? 'Locked' : 'EMV / NFC',
+                        tone: _isFaultState ? StatusTone.warning : StatusTone.neutral,
+                        showDot: false,
                       ),
                     ],
                   ),

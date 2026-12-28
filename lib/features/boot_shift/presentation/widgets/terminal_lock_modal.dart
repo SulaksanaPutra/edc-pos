@@ -37,9 +37,9 @@ class TerminalLockModal extends StatelessWidget {
     String? terminalId,
     VoidCallback? onUnlocked,
   }) {
-    return showDialog<void>(
+    return ModalSheet.present<void>(
       context: context,
-      barrierDismissible: false,
+      isBlocking: true,
       builder: (_) => BlocProvider<TerminalLockCubit>.value(
         value: lockCubit,
         child: BlocProvider<PinLockoutCubit>.value(

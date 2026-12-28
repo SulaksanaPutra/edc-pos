@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/qr_canvas.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 
@@ -80,24 +81,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    DecoratedBox(
+                    StatusPill(
                       key: const ValueKey<String>('qris-ttl-badge'),
-                      decoration: BoxDecoration(
-                        color: _isExpired ? PosColors.warningContainer : PosColors.surfaceContainer,
-                        borderRadius: Radii.pillRadius,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.sm,
-                          vertical: Spacing.xs,
-                        ),
-                        child: Text(
-                          _isExpired ? 'Expired 00:00' : 'Expires $countdown',
-                          style: PosTypography.labelSm.copyWith(
-                            color: _isExpired ? PosColors.onWarningContainer : PosColors.onSurface,
-                          ),
-                        ),
-                      ),
+                      label: _isExpired ? 'Expired 00:00' : 'Expires $countdown',
+                      tone: _isExpired ? StatusTone.warning : StatusTone.neutral,
+                      showDot: false,
                     ),
                   ],
                 ),

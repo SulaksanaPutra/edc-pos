@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
@@ -37,16 +38,11 @@ class LedgerLiveViewer extends StatelessWidget {
             spacing: Spacing.sm,
             runSpacing: Spacing.sm,
             children: <Widget>[
-              OutlinedButton.icon(
+              SecondaryButton(
                 key: const ValueKey<String>('ledger-back-register-btn'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(120, 48),
-                  shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
-                  foregroundColor: PosColors.onSurface,
-                ),
+                label: 'Register',
+                leadingIcon: LucideIcons.arrowLeft,
                 onPressed: onBackToRegister,
-                icon: const Icon(LucideIcons.arrowLeft, size: PosIconSize.md),
-                label: const Text('Register'),
               ),
               Text(
                 'Latest Entry #$ledgerHeadSequence',

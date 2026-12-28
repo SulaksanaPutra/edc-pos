@@ -32,12 +32,10 @@ class BootRecoveryModal extends StatelessWidget {
     required Future<SupervisorElevationResult?> Function(BuildContext context)
     onRequestSupervisorBypass,
   }) {
-    return ModalSheet.show<void>(
+    return ModalSheet.present<void>(
       context: context,
       isBlocking: true,
-      showCloseButton: false,
-      padding: EdgeInsets.zero,
-      child: BlocProvider<BootRecoveryCubit>.value(
+      builder: (_) => BlocProvider<BootRecoveryCubit>.value(
         value: cubit,
         child: BootRecoveryModal(
           onAcknowledgeAndContinue: onAcknowledgeAndContinue,
@@ -63,108 +61,106 @@ class BootRecoveryModal extends StatelessWidget {
             icon: LucideIcons.triangleAlert,
             tone: IconBadgeTone.warningSoft,
           ),
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  'A previous payment did not finish before shutdown. Reconcile status before opening a shift.',
-                  style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
-                ),
-                const SizedBox(height: Spacing.md),
-                InsetContainer(
-                  hasBorder: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      _MetadataRow(
-                        label: 'Transaction Amount',
-                        valueWidget: leg != null
-                            ? CurrencyText(
-                                key: const ValueKey<String>('boot-recovery-amount'),
-                                amountMinor: leg.amountMinor,
-                                style: PosTypography.labelLg,
-                              )
-                            : const Text('Cleared', style: PosTypography.labelLg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                'A previous payment did not finish before shutdown. Reconcile status before opening a shift.',
+                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+              ),
+              const SizedBox(height: Spacing.md),
+              InsetContainer(
+                hasBorder: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _MetadataRow(
+                      label: 'Transaction Amount',
+                      valueWidget: leg != null
+                          ? CurrencyText(
+                              key: const ValueKey<String>('boot-recovery-amount'),
+                              amountMinor: leg.amountMinor,
+                              style: PosTypography.labelLg,
+                            )
+                          : const Text('Cleared', style: PosTypography.labelLg),
+                    ),
+                    const Divider(height: Spacing.md, color: PosColors.outlineVariant),
+                    _MetadataRow(
+                      label: 'Timestamp',
+                      valueWidget: Text(
+                        leg != null
+                            ? DateTimeFormatter.formatServerTimestamp(leg.createdAtServerMs)
+                            : 'N/A',
+                        style: PosTypography.monoSm,
                       ),
-                      const Divider(height: Spacing.md, color: PosColors.outlineVariant),
-                      _MetadataRow(
-                        label: 'Timestamp',
-                        valueWidget: Text(
-                          leg != null
-                              ? DateTimeFormatter.formatServerTimestamp(leg.createdAtServerMs)
-                              : 'N/A',
-                          style: PosTypography.monoSm,
-                        ),
+                    ),
+                    const Divider(height: Spacing.md, color: PosColors.outlineVariant),
+                    _MetadataRow(
+                      label: 'Internal Reference',
+                      valueWidget: Text(
+                        leg != null ? (leg.edcReference ?? leg.idempotencyKey) : 'N/A',
+                        style: PosTypography.monoSm,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const Divider(height: Spacing.md, color: PosColors.outlineVariant),
-                      _MetadataRow(
-                        label: 'Internal Reference',
-                        valueWidget: Text(
-                          leg != null ? (leg.edcReference ?? leg.idempotencyKey) : 'N/A',
-                          style: PosTypography.monoSm,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Divider(height: Spacing.md, color: PosColors.outlineVariant),
-                      _MetadataRow(
-                        label: 'Terminal ID',
-                        valueWidget: Text(state.terminalId, style: PosTypography.monoSm),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const Divider(height: Spacing.md, color: PosColors.outlineVariant),
+                    _MetadataRow(
+                      label: 'Terminal ID',
+                      valueWidget: Text(state.terminalId, style: PosTypography.monoSm),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: Spacing.md),
-                CalloutBanner(
-                  title: state.errorMessage != null ? 'Inquiry Delayed' : 'Recovery Status',
-                  tone: state.errorMessage != null ? CalloutTone.warning : CalloutTone.info,
-                  message: state.errorMessage ?? state.statusMessage,
+              ),
+              const SizedBox(height: Spacing.md),
+              CalloutBanner(
+                title: state.errorMessage != null ? 'Inquiry Delayed' : 'Recovery Status',
+                tone: state.errorMessage != null ? CalloutTone.warning : CalloutTone.info,
+                message: state.errorMessage ?? state.statusMessage,
+              ),
+              const SizedBox(height: Spacing.md),
+              if (!state.canAcknowledge) ...<Widget>[
+                SecondaryButton(
+                  key: const ValueKey<String>('boot-recovery-retry-btn'),
+                  label: isInquiring ? 'Checking Gateway Status...' : 'Reconcile Payment Status',
+                  isExpanded: true,
+                  isLoading: isInquiring,
+                  isEnabled: !isInquiring && leg != null,
+                  onPressed: isInquiring ? null : cubit.reconcileActiveLeg,
                 ),
-                const SizedBox(height: Spacing.md),
-                if (!state.canAcknowledge) ...<Widget>[
-                  SecondaryButton(
-                    key: const ValueKey<String>('boot-recovery-retry-btn'),
-                    label: isInquiring ? 'Checking Gateway Status...' : 'Reconcile Payment Status',
-                    isExpanded: true,
-                    isLoading: isInquiring,
-                    isEnabled: !isInquiring && leg != null,
-                    onPressed: isInquiring ? null : cubit.reconcileActiveLeg,
-                  ),
-                  const SizedBox(height: Spacing.sm),
-                ],
-                PrimaryButton(
-                  key: const ValueKey<String>('boot-recovery-acknowledge-btn'),
-                  label: 'Acknowledge & Continue',
-                  isEnabled: state.canAcknowledge,
-                  enableTapGuard: false,
-                  onPressed: state.canAcknowledge ? onAcknowledgeAndContinue : null,
-                ),
-                const SizedBox(height: Spacing.xs),
-                TextButton(
-                  key: const ValueKey<String>('boot-recovery-bypass-btn'),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    foregroundColor: PosColors.onWarningContainer,
-                    disabledForegroundColor: PosColors.onSurfaceVariant,
-                  ),
-                  onPressed: state.canBypass
-                      ? () async {
-                          final result = await onRequestSupervisorBypass(context);
-                          if (result != null && context.mounted) {
-                            await cubit.confirmSupervisorBypass(result);
-                          }
-                        }
-                      : null,
-                  child: Text(
-                    state.canBypass
-                        ? 'Supervisor Exception Bypass'
-                        : 'Supervisor Exception Bypass (${state.bypassRemainingSeconds}s)',
-                    style: PosTypography.labelLg,
-                  ),
-                ),
+                const SizedBox(height: Spacing.sm),
               ],
-            ),
+              PrimaryButton(
+                key: const ValueKey<String>('boot-recovery-acknowledge-btn'),
+                label: 'Acknowledge & Continue',
+                isEnabled: state.canAcknowledge,
+                enableTapGuard: false,
+                onPressed: state.canAcknowledge ? onAcknowledgeAndContinue : null,
+              ),
+              const SizedBox(height: Spacing.xs),
+              TextButton(
+                key: const ValueKey<String>('boot-recovery-bypass-btn'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  foregroundColor: PosColors.onWarningContainer,
+                  disabledForegroundColor: PosColors.onSurfaceVariant,
+                ),
+                onPressed: state.canBypass
+                    ? () async {
+                        final result = await onRequestSupervisorBypass(context);
+                        if (result != null && context.mounted) {
+                          await cubit.confirmSupervisorBypass(result);
+                        }
+                      }
+                    : null,
+                child: Text(
+                  state.canBypass
+                      ? 'Supervisor Exception Bypass'
+                      : 'Supervisor Exception Bypass (${state.bypassRemainingSeconds}s)',
+                  style: PosTypography.labelLg,
+                ),
+              ),
+            ],
           ),
         );
       },

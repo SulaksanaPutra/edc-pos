@@ -49,11 +49,9 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     bool isOfflineCapReached = false,
     bool isGuestSelfCheckout = false,
   }) {
-    return ModalSheet.show<void>(
+    return ModalSheet.present<void>(
       context: context,
-      maxWidth: 480,
-      padding: EdgeInsets.zero,
-      child: ChoosePaymentMethodModal(
+      builder: (_) => ChoosePaymentMethodModal(
         orderNumber: orderNumber,
         totalDueMinor: totalDueMinor,
         cashRoundingDeltaMinor: cashRoundingDeltaMinor,
@@ -113,78 +111,76 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
     return ModalSheet(
       maxWidth: 480,
       title: isCustomer ? 'Select Payment Method' : 'Choose Payment Method',
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            InsetContainer(
-              hasBorder: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    isCustomer ? 'TOTAL TO PAY' : 'ORDER ${widget.orderNumber}',
-                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                  ),
-                  const SizedBox(height: Spacing.xs),
-                  CurrencyText(
-                    key: const ValueKey<String>('payment-method-total-due'),
-                    amountMinor: widget.totalDueMinor,
-                    style: PosTypography.displayLg,
-                  ),
-                ],
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          InsetContainer(
+            hasBorder: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  isCustomer ? 'TOTAL TO PAY' : 'ORDER ${widget.orderNumber}',
+                  style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
+                ),
+                const SizedBox(height: Spacing.xs),
+                CurrencyText(
+                  key: const ValueKey<String>('payment-method-total-due'),
+                  amountMinor: widget.totalDueMinor,
+                  style: PosTypography.displayLg,
+                ),
+              ],
             ),
-            const SizedBox(height: Spacing.md),
-            _TenderOptionCard(
-              key: const ValueKey<String>('tender-option-edc'),
-              icon: LucideIcons.creditCard,
-              title: isCustomer ? 'Card (Tap or Insert)' : 'EDC Card (Chip or Tap)',
-              subtitle: edcSubtitle,
-              enabled: edcEnabled,
-              onTap: () => _handleSelect(TenderType.edcCard),
-            ),
+          ),
+          const SizedBox(height: Spacing.md),
+          _TenderOptionCard(
+            key: const ValueKey<String>('tender-option-edc'),
+            icon: LucideIcons.creditCard,
+            title: isCustomer ? 'Card (Tap or Insert)' : 'EDC Card (Chip or Tap)',
+            subtitle: edcSubtitle,
+            enabled: edcEnabled,
+            onTap: () => _handleSelect(TenderType.edcCard),
+          ),
+          const SizedBox(height: Spacing.sm),
+          _TenderOptionCard(
+            key: const ValueKey<String>('tender-option-qris'),
+            icon: LucideIcons.qrCode,
+            title: isCustomer ? 'QRIS / E-Wallet' : 'Dynamic QRIS / E-Wallet',
+            subtitle: qrisSubtitle,
+            enabled: qrisEnabled,
+            onTap: () => _handleSelect(TenderType.qris),
+          ),
+          if (!isCustomer) ...<Widget>[
             const SizedBox(height: Spacing.sm),
             _TenderOptionCard(
-              key: const ValueKey<String>('tender-option-qris'),
-              icon: LucideIcons.qrCode,
-              title: isCustomer ? 'QRIS / E-Wallet' : 'Dynamic QRIS / E-Wallet',
-              subtitle: qrisSubtitle,
-              enabled: qrisEnabled,
-              onTap: () => _handleSelect(TenderType.qris),
+              key: const ValueKey<String>('tender-option-cash'),
+              icon: LucideIcons.banknote,
+              title: 'Cash',
+              subtitle: cashSubtitle,
+              enabled: cashEnabled,
+              onTap: () => _handleSelect(TenderType.cash),
             ),
-            if (!isCustomer) ...<Widget>[
-              const SizedBox(height: Spacing.sm),
-              _TenderOptionCard(
-                key: const ValueKey<String>('tender-option-cash'),
-                icon: LucideIcons.banknote,
-                title: 'Cash',
-                subtitle: cashSubtitle,
-                enabled: cashEnabled,
-                onTap: () => _handleSelect(TenderType.cash),
+            const SizedBox(height: Spacing.md),
+            TextButton(
+              key: const ValueKey<String>('payment-method-split-btn'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: PosColors.primary,
               ),
-              const SizedBox(height: Spacing.md),
-              TextButton(
-                key: const ValueKey<String>('payment-method-split-btn'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  foregroundColor: PosColors.primary,
-                ),
-                onPressed: () {
-                  if (_acquireSingleFlight()) {
-                    widget.onOpenSplitPayment();
-                  }
-                },
-                child: const Text(
-                  'Split Payment',
-                  style: PosTypography.labelLg,
-                  textAlign: TextAlign.center,
-                ),
+              onPressed: () {
+                if (_acquireSingleFlight()) {
+                  widget.onOpenSplitPayment();
+                }
+              },
+              child: const Text(
+                'Split Payment',
+                style: PosTypography.labelLg,
+                textAlign: TextAlign.center,
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

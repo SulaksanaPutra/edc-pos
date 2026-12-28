@@ -6,6 +6,7 @@ import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
@@ -117,24 +118,12 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                             ),
                           ),
                           if (_roundingDeltaMinor != 0)
-                            DecoratedBox(
+                            StatusPill(
                               key: const ValueKey<String>('cash-rounding-delta-pill'),
-                              decoration: const BoxDecoration(
-                                color: PosColors.surfaceSubtle,
-                                borderRadius: Radii.pillRadius,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: Spacing.sm,
-                                  vertical: Spacing.xs,
-                                ),
-                                child: Text(
-                                  _roundingDeltaMinor > 0
-                                      ? 'Rounding +$_roundingDeltaMinor'
-                                      : 'Rounding $_roundingDeltaMinor',
-                                  style: PosTypography.labelSm.copyWith(color: PosColors.onSurface),
-                                ),
-                              ),
+                              label: _roundingDeltaMinor > 0
+                                  ? 'Rounding +$_roundingDeltaMinor'
+                                  : 'Rounding $_roundingDeltaMinor',
+                              showDot: false,
                             ),
                         ],
                       ),

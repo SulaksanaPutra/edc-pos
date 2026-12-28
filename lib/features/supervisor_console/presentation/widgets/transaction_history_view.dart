@@ -5,6 +5,7 @@ import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 
@@ -77,16 +78,11 @@ class TransactionHistoryView extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: Spacing.sm),
-                    OutlinedButton.icon(
+                    SecondaryButton(
                       key: const ValueKey<String>('history-qr-scan-btn'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(112, 48),
-                        shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
-                        foregroundColor: PosColors.onSurface,
-                      ),
+                      label: 'Scan QR',
+                      leadingIcon: LucideIcons.scanQrCode,
                       onPressed: onOpenReceiptQrScan,
-                      icon: const Icon(LucideIcons.scanQrCode, size: PosIconSize.md),
-                      label: const Text('Scan QR'),
                     ),
                   ],
                 ),
