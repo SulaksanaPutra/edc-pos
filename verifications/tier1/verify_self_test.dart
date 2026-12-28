@@ -464,6 +464,31 @@ class CartState {
       expectPass: true,
     );
 
+    // UI-14: EmptyState placement and vertical centering consistency
+    await runCase(
+      name:
+          'UI-14 rejects EmptyState in SlideOverDrawer without fillViewport, min-height Column wrapper, or SingleChildScrollView',
+      verifier: 'verifications/tier1/ui/verify_empty_state_consistency.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'Widget build(context) => SlideOverDrawer(child: Column(mainAxisSize: MainAxisSize.min, children: [EmptyState()]));',
+        'lib/features/pos_register/presentation/widgets/b.dart':
+            'Widget build(context) => SingleChildScrollView(child: EmptyState());',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-14 allows EmptyState directly inside SlideOverDrawer with fillViewport',
+      verifier: 'verifications/tier1/ui/verify_empty_state_consistency.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'Widget build(context) => SlideOverDrawer(fillViewport: isEmpty, child: isEmpty ? EmptyState() : ListView());',
+        'lib/features/pos_register/presentation/widgets/b.dart':
+            'Widget build(context) => Expanded(child: EmptyState());',
+      },
+      expectPass: true,
+    );
+
     // TOK-09: Standardized icon size tokens enforcement
     await runCase(
       name: 'TOK-09 rejects raw numeric Icon(size:) and iconSize:',

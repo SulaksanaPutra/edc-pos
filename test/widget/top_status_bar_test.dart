@@ -127,6 +127,10 @@ void main() {
       );
       expect(offlinePill.tone, StatusTone.neutral);
 
+      final barRect = tester.getRect(find.byType(TopStatusBar));
+      final offlineRect = tester.getRect(find.widgetWithText(StatusPill, 'Offline · 3 Queued'));
+      expect(barRect.right - offlineRect.right, lessThanOrEqualTo(48));
+
       await tester.tap(find.text('Dummy Store'));
       await tester.tap(find.text('2 Exceptions'));
       await tester.tap(find.text('Offline · 3 Queued'));

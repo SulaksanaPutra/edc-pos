@@ -64,21 +64,19 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
             ? 'Held Orders (${state.heldOrdersCount})'
             : 'Held Orders';
 
+        final isEmpty = state.heldOrders.isEmpty;
+
         return SlideOverDrawer(
           title: title,
           onClose: widget.onClose,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (state.heldOrders.isEmpty)
-                const EmptyState(
+          fillViewport: isEmpty,
+          child: isEmpty
+              ? const EmptyState(
                   icon: LucideIcons.circlePause,
                   title: 'No held orders',
                   message: 'Use Hold Order on the register to save a cart for later.',
                 )
-              else
-                ValueListenableBuilder<String?>(
+              : ValueListenableBuilder<String?>(
                   valueListenable: _pendingDiscardOrderId,
                   builder: (context, pendingDiscardId, _) {
                     return Column(
@@ -109,8 +107,6 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                     );
                   },
                 ),
-            ],
-          ),
         );
       },
     );

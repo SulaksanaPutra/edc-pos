@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
@@ -57,7 +57,7 @@ class TransactionHistoryView extends StatelessWidget {
         .where((entry) => entry.matches(query: searchQuery, statusFilter: selectedStatus))
         .toList(growable: false);
 
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,55 +105,60 @@ class TransactionHistoryView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Spacing.md),
-          if (filtered.isEmpty)
-            InsetContainer(
-              hasBorder: true,
-              child: Text(
-                'No matching transactions found.',
-                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
-              ),
-            )
-          else
-            for (final entry in filtered) ...<Widget>[
-              SurfaceCard(
-                child: InkWell(
-                  key: ValueKey<String>('history-row-${entry.orderId}'),
-                  borderRadius: Radii.controlRadius,
-                  onTap: () => onSelectEntry(entry),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: Spacing.md,
-                      runSpacing: Spacing.xs,
-                      children: <Widget>[
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'Order #${entry.orderId} · ${entry.railLabel}',
-                              style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+          Expanded(
+            child: filtered.isEmpty
+                ? const EmptyState(
+                    icon: LucideIcons.searchX,
+                    title: 'No matching transactions',
+                    message: 'Try a different order number, search term, or status filter.',
+                  )
+                : ListView.separated(
+                    itemCount: filtered.length,
+                    separatorBuilder: (context, index) => const SizedBox(height: Spacing.xs),
+                    itemBuilder: (context, index) {
+                      final entry = filtered[index];
+                      return SurfaceCard(
+                        child: InkWell(
+                          key: ValueKey<String>('history-row-${entry.orderId}'),
+                          borderRadius: Radii.controlRadius,
+                          onTap: () => onSelectEntry(entry),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: Spacing.md,
+                              runSpacing: Spacing.xs,
+                              children: <Widget>[
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'Order #${entry.orderId} · ${entry.railLabel}',
+                                      style: PosTypography.titleMd.copyWith(
+                                        color: PosColors.onSurface,
+                                      ),
+                                    ),
+                                    Text(
+                                      _subtitleFor(entry),
+                                      style: PosTypography.bodyMd.copyWith(
+                                        color: PosColors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                CurrencyText(
+                                  amountMinor: entry.amountMinor,
+                                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                                ),
+                              ],
                             ),
-                            Text(
-                              _subtitleFor(entry),
-                              style: PosTypography.bodyMd.copyWith(
-                                color: PosColors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        CurrencyText(
-                          amountMinor: entry.amountMinor,
-                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                ),
-              ),
-              const SizedBox(height: Spacing.xs),
-            ],
+          ),
         ],
       ),
     );
