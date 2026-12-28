@@ -99,17 +99,17 @@ final class _NoopWal implements WalRepositoryPort {
 void main() {
   final cashier = Operator(
     id: 'op-cashier',
-    displayName: 'Siti Cashier',
+    displayName: 'Siti Staff',
     shortName: 'Siti',
-    role: OperatorRole.cashier,
+    role: OperatorRole.staff,
     pinHash: Sha256Hasher.digestHex('op-cashier:111111'),
   );
-  final senior = Operator(
-    id: 'op-senior',
-    displayName: 'Budi Senior',
-    shortName: 'Budi',
-    role: OperatorRole.seniorCashier,
-    pinHash: Sha256Hasher.digestHex('op-senior:222222'),
+  final guest = Operator(
+    id: 'op-guest',
+    displayName: 'Guest User',
+    shortName: 'Guest',
+    role: OperatorRole.guest,
+    pinHash: Sha256Hasher.digestHex('op-guest:222222'),
   );
   final supervisor = Operator(
     id: 'op-sup',
@@ -132,7 +132,7 @@ void main() {
         autoStartTicker: false,
       );
       cubit = SupervisorElevationCubit(
-        operators: <Operator>[cashier, senior, supervisor],
+        operators: <Operator>[cashier, guest, supervisor],
         allowedReasonCodes: const <StructuredReasonCode>[
           StructuredReasonCode.defectiveProduct,
           StructuredReasonCode.duplicateCharge,
@@ -180,7 +180,7 @@ void main() {
       expect(cubit.state.errorMessage, contains('Supervisor role required'));
       expect(lockout.state.consecutiveFailures, 1);
 
-      // Try seniorCashier PIN -> rejected & escalates lockout
+      // Try guest PIN -> rejected & escalates lockout
       for (final d in '222222'.split('')) {
         cubit.appendDigit(d);
       }

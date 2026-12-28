@@ -139,7 +139,7 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
     if (matchedSupervisor == null) {
       _lockoutCubit.recordFailedAttempt();
       final msg = matchedNonSupervisor != null
-          ? 'Supervisor role required. Cashier credentials cannot authorize this action.'
+          ? 'Supervisor role required. Staff credentials cannot authorize this action.'
           : (_lockoutCubit.state.inlineWarning ?? 'Invalid supervisor PIN.');
       emit(state.copyWith(enteredPin: '', errorMessage: msg, shakeKey: state.shakeKey + 1));
       return null;

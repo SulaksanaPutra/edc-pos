@@ -22,7 +22,7 @@ Widget _wrap(Widget bar, {double width = 1180}) {
 
 void main() {
   group('TopStatusBar', () {
-    testWidgets('preShift shows only storeName and flush-right neutral dotless pills', (
+    testWidgets('preShift shows storeName and a single merged flush-right status pill', (
       tester,
     ) async {
       var sysTaps = 0;
@@ -42,15 +42,15 @@ void main() {
       expect(find.text('POS-TERM-04'), findsNothing);
 
       final pills = tester.widgetList<StatusPill>(find.byType(StatusPill)).toList();
-      expect(pills, hasLength(3));
-      for (final pill in pills) {
-        expect(pill.showDot, isFalse);
-        expect(pill.tone, StatusTone.neutral);
-        expect(pill.isLive, isTrue);
-      }
+      expect(pills, hasLength(1));
+      final pill = pills.single;
+      expect(pill.showDot, isFalse);
+      expect(pill.tone, StatusTone.neutral);
+      expect(pill.isLive, isTrue);
+      expect(pill.showChevron, isTrue);
 
-      final printerRight = tester.getRect(find.widgetWithText(StatusPill, 'Printer')).right;
-      expect(printerRight, closeTo(1180 - Spacing.pageMargin, 1.0));
+      final pillRight = tester.getRect(find.widgetWithText(StatusPill, 'System Ready')).right;
+      expect(pillRight, closeTo(1180 - Spacing.pageMargin, 1.0));
 
       await tester.tap(find.text('System Ready'));
       await tester.pump();
@@ -60,21 +60,10 @@ void main() {
       await tester.pumpWidget(_wrap(widget, width: 390));
       expect(find.text('Dummy Store'), findsOneWidget);
       expect(find.text('POS-TERM-04'), findsNothing);
-      final trigger = find.byKey(const ValueKey<String>('status-bar-dropdown-trigger'));
-      expect(trigger, findsOneWidget);
-      expect(find.text('Status'), findsOneWidget);
-      expect(find.byType(StatusPill), findsNothing);
-      final triggerRect = tester.getRect(trigger);
-      expect(triggerRect.width, greaterThanOrEqualTo(48));
-      expect(triggerRect.height, greaterThanOrEqualTo(48));
-      final storeRect = tester.getRect(find.text('Dummy Store'));
-      expect((storeRect.center.dy - triggerRect.center.dy).abs(), lessThanOrEqualTo(4.0));
-
-      await tester.tap(trigger);
-      await tester.pumpAndSettle();
+      expect(find.byType(StatusPill), findsOneWidget);
       expect(find.text('System Ready'), findsOneWidget);
-      expect(find.text('EDC'), findsOneWidget);
-      expect(find.text('Printer'), findsOneWidget);
+      expect(find.text('EDC'), findsNothing);
+      expect(find.text('Printer'), findsNothing);
       await tester.tap(find.text('System Ready'));
       await tester.pumpAndSettle();
       expect(sysTaps, 2);

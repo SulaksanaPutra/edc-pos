@@ -80,14 +80,21 @@ class OpenShiftScreen extends StatelessWidget {
 
         final systemLabel = state.preFlight.isAttestationFatal
             ? 'Integrity Alert'
+            : !state.peripherals.edcConnected
+            ? 'EDC Offline'
             : state.preFlight.isClockSkewBlocked
             ? 'Clock Skew'
             : state.preFlight.isWalDirty
             ? 'WAL Recovery'
+            : !state.peripherals.isPrinterReady
+            ? 'Printer Fault'
             : 'System Ready';
-        final systemTone = state.preFlight.isAttestationFatal
+        final systemTone =
+            (state.preFlight.isAttestationFatal || !state.peripherals.edcConnected)
             ? StatusTone.critical
-            : (state.preFlight.isClockSkewBlocked || state.preFlight.isWalDirty)
+            : (state.preFlight.isClockSkewBlocked ||
+                  state.preFlight.isWalDirty ||
+                  !state.peripherals.isPrinterReady)
             ? StatusTone.warning
             : StatusTone.neutral;
 
@@ -98,14 +105,6 @@ class OpenShiftScreen extends StatelessWidget {
           systemStatusLabel: systemLabel,
           systemStatusTone: systemTone,
           onSystemStatusTap: () => _handleHealthTap(context, state),
-          edcStatusLabel: state.peripherals.edcConnected ? 'EDC' : 'EDC Offline',
-          edcStatusTone: state.peripherals.edcConnected ? StatusTone.neutral : StatusTone.critical,
-          onEdcStatusTap: () => _handleHealthTap(context, state),
-          printerStatusLabel: state.peripherals.isPrinterReady ? 'Printer' : 'Printer Fault',
-          printerStatusTone: state.peripherals.isPrinterReady
-              ? StatusTone.neutral
-              : StatusTone.warning,
-          onPrinterStatusTap: () => _handleHealthTap(context, state),
         );
 
         final leftPane = OpenShiftOperatorPane(

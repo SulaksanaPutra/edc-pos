@@ -56,7 +56,7 @@ class _ControlledMasterDataSync implements MasterDataSyncPort {
     id: '00000000-0000-0000-0000-000000000099',
     displayName: 'Guest Self-Checkout',
     shortName: 'Guest',
-    role: OperatorRole.cashier,
+    role: OperatorRole.guest,
     pinHash: 'guest:no-pin',
     isActive: false,
   );

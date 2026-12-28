@@ -1,7 +1,7 @@
 enum OperatorRole {
-  cashier('cashier'),
-  seniorCashier('seniorCashier'),
-  supervisor('supervisor');
+  staff('staff'),
+  supervisor('supervisor'),
+  guest('guest');
 
   const OperatorRole(this.wireValue);
 

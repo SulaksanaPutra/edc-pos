@@ -27,7 +27,7 @@ erDiagram
 - **`TerminalConfig`** (locally seeded singleton in Drift):
   - `terminalId` (e.g., `AGT-9942`), `storeName` (e.g., `Kala Roastery`), `branchCode` (e.g., `#104`), `registerLabel` (e.g., `Reg 01`), `defaultFloatMinor` (`1500000`), `inventoryTrackingEnabled` (`false` by default).
 - **`Operator`** (locally seeded staff roster):
-  - `id` (UUIDv7), `displayName` (e.g., `Sarah Kusuma`, `Rina Santoso`, `Dimas R.`), `shortName`, `role` (`cashier | seniorCashier | supervisor`), `pinHash` (salted hash of mandatory 6-digit PIN), `isActive`.
+  - `id` (UUIDv7), `displayName` (e.g., `Sarah Kusuma`, `Rina Santoso`, `Dimas R.`), `shortName`, `role` (`staff | supervisor | guest`), `pinHash` (salted hash of mandatory 6-digit PIN), `isActive`.
 - **`CatalogItem`** (locally seeded Kala Roastery menu):
   - `id` (UUIDv7), `sku`, `name`, `category` (`BEV | PST | MRC | CUSTOM`), `unitPriceMinor` (int64 IDR, `> 0`), `stockCount` (nullable; ignored when `inventoryTrackingEnabled == false`), `isActive`.
 - **`ShiftSession`**:
@@ -202,7 +202,7 @@ stateDiagram-v2
     - Charge velocity: `> 3` attempts with the same `cardTokenHash` in a rolling `60-second` monotonic window are blocked locally.
     - Refund velocity: `> 2` refunds to the same `cardTokenHash` in a rolling `60-minute` monotonic window raise `ERR_VELOCITY_SUSPICION` and require secondary Supervisor re-authentication.
 15. **RBAC & Elevation Matrix:**
-    - Any authenticated cashier (`cashier`, `seniorCashier`, `supervisor`) may open Supervisor Console (`05A–05D`) in read-only inspection mode.
+    - Any authenticated operator (`staff`, `supervisor`) may open Supervisor Console (`05A–05D`) in read-only inspection mode.
     - Every **mutating** privileged action — pre-settlement Void, post-settlement Refund, Exception resolution (`Attach to Order` / `Issue Auto-Refund` / `Force Void`), Boot Recovery `Supervisor Exception Bypass` (after `15s` timeout), and EOD `Settle Batch & Close Shift` / variance override — requires **Supervisor PIN** (`role == supervisor`) + **Structured Reason Code**.
 16. **Void vs. Refund Mutual Exclusion & OCC:**
     - `batchStatus == OPEN` exposes **Void Transaction** only; `batchStatus == SETTLED` exposes **Issue Refund** only. Never both simultaneously.

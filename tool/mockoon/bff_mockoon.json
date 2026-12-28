@@ -53,7 +53,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000002",
-          "body": "[\n  {\n    \"id\": \"op-cashier-01\",\n    \"displayName\": \"Ayu Pratiwi\",\n    \"shortName\": \"Ayu P.\",\n    \"role\": \"cashier\",\n    \"pinHash\": \"sha256:cashier_demo_pin_hash_01\",\n    \"isActive\": true\n  },\n  {\n    \"id\": \"op-supervisor-01\",\n    \"displayName\": \"Made Wijaya\",\n    \"shortName\": \"Made W.\",\n    \"role\": \"supervisor\",\n    \"pinHash\": \"sha256:supervisor_demo_pin_hash_01\",\n    \"isActive\": true\n  }\n]",
+          "body": "[\n  {\n    \"id\": \"op-staff-01\",\n    \"displayName\": \"Ayu Pratiwi\",\n    \"shortName\": \"Ayu P.\",\n    \"role\": \"staff\",\n    \"pinHash\": \"sha256:staff_demo_pin_hash_01\",\n    \"isActive\": true\n  },\n  {\n    \"id\": \"op-supervisor-01\",\n    \"displayName\": \"Made Wijaya\",\n    \"shortName\": \"Made W.\",\n    \"role\": \"supervisor\",\n    \"pinHash\": \"sha256:supervisor_demo_pin_hash_01\",\n    \"isActive\": true\n  },\n  {\n    \"id\": \"00000000-0000-0000-0000-000000000099\",\n    \"displayName\": \"Guest Self-Checkout\",\n    \"shortName\": \"Guest\",\n    \"role\": \"guest\",\n    \"pinHash\": \"guest:self-checkout-no-pin\",\n    \"isActive\": false\n  }\n]",
           "latency": 0,
           "statusCode": 200,
           "label": "Active Operators",

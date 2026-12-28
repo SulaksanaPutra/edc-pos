@@ -15,7 +15,7 @@ const List<Operator> _testOperators = <Operator>[
     id: 'op-cashier-01',
     displayName: 'Ayu Pratiwi',
     shortName: 'Ayu P.',
-    role: OperatorRole.cashier,
+    role: OperatorRole.staff,
     pinHash: 'sha256:cashier_test',
   ),
   Operator(
@@ -70,7 +70,7 @@ void main() {
         id: 'op-inactive-01',
         displayName: 'Inactive Staff',
         shortName: 'Inactive S.',
-        role: OperatorRole.cashier,
+        role: OperatorRole.staff,
         pinHash: 'sha256:inactive',
         isActive: false,
       );

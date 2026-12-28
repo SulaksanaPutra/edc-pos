@@ -41,7 +41,7 @@ void main() {
     id: 'op-cashier-01',
     displayName: 'Ayu Pratiwi',
     shortName: 'Ayu P.',
-    role: OperatorRole.cashier,
+    role: OperatorRole.staff,
     pinHash: Sha256Hasher.digestHex('op-cashier-01:123456'),
   );
 
@@ -142,11 +142,9 @@ void main() {
     expect(find.text('AGT-9942'), findsNothing);
 
     final pills = tester.widgetList<StatusPill>(find.byType(StatusPill)).toList();
-    expect(pills, hasLength(3));
-    for (final pill in pills) {
-      expect(pill.showDot, isFalse);
-      expect(pill.tone, StatusTone.neutral);
-    }
+    expect(pills, hasLength(1));
+    expect(pills.single.showDot, isFalse);
+    expect(pills.single.tone, StatusTone.neutral);
 
     final pinCardFinder = find
         .ancestor(of: find.text('Enter 6-Digit Passcode'), matching: find.byType(SurfaceCard))

@@ -7,7 +7,7 @@ This glossary defines the canonical domain, accounting, hardware, and resilience
 ## Core Commerce & Shift Terms
 
 - **Active Shift (`ShiftSession`)**: A single traceable cash-drawer and transaction custody period on a terminal, opened by an authenticated operator with a recorded opening float and closed via 3-way End-of-Day (EOD) reconciliation. Only one shift may be `OPEN` per terminal at any time.
-- **Cashier / Operator**: A provisioned branch staff member stored in the local terminal directory with a role (`cashier`, `seniorCashier`, `supervisor`) and a salted hash of their 6-digit PIN.
+- **Cashier / Operator**: A provisioned branch staff member stored in the local terminal directory with a role (`staff`, `supervisor`, `guest`) and a salted hash of their 6-digit PIN.
 - **Cash Rounding (Rp 50)**: Rounding applied exclusively when a checkout includes a Cash tender leg, adjusting the customer payable cash amount to the nearest `Rp 50` increment (half-to-even) with the exact delta (`-Rp 25`..`+Rp 25`) booked to `5020-ROUNDING_ADJ` so double-entry totals remain conserved. Non-cash orders always carry `Rp 0` cash rounding.
 - **Held Order**: A persisted `DRAFT` cart parked by an operator with an optional cashier note. Held orders survive terminal lock and cashier handover, and must be either resumed to completion or explicitly discarded before the active shift can be closed.
 - **Kala Roastery Seed Catalog**: The locally seeded Drift product catalog, terminal configuration (`storeName`, `registerLabel`, `terminalId`), and demo staff roster used by the self-contained client runtime.
