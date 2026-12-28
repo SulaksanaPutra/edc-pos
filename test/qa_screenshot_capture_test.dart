@@ -1694,13 +1694,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    if (find.text('+ Cash').evaluate().isNotEmpty) {
-      await tester.tap(find.text('+ Cash').first);
+    if (find.byKey(const ValueKey<String>('split-add-btn')).evaluate().isNotEmpty) {
+      splitBloc
+        ..add(const TenderLegAdded(TenderType.cash, amountMinor: 100000))
+        ..add(const TenderLegAdded(TenderType.qris, amountMinor: 122000));
       await tester.pumpAndSettle();
-    }
-    final splitFields = find.byType(TextField);
-    if (splitFields.evaluate().isNotEmpty) {
-      await tester.tap(splitFields.first);
     }
     await _capture(tester, kSplitFocused, 'screenshots/payment/split_tender_focused.png');
     unawaited(splitBloc.close());

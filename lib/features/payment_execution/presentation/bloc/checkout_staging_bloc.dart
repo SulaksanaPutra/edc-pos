@@ -99,13 +99,13 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     );
     final updatedTotal = state.preRoundingTotalMinor + roundingDelta;
     final remaining = updatedTotal - state.allocatedTotalMinor;
+    final requestedAmount = event.amountMinor;
+    final resolvedAmount = requestedAmount != null && requestedAmount > 0
+        ? requestedAmount
+        : (remaining > 0 ? remaining : 0);
     final updatedLegs = <StagedTenderLeg>[
       ...state.legs,
-      StagedTenderLeg(
-        id: legId,
-        tenderType: event.tenderType,
-        amountMinor: remaining > 0 ? remaining : 0,
-      ),
+      StagedTenderLeg(id: legId, tenderType: event.tenderType, amountMinor: resolvedAmount),
     ];
     emit(
       state.copyWith(

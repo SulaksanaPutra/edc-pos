@@ -60,8 +60,8 @@ void main() {
         expect(find.text('Reprint Duplicate Receipt'), findsNothing);
         expect(find.textContaining('DUPLICATE header'), findsNothing);
         expect(find.textContaining('time(s)'), findsNothing);
-        expect(find.text('Receipt'), findsOneWidget);
-        expect(find.text('Printed once.'), findsOneWidget);
+        expect(find.text('Receipt'), findsNothing);
+        expect(find.text('Printed once.'), findsNothing);
         expect(find.text('Reprint Receipt'), findsOneWidget);
 
         // Harmonized hero card + successSoft badge
@@ -69,9 +69,11 @@ void main() {
           find.byKey(const ValueKey<String>('receipt-confirmed-hero')),
         );
         final heroDecoration = heroBox.decoration as BoxDecoration;
-        expect(heroDecoration.color, PosColors.surfaceContainer);
+        expect(heroDecoration.color, PosColors.successContainer);
         final badge = tester.widget<IconBadge>(find.byType(IconBadge));
         expect(badge.tone, IconBadgeTone.successSoft);
+        expect(find.text('Payment 202612011042 Confirmed'), findsOneWidget);
+        expect(find.text('QRIS'), findsNothing);
 
         // Single centered vertical layout across both viewports
         final heroRect = tester.getRect(
@@ -89,9 +91,9 @@ void main() {
         final newSaleBtn = find.byKey(const ValueKey<String>('receipt-start-new-sale-btn'));
         final newSaleRect = tester.getRect(newSaleBtn);
 
-        expect(printBtnRect.top, greaterThanOrEqualTo(heroRect.bottom));
-        expect(waRect.top, greaterThanOrEqualTo(printBtnRect.bottom));
+        expect(waRect.top, greaterThanOrEqualTo(heroRect.bottom));
         expect(newSaleRect.top, greaterThanOrEqualTo(waRect.bottom));
+        expect(printBtnRect.top, greaterThanOrEqualTo(newSaleRect.bottom));
 
         // Evenly spaced single-row digital receipt buttons
         expect(waRect.center.dy, closeTo(smsRect.center.dy, 0.5));
@@ -139,7 +141,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Not printed yet.'), findsOneWidget);
+    expect(find.text('Not printed yet.'), findsNothing);
     expect(find.text('Print Receipt'), findsOneWidget);
 
     await tester.pumpWidget(
@@ -158,7 +160,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Printed 3 times.'), findsOneWidget);
+    expect(find.text('Printed 3 times.'), findsNothing);
     expect(find.text('Reprint Receipt'), findsOneWidget);
     expect(find.textContaining('time(s)'), findsNothing);
     expect(find.textContaining('DUPLICATE header'), findsNothing);

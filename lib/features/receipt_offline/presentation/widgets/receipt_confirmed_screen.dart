@@ -6,7 +6,6 @@ import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
 
 class ReceiptConfirmedScreen extends StatelessWidget {
   const ReceiptConfirmedScreen({
@@ -30,16 +29,6 @@ class ReceiptConfirmedScreen extends StatelessWidget {
   final VoidCallback? onPrintReceipt;
   final ValueChanged<String>? onSendDigitalReceipt;
 
-  String get _printStatusText {
-    if (printCount <= 0) {
-      return 'Not printed yet.';
-    }
-    if (printCount == 1) {
-      return 'Printed once.';
-    }
-    return 'Printed $printCount times.';
-  }
-
   @override
   Widget build(BuildContext context) {
     const channels = <String>['WhatsApp', 'SMS', 'Email'];
@@ -47,9 +36,9 @@ class ReceiptConfirmedScreen extends StatelessWidget {
     final heroCard = DecoratedBox(
       key: const ValueKey<String>('receipt-confirmed-hero'),
       decoration: BoxDecoration(
-        color: PosColors.surfaceContainer,
+        color: PosColors.successContainer,
         borderRadius: Radii.heroCardRadius,
-        border: Border.all(color: PosColors.outlineVariant),
+        border: Border.all(color: PosColors.success),
       ),
       child: Padding(
         padding: const EdgeInsets.all(Spacing.xl),
@@ -63,42 +52,26 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.sm),
             Text(
-              isSelfCheckout ? 'Thank You! Payment Confirmed' : 'Payment Confirmed',
+              isSelfCheckout
+                  ? 'Thank You! Payment $orderId Confirmed'
+                  : 'Payment $orderId Confirmed',
+              textAlign: TextAlign.center,
               style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
             ),
             const SizedBox(height: Spacing.xs),
             CurrencyText(
               amountMinor: amountMinor,
-              style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
-            ),
-            const SizedBox(height: Spacing.xs),
-            Text(
-              'Order #$orderId · $railLabel',
-              style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+              style: PosTypography.displayLg.copyWith(color: PosColors.onSuccessContainer),
             ),
           ],
         ),
       ),
     );
 
-    final printerCard = SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text('Receipt', style: PosTypography.titleMd.copyWith(color: PosColors.onSurface)),
-          const SizedBox(height: Spacing.xs),
-          Text(
-            _printStatusText,
-            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
-          ),
-          const SizedBox(height: Spacing.sm),
-          SecondaryButton(
-            key: const ValueKey<String>('receipt-print-btn'),
-            label: printCount >= 1 ? 'Reprint Receipt' : 'Print Receipt',
-            onPressed: onPrintReceipt,
-          ),
-        ],
-      ),
+    final printButton = SecondaryButton(
+      key: const ValueKey<String>('receipt-print-btn'),
+      label: printCount >= 1 ? 'Reprint Receipt' : 'Print Receipt',
+      onPressed: onPrintReceipt,
     );
 
     final digitalCard = InsetContainer(
@@ -147,11 +120,11 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             children: <Widget>[
               heroCard,
               const SizedBox(height: Spacing.md),
-              printerCard,
-              const SizedBox(height: Spacing.md),
               digitalCard,
               const SizedBox(height: Spacing.md),
               startNewSaleButton,
+              const SizedBox(height: Spacing.sm),
+              printButton,
             ],
           ),
         ),
