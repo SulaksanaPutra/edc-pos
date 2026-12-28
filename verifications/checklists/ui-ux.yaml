@@ -4,9 +4,13 @@ spec_anchor: "docs/00-design-system.md"
 path_triggers:
   - "lib/features/**"
   - "lib/core/ui/**"
+  - "lib/core/routing/**"
   - "test/widget/**"
   - "test/goldens/**"
+  - "test/qa_screenshot_capture_test.dart"
   - "test/flutter_test_config.dart"
+  - "tool/screenshots.sh"
+  - "tool/screenshot_manifest.txt"
 
 criteria:
   - id: UI-01
@@ -128,3 +132,19 @@ criteria:
     question: "Are all presentation widgets and BLoCs free of hardcoded dynamic data (prices, category UI maps, domain entities, and mock fixtures)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart"
     anti_gaming_note: "Bans hardcoded formatted IDR price literals, CatalogCategory UI switch maps/values iteration, domain entity constructors in widgets, and dummy/mock/fixture/sample data in lib/features/**/presentation/** outside chaos_console/."
+
+  - id: UI-16
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_screenshot_coverage.dart
+    question: "Do tool/screenshots.sh, tool/screenshot_manifest.txt, and test/qa_screenshot_capture_test.dart deterministically cover every screen, modal, drawer, popover, dialog, view, shell, and SupervisorElevationModal call site?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_screenshot_coverage.dart"
+    anti_gaming_note: "Verifies manifest-to-test bijection, requires tool/screenshots.sh to fail on missing/empty manifest PNGs, auto-discovers all presentation *_screen/*_modal/*_drawer/*_popover/*_dialog/*_view/*_cockpit/*_desk/*_shell.dart files, and checks every SupervisorElevationModal title in app_route_hosts.dart."
+
+  - id: UI-17
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_modal_barrier_dismissible.dart
+    question: "Do all modals and drawers across lib/ default to barrierDismissible: false (explicit close only, excluding anchored_popover.dart)?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_modal_barrier_dismissible.dart"
+    anti_gaming_note: "Bans barrierDismissible: true/!isBlocking, isDismissible: true/!isBlocking, enableDrag: true/!isBlocking, and nullable/true barrierDismissible parameter defaults across lib/ (except anchored_popover.dart)."

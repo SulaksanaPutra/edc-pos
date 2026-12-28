@@ -52,6 +52,8 @@ import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_scree
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/operator_select_field.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
@@ -826,7 +828,107 @@ void main() {
       ),
     );
     await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_unresolved.png');
+
+    recCubit.emit(
+      const BootRecoveryState(
+        terminalId: 'AGT-9942',
+        phase: BootRecoveryPhase.inquiring,
+        unresolvedLegs: <PaymentLeg>[unresolvedLeg],
+        elapsedMonotonicMs: 12000,
+        statusMessage: 'Checking latest payment status with the gateway...',
+      ),
+    );
+    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_inquiring.png');
+
+    recCubit.emit(
+      const BootRecoveryState(
+        terminalId: 'AGT-9942',
+        phase: BootRecoveryPhase.inquiryFailed,
+        unresolvedLegs: <PaymentLeg>[unresolvedLeg],
+        elapsedMonotonicMs: 18000,
+        errorMessage: 'Gateway did not respond. Retry inquiry or request supervisor bypass.',
+      ),
+    );
+    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_inquiry_failed.png');
+
+    recCubit.emit(
+      const BootRecoveryState(
+        terminalId: 'AGT-9942',
+        phase: BootRecoveryPhase.resolved,
+        unresolvedLegs: <PaymentLeg>[],
+        elapsedMonotonicMs: 22000,
+        statusMessage: 'All unresolved payments have been reconciled. You may open a shift.',
+      ),
+    );
+    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_resolved.png');
     await recCubit.close();
+
+    // 2f-bis. Operator Select Popover Menu
+    final kOpMenu = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kOpMenu,
+        child: Scaffold(
+          backgroundColor: PosColors.surfaceSubtle,
+          body: Padding(
+            padding: const EdgeInsets.all(Spacing.xl),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 360,
+                child: OperatorSelectField(
+                  operators: <Operator>[_seedCashier, _seedSupervisor],
+                  selected: _seedCashier,
+                  onSelected: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(OperatorSelectField));
+    await tester.pumpAndSettle();
+    await _capture(tester, kOpMenu, 'screenshots/boot_open_shift/operator_select_popover.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    // 2f-ter. SQLite Reprovision Progress Dialog (mid-sync + completed)
+    final reprovCtrl = StreamController<SyncProgressSnapshot>.broadcast();
+    final kReprov = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kReprov,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: Center(
+            child: SqliteReprovisionProgressDialog(progressStream: reprovCtrl.stream),
+          ),
+        ),
+      ),
+    );
+    reprovCtrl.add(
+      const SyncProgressSnapshot(
+        stage: SyncStage.fetchingOperators,
+        message: 'Downloading active cashier and supervisor accounts...',
+        completedSteps: 3,
+        totalSteps: 5,
+      ),
+    );
+    await _capture(tester, kReprov, 'screenshots/boot_open_shift/sqlite_reprovision_progress.png');
+
+    reprovCtrl.add(
+      const SyncProgressSnapshot(
+        stage: SyncStage.completed,
+        message: 'SQLite database reprovisioned successfully.',
+        completedSteps: 5,
+        totalSteps: 5,
+      ),
+    );
+    await _capture(tester, kReprov, 'screenshots/boot_open_shift/sqlite_reprovision_completed.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await reprovCtrl.close();
 
     // 2g. Terminal lockout 30s cooldown & hard lockdown (01D)
     final kLockCooldown = GlobalKey();
@@ -1023,9 +1125,165 @@ void main() {
       kElevFocused,
       'screenshots/boot_open_shift/supervisor_elevation_focused.png',
     );
+
+    final continuePinBtn = find.byKey(const ValueKey<String>('supervisor-continue-pin-btn'));
+    if (continuePinBtn.evaluate().isNotEmpty) {
+      await tester.tap(continuePinBtn);
+      await tester.pumpAndSettle();
+    }
+    await _capture(
+      tester,
+      kElevFocused,
+      'screenshots/boot_open_shift/supervisor_elevation_pin_step.png',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     unawaited(elevCubit.close());
+
+    final velLockoutCubit = PinLockoutCubit(
+      dualClock: clockLock,
+      walRepository: walLock,
+      terminalId: 'AGT-9942',
+      overrideSigningSecret: 'secret',
+    );
+    final velElevCubit = SupervisorElevationCubit(
+      operators: <Operator>[_seedSupervisor],
+      allowedReasonCodes: const <StructuredReasonCode>[
+        StructuredReasonCode.defectiveProduct,
+        StructuredReasonCode.duplicateCharge,
+      ],
+      lockoutCubit: velLockoutCubit,
+      requiresVelocityReauth: true,
+    )..selectReasonCode(StructuredReasonCode.defectiveProduct);
+    final kElevVel = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElevVel,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationCubit>.value(value: velElevCubit),
+              BlocProvider<PinLockoutCubit>.value(value: velLockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              title: 'Approve Void · 20261201041',
+              actionSummary: 'Velocity suspicion requires secondary confirmation.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kElevVel,
+      'screenshots/boot_open_shift/supervisor_elevation_velocity_reauth.png',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(velElevCubit.close());
+    unawaited(velLockoutCubit.close());
+
+    final consoleLockoutCubit = PinLockoutCubit(
+      dualClock: clockLock,
+      walRepository: walLock,
+      terminalId: 'AGT-9942',
+      overrideSigningSecret: 'secret',
+    );
+    final consoleElevCubit = SupervisorElevationCubit(
+      operators: <Operator>[_seedSupervisor],
+      allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
+      lockoutCubit: consoleLockoutCubit,
+    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+    final kElevConsole = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElevConsole,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationCubit>.value(value: consoleElevCubit),
+              BlocProvider<PinLockoutCubit>.value(value: consoleLockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              title: 'Supervisor Elevation Required',
+              actionSummary: 'Enter a Supervisor PIN to access Supervisor Console & EOD.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kElevConsole,
+      'screenshots/boot_open_shift/supervisor_elevation_console_details.png',
+    );
+    final consoleContinueBtn = find.byKey(const ValueKey<String>('supervisor-continue-pin-btn'));
+    if (consoleContinueBtn.evaluate().isNotEmpty) {
+      await tester.tap(consoleContinueBtn);
+      await tester.pumpAndSettle();
+    }
+    await _capture(
+      tester,
+      kElevConsole,
+      'screenshots/boot_open_shift/supervisor_elevation_console_pin.png',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(consoleElevCubit.close());
+    unawaited(consoleLockoutCubit.close());
+
+    final lockedOutCubit = PinLockoutCubit(
+      dualClock: clockLock,
+      walRepository: walLock,
+      terminalId: 'AGT-9942',
+      overrideSigningSecret: 'secret',
+    )..emit(
+      const PinLockoutState(
+        tier: PinLockoutTier.hardLockdown,
+        consecutiveFailures: 6,
+      ),
+    );
+    final lockedElevCubit = SupervisorElevationCubit(
+      operators: <Operator>[_seedSupervisor],
+      allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
+      lockoutCubit: lockedOutCubit,
+    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+    final kElevLocked = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElevLocked,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationCubit>.value(value: lockedElevCubit),
+              BlocProvider<PinLockoutCubit>.value(value: lockedOutCubit),
+            ],
+            child: SupervisorElevationModal(
+              title: 'Supervisor Elevation Required',
+              actionSummary: 'Terminal is locked.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kElevLocked,
+      'screenshots/boot_open_shift/supervisor_elevation_locked_out.png',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(lockedElevCubit.close());
+    unawaited(lockedOutCubit.close());
     unawaited(lockoutCubit.close());
 
     // 2k. Operator Badge Scanner modal (default + keyboard open)
@@ -1242,6 +1500,12 @@ void main() {
       final kMobile = GlobalKey();
       await pumpRegister(kMobile, size: _mobileSize, catalog: _seedCatalog, addCartItems: true);
       await _capture(tester, kMobile, 'screenshots/register/register_mobile_default.png');
+
+      final dockFinder = find.byKey(const ValueKey<String>('pos-review-cart-btn'));
+      expect(dockFinder, findsOneWidget);
+      await tester.tap(dockFinder);
+      await tester.pumpAndSettle();
+      await _capture(tester, kMobile, 'screenshots/register/register_mobile_cart_sheet.png');
 
       // Reset to tablet for overlays
       _setViewport(tester, _tabletSize);
@@ -1641,6 +1905,27 @@ void main() {
     );
     await _capture(tester, kQrisErr, 'screenshots/payment/qris_execution_error.png');
 
+    final kQrisAuth = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kQrisAuth,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: DynamicQrisExecutionScreen(
+            amountMinor: 108780,
+            remainingTtlMs: 300000,
+            canCheckStatus: false,
+            isAuthorizing: true,
+            gatewayIntentId: 'gw-qris-9921',
+            onCheckStatus: () {},
+            onGenerateNewQr: () {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kQrisAuth, 'screenshots/payment/qris_execution_authorizing.png');
+
     // 4d. EDC Card waiting & error
     final kEdc = GlobalKey();
     await tester.pumpWidget(
@@ -1678,6 +1963,78 @@ void main() {
       ),
     );
     await _capture(tester, kEdcErr, 'screenshots/payment/edc_card_error.png');
+
+    final kEdcRead = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEdcRead,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: EdcCardExecutionScreen(
+            amountMinor: 108780,
+            phase: EdcCardPhase.readingChip,
+            idempotencyKey: 'idem-edc-0042',
+            onRetryWithIdempotencyKey: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEdcRead, 'screenshots/payment/edc_card_reading_chip.png');
+
+    final kEdcAuth = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEdcAuth,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: EdcCardExecutionScreen(
+            amountMinor: 108780,
+            phase: EdcCardPhase.authorizing,
+            idempotencyKey: 'idem-edc-0042',
+            onRetryWithIdempotencyKey: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEdcAuth, 'screenshots/payment/edc_card_authorizing.png');
+
+    final kEdcMulti = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEdcMulti,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: EdcCardExecutionScreen(
+            amountMinor: 108780,
+            phase: EdcCardPhase.multiCardCollision,
+            idempotencyKey: 'idem-edc-0042',
+            onRetryWithIdempotencyKey: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEdcMulti, 'screenshots/payment/edc_card_multi_collision.png');
+
+    final kEdcOffline = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEdcOffline,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: EdcCardExecutionScreen(
+            amountMinor: 108780,
+            phase: EdcCardPhase.offlineQueued,
+            idempotencyKey: 'idem-edc-0042',
+            onRetryWithIdempotencyKey: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEdcOffline, 'screenshots/payment/edc_card_offline_queued.png');
 
     // 4e. Split Tender Orchestrator Modal (default + keyboard open)
     final conn = _MockConnectivity();
@@ -1805,6 +2162,25 @@ void main() {
       ),
     );
     await _capture(tester, kCompRev, 'screenshots/payment/split_compensation_reversed.png');
+
+    final kCompFail = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kCompFail,
+        child: Scaffold(
+          backgroundColor: PosColors.surfaceSubtle,
+          body: SplitCompensationScreen(
+            leg1AmountMinor: 100000,
+            leg1RailLabel: 'EDC Card',
+            leg2DeclineReason: 'Insufficient wallet balance.',
+            leg1State: PaymentLegState.compensating,
+            isCompensationFailed: true,
+            onReturnToCart: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kCompFail, 'screenshots/payment/split_compensation_failed.png');
 
     // 4g. Unknown Timeout Recovery Modal (03C)
     final kTimeout = GlobalKey();
@@ -2434,5 +2810,57 @@ void main() {
       ),
     );
     await _capture(tester, kAssistSent, 'screenshots/self_checkout/self_checkout_assistance_requested.png');
+
+    final scLockoutCubit = PinLockoutCubit(
+      dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+      walRepository: wal,
+      terminalId: 'AGT-9942',
+      overrideSigningSecret: 'secret',
+    );
+    final scElevCubit = SupervisorElevationCubit(
+      operators: <Operator>[_seedSupervisor],
+      allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
+      lockoutCubit: scLockoutCubit,
+    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+    final kScUnlock = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kScUnlock,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationCubit>.value(value: scElevCubit),
+              BlocProvider<PinLockoutCubit>.value(value: scLockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              title: 'Attendant Assistance Needed',
+              actionSummary: 'Enter a Supervisor PIN to unlock staff controls.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kScUnlock,
+      'screenshots/self_checkout/self_checkout_staff_unlock_details.png',
+    );
+    final scContinueBtn = find.byKey(const ValueKey<String>('supervisor-continue-pin-btn'));
+    if (scContinueBtn.evaluate().isNotEmpty) {
+      await tester.tap(scContinueBtn);
+      await tester.pumpAndSettle();
+    }
+    await _capture(
+      tester,
+      kScUnlock,
+      'screenshots/self_checkout/self_checkout_staff_unlock_pin.png',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(scElevCubit.close());
+    unawaited(scLockoutCubit.close());
   });
 }

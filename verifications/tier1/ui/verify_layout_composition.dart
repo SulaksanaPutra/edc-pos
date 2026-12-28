@@ -1,6 +1,6 @@
 import '../lib/gate_utils.dart';
 
-/// UI-12: Enforces standardized UI/UX layout compositions across `lib/features/**`:
+/// UI-12: Enforces standardized UI/UX layout compositions across `lib/features/**` and `lib/core/routing/**`:
 /// 1. Bans a floating `IconBadge` stacked directly above a `CalloutBanner`
 ///    (separated only by optional `SizedBox` spacers), which causes redundant
 ///    double-icon status layouts. Unify status icon + title + subtitle inside a
@@ -16,7 +16,10 @@ import '../lib/gate_utils.dart';
 ///    in `lib/features/**` (use `StatusPill` or `CountBadge`).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
-  final files = listDartFiles(root, 'lib/features');
+  final files = [
+    ...listDartFiles(root, 'lib/features'),
+    ...listDartFiles(root, 'lib/core/routing'),
+  ];
   final violations = <GateViolation>[];
 
   final rawDialogRx = RegExp(r'(?<![A-Za-z0-9_])(AlertDialog|SimpleDialog|Dialog)\s*\(');
@@ -32,21 +35,8 @@ void main(List<String> args) {
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
+    final isRouting = rel.startsWith('lib/core/routing/');
     final clean = stripCommentsAndStrings(file.readAsStringSync());
-
-    for (final m in iconBadgeBeforeCalloutRx.allMatches(clean)) {
-      violations.add(
-        GateViolation(
-          ruleId: 'UI-12',
-          file: rel,
-          line: lineNumberAtOffset(clean, m.start),
-          message:
-              'Avoid stacking a floating IconBadge directly above CalloutBanner. '
-              'Unify status icon, headline, and subtitle inside a toned InsetContainer, '
-              'or place IconBadge in ModalSheet.leading.',
-        ),
-      );
-    }
 
     for (final m in rawDialogRx.allMatches(clean)) {
       violations.add(
@@ -65,7 +55,27 @@ void main(List<String> args) {
           ruleId: 'UI-12',
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
-          message: 'Use ModalSheet.show or SlideOverDrawer.show instead of raw ${m.group(1)}.',
+          message:
+              'Use ModalSheet.show/present, SlideOverDrawer.show, or AnchoredPopover.show/present '
+              'instead of raw ${m.group(1)}.',
+        ),
+      );
+    }
+
+    if (isRouting) {
+      continue;
+    }
+
+    for (final m in iconBadgeBeforeCalloutRx.allMatches(clean)) {
+      violations.add(
+        GateViolation(
+          ruleId: 'UI-12',
+          file: rel,
+          line: lineNumberAtOffset(clean, m.start),
+          message:
+              'Avoid stacking a floating IconBadge directly above CalloutBanner. '
+              'Unify status icon, headline, and subtitle inside a toned InsetContainer, '
+              'or place IconBadge in ModalSheet.leading.',
         ),
       );
     }

@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/adapters/database/wal_repository_adapter.dart';
 import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
@@ -156,7 +158,7 @@ void main() {
                 '/v1/terminal/config' => _jsonResponse(_sampleTerminalConfig()),
                 '/v1/operators' => _jsonResponse(_sampleOperators()),
                 '/v1/catalog/items' => _jsonResponse(_sampleCatalog(price: catalogPrice)),
-              '/v1/catalog/categories' => _jsonResponse(_sampleCategories()),
+                '/v1/catalog/categories' => _jsonResponse(_sampleCategories()),
                 _ => _jsonResponse(<String, Object?>{'error': 'not found'}, statusCode: 404),
               };
             },
@@ -313,6 +315,22 @@ void main() {
 
         final activeStaff = await wal.getActiveOperators();
         expect(activeStaff, isEmpty);
+
+        await db.customInsert(
+          'INSERT INTO shift_sessions ( '
+          'id, terminal_id, batch_number, batch_status, owner_operator_id, '
+          'active_operator_id, opening_float_minor, status, opened_at_server_ms, '
+          'opened_at_monotonic_ms '
+          ") VALUES ('guest-shift-1', ?, 1, 'OPEN', ?, ?, 0, 'OPEN', 1000, 1000)",
+          variables: <Variable<Object>>[
+            Variable.withString(config.terminalId),
+            Variable.withString(MasterDataDao.guestOperatorId),
+            Variable.withString(MasterDataDao.guestOperatorId),
+          ],
+        );
+
+        final reentered = await adapter.ensureGuestSelfCheckoutReady();
+        expect(reentered.terminalId, config.terminalId);
       },
     );
   });

@@ -237,6 +237,11 @@ void main() {
 
     final guestButton = find.byKey(const ValueKey<String>('guest-self-checkout-cta'));
     expect(guestButton, findsOneWidget);
+    expect(find.text('Continue as Guest'), findsOneWidget);
+    expect(
+      find.descendant(of: guestButton, matching: find.byIcon(LucideIcons.shoppingBag)),
+      findsNothing,
+    );
 
     await tester.ensureVisible(guestButton);
     await tester.tap(guestButton);

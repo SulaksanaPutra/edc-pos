@@ -100,7 +100,7 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     if (isTablet) {
       return showDialog<ScannerResult>(
         context: context,
-        barrierDismissible: !isBlocking,
+        barrierDismissible: false,
         barrierColor: PosColors.scrim,
         builder: buildModal,
       );
@@ -109,8 +109,8 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     return showModalBottomSheet<ScannerResult>(
       context: context,
       isScrollControlled: true,
-      isDismissible: !isBlocking,
-      enableDrag: !isBlocking,
+      isDismissible: false,
+      enableDrag: false,
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
       elevation: 0,

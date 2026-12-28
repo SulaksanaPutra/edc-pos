@@ -29,7 +29,6 @@ class HeldOrdersDrawer extends StatefulWidget {
     if (isTablet) {
       return showGeneralDialog<void>(
         context: context,
-        barrierDismissible: true,
         barrierLabel: 'Close Held Orders',
         barrierColor: PosColors.scrim,
         transitionDuration: Motion.surfaceEnter,

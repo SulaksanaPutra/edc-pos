@@ -5,7 +5,7 @@ set -euo pipefail
 # drawers, empty/error states, and simulated soft-keyboard-open states.
 #
 # Usage:
-#   ./tool/capture_screenshots.sh [--clean] [--filter <pattern>] [--help]
+#   ./tool/screenshots.sh [--clean] [--filter <pattern>] [--help]
 #
 # Options:
 #   --clean             Remove existing screenshots/ directory before capturing.
@@ -14,6 +14,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEST_FILE="test/qa_screenshot_capture_test.dart"
+MANIFEST_FILE="tool/screenshot_manifest.txt"
 OUT_DIR="screenshots"
 CLEAN=false
 FILTER=""
@@ -47,6 +48,11 @@ cd "$ROOT_DIR"
 
 if [[ ! -f "$TEST_FILE" ]]; then
   echo "Error: $TEST_FILE not found in $ROOT_DIR." >&2
+  exit 1
+fi
+
+if [[ ! -f "$MANIFEST_FILE" ]]; then
+  echo "Error: $MANIFEST_FILE not found in $ROOT_DIR." >&2
   exit 1
 fi
 
@@ -92,6 +98,24 @@ if [[ -d "$OUT_DIR" ]]; then
   done
   echo "  -----------------------------------"
   printf "  %-28s %3d PNGs\n" "Total" "$TOTAL"
+fi
+
+if [[ -z "$FILTER" ]]; then
+  MISSING=0
+  EXPECTED=0
+  while IFS= read -r rel_path || [[ -n "$rel_path" ]]; do
+    [[ -z "$rel_path" || "$rel_path" == \#* ]] && continue
+    EXPECTED=$((EXPECTED + 1))
+    if [[ ! -s "$rel_path" ]]; then
+      echo "ERROR: Missing or empty screenshot: $rel_path" >&2
+      MISSING=$((MISSING + 1))
+    fi
+  done < "$MANIFEST_FILE"
+  echo "Manifest check: $((EXPECTED - MISSING))/$EXPECTED PNGs verified from $MANIFEST_FILE."
+  if [[ "$MISSING" -gt 0 ]]; then
+    echo "FAILED: $MISSING screenshot(s) missing or empty." >&2
+    exit 1
+  fi
 fi
 
 exit "$TEST_EXIT"
