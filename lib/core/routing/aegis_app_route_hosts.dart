@@ -62,6 +62,7 @@ import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/c
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
+import 'package:aegistill_mpos/features/pos_register/application/cart_order_builder.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
@@ -141,9 +142,9 @@ class AegisAppRouteCoordinator {
     isSplitCheckout = isSplit;
   }
 
-  String peekNextOrderId() {
-    final padded = orderCounter.toString().padLeft(4, '0');
-    return 'ORD-$padded';
+  String peekNextOrderId({DualClock? clock}) {
+    final epochMs = clock?.serverSyncedMs ?? DateTime.now().millisecondsSinceEpoch;
+    return CartOrderBuilder.formatHeldOrderId(epochMs: epochMs, sequence: orderCounter);
   }
 
   Future<void> recordAndPersistPayment({
@@ -159,8 +160,8 @@ class AegisAppRouteCoordinator {
     String? maskedPan,
     String? cardTokenHash,
   }) async {
-    final padded = orderCounter.toString().padLeft(4, '0');
-    final orderId = 'ORD-$padded';
+    final wallMs = clock.serverSyncedMs;
+    final orderId = CartOrderBuilder.formatHeldOrderId(epochMs: wallMs, sequence: orderCounter);
     orderCounter += 1;
     lastOrderId = orderId;
     lastPaidAmountMinor = amountMinor;
@@ -168,7 +169,6 @@ class AegisAppRouteCoordinator {
     totalSalesMinor += amountMinor;
 
     final nowMs = clock.monotonicMs;
-    final wallMs = clock.serverSyncedMs;
     final pricing = pendingCartState?.pricing;
 
     final order = Order(
@@ -501,25 +501,16 @@ class _BootRouteHostState extends State<BootRouteHost> {
 
     final config = masterDataSync != null
         ? await masterDataSync.ensureGuestSelfCheckoutReady()
-        : (await wal.getTerminalConfig() ??
-              const TerminalConfig(
-                terminalId: 'KIOSK-SCO-01',
-                storeName: 'AegisTill Self-Checkout',
-                branchCode: 'SCO-01',
-                registerLabel: 'Self-Checkout',
-                defaultFloatMinor: 0,
-              ));
-
-    final guestOperator =
-        masterDataSync?.guestSelfCheckoutOperator ??
-        const Operator(
-          id: '00000000-0000-0000-0000-000000000099',
-          displayName: 'Guest Self-Checkout',
-          shortName: 'Guest',
-          role: OperatorRole.cashier,
-          pinHash: 'guest:self-checkout-no-pin',
-          isActive: false,
+        : await wal.getTerminalConfig();
+    final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
+    if (config == null || guestOperator == null) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Terminal is not provisioned for self-checkout yet.')),
         );
+      }
+      return;
+    }
 
     final existingShift = await wal.getActiveShift();
     final ShiftSession shift;
@@ -700,24 +691,16 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     if (widget.coordinator.activeShift == null) {
       final config = masterDataSync != null
           ? await masterDataSync.ensureGuestSelfCheckoutReady()
-          : (await wal.getTerminalConfig() ??
-                const TerminalConfig(
-                  terminalId: 'KIOSK-SCO-01',
-                  storeName: 'AegisTill Self-Checkout',
-                  branchCode: 'SCO-01',
-                  registerLabel: 'Self-Checkout',
-                  defaultFloatMinor: 0,
-                ));
-      final guestOperator =
-          masterDataSync?.guestSelfCheckoutOperator ??
-          const Operator(
-            id: '00000000-0000-0000-0000-000000000099',
-            displayName: 'Guest Self-Checkout',
-            shortName: 'Guest',
-            role: OperatorRole.cashier,
-            pinHash: 'guest:self-checkout-no-pin',
-            isActive: false,
+          : await wal.getTerminalConfig();
+      final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
+      if (config == null || guestOperator == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Terminal is not provisioned for self-checkout yet.')),
           );
+        }
+        return;
+      }
       final existingShift = await wal.getActiveShift();
       final ShiftSession shift;
       if (existingShift != null && existingShift.status != ShiftStatus.closed) {
@@ -1061,7 +1044,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             cashierShortName: isGuest
                 ? 'Guest'
                 : (widget.coordinator.activeOperator?.shortName ?? '-'),
-            orderNumber: '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
+            orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
             exceptionCount: _exceptionCount,
             offlineQueuedCount: _offlineCount,
             onRequestAssistance: () => unawaited(_openAssistanceModal(innerContext)),
@@ -1104,8 +1087,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
               HeldOrdersDrawer.show(
                 context: innerContext,
                 cartBloc: innerContext.read<CartBloc>(),
-                currentOrderNumber:
-                    '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
+                currentOrderNumber: widget.coordinator.peekNextOrderId(
+                  clock: widget.locator<DualClock>(),
+                ),
                 registerLabel: _registerLabel,
               ),
             ),
@@ -1131,7 +1115,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
               unawaited(
                 ChoosePaymentMethodModal.show(
                   context: innerContext,
-                  orderNumber: '#ORD-${widget.coordinator.orderCounter.toString().padLeft(4, '0')}',
+                  orderNumber: widget.coordinator.peekNextOrderId(
+                    clock: widget.locator<DualClock>(),
+                  ),
                   totalDueMinor: totalMinor,
                   cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
                   dualClock: widget.locator<DualClock>(),
@@ -1538,7 +1524,9 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     final config =
         widget.coordinator.terminalConfig ??
         await widget.locator<WalRepositoryPort>().getTerminalConfig();
-    final orderId = widget.coordinator.lastOrderId ?? 'ORD-0001';
+    final orderId =
+        widget.coordinator.lastOrderId ??
+        widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
     final status = await printer.printReceipt(
       ReceiptPrintRequest(
         orderId: orderId,
@@ -1569,7 +1557,9 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       backgroundColor: AegisColors.surface,
       body: SafeArea(
         child: ReceiptConfirmedScreen(
-          orderId: widget.coordinator.lastOrderId ?? 'ORD-0001',
+          orderId:
+              widget.coordinator.lastOrderId ??
+              widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
           amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
           railLabel: widget.coordinator.lastRailLabel ?? 'Cash',
           printCount: _printCount,

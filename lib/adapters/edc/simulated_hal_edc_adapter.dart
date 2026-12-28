@@ -170,7 +170,7 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
     _batchTransactionCount += 1;
     _batchTotalMinor += amountMinor;
     final stan = _stanCounter.toString().padLeft(6, '0');
-    final approvalCode = 'APX-$stan';
+    final approvalCode = 'apx-$stan';
 
     yield _frame(
       phase: EdcTerminalPhase.approved,

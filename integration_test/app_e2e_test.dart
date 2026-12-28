@@ -422,10 +422,10 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey<String>('supervisor-tab-historyReversals')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey<String>('history-row-ORD-0001')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('history-row-ORD-0002')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('history-row-ORD-0003')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('history-row-ORD-0004')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('history-row-20261201001')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('history-row-20261201002')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('history-row-20261201003')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('history-row-20261201004')), findsOneWidget);
       await _reviewPause('Viewed Transaction History (Cash, QRIS, Split, Chaos-Verified Cash)');
 
       await tester.tap(find.byKey(const ValueKey<String>('supervisor-tab-endOfDay')));

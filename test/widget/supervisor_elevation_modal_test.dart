@@ -127,7 +127,7 @@ void main() {
               child: SingleChildScrollView(
                 child: SupervisorElevationModal(
                   title: 'Authorize Refund',
-                  actionSummary: 'Supervisor approval required for refund on #ORD-0042.',
+                  actionSummary: 'Supervisor approval required for refund on #20261201042.',
                   terminalId: 'TERM-01',
                   onScanSupervisorOverrideQr: () {},
                   onAuthorized: onAuthorized,

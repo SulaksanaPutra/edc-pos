@@ -21,7 +21,7 @@ class AegisCartPanel extends StatelessWidget {
     required this.onCharge,
     super.key,
     this.accessMode = AccessMode.cashierAdmin,
-    this.orderNumber = '#ORD-0001',
+    this.orderNumber = '',
     this.onOpenHeldOrders,
     this.onTaxInfoPressed,
   });
@@ -146,7 +146,7 @@ class _CartPanelHeader extends StatelessWidget {
                   isSelfCheckout ? 'Your Basket' : 'Current Order',
                   style: AegisTypography.titleMd,
                 ),
-                if (!isSelfCheckout) ...<Widget>[
+                if (!isSelfCheckout && orderNumber.isNotEmpty) ...<Widget>[
                   const SizedBox(height: AegisSpacing.xs),
                   Text(
                     orderNumber,

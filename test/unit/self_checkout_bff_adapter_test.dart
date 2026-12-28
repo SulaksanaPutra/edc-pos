@@ -75,7 +75,7 @@ void main() {
 
       final completed = await adapter.completeSession(
         sessionId: session.sessionId,
-        orderId: 'ORD-0001',
+        orderId: '20261201001',
       );
       expect(completed.isOk, isTrue);
       expect(completed.data?.status, SelfCheckoutSessionStatus.completed);

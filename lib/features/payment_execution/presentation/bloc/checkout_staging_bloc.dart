@@ -56,7 +56,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     final cap = await _loadOfflineCapSnapshot();
     if (isClosed) return;
     final preRounding = event.cartSnapshot.pricing.preRoundingTotalMinor;
-    final receipt = event.receiptNumber ?? 'RCP-${_clock.serverSyncedMs}';
+    final receipt = event.receiptNumber ?? 'rcp-${_clock.serverSyncedMs}';
     emit(
       CheckoutStagingState(
         cartSnapshot: event.cartSnapshot,

@@ -694,6 +694,7 @@ void main() {
       ..appendDigit('9')
       ..appendDigit('9')
       ..appendDigit('9');
+    await cubitDefault.submitOpenShift();
     await tester.pump();
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_error.png');
 
@@ -731,7 +732,10 @@ void main() {
       'screenshots/boot_open_shift/open_shift_float_modal_focused.png',
     );
 
-    await tester.enterText(floatInput, '-5000');
+    final backspaceKey = find.byKey(const ValueKey<String>('keypad-backspace'));
+    for (var i = 0; i < 7; i++) {
+      await tester.tap(backspaceKey);
+    }
     await tester.tap(find.text('Apply Float'));
     await tester.pump();
     await _capture(
@@ -740,45 +744,7 @@ void main() {
       'screenshots/boot_open_shift/open_shift_float_modal_error.png',
     );
 
-    // Close dialog cleanly before re-wrapping with keyboard open
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-
-    // Re-wrap with keyboard open
-    final floatKbKey = GlobalKey();
-    await tester.pumpWidget(
-      _wrapScreen(
-        boundaryKey: floatKbKey,
-        keyboardHeight: _keyboardHeight,
-        child: Scaffold(
-          backgroundColor: AegisColors.surface,
-          body: Center(
-            child: SizedBox(
-              width: 460,
-              child: OpeningFloatCard(
-                openingFloatMinor: 1500000,
-                defaultFloatMinor: 1500000,
-                priorDropMinor: 500000,
-                onSelectDefault: () {},
-                onSelectPriorDrop: () {},
-                onCustomFloatChanged: (_) {},
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.byKey(const ValueKey<String>('opening-float-edit-tap')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(TextField).first);
-    await _capture(
-      tester,
-      floatKbKey,
-      'screenshots/boot_open_shift/open_shift_float_modal_keyboard_open.png',
-      keyboardHeight: _keyboardHeight,
-    );
+    // Close dialog cleanly before moving on
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
@@ -805,7 +771,7 @@ void main() {
     final gwRec = _MockPaymentGateway();
     const unresolvedLeg = PaymentLeg(
       id: 'leg-unresolved-1',
-      orderId: 'ORD-0042',
+      orderId: '20261201042',
       legIndex: 1,
       idempotencyKey: 'idem-0042',
       tenderType: TenderType.qris,
@@ -1006,8 +972,8 @@ void main() {
               BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
             ],
             child: SupervisorElevationModal(
-              title: 'Supervisor Elevation Required',
-              actionSummary: 'Approve partial refund for Order #ORD-0041.',
+              title: 'Approve Partial Refund · #20261201041',
+              actionSummary: 'Approve partial refund for Order #20261201041.',
               terminalId: 'AGT-9942',
               onScanSupervisorOverrideQr: () {},
             ),
@@ -1030,8 +996,8 @@ void main() {
               BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
             ],
             child: SupervisorElevationModal(
-              title: 'Supervisor Elevation Required',
-              actionSummary: 'Approve partial refund for Order #ORD-0041.',
+              title: 'Approve Partial Refund · #20261201041',
+              actionSummary: 'Approve partial refund for Order #20261201041.',
               terminalId: 'AGT-9942',
               onScanSupervisorOverrideQr: () {},
             ),
@@ -1152,7 +1118,7 @@ void main() {
                 storeName: 'Dummy Store',
                 registerLabel: 'Reg 01',
                 cashierShortName: 'Ayu P.',
-                orderNumber: '#ORD-0042',
+                orderNumber: '#20261201042',
                 exceptionCount: 2,
                 offlineQueuedCount: 1,
                 onSessionTap: () {},
@@ -1318,7 +1284,7 @@ void main() {
             body: BlocProvider<CartBloc>.value(
               value: cartHeld,
               child: const HeldOrdersDrawer(
-                currentOrderNumber: '#ORD-0042',
+                currentOrderNumber: '#20261201042',
                 registerLabel: 'Reg 01',
               ),
             ),
@@ -1338,7 +1304,7 @@ void main() {
             body: BlocProvider<CartBloc>.value(
               value: cartHeld,
               child: const HeldOrdersDrawer(
-                currentOrderNumber: '#ORD-0042',
+                currentOrderNumber: '#20261201042',
                 registerLabel: 'Reg 01',
               ),
             ),
@@ -1373,7 +1339,7 @@ void main() {
             body: BlocProvider<CartBloc>.value(
               value: cartHeldEmpty,
               child: const HeldOrdersDrawer(
-                currentOrderNumber: '#ORD-0042',
+                currentOrderNumber: '#20261201042',
                 registerLabel: 'Reg 01',
               ),
             ),
@@ -1524,7 +1490,7 @@ void main() {
           backgroundColor: AegisColors.scrim,
           body: Center(
             child: ChoosePaymentMethodModal(
-              orderNumber: '#ORD-0042',
+              orderNumber: '#20261201042',
               totalDueMinor: 108780,
               cashRoundingDeltaMinor: 20,
               dualClock: FakeDualClock(
@@ -1793,7 +1759,7 @@ void main() {
           backgroundColor: AegisColors.scrim,
           body: Center(
             child: UnknownTimeoutRecoveryModal(
-              orderReference: 'ORD-0042',
+              orderReference: '20261201042',
               paymentMethodLabel: 'Dynamic QRIS',
               amountMinor: 108780,
               attemptNumber: 2,
@@ -1821,7 +1787,7 @@ void main() {
         child: Scaffold(
           backgroundColor: AegisColors.surface,
           body: ReceiptConfirmedScreen(
-            orderId: 'ORD-0042',
+            orderId: '20261201042',
             amountMinor: 108780,
             railLabel: 'QRIS',
             printCount: 1,
@@ -1920,7 +1886,7 @@ void main() {
       ExceptionDeskItem(
         exceptionId: 'exc-01',
         exceptionType: 'LATE_WEBHOOK_CAPTURE',
-        orderId: 'ORD-0038',
+        orderId: '20261201038',
         summary: 'QRIS payment notice arrived 15s after expiry',
         amountMinor: 145000,
         targetOrderAlreadyPaid: false,
@@ -1928,7 +1894,7 @@ void main() {
       ExceptionDeskItem(
         exceptionId: 'exc-02',
         exceptionType: 'STUCK_COMPENSATION',
-        orderId: 'ORD-0039',
+        orderId: '20261201039',
         summary: 'Second payment declined; refund of first payment pending confirmation',
         amountMinor: 210000,
         targetOrderAlreadyPaid: true,
@@ -1937,7 +1903,7 @@ void main() {
 
     const history = <TransactionHistoryEntry>[
       TransactionHistoryEntry(
-        orderId: 'ORD-0042',
+        orderId: '20261201042',
         rrn: 'RRN-261227-0042',
         authCode: 'AUTH92',
         maskedPan: '4532 •••• •••• 1188',
@@ -1947,7 +1913,7 @@ void main() {
         timestampLabel: '14:22',
       ),
       TransactionHistoryEntry(
-        orderId: 'ORD-0041',
+        orderId: '20261201041',
         rrn: 'QR-9921-4410',
         authCode: 'QRIS81',
         maskedPan: '-',
@@ -1957,7 +1923,7 @@ void main() {
         timestampLabel: '13:55',
       ),
       TransactionHistoryEntry(
-        orderId: 'ORD-0040',
+        orderId: '20261201040',
         rrn: '-',
         authCode: '-',
         maskedPan: '-',
@@ -2088,7 +2054,7 @@ void main() {
             onBackToRegister: () {},
             tabContent: TransactionHistoryView(
               entries: history,
-              searchQuery: 'ORD-004',
+              searchQuery: '2026120104',
               selectedStatus: 'All',
               onSearchChanged: (_) {},
               onStatusSelected: (_) {},
@@ -2118,7 +2084,7 @@ void main() {
         child: Scaffold(
           backgroundColor: AegisColors.surfaceSubtle,
           body: TransactionDetailDrawer(
-            orderId: 'ORD-0042',
+            orderId: '20261201042',
             statusLabel: 'Settled',
             operatorId: 'op-cashier-01',
             operatorName: 'Ayu P.',

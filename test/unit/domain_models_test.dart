@@ -101,7 +101,7 @@ void main() {
       );
       const order = Order(
         id: 'ord-1',
-        receiptNumber: '#ORD-4092',
+        receiptNumber: '#202612014092',
         shiftId: 'shift-1',
         operatorId: 'op-1',
         subtotalMinor: 100000,

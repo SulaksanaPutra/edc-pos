@@ -46,7 +46,7 @@ void main() {
         home: Scaffold(
           body: Center(
             child: UnknownTimeoutRecoveryModal(
-              orderReference: 'ORD-0392',
+              orderReference: '20261201392',
               paymentMethodLabel: 'EDC Card',
               amountMinor: 125000,
               attemptNumber: 1,

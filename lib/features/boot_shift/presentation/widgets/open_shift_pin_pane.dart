@@ -142,7 +142,8 @@ class OpenShiftPinPane extends StatelessWidget {
               children: <Widget>[
                 header,
                 const SizedBox(height: AegisSpacing.xl),
-                Expanded(child: Center(child: pinEntryContent)),
+                pinEntryContent,
+                const Spacer(),
                 const SizedBox(height: AegisSpacing.xl),
                 openShiftCta,
               ],

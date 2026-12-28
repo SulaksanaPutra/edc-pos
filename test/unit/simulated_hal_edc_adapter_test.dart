@@ -22,7 +22,7 @@ void main() {
         EdcTerminalPhase.approved,
       ]);
       expect(frames.last.stan, '000001');
-      expect(frames.last.approvalCode, 'APX-000001');
+      expect(frames.last.approvalCode, 'apx-000001');
       expect(frames.last.maskedPan, '481111******1114');
       expect(frames.last.cardTokenHash, isNotNull);
 

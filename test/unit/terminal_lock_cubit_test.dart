@@ -45,7 +45,7 @@ final class _InMemoryWal implements WalRepositoryPort {
   final List<Order> heldOrders = <Order>[
     Order(
       id: 'ord-held-1',
-      receiptNumber: 'ORD-0001',
+      receiptNumber: '20261201001',
       shiftId: 'shift-1',
       operatorId: 'op-cashier',
       subtotalMinor: 35000,

@@ -44,7 +44,7 @@ void main() {
     });
 
     test('preserves short non-sensitive IDs and amounts', () {
-      const message = 'Order #ORD-4092 amountMinor=163836 status=PAID';
+      const message = 'Order #202612014092 amountMinor=163836 status=PAID';
       expect(PanMasker.sanitize(message), equals(message));
     });
   });
