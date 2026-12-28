@@ -202,7 +202,7 @@ void main() {
                   width: viewport.width >= 900 ? 440 : viewport.width,
                   height: viewport.width >= 900 ? viewport.height : viewport.height * 0.9,
                   child: AegisCartPanel(
-                    orderNumber: '#ORD-0042',
+                    orderNumber: '#20261201042',
                     onOpenHeldOrders: onOpenHeldOrders,
                     onTaxInfoPressed: onTaxInfoPressed,
                     onHoldOrder: onHoldOrder,
@@ -238,7 +238,7 @@ void main() {
         );
 
         expect(find.text('Current Order'), findsOneWidget);
-        expect(find.text('#ORD-0042'), findsOneWidget);
+        expect(find.text('#20261201042'), findsOneWidget);
         expect(find.text('No items in cart'), findsOneWidget);
         expect(find.text('Held (0)'), findsOneWidget);
 

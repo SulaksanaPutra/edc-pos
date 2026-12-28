@@ -119,28 +119,34 @@ class AegisNumericKeypad extends StatelessWidget {
       onTap: onBackspace,
     );
 
+    final grid = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        _buildRow(digits.sublist(0, 3)),
+        SizedBox(height: spacing),
+        _buildRow(digits.sublist(3, 6)),
+        SizedBox(height: spacing),
+        _buildRow(digits.sublist(6, 9)),
+        SizedBox(height: spacing),
+        Row(
+          children: <Widget>[
+            Expanded(child: bottomLeft),
+            SizedBox(width: spacing),
+            Expanded(child: bottomCenter),
+            SizedBox(width: spacing),
+            Expanded(child: bottomRight),
+          ],
+        ),
+      ],
+    );
+
     return Opacity(
       opacity: enabled ? 1 : 0.4,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _buildRow(digits.sublist(0, 3)),
-          SizedBox(height: spacing),
-          _buildRow(digits.sublist(3, 6)),
-          SizedBox(height: spacing),
-          _buildRow(digits.sublist(6, 9)),
-          SizedBox(height: spacing),
-          Row(
-            children: <Widget>[
-              Expanded(child: bottomLeft),
-              SizedBox(width: spacing),
-              Expanded(child: bottomCenter),
-              SizedBox(width: spacing),
-              Expanded(child: bottomRight),
-            ],
-          ),
-        ],
-      ),
+      child: mode == AegisKeypadMode.pinCircular
+          ? Center(
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 280), child: grid),
+            )
+          : grid,
     );
   }
 

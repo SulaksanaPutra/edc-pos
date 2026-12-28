@@ -37,7 +37,7 @@ void main() {
           home: Scaffold(
             body: Center(
               child: ChoosePaymentMethodModal(
-                orderNumber: '#ORD-0102',
+                orderNumber: '#20261201102',
                 totalDueMinor: 75025,
                 cashRoundingDeltaMinor: -25,
                 dualClock: clock,
@@ -53,7 +53,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('TOTAL DUE'), findsNothing);
-      expect(find.text('ORDER #ORD-0102'), findsOneWidget);
+      expect(find.text('ORDER #20261201102'), findsOneWidget);
       expect(find.text('PAX A920 Disconnected'), findsOneWidget);
       expect(find.text('Unavailable while offline'), findsOneWidget);
       expect(find.textContaining('Cash rounding'), findsNothing);
@@ -102,7 +102,7 @@ void main() {
         home: Scaffold(
           body: Center(
             child: ChoosePaymentMethodModal(
-              orderNumber: '#ORD-0103',
+              orderNumber: '#20261201103',
               totalDueMinor: 50000,
               cashRoundingDeltaMinor: 0,
               dualClock: clock,
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('TOTAL DUE'), findsNothing);
-    expect(find.text('ORDER #ORD-0103'), findsOneWidget);
+    expect(find.text('ORDER #20261201103'), findsOneWidget);
     expect(find.text('PAX A920 Ready'), findsNothing);
     expect(find.text('Instant QRIS & E-Wallet verification'), findsNothing);
     expect(find.text('Exact amount, no rounding adjustment'), findsNothing);
@@ -145,7 +145,7 @@ void main() {
         home: Scaffold(
           body: Center(
             child: ChoosePaymentMethodModal(
-              orderNumber: '#ORD-0104',
+              orderNumber: '#20261201104',
               totalDueMinor: 50000,
               cashRoundingDeltaMinor: 0,
               dualClock: clock,

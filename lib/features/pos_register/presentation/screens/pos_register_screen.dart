@@ -23,7 +23,7 @@ class PosRegisterScreen extends StatefulWidget {
     required this.onSplitPayment,
     required this.onCharge,
     super.key,
-    this.orderNumber = '#ORD-0001',
+    this.orderNumber = '',
     this.exceptionCount = 0,
     this.isOffline = false,
     this.offlineQueuedCount = 0,

@@ -54,48 +54,22 @@ class _RefundBoundsField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AegisSpacing.xs,
-          runSpacing: AegisSpacing.xs,
-          children: <Widget>[
-            const Text('Refund Amount (IDR)', style: AegisTypography.labelLg),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  'Max ',
-                  style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
-                ),
-                AegisCurrencyText(
-                  amountMinor: bounds.maxRefundableMinor,
-                  style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: AegisSpacing.xs),
-        TextField(
-          key: const ValueKey<String>('supervisor-refund-input'),
-          controller: controller,
-          readOnly: true,
-          keyboardType: TextInputType.none,
-          enableInteractiveSelection: false,
-          showCursor: false,
-          scrollPadding: const EdgeInsets.only(bottom: 96),
-          decoration: InputDecoration(
-            prefixText: 'Rp ',
-            errorText: errorText,
-            border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
-            isDense: true,
-          ),
-        ),
-      ],
+    return TextField(
+      key: const ValueKey<String>('supervisor-refund-input'),
+      controller: controller,
+      readOnly: true,
+      keyboardType: TextInputType.none,
+      enableInteractiveSelection: false,
+      showCursor: false,
+      scrollPadding: const EdgeInsets.only(bottom: 96),
+      decoration: InputDecoration(
+        labelText: 'Refund amount (IDR)',
+        helperText: 'Max ${IdrFormatter.format(bounds.maxRefundableMinor)}',
+        helperStyle: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+        prefixText: 'Rp ',
+        errorText: errorText,
+        border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
+      ),
     );
   }
 }

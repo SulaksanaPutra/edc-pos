@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
-import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
 import 'package:aegistill_mpos/core/utils/aegis_date_time_formatter.dart';
 import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
@@ -75,16 +74,6 @@ class BootRecoveryModal extends StatelessWidget {
                 Text(
                   'A previous payment did not finish before shutdown. Reconcile status before opening a shift.',
                   style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
-                ),
-                const SizedBox(height: AegisSpacing.md),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AegisStatusPill(
-                    key: const ValueKey<String>('boot-recovery-status-pill'),
-                    label: _pillLabelForPhase(state.phase),
-                    tone: _pillToneForPhase(state.phase),
-                    isLive: isInquiring,
-                  ),
                 ),
                 const SizedBox(height: AegisSpacing.md),
                 AegisInsetContainer(
@@ -185,28 +174,6 @@ class BootRecoveryModal extends StatelessWidget {
         );
       },
     );
-  }
-
-  static String _pillLabelForPhase(BootRecoveryPhase phase) {
-    return switch (phase) {
-      BootRecoveryPhase.idle || BootRecoveryPhase.scanning => 'Scanning WAL',
-      BootRecoveryPhase.unresolved => 'Action Required',
-      BootRecoveryPhase.inquiring => 'Inquiring Gateway',
-      BootRecoveryPhase.resolved => 'Reconciled',
-      BootRecoveryPhase.bypassed => 'Deferred to Exceptions',
-      BootRecoveryPhase.inquiryFailed => 'Inquiry Failed',
-    };
-  }
-
-  static AegisStatusTone _pillToneForPhase(BootRecoveryPhase phase) {
-    return switch (phase) {
-      BootRecoveryPhase.idle || BootRecoveryPhase.scanning => AegisStatusTone.info,
-      BootRecoveryPhase.unresolved => AegisStatusTone.warning,
-      BootRecoveryPhase.inquiring => AegisStatusTone.info,
-      BootRecoveryPhase.resolved => AegisStatusTone.ready,
-      BootRecoveryPhase.bypassed => AegisStatusTone.warning,
-      BootRecoveryPhase.inquiryFailed => AegisStatusTone.critical,
-    };
   }
 }
 

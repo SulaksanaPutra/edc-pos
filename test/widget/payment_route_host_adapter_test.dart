@@ -319,7 +319,7 @@ void main() {
 
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsOneWidget);
       expect(h.coordinator.recordedHistory, hasLength(1));
-      expect(h.coordinator.recordedHistory.first.authCode, 'APX-000001');
+      expect(h.coordinator.recordedHistory.first.authCode, 'apx-000001');
       expect(h.coordinator.recordedHistory.first.rrn, '000001');
       expect(h.coordinator.recordedHistory.first.maskedPan, contains('1114'));
     },

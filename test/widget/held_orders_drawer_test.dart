@@ -116,7 +116,7 @@ void main() {
               value: cartBloc,
               child: const Scaffold(
                 body: HeldOrdersDrawer(
-                  currentOrderNumber: '#ORD-0099',
+                  currentOrderNumber: '#20261201099',
                   registerLabel: 'Register 02',
                 ),
               ),
@@ -129,7 +129,7 @@ void main() {
         final drawer = tester.widget<AegisSlideOverDrawer>(find.byType(AegisSlideOverDrawer));
         expect(drawer.trailing, isNull);
         expect(find.text('Hold Current Order'), findsOneWidget);
-        expect(find.textContaining('#ORD-0099'), findsNothing);
+        expect(find.textContaining('#20261201099'), findsNothing);
         expect(find.text('Active Register: Register 02'), findsOneWidget);
         expect(find.text('0 held'), findsOneWidget);
         await tester.enterText(

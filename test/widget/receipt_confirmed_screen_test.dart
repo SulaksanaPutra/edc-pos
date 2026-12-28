@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('ReceiptPrintFormatter injects DUPLICATE header when WAL printCount >= 1', () {
     final original = ReceiptPrintFormatter.formatReceiptLines(
-      orderId: 'ORD-001',
+      orderId: '20261201001',
       amountMinor: 111000,
       railLabel: 'EDC Card',
       printCountBeforeIncrement: 0,
@@ -17,7 +17,7 @@ void main() {
     expect(original.contains(ReceiptPrintFormatter.duplicateHeader), isFalse);
 
     final reprint = ReceiptPrintFormatter.formatReceiptLines(
-      orderId: 'ORD-001',
+      orderId: '20261201001',
       amountMinor: 111000,
       railLabel: 'EDC Card',
       printCountBeforeIncrement: 1,
@@ -42,7 +42,7 @@ void main() {
             theme: AegisTheme.light,
             home: Scaffold(
               body: ReceiptConfirmedScreen(
-                orderId: 'ORD-1042',
+                orderId: '202612011042',
                 amountMinor: 111000,
                 railLabel: 'QRIS',
                 printCount: 1,
@@ -128,7 +128,7 @@ void main() {
         theme: AegisTheme.light,
         home: Scaffold(
           body: ReceiptConfirmedScreen(
-            orderId: 'ORD-2001',
+            orderId: '202612012001',
             amountMinor: 50000,
             railLabel: 'Cash',
             printCount: 0,
@@ -147,7 +147,7 @@ void main() {
         theme: AegisTheme.light,
         home: Scaffold(
           body: ReceiptConfirmedScreen(
-            orderId: 'ORD-2001',
+            orderId: '202612012001',
             amountMinor: 50000,
             railLabel: 'Cash',
             printCount: 3,

@@ -69,7 +69,7 @@ void main() {
             home: Scaffold(
               body: Center(
                 child: UnknownTimeoutRecoveryModal(
-                  orderReference: 'ORD-0392',
+                  orderReference: '20261201392',
                   paymentMethodLabel: 'EDC Card',
                   amountMinor: 125000,
                   attemptNumber: 5,
@@ -92,7 +92,7 @@ void main() {
         expect(find.textContaining('gateway status'), findsNothing);
         expect(find.textContaining('inquiries exhausted'), findsNothing);
         expect(find.text('Force Reversal Inquiry'), findsNothing);
-        expect(find.text('ORD-0392'), findsOneWidget);
+        expect(find.text('20261201392'), findsOneWidget);
         final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
         expect(popScope.canPop, isFalse);
 
@@ -123,7 +123,7 @@ void main() {
         home: Scaffold(
           body: Center(
             child: UnknownTimeoutRecoveryModal(
-              orderReference: 'ORD-0392',
+              orderReference: '20261201392',
               paymentMethodLabel: 'EDC Card',
               amountMinor: 125000,
               attemptNumber: 2,

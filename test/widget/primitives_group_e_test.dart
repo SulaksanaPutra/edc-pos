@@ -58,7 +58,7 @@ void main() {
               AegisQrCanvas(data: '00020101021226590014COM.AEGISTILL', showCenterShieldBadge: true),
               SizedBox(height: AegisSpacing.lg),
               AegisQrCanvas(
-                data: 'https://receipt.aegistill.id/r/ORD-1001',
+                data: 'https://receipt.aegistill.id/r/202612011001',
                 sizeVariant: AegisQrSizeVariant.receipt,
                 isExpired: true,
               ),

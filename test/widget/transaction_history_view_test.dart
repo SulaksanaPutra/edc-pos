@@ -19,7 +19,7 @@ void main() {
 
         const entries = <TransactionHistoryEntry>[
           TransactionHistoryEntry(
-            orderId: 'ORD-501',
+            orderId: '20261201501',
             rrn: '900112233445',
             authCode: 'A12345',
             maskedPan: '**** 4242',
@@ -29,7 +29,7 @@ void main() {
             timestampLabel: '14:22 WITA',
           ),
           TransactionHistoryEntry(
-            orderId: 'ORD-502',
+            orderId: '20261201502',
             rrn: '-',
             authCode: '-',
             maskedPan: '-',
@@ -68,12 +68,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(qrOpened, isTrue);
 
-        final row = find.byKey(const ValueKey<String>('history-row-ORD-501'));
+        final row = find.byKey(const ValueKey<String>('history-row-20261201501'));
         await tester.ensureVisible(row);
         await tester.pumpAndSettle();
         await tester.tap(row);
         await tester.pumpAndSettle();
-        expect(selected?.orderId, 'ORD-501');
+        expect(selected?.orderId, '20261201501');
 
         final semantics = tester.ensureSemantics();
         try {

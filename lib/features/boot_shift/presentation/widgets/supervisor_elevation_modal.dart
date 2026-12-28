@@ -133,12 +133,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          widget.actionSummary,
-          style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurfaceVariant),
-        ),
         if (state.allowedReasonCodes.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AegisSpacing.md),
           const Text('Reason Code', style: AegisTypography.labelLg),
           const SizedBox(height: AegisSpacing.xs),
           Wrap(

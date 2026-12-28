@@ -42,7 +42,7 @@ void main() {
             theme: AegisTheme.light,
             home: Scaffold(
               body: TransactionDetailDrawer(
-                orderId: 'ORD-501',
+                orderId: '20261201501',
                 statusLabel: 'Settled',
                 operatorId: 'op-cashier-01',
                 timestampLabel: '14:22 WITA',

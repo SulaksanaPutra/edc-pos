@@ -20,7 +20,7 @@ void main() {
           ExceptionDeskItem(
             exceptionId: 'EXC-01',
             exceptionType: 'lateQris',
-            orderId: 'ORD-201',
+            orderId: '20261201201',
             summary: 'Late QRIS webhook received after terminal expiry.',
             amountMinor: 75000,
             targetOrderAlreadyPaid: true,
@@ -28,7 +28,7 @@ void main() {
           ExceptionDeskItem(
             exceptionId: 'EXC-02',
             exceptionType: 'pendingAutoReversal',
-            orderId: 'ORD-202',
+            orderId: '20261201202',
             summary: 'EDC charge timed out awaiting reversal inquiry.',
             amountMinor: 150000,
             targetOrderAlreadyPaid: false,
