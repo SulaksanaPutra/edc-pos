@@ -115,6 +115,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     child: InsetContainer(
                       key: const ValueKey<String>('qris-canvas-box'),
                       hasBorder: true,
+                      tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
                       child: _buildCanvasContent(payload),
                     ),
                   ),
@@ -126,16 +127,6 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     tone: CalloutTone.warning,
                     title: 'Payment Temporarily Unavailable',
                     message: _friendlyErrorMessage(activeError),
-                    isLiveRegion: true,
-                  ),
-                ],
-                if (_isExpired) ...<Widget>[
-                  const SizedBox(height: Spacing.md),
-                  const CalloutBanner(
-                    key: ValueKey<String>('qris-expired-banner'),
-                    tone: CalloutTone.warning,
-                    title: 'QRIS Code Expired at 00:00',
-                    message: 'Generate a new QR code to let the customer pay.',
                     isLiveRegion: true,
                   ),
                 ],
@@ -174,23 +165,33 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
 
   Widget _buildCanvasContent(String? payload) {
     if (_isExpired) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(
-              LucideIcons.timerOff,
-              size: PosIconSize.hero,
-              color: PosColors.onWarningContainer,
-            ),
-            const SizedBox(height: Spacing.xs),
-            Text(
-              'QR Code Expired',
-              key: const ValueKey<String>('qris-expired-mask'),
-              style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-              textAlign: TextAlign.center,
-            ),
-          ],
+      return Semantics(
+        key: const ValueKey<String>('qris-expired-banner'),
+        liveRegion: true,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Icon(
+                LucideIcons.timerOff,
+                size: PosIconSize.hero,
+                color: PosColors.onWarningContainer,
+              ),
+              const SizedBox(height: Spacing.sm),
+              Text(
+                'QR Code Expired',
+                key: const ValueKey<String>('qris-expired-mask'),
+                style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: Spacing.xs),
+              Text(
+                'Generate a new QR code.',
+                style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       );
     }

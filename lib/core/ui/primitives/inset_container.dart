@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 
+enum InsetContainerTone { neutral, primary, success, warning, error }
+
 class InsetContainer extends StatelessWidget {
   const InsetContainer({
     required this.child,
@@ -11,6 +13,7 @@ class InsetContainer extends StatelessWidget {
     this.alignment,
     this.borderRadius = Radii.controlRadius,
     this.hasBorder = false,
+    this.tone = InsetContainerTone.neutral,
   });
 
   final Widget child;
@@ -20,21 +23,25 @@ class InsetContainer extends StatelessWidget {
   final AlignmentGeometry? alignment;
   final BorderRadius borderRadius;
   final bool hasBorder;
+  final InsetContainerTone tone;
 
   @override
   Widget build(BuildContext context) {
-    final border = hasBorder ? Border.all(color: PosColors.outlineVariant) : null;
+    final (backgroundColor, borderColor) = switch (tone) {
+      InsetContainerTone.neutral => (PosColors.surfaceSubtle, PosColors.outlineVariant),
+      InsetContainerTone.primary => (PosColors.primaryContainer, PosColors.primary),
+      InsetContainerTone.success => (PosColors.successContainer, PosColors.success),
+      InsetContainerTone.warning => (PosColors.warningContainer, PosColors.warning),
+      InsetContainerTone.error => (PosColors.errorContainer, PosColors.error),
+    };
+    final border = hasBorder ? Border.all(color: borderColor) : null;
 
     return Container(
       width: width,
       margin: margin,
       padding: padding,
       alignment: alignment,
-      decoration: BoxDecoration(
-        color: PosColors.surfaceSubtle,
-        borderRadius: borderRadius,
-        border: border,
-      ),
+      decoration: BoxDecoration(color: backgroundColor, borderRadius: borderRadius, border: border),
       child: child,
     );
   }

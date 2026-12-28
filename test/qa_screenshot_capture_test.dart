@@ -1716,7 +1716,7 @@ void main() {
           body: SplitCompensationScreen(
             leg1AmountMinor: 100000,
             leg1RailLabel: 'EDC Card',
-            leg2DeclineReason: 'Insufficient wallet balance on Leg 2.',
+            leg2DeclineReason: 'Insufficient wallet balance.',
             leg1State: PaymentLegState.compensating,
           ),
         ),
@@ -1733,7 +1733,7 @@ void main() {
           body: SplitCompensationScreen(
             leg1AmountMinor: 100000,
             leg1RailLabel: 'EDC Card',
-            leg2DeclineReason: 'Insufficient wallet balance on Leg 2.',
+            leg2DeclineReason: 'Insufficient wallet balance.',
             leg1State: PaymentLegState.reversed,
             onReturnToCart: () {},
           ),
