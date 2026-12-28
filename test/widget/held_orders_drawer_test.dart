@@ -90,7 +90,7 @@ const CatalogItem _latte = CatalogItem(
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
-      'supports Hold Now, Resume Order, Discard confirmation, and dynamic register footer at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      'displays held order products and sequence ID without Hold Current Order or register footer at ${viewport.width.toInt()}x${viewport.height.toInt()}',
       (tester) async {
         tester.view.physicalSize = viewport;
         tester.view.devicePixelRatio = 1.0;
@@ -98,12 +98,16 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         final repo = _InMemoryHeldRepo();
-        final cartBloc = CartBloc(
-          heldOrderDao: repo,
-          clock: _FakeClock(),
-          shiftId: 'shift-1',
-          operatorId: 'op-1',
-        )..add(const CartItemAdded(_latte));
+        final cartBloc =
+            CartBloc(
+                heldOrderDao: repo,
+                clock: _FakeClock(),
+                shiftId: 'shift-1',
+                operatorId: 'op-1',
+              )
+              ..add(const CartItemAdded(_latte))
+              ..add(const CartItemAdded(_latte))
+              ..add(const CartOrderParked(note: 'Table 7', orderNumber: '20261201099'));
         addTearDown(() async {
           await cartBloc.close();
           await repo.dispose();
@@ -114,12 +118,7 @@ void main() {
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,
-              child: const Scaffold(
-                body: HeldOrdersDrawer(
-                  currentOrderNumber: '#20261201099',
-                  registerLabel: 'Register 02',
-                ),
-              ),
+              child: const Scaffold(body: HeldOrdersDrawer()),
             ),
           ),
         );
@@ -127,36 +126,25 @@ void main() {
         await tester.pumpAndSettle();
 
         final drawer = tester.widget<SlideOverDrawer>(find.byType(SlideOverDrawer));
-        expect(drawer.trailing, isNull);
-        expect(find.text('Hold Current Order'), findsOneWidget);
-        expect(find.textContaining('#20261201099'), findsNothing);
-        expect(find.text('Active Register: Register 02'), findsOneWidget);
-        expect(find.text('0 held'), findsOneWidget);
-        await tester.enterText(
-          find.byKey(const ValueKey<String>('held-orders-note-field')),
-          'Table 7',
-        );
-        await tester.tap(find.byKey(const ValueKey<String>('held-orders-hold-now-btn')));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pumpAndSettle();
-
-        expect(cartBloc.state.heldOrdersCount, 1);
-        expect(find.text('1 held'), findsOneWidget);
+        expect(drawer.footer, isNull);
+        expect(find.text('Hold Current Order'), findsNothing);
+        expect(find.textContaining('Active Register:'), findsNothing);
+        expect(find.text('Held Orders (1)'), findsOneWidget);
         expect(find.text('Table 7'), findsOneWidget);
-        final heldOrder = cartBloc.state.heldOrders.single;
-        final heldId = heldOrder.id;
-        expect(heldOrder.receiptNumber, matches(RegExp(r'^\d{8}\d{3}$')));
-        expect(find.text(heldOrder.receiptNumber), findsOneWidget);
-        expect(find.text('#${heldOrder.receiptNumber}'), findsNothing);
+        expect(find.text('20261201099'), findsOneWidget);
+        expect(find.text('#20261201099'), findsNothing);
+        expect(find.text('Oat Latte'), findsOneWidget);
+        expect(find.text('2×'), findsOneWidget);
 
-        // Discard with confirmation
+        final heldId = cartBloc.state.heldOrders.single.id;
+
         await tester.tap(find.byKey(ValueKey<String>('held-order-discard-$heldId')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(ValueKey<String>('held-order-confirm-discard-$heldId')));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pumpAndSettle();
         expect(cartBloc.state.heldOrdersCount, 0);
-        expect(find.text('0 held'), findsOneWidget);
+        expect(find.text('Held Orders'), findsOneWidget);
         expect(find.text('No held orders'), findsOneWidget);
 
         final semantics = tester.ensureSemantics();

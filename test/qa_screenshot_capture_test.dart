@@ -78,6 +78,7 @@ import 'package:pos/features/pos_register/presentation/widgets/calculation_detai
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
@@ -1230,7 +1231,7 @@ void main() {
       // 3h. Held Orders Drawer (populated, empty, keyboard open)
       const heldOrder = Order(
         id: 'held-1',
-        receiptNumber: '#HOLD-01',
+        receiptNumber: '20261201042',
         shiftId: 'shift-001',
         operatorId: 'op-cashier-01',
         subtotalMinor: 70000,
@@ -1279,13 +1280,7 @@ void main() {
           boundaryKey: kHeldPop,
           child: Scaffold(
             backgroundColor: PosColors.scrim,
-            body: BlocProvider<CartBloc>.value(
-              value: cartHeld,
-              child: const HeldOrdersDrawer(
-                currentOrderNumber: '#20261201042',
-                registerLabel: 'Reg 01',
-              ),
-            ),
+            body: BlocProvider<CartBloc>.value(value: cartHeld, child: const HeldOrdersDrawer()),
           ),
         ),
       );
@@ -1299,13 +1294,7 @@ void main() {
           keyboardHeight: _keyboardHeight,
           child: Scaffold(
             backgroundColor: PosColors.scrim,
-            body: BlocProvider<CartBloc>.value(
-              value: cartHeld,
-              child: const HeldOrdersDrawer(
-                currentOrderNumber: '#20261201042',
-                registerLabel: 'Reg 01',
-              ),
-            ),
+            body: BlocProvider<CartBloc>.value(value: cartHeld, child: const HeldOrdersDrawer()),
           ),
         ),
       );
@@ -1336,16 +1325,68 @@ void main() {
             backgroundColor: PosColors.scrim,
             body: BlocProvider<CartBloc>.value(
               value: cartHeldEmpty,
-              child: const HeldOrdersDrawer(
-                currentOrderNumber: '#20261201042',
-                registerLabel: 'Reg 01',
-              ),
+              child: const HeldOrdersDrawer(),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       await _capture(tester, kHeldEmpty, 'screenshots/register/held_orders_drawer_empty.png');
+
+      // 3h-b. Hold Order Modal (default + keyboard open)
+      final cartHoldModal =
+          CartBloc(
+              heldOrderDao: heldRepoEmpty,
+              clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+              shiftId: 'shift-001',
+              operatorId: _seedCashier.id,
+            )
+            ..add(CartItemAdded(_seedCatalog[0]))
+            ..add(CartItemAdded(_seedCatalog[0]))
+            ..add(CartItemAdded(_seedCatalog[1]));
+      await tester.pump();
+      final kHoldModal = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kHoldModal,
+          child: Scaffold(
+            backgroundColor: PosColors.scrim,
+            body: BlocProvider<CartBloc>.value(
+              value: cartHoldModal,
+              child: const HoldOrderModal(orderNumber: '20261201042'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, kHoldModal, 'screenshots/register/hold_order_modal_default.png');
+
+      final kHoldModalKb = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kHoldModalKb,
+          keyboardHeight: _keyboardHeight,
+          child: Scaffold(
+            backgroundColor: PosColors.scrim,
+            body: BlocProvider<CartBloc>.value(
+              value: cartHoldModal,
+              child: const HoldOrderModal(orderNumber: '20261201042'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final holdNoteField = find.byKey(const ValueKey<String>('hold-order-note-field'));
+      if (holdNoteField.evaluate().isNotEmpty) {
+        await tester.tap(holdNoteField.first);
+      }
+      await _capture(
+        tester,
+        kHoldModalKb,
+        'screenshots/register/hold_order_modal_keyboard_open.png',
+        keyboardHeight: _keyboardHeight,
+      );
+      unawaited(cartHoldModal.close());
       unawaited(cartHeld.close());
       unawaited(cartHeldEmpty.close());
       unawaited(heldRepoPop.dispose());

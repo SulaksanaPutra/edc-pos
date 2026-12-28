@@ -78,6 +78,7 @@ import 'package:pos/features/pos_register/presentation/widgets/calculation_detai
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
@@ -1080,14 +1081,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
               ),
             ),
             onOpenHeldOrders: () => unawaited(
-              HeldOrdersDrawer.show(
-                context: innerContext,
-                cartBloc: innerContext.read<CartBloc>(),
-                currentOrderNumber: widget.coordinator.peekNextOrderId(
-                  clock: widget.locator<DualClock>(),
-                ),
-                registerLabel: _registerLabel,
-              ),
+              HeldOrdersDrawer.show(context: innerContext, cartBloc: innerContext.read<CartBloc>()),
             ),
             onTaxInfoPressed: () => unawaited(
               CalculationDetailsPopover.show(
@@ -1096,9 +1090,16 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 cartBloc: innerContext.read<CartBloc>(),
               ),
             ),
-            onHoldOrder: () {
-              innerContext.read<CartBloc>().add(const CartOrderParked());
-            },
+            onHoldOrder: () => unawaited(
+              HoldOrderModal.show(
+                context: innerContext,
+                cartBloc: innerContext.read<CartBloc>(),
+                orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
+                onConfirmed: () {
+                  widget.coordinator.orderCounter += 1;
+                },
+              ),
+            ),
             keypadChild: const CustomAmountKeypadPane(),
             onSplitPayment: () {
               final cartState = innerContext.read<CartBloc>().state;

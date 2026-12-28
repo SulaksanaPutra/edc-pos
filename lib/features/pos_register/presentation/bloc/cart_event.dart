@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 
 sealed class CartEvent extends Equatable {
@@ -88,12 +89,13 @@ final class CartCleared extends CartEvent {
 }
 
 final class CartOrderParked extends CartEvent {
-  const CartOrderParked({this.note});
+  const CartOrderParked({this.note, this.orderNumber});
 
   final String? note;
+  final String? orderNumber;
 
   @override
-  List<Object?> get props => <Object?>[note];
+  List<Object?> get props => <Object?>[note, orderNumber];
 }
 
 final class CartHeldOrderResumed extends CartEvent {
@@ -115,11 +117,16 @@ final class CartHeldOrderDiscarded extends CartEvent {
 }
 
 final class CartHeldOrdersCountUpdated extends CartEvent {
-  const CartHeldOrdersCountUpdated({required this.count, required this.heldOrders});
+  const CartHeldOrdersCountUpdated({
+    required this.count,
+    required this.heldOrders,
+    this.heldOrderItems = const <String, List<OrderLineItem>>{},
+  });
 
   final int count;
   final List<Order> heldOrders;
+  final Map<String, List<OrderLineItem>> heldOrderItems;
 
   @override
-  List<Object?> get props => <Object?>[count, heldOrders];
+  List<Object?> get props => <Object?>[count, heldOrders, heldOrderItems];
 }
