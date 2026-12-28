@@ -5,7 +5,6 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
@@ -17,6 +16,7 @@ import 'package:pos/features/payment_execution/presentation/bloc/checkout_stagin
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
+part 'split_composer_pane.dart';
 part 'split_leg_card.dart';
 
 class SplitTenderOrchestratorModal extends StatelessWidget {
@@ -125,87 +125,66 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               )
             : null;
 
-        final methodChips = <Widget>[
-          Text(
-            'Add Payment Method',
-            style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
-          ),
-          const SizedBox(height: Spacing.xs),
-          Wrap(
-            spacing: Spacing.xs,
-            runSpacing: Spacing.xs,
-            children: <Widget>[
-              _TenderChip(
-                key: const ValueKey<String>('add-tender-cash'),
-                label: '+ Cash',
-                enabled: state.railAvailability[TenderType.cash]?.isAvailable ?? true,
-                onTap: () => bloc.add(const TenderLegAdded(TenderType.cash)),
-              ),
-              _TenderChip(
-                key: const ValueKey<String>('add-tender-qris'),
-                label: '+ QRIS',
-                enabled:
-                    state.isOnline &&
-                    (state.railAvailability[TenderType.qris]?.isAvailable ?? true),
-                onTap: () => bloc.add(const TenderLegAdded(TenderType.qris)),
-              ),
-              _TenderChip(
-                key: const ValueKey<String>('add-tender-edc'),
-                label: '+ EDC Card',
-                enabled: state.railAvailability[TenderType.edcCard]?.isAvailable ?? true,
-                onTap: () => bloc.add(const TenderLegAdded(TenderType.edcCard)),
-              ),
-              _TenderChip(
-                key: const ValueKey<String>('add-tender-loyalty'),
-                label: '+ Loyalty Points',
-                enabled:
-                    state.isOnline &&
-                    (state.railAvailability[TenderType.loyaltyWallet]?.isAvailable ?? true),
-                onTap: () => bloc.add(const TenderLegAdded(TenderType.loyaltyWallet)),
-              ),
-              SecondaryButton(
-                key: const ValueKey<String>('split-evenly-btn'),
-                label: 'Split Evenly',
-                onPressed: state.legs.length >= 2
-                    ? () => bloc.add(const SplitEvenlyRequested())
+        final composerSection = _SplitComposerPane(
+          state: state,
+          totalsSummary: totalsSummary,
+          onAddLeg: (tenderType, amountMinor) =>
+              bloc.add(TenderLegAdded(tenderType, amountMinor: amountMinor)),
+        );
+
+        final paymentListSection = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Added Payments', style: PosTypography.labelMd),
+            ),
+            const SizedBox(height: Spacing.xs),
+            if (state.legs.isEmpty)
+              InsetContainer(
+                hasBorder: true,
+                child: Text(
+                  'No payments added yet.',
+                  style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+                ),
+              )
+            else ...<Widget>[
+              for (var index = 0; index < state.legs.length; index++) ...<Widget>[
+                if (index > 0) const SizedBox(height: Spacing.xs),
+                _SplitLegCard(
+                  leg: state.legs[index],
+                  title: 'Payment ${index + 1} · ${_labelForTender(state.legs[index].tenderType)}',
+                  isUnavailable:
+                      !(state.railAvailability[state.legs[index].tenderType]?.isAvailable ?? true),
+                  onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
+                ),
+              ],
+              if (edcOfflineBanner != null) ...<Widget>[
+                const SizedBox(height: Spacing.sm),
+                edcOfflineBanner,
+              ],
+              if (state.legs.length >= 2) ...<Widget>[
+                const SizedBox(height: Spacing.sm),
+                SecondaryButton(
+                  key: const ValueKey<String>('split-evenly-btn'),
+                  label: 'Split Evenly',
+                  onPressed: () => bloc.add(const SplitEvenlyRequested()),
+                ),
+              ],
+              const SizedBox(height: Spacing.md),
+              PrimaryButton(
+                key: const ValueKey<String>('split-lock-and-pay-btn'),
+                label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
+                isEnabled: canLockSplit,
+                enableTapGuard: false,
+                onPressed: canLockSplit
+                    ? () => bloc.add(const ConfirmAndLockOrderRequested())
                     : null,
               ),
             ],
-          ),
-          if (!state.isOnline) ...<Widget>[
-            const SizedBox(height: Spacing.xs),
-            Text(
-              'Offline Mode: QRIS and Loyalty Points are unavailable.',
-              key: const ValueKey<String>('split-offline-caption'),
-              style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-            ),
           ],
-        ];
-
-        final legListAndAction = <Widget>[
-          if (state.legs.isNotEmpty) const SizedBox(height: Spacing.md),
-          for (var index = 0; index < state.legs.length; index++) ...<Widget>[
-            if (index > 0) const SizedBox(height: Spacing.sm),
-            _SplitLegCard(
-              leg: state.legs[index],
-              title: 'Payment ${index + 1} · ${_labelForTender(state.legs[index].tenderType)}',
-              isUnavailable:
-                  !(state.railAvailability[state.legs[index].tenderType]?.isAvailable ?? true),
-              onAmountChanged: (amount) => bloc.add(
-                TenderLegAmountChanged(legId: state.legs[index].id, amountMinor: amount),
-              ),
-              onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
-            ),
-          ],
-          const SizedBox(height: Spacing.md),
-          PrimaryButton(
-            key: const ValueKey<String>('split-lock-and-pay-btn'),
-            label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
-            isEnabled: canLockSplit,
-            enableTapGuard: false,
-            onPressed: canLockSplit ? () => bloc.add(const ConfirmAndLockOrderRequested()) : null,
-          ),
-        ];
+        );
 
         return ModalSheet(
           maxWidth: 820,
@@ -215,64 +194,22 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(
-                      flex: 5,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          ...methodChips,
-                          if (edcOfflineBanner != null) ...<Widget>[
-                            const SizedBox(height: Spacing.sm),
-                            edcOfflineBanner,
-                          ],
-                        ],
-                      ),
-                    ),
+                    Expanded(flex: 5, child: paymentListSection),
                     const SizedBox(width: Spacing.xl),
-                    Expanded(
-                      flex: 6,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[totalsSummary, ...legListAndAction],
-                      ),
-                    ),
+                    Expanded(flex: 6, child: composerSection),
                   ],
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    totalsSummary,
-                    if (edcOfflineBanner != null) ...<Widget>[
-                      const SizedBox(height: Spacing.sm),
-                      edcOfflineBanner,
-                    ],
+                    composerSection,
                     const SizedBox(height: Spacing.md),
-                    ...methodChips,
-                    ...legListAndAction,
+                    paymentListSection,
                   ],
                 ),
         );
       },
-    );
-  }
-}
-
-class _TenderChip extends StatelessWidget {
-  const _TenderChip({required this.label, required this.enabled, required this.onTap, super.key});
-
-  final String label;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PosFilterChip(
-      label: label,
-      selected: false,
-      onSelected: enabled ? (_) => onTap() : null,
     );
   }
 }

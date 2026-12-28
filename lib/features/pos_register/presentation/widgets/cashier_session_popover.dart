@@ -92,17 +92,6 @@ class CashierSessionPopover extends StatelessWidget {
         .join(' ');
   }
 
-  (String, CountBadgeTone) get _diagnosticsSummary {
-    final tones = <StatusTone>[systemStatusTone, edcStatusTone, printerStatusTone];
-    if (tones.contains(StatusTone.critical)) {
-      return ('Fault', CountBadgeTone.criticalSolid);
-    }
-    if (tones.contains(StatusTone.warning)) {
-      return ('Alert', CountBadgeTone.warning);
-    }
-    return ('Ready', CountBadgeTone.neutral);
-  }
-
   @override
   Widget build(BuildContext context) {
     final chaosCallback = onOpenChaosConsole;
@@ -110,7 +99,6 @@ class CashierSessionPopover extends StatelessWidget {
     final hardRepopulateCallback = onHardRepopulateSqlite;
     final showChaosEntry = !kReleaseMode && enableChaosEntry && chaosCallback != null;
     final roleDisplay = _formattedRole;
-    final (diagnosticsStatusLabel, diagnosticsStatusTone) = _diagnosticsSummary;
 
     return AnchoredPopover(
       anchorRect: anchorRect,
@@ -216,43 +204,7 @@ class CashierSessionPopover extends StatelessWidget {
             key: const ValueKey<String>('session-action-diagnostics'),
             icon: LucideIcons.heartPulse,
             label: 'System Diagnostics',
-            trailingBadgeLabel: diagnosticsStatusLabel,
-            trailingBadgeTone: diagnosticsStatusTone,
-            trailingBadgeKey: const ValueKey<String>('session-diagnostics-status-badge'),
             onTap: onOpenDiagnostics,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
-            child: Wrap(
-              spacing: Spacing.xs,
-              runSpacing: Spacing.xs,
-              children: <Widget>[
-                StatusPill(
-                  key: const ValueKey<String>('session-status-system'),
-                  label: systemStatusLabel,
-                  tone: systemStatusTone,
-                  showDot: false,
-                  isLive: true,
-                  onTap: onSystemStatusTap ?? onOpenDiagnostics,
-                ),
-                StatusPill(
-                  key: const ValueKey<String>('session-status-edc'),
-                  label: edcStatusLabel,
-                  tone: edcStatusTone,
-                  showDot: false,
-                  isLive: true,
-                  onTap: onEdcStatusTap ?? onOpenDiagnostics,
-                ),
-                StatusPill(
-                  key: const ValueKey<String>('session-status-printer'),
-                  label: printerStatusLabel,
-                  tone: printerStatusTone,
-                  showDot: false,
-                  isLive: true,
-                  onTap: onPrinterStatusTap ?? onOpenDiagnostics,
-                ),
-              ],
-            ),
           ),
           if (!isGuestSelfCheckout && hardRepopulateCallback != null)
             _SessionActionTile(
@@ -270,8 +222,6 @@ class CashierSessionPopover extends StatelessWidget {
               key: const ValueKey<String>('session-action-chaos'),
               icon: LucideIcons.flaskConical,
               label: 'Chaos Fault Console',
-              trailingBadgeLabel: 'STAGING',
-              trailingBadgeKey: const ValueKey<String>('session-chaos-staging-badge'),
               onTap: chaosCallback,
             ),
           ],

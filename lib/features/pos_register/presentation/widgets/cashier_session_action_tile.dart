@@ -7,23 +7,15 @@ class _SessionActionTile extends StatelessWidget {
     required this.onTap,
     super.key,
     this.badgeCount = 0,
-    this.trailingBadgeLabel,
-    this.trailingBadgeTone = CountBadgeTone.neutral,
-    this.trailingBadgeKey,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final int badgeCount;
-  final String? trailingBadgeLabel;
-  final CountBadgeTone trailingBadgeTone;
-  final Key? trailingBadgeKey;
 
   @override
   Widget build(BuildContext context) {
-    final trailingLabel = trailingBadgeLabel;
-
     return InkWell(
       onTap: onTap,
       borderRadius: Radii.controlRadius,
@@ -50,9 +42,6 @@ class _SessionActionTile extends StatelessWidget {
                   label: '$badgeCount open',
                   tone: CountBadgeTone.criticalSolid,
                 ),
-              ] else if (trailingLabel != null) ...<Widget>[
-                const SizedBox(width: Spacing.xs),
-                CountBadge(key: trailingBadgeKey, label: trailingLabel, tone: trailingBadgeTone),
               ],
             ],
           ),

@@ -38,12 +38,13 @@ final class CheckoutStagingStarted extends CheckoutStagingEvent {
 }
 
 final class TenderLegAdded extends CheckoutStagingEvent {
-  const TenderLegAdded(this.tenderType);
+  const TenderLegAdded(this.tenderType, {this.amountMinor});
 
   final TenderType tenderType;
+  final int? amountMinor;
 
   @override
-  List<Object?> get props => <Object?>[tenderType];
+  List<Object?> get props => <Object?>[tenderType, amountMinor];
 }
 
 final class TenderLegAmountChanged extends CheckoutStagingEvent {

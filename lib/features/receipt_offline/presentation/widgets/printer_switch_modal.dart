@@ -4,7 +4,7 @@ import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 
 class PrinterSwitchModal extends StatelessWidget {
@@ -79,41 +79,33 @@ class PrinterSwitchModal extends StatelessWidget {
               InsetContainer(
                 key: ValueKey<String>('printer-row-${printer.id}'),
                 hasBorder: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+                child: Row(
                   children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            printer.name,
-                            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: Spacing.xs),
-                        StatusPill(
-                          label: !printer.isConnected
-                              ? 'Offline'
-                              : (!printer.hasPaper ? 'Paper Out' : 'Ready'),
-                          tone: printer.isConnected && printer.hasPaper
-                              ? StatusTone.ready
-                              : StatusTone.warning,
-                          showDot: false,
-                        ),
-                      ],
+                    Expanded(
+                      child: Text(
+                        printer.name,
+                        style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    const SizedBox(height: Spacing.sm),
-                    PrimaryButton(
-                      key: ValueKey<String>('printer-select-${printer.id}'),
-                      label: printer.isActive
-                          ? 'Active · Reprint Duplicate'
-                          : 'Switch & Reprint Duplicate',
-                      onPressed: printer.isConnected && printer.hasPaper
-                          ? () => onSelectAndReprint(printer.id)
-                          : null,
-                    ),
+                    const SizedBox(width: Spacing.sm),
+                    if (printer.isConnected && printer.hasPaper)
+                      PrimaryButton(
+                        key: ValueKey<String>('printer-select-${printer.id}'),
+                        isExpanded: false,
+                        minHeight: 48,
+                        label: printer.isActive ? 'Reprint' : 'Switch & Reprint',
+                        onPressed: () => onSelectAndReprint(printer.id),
+                      )
+                    else
+                      SecondaryButton(
+                        key: ValueKey<String>('printer-select-${printer.id}'),
+                        label: !printer.isConnected ? 'Offline' : 'Paper Out',
+                        isEnabled: false,
+                        onPressed: null,
+                      ),
                   ],
                 ),
               ),
