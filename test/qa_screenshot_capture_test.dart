@@ -650,6 +650,7 @@ void main() {
       when(wal.getActiveOperators).thenAnswer((_) async => operators);
       when(wal.getActiveShift).thenAnswer((_) async => null);
       when(wal.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[]);
+      when(wal.getLatestEodReconciliation).thenAnswer((_) async => null);
       when(() => wal.saveShiftSession(any())).thenAnswer((_) async {});
       when(att.verifyIntegrity).thenAnswer(
         (_) async => const AttestationResult(

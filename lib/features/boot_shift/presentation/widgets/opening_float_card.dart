@@ -24,7 +24,7 @@ class OpeningFloatCard extends StatelessWidget {
 
   final int openingFloatMinor;
   final int defaultFloatMinor;
-  final int priorDropMinor;
+  final int? priorDropMinor;
   final VoidCallback onSelectDefault;
   final VoidCallback onSelectPriorDrop;
   final ValueChanged<int> onCustomFloatChanged;
@@ -44,7 +44,9 @@ class OpeningFloatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDefaultSelected = openingFloatMinor == defaultFloatMinor;
-    final isPriorDropSelected = openingFloatMinor == priorDropMinor;
+    final hasPriorDrop = priorDropMinor != null;
+    final isPriorDropSelected =
+        hasPriorDrop && !isDefaultSelected && openingFloatMinor == priorDropMinor;
 
     return InsetContainer(
       hasBorder: true,
@@ -107,7 +109,7 @@ class OpeningFloatCard extends StatelessWidget {
                 label: 'Prior Drop',
                 selected: isPriorDropSelected,
                 size: PosFilterChipSize.compact,
-                onSelected: (_) => onSelectPriorDrop(),
+                onSelected: hasPriorDrop ? (_) => onSelectPriorDrop() : null,
               ),
             ],
           ),

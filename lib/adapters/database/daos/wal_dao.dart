@@ -614,6 +614,36 @@ class WalDao {
     );
   }
 
+  Future<EodReconciliation?> getLatestEodReconciliation() async {
+    final rows = await _db
+        .customSelect('SELECT * FROM eod_reconciliations ORDER BY closed_at_server_ms DESC LIMIT 1')
+        .get();
+    if (rows.isEmpty) {
+      return null;
+    }
+    final row = rows.first;
+    final reasonRaw = row.readNullable<String>('override_reason_code');
+    return EodReconciliation(
+      id: row.read<String>('id'),
+      shiftId: row.read<String>('shift_id'),
+      batchNumber: row.read<int>('batch_number'),
+      cardWalTotalMinor: row.read<int>('card_wal_total_minor'),
+      cardEdcTotalMinor: row.read<int>('card_edc_total_minor'),
+      cardAcquirerTotalMinor: row.read<int>('card_acquirer_total_minor'),
+      cardVarianceMinor: row.read<int>('card_variance_minor'),
+      qrisWalletWalTotalMinor: row.read<int>('qris_wallet_wal_total_minor'),
+      qrisWalletAcquirerTotalMinor: row.read<int>('qris_wallet_acquirer_total_minor'),
+      qrisWalletVarianceMinor: row.read<int>('qris_wallet_variance_minor'),
+      expectedCashMinor: row.read<int>('expected_cash_minor'),
+      countedCashMinor: row.read<int>('counted_cash_minor'),
+      cashVarianceMinor: row.read<int>('cash_variance_minor'),
+      overrideReasonCode: reasonRaw == null ? null : StructuredReasonCode.fromWireValue(reasonRaw),
+      approvedBySupervisorId: row.readNullable<String>('approved_by_supervisor_id'),
+      auditPackHash: row.read<String>('audit_pack_hash'),
+      closedAtServerMs: row.read<int>('closed_at_server_ms'),
+    );
+  }
+
   Future<void> _insertPaymentLeg(PaymentLeg leg) async {
     await _db.customInsert(
       'INSERT INTO payment_legs ( '

@@ -80,6 +80,7 @@ void main() {
     when(wal.getActiveOperators).thenAnswer((_) async => <Operator>[cashier]);
     when(wal.getActiveShift).thenAnswer((_) async => null);
     when(wal.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[]);
+    when(wal.getLatestEodReconciliation).thenAnswer((_) async => null);
     when(() => wal.saveShiftSession(any())).thenAnswer((_) async {});
     when(attestation.verifyIntegrity).thenAnswer(
       (_) async => AttestationResult(

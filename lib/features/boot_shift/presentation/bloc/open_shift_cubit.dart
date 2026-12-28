@@ -58,6 +58,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
       final operators = await _walRepository.getActiveOperators();
       final activeShift = await _walRepository.getActiveShift();
       final unresolvedLegs = await _walRepository.getUnresolvedLegs();
+      final latestEod = await _walRepository.getLatestEodReconciliation();
       final attestation = await _attestationPort.verifyIntegrity();
 
       final defaultFloat = config?.defaultFloatMinor ?? state.defaultFloatMinor;
@@ -76,6 +77,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
           operators: operators,
           selectedOperator: operators.isEmpty ? null : (state.selectedOperator ?? operators.first),
           defaultFloatMinor: defaultFloat,
+          priorDropMinor: state.priorDropMinor ?? latestEod?.countedCashMinor,
           openingFloatMinor: defaultFloat,
           hasExistingActiveShift: activeShift != null && activeShift.status != ShiftStatus.closed,
           isLoading: false,

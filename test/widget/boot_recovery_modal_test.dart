@@ -111,6 +111,9 @@ final class _TestWal implements WalRepositoryPort {
   Future<void> enqueueOfflineItem(OfflineQueueItem item) async {}
   @override
   Future<void> saveEodReconciliation(EodReconciliation reconciliation) async {}
+
+  @override
+  Future<EodReconciliation?> getLatestEodReconciliation() async => null;
   @override
   Future<void> saveShiftSession(ShiftSession shift) async {}
 }

@@ -119,6 +119,9 @@ final class _FakeWalRepository implements WalRepositoryPort {
   Future<void> saveEodReconciliation(EodReconciliation reconciliation) async {}
 
   @override
+  Future<EodReconciliation?> getLatestEodReconciliation() async => null;
+
+  @override
   Future<void> saveShiftSession(ShiftSession shift) async {}
 
   @override

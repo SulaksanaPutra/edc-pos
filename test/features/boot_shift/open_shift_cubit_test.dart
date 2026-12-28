@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/eod_reconciliation.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -85,6 +86,7 @@ void main() {
     when(wal.getActiveOperators).thenAnswer((_) async => <Operator>[cashier, supervisor]);
     when(wal.getActiveShift).thenAnswer((_) async => null);
     when(wal.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[]);
+    when(wal.getLatestEodReconciliation).thenAnswer((_) async => null);
     when(() => wal.saveShiftSession(any())).thenAnswer((_) async {});
     when(attestation.verifyIntegrity).thenAnswer(
       (_) async => const AttestationResult(
@@ -184,6 +186,38 @@ void main() {
     expect(cubit.state.openingFloatMinor, 1500000);
     expect(cubit.setOpeningFloatMinor(-100), isFalse);
     expect(cubit.state.openingFloatMinor, 1500000);
+  });
+
+  test('loads priorDropMinor from latest EOD reconciliation when not explicitly passed', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    when(wal.getLatestEodReconciliation).thenAnswer(
+      (_) async => const EodReconciliation(
+        id: 'eod-prev',
+        shiftId: 'shift-prev',
+        batchNumber: 1,
+        cardWalTotalMinor: 0,
+        cardEdcTotalMinor: 0,
+        cardAcquirerTotalMinor: 0,
+        cardVarianceMinor: 0,
+        qrisWalletWalTotalMinor: 0,
+        qrisWalletAcquirerTotalMinor: 0,
+        qrisWalletVarianceMinor: 0,
+        expectedCashMinor: 1200000,
+        countedCashMinor: 1250000,
+        cashVarianceMinor: 50000,
+        auditPackHash: 'hash-prev',
+        closedAtServerMs: 1735000000000,
+      ),
+    );
+    final cubit = buildCubit(wal: wal, attestation: attestation);
+    addTearDown(cubit.close);
+
+    await cubit.initialize();
+    expect(cubit.state.priorDropMinor, 1250000);
+    cubit.selectPriorDropFloat();
+    expect(cubit.state.openingFloatMinor, 1250000);
   });
 
   test('blocks on clock skew > 2s and recovers on resyncClock()', () async {
