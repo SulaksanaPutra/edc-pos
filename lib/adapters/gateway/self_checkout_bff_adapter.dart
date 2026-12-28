@@ -6,8 +6,6 @@ import 'package:aegistill_mpos/ports/self_checkout_session_port.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:dio/dio.dart';
 
-/// Adapter implementing [SelfCheckoutSessionPort] over Cloud BFF `/v1/self-checkout/*`
-/// endpoints with a deterministic local sandbox fallback when [Dio] is absent.
 final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
   SelfCheckoutBffAdapter({
     required WalRepositoryPort walRepository,

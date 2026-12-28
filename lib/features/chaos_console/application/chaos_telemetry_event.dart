@@ -1,4 +1,3 @@
-/// Structured staging telemetry event for `[WAL]`, `[HAL]`, and `[FSM]` streams (`#83`).
 class ChaosTelemetryEvent {
   const ChaosTelemetryEvent({
     required this.channel,

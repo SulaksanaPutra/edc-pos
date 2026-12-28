@@ -5,10 +5,8 @@ export 'package:aegistill_mpos/features/boot_shift/presentation/widgets/edc_heal
 export 'package:aegistill_mpos/features/boot_shift/presentation/widgets/integrity_check_status.dart';
 export 'package:aegistill_mpos/features/boot_shift/presentation/widgets/peripheral_health_snapshot.dart';
 
-/// Maximum acceptable absolute server clock drift in milliseconds (2.0s).
 const int kMaxClockDriftMs = 2000;
 
-/// Immutable snapshot of the 4 core integrity checks and attestation TTL.
 @immutable
 class TerminalIntegritySnapshot {
   const TerminalIntegritySnapshot({
@@ -20,7 +18,6 @@ class TerminalIntegritySnapshot {
     this.isChecking = false,
   });
 
-  /// Default nominal snapshot for initial hydration states.
   const TerminalIntegritySnapshot.nominal({
     this.serverClockDriftMs = 200,
     this.walUnresolvedCount = 0,
@@ -36,10 +33,8 @@ class TerminalIntegritySnapshot {
   final int attestationTtlHours;
   final bool isChecking;
 
-  /// Clamped non-negative count of unresolved WAL transactions.
   int get safeWalUnresolvedCount => walUnresolvedCount < 0 ? 0 : walUnresolvedCount;
 
-  /// Status derived from `safeWalUnresolvedCount == 0`.
   IntegrityCheckStatus get walStatus {
     if (isChecking) {
       return IntegrityCheckStatus.checking;
@@ -49,7 +44,6 @@ class TerminalIntegritySnapshot {
         : IntegrityCheckStatus.warning;
   }
 
-  /// Status derived from `serverClockDriftMs <= 2000ms`.
   IntegrityCheckStatus get clockSyncStatus {
     if (isChecking) {
       return IntegrityCheckStatus.checking;
@@ -59,7 +53,6 @@ class TerminalIntegritySnapshot {
         : IntegrityCheckStatus.warning;
   }
 
-  /// Integer-only formatted clock drift string (e.g. `Synced · +/-0.2s`).
   String get clockSyncLabel {
     if (isChecking) {
       return 'Checking...';
@@ -73,7 +66,6 @@ class TerminalIntegritySnapshot {
     return 'Synced · +/-$seconds.${tenths}s';
   }
 
-  /// Human-readable WAL journal status label without file offsets.
   String get walLabel {
     if (isChecking) {
       return 'Checking...';
@@ -85,7 +77,6 @@ class TerminalIntegritySnapshot {
     return '$pending unresolved';
   }
 
-  /// Centered attestation TTL footer caption.
   String get attestationTtlLabel {
     if (attestationTtlHours <= 0) {
       return 'Attestation token expired';

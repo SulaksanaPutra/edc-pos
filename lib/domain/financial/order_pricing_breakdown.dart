@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:meta/meta.dart';
 
-/// Immutable breakdown of an order calculated in integer IDR minor units.
 @immutable
 final class OrderPricingBreakdown {
   const OrderPricingBreakdown({
@@ -26,7 +25,6 @@ final class OrderPricingBreakdown {
   final int cashRoundingMinor;
   final int totalMinor;
 
-  /// Internal merchant MDR estimate; never added to [totalMinor].
   final int mdrMinor;
   final bool hasCashTender;
 

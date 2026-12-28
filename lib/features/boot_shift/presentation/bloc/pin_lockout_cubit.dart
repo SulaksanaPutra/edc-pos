@@ -10,11 +10,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Unified monotonic PIN lockout Cubit shared across Shift Open (01A),
-/// SupervisorElevationModal, and TerminalLockModal.
-///
-/// Drives all countdowns strictly from [DualClock.monotonicMs] so OS wall-clock
-/// tampering (backward or forward jumps) never shortens or bypasses lockouts.
 class PinLockoutCubit extends Cubit<PinLockoutState> {
   PinLockoutCubit({
     required DualClock dualClock,
@@ -39,7 +34,6 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
 
   Timer? _ticker;
 
-  /// Records a failed PIN entry and transitions along the ADR-0004 ladder.
   void recordFailedAttempt() {
     if (state.isHardLockdown) {
       return;
@@ -95,8 +89,6 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
     );
   }
 
-  /// Clears consecutive failures after a successful PIN authentication
-  /// (no-op while locked out or in Hard Lockdown).
   void recordSuccess() {
     if (state.isKeypadLocked) {
       return;
@@ -114,8 +106,6 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
     );
   }
 
-  /// Re-evaluates remaining temporary lockout duration strictly from
-  /// [DualClock.monotonicMs]. Hard Lockdown never expires on tick.
   void refreshCountdown() {
     final untilMs = state.lockoutUntilMonotonicMs;
     if (!state.isTemporaryLockout || untilMs == null) {
@@ -142,8 +132,6 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
     }
   }
 
-  /// Verifies a signed single-use Supervisor Override QR, rejects replayed nonces,
-  /// writes a WAL audit event, resets consecutive failures, and restores PIN entry.
   Future<bool> submitSupervisorOverrideQr(String rawPayload) async {
     final verification = PinLockoutPolicy.verifySignedPayload(
       rawPayload: rawPayload,

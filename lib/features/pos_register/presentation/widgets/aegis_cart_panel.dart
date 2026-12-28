@@ -10,10 +10,6 @@ import 'package:aegistill_mpos/features/pos_register/presentation/widgets/aegis_
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Reusable POS register live cart composite per `docs/ui-contract.md` Section 2.2.
-///
-/// Designed for identical reuse across the 1180x820 right pane and the 390x844
-/// 90%-height cart modal bottom sheet.
 class AegisCartPanel extends StatelessWidget {
   const AegisCartPanel({
     required this.onHoldOrder,

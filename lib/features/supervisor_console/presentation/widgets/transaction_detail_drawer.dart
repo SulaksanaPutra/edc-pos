@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:flutter/material.dart';
 
-/// Screen 05C Transaction Detail & Void/Refund Slide-Over Drawer (`#77`).
 class TransactionDetailDrawer extends StatelessWidget {
   const TransactionDetailDrawer({
     required this.orderId,

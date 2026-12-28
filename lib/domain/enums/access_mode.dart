@@ -1,5 +1,3 @@
-/// Explicit RBAC application mode separating customer self-checkout kiosks
-/// from staff-operated cashier/admin registers.
 enum AccessMode {
   selfCheckout('SELF_CHECKOUT'),
   cashierAdmin('CASHIER_ADMIN');

@@ -1,4 +1,3 @@
-/// Immutable result of evaluating EOD shift closure gates and settlement (`#81`).
 class EodClosureDecision {
   const EodClosureDecision({
     required this.allowed,

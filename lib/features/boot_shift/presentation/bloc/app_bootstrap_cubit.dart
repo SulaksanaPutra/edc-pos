@@ -4,7 +4,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/app_bootstr
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Orchestrates startup API fetch, SQLite provisioning, and realtime sync activation.
 class AppBootstrapCubit extends Cubit<AppBootstrapState> {
   AppBootstrapCubit({
     required MasterDataSyncPort masterDataSync,
@@ -39,7 +38,6 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
     );
   }
 
-  /// Runs initial SQLite provisioning and API master data fetch.
   Future<void> startBootstrap() async {
     emit(
       const AppBootstrapState(message: 'Opening encrypted SQLite database...', completedSteps: 1),
@@ -93,8 +91,6 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
     }
   }
 
-  /// Proceeds into the application using the local SQLite database and starts
-  /// background realtime sync so data catches up once connectivity returns.
   void continueOffline() {
     if (isClosed) {
       return;

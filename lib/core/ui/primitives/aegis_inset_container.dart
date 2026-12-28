@@ -1,9 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Pure UI subtle grouped inset container (`#EFEFF4`) per docs/ui-contract.md
-/// Section 2.1. Defaults to `AegisRadii.controlRadius` (`12dp`) with an optional
-/// 1px hairline border (`#E5E5EA`).
 class AegisInsetContainer extends StatelessWidget {
   const AegisInsetContainer({
     required this.child,

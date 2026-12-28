@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 
-/// Immutable offsetting reversal journal for Split-Tender Leg 2 decline compensation (`#63`).
 class SplitCompensationJournal {
   const SplitCompensationJournal({
     required this.legId,
@@ -12,7 +11,6 @@ class SplitCompensationJournal {
     required this.requiresStuckCompensationException,
   });
 
-  /// Creates the immediate automatic `RELEASE_HOLD` reversal journal (`HELD -> COMPENSATING -> REVERSED`).
   factory SplitCompensationJournal.forReleaseHold({
     required String legId,
     required String idempotencyKey,

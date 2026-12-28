@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Light-Mode Screen 06 staging banner strip with horizontal scroll protection (TOK-08).
 class ChaosStagingBannerStrip extends StatelessWidget {
   const ChaosStagingBannerStrip({required this.onBackToRegister, super.key});
 

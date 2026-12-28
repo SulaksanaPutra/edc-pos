@@ -7,8 +7,6 @@ import 'package:aegistill_mpos/domain/fsm/payment_leg_fsm.dart';
 import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 
-/// Executes individual payment legs against Cash, EDC, or Payment Gateway ports
-/// while enforcing monotonic `PaymentLegFsm` transitions (`#45`).
 final class CheckoutSagaLegExecutor {
   const CheckoutSagaLegExecutor({
     required PaymentGatewayPort paymentGateway,

@@ -5,8 +5,6 @@ import 'package:uuid/uuid.dart';
 export 'package:aegistill_mpos/domain/fsm/idempotency_decision.dart';
 export 'package:aegistill_mpos/domain/fsm/idempotency_status.dart';
 
-/// Enforces unique UUIDv7 idempotency keys and a monotonic single-flight
-/// debounce window driven strictly by [DualClock.monotonicMs].
 final class IdempotencyGuard {
   IdempotencyGuard({
     required DualClock clock,
@@ -28,13 +26,8 @@ final class IdempotencyGuard {
   final Set<String> _usedKeys = <String>{};
   final Map<String, int> _lastAttemptMonotonicMs = <String, int>{};
 
-  /// Returns true if [value] conforms to RFC 9562 UUIDv7 canonical format.
   static bool isValidUuidV7(String value) => _uuidV7Pattern.hasMatch(value);
 
-  /// Evaluates a payment submission attempt for [intentScope].
-  ///
-  /// Coalesces repeated attempts within [debounceWindowMs] using
-  /// [DualClock.monotonicMs] and rejects invalid or duplicate explicit keys.
   IdempotencyDecision evaluate({required String intentScope, String? explicitKey}) {
     final nowMs = _clock.monotonicMs;
     final lastAttemptMs = _lastAttemptMonotonicMs[intentScope];
@@ -64,11 +57,8 @@ final class IdempotencyGuard {
     return IdempotencyDecision.allowed(idempotencyKey: resolvedKey, recordedAtMonotonicMs: nowMs);
   }
 
-  /// Returns whether [key] has already been registered by this guard.
   bool hasSeenKey(String key) => _usedKeys.contains(key.toLowerCase());
 
-  /// Clears the monotonic debounce marker for [intentScope] without forgetting
-  /// previously issued idempotency keys.
   void clearScopeDebounce(String intentScope) {
     _lastAttemptMonotonicMs.remove(intentScope);
   }

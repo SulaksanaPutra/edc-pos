@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/domain/entities/payment_leg.dart';
 import 'package:aegistill_mpos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:equatable/equatable.dart';
 
-/// Immutable state for Screen 01C Boot Recovery modal (`#53`).
 final class BootRecoveryState extends Equatable {
   const BootRecoveryState({
     required this.terminalId,

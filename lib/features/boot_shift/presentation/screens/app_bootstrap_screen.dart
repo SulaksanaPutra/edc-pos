@@ -12,8 +12,6 @@ import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Initial full-screen loading view shown on app launch while fetching master
-/// data from the BFF API and provisioning the local SQLite database.
 class AppBootstrapScreen extends StatelessWidget {
   const AppBootstrapScreen({
     required this.environmentLabel,

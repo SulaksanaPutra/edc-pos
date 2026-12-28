@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/domain/ledger/ledger_journal_engine.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/checkout_saga_status.dart';
 import 'package:equatable/equatable.dart';
 
-/// Immutable state for `CheckoutSagaBloc` (`#45`).
 final class CheckoutSagaState extends Equatable {
   const CheckoutSagaState({
     this.status = CheckoutSagaStatus.idle,

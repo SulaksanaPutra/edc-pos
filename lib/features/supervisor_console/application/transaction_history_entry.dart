@@ -1,4 +1,3 @@
-/// Immutable transaction row for Screen 05B Transaction History (`#74`).
 class TransactionHistoryEntry {
   const TransactionHistoryEntry({
     required this.orderId,
@@ -20,7 +19,6 @@ class TransactionHistoryEntry {
   final int amountMinor;
   final String timestampLabel;
 
-  /// Pure search and status filter matching Order ID, RRN, Auth Code, or last-4.
   bool matches({required String query, required String statusFilter}) {
     if (statusFilter != 'All' && statusLabel != statusFilter) {
       return false;

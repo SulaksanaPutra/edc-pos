@@ -3,10 +3,6 @@ import 'package:aegistill_mpos/features/boot_shift/application/override_verifica
 import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:aegistill_mpos/features/boot_shift/application/supervisor_override_payload.dart';
 
-/// Pure ADR-0004 monotonic lockout ladder & cryptographic Override QR verifier.
-///
-/// Never calls `DateTime.now()` (FIN-06). All durations are pure integer
-/// milliseconds relative to `DualClock.monotonicMs`.
 abstract final class PinLockoutPolicy {
   static const int inlineWarningMaxFailures = 3;
   static const int cooldown30sFailureThreshold = 4;
@@ -19,7 +15,6 @@ abstract final class PinLockoutPolicy {
 
   static const String payloadPrefix = 'aegistill-override:v1:';
 
-  /// Maps a consecutive failure count to its canonical ADR-0004 tier.
   static PinLockoutTier tierForFailures(int consecutiveFailures) {
     if (consecutiveFailures <= 0) {
       return PinLockoutTier.unlocked;
@@ -36,8 +31,6 @@ abstract final class PinLockoutPolicy {
     return PinLockoutTier.hardLockdown;
   }
 
-  /// Returns the lockout duration in monotonic milliseconds for [tier],
-  /// or `0` for unlocked/inlineWarning, or `null` for permanent Hard Lockdown.
   static int? durationMsForTier(PinLockoutTier tier) {
     return switch (tier) {
       PinLockoutTier.unlocked => 0,
@@ -48,7 +41,6 @@ abstract final class PinLockoutPolicy {
     };
   }
 
-  /// Inline warning text displayed beneath `AegisPinDots` for failures 1-3.
   static String? inlineWarningForFailures(int consecutiveFailures) {
     if (consecutiveFailures <= 0 || consecutiveFailures > inlineWarningMaxFailures) {
       return null;
@@ -59,7 +51,6 @@ abstract final class PinLockoutPolicy {
         '$remainingBeforeCooldown $attemptWord before 30s cooldown.';
   }
 
-  /// Computes the canonical SHA-256 signature for a Supervisor Override QR payload.
   static String signOverride({
     required String signingSecret,
     required String terminalId,
@@ -71,7 +62,6 @@ abstract final class PinLockoutPolicy {
     return Sha256Hasher.digestHex(canonical);
   }
 
-  /// Formats a signed Supervisor Override QR payload string suitable for `02G`.
   static String buildSignedPayload({
     required String signingSecret,
     required String terminalId,
@@ -89,7 +79,6 @@ abstract final class PinLockoutPolicy {
     return '$payloadPrefix$terminalId:$supervisorId:$nonce:$issuedAtServerMs:$sig';
   }
 
-  /// Parses and cryptographically verifies a single-use Supervisor Override QR.
   static OverrideVerificationResult verifySignedPayload({
     required String rawPayload,
     required String expectedTerminalId,

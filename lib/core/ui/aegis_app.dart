@@ -2,10 +2,6 @@ import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Root AegisTill Material 3 application shell wired with [AegisTheme.light].
-///
-/// When [bootstrapBuilder] is provided, displays the initial API fetch and
-/// SQLite provisioning loading gate before mounting [router].
 class AegisApp extends StatefulWidget {
   const AegisApp({
     required this.router,

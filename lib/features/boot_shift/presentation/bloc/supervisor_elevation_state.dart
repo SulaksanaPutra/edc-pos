@@ -3,7 +3,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:equatable/equatable.dart';
 
-/// Immutable state for `SupervisorElevationCubit`.
 final class SupervisorElevationState extends Equatable {
   const SupervisorElevationState({
     required this.allowedReasonCodes,

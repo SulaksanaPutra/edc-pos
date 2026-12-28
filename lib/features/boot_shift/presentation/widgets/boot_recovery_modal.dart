@@ -14,10 +14,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Canonical Screen 01C (Unresolved Payment Found) blocking recovery modal (`#53`).
-///
-/// Enforces `PopScope(canPop: false)` and `barrierDismissible: false` via
-/// [AegisModalSheet] with `isBlocking: true`.
 class BootRecoveryModal extends StatelessWidget {
   const BootRecoveryModal({
     required this.onAcknowledgeAndContinue,

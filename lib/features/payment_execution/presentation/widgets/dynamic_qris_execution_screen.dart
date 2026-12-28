@@ -9,10 +9,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 03B Dynamic QRIS / E-Wallet Canvas (`#61`).
-///
-/// Renders a scannable [AegisQrCanvas] exclusively from the gateway-returned
-/// [qrPayload]. Never embeds a hardcoded QR string or static placeholder icon.
 class DynamicQrisExecutionScreen extends StatelessWidget {
   const DynamicQrisExecutionScreen({
     required this.amountMinor,

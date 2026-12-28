@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Verified Supervisor Override QR payload parsed from `02G` scanner mode.
 final class SupervisorOverridePayload extends Equatable {
   const SupervisorOverridePayload({
     required this.terminalId,

@@ -2,11 +2,6 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:flutter/material.dart';
 
-/// Pure UI Indonesian Rupiah currency label backed by [IdrFormatter].
-///
-/// Accepts strictly compile-time `int` [amountMinor] values (rejecting
-/// `double`/`num` per FIN-01) and enforces `FontFeature.tabularFigures()`
-/// per TOK-04.
 class AegisCurrencyText extends StatelessWidget {
   const AegisCurrencyText({
     required this.amountMinor,
@@ -21,7 +16,6 @@ class AegisCurrencyText extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Integer minor-unit amount in IDR (for example `163836` -> `Rp 163.836`).
   final int amountMinor;
   final TextStyle? style;
   final Color? color;

@@ -2,8 +2,6 @@ import 'package:aegistill_mpos/features/payment_execution/application/edc_card_p
 import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:equatable/equatable.dart';
 
-/// Immutable UI state for Screen 03A EDC Card EMV/NFC execution driven
-/// exclusively by [EdcDriverPort].
 final class EdcPaymentExecutionState extends Equatable {
   const EdcPaymentExecutionState({
     required this.amountMinor,

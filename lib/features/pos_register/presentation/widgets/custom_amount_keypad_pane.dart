@@ -14,7 +14,6 @@ import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_am
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Canonical Screen 02E Custom Amount Keypad workspace (`#48`).
 class CustomAmountKeypadPane extends StatefulWidget {
   const CustomAmountKeypadPane({super.key, this.onItemAdded});
 

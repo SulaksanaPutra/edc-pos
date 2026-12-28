@@ -6,8 +6,6 @@ import 'package:aegistill_mpos/domain/ledger/ledger_journal_engine.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
-/// Writes balanced double-entry journal batches to SQLCipher WAL for
-/// `CheckoutSagaBloc` (`#45`), preserving `SUM(DR) == SUM(CR)` and hash chaining.
 final class CheckoutSagaLedgerWriter {
   CheckoutSagaLedgerWriter({
     required WalRepositoryPort walRepository,

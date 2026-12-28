@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/features/receipt_offline/application/offline_queue_entry_status.dart';
 
-/// Immutable offline store-and-forward payment queue entry (`#65`).
 class OfflineQueueEntry {
   const OfflineQueueEntry({
     required this.id,

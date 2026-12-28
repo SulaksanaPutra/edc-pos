@@ -14,7 +14,6 @@ import 'package:aegistill_mpos/features/pos_register/presentation/widgets/aegis_
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Left Catalog/Keypad workspace for Screen 02A POS Register (`#44`).
 class PosCatalogWorkspace extends StatefulWidget {
   const PosCatalogWorkspace({
     required this.mode,

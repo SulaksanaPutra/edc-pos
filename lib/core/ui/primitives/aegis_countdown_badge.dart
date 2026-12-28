@@ -1,16 +1,8 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Display variants for [AegisCountdownBadge].
-enum AegisCountdownVariant {
-  /// Compact capsule badge (`Expires in 04:42`, `TTL: 3h 42m left`).
-  pill,
+enum AegisCountdownVariant { pill, hero }
 
-  /// Large lockout / critical countdown display (`04:59`, `00:30`).
-  hero,
-}
-
-/// Semantic color tones for [AegisCountdownBadge].
 enum AegisCountdownTone { neutral, warning, critical, info }
 
 final class _CountdownToneStyle {
@@ -25,11 +17,6 @@ final class _CountdownToneStyle {
   final Color foreground;
 }
 
-/// Pure monotonic millisecond countdown display obeying FIN-06 and TOK-04.
-///
-/// Accepts a pre-computed [remainingMs] derived from `DualClock.monotonicMs`
-/// and never reads wall-clock `DateTime`. Always renders with
-/// `FontFeature.tabularFigures()`.
 class AegisCountdownBadge extends StatelessWidget {
   const AegisCountdownBadge({
     required this.remainingMs,
@@ -43,31 +30,22 @@ class AegisCountdownBadge extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Remaining duration in monotonic milliseconds (clamped to zero).
   final int remainingMs;
 
-  /// Visual layout variant (`pill` or `hero`).
   final AegisCountdownVariant variant;
 
-  /// Semantic surface and ink tone.
   final AegisCountdownTone tone;
 
-  /// Optional label shown before the formatted duration.
   final String? prefix;
 
-  /// Optional label shown after the formatted duration.
   final String? suffix;
 
-  /// Optional leading icon rendered on the `pill` variant.
   final IconData? icon;
 
-  /// Formats durations >= 1 hour as `Hh MMm` when true, otherwise `MM:SS`.
   final bool showHoursWhenNeeded;
 
-  /// Accessibility label overriding the formatted text.
   final String? semanticLabel;
 
-  /// Formats monotonic milliseconds into a stable tabular duration string.
   static String formatRemainingMs(int remainingMs, {bool showHoursWhenNeeded = true}) {
     final clampedMs = remainingMs < 0 ? 0 : remainingMs;
     final totalSeconds = (clampedMs + 999) ~/ 1000;

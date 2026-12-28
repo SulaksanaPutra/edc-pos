@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
 
-/// Signature for verifying a 6-digit operator PIN against a salted hash.
 typedef PinHashVerifier = bool Function(Operator operator, String pin);
 
 bool _constantTimeEquals(String a, String b) {
@@ -15,7 +14,6 @@ bool _constantTimeEquals(String a, String b) {
   return diff == 0;
 }
 
-/// Default salted SHA-256 PIN verifier compatible with raw hex and `sha256:` prefixes.
 bool defaultVerifyPinHash(Operator operator, String pin) {
   final salted = Sha256Hasher.digestHex('${operator.id}:$pin');
   final stored = operator.pinHash.toLowerCase();

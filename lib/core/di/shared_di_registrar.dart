@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/domain/ledger/ledger_journal_engine.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:get_it/get_it.dart';
 
-/// Registers flavor-agnostic database, domain services, and navigation guard.
 void registerSharedDependencies(
   GetIt sl, {
   required AegisDatabase database,

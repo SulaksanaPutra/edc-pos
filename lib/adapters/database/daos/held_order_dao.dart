@@ -9,7 +9,6 @@ import 'package:drift/drift.dart';
 
 export 'package:aegistill_mpos/ports/held_order_repository_port.dart';
 
-/// Isolates Held Order SQLCipher WAL queries inside `lib/adapters/database/daos/` (DB-04).
 class HeldOrderDao implements HeldOrderRepositoryPort {
   HeldOrderDao(this._db);
 

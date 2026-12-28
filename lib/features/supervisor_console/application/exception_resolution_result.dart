@@ -1,4 +1,3 @@
-/// Immutable audited result of an ExceptionEvent resolution attempt (`#68`).
 class ExceptionResolutionResult {
   const ExceptionResolutionResult({
     required this.allowed,

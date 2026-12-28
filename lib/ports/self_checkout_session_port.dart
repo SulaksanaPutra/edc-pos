@@ -3,7 +3,6 @@ import 'package:aegistill_mpos/domain/entities/self_checkout_session.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-/// Structured error payload returned by self-checkout BFF endpoints.
 @immutable
 final class SelfCheckoutApiError extends Equatable {
   const SelfCheckoutApiError({
@@ -22,7 +21,6 @@ final class SelfCheckoutApiError extends Equatable {
   List<Object?> get props => <Object?>[errorCode, errorMessage, retryable, serverEpochMs];
 }
 
-/// Typed result wrapper for [SelfCheckoutSessionPort] operations.
 @immutable
 final class SelfCheckoutResult<T> extends Equatable {
   const SelfCheckoutResult.ok(this.data) : error = null;
@@ -38,7 +36,6 @@ final class SelfCheckoutResult<T> extends Equatable {
   List<Object?> get props => <Object?>[data, error];
 }
 
-/// Port contract for the customer-facing Self-Checkout session pipeline.
 abstract interface class SelfCheckoutSessionPort {
   Future<SelfCheckoutResult<SelfCheckoutSession>> startSession({required String terminalId});
 

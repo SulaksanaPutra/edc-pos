@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:aegistill_mpos/features/chaos_console/application/live_ledger_row.dart';
 import 'package:flutter/material.dart';
 
-/// Light-Mode Screen 06B Double-Entry Ledger Live Viewer (`#86`, TOK-08).
 class LedgerLiveViewer extends StatelessWidget {
   const LedgerLiveViewer({
     required this.ledgerHeadSequence,

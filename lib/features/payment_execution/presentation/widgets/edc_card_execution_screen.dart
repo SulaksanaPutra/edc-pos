@@ -9,7 +9,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 03A EDC Card EMV/NFC Execution Surface (`#60`).
 class EdcCardExecutionScreen extends StatelessWidget {
   const EdcCardExecutionScreen({
     required this.amountMinor,

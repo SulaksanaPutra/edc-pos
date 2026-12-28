@@ -17,8 +17,6 @@ import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Orchestrates single-tender and multi-leg split-tender payment sagas over
-/// locked SQLCipher WAL orders (`#45`).
 class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
   CheckoutSagaBloc({
     required WalRepositoryPort walRepository,

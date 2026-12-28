@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/core/routing/aegis_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-/// Active single-flight payment leg phases governing route navigation locks.
 enum ActivePaymentPhase {
   idle,
   readingChip,
@@ -10,7 +9,6 @@ enum ActivePaymentPhase {
   unknownTimeout,
   compensating;
 
-  /// Returns true when navigation away from `/payment` must be blocked (UI-03).
   bool get isLocked => switch (this) {
     ActivePaymentPhase.idle => false,
     ActivePaymentPhase.readingChip ||
@@ -19,7 +17,6 @@ enum ActivePaymentPhase {
     ActivePaymentPhase.compensating => true,
   };
 
-  /// Human-readable phase label for shell status indicators.
   String get label => switch (this) {
     ActivePaymentPhase.idle => 'IDLE',
     ActivePaymentPhase.readingChip => 'READING_CHIP',
@@ -29,7 +26,6 @@ enum ActivePaymentPhase {
   };
 }
 
-/// Reactive GoRouter redirect guard enforcing single-flight payment safety.
 class SingleFlightNavGuard extends ChangeNotifier {
   SingleFlightNavGuard({ActivePaymentPhase initialPhase = ActivePaymentPhase.idle})
     : _phase = initialPhase;
@@ -48,12 +44,10 @@ class SingleFlightNavGuard extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Releases the single-flight navigation lock.
   void unlock() {
     phase = ActivePaymentPhase.idle;
   }
 
-  /// Pure redirect evaluator suitable for unit testing without BuildContext.
   String? evaluateRedirect(String targetLocation) {
     if (isLocked && targetLocation != AegisRoutes.payment) {
       return AegisRoutes.payment;
@@ -61,7 +55,6 @@ class SingleFlightNavGuard extends ChangeNotifier {
     return null;
   }
 
-  /// GoRouter redirect callback blocking departure from `/payment` while locked.
   String? redirect(BuildContext context, GoRouterState state) {
     return evaluateRedirect(state.matchedLocation);
   }

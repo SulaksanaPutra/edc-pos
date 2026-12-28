@@ -4,10 +4,6 @@ import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:aegistill_mpos/core/utils/pan_masker.dart';
 import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 
-/// Simulated HAL adapter for EMV/NFC EDC terminals implementing [EdcDriverPort].
-///
-/// Reacts deterministically to [FaultInjectionRegistry] hooks and guarantees
-/// 100% of emitted messages and telemetry pass through [PanMasker.sanitize].
 class SimulatedHalEdcAdapter implements EdcDriverPort {
   SimulatedHalEdcAdapter({
     FaultInjectionRegistry? faultRegistry,
@@ -33,22 +29,18 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
   int _batchTransactionCount = 0;
   int _batchTotalMinor = 0;
 
-  /// Unmodifiable view of sanitized telemetry emitted by this adapter.
   List<String> get telemetryLog => List<String>.unmodifiable(_telemetryLog);
 
-  /// Updates simulated peripheral connection state.
   void setDisconnected({required bool disconnected}) {
     _disconnected = disconnected;
     _log(disconnected ? 'EDC peripheral disconnected' : 'EDC peripheral connected');
   }
 
-  /// Configures whether the next sale should be declined by the issuer.
   void setNextSaleOutcome({required bool decline, String? errorCode}) {
     _nextDecline = decline;
     _nextDeclineErrorCode = errorCode;
   }
 
-  /// Clears captured telemetry and resets local counters.
   void reset() {
     _disconnected = false;
     _cancelled = false;
@@ -60,7 +52,6 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
     _telemetryLog.clear();
   }
 
-  /// Records a raw diagnostic message after mandatory [PanMasker.sanitize].
   String recordTelemetry(String rawMessage) => _log(rawMessage);
 
   @override

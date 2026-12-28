@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Semantic color tones for [AegisIconBadge].
 enum AegisIconBadgeTone {
   primarySoft,
   neutralSubtle,
@@ -11,10 +10,8 @@ enum AegisIconBadgeTone {
   solidPrimary,
 }
 
-/// Supported square dimensions for [AegisIconBadge] (`36/44/48/64/88dp`).
 enum AegisIconBadgeSize { sm, md, lg, xl, hero }
 
-/// Corner geometry for [AegisIconBadge].
 enum AegisIconBadgeShape { rounded, circle }
 
 @immutable
@@ -25,8 +22,6 @@ final class _IconBadgePalette {
   final Color foreground;
 }
 
-/// Rounded (`12dp`) or circular icon/initials container per
-/// `docs/ui-contract.md` Section 2.1.
 class AegisIconBadge extends StatelessWidget {
   const AegisIconBadge({
     super.key,

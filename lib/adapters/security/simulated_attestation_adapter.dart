@@ -5,9 +5,6 @@ import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
 import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:aegistill_mpos/ports/attestation_port.dart';
 
-/// Simulated staging [AttestationPort] reacting to [FaultInjectionRegistry].
-///
-/// Must never be transitively imported by `lib/main_production.dart` (SEC-01).
 class SimulatedAttestationAdapter implements AttestationPort {
   SimulatedAttestationAdapter({
     FaultInjectionRegistry? faultRegistry,
@@ -30,7 +27,6 @@ class SimulatedAttestationAdapter implements AttestationPort {
       StreamController<AttestationResult>.broadcast();
   StreamSubscription<Set<ChaosFaultId>>? _faultSubscription;
 
-  /// Reactive stream of attestation integrity snapshots when faults change.
   Stream<AttestationResult> get statusStream => _statusController.stream;
 
   @override
@@ -48,7 +44,6 @@ class SimulatedAttestationAdapter implements AttestationPort {
     return trimmed.startsWith(overrideTokenPrefix);
   }
 
-  /// Releases stream and fault-registry subscription resources.
   Future<void> dispose() async {
     await _faultSubscription?.cancel();
     await _statusController.close();

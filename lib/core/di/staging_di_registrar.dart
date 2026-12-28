@@ -28,8 +28,6 @@ import 'package:get_it/get_it.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
 
-/// Registers staging simulated adapters, [FaultInjectionRegistry], and domain
-/// services inside [GetIt].
 Future<GetIt> registerStagingDependencies({
   GetIt? locator,
   AegisDatabase? databaseOverride,

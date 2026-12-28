@@ -3,10 +3,6 @@ import 'dart:math' as math;
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Fixed 6-dot obscured passcode indicator per ADR-0004.
-///
-/// Announces only the count of entered digits in [Semantics] and never exposes
-/// raw PIN characters.
 class AegisPinDots extends StatelessWidget {
   const AegisPinDots({
     required this.enteredLength,
@@ -17,7 +13,6 @@ class AegisPinDots extends StatelessWidget {
     super.key,
   });
 
-  /// Fixed passcode length mandated by ADR-0004.
   static const int pinLength = 6;
 
   static const double _dotSize = 14;
@@ -29,11 +24,8 @@ class AegisPinDots extends StatelessWidget {
   final bool hasError;
   final String? errorMessage;
 
-  /// Increment this counter on repeated invalid PIN submissions to replay the
-  /// horizontal error shake animation.
   final int shakeKey;
 
-  /// Accessible label prefix announced alongside the entered digit count.
   final String semanticContext;
 
   @override

@@ -1,10 +1,8 @@
 import 'package:aegistill_mpos/features/supervisor_console/application/eod_rail_reconciliation.dart';
 
-/// Pure-Dart per-rail 3-way EOD reconciliation engine & FM-19 diff builder (`#78`).
 class EodReconciliationEngine {
   const EodReconciliationEngine();
 
-  /// Computes per-rail 3-way rows without leaking Cash/QRIS totals into EDC Batch.
   List<EodRailReconciliation> reconcile({
     required int cardWalMinor,
     required int cardEdcMinor,
@@ -51,7 +49,6 @@ class EodReconciliationEngine {
     ];
   }
 
-  /// Sum of absolute variances across all reconciled rails.
   int totalNetVarianceMinor(List<EodRailReconciliation> rows) {
     return rows.fold<int>(0, (sum, row) => sum + row.varianceMinor.abs());
   }

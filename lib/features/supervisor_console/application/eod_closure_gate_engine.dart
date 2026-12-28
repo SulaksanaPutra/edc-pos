@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/features/supervisor_console/application/eod_closure_decision.dart';
 
-/// Pure-Dart EOD hard closure gate & atomic batch settlement engine (`#81`).
 class EodClosureGateEngine {
   const EodClosureGateEngine();
 
@@ -12,7 +11,6 @@ class EodClosureGateEngine {
   static const String errDuplicatePaidLegs = 'ERR_DUPLICATE_PAID_LEG_IDS';
   static const String varianceReasonCode = 'EOD_VARIANCE_APPROVED';
 
-  /// Evaluates hygiene gates, variance approval, atomic PAID->SETTLED transition, and Prior Drop.
   EodClosureDecision settleShift({
     required int openExceptionCount,
     required int heldOrderCount,

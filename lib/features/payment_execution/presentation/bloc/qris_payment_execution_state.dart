@@ -2,8 +2,6 @@ import 'package:aegistill_mpos/features/payment_execution/application/qris_expir
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:equatable/equatable.dart';
 
-/// Immutable UI state for Screen 03B dynamic QRIS / E-Wallet execution driven
-/// exclusively by [PaymentGatewayPort].
 final class QrisPaymentExecutionState extends Equatable {
   const QrisPaymentExecutionState({
     required this.amountMinor,

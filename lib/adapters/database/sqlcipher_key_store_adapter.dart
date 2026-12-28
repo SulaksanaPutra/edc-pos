@@ -39,8 +39,6 @@ class SqlCipherKeyStore {
   final String storageKey;
   final Random _random;
 
-  /// Returns the existing hardware-wrapped 256-bit hex key or generates and
-  /// persists a new cryptographically secure random key.
   Future<String> getOrCreateHexKey() async {
     final existing = await _storage.read(key: storageKey);
     if (existing != null) {

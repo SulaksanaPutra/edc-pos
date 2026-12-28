@@ -1,16 +1,8 @@
 import 'package:intl/intl.dart';
 
-/// Shared human-readable date/time formatter backed by `intl`.
-///
-/// Formats UTC epoch milliseconds into device local time using
-/// `d MMM yyyy, HH:mm <TZ>` without reading the system clock.
 abstract final class AegisDateTimeFormatter {
   static final DateFormat _dateTimeFormat = DateFormat('d MMM yyyy, HH:mm', 'en_US');
 
-  /// Formats [epochMs] as `d MMM yyyy, HH:mm <TZ>` in device local time.
-  ///
-  /// Optional [offsetOverride] and [timeZoneNameOverride] allow deterministic
-  /// formatting in tests without depending on the host timezone.
   static String formatServerTimestamp(
     int epochMs, {
     Duration? offsetOverride,
@@ -24,9 +16,6 @@ abstract final class AegisDateTimeFormatter {
     );
   }
 
-  /// Formats [dateTime] as `d MMM yyyy, HH:mm <TZ>`.
-  ///
-  /// Converts to device local time unless [offsetOverride] is supplied.
   static String formatDateTime(
     DateTime dateTime, {
     Duration? offsetOverride,
@@ -52,11 +41,6 @@ abstract final class AegisDateTimeFormatter {
     return '$formatted $zoneLabel';
   }
 
-  /// Resolves a short display label for the given UTC [offset].
-  ///
-  /// Maps Indonesian zones (UTC+7/8/9) to `WIB`/`WITA`/`WIT` and UTC+0 to
-  /// `UTC`. For any other offset, uses [timeZoneName] when non-empty, or
-  /// `UTC±H` (with `:MM` for non-whole-hour offsets).
   static String resolveTimeZoneLabel(Duration offset, {String timeZoneName = ''}) {
     if (offset == const Duration(hours: 7)) {
       return 'WIB';

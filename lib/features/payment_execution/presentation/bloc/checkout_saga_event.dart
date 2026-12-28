@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:equatable/equatable.dart';
 
-/// Events driving `CheckoutSagaBloc` (`#45`).
 sealed class CheckoutSagaEvent extends Equatable {
   const CheckoutSagaEvent();
 

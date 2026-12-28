@@ -3,12 +3,6 @@ import 'dart:async';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Pure UI primary action button (`#0071E3` fill, `#FFFFFF` `labelLg` text,
-/// explicit `minHeight >= 52dp` floor) per docs/ui-contract.md Section 2.1.
-///
-/// Supports `enabled`, `disabled` (40% opacity), `isLoading` (18dp spinner),
-/// `isLocked` (leading lock icon + disabled), and an optional 750ms
-/// single-flight tap guard.
 class AegisPrimaryButton extends StatefulWidget {
   const AegisPrimaryButton({
     required this.label,

@@ -3,7 +3,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:flutter/material.dart';
 
-/// Supervisor Console 3-tab route shell with live exception counter (`#71`).
 class SupervisorConsoleShell extends StatelessWidget {
   const SupervisorConsoleShell({
     required this.batchNumber,

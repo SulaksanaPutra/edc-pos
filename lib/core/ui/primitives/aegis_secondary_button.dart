@@ -1,11 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Pure UI outlined surface button (`#FFFFFF` fill, 1px `#E5E5EA` border,
-/// `#1D1D1F` text, `minHeight >= 48dp`) per docs/ui-contract.md Section 2.1.
-///
-/// Includes an `isLocked` muted variant (`#EFEFF4` fill, leading lock icon,
-/// disabled semantics).
 class AegisSecondaryButton extends StatelessWidget {
   const AegisSecondaryButton({
     required this.label,

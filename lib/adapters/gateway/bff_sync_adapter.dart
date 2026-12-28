@@ -10,10 +10,6 @@ import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:dio/dio.dart';
 
-/// Syncs master data (`TerminalConfig`, `Operator`, `CatalogItem`) from the
-/// Cloud BFF API into the local SQLite/SQLCipher cache, supports atomic hard
-/// repopulation, and maintains realtime synchronization via SSE with automatic
-/// periodic polling fallback.
 final class BffSyncAdapter implements MasterDataSyncPort {
   BffSyncAdapter({
     required AegisDatabase database,

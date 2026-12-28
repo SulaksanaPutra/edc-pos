@@ -2,10 +2,8 @@ import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-/// Connection readiness state for the paired EDC terminal.
 enum EdcConnectionState { unknown, ready, reconnecting, disconnected }
 
-/// Immutable live peripheral health state.
 @immutable
 class PeripheralHealthState extends Equatable {
   const PeripheralHealthState({

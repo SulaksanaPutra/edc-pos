@@ -1,6 +1,4 @@
-/// Pure-Dart Indonesian Rupiah formatter producing dot-delimited strings.
 abstract final class IdrFormatter {
-  /// Formats [minor] integer rupiah into `Rp XX.XXX`, `-Rp XX.XXX`, or `+Rp 0`.
   static String format(int minor, {bool showPlusSign = false}) {
     final isNegative = minor < 0;
     final digits = minor.abs().toString();

@@ -9,8 +9,6 @@ import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:flutter/material.dart';
 
-/// Pricing summary, discount toggle, PPN 11% info trigger, and primary CTA footer
-/// for `AegisCartPanel` (Issue #41).
 class AegisCartSummaryFooter extends StatelessWidget {
   const AegisCartSummaryFooter({
     required this.state,

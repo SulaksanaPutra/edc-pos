@@ -6,8 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/receipt_offline/application/printer_fault_code.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 04B Post-Approval Printer Fault Decoupled Recovery (`#69`).
-/// Keeps `Start New Sale` 100% enabled regardless of thermal printer faults (`UI-04`).
 class PrinterFaultRecoveryCard extends StatelessWidget {
   const PrinterFaultRecoveryCard({
     required this.faultCode,

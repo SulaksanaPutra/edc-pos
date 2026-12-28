@@ -2,10 +2,6 @@ import 'dart:async';
 
 import 'package:aegistill_mpos/ports/connectivity_port.dart';
 
-/// Deterministic staging [ConnectivityPort] allowing tests and the Chaos Panel
-/// to toggle online/offline states without touching host networking.
-///
-/// Must never be transitively imported by `lib/main_production.dart` (SEC-01).
 class SimulatedConnectivityAdapter implements ConnectivityPort {
   SimulatedConnectivityAdapter({ConnectivityState initialState = ConnectivityState.online})
     : _state = initialState;
@@ -20,7 +16,6 @@ class SimulatedConnectivityAdapter implements ConnectivityPort {
   @override
   Future<ConnectivityState> currentStatus() async => _state;
 
-  /// Updates the simulated connectivity state and broadcasts on change.
   void setConnectivity(ConnectivityState next) {
     if (_state == next) {
       return;
@@ -31,7 +26,6 @@ class SimulatedConnectivityAdapter implements ConnectivityPort {
     }
   }
 
-  /// Convenience toggle between online and offline states.
   void toggle() {
     final next = _state == ConnectivityState.online
         ? ConnectivityState.offline
@@ -39,7 +33,6 @@ class SimulatedConnectivityAdapter implements ConnectivityPort {
     setConnectivity(next);
   }
 
-  /// Closes the status broadcast stream.
   Future<void> dispose() async {
     await _controller.close();
   }

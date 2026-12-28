@@ -1,15 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Breakpoint-aware modal container per docs/ui-contract.md Section 2.2.
-///
-/// - `width >= 900dp`: centered `#FFFFFF` dialog (`480-600dp` width, `20dp` radius,
-///   zero Material 3 surface tint, dimmed scrim backdrop).
-/// - `width < 900dp`: bottom sheet capped at `92%` viewport height with `20dp`
-///   top corner radius.
-///
-/// Enforces both [PopScope] (`canPop: !isBlocking`) and barrier dismissal locking
-/// (`barrierDismissible: !isBlocking`) for UI-03 safety.
 class AegisModalSheet extends StatelessWidget {
   const AegisModalSheet({
     required this.child,
@@ -41,8 +32,6 @@ class AegisModalSheet extends StatelessWidget {
   final VoidCallback? onClose;
   final String closeSemanticLabel;
 
-  /// Presents [AegisModalSheet] as a centered dialog on tablet (`>= 900dp`)
-  /// or as a `92%` max-height modal bottom sheet on handheld (`< 900dp`).
   static Future<T?> show<T>({
     required BuildContext context,
     required Widget child,

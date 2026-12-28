@@ -5,8 +5,6 @@ import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-/// Immutable runtime snapshot binding terminal identity, active shift, and
-/// active authenticated operator uniformly across Screens 01-06.
 @immutable
 class SessionSnapshot extends Equatable {
   const SessionSnapshot({
@@ -60,7 +58,6 @@ class SessionSnapshot extends Equatable {
   ];
 }
 
-/// Shared reactive runtime session holder hydrated from encrypted Drift WAL.
 class SessionContext extends ChangeNotifier {
   SessionContext({required WalRepositoryPort walRepository}) : _walRepository = walRepository;
 
@@ -75,8 +72,6 @@ class SessionContext extends ChangeNotifier {
   bool get isHydrated => _snapshot.isHydrated;
   bool get isZeroized => _snapshot.isZeroized;
 
-  /// Hydrates [TerminalConfig], active [ShiftSession], and active [Operator]
-  /// from [WalRepositoryPort] with zero hardcoded store or cashier names.
   Future<SessionSnapshot> hydrate() async {
     final startGeneration = _generation;
     final config = await _walRepository.getTerminalConfig();
@@ -112,7 +107,6 @@ class SessionContext extends ChangeNotifier {
     return _snapshot;
   }
 
-  /// Updates the active [ShiftSession] and notifies listeners.
   void setActiveShift(ShiftSession? shift) {
     _snapshot = _snapshot.copyWith(
       activeShift: shift,
@@ -122,7 +116,6 @@ class SessionContext extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Updates the active authenticated [Operator] and notifies listeners.
   void setActiveOperator(Operator? operator) {
     _snapshot = _snapshot.copyWith(
       activeOperator: operator,
@@ -132,7 +125,6 @@ class SessionContext extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Defensively clears in-memory session custody on fatal integrity failure.
   void zeroize() {
     _generation += 1;
     _snapshot = _snapshot.copyWith(

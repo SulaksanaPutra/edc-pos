@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-/// Pure-Dart FIPS 180-4 SHA-256 hasher with zero external dependencies.
 abstract final class Sha256Hasher {
   static const List<int> _k = <int>[
     0x428a2f98,
@@ -83,10 +82,8 @@ abstract final class Sha256Hasher {
 
   static const int _mask32 = 0xffffffff;
 
-  /// Returns the lowercase 64-character hexadecimal SHA-256 digest of [input].
   static String digestHex(String input) => digestBytesHex(utf8.encode(input));
 
-  /// Returns the lowercase 64-character hexadecimal SHA-256 digest of [bytes].
   static String digestBytesHex(List<int> bytes) {
     final digest = digestBytes(bytes);
     final buffer = StringBuffer();
@@ -96,7 +93,6 @@ abstract final class Sha256Hasher {
     return buffer.toString();
   }
 
-  /// Computes the raw 32-byte SHA-256 digest of [bytes].
   static Uint8List digestBytes(List<int> bytes) {
     final bitLength = bytes.length * 8;
     final paddingLength = (56 - ((bytes.length + 1) % 64) + 64) % 64;

@@ -9,8 +9,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:flutter/material.dart';
 
-/// `OPENING CASH FLOAT` inset card with integer IDR formatting, preset chips,
-/// and tap-to-edit custom integer IDR modal rejecting negative/non-integer values.
 class OpeningFloatCard extends StatelessWidget {
   const OpeningFloatCard({
     required this.openingFloatMinor,

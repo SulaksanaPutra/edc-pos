@@ -9,10 +9,8 @@ import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-/// Parameterized scan modes for [BarcodeAndQrScannerModal] (`02G` base engine).
 enum ScannerMode { operatorBadgeScan, supervisorOverrideQr, skuScan, receiptLookupScan }
 
-/// Captured payload emitted by [BarcodeAndQrScannerModal].
 @immutable
 final class ScannerResult {
   const ScannerResult({required this.mode, required this.rawPayload, this.resolvedOperator});
@@ -36,9 +34,6 @@ final class ScannerResult {
   int get hashCode => Object.hash(mode, rawPayload, resolvedOperator);
 }
 
-/// Shared reusable `02G` barcode and QR scanner modal wrapped in a `480dp`
-/// [AegisModalSheet] on tablet (`>= 900dp`) and a bottom sheet on handheld
-/// (`< 900dp`) per `docs/ui-contract.md` Sections 3.2 and 4.2.
 class BarcodeAndQrScannerModal extends StatefulWidget {
   const BarcodeAndQrScannerModal({
     required this.mode,
@@ -69,8 +64,6 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
   final VoidCallback? onClose;
   final VoidCallback? onDone;
 
-  /// Presents [BarcodeAndQrScannerModal] as a centered `480dp` dialog on tablet
-  /// (`>= 900dp`) or as a modal bottom sheet on handheld (`< 900dp`).
   static Future<ScannerResult?> show({
     required BuildContext context,
     required ScannerMode mode,
@@ -123,8 +116,6 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     );
   }
 
-  /// Resolves a scanned or manually entered staff badge payload into an active
-  /// [Operator] from [operators].
   static Operator? resolveOperatorBadge(String rawPayload, List<Operator> operators) {
     final trimmed = rawPayload.trim();
     if (trimmed.isEmpty) {
@@ -152,7 +143,6 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     return null;
   }
 
-  /// Normalizes a scanned or pasted signed supervisor override payload.
   static String? normalizeOverridePayload(String rawPayload) {
     final trimmed = rawPayload.trim();
     if (trimmed.isEmpty) {
@@ -641,10 +631,6 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
   }
 }
 
-/// Clean fallback UI displayed inside a scanner viewfinder when
-/// [MobileScanner] fails to initialize or lacks camera permission.
-///
-/// Intentionally hides raw plugin exception strings from cashiers.
 class AegisScannerErrorFallback extends StatelessWidget {
   const AegisScannerErrorFallback({
     required this.error,

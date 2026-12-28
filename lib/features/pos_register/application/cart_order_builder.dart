@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/domain/financial/order_pricing_calculator.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:uuid/uuid.dart';
 
-/// Pure pricing and draft-order builder helpers extracted from `CartBloc`.
 final class CartOrderBuilder {
   const CartOrderBuilder({required this.uuid, required this.shiftId, required this.operatorId});
 
@@ -29,8 +28,6 @@ final class CartOrderBuilder {
     );
   }
 
-  /// Returns the `YYYYMMDD` date prefix for [epochMs] in local time
-  /// (or with [offsetOverride] for deterministic tests).
   static String formatHeldOrderDatePrefix({required int epochMs, Duration? offsetOverride}) {
     final dt = offsetOverride != null
         ? DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true).add(offsetOverride)
@@ -41,7 +38,6 @@ final class CartOrderBuilder {
     return '$yyyy$mm$dd';
   }
 
-  /// Formats a held order ID as `<YYYYMMDD><NNN>` with no `#` prefix.
   static String formatHeldOrderId({
     required int epochMs,
     required int sequence,

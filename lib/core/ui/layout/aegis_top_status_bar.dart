@@ -4,8 +4,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_segmented_control.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_status_pill.dart';
 import 'package:flutter/material.dart';
 
-/// Spatial variants for [AegisTopStatusBar] per `docs/ui-contract.md`
-/// Sections 2.2 and 3.1.
 enum AegisTopStatusBarVariant {
   preShift,
   activeRegister,
@@ -15,11 +13,6 @@ enum AegisTopStatusBarVariant {
   chaosStagingGuard,
 }
 
-/// Route-aware top status bar implementing the 5 production route variants
-/// plus the staging-only light-mode `chaosStagingGuard` banner.
-///
-/// Every interactive slot accepts an explicit typed callback or renders in a
-/// disabled/locked state with zero empty no-op callbacks (`SEC-06`).
 class AegisTopStatusBar extends StatelessWidget {
   const AegisTopStatusBar.preShift({
     required this.storeName,

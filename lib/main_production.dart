@@ -13,7 +13,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Compile-time chaos gate; strictly false in production binaries (SEC-01/SEC-07).
 const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
 
 Future<void> main() async {

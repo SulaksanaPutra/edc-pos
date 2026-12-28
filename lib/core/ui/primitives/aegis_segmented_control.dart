@@ -2,16 +2,8 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_count_badge.dart';
 import 'package:flutter/material.dart';
 
-/// Height variants for [AegisSegmentedControl].
-enum AegisSegmentedSize {
-  /// `52dp` cashier mode switcher (e.g., Catalog / Keypad on 02A).
-  cashier,
+enum AegisSegmentedSize { cashier, tab }
 
-  /// `40dp` visual tab bar with a `48dp` minimum interactive hit target.
-  tab,
-}
-
-/// Option descriptor for [AegisSegmentedControl].
 @immutable
 final class AegisSegmentOption<T> {
   const AegisSegmentOption({
@@ -48,10 +40,6 @@ final class AegisSegmentOption<T> {
   int get hashCode => Object.hash(value, label, itemKey, icon, badgeText, semanticLabel);
 }
 
-/// Generic segmented tab control per `docs/ui-contract.md` Section 2.1.
-///
-/// Renders a `#EFEFF4` track with a bordered `#FFFFFF` active pill and exposes
-/// accurate `Semantics(selected: ...)` state on every segment.
 class AegisSegmentedControl<T> extends StatelessWidget {
   const AegisSegmentedControl({
     required this.options,

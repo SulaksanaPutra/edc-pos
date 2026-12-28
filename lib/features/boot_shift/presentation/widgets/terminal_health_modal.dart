@@ -8,7 +8,6 @@ import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical shared `01B` Terminal Health & Pre-Flight Diagnostics modal.
 class TerminalHealthModal extends StatelessWidget {
   const TerminalHealthModal({
     required this.integrity,
@@ -19,7 +18,6 @@ class TerminalHealthModal extends StatelessWidget {
     this.extraSection,
   });
 
-  /// Requested tablet dialog width per `docs/ui-contract.md` Section 4.1.
   static const double targetDialogWidth = 540;
 
   final TerminalIntegritySnapshot integrity;
@@ -28,8 +26,6 @@ class TerminalHealthModal extends StatelessWidget {
   final VoidCallback? onDone;
   final Widget? extraSection;
 
-  /// Presents `01B` bound to live [ValueListenable] streams so tapping
-  /// `Run Quick Check` updates rows in place without dismissing the sheet.
   static Future<void> show({
     required BuildContext context,
     required ValueListenable<TerminalIntegritySnapshot> integrityListenable,

@@ -1,4 +1,3 @@
-/// Immutable discovered ESC/POS thermal printer descriptor (`#72`).
 class PrinterDeviceInfo {
   const PrinterDeviceInfo({
     required this.id,

@@ -9,8 +9,6 @@ import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-/// Drives Screen 03B dynamic QRIS / E-Wallet checkout strictly through
-/// [PaymentGatewayPort], with zero hardcoded QR payloads or local paid states.
 class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
   QrisPaymentExecutionCubit({
     required PaymentGatewayPort paymentGateway,
@@ -49,7 +47,6 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
   int? _startedMonotonicMs;
   int? _lastManualPollMonotonicMs;
 
-  /// Requests a fresh dynamic QRIS payment intent from [PaymentGatewayPort].
   Future<void> startAuthorization() async {
     if (isClosed) {
       return;
@@ -127,7 +124,6 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
     _startTimers();
   }
 
-  /// Queries the gateway for the latest intent status.
   Future<void> checkStatus({bool isManual = false}) async {
     if (isClosed || state.isSettled || state.isAuthorizing || state.isPolling || state.isExpired) {
       return;

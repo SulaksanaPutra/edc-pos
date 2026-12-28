@@ -4,7 +4,6 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Accessible light-mode route shell rendered by the foundation GoRouter table.
 class AegisRouteShellScreen extends StatelessWidget {
   const AegisRouteShellScreen({
     required this.routePath,

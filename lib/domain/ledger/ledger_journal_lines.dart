@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/domain/ledger/ledger_hash_chain.dart';
 import 'package:aegistill_mpos/domain/ledger/ledger_line_spec.dart';
 
-/// Pure line-item builders for canonical double-entry journal operations.
 final class LedgerJournalLines {
   const LedgerJournalLines._();
 

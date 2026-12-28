@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 04A Receipt Confirmed & Digital Receipt Dispatch (`#67`).
 class ReceiptConfirmedScreen extends StatelessWidget {
   const ReceiptConfirmedScreen({
     required this.orderId,

@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Centered 540-560dp Module 03 hero card enforcing `PopScope` single-flight lock (`#59`, `UI-03`).
 class AegisPaymentHeroCard extends StatelessWidget {
   const AegisPaymentHeroCard({
     required this.child,

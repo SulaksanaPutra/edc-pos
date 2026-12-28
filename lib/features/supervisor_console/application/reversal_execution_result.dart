@@ -1,4 +1,3 @@
-/// Immutable outcome of a Void or OCC Refund execution (`#76`).
 class ReversalExecutionResult {
   const ReversalExecutionResult({
     required this.accepted,

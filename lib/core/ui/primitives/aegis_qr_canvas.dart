@@ -2,20 +2,8 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-/// Canonical QR sizing presets from `docs/ui-contract.md` Section 2.1.
-enum AegisQrSizeVariant {
-  /// Dynamic QRIS payment display (`224dp` QR inside a `24dp` quiet zone).
-  qris,
+enum AegisQrSizeVariant { qris, receipt }
 
-  /// Digital receipt URL or offline payload (`176dp` QR, `20dp` quiet zone).
-  receipt,
-}
-
-/// Pure UI high-contrast vector QR canvas wrapped in a `#FFFFFF` quiet zone.
-///
-/// Uses `qr_flutter` with a `#E5E5EA` hairline border, optional center shield
-/// badge (automatically elevating error correction to level H), and an expired
-/// `00:00` mask overlay when TTL expires.
 class AegisQrCanvas extends StatelessWidget {
   const AegisQrCanvas({
     required this.data,
@@ -30,31 +18,22 @@ class AegisQrCanvas extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Payload encoded into the QR matrix.
   final String data;
 
-  /// Canonical size preset (`qris`: 224dp, `receipt`: 176dp).
   final AegisQrSizeVariant sizeVariant;
 
-  /// Optional explicit QR matrix dimension overriding [sizeVariant].
   final double? qrSize;
 
-  /// Optional quiet-zone padding overriding the preset (`24dp` / `20dp`).
   final double? quietZonePadding;
 
-  /// Renders a centered shield badge over the QR matrix when active.
   final bool showCenterShieldBadge;
 
-  /// Renders the expired mask overlay when the QR TTL reaches zero.
   final bool isExpired;
 
-  /// Tabular countdown text shown in the expired overlay.
   final String expiredLabel;
 
-  /// Secondary caption shown below [expiredLabel] when expired.
   final String expiredCaption;
 
-  /// Accessibility label describing the QR canvas.
   final String? semanticLabel;
 
   double get _resolvedQrSize {

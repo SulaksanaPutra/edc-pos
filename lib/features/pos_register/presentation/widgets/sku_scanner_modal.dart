@@ -19,11 +19,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-/// Canonical Screen 02G rapid continuous multi-SKU scanner modal (`#51`).
-///
-/// Embeds a live [MobileScanner] camera viewfinder by default (with an optional
-/// [useMockViewfinder] / [simulatedScanStream] mode for headless tests or
-/// emulators without a camera).
 class SkuScannerModal extends StatefulWidget {
   const SkuScannerModal({
     super.key,

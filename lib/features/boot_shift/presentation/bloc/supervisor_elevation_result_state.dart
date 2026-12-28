@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/domain/enums/structured_reason_code.dart';
 import 'package:equatable/equatable.dart';
 
-/// Authorized outcome returned by `SupervisorElevationModal`.
 final class SupervisorElevationResult extends Equatable {
   const SupervisorElevationResult({
     required this.supervisorId,

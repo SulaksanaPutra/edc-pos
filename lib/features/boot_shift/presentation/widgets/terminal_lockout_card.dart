@@ -8,11 +8,6 @@ import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 import 'package:flutter/material.dart';
 
-/// Screen 01D — Unified Terminal Temporarily Locked / Hard Lockdown card.
-///
-/// Shared across Open Shift (01A), SupervisorElevationModal, and TerminalLockModal.
-/// Renders hero [AegisCountdownBadge] for 30s / 5m lockouts and switches
-/// to permanent Hard Lockdown with Supervisor Override QR trigger on failure 8.
 class TerminalLockoutCard extends StatelessWidget {
   const TerminalLockoutCard({
     required this.state,

@@ -13,7 +13,6 @@ import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_stat
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Canonical Screen 02F Held Orders slide-over drawer (`#50`).
 class HeldOrdersDrawer extends StatefulWidget {
   const HeldOrdersDrawer({
     required this.currentOrderNumber,

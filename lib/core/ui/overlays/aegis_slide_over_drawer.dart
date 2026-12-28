@@ -1,11 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Breakpoint-aware slide-over container per docs/ui-contract.md Section 2.2.
-///
-/// - `width >= 900dp`: right-anchored full-height sheet (`440-480dp` width,
-///   `20dp` leading corner radius, zero Material 3 surface tint).
-/// - `width < 900dp`: full-screen modal route with accessible top close/back bar.
 class AegisSlideOverDrawer extends StatelessWidget {
   const AegisSlideOverDrawer({
     required this.child,
@@ -35,8 +30,6 @@ class AegisSlideOverDrawer extends StatelessWidget {
   final String closeSemanticLabel;
   final EdgeInsetsGeometry padding;
 
-  /// Presents [AegisSlideOverDrawer] as a right-anchored sheet on tablet
-  /// (`>= 900dp`) or pushes a full-screen modal route on handheld (`< 900dp`).
   static Future<T?> show<T>({
     required BuildContext context,
     required Widget child,

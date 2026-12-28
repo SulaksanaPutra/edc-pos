@@ -1,11 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Breakpoint-aware caret-anchored floating popover per docs/ui-contract.md 2.2.
-///
-/// - `width >= 900dp`: floating `#FFFFFF` card (`310-320dp` width, `16dp` radius,
-///   diffused shadow, caret pointing to [anchorRect], outside-tap dismiss).
-/// - `width < 900dp`: compact modal bottom sheet to eliminate horizontal clipping.
 class AegisAnchoredPopover extends StatelessWidget {
   const AegisAnchoredPopover({
     required this.anchorRect,
@@ -35,8 +30,6 @@ class AegisAnchoredPopover extends StatelessWidget {
   final VoidCallback? onClose;
   final String closeSemanticLabel;
 
-  /// Presents [AegisAnchoredPopover] anchored beneath [anchorRect] on tablet
-  /// (`>= 900dp`) or as a compact modal bottom sheet on handheld (`< 900dp`).
   static Future<T?> show<T>({
     required BuildContext context,
     required Rect anchorRect,

@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
 
-/// Production [DualClock] backed by a monotonic [Stopwatch] and an injectable
-/// wall-clock source synced against RFC 7231 HTTP `Date` / NTP epoch millis.
 final class SystemDualClock implements DualClock {
   SystemDualClock({Stopwatch? stopwatch, int Function()? wallClockMsProvider})
     : _stopwatch = stopwatch ?? Stopwatch(),
@@ -54,8 +52,6 @@ final class SystemDualClock implements DualClock {
     _syncedAtMonotonicMs = monotonicMs;
   }
 
-  /// Parses an RFC 7231 HTTP `Date` header and updates server clock offset.
-  /// Returns `true` when [httpDateHeader] parsed cleanly and synced.
   bool syncFromHttpDate(String? httpDateHeader) {
     final parsedEpochMs = parseHttpDateMs(httpDateHeader);
     if (parsedEpochMs == null) {
@@ -65,8 +61,6 @@ final class SystemDualClock implements DualClock {
     return true;
   }
 
-  /// Parses an RFC 7231 HTTP `Date` string into UTC epoch milliseconds.
-  /// Returns `null` when missing, empty, or malformed.
   static int? parseHttpDateMs(String? httpDateHeader) {
     if (httpDateHeader == null) {
       return null;

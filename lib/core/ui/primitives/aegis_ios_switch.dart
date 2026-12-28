@@ -1,17 +1,8 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Active track tone for [AegisIosSwitch].
-enum AegisSwitchTone {
-  /// Standard toggle (`#0071E3`).
-  primary,
+enum AegisSwitchTone { primary, warning }
 
-  /// Armed chaos / warning toggle (`#FF9500`).
-  warning,
-}
-
-/// Accessible `48x28dp` iOS-style toggle switch inside a `>= 48dp` tap target
-/// with mandatory [semanticLabel] per docs/ui-contract.md 2.1.
 class AegisIosSwitch extends StatelessWidget {
   const AegisIosSwitch({
     required this.value,

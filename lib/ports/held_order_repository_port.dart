@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/domain/entities/order.dart';
 import 'package:aegistill_mpos/domain/entities/order_line_item.dart';
 import 'package:meta/meta.dart';
 
-/// Immutable snapshot of a parked order and its associated line items.
 @immutable
 class HeldOrderSnapshot {
   const HeldOrderSnapshot({required this.order, required this.lineItems});
@@ -11,7 +10,6 @@ class HeldOrderSnapshot {
   final List<OrderLineItem> lineItems;
 }
 
-/// Port boundary for persisting, watching, resuming, and discarding held orders.
 abstract interface class HeldOrderRepositoryPort {
   Future<void> parkHeldOrder({required Order order, required List<OrderLineItem> lineItems});
 

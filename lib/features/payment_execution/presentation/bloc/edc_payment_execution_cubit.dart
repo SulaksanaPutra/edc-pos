@@ -9,8 +9,6 @@ import 'package:aegistill_mpos/ports/edc_driver_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-/// Drives Screen 03A EDC Card execution strictly from [EdcDriverPort.startSale]
-/// telemetry frames, with zero local approval fallbacks.
 class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
   EdcPaymentExecutionCubit({
     required EdcDriverPort edcDriver,
@@ -31,7 +29,6 @@ class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
 
   StreamSubscription<EdcFrame>? _saleSubscription;
 
-  /// Starts or retries an EMV/NFC sale against [EdcDriverPort].
   Future<void> startSale({String? reuseIdempotencyKey}) async {
     if (isClosed || state.isApproved) {
       return;
@@ -111,7 +108,6 @@ class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
     }
   }
 
-  /// Requests hardware-level abort of any active sale before leaving Screen 03A.
   Future<void> cancelActiveSale() async {
     await _saleSubscription?.cancel();
     _saleSubscription = null;

@@ -9,15 +9,12 @@ import 'package:aegistill_mpos/domain/ledger/ledger_line_spec.dart';
 import 'package:aegistill_mpos/domain/ledger/ledger_verification_result.dart';
 import 'package:aegistill_mpos/domain/ledger/sha256_hasher.dart';
 
-/// Deterministic SHA-256 hash-chaining and zero-sum conservation verifier.
 final class LedgerHashChain {
   const LedgerHashChain._();
 
-  /// Canonical 64-zero genesis hash anchoring the first entry in a ledger chain.
   static const String genesisHash =
       '0000000000000000000000000000000000000000000000000000000000000000';
 
-  /// Resolves the canonical asset account for a [tenderType].
   static AccountCode assetAccountForTender(TenderType tenderType) {
     return switch (tenderType) {
       TenderType.cash => AccountCode.cash,
@@ -28,8 +25,6 @@ final class LedgerHashChain {
     };
   }
 
-  /// Allocates [totalTaxMinor] proportionally across [legAmountsMinor] using
-  /// the Hare-Niemeyer largest-remainder method so `SUM(parts) == totalTaxMinor`.
   static List<int> allocateProRataTax({
     required int totalTaxMinor,
     required List<int> legAmountsMinor,
@@ -43,8 +38,6 @@ final class LedgerHashChain {
     return IdrRounding.allocateByWeights(totalTaxMinor, legAmountsMinor);
   }
 
-  /// Computes the deterministic SHA-256 digest over [previousHash] and
-  /// length-prefixed canonical ordered [LedgerEntry] fields.
   static String computeEntryHash({
     required String previousHash,
     required String id,
@@ -73,9 +66,6 @@ final class LedgerHashChain {
     return Sha256Hasher.digestHex(canonical);
   }
 
-  /// Verifies zero-sum conservation (`SUM(debit) == SUM(credit)`) and
-  /// single-sided entry invariants across [entries], plus optional SHA-256
-  /// hash-chain integrity starting from [initialPreviousHash].
   static LedgerVerificationResult verifyLedger(
     List<LedgerEntry> entries, {
     String initialPreviousHash = genesisHash,
@@ -131,7 +121,6 @@ final class LedgerHashChain {
     );
   }
 
-  /// Commits a balanced list of [LedgerLineSpec] entries into a hash-chained batch.
   static LedgerBatchResult commitBatch({
     required LedgerEntryIdFactory idFactory,
     required String journalBatchId,

@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Pure domain cart line item handed from register to payment execution.
 final class CheckoutCartLine extends Equatable {
   const CheckoutCartLine({
     required this.id,

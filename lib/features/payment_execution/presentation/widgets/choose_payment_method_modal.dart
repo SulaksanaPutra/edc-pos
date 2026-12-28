@@ -7,9 +7,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 02H Choose Payment Method modal (`#52`) enforcing
-/// offline rail disabling, EDC disconnect/offline-cap gating, Cash Rp 50
-/// rounding preview, and a 750ms monotonic single-flight tap guard.
 class ChoosePaymentMethodModal extends StatefulWidget {
   const ChoosePaymentMethodModal({
     required this.orderNumber,

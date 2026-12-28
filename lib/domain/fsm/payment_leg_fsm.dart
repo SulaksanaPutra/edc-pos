@@ -3,13 +3,9 @@ import 'package:aegistill_mpos/domain/enums/batch_status.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/fsm/fsm_transition_exception.dart';
 
-/// Canonical pure-Dart 10-state monotonic PaymentLeg FSM per
-/// `docs/domain-model.md` Section 2.1 and ADR-0004.
 final class PaymentLegFsm {
   const PaymentLegFsm._();
 
-  /// Returns the set of states reachable from [state] under the transition
-  /// matrix (excluding dynamic batch-status guards).
   static Set<PaymentLegState> permittedNextStates(PaymentLegState state) {
     return switch (state) {
       PaymentLegState.initiated => const <PaymentLegState>{
@@ -50,12 +46,6 @@ final class PaymentLegFsm {
     };
   }
 
-  /// Validates whether transitioning [current] -> [next] satisfies:
-  /// 1. `current.rank < 100` (terminal states never exit)
-  /// 2. `incomingSeq > currentSeq` (rejects stale/out-of-order events)
-  /// 3. `next.rank >= current.rank` (strictly non-regressive)
-  /// 4. `(current, next)` is in the permitted transition matrix
-  /// 5. `PAID -> REVERSED` is allowed only when `batchStatus == BatchStatus.open`.
   static bool canTransition({
     required PaymentLegState current,
     required PaymentLegState next,
@@ -104,8 +94,6 @@ final class PaymentLegFsm {
     };
   }
 
-  /// Asserts that a transition is valid and throws [FsmTransitionException]
-  /// with a diagnostic reason when rejected.
   static void assertTransition({
     required PaymentLegState current,
     required PaymentLegState next,
@@ -148,8 +136,6 @@ final class PaymentLegFsm {
     );
   }
 
-  /// Applies a validated transition to [leg], returning a new immutable
-  /// [PaymentLeg] with updated state, rank, sequence, and server timestamp.
   static PaymentLeg applyTransition({
     required PaymentLeg leg,
     required PaymentLegState next,

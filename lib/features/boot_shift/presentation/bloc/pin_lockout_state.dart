@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:equatable/equatable.dart';
 
-/// Immutable state for the unified monotonic PIN lockout controller (01D).
 final class PinLockoutState extends Equatable {
   const PinLockoutState({
     this.consecutiveFailures = 0,
@@ -19,17 +18,12 @@ final class PinLockoutState extends Equatable {
   final int consecutiveFailures;
   final PinLockoutTier tier;
 
-  /// Monotonic deadline (`DualClock.monotonicMs`) for temporary 30s / 5m lockouts.
-  /// Always `null` when unlocked, inline warning, or permanent Hard Lockdown.
   final int? lockoutUntilMonotonicMs;
 
-  /// Remaining milliseconds derived strictly from `DualClock.monotonicMs`.
   final int remainingMs;
 
-  /// Inline warning text shown beneath `AegisPinDots` on failures 1-3.
   final String? inlineWarning;
 
-  /// Validation/replay error surfaced when a Supervisor Override QR is rejected.
   final String? overrideError;
 
   final String? lastClearedBySupervisorId;

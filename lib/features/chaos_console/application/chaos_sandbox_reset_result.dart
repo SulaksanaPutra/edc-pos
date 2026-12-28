@@ -1,4 +1,3 @@
-/// Immutable result of resetting the staging sandbox database (`#84`).
 class ChaosSandboxResetResult {
   const ChaosSandboxResetResult({
     required this.disarmedFaultCount,

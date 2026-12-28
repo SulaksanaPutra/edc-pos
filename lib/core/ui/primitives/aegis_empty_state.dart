@@ -2,8 +2,6 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_icon_badge.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical centered empty-state placeholder with a subtle circular icon badge,
-/// title, supporting message, and optional recovery action.
 class AegisEmptyState extends StatelessWidget {
   const AegisEmptyState({
     required this.icon,

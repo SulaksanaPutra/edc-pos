@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:flutter/material.dart';
 
-/// Customer-facing Assistance Mode modal with a gated Staff / Attendant Unlock trigger.
 class SelfCheckoutAssistanceModal extends StatefulWidget {
   const SelfCheckoutAssistanceModal({
     required this.onRequestHelp,

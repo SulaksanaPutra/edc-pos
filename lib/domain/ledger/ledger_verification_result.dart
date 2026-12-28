@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-/// Result of zero-sum conservation and/or SHA-256 hash-chain verification.
 @immutable
 final class LedgerVerificationResult extends Equatable {
   LedgerVerificationResult({

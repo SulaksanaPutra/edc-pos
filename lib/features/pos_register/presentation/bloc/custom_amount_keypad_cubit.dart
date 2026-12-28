@@ -1,8 +1,6 @@
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Manages integer IDR input with leading-zero guard, 9-digit cap, and
-/// additive presets for Screen 02E (`#48`).
 class CustomAmountKeypadCubit extends Cubit<CustomAmountKeypadState> {
   CustomAmountKeypadCubit() : super(const CustomAmountKeypadState());
 

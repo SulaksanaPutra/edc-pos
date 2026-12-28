@@ -5,7 +5,6 @@ import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
 import 'package:aegistill_mpos/domain/enums/operator_role.dart';
 import 'package:drift/drift.dart';
 
-/// Counts of master data rows currently stored in local SQLite.
 class MasterDataCounts {
   const MasterDataCounts({
     required this.hasTerminalConfig,
@@ -18,16 +17,11 @@ class MasterDataCounts {
   final int catalogItemCount;
 }
 
-/// Isolates master-data provisioning, hard SQLite repopulation, and guest
-/// self-checkout operator seeding strictly inside `lib/adapters/database/daos/` (DB-04).
 class MasterDataDao {
   MasterDataDao(this._db);
 
-  /// Canonical deterministic operator ID for Guest Self-Checkout sessions.
   static const String guestOperatorId = '00000000-0000-0000-0000-000000000099';
 
-  /// Canonical guest operator profile persisted with `is_active = 0` so it
-  /// satisfies `shift_sessions` FK constraints without appearing in staff pickers.
   static const Operator guestOperator = Operator(
     id: guestOperatorId,
     displayName: 'Guest Self-Checkout',
@@ -37,7 +31,6 @@ class MasterDataDao {
     isActive: false,
   );
 
-  /// Strict child-to-parent table deletion order honoring `PRAGMA foreign_keys = ON`.
   static const List<String> _fkSafeDeleteOrder = <String>[
     'offline_queue_items',
     'exception_events',
@@ -55,8 +48,6 @@ class MasterDataDao {
 
   final AegisDatabase _db;
 
-  /// Upserts master data (`terminal_configs`, `operators`, `catalog_items`)
-  /// inside a single atomic SQLite transaction without disturbing active shifts.
   Future<void> upsertMasterData({
     TerminalConfig? config,
     List<Operator> operators = const <Operator>[],
@@ -75,8 +66,6 @@ class MasterDataDao {
     });
   }
 
-  /// Atomically wipes all local SQLite tables in FK-safe order, inserts fresh
-  /// master data fetched from the API, and truncates the WAL journal.
   Future<void> hardRepopulateMasterData({
     TerminalConfig? config,
     List<Operator> operators = const <Operator>[],
@@ -99,8 +88,6 @@ class MasterDataDao {
     await _db.checkpointWalTruncate();
   }
 
-  /// Ensures the hidden Guest Self-Checkout operator row and a terminal config
-  /// row exist so self-checkout sessions satisfy all SQLite foreign keys.
   Future<TerminalConfig> ensureGuestSelfCheckoutReady() async {
     return _db.transaction(() async {
       await _upsertOperator(guestOperator);
@@ -128,7 +115,6 @@ class MasterDataDao {
     });
   }
 
-  /// Reads current master data record counts from SQLite.
   Future<MasterDataCounts> readMasterDataCounts() async {
     final configRow = await _db
         .customSelect('SELECT COUNT(*) AS cnt FROM terminal_configs')

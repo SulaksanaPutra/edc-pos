@@ -4,7 +4,6 @@ import 'package:meta/meta.dart';
 
 export 'package:aegistill_mpos/domain/enums/self_checkout_session_status.dart';
 
-/// Immutable pure-Dart representation of an active customer self-checkout session.
 @immutable
 final class SelfCheckoutSession extends Equatable {
   const SelfCheckoutSession({
