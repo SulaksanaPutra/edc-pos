@@ -892,8 +892,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         onExitGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout
             ? () {
                 Navigator.of(dialogContext).pop();
-                widget.coordinator.clearSession();
-                context.go(Routes.boot);
+                unawaited(_exitGuestSelfCheckout(context));
               }
             : null,
         onHardRepopulateSqlite: widget.locator.isRegistered<MasterDataSyncPort>()
@@ -924,6 +923,23 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             : null,
       ),
     );
+  }
+
+  Future<void> _exitGuestSelfCheckout(BuildContext context) async {
+    final shift = widget.coordinator.activeShift;
+    if (shift != null &&
+        shift.id.startsWith('guest-shift-') &&
+        shift.status != ShiftStatus.closed) {
+      final wal = widget.locator<WalRepositoryPort>();
+      final clock = widget.locator<DualClock>();
+      await wal.saveShiftSession(
+        shift.copyWith(status: ShiftStatus.closed, closedAtServerMs: clock.serverSyncedMs),
+      );
+    }
+    widget.coordinator.clearSession();
+    if (context.mounted) {
+      context.go(Routes.boot);
+    }
   }
 
   Future<void> _openTerminalLock(BuildContext context) async {
