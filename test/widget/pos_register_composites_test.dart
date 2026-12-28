@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cart_panel.dart';
@@ -81,7 +83,7 @@ const CatalogItem _espresso = CatalogItem(
   sku: 'BEV-001',
   name: 'Single Origin Espresso',
   categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+  categoryName: 'Beverages',
   unitPriceMinor: 35000,
   stockCount: 14,
 );
@@ -91,7 +93,7 @@ const CatalogItem _croissant = CatalogItem(
   sku: 'PST-001',
   name: 'Butter Croissant',
   categoryId: 'cat-pst',
-      categoryName: 'Pastries',
+  categoryName: 'Pastries',
   unitPriceMinor: 45000,
   stockCount: 0,
 );
@@ -157,6 +159,7 @@ void main() {
       cartBloc = CartBloc(
         heldOrderDao: repo,
         clock: _FakeDualClock(),
+        couponPort: CouponBffAdapter(),
         shiftId: 'shift-1',
         operatorId: 'op-1',
       );
@@ -181,6 +184,7 @@ void main() {
       required VoidCallback onHoldOrder,
       required VoidCallback onSplitPayment,
       required VoidCallback onCharge,
+      AccessMode accessMode = AccessMode.cashierAdmin,
       VoidCallback? onOpenHeldOrders,
       VoidCallback? onTaxInfoPressed,
     }) async {
@@ -201,6 +205,7 @@ void main() {
                   width: viewport.width >= 900 ? 440 : viewport.width,
                   height: viewport.width >= 900 ? viewport.height : viewport.height * 0.9,
                   child: CartPanel(
+                    accessMode: accessMode,
                     orderNumber: '#20261201042',
                     onOpenHeldOrders: onOpenHeldOrders,
                     onTaxInfoPressed: onTaxInfoPressed,
@@ -266,7 +271,7 @@ void main() {
     );
 
     testWidgets(
-      'supports line-item stepper increment/decrement-to-remove, Member 10% toggle, and Clear Cart',
+      'supports line-item stepper increment/decrement-to-remove, coupon redeem/remove, and Clear Cart',
       (tester) async {
         var holdCalls = 0;
         var splitCalls = 0;
@@ -301,11 +306,18 @@ void main() {
         expect(find.text('2'), findsOneWidget, reason: 'Rendered texts: $renderedTexts');
         expect(find.text('Rp 77.700'), findsOneWidget);
 
-        // Toggle Member 10% -> discount 7,000, net 63,000, PPN 6,930, total 69,930
-        await tester.tap(find.byKey(const ValueKey<String>('cart-discount-member')));
+        // Redeem MEMBER10 coupon -> discount 7,000, net 63,000, PPN 6,930, total 69,930
+        await tester.enterText(find.byKey(const ValueKey<String>('cart-coupon-input')), 'member10');
+        await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-apply-btn')));
         await flushBloc(tester);
-        expect(find.text('Discount (10%)'), findsOneWidget);
+        expect(find.text('Coupon (MEMBER10)'), findsOneWidget);
         expect(find.text('Rp 69.930'), findsOneWidget);
+
+        // Remove coupon -> back to 77,700
+        await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-remove-btn')));
+        await flushBloc(tester);
+        expect(find.text('Coupon (MEMBER10)'), findsNothing);
+        expect(find.text('Rp 77.700'), findsOneWidget);
 
         // CTAs are enabled when non-empty
         await tester.tap(find.byKey(const ValueKey<String>('cart-hold-order-btn')));

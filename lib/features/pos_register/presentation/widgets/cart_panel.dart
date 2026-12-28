@@ -33,74 +33,82 @@ class CartPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact = MediaQuery.sizeOf(context).width < Spacing.tabletBreakpoint;
+    final mediaQuery = MediaQuery.of(context);
+    final isCompact = mediaQuery.size.width < Spacing.tabletBreakpoint;
     final isSelfCheckout = accessMode.isSelfCheckout;
+    final keyboardInset = isCompact ? 0.0 : mediaQuery.viewInsets.bottom;
 
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
         final bloc = context.read<CartBloc>();
         final hasItems = !state.isEmpty;
 
-        return DecoratedBox(
-          decoration: const BoxDecoration(
-            color: PosColors.surfaceContainer,
-            border: Border(left: BorderSide(color: PosColors.outlineVariant)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _CartPanelHeader(
-                orderNumber: orderNumber,
-                heldOrdersCount: state.heldOrdersCount,
-                hasItems: hasItems,
-                isSelfCheckout: isSelfCheckout,
-                onOpenHeldOrders: isSelfCheckout ? null : onOpenHeldOrders,
-                onClearCart: () => bloc.add(const CartCleared()),
-              ),
-              Expanded(
-                child: hasItems
-                    ? ListView.separated(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.md,
-                          vertical: Spacing.xs,
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: keyboardInset),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: PosColors.surfaceContainer,
+              border: Border(left: BorderSide(color: PosColors.outlineVariant)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _CartPanelHeader(
+                  orderNumber: orderNumber,
+                  heldOrdersCount: state.heldOrdersCount,
+                  hasItems: hasItems,
+                  isSelfCheckout: isSelfCheckout,
+                  onOpenHeldOrders: isSelfCheckout ? null : onOpenHeldOrders,
+                  onClearCart: () => bloc.add(const CartCleared()),
+                ),
+                Expanded(
+                  child: hasItems
+                      ? ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Spacing.md,
+                            vertical: Spacing.xs,
+                          ),
+                          itemCount: state.items.length,
+                          separatorBuilder: (context, index) =>
+                              const Divider(height: 1, color: PosColors.outlineVariant),
+                          itemBuilder: (context, index) {
+                            final line = state.items[index];
+                            return CartLineRow(
+                              key: ValueKey<String>('cart-line-${line.id}'),
+                              lineItem: line,
+                              onIncrement: () => bloc.add(CartItemIncremented(line.id)),
+                              onDecrement: () => bloc.add(CartItemDecremented(line.id)),
+                              onRemove: isSelfCheckout
+                                  ? () => bloc.add(CartItemRemoved(line.id))
+                                  : null,
+                            );
+                          },
+                        )
+                      : EmptyState(
+                          icon: LucideIcons.shoppingCart,
+                          title: isSelfCheckout
+                              ? 'Scan your first item to begin'
+                              : 'No items in cart',
+                          message: isSelfCheckout
+                              ? 'Scan a barcode or tap an item on the left to add it to your basket.'
+                              : 'Select a product or enter a custom amount to start an order.',
                         ),
-                        itemCount: state.items.length,
-                        separatorBuilder: (context, index) =>
-                            const Divider(height: 1, color: PosColors.outlineVariant),
-                        itemBuilder: (context, index) {
-                          final line = state.items[index];
-                          return CartLineRow(
-                            key: ValueKey<String>('cart-line-${line.id}'),
-                            lineItem: line,
-                            onIncrement: () => bloc.add(CartItemIncremented(line.id)),
-                            onDecrement: () => bloc.add(CartItemDecremented(line.id)),
-                            onRemove: isSelfCheckout
-                                ? () => bloc.add(CartItemRemoved(line.id))
-                                : null,
-                          );
-                        },
-                      )
-                    : EmptyState(
-                        icon: LucideIcons.shoppingCart,
-                        title: isSelfCheckout
-                            ? 'Scan your first item to begin'
-                            : 'No items in cart',
-                        message: isSelfCheckout
-                            ? 'Scan a barcode or tap an item on the left to add it to your basket.'
-                            : 'Select a product or enter a custom amount to start an order.',
-                      ),
-              ),
-              CartSummaryFooter(
-                state: state,
-                isCompact: isCompact,
-                accessMode: accessMode,
-                onDiscountChanged: (mode) => bloc.add(CartDiscountModeChanged(mode)),
-                onTaxInfoPressed: isSelfCheckout ? null : onTaxInfoPressed,
-                onHoldOrder: onHoldOrder,
-                onSplitPayment: onSplitPayment,
-                onCharge: onCharge,
-              ),
-            ],
+                ),
+                CartSummaryFooter(
+                  state: state,
+                  isCompact: isCompact,
+                  accessMode: accessMode,
+                  onRedeemCoupon: (code) => bloc.add(CartCouponRedeemed(code)),
+                  onRemoveCoupon: () => bloc.add(const CartCouponRemoved()),
+                  onTaxInfoPressed: isSelfCheckout ? null : onTaxInfoPressed,
+                  onHoldOrder: onHoldOrder,
+                  onSplitPayment: onSplitPayment,
+                  onCharge: onCharge,
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -75,6 +75,19 @@ final class CartDiscountModeChanged extends CartEvent {
   List<Object?> get props => <Object?>[discountMode];
 }
 
+final class CartCouponRedeemed extends CartEvent {
+  const CartCouponRedeemed(this.code);
+
+  final String code;
+
+  @override
+  List<Object?> get props => <Object?>[code];
+}
+
+final class CartCouponRemoved extends CartEvent {
+  const CartCouponRemoved();
+}
+
 final class CartMdrBasisPointsChanged extends CartEvent {
   const CartMdrBasisPointsChanged(this.mdrBasisPoints);
 

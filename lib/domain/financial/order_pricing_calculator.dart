@@ -1,4 +1,5 @@
 import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/idr_rounding.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
@@ -9,6 +10,7 @@ abstract final class OrderPricingCalculator {
     required DiscountMode discountMode,
     required bool hasCashTender,
     int mdrBasisPoints = 0,
+    AppliedCoupon? appliedCoupon,
   }) {
     if (subtotalMinor < 0) {
       throw ArgumentError.value(subtotalMinor, 'subtotalMinor', 'must be non-negative');
@@ -17,13 +19,15 @@ abstract final class OrderPricingCalculator {
       throw ArgumentError.value(mdrBasisPoints, 'mdrBasisPoints', 'must be non-negative');
     }
 
-    final discountMinor = switch (discountMode) {
-      DiscountMode.none => 0,
-      DiscountMode.member10 => IdrRounding.applyBasisPoints(
-        subtotalMinor,
-        PosInvariants.memberDiscountBasisPoints,
-      ),
-    };
+    final discountMinor = appliedCoupon != null
+        ? appliedCoupon.computeDiscountMinor(subtotalMinor)
+        : switch (discountMode) {
+            DiscountMode.none => 0,
+            DiscountMode.member10 => IdrRounding.applyBasisPoints(
+              subtotalMinor,
+              PosInvariants.memberDiscountBasisPoints,
+            ),
+          };
 
     final netTaxableMinor = subtotalMinor - discountMinor;
     final taxMinor = IdrRounding.applyBasisPoints(netTaxableMinor, PosInvariants.ppnTaxBasisPoints);
