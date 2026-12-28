@@ -1,4 +1,3 @@
-/// Immutable result of a Tier 3 Part 2 Chaos Graduation scenario (`#88`).
 class Tier3Part2ScenarioReport {
   const Tier3Part2ScenarioReport({
     required this.failureModeId,

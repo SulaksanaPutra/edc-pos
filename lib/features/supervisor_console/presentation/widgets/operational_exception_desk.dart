@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:flutter/material.dart';
 
-/// Supervisor Console Tab 1: Operational Exception Desk (Screen 05A, `#73`).
 class OperationalExceptionDesk extends StatelessWidget {
   const OperationalExceptionDesk({
     required this.items,

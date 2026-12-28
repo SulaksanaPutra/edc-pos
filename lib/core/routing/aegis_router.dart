@@ -7,10 +7,6 @@ import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
-/// Builds the guarded AegisTill GoRouter skeleton.
-///
-/// The `/chaos` route is mounted strictly when [chaosEnabled] is true and a
-/// [chaosRouteBuilder] is supplied by the staging entrypoint (SEC-01).
 GoRouter createAegisRouter({
   required SingleFlightNavGuard navGuard,
   required String environmentLabel,

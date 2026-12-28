@@ -4,8 +4,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_qty_stepper.dart';
 import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:flutter/material.dart';
 
-/// Single line-item row inside `AegisCartPanel` pairing item name, unit price,
-/// [AegisQtyStepper], and tabular line total ([AegisCurrencyText]).
 class AegisCartLineRow extends StatelessWidget {
   const AegisCartLineRow({
     required this.lineItem,

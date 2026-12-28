@@ -3,7 +3,6 @@ import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/features/boot_shift/application/terminal_lock_mode.dart';
 import 'package:equatable/equatable.dart';
 
-/// Immutable state for `TerminalLockCubit`.
 final class TerminalLockState extends Equatable {
   const TerminalLockState({
     required this.shift,

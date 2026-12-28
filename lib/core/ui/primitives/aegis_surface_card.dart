@@ -1,10 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Pure UI flat white surface card (`#FFFFFF`, 1px `#E5E5EA` hairline border,
-/// zero Material 3 surface tint, zero elevation) per docs/ui-contract.md 2.1.
-///
-/// Supports static display and interactive (`InkWell`) variants.
 class AegisSurfaceCard extends StatelessWidget {
   const AegisSurfaceCard({
     required this.child,

@@ -15,7 +15,6 @@ final class CatalogLoadRequested extends CatalogEvent {
 final class CatalogCategorySelected extends CatalogEvent {
   const CatalogCategorySelected(this.category);
 
-  /// Null represents All Items.
   final CatalogCategory? category;
 
   @override

@@ -14,8 +14,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/terminal_lo
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Controller for `TerminalLockModal` managing shift-preserving LOCKED WAL transitions,
-/// active owner unlock, Supervisor Takeover audit persistence, and 01D lockout escalation.
 class TerminalLockCubit extends Cubit<TerminalLockState> {
   TerminalLockCubit({
     required ShiftSession initialShift,
@@ -40,8 +38,6 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
   final DualClock _clock;
   final PinHashVerifier _pinVerifier;
 
-  /// Persists `ShiftSession.status = ShiftStatus.locked` to WAL while leaving
-  /// the open batch and all Held Orders untouched.
   Future<void> lockShift() async {
     emit(state.copyWith(isBusy: true, clearErrorMessage: true));
     try {
@@ -112,7 +108,6 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
     emit(state.copyWith(enteredPin: '', clearErrorMessage: true));
   }
 
-  /// Validates the entered 6-digit PIN for either active owner unlock or Supervisor Takeover.
   Future<bool> submitPin() async {
     if (state.isBusy || _lockoutCubit.state.isKeypadLocked) {
       return false;

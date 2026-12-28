@@ -8,7 +8,6 @@ import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 
-/// Simulated webhook delivery emitted by [SandboxPaymentGatewayAdapter].
 class SandboxWebhookEvent {
   const SandboxWebhookEvent({
     required this.gatewayIntentId,
@@ -62,9 +61,6 @@ class _SandboxIntentRecord {
   int refundedMinor = 0;
 }
 
-/// In-process staging [PaymentGatewayPort] wired to [FaultInjectionRegistry].
-///
-/// Must never be transitively imported by `lib/main_production.dart` (SEC-01).
 class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
   SandboxPaymentGatewayAdapter({
     FaultInjectionRegistry? faultRegistry,
@@ -95,14 +91,11 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
   int _cardClearingMinor = 0;
   int _qrisWalletClearingMinor = 0;
 
-  /// Broadcast stream of simulated gateway webhook notifications.
   Stream<SandboxWebhookEvent> get webhookStream => _webhookController.stream;
 
-  /// Unmodifiable history of all emitted webhook events.
   List<SandboxWebhookEvent> get emittedWebhooks =>
       List<SandboxWebhookEvent>.unmodifiable(_emittedWebhooks);
 
-  /// Number of calls deduplicated by an existing `idempotencyKey`.
   int get duplicateRetryCount => _duplicateRetryCount;
 
   @override
@@ -571,7 +564,6 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     );
   }
 
-  /// Marks an intent as settled so pre-settlement voids are rejected.
   void markIntentSettled(String gatewayIntentId) {
     final record = _intentsById[gatewayIntentId];
     if (record == null) {
@@ -584,7 +576,6 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     _emitWebhook(record, PaymentLegState.settled, seq);
   }
 
-  /// Deterministically emits a late post-expiry QRIS `PAID` webhook.
   void emitLateQrisSettlement(String gatewayIntentId) {
     final record = _intentsById[gatewayIntentId];
     if (record == null) {
@@ -601,7 +592,6 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     _emitWebhook(record, PaymentLegState.paid, seq, isLatePostExpiry: true);
   }
 
-  /// Clears all simulated state and clearing totals.
   void reset() {
     _idempotencyCache.clear();
     _intentsById.clear();
@@ -615,7 +605,6 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     _qrisWalletClearingMinor = 0;
   }
 
-  /// Closes the webhook broadcast stream.
   Future<void> dispose() async {
     await _webhookController.close();
   }

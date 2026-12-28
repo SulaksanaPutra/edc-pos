@@ -1,4 +1,3 @@
-/// Immutable live double-entry WAL row for Screen 06B (`#86`).
 class LiveLedgerRow {
   const LiveLedgerRow({
     required this.sequence,

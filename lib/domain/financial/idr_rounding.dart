@@ -1,14 +1,11 @@
 import 'package:aegistill_mpos/core/constants/pos_invariants.dart';
 
-/// Pure-Dart integer rounding and Hare-Niemeyer allocation engines.
 abstract final class IdrRounding {
   static final BigInt _bpsScale = BigInt.from(PosInvariants.basisPointsScale);
   static final BigInt _halfBpsScale = _bpsScale ~/ BigInt.two;
   static const int _cashStep = PosInvariants.cashRoundingStepMinor;
   static const int _halfCashStep = _cashStep ~/ 2;
 
-  /// Computes `amountMinor * basisPoints / 10000` using Banker's Rounding
-  /// (round-half-to-even) with exact integer arithmetic.
   static int applyBasisPoints(int amountMinor, int basisPoints) {
     if (amountMinor == 0 || basisPoints == 0) {
       return 0;
@@ -31,7 +28,6 @@ abstract final class IdrRounding {
     return signed.toInt();
   }
 
-  /// Rounds [amountMinor] to the nearest Rp 50 multiple using half-to-even.
   static int roundToNearest50HalfEven(int amountMinor) {
     if (amountMinor == 0) {
       return 0;
@@ -54,13 +50,10 @@ abstract final class IdrRounding {
     return isNegative ? -roundedAbs : roundedAbs;
   }
 
-  /// Returns signed cash rounding delta strictly within `[-25, +25]`.
   static int cashRoundingDelta(int preRoundingTotalMinor) {
     return roundToNearest50HalfEven(preRoundingTotalMinor) - preRoundingTotalMinor;
   }
 
-  /// Allocates [totalMinor] proportionally across [weights] using the
-  /// Hare-Niemeyer largest-remainder method so `SUM(parts) == totalMinor`.
   static List<int> allocateByWeights(int totalMinor, List<int> weights) {
     if (weights.isEmpty) {
       throw ArgumentError.value(weights, 'weights', 'must not be empty');
@@ -113,7 +106,6 @@ abstract final class IdrRounding {
     return List<int>.unmodifiable(shares.map((int value) => value == 0 ? 0 : -value));
   }
 
-  /// Splits [totalMinor] equally across [partsCount] parts with zero loss.
   static List<int> allocateEqually(int totalMinor, int partsCount) {
     if (partsCount <= 0) {
       throw ArgumentError.value(partsCount, 'partsCount', 'must be greater than zero');

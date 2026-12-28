@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/domain/fsm/reversal_action.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-/// Immutable validation result returned by `RefundVoidGuard`.
 @immutable
 final class ReversalValidationResult extends Equatable {
   const ReversalValidationResult._({

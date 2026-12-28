@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 
 part 'cashier_session_action_tile.dart';
 
-/// Canonical Screen 02I Cashier Session & Navigation Popover (`#54`).
 class CashierSessionPopover extends StatelessWidget {
   const CashierSessionPopover({
     required this.anchorRect,

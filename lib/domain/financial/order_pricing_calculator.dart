@@ -3,14 +3,7 @@ import 'package:aegistill_mpos/domain/enums/discount_mode.dart';
 import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
 import 'package:aegistill_mpos/domain/financial/order_pricing_breakdown.dart';
 
-/// Pure-Dart integer IDR order pricing pipeline calculator (ADR-0003).
 abstract final class OrderPricingCalculator {
-  /// Computes order totals:
-  /// `subtotalMinor -> discountMinor -> netTaxableMinor -> PPN 11% taxMinor`
-  /// `-> optional Rp 50 cashRoundingMinor -> totalMinor`.
-  ///
-  /// [mdrBasisPoints] computes internal merchant MDR expense and is never
-  /// added to the customer [OrderPricingBreakdown.totalMinor].
   static OrderPricingBreakdown calculate({
     required int subtotalMinor,
     required DiscountMode discountMode,

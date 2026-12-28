@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:flutter/material.dart';
 
-/// Supervisor Console Tab 2: Transaction History & Filter Table (`#74`).
 class TransactionHistoryView extends StatelessWidget {
   const TransactionHistoryView({
     required this.entries,

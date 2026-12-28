@@ -13,7 +13,6 @@ import 'package:aegistill_mpos/features/pos_register/presentation/widgets/pos_ca
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Canonical Screen 02A POS Register & Live Order Cart workspace (`#44`).
 class PosRegisterScreen extends StatefulWidget {
   const PosRegisterScreen({
     required this.storeName,

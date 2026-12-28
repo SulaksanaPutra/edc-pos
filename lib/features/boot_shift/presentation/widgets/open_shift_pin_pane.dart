@@ -8,8 +8,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:flutter/material.dart';
 
-/// Right pane of Screen 01A handling fatal attestation lockdown, clock skew block,
-/// and 6-digit PIN authentication keypad.
 class OpenShiftPinPane extends StatelessWidget {
   const OpenShiftPinPane({
     required this.state,

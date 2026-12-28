@@ -1,4 +1,3 @@
-/// Lifecycle status of a customer-facing self-checkout kiosk session.
 enum SelfCheckoutSessionStatus {
   active('ACTIVE'),
   assistancePending('ASSISTANCE_PENDING'),

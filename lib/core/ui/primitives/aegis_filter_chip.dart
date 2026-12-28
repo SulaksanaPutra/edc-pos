@@ -1,23 +1,9 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Active visual style variants for [AegisFilterChip].
-enum AegisFilterChipStyle {
-  /// `#ECF0FF` fill with `#0071E3` border and `#001B3F` ink.
-  primarySoft,
+enum AegisFilterChipStyle { primarySoft, highContrastInk }
 
-  /// `#1D1D1F` fill with `#FFFFFF` ink for high-contrast batch filters.
-  highContrastInk,
-}
-
-/// Height variants for [AegisFilterChip].
-enum AegisFilterChipSize {
-  /// `48dp` visual and hit height for primary Register controls.
-  regular,
-
-  /// `40dp` visual height wrapped in a `48dp` minimum interactive hit target.
-  compact,
-}
+enum AegisFilterChipSize { regular, compact }
 
 @immutable
 final class _FilterChipPalette {
@@ -34,10 +20,6 @@ final class _FilterChipPalette {
   final Color foreground;
 }
 
-/// Selectable `9999dp` pill filter chip per `docs/ui-contract.md` Section 2.1.
-///
-/// Always guarantees at least a `48x48dp` tap target and announces accurate
-/// `Semantics(selected: ...)` state.
 class AegisFilterChip extends StatelessWidget {
   const AegisFilterChip({
     required this.label,

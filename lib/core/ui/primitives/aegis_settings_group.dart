@@ -1,8 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Grouped Apple-style list container with an optional 11sp uppercase section
-/// header, hairline dividers, and optional footer caption.
 class AegisSettingsGroup extends StatelessWidget {
   const AegisSettingsGroup({
     required this.children,
@@ -101,7 +99,6 @@ class AegisSettingsGroup extends StatelessWidget {
   }
 }
 
-/// Structured key-value row designed for use inside [AegisSettingsGroup].
 class AegisKeyValueRow extends StatelessWidget {
   const AegisKeyValueRow({
     required this.label,

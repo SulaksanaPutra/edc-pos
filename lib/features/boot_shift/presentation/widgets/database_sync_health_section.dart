@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Live Database & Realtime Sync section embedded in `TerminalHealthModal`.
 class DatabaseSyncHealthSection extends StatelessWidget {
   const DatabaseSyncHealthSection({
     required this.statusListenable,

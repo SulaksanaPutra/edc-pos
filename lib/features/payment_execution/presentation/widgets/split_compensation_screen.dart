@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 03D Split-Tender Leg 2 Decline & Automatic Saga Compensation (`#63`).
 class SplitCompensationScreen extends StatelessWidget {
   const SplitCompensationScreen({
     required this.leg1AmountMinor,

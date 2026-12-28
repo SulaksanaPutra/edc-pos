@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/core/time/dual_clock.dart';
 
-/// Monotonic exponential backoff scheduler (`2s, 4s, 8s, 16s`) for Screen 03C (`#62`, `FIN-06`).
 final class TimeoutBackoffScheduler {
   TimeoutBackoffScheduler({
     required DualClock clock,
@@ -45,7 +44,6 @@ final class TimeoutBackoffScheduler {
     return _clock.monotonicMs - _lastAttemptMonotonicMs >= nextRetryDelayMs;
   }
 
-  /// Advances to the next inquiry attempt when monotonic delay has elapsed.
   bool recordNextAttempt() {
     if (!isDueForNextInquiry) {
       return false;

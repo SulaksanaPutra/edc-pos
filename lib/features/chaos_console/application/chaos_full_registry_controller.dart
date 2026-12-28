@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/features/chaos_console/application/chaos_sandbox_reset_result.dart';
 
-/// Staging-only full 15-fault registry with Clear All & Reset Sandbox DB (`#84`).
 class ChaosFullRegistryController {
   ChaosFullRegistryController();
 
@@ -44,14 +43,12 @@ class ChaosFullRegistryController {
     return _ledgerHeadSequence = sequence;
   }
 
-  /// Disarms all 15 fault latches immediately.
   int clearAllFaults() {
     final count = _armedFaults.length;
     _armedFaults.clear();
     return count;
   }
 
-  /// Disarms all faults, resets ledger head to 0, and resets HAL state.
   ChaosSandboxResetResult resetSandboxDb() {
     final cleared = clearAllFaults();
     _ledgerHeadSequence = 0;

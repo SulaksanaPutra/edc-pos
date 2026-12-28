@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/features/chaos_console/application/chaos_telemetry_event.dart';
 
-/// Staging-only controller for the 8 Network & Hardware chaos fault latches (`#83`).
 class ChaosNetworkHardwareController {
   ChaosNetworkHardwareController();
 
@@ -21,7 +20,6 @@ class ChaosNetworkHardwareController {
   Set<String> get armedFaults => Set<String>.unmodifiable(_armedFaults);
   List<ChaosTelemetryEvent> get events => List<ChaosTelemetryEvent>.unmodifiable(_events);
 
-  /// Arms or disarms one of the 8 Network/Hardware fault latches and logs telemetry.
   bool setFault({required String faultCode, required bool armed, required int monotonicMs}) {
     if (!networkAndHardwareFaults.contains(faultCode)) {
       return false;

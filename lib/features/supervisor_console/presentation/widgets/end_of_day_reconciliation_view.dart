@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
 
-/// Supervisor Console Tab 3: End-of-Day 3-Way Reconciliation UI (Screen 05D, `#80`).
 class EndOfDayReconciliationView extends StatelessWidget {
   const EndOfDayReconciliationView({
     required this.batchNumber,

@@ -1,15 +1,12 @@
 import 'package:aegistill_mpos/domain/financial/idr_formatter.dart';
 import 'package:meta/meta.dart';
 
-/// Immutable integer-only Indonesian Rupiah value object (Rp 1 = 1).
 @immutable
 final class MoneyIdr implements Comparable<MoneyIdr> {
   const MoneyIdr(this.minor);
 
-  /// Zero rupiah constant.
   static const MoneyIdr zero = MoneyIdr(0);
 
-  /// Signed int64 minor units (Rp 1 = 1).
   final int minor;
 
   bool get isZero => minor == 0;
@@ -39,7 +36,6 @@ final class MoneyIdr implements Comparable<MoneyIdr> {
   @override
   int compareTo(MoneyIdr other) => minor.compareTo(other.minor);
 
-  /// Formats as dot-delimited Indonesian Rupiah (e.g. `Rp 163.836`).
   String format({bool showPlusSign = false}) {
     return IdrFormatter.format(minor, showPlusSign: showPlusSign);
   }

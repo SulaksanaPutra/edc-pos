@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/open_shift_
 import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/opening_float_card.dart';
 import 'package:flutter/material.dart';
 
-/// Left pane of Screen 01A holding operator selector, badge scan button, and float card.
 class OpenShiftOperatorPane extends StatelessWidget {
   const OpenShiftOperatorPane({
     required this.state,

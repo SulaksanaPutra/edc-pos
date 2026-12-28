@@ -8,9 +8,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_
 import 'package:aegistill_mpos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Controller for `SupervisorElevationModal` enforcing `role == supervisor` RBAC,
-/// [StructuredReasonCode] selection, integer IDR [SupervisorRefundBounds],
-/// velocity re-auth confirmation, and unified 01D monotonic lockout escalation.
 class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
   SupervisorElevationCubit({
     required List<Operator> operators,
@@ -94,8 +91,6 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
     emit(state.copyWith(enteredPin: '', clearErrorMessage: true));
   }
 
-  /// Validates all preconditions and authorizes strictly against active
-  /// `OperatorRole.supervisor` operators, escalating failures into [PinLockoutCubit].
   SupervisorElevationResult? submit() {
     if (_lockoutCubit.state.isKeypadLocked) {
       return null;

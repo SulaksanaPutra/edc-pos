@@ -1,4 +1,3 @@
-/// Local monotonic velocity guard: blocks > 3 card charge attempts per 60s (`#60`).
 class EdcCardVelocityGuard {
   EdcCardVelocityGuard({this.maxAttemptsPerWindow = 3, this.windowMs = 60000});
 
@@ -12,7 +11,6 @@ class EdcCardVelocityGuard {
     );
   }
 
-  /// Records a charge attempt at [nowMonotonicMs] and returns whether it is allowed.
   bool tryRecordAttempt(int nowMonotonicMs) {
     _prune(nowMonotonicMs);
     if (_attemptMonotonicTimestampsMs.length >= maxAttemptsPerWindow) {
@@ -22,19 +20,16 @@ class EdcCardVelocityGuard {
     return true;
   }
 
-  /// Whether further card charge attempts are currently locked.
   bool isVelocityLocked(int nowMonotonicMs) {
     _prune(nowMonotonicMs);
     return _attemptMonotonicTimestampsMs.length >= maxAttemptsPerWindow;
   }
 
-  /// Number of active attempts within the current monotonic window.
   int attemptsInWindow(int nowMonotonicMs) {
     _prune(nowMonotonicMs);
     return _attemptMonotonicTimestampsMs.length;
   }
 
-  /// Remaining cooldown in milliseconds before the oldest attempt expires.
   int remainingLockMs(int nowMonotonicMs) {
     _prune(nowMonotonicMs);
     if (_attemptMonotonicTimestampsMs.length < maxAttemptsPerWindow) {

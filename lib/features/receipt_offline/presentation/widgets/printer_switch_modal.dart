@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_primary_button.dart';
 import 'package:aegistill_mpos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical shared PrinterSwitchModal (`#72`) for 01A, 02A, and 04B.
 class PrinterSwitchModal extends StatelessWidget {
   const PrinterSwitchModal({
     required this.printers,

@@ -17,7 +17,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'split_leg_card.dart';
 
-/// Canonical Screen 02B Split-Tender Orchestrator Modal with 02D EDC Offline Guard (`#56`).
 class SplitTenderOrchestratorModal extends StatelessWidget {
   const SplitTenderOrchestratorModal({super.key, this.onClose, this.onLocked, this.onLockedOrder});
 

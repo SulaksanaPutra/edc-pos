@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_stat
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Sticky 64dp+ handheld Bottom Cart Dock for Screen 02A (`< 900dp`, `#44`).
 class PosBottomCartDock extends StatelessWidget {
   const PosBottomCartDock({required this.onReviewCart, this.isSelfCheckout = false, super.key});
 

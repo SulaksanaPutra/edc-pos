@@ -3,9 +3,6 @@ import 'dart:math' as math;
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Styled `#FFFFFF` 12dp-radius search input with `#0071E3` focus ring,
-/// clear action when non-empty, and optional trailing `48x48dp` QR/barcode
-/// scan button per docs/ui-contract.md 2.1.
 class AegisSearchField extends StatefulWidget {
   const AegisSearchField({
     super.key,

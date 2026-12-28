@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/features/chaos_console/application/tier3_part2_scenario_report.dart';
 
-/// Deterministic Tier 3 Chaos Graduation Matrix Part 2 runner (FM-10..FM-19, `#88`).
 class Tier3ChaosMatrixPart2Runner {
   const Tier3ChaosMatrixPart2Runner();
 
@@ -24,7 +23,6 @@ class Tier3ChaosMatrixPart2Runner {
     );
   }
 
-  /// Executes all 10 offline-cap, security, reversal, concurrency, and EOD scenarios.
   List<Tier3Part2ScenarioReport> runAll() {
     return List<Tier3Part2ScenarioReport>.unmodifiable(<Tier3Part2ScenarioReport>[
       _evaluate(

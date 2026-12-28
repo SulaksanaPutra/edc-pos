@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/domain/fsm/idempotency_status.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-/// Immutable decision returned by `IdempotencyGuard.evaluate`.
 @immutable
 final class IdempotencyDecision extends Equatable {
   const IdempotencyDecision._({

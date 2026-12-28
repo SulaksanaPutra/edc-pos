@@ -1,4 +1,3 @@
-/// Canonical route path constants shared across staging and production routers.
 final class AegisRoutes {
   const AegisRoutes._();
 

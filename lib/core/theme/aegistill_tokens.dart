@@ -1,57 +1,42 @@
 import 'package:flutter/material.dart';
 
-/// Canonical Apple HIG Modern POS color palette synchronized with Stitch
-/// and docs/ui-contract.md Section 1.3.
-///
-/// Overrides `onError` to `#FFFFFF` for high-contrast solid destructive fills
-/// (`#FF3B30`) per ADR-0002.
 final class AegisColors {
   const AegisColors._();
 
-  // Surfaces & borders
   static const Color surface = Color(0xFFF5F5F7);
   static const Color surfaceContainer = Color(0xFFFFFFFF);
   static const Color surfaceSubtle = Color(0xFFEFEFF4);
   static const Color outline = Color(0xFFC7C7CC);
   static const Color outlineVariant = Color(0xFFE5E5EA);
 
-  // Ink (never pure #000000)
   static const Color onSurface = Color(0xFF1D1D1F);
   static const Color onSurfaceContainer = Color(0xFF1D1D1F);
   static const Color onSurfaceSubtle = Color(0xFF1D1D1F);
   static const Color onSurfaceVariant = Color(0xFF636368);
 
-  // Brand primary
   static const Color primary = Color(0xFF0071E3);
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color primaryContainer = Color(0xFFECF0FF);
   static const Color onPrimaryContainer = Color(0xFF001B3F);
 
-  // Semantic success
   static const Color success = Color(0xFF34C759);
   static const Color onSuccess = Color(0xFF052E16);
   static const Color successContainer = Color(0xFFECFDF5);
   static const Color onSuccessContainer = Color(0xFF065F46);
 
-  // Semantic warning
   static const Color warning = Color(0xFFFF9500);
   static const Color onWarning = Color(0xFF2B1700);
   static const Color warningContainer = Color(0xFFFFF7ED);
   static const Color onWarningContainer = Color(0xFF7C2D12);
 
-  // Semantic error (high-contrast #FFFFFF ink override on solid #FF3B30)
   static const Color error = Color(0xFFFF3B30);
   static const Color onError = Color(0xFFFFFFFF);
   static const Color errorContainer = Color(0xFFFFF1F0);
   static const Color onErrorContainer = Color(0xFF991B1B);
 
-  // Overlay backdrop scrim
   static const Color scrim = Color(0x661D1D1F);
 }
 
-/// Canonical AegisTill typography scale synchronized with Stitch fonts
-/// (`Alata`, `Instrument Sans`, `Source Code Pro`) and Tier 2 logical aliases
-/// (`AegisDisplay`, `AegisSans`, `AegisMono`).
 final class AegisTypography {
   const AegisTypography._();
 
@@ -170,7 +155,6 @@ final class AegisTypography {
   );
 }
 
-/// Canonical 4dp half-step / 8dp grid spacing tokens and layout breakpoint.
 final class AegisSpacing {
   const AegisSpacing._();
 
@@ -185,7 +169,6 @@ final class AegisSpacing {
   static const double tabletBreakpoint = 900;
 }
 
-/// Canonical corner radius tokens per docs/ui-contract.md Section 1.3.
 final class AegisRadii {
   const AegisRadii._();
 
@@ -204,7 +187,6 @@ final class AegisRadii {
   static const BorderRadius pillRadius = BorderRadius.all(Radius.circular(pill));
 }
 
-/// Canonical motion timing tokens per docs/design/edc_pos_design_system.md.
 final class AegisMotion {
   const AegisMotion._();
 

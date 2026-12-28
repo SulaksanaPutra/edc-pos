@@ -7,7 +7,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_inset_container.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 03C UNKNOWN_TIMEOUT blocking recovery modal (`#62`, `UI-03`).
 class UnknownTimeoutRecoveryModal extends StatelessWidget {
   const UnknownTimeoutRecoveryModal({
     required this.orderReference,

@@ -16,8 +16,6 @@ import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-/// Orchestrates Screen 01C Boot Recovery WAL scan, idempotent status inquiry,
-/// and the ADR-0004 15-second monotonic bypass gate (`#53`).
 class BootRecoveryCubit extends Cubit<BootRecoveryState> {
   BootRecoveryCubit({
     required WalRepositoryPort walRepository,

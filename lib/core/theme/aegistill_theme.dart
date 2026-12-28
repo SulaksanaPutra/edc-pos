@@ -1,8 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Zero-tint, zero-elevation Material 3 theme built exclusively from
-/// [AegisColors], [AegisTypography], [AegisSpacing], and [AegisRadii].
 final class AegisTheme {
   const AegisTheme._();
 

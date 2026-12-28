@@ -5,10 +5,6 @@ import 'package:aegistill_mpos/domain/enums/payment_leg_state.dart';
 import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:flutter/material.dart';
 
-/// Responsive multi-leg saga progress stepper (`#59`).
-///
-/// Horizontal capsules on tablet (`>= 900dp`) and stacked full-width capsules
-/// on handheld (`< 900dp`).
 class AegisSagaStepper extends StatelessWidget {
   const AegisSagaStepper({required this.legs, required this.activeLegIndex, super.key});
 

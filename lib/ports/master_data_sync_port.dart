@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/domain/entities/operator.dart';
 import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
 
-/// Stage of initial terminal bootstrap and SQLite master data provisioning.
 enum SyncStage {
   idle,
   openingDatabase,
@@ -14,10 +13,8 @@ enum SyncStage {
   failed,
 }
 
-/// Active transport used by the background realtime synchronization engine.
 enum RealtimeSyncTransport { idle, sse, polling, offline }
 
-/// Immutable progress snapshot emitted while fetching API data and provisioning SQLite.
 class SyncProgressSnapshot {
   const SyncProgressSnapshot({
     required this.stage,
@@ -43,7 +40,6 @@ class SyncProgressSnapshot {
       stage == SyncStage.failed;
 }
 
-/// Outcome of a master data sync or hard SQLite repopulation run.
 class SyncResult {
   const SyncResult({
     required this.succeeded,
@@ -64,7 +60,6 @@ class SyncResult {
   final String? errorMessage;
 }
 
-/// Snapshot of the background realtime sync transport (SSE or Auto-Polling).
 class RealtimeSyncStatus {
   const RealtimeSyncStatus({
     required this.transport,
@@ -109,8 +104,6 @@ class RealtimeSyncStatus {
   }
 }
 
-/// Port for master data synchronization, SQLite provisioning, hard repopulation,
-/// and realtime sync (SSE with automatic polling fallback).
 abstract interface class MasterDataSyncPort {
   Stream<SyncProgressSnapshot> get progressStream;
   Stream<RealtimeSyncStatus> get realtimeStatusStream;

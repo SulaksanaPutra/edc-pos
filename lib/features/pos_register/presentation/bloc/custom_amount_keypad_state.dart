@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Immutable state for Screen 02E Custom Amount Keypad (`#48`).
 final class CustomAmountKeypadState extends Equatable {
   const CustomAmountKeypadState({this.amountMinor = 0, this.note = '', this.isAtCap = false});
 

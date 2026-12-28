@@ -1,4 +1,3 @@
-/// Immutable double-entry ledger line for canonical 8-account CoA disclosure (`#77`).
 class CoaLedgerLine {
   const CoaLedgerLine({
     required this.accountCode,

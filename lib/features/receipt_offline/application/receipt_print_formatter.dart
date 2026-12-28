@@ -1,11 +1,8 @@
-/// Pure-Dart WAL-before-print ESC/POS receipt formatter (`#67`).
 class ReceiptPrintFormatter {
   const ReceiptPrintFormatter._();
 
   static const String duplicateHeader = '*** DUPLICATE COPY / REPRINT ***';
 
-  /// Formats receipt lines after WAL `printCount` increment.
-  /// Injects [duplicateHeader] whenever [printCountBeforeIncrement] >= 1.
   static List<String> formatReceiptLines({
     required String orderId,
     required int amountMinor,

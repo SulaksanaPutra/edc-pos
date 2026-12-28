@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_currency_text.dart';
 import 'package:flutter/material.dart';
 
-/// Immutable display row for [AegisDoubleEntryLedgerTable].
 @immutable
 final class AegisLedgerEntryRow {
   const AegisLedgerEntryRow({
@@ -14,22 +13,16 @@ final class AegisLedgerEntryRow {
     required this.cryptographicHash,
   });
 
-  /// Monotonic journal sequence number.
   final int sequence;
 
-  /// Canonical debit account code (for example `1020-MERCHANT_CLEARING`).
   final String debitAccount;
 
-  /// Canonical credit account code (for example `4010-GROSS_SALES`).
   final String creditAccount;
 
-  /// Integer IDR minor-unit posting amount.
   final int amountMinor;
 
-  /// Posting status label (for example `COMMITTED`, `REVERSED`).
   final String status;
 
-  /// SHA-256 chain hash rendered without clipping.
   final String cryptographicHash;
 
   @override
@@ -49,11 +42,6 @@ final class AegisLedgerEntryRow {
       Object.hash(sequence, debitAccount, creditAccount, amountMinor, status, cryptographicHash);
 }
 
-/// Pure UI double-entry ledger audit table obeying TOK-04, TOK-08, and FIN-01.
-///
-/// Always wrapped in `SingleChildScrollView(scrollDirection: Axis.horizontal)`
-/// with explicit minimum column widths so canonical 8-account CoA codes and
-/// full SHA-256 hashes never clip at `1180x820` or `390x844`.
 class AegisDoubleEntryLedgerTable extends StatelessWidget {
   const AegisDoubleEntryLedgerTable({
     required this.entries,
@@ -65,22 +53,16 @@ class AegisDoubleEntryLedgerTable extends StatelessWidget {
     this.scrollController,
   });
 
-  /// Ordered journal rows rendered inside the horizontally scrollable grid.
   final List<AegisLedgerEntryRow> entries;
 
-  /// Computed DR minus CR delta in integer IDR minor units (`0` when balanced).
   final int netDeltaMinor;
 
-  /// Message shown when [entries] is empty.
   final String emptyMessage;
 
-  /// Footer status label shown when [netDeltaMinor] is `0`.
   final String balancedLabel;
 
-  /// Footer alert label shown when [netDeltaMinor] is non-zero.
   final String unbalancedLabel;
 
-  /// Optional controller for programmatic horizontal scrolling.
   final ScrollController? scrollController;
 
   static const double seqColumnWidth = 56;

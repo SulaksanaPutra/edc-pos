@@ -14,8 +14,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Canonical reusable Terminal Lock modal (`docs/ui-contract.md` Section 3.2)
-/// enforcing `PopScope(canPop: false)` and `barrierDismissible: false` (UI-03).
 class TerminalLockModal extends StatelessWidget {
   const TerminalLockModal({
     required this.activeOwnerName,
@@ -30,7 +28,6 @@ class TerminalLockModal extends StatelessWidget {
   final String? terminalId;
   final VoidCallback? onUnlocked;
 
-  /// Presents `TerminalLockModal` as a non-dismissible blocking overlay (`UI-03`).
   static Future<void> show({
     required BuildContext context,
     required TerminalLockCubit lockCubit,

@@ -1,8 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Grouped `#EFEFF4` quantity stepper with tabular integer count and
-/// accessible `>= 48dp` `-` / `+` hit zones per docs/ui-contract.md 2.1.
 class AegisQtyStepper extends StatelessWidget {
   const AegisQtyStepper({
     required this.quantity,

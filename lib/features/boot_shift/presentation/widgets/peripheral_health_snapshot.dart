@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/edc_heal
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:flutter/foundation.dart';
 
-/// Immutable snapshot of hardware peripheral readiness shown on `01B`.
 @immutable
 class PeripheralHealthSnapshot {
   const PeripheralHealthSnapshot({
@@ -13,7 +12,6 @@ class PeripheralHealthSnapshot {
     this.isPinging = false,
   });
 
-  /// Default nominal snapshot for connected peripherals.
   const PeripheralHealthSnapshot.nominal({
     this.edcModelLabel = 'PAX A920',
     this.printerModelLabel = 'ESC/POS',
@@ -27,7 +25,6 @@ class PeripheralHealthSnapshot {
   final String printerModelLabel;
   final bool isPinging;
 
-  /// Sanitized EDC status label guaranteed free of raw MAC/key material.
   String get edcDisplayLabel {
     final safeModel = sanitizeDiagnosticLabel(edcModelLabel, fallback: 'EDC');
     if (isPinging) {
@@ -41,7 +38,6 @@ class PeripheralHealthSnapshot {
     };
   }
 
-  /// Sanitized receipt printer status label free of raw MAC/key material.
   String get printerDisplayLabel {
     final safeModel = sanitizeDiagnosticLabel(printerModelLabel, fallback: 'ESC/POS');
     if (isPinging) {
@@ -87,8 +83,6 @@ final RegExp _keyMaterialPattern = RegExp(
 final RegExp _emptyParensPattern = RegExp(r'\(\s*[,:\-\s]*\)');
 final RegExp _multiSpacePattern = RegExp(r'\s+');
 
-/// Strips Bluetooth MAC addresses, SQLite file offsets, and cryptographic key
-/// material from diagnostic display strings (`SEC-02`/`SEC-03`).
 String sanitizeDiagnosticLabel(String raw, {String fallback = 'Unavailable'}) {
   final cleaned = raw
       .replaceAll(_macPattern, '')

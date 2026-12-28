@@ -11,10 +11,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 export 'package:aegistill_mpos/features/boot_shift/application/pin_hash_verifier.dart';
 
-/// State controller for Screen 01A (Open Shift & Cashier PIN Authentication).
-///
-/// Uses [DualClock] exclusively (zero `DateTime.now()`) and enforces the
-/// single-active-shift-per-terminal invariant before persisting to SQLCipher WAL.
 class OpenShiftCubit extends Cubit<OpenShiftState> {
   OpenShiftCubit({
     required WalRepositoryPort walRepository,
@@ -49,7 +45,6 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
   final PinHashVerifier _pinVerifier;
   final void Function(ShiftSession shift)? _onShiftOpened;
 
-  /// Loads TerminalConfig, active operators, existing shift state, and pre-flight checks.
   Future<void> initialize() async {
     emit(
       state.copyWith(
@@ -106,7 +101,6 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     }
   }
 
-  /// Re-runs attestation and resynchronizes [DualClock] against server epoch.
   Future<void> resyncClock() async {
     emit(
       state.copyWith(
@@ -154,8 +148,6 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     );
   }
 
-  /// Selects an active operator matching a raw ID or prefixed badge payload
-  /// (`aegistill:badge:`, `badge:`, or `op:`), case-insensitively.
   bool selectOperatorByBadgePayload(String rawPayload) {
     final trimmed = rawPayload.trim();
     final lower = trimmed.toLowerCase();
@@ -187,7 +179,6 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     emit(state.copyWith(openingFloatMinor: state.effectivePriorDropMinor, clearErrorMessage: true));
   }
 
-  /// Validates and applies a custom integer IDR opening float (`>= 0`).
   bool setOpeningFloatMinor(int amountMinor) {
     if (amountMinor < 0) {
       emit(state.copyWith(errorMessage: 'Opening cash float cannot be negative.'));
@@ -234,8 +225,6 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     emit(state.copyWith(randomizeDigits: nextEnabled, shuffleSeed: nextSeed));
   }
 
-  /// Validates pre-flight, operator, float, PIN, and single-active-shift invariant,
-  /// then persists `ShiftSession(status: OPEN)` to SQLCipher WAL.
   Future<bool> submitOpenShift() async {
     final operator = state.selectedOperator;
     if (!state.canOpenShift || operator == null) {

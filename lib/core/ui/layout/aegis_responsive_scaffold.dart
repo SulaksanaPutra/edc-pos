@@ -1,10 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Breakpoint-aware app scaffold enforcing the `#F5F5F7` light canvas,
-/// `SafeArea`, responsive outer page margins (`20dp` on `>= 900dp`, `16dp` on
-/// `< 900dp`), tablet split-pane composition, and single-column plus optional
-/// sticky bottom-dock composition on handheld devices.
 class AegisResponsiveScaffold extends StatelessWidget {
   const AegisResponsiveScaffold({
     super.key,
@@ -22,48 +18,32 @@ class AegisResponsiveScaffold extends StatelessWidget {
     this.backgroundColor = AegisColors.surface,
   });
 
-  /// Optional route-specific top bar (typically `AegisTopStatusBar`).
   final Widget? topBar;
 
-  /// Primary pane shown on the left side of the tablet split layout, and as
-  /// the fallback single-column content on handheld widths when [body] is null.
   final Widget? primaryPane;
 
-  /// Secondary pane shown on the right side of the tablet split layout.
   final Widget? secondaryPane;
 
-  /// Explicit single-column body used when not rendering a split-pane layout.
   final Widget? body;
 
-  /// Optional sticky bottom dock rendered on handheld widths (and on tablet
-  /// widths when [showBottomDockOnTablet] is `true`).
   final Widget? bottomDock;
 
-  /// Whether [bottomDock] remains visible when width is `>= 900dp`.
   final bool showBottomDockOnTablet;
 
-  /// Flex weight for [primaryPane] in split-pane tablet mode.
   final int primaryFlex;
 
-  /// Flex weight for [secondaryPane] in split-pane tablet mode.
   final int secondaryFlex;
 
-  /// Horizontal spacing between split panes on tablet widths.
   final double paneGap;
 
-  /// Whether responsive outer page margins are applied around the content area.
   final bool applyContentPadding;
 
-  /// Forwarded to [Scaffold.resizeToAvoidBottomInset].
   final bool? resizeToAvoidBottomInset;
 
-  /// Canvas background color; defaults to [AegisColors.surface] (`#F5F5F7`).
   final Color backgroundColor;
 
-  /// Returns `true` when [width] satisfies the tablet breakpoint (`>= 900dp`).
   static bool isTabletWidth(double width) => width >= AegisSpacing.tabletBreakpoint;
 
-  /// Returns the canonical outer page margin for [width].
   static double pageMarginForWidth(double width) =>
       isTabletWidth(width) ? AegisSpacing.pageMargin : AegisSpacing.pageMarginMobile;
 

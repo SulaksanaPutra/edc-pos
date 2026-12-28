@@ -10,8 +10,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_event.dart';
 export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/peripheral_health_state.dart';
 
-/// Streams live EDC and receipt printer readiness/fault states and executes
-/// quick-check pings without exposing raw Bluetooth MAC addresses or keys.
 class PeripheralHealthBloc extends Bloc<PeripheralHealthEvent, PeripheralHealthState> {
   PeripheralHealthBloc({
     required EdcDriverPort edcDriver,
@@ -154,7 +152,6 @@ class PeripheralHealthBloc extends Bloc<PeripheralHealthEvent, PeripheralHealthS
     EdcConnectionState.disconnected => 'EDC disconnected',
   };
 
-  /// Redacts PANs, Bluetooth MAC addresses, and key material from messages.
   static String sanitizePeripheralMessage(String raw) {
     var output = PanMasker.sanitize(raw);
     output = output.replaceAll(_macColonRx, '[REDACTED_MAC]');

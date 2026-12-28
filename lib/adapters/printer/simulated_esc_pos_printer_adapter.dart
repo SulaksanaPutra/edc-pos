@@ -4,11 +4,6 @@ import 'package:aegistill_mpos/core/utils/fault_injection_registry.dart';
 import 'package:aegistill_mpos/core/utils/pan_masker.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 
-/// Simulated ESC/POS thermal printer adapter implementing [ReceiptPrinterPort].
-///
-/// Supports multi-printer discovery, raw ESC/POS buffer capture (including
-/// duplicate reprint headers), all [PrinterStatus] fault states, and mandatory
-/// [PanMasker.sanitize] filtering for 100% of receipt text and telemetry.
 class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
   SimulatedEscPosPrinterAdapter({FaultInjectionRegistry? faultRegistry, this.telemetrySink})
     : _faultRegistry = faultRegistry ?? FaultInjectionRegistry();
@@ -31,28 +26,21 @@ class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
   String _activePrinterId = _defaultPrinterId;
   int _cashDrawerOpenCount = 0;
 
-  /// Raw captured ESC/POS byte buffers for deterministic assertions.
   List<List<int>> get capturedBuffers => List<List<int>>.unmodifiable(_capturedBuffers);
 
-  /// Captured UTF-8 sanitized receipt text corresponding to [capturedBuffers].
   List<String> get capturedReceipts => List<String>.unmodifiable(_capturedReceipts);
 
-  /// Raw ESC/POS cash drawer kick pulses emitted via [openCashDrawer].
   List<List<int>> get drawerPulseHistory => List<List<int>>.unmodifiable(_drawerPulseHistory);
 
-  /// Unmodifiable view of sanitized telemetry emitted by this adapter.
   List<String> get telemetryLog => List<String>.unmodifiable(_telemetryLog);
 
-  /// Number of times [openCashDrawer] was called.
   int get cashDrawerOpenCount => _cashDrawerOpenCount;
 
-  /// Injects one of the supported [PrinterStatus] hardware states.
   void setStatus(PrinterStatus status) {
     _status = status;
     _log('Printer status set to ${_statusLabel(status)}');
   }
 
-  /// Clears captured buffers, receipt text, drawer pulses, and telemetry.
   void clearHistory() {
     _capturedBuffers.clear();
     _capturedReceipts.clear();
@@ -61,14 +49,12 @@ class SimulatedEscPosPrinterAdapter implements ReceiptPrinterPort {
     _cashDrawerOpenCount = 0;
   }
 
-  /// Resets injected status and clears all captured history.
   void reset() {
     _status = PrinterStatus.paperOk;
     _activePrinterId = _defaultPrinterId;
     clearHistory();
   }
 
-  /// Records a raw diagnostic message after mandatory [PanMasker.sanitize].
   String recordTelemetry(String rawMessage) => _log(rawMessage);
 
   @override

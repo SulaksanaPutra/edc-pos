@@ -16,12 +16,6 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/open_shi
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Screen 01A — Open Shift & Cashier PIN Authentication.
-///
-/// Implements the canonical `42% / 58%` tablet split (`>= 900dp`) and
-/// single-column scroll with sticky bottom `Open Shift` CTA on handheld
-/// (`< 900dp`). Binds identity dynamically from [OpenShiftState.identity]
-/// and omits Stitch's prototype `#toast` element.
 class OpenShiftScreen extends StatelessWidget {
   const OpenShiftScreen({
     super.key,
@@ -31,16 +25,12 @@ class OpenShiftScreen extends StatelessWidget {
     this.onGuestSelfCheckout,
   });
 
-  /// Invoked when tapping `System Ready >`, `EDC`, or `Printer` pills (`01B`).
   final VoidCallback? onOpenTerminalHealth;
 
-  /// Invoked when tapping the operator QR badge scan button (`02G`).
   final Future<String?> Function(BuildContext context)? onScanOperatorBadge;
 
-  /// Invoked directly after persisting `ShiftSession(OPEN)` (route to `/register`).
   final ValueChanged<ShiftSession>? onAuthenticated;
 
-  /// Invoked when tapping `Continue as Guest (Self-Checkout)` to enter kiosk mode.
   final VoidCallback? onGuestSelfCheckout;
 
   void _handleHealthTap(BuildContext context, OpenShiftState state) {

@@ -8,7 +8,6 @@ import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/domain/financial/idr_rounding.dart';
 import 'package:aegistill_mpos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
-/// Pure rail-availability, rounding, routing, and WAL lock payload builder for checkout staging.
 final class CheckoutStagingCalculator {
   const CheckoutStagingCalculator();
 

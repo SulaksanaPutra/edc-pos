@@ -11,7 +11,6 @@ import 'package:aegistill_mpos/features/payment_execution/application/cash_round
 import 'package:aegistill_mpos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical Screen 03E Cash Tender & Rp 50 Rounding Calculator (`#64`).
 class CashTenderCalculatorScreen extends StatefulWidget {
   const CashTenderCalculatorScreen({
     required this.grossSalesMinor,

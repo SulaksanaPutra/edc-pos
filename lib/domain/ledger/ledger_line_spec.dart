@@ -3,7 +3,6 @@ import 'package:aegistill_mpos/domain/enums/ledger_entry_type.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-/// Single-sided DR/CR specification prior to hash chaining.
 @immutable
 final class LedgerLineSpec extends Equatable {
   const LedgerLineSpec({

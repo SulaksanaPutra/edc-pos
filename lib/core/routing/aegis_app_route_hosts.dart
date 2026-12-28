@@ -99,7 +99,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
-/// Holds transient UI session and checkout handoff state across routes.
 class AegisAppRouteCoordinator {
   AegisAppRouteCoordinator({AccessMode initialAccessMode = AccessMode.cashierAdmin})
     : accessMode = initialAccessMode;
@@ -442,8 +441,6 @@ Future<void> _showTerminalHealthSheet(
   peripheralNotifier.dispose();
 }
 
-/// Hosts Screen 01A (`OpenShiftScreen`) with its [OpenShiftCubit], realtime
-/// master-data sync updates, and Guest Self-Checkout entry.
 class BootRouteHost extends StatefulWidget {
   const BootRouteHost({required this.locator, required this.coordinator, super.key});
 
@@ -586,7 +583,6 @@ class _BootRouteHostState extends State<BootRouteHost> {
   }
 }
 
-/// Hosts Screen 02A (`PosRegisterScreen`) with [CatalogBloc], [CartBloc], and [CustomAmountKeypadCubit].
 class RegisterRouteHost extends StatefulWidget {
   const RegisterRouteHost({
     required this.locator,
@@ -1142,11 +1138,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   }
 }
 
-/// Hosts Screen 03 (`CashTenderCalculatorScreen`, `DynamicQrisExecutionScreen`,
-/// `EdcCardExecutionScreen`, or `SplitTenderOrchestratorModal` + `CheckoutSagaBloc`).
-///
-/// All non-cash payment outcomes are driven strictly by [PaymentGatewayPort]
-/// and [EdcDriverPort] with zero local fallback approvals.
 class PaymentRouteHost extends StatefulWidget {
   const PaymentRouteHost({required this.locator, required this.coordinator, super.key});
 
@@ -1505,7 +1496,6 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
   }
 }
 
-/// Hosts Screen 04A (`ReceiptConfirmedScreen`) wired to [ReceiptPrinterPort].
 class ReceiptRouteHost extends StatefulWidget {
   const ReceiptRouteHost({required this.locator, required this.coordinator, super.key});
 
@@ -1586,7 +1576,6 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
   }
 }
 
-/// Hosts Screen 05 (`SupervisorConsoleShell`) wired to [WalRepositoryPort] and session history.
 class SupervisorRouteHost extends StatefulWidget {
   const SupervisorRouteHost({required this.locator, required this.coordinator, super.key});
 

@@ -7,10 +7,6 @@ import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
 import 'package:aegistill_mpos/domain/enums/catalog_category.dart';
 import 'package:flutter/material.dart';
 
-/// Reusable POS register catalog product tile (`minHeight >= 132dp`) per
-/// `docs/ui-contract.md` Section 2.2.
-///
-/// Omits stock badges while [inventoryTrackingEnabled] is `false`.
 class AegisProductTile extends StatelessWidget {
   const AegisProductTile({
     required this.item,

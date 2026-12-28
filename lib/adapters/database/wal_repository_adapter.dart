@@ -14,15 +14,12 @@ import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/domain/entities/terminal_config.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 
-/// Concrete [WalRepositoryPort] delegating all SQLCipher WAL queries strictly
-/// to [WalDao] inside `lib/adapters/database/daos/` (DB-04).
 class WalRepositoryImpl implements WalRepositoryPort {
   WalRepositoryImpl(this._database) : _dao = WalDao(_database);
 
   final AegisDatabase _database;
   final WalDao _dao;
 
-  /// Exposes [WalDao] for idempotent seeding and offline cap pre-checks.
   WalDao get dao => _dao;
 
   @override

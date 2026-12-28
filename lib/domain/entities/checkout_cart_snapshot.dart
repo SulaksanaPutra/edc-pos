@@ -16,7 +16,6 @@ const OrderPricingBreakdown kEmptyCheckoutPricing = OrderPricingBreakdown(
   hasCashTender: false,
 );
 
-/// Pure domain snapshot of cart items and pricing for payment execution.
 final class CheckoutCartSnapshot extends Equatable {
   const CheckoutCartSnapshot({
     this.items = const <CheckoutCartLine>[],

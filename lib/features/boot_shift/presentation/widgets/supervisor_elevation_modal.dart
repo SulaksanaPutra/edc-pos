@@ -21,8 +21,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'supervisor_refund_bounds_field.dart';
 
-/// Canonical reusable Supervisor Elevation modal (`docs/ui-contract.md` Section 3.2)
-/// reused across 01C, 05A, 05C, and 05D.
 class SupervisorElevationModal extends StatefulWidget {
   const SupervisorElevationModal({
     required this.title,

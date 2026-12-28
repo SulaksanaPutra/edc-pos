@@ -1,12 +1,9 @@
 import 'package:aegistill_mpos/features/supervisor_console/application/exception_resolution_result.dart';
 import 'package:aegistill_mpos/features/supervisor_console/application/exception_resolution_type.dart';
 
-/// Audited resolution engine covering all 5 ExceptionEvent use-cases (`#68`).
 class ExceptionResolutionEngine {
   const ExceptionResolutionEngine._();
 
-  /// Validates Supervisor authorization, reason code, double-payment guard,
-  /// and idempotency-key reuse for any operational exception mutation.
   static ExceptionResolutionResult evaluateResolution({
     required ExceptionResolutionType type,
     required String supervisorOperatorId,

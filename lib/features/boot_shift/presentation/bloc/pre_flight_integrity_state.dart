@@ -1,13 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-/// Identifiers for the 4 core Spec 01 pre-flight integrity checks.
 enum IntegrityCheckId { deviceIntegrity, hardwareSimBinding, serverClockSync, walClean }
 
-/// Individual check evaluation status.
 enum IntegrityCheckStatus { pending, checking, passed, warning, failed }
 
-/// Aggregate pre-flight boot gate outcome.
 enum PreFlightOverallStatus {
   initial,
   evaluating,
@@ -17,7 +14,6 @@ enum PreFlightOverallStatus {
   fatalLockdown,
 }
 
-/// Immutable outcome for a single pre-flight integrity check.
 @immutable
 class IntegrityCheckResult extends Equatable {
   const IntegrityCheckResult({
@@ -36,7 +32,6 @@ class IntegrityCheckResult extends Equatable {
   List<Object?> get props => <Object?>[id, status, summary, detail];
 }
 
-/// Immutable state emitted by `PreFlightIntegrityBloc`.
 @immutable
 class PreFlightIntegrityState extends Equatable {
   const PreFlightIntegrityState({

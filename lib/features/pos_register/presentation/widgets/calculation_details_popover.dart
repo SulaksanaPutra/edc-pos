@@ -9,8 +9,6 @@ import 'package:aegistill_mpos/features/pos_register/presentation/bloc/cart_stat
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Canonical Screen 02C Tax, Rounding & Double-Entry Calculation Details
-/// popover (`#49`) anchored to the PPN 11% info trigger in `AegisCartPanel`.
 class CalculationDetailsPopover extends StatefulWidget {
   const CalculationDetailsPopover({super.key});
 

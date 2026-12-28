@@ -6,7 +6,6 @@ import 'package:aegistill_mpos/core/ui/primitives/aegis_secondary_button.dart';
 import 'package:aegistill_mpos/core/ui/primitives/aegis_surface_card.dart';
 import 'package:flutter/material.dart';
 
-/// Light-Mode Screen 06A Staging Chaos Cockpit (`#85`, TOK-08).
 class StagingChaosCockpit extends StatelessWidget {
   const StagingChaosCockpit({
     required this.armedFaults,

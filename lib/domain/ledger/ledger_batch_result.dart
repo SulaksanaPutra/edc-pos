@@ -2,7 +2,6 @@ import 'package:aegistill_mpos/domain/entities/ledger_entry.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
-/// Immutable output of a journal batch generation call.
 @immutable
 final class LedgerBatchResult extends Equatable {
   LedgerBatchResult({required List<LedgerEntry> entries, required this.lastHash})

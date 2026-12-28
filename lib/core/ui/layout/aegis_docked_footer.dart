@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Canonical docked bottom surface container with a top hairline border.
 class AegisDockedFooter extends StatelessWidget {
   const AegisDockedFooter({
     required this.child,

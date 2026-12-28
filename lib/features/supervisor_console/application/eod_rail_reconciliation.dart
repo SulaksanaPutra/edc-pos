@@ -1,4 +1,3 @@
-/// Immutable per-rail 3-way EOD reconciliation row (`#78`).
 class EodRailReconciliation {
   const EodRailReconciliation({
     required this.railLabel,
@@ -14,7 +13,6 @@ class EodRailReconciliation {
   final int? acquirerMinor;
   final List<String> missingRrns;
 
-  /// Net 3-way variance across Local WAL, Acquirer, and EDC Batch (never hides EDC mismatch).
   int get varianceMinor {
     final acq = acquirerMinor;
     if (acq != null) {

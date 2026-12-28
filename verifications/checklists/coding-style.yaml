@@ -102,3 +102,11 @@ criteria:
     question: "Do gateway adapters resolve idempotencyKey once per request so HTTP header and JSON body never diverge?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_single_idempotency_resolution.dart"
     anti_gaming_note: "Prevents double UUIDv7 minting between Idempotency-Key header and JSON payload."
+
+  - id: STY-13
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/style/verify_no_inline_comments.dart
+    question: "Is lib/** free of all comments (//, ///, and /* ... */), allowing only SEC-04-governed ignore directives?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_no_inline_comments.dart"
+    anti_gaming_note: "Keeps production .dart source free of all doc and inline comments."

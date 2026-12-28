@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Semantic tone variants for [AegisCalloutBanner].
 enum AegisCalloutTone { warning, success, critical, info }
 
 final class _CalloutToneTokens {
@@ -18,7 +17,6 @@ final class _CalloutToneTokens {
   final IconData defaultIcon;
 }
 
-/// Semantic alert card with optional inline action row.
 class AegisCalloutBanner extends StatelessWidget {
   const AegisCalloutBanner({
     required this.tone,

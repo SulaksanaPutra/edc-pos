@@ -9,9 +9,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_event.dart';
 export 'package:aegistill_mpos/features/boot_shift/presentation/bloc/pre_flight_integrity_state.dart';
 
-/// Evaluates the 4 core pre-flight integrity checks, enforces server clock
-/// skew blocking (> 2000ms), and triggers defensive session zeroization on
-/// fatal device/SIM compromise.
 class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightIntegrityState> {
   PreFlightIntegrityBloc({
     required AttestationPort attestationPort,
@@ -27,7 +24,6 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
     on<PreFlightClockResyncRequested>(_onClockResyncRequested);
   }
 
-  /// Maximum permitted absolute drift between terminal and server clock (2.0s).
   static const int maxClockSkewMs = 2000;
 
   final AttestationPort _attestationPort;

@@ -6,8 +6,6 @@ import 'package:aegistill_mpos/ports/payment_gateway_port.dart';
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 
-/// Typed failure raised when a non-payment gateway query such as clearing
-/// summary retrieval cannot complete or returns an invalid payload.
 final class CloudBffGatewayException implements Exception {
   const CloudBffGatewayException({required this.errorCode, required this.message, this.statusCode});
 
@@ -19,9 +17,6 @@ final class CloudBffGatewayException implements Exception {
   String toString() => 'CloudBffGatewayException($errorCode, statusCode: $statusCode): $message';
 }
 
-/// Production HTTPS [PaymentGatewayPort] adapter talking to the AegisTill
-/// Cloud BFF over Dio. Contains zero staging/chaos imports, zero hardcoded
-/// credentials, and full [PanMasker] redaction on all surfaced messages.
 final class CloudBffGatewayAdapter implements PaymentGatewayPort {
   CloudBffGatewayAdapter({
     required Dio dio,

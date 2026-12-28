@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/ports/master_data_sync_port.dart';
 import 'package:meta/meta.dart';
 
-/// Immutable state for the initial application bootstrap & SQLite provisioning screen.
 @immutable
 class AppBootstrapState {
   const AppBootstrapState({

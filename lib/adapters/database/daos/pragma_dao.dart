@@ -32,15 +32,11 @@ class PragmaSnapshot {
   int get hashCode => Object.hash(journalMode, synchronous, foreignKeys, busyTimeout);
 }
 
-/// Isolates all raw SQL / PRAGMA statements strictly inside
-/// `lib/adapters/database/daos/` to satisfy DB-04.
 class PragmaDao {
   PragmaDao(this._db);
 
   final DatabaseConnectionUser _db;
 
-  /// Applies SQLCipher AES-256 keying and crash-safety durability PRAGMAs
-  /// prior to executing migrations or schema checks.
   Future<void> applyHardeningPragmas({String? hexKey}) async {
     if (hexKey != null) {
       final validated = SqlCipherKeyStore.validateHexKey(hexKey);

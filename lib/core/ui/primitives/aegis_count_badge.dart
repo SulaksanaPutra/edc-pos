@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Semantic color tones for [AegisCountBadge].
 enum AegisCountBadgeTone {
   primarySoft,
   neutral,
@@ -25,8 +24,6 @@ final class _CountBadgePalette {
   final Color foreground;
 }
 
-/// Compact capsule counter badge enforcing `FontFeature.tabularFigures()`
-/// per `docs/ui-contract.md` Section 2.1 and `TOK-04`.
 class AegisCountBadge extends StatelessWidget {
   const AegisCountBadge({
     required this.label,

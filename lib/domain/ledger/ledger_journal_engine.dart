@@ -6,14 +6,10 @@ import 'package:aegistill_mpos/domain/ledger/ledger_hash_chain.dart';
 import 'package:aegistill_mpos/domain/ledger/ledger_journal_lines.dart';
 import 'package:aegistill_mpos/domain/ledger/ledger_journal_models.dart';
 
-/// Pure-Dart double-entry ledger journal engine operating on the canonical
-/// 8-account Chart of Accounts with deterministic SHA-256 hash chaining
-/// (`docs/domain-model.md` Section 3.2, ADR-0003).
 final class LedgerJournalEngine {
   const LedgerJournalEngine({LedgerEntryIdFactory? idFactory})
     : _idFactory = idFactory ?? defaultIdFactory;
 
-  /// Canonical 64-zero genesis hash anchoring the first entry in a ledger chain.
   static const String genesisHash = LedgerHashChain.genesisHash;
 
   final LedgerEntryIdFactory _idFactory;

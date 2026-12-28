@@ -1,4 +1,3 @@
-/// Immutable result of a Tier 3 Chaos Graduation Matrix scenario (`#87`).
 class ChaosGraduationScenarioResult {
   const ChaosGraduationScenarioResult({
     required this.failureModeId,

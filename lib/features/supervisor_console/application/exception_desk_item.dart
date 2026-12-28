@@ -1,4 +1,3 @@
-/// Immutable view model for an open exception on Screen 05A (`#73`).
 class ExceptionDeskItem {
   const ExceptionDeskItem({
     required this.exceptionId,
@@ -16,7 +15,6 @@ class ExceptionDeskItem {
   final int amountMinor;
   final bool targetOrderAlreadyPaid;
 
-  /// Contextual CTA label for the exception type.
   String get primaryActionLabel {
     if (exceptionType == 'lateQris') {
       return targetOrderAlreadyPaid ? 'Auto-Refund' : 'Attach to Order';

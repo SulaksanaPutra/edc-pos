@@ -28,7 +28,6 @@ import 'package:get_it/get_it.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
 
-/// Production process lifecycle adapter delegating termination to the platform.
 class ProductionProcessLifecycleAdapter implements ProcessLifecyclePort {
   const ProductionProcessLifecycleAdapter();
 
@@ -38,10 +37,6 @@ class ProductionProcessLifecycleAdapter implements ProcessLifecyclePort {
   }
 }
 
-/// Registers exclusively production adapters and domain services in [GetIt].
-///
-/// Contains zero transitive references to `chaos_console` or `Simulated*`/`Mock*`
-/// adapters (SEC-01).
 Future<GetIt> registerProductionDependencies({
   GetIt? locator,
   AegisDatabase? databaseOverride,

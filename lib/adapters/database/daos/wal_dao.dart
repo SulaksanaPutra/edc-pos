@@ -29,7 +29,6 @@ import 'package:aegistill_mpos/domain/enums/tender_type.dart';
 import 'package:aegistill_mpos/ports/wal_repository_port.dart';
 import 'package:drift/drift.dart';
 
-/// Isolates all SQLCipher WAL queries strictly inside `lib/adapters/database/daos/` (DB-04).
 class WalDao {
   WalDao(this._db);
 
@@ -198,7 +197,6 @@ class WalDao {
     });
   }
 
-  /// Atomically commits Order, line items, and PaymentLegs in one WAL transaction (DB-02).
   Future<void> commitOrderAndLegs({
     required Order order,
     required List<OrderLineItem> lineItems,
@@ -353,7 +351,6 @@ class WalDao {
     return rows.map(_mapLedgerEntry).toList();
   }
 
-  /// Atomically applies a refund using OCC version + balance guard.
   Future<void> applyRefundWithOcc({
     required RefundRecord refund,
     required int expectedVersion,
@@ -442,7 +439,6 @@ class WalDao {
     return rows.map(_mapOfflineQueueItem).toList();
   }
 
-  /// Computes active offline queue count, cumulative exposure, and card velocity (DB-05).
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
@@ -487,7 +483,6 @@ class WalDao {
     );
   }
 
-  /// Evaluates all 5 offline store-and-forward hard caps before enqueueing (DB-05).
   Future<void> assertOfflineEligible({
     required int amountMinor,
     required String? maskedCardHash,

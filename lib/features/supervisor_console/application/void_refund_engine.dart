@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/features/supervisor_console/application/reversal_execution_result.dart';
 
-/// Pure-Dart FIN-07 Void/Refund mutual exclusion, OCC & velocity engine (`#76`).
 class VoidRefundEngine {
   const VoidRefundEngine({this.maxCardRefundsPerWindow = 3});
 
@@ -13,7 +12,6 @@ class VoidRefundEngine {
 
   final int maxCardRefundsPerWindow;
 
-  /// Pre-settlement Void: allowed strictly when `batchOpen == true`, zero MDR penalty.
   ReversalExecutionResult executeVoid({
     required bool batchOpen,
     required int currentVersion,
@@ -61,7 +59,6 @@ class VoidRefundEngine {
     );
   }
 
-  /// Post-settlement Refund: allowed strictly when `batchOpen == false` with OCC version lock.
   ReversalExecutionResult executeRefund({
     required bool batchOpen,
     required int expectedVersion,

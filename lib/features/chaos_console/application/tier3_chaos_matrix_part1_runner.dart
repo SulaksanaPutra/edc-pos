@@ -1,6 +1,5 @@
 import 'package:aegistill_mpos/features/chaos_console/application/chaos_graduation_scenario_result.dart';
 
-/// Deterministic Tier 3 Chaos Graduation Matrix Part 1 runner (FM-01..FM-09, `#87`).
 class Tier3ChaosMatrixPart1Runner {
   const Tier3ChaosMatrixPart1Runner();
 
@@ -24,7 +23,6 @@ class Tier3ChaosMatrixPart1Runner {
     );
   }
 
-  /// Executes all 9 payment, hardware, and printer resilience scenarios and verifies conservation.
   List<ChaosGraduationScenarioResult> runAll() {
     return List<ChaosGraduationScenarioResult>.unmodifiable(<ChaosGraduationScenarioResult>[
       _evaluate(

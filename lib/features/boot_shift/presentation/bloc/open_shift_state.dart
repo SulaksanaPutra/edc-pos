@@ -3,7 +3,6 @@ import 'package:aegistill_mpos/domain/entities/shift_session.dart';
 import 'package:aegistill_mpos/ports/receipt_printer_port.dart';
 import 'package:equatable/equatable.dart';
 
-/// Terminal identity bound from SessionContext / Drift TerminalConfig.
 class OpenShiftTerminalIdentity extends Equatable {
   const OpenShiftTerminalIdentity({
     required this.storeName,
@@ -19,7 +18,6 @@ class OpenShiftTerminalIdentity extends Equatable {
   List<Object?> get props => <Object?>[storeName, branchCode, terminalId];
 }
 
-/// Live snapshot of the 4 core Pre-Flight Integrity checks.
 class OpenShiftPreFlightSnapshot extends Equatable {
   const OpenShiftPreFlightSnapshot({
     this.isChecking = false,
@@ -80,7 +78,6 @@ class OpenShiftPreFlightSnapshot extends Equatable {
   ];
 }
 
-/// Live snapshot of peripheral readiness for the preShift top bar.
 class OpenShiftPeripheralSnapshot extends Equatable {
   const OpenShiftPeripheralSnapshot({
     this.edcConnected = true,
@@ -100,7 +97,6 @@ class OpenShiftPeripheralSnapshot extends Equatable {
   List<Object?> get props => <Object?>[edcConnected, edcLabel, printerStatus, printerLabel];
 }
 
-/// Immutable state for Screen 01A (Open Shift & Cashier PIN Authentication).
 class OpenShiftState extends Equatable {
   const OpenShiftState({
     required this.identity,

@@ -1,14 +1,8 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Visual variant for [AegisDestructiveButton].
 enum AegisDestructiveVariant { solid, outlined, tonal, textOnly }
 
-/// Pure UI semantic destructive button (`#FF3B30`) per docs/ui-contract.md
-/// Section 2.1 and ADR-0002.
-///
-/// Uses `#FFFFFF` ink on solid `#FF3B30` fills and `FontWeight.w700` at `16sp`
-/// so all 4 variants satisfy WCAG AA `textContrastGuideline`.
 class AegisDestructiveButton extends StatelessWidget {
   const AegisDestructiveButton({
     required this.label,

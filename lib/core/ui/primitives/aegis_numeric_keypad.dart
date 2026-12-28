@@ -3,17 +3,8 @@ import 'dart:math';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Input layout mode for [AegisNumericKeypad].
-enum AegisKeypadMode {
-  /// Circular 64x64dp keys with Clear and Backspace for PIN entry.
-  pinCircular,
+enum AegisKeypadMode { pinCircular, currencyGrid }
 
-  /// Rounded rectangular 56dp-high keys with 000, 0, and Backspace for IDR amounts.
-  currencyGrid,
-}
-
-/// Tactile 3x4 numeric keypad enforcing explicit key heights >= 56dp / 64dp
-/// (`TOK-06`) and deterministic anti-shoulder-surfing digit shuffling.
 class AegisNumericKeypad extends StatelessWidget {
   const AegisNumericKeypad({
     required this.onDigitPressed,
@@ -27,10 +18,8 @@ class AegisNumericKeypad extends StatelessWidget {
     super.key,
   });
 
-  /// Explicit key height for [AegisKeypadMode.pinCircular] (`TOK-06`).
   static const double pinKeyHeight = 64;
 
-  /// Explicit key height for [AegisKeypadMode.currencyGrid] (`TOK-06`).
   static const double currencyKeyHeight = 56;
 
   static const List<String> _standardDigits = <String>[
@@ -55,11 +44,6 @@ class AegisNumericKeypad extends StatelessWidget {
   final bool enabled;
   final double spacing;
 
-  /// Returns the ordered 10 digits for the keypad.
-  ///
-  /// When [randomizeDigits] is true, performs a deterministic Fisher-Yates
-  /// shuffle seeded by [shuffleSeed] (defaulting to `0`) without reading
-  /// wall-clock time (`FIN-06`).
   static List<String> buildDigitOrder({bool randomizeDigits = false, int? shuffleSeed}) {
     final digits = List<String>.from(_standardDigits);
     if (!randomizeDigits) {

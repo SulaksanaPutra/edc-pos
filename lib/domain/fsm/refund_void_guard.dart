@@ -10,13 +10,9 @@ import 'package:aegistill_mpos/domain/fsm/reversal_validation_result.dart';
 export 'package:aegistill_mpos/domain/fsm/reversal_action.dart';
 export 'package:aegistill_mpos/domain/fsm/reversal_validation_result.dart';
 
-/// Enforces strict Void vs. Refund mutual exclusion and post-settlement
-/// refund bounds per `docs/domain-model.md` Section 3.5 (Law 16) and FIN-07.
 final class RefundVoidGuard {
   const RefundVoidGuard._();
 
-  /// Returns the single permitted reversal action for [batchStatus].
-  /// Open batches expose Void only; settled batches expose Refund only.
   static ReversalAction allowedActionForBatch(BatchStatus batchStatus) {
     return switch (batchStatus) {
       BatchStatus.open => ReversalAction.voidTransaction,
@@ -24,14 +20,10 @@ final class RefundVoidGuard {
     };
   }
 
-  /// Returns true only when [action] matches the mutually exclusive action
-  /// allowed for [batchStatus].
   static bool isActionEnabled({required BatchStatus batchStatus, required ReversalAction action}) {
     return allowedActionForBatch(batchStatus) == action;
   }
 
-  /// Validates a pre-settlement Void (`PAID -> REVERSED`) strictly requiring
-  /// `shift.batchStatus == BatchStatus.open` and a mutable `PAID` leg.
   static ReversalValidationResult validateVoid({
     required ShiftSession shift,
     required PaymentLeg leg,
@@ -73,8 +65,6 @@ final class RefundVoidGuard {
     return const ReversalValidationResult.allowed(action: ReversalAction.voidTransaction);
   }
 
-  /// Validates a post-settlement Refund leaving the `SETTLED` leg immutable
-  /// and enforcing `0 < refundAmountMinor <= order.refundableRemainingMinor`.
   static ReversalValidationResult validateRefund({
     required ShiftSession shift,
     required PaymentLeg leg,

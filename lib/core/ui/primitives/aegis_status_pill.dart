@@ -1,7 +1,6 @@
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Semantic color tones for [AegisStatusPill].
 enum AegisStatusTone { ready, warning, critical, offline, info, neutral }
 
 @immutable
@@ -19,10 +18,6 @@ final class _StatusPalette {
   final Color foreground;
 }
 
-/// Pure UI capsule status badge per `docs/ui-contract.md` Section 2.1.
-///
-/// Renders a `9999dp` pill with a minimum visual height of `32dp` and expands
-/// its interactive hit target to at least `48x48dp` whenever [onTap] is set.
 class AegisStatusPill extends StatelessWidget {
   const AegisStatusPill({
     required this.label,
