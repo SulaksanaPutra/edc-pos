@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
@@ -41,7 +42,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
       padding: const EdgeInsets.all(Spacing.md),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint - 64;
+          final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
           final kpiCards = <Widget>[
             _SourceSummaryCard(label: 'Register Total', amountMinor: localWalTotalMinor),
             _SourceSummaryCard(label: 'Card Terminal Total', amountMinor: edcBatchTotalMinor),

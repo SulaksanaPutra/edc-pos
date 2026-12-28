@@ -135,7 +135,7 @@ class CashierSessionPopover extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(
                         color: PosColors.primary,
-                        borderRadius: Radii.pillRadius,
+                        shape: BoxShape.circle,
                       ),
                       child: Text(
                         _initials,

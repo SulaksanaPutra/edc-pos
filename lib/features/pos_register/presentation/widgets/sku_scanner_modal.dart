@@ -40,9 +40,8 @@ class SkuScannerModal extends StatefulWidget {
     bool useMockViewfinder = false,
     Stream<String>? simulatedScanStream,
   }) {
-    return showDialog<void>(
+    return ModalSheet.present<void>(
       context: context,
-      barrierColor: PosColors.scrim,
       builder: (dialogContext) => BlocProvider<CatalogBloc>.value(
         value: catalogBloc,
         child: BlocProvider<CartBloc>.value(
@@ -154,149 +153,147 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
       maxWidth: 480,
       title: 'Scan Product Barcode',
       onClose: widget.onDone,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            InsetContainer(
-              hasBorder: true,
-              child: _scannerController != null
-                  ? ClipRRect(
-                      borderRadius: Radii.controlRadius,
-                      child: SizedBox(
-                        height: 168,
-                        child: MobileScanner(
-                          key: const ValueKey<String>('sku-live-mobile-scanner'),
-                          controller: _scannerController,
-                          onDetect: _handleBarcodeCapture,
-                          errorBuilder: (context, error) => ScannerErrorFallback(
-                            key: const ValueKey<String>('sku-scanner-error-fallback'),
-                            error: error,
-                            fallbackHint: 'Enter SKU manually below.',
-                          ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          InsetContainer(
+            hasBorder: true,
+            child: _scannerController != null
+                ? ClipRRect(
+                    borderRadius: Radii.controlRadius,
+                    child: SizedBox(
+                      height: 168,
+                      child: MobileScanner(
+                        key: const ValueKey<String>('sku-live-mobile-scanner'),
+                        controller: _scannerController,
+                        onDetect: _handleBarcodeCapture,
+                        errorBuilder: (context, error) => ScannerErrorFallback(
+                          key: const ValueKey<String>('sku-scanner-error-fallback'),
+                          error: error,
+                          fallbackHint: 'Enter SKU manually below.',
                         ),
                       ),
-                    )
-                  : const Padding(
-                      padding: EdgeInsets.symmetric(vertical: Spacing.sm),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          IconBadge(
-                            icon: LucideIcons.scanQrCode,
-                            size: IconBadgeSize.xl,
-                            shape: IconBadgeShape.circle,
-                          ),
-                          SizedBox(height: Spacing.sm),
-                          Text(
-                            'Continuous 1D/2D SKU Scanner Ready',
-                            style: PosTypography.titleMd,
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: Spacing.xs),
-                          Text(
-                            'Scan multiple items back-to-back without closing.',
-                            style: PosTypography.bodyMd,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
                     ),
-            ),
-            const SizedBox(height: Spacing.md),
-            ValueListenableBuilder<CatalogItem?>(
-              valueListenable: _lastAddedItem,
-              builder: (context, matched, _) {
-                if (matched == null) {
-                  return const SizedBox.shrink();
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: Spacing.sm),
-                  child: CalloutBanner(
-                    key: const ValueKey<String>('sku-scan-match-banner'),
-                    tone: CalloutTone.success,
-                    title: '${matched.name} · +1 Added',
-                    message: 'SKU: ${matched.sku}',
-                    trailing: CurrencyText(
-                      amountMinor: matched.unitPriceMinor,
-                      style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
-                    ),
-                    isLiveRegion: true,
-                  ),
-                );
-              },
-            ),
-            ValueListenableBuilder<String?>(
-              valueListenable: _notFoundSku,
-              builder: (context, missingSku, _) {
-                if (missingSku == null) {
-                  return const SizedBox.shrink();
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: Spacing.sm),
-                  child: CalloutBanner(
-                    key: const ValueKey<String>('sku-scan-unknown-banner'),
-                    tone: CalloutTone.warning,
-                    title: 'SKU not found: $missingSku',
-                    message: 'Check the barcode or enter a valid catalog SKU.',
-                    isLiveRegion: true,
-                  ),
-                );
-              },
-            ),
-            BlocListener<CatalogBloc, CatalogState>(
-              listenWhen: (previous, current) =>
-                  previous.lastScannedItem != current.lastScannedItem ||
-                  previous.scanNotFoundSku != current.scanNotFoundSku,
-              listener: (context, state) {
-                final item = state.lastScannedItem;
-                if (item != null && _lastAddedItem.value?.id != item.id) {
-                  _lastAddedItem.value = item;
-                  _notFoundSku.value = null;
-                } else if (state.scanNotFoundSku != null) {
-                  _notFoundSku.value = state.scanNotFoundSku;
-                }
-              },
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: PosTextField(
-                      key: const ValueKey<String>('sku-manual-input'),
-                      controller: _skuController,
-                      labelText: 'Manual SKU',
-                      hintText: 'e.g., BEV-001',
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: _submitSku,
+                  )
+                : const Padding(
+                    padding: EdgeInsets.symmetric(vertical: Spacing.sm),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        IconBadge(
+                          icon: LucideIcons.scanQrCode,
+                          size: IconBadgeSize.xl,
+                          shape: IconBadgeShape.circle,
+                        ),
+                        SizedBox(height: Spacing.sm),
+                        Text(
+                          'Continuous 1D/2D SKU Scanner Ready',
+                          style: PosTypography.titleMd,
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: Spacing.xs),
+                        Text(
+                          'Scan multiple items back-to-back without closing.',
+                          style: PosTypography.bodyMd,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: Spacing.sm),
-                  SizedBox(
-                    width: 96,
-                    child: PrimaryButton(
-                      key: const ValueKey<String>('sku-manual-add-btn'),
-                      label: 'Add',
-                      enableTapGuard: false,
-                      onPressed: () => _submitSku(_skuController.text),
-                    ),
+          ),
+          const SizedBox(height: Spacing.md),
+          ValueListenableBuilder<CatalogItem?>(
+            valueListenable: _lastAddedItem,
+            builder: (context, matched, _) {
+              if (matched == null) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.sm),
+                child: CalloutBanner(
+                  key: const ValueKey<String>('sku-scan-match-banner'),
+                  tone: CalloutTone.success,
+                  title: '${matched.name} · +1 Added',
+                  message: 'SKU: ${matched.sku}',
+                  trailing: CurrencyText(
+                    amountMinor: matched.unitPriceMinor,
+                    style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
                   ),
-                ],
-              ),
+                  isLiveRegion: true,
+                ),
+              );
+            },
+          ),
+          ValueListenableBuilder<String?>(
+            valueListenable: _notFoundSku,
+            builder: (context, missingSku, _) {
+              if (missingSku == null) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.sm),
+                child: CalloutBanner(
+                  key: const ValueKey<String>('sku-scan-unknown-banner'),
+                  tone: CalloutTone.warning,
+                  title: 'SKU not found: $missingSku',
+                  message: 'Check the barcode or enter a valid catalog SKU.',
+                  isLiveRegion: true,
+                ),
+              );
+            },
+          ),
+          BlocListener<CatalogBloc, CatalogState>(
+            listenWhen: (previous, current) =>
+                previous.lastScannedItem != current.lastScannedItem ||
+                previous.scanNotFoundSku != current.scanNotFoundSku,
+            listener: (context, state) {
+              final item = state.lastScannedItem;
+              if (item != null && _lastAddedItem.value?.id != item.id) {
+                _lastAddedItem.value = item;
+                _notFoundSku.value = null;
+              } else if (state.scanNotFoundSku != null) {
+                _notFoundSku.value = state.scanNotFoundSku;
+              }
+            },
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: PosTextField(
+                    key: const ValueKey<String>('sku-manual-input'),
+                    controller: _skuController,
+                    labelText: 'Manual SKU',
+                    hintText: 'e.g., BEV-001',
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: _submitSku,
+                  ),
+                ),
+                const SizedBox(width: Spacing.sm),
+                SizedBox(
+                  width: 96,
+                  child: PrimaryButton(
+                    key: const ValueKey<String>('sku-manual-add-btn'),
+                    label: 'Add',
+                    enableTapGuard: false,
+                    onPressed: () => _submitSku(_skuController.text),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: Spacing.md),
-            ValueListenableBuilder<int>(
-              valueListenable: _sessionAddedCount,
-              builder: (context, addedCount, _) {
-                return SecondaryButton(
-                  key: const ValueKey<String>('sku-done-scanning-btn'),
-                  label: addedCount > 0 ? 'Done Scanning ($addedCount added)' : 'Done Scanning',
-                  onPressed: widget.onDone ?? () => Navigator.of(context).maybePop(),
-                );
-              },
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: Spacing.md),
+          ValueListenableBuilder<int>(
+            valueListenable: _sessionAddedCount,
+            builder: (context, addedCount, _) {
+              return SecondaryButton(
+                key: const ValueKey<String>('sku-done-scanning-btn'),
+                label: addedCount > 0 ? 'Done Scanning ($addedCount added)' : 'Done Scanning',
+                onPressed: widget.onDone ?? () => Navigator.of(context).maybePop(),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

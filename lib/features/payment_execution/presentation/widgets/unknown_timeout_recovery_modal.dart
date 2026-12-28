@@ -43,94 +43,92 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
         maxWidth: 480,
         isBlocking: true,
         title: 'Payment Status Unknown',
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Semantics(
-                key: const ValueKey<String>('timeout-do-not-recharge-callout'),
-                liveRegion: true,
-                child: InsetContainer(
-                  hasBorder: true,
-                  tone: InsetContainerTone.warning,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      const IconBadge(
-                        icon: LucideIcons.hourglass,
-                        tone: IconBadgeTone.warningSoft,
-                        size: IconBadgeSize.xl,
-                        shape: IconBadgeShape.circle,
-                      ),
-                      const SizedBox(height: Spacing.sm),
-                      Text(
-                        'Do not charge again',
-                        style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: Spacing.xs),
-                      Text(
-                        'Checking if the payment went through.',
-                        style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: Spacing.md),
-              LinearProgressIndicator(
-                key: const ValueKey<String>('timeout-inquiry-progress'),
-                value: progress,
-                color: PosColors.warning,
-                backgroundColor: PosColors.outlineVariant,
-              ),
-              const SizedBox(height: Spacing.xs),
-              Text(
-                statusLine,
-                key: const ValueKey<String>('timeout-status-line'),
-                style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-              ),
-              const SizedBox(height: Spacing.md),
-              InsetContainer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Semantics(
+              key: const ValueKey<String>('timeout-do-not-recharge-callout'),
+              liveRegion: true,
+              child: InsetContainer(
                 hasBorder: true,
+                tone: InsetContainerTone.warning,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    _ReferenceRow(label: 'Order Ref', value: orderReference),
+                    const IconBadge(
+                      icon: LucideIcons.hourglass,
+                      tone: IconBadgeTone.warningSoft,
+                      size: IconBadgeSize.xl,
+                      shape: IconBadgeShape.circle,
+                    ),
+                    const SizedBox(height: Spacing.sm),
+                    Text(
+                      'Do not charge again',
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: Spacing.xs),
-                    _ReferenceRow(label: 'Method', value: paymentMethodLabel),
-                    const SizedBox(height: Spacing.xs),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            'Amount',
-                            style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: Spacing.xs),
-                        CurrencyText(
-                          amountMinor: amountMinor,
-                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                        ),
-                      ],
+                    Text(
+                      'Checking if the payment went through.',
+                      style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: Spacing.md),
-              SecondaryButton(
-                key: const ValueKey<String>('timeout-force-reversal-btn'),
-                label: 'Cancel & Check Reversal',
-                onPressed: canForceReversalInquiry ? onForceReversalInquiry : null,
+            ),
+            const SizedBox(height: Spacing.md),
+            LinearProgressIndicator(
+              key: const ValueKey<String>('timeout-inquiry-progress'),
+              value: progress,
+              color: PosColors.warning,
+              backgroundColor: PosColors.outlineVariant,
+            ),
+            const SizedBox(height: Spacing.xs),
+            Text(
+              statusLine,
+              key: const ValueKey<String>('timeout-status-line'),
+              style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
+            ),
+            const SizedBox(height: Spacing.md),
+            InsetContainer(
+              hasBorder: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  _ReferenceRow(label: 'Order Ref', value: orderReference),
+                  const SizedBox(height: Spacing.xs),
+                  _ReferenceRow(label: 'Method', value: paymentMethodLabel),
+                  const SizedBox(height: Spacing.xs),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          'Amount',
+                          style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: Spacing.xs),
+                      CurrencyText(
+                        amountMinor: amountMinor,
+                        style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: Spacing.md),
+            SecondaryButton(
+              key: const ValueKey<String>('timeout-force-reversal-btn'),
+              label: 'Cancel & Check Reversal',
+              onPressed: canForceReversalInquiry ? onForceReversalInquiry : null,
+            ),
+          ],
         ),
       ),
     );

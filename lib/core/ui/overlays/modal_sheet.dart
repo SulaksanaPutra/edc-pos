@@ -33,6 +33,33 @@ class ModalSheet extends StatelessWidget {
   final VoidCallback? onClose;
   final String closeSemanticLabel;
 
+  static Future<T?> present<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    bool isBlocking = false,
+  }) {
+    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+    if (isTablet) {
+      return showDialog<T>(
+        context: context,
+        barrierDismissible: !isBlocking,
+        barrierColor: PosColors.scrim,
+        builder: builder,
+      );
+    }
+
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: !isBlocking,
+      enableDrag: !isBlocking,
+      backgroundColor: Colors.transparent,
+      barrierColor: PosColors.scrim,
+      elevation: 0,
+      builder: builder,
+    );
+  }
+
   static Future<T?> show<T>({
     required BuildContext context,
     required Widget child,

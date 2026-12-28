@@ -409,6 +409,61 @@ class CartState {
       expectPass: true,
     );
 
+    // UI-12: Shared primitive & overlay layout composition
+    await runCase(
+      name:
+          'UI-12 rejects raw Dialog/showDialog/showModalBottomSheet, OutlinedButton, ListTile, Scaffold, and hand-rolled pill BoxDecoration',
+      verifier: 'verifications/tier1/ui/verify_layout_composition.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final d = Dialog(child: OutlinedButton(onPressed: null, child: ListTile()));',
+        'lib/features/pos_register/presentation/screens/b.dart':
+            'Widget build(context) { showDialog(context: context, builder: (_) => Scaffold()); '
+            'return DecoratedBox(decoration: BoxDecoration(borderRadius: Radii.pillRadius)); }',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'UI-12 allows ResponsiveScaffold, ModalSheet.show, SecondaryButton, KeyValueRow, StatusPill, and InkWell pillRadius',
+      verifier: 'verifications/tier1/ui/verify_layout_composition.dart',
+      files: {
+        'lib/features/pos_register/presentation/screens/a.dart':
+            'Widget build(context) => ResponsiveScaffold(body: Column(children: ['
+            'SecondaryButton(label: "Back", onPressed: null),'
+            'KeyValueRow(label: "Total", trailing: StatusPill(label: "Ready")),'
+            'InkWell(borderRadius: Radii.pillRadius, child: CountBadge(label: "1")),'
+            ']));',
+      },
+      expectPass: true,
+    );
+
+    // UI-13: Systemic screen & modal composition discipline
+    await runCase(
+      name:
+          'UI-13 rejects breakpoint offsets, double-nested ModalSheet, and redundant SingleChildScrollView inside ModalSheet',
+      verifier: 'verifications/tier1/ui/verify_screen_composition_rules.dart',
+      files: {
+        'lib/features/supervisor_console/presentation/widgets/a.dart':
+            'final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint - 64;',
+        'lib/features/boot_shift/presentation/widgets/b.dart':
+            'Future<void> show(context) => ModalSheet.show(context: context, child: B());\n'
+            'Widget build(context) => ModalSheet(child: SingleChildScrollView(child: Column()));',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-13 allows standard breakpoint checks and clean single-shell ModalSheet',
+      verifier: 'verifications/tier1/ui/verify_screen_composition_rules.dart',
+      files: {
+        'lib/features/supervisor_console/presentation/widgets/a.dart':
+            'final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);',
+        'lib/features/boot_shift/presentation/widgets/b.dart':
+            'Widget build(context) => ModalSheet(title: "Health", child: Column());',
+      },
+      expectPass: true,
+    );
+
     // TOK-09: Standardized icon size tokens enforcement
     await runCase(
       name: 'TOK-09 rejects raw numeric Icon(size:) and iconSize:',

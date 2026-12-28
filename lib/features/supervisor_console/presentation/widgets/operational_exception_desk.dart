@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
@@ -106,7 +107,7 @@ class OperationalExceptionDesk extends StatelessWidget {
       padding: const EdgeInsets.all(Spacing.md),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint - 64;
+          final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
           final twoColWidth = (constraints.maxWidth - Spacing.md) / 2;
 
           if (items.isEmpty) {

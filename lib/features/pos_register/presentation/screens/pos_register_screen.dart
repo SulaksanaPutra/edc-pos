@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/top_status_bar.dart';
+import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -99,36 +100,24 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
 
   Future<void> _openMobileCartSheet(BuildContext context) async {
     final cartBloc = context.read<CartBloc>();
-    await showModalBottomSheet<void>(
+    await ModalSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: PosColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(borderRadius: Radii.sheetRadius),
-      builder: (sheetContext) {
-        final keyboardInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
-        final height = MediaQuery.sizeOf(sheetContext).height * 0.9;
-        return Padding(
-          padding: EdgeInsets.only(bottom: keyboardInset),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: height,
-              child: BlocProvider<CartBloc>.value(
-                value: cartBloc,
-                child: CartPanel(
-                  accessMode: widget.accessMode,
-                  orderNumber: widget.orderNumber,
-                  onOpenHeldOrders: widget.onOpenHeldOrders,
-                  onTaxInfoPressed: widget.onTaxInfoPressed,
-                  onHoldOrder: widget.onHoldOrder,
-                  onSplitPayment: widget.onSplitPayment,
-                  onCharge: widget.onCharge,
-                ),
-              ),
-            ),
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.78,
+        child: BlocProvider<CartBloc>.value(
+          value: cartBloc,
+          child: CartPanel(
+            accessMode: widget.accessMode,
+            orderNumber: widget.orderNumber,
+            onOpenHeldOrders: widget.onOpenHeldOrders,
+            onTaxInfoPressed: widget.onTaxInfoPressed,
+            onHoldOrder: widget.onHoldOrder,
+            onSplitPayment: widget.onSplitPayment,
+            onCharge: widget.onCharge,
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 

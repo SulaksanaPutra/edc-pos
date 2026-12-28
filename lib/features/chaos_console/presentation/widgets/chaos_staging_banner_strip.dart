@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
 
 class ChaosStagingBannerStrip extends StatelessWidget {
   const ChaosStagingBannerStrip({required this.onBackToRegister, super.key});
@@ -11,17 +11,7 @@ class ChaosStagingBannerStrip extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: <Widget>[
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(120, 48),
-              shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
-              foregroundColor: PosColors.onSurface,
-            ),
-            onPressed: onBackToRegister,
-            child: const Text('← Register'),
-          ),
-        ],
+        children: <Widget>[SecondaryButton(label: '← Register', onPressed: onBackToRegister)],
       ),
     );
   }

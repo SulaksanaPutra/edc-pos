@@ -184,21 +184,21 @@ class _FallbackHealthSummary extends StatelessWidget {
         SettingsGroup(
           header: 'CORE INTEGRITY CHECKS',
           children: <Widget>[
-            ListTile(
-              title: const Text('Device Integrity'),
-              trailing: Text(pf.deviceTrusted ? 'Verified' : 'Violation'),
+            KeyValueRow(
+              label: 'Device Integrity',
+              value: pf.deviceTrusted ? 'Verified' : 'Violation',
             ),
-            ListTile(
-              title: const Text('Hardware & SIM Binding'),
-              trailing: Text(pf.simBound ? 'Matched' : 'Mismatch'),
+            KeyValueRow(
+              label: 'Hardware & SIM Binding',
+              value: pf.simBound ? 'Matched' : 'Mismatch',
             ),
-            ListTile(
-              title: const Text('Server Clock Sync'),
-              trailing: Text(pf.isClockSkewBlocked ? 'Skew > 2.0s' : 'Synced'),
+            KeyValueRow(
+              label: 'Server Clock Sync',
+              value: pf.isClockSkewBlocked ? 'Skew > 2.0s' : 'Synced',
             ),
-            ListTile(
-              title: const Text('Transaction Journal (WAL)'),
-              trailing: Text(pf.isWalDirty ? '${pf.unresolvedWalCount} unresolved' : 'Clean'),
+            KeyValueRow(
+              label: 'Transaction Journal (WAL)',
+              value: pf.isWalDirty ? '${pf.unresolvedWalCount} unresolved' : 'Clean',
             ),
           ],
         ),
@@ -206,11 +206,8 @@ class _FallbackHealthSummary extends StatelessWidget {
         SettingsGroup(
           header: 'HARDWARE PERIPHERALS',
           children: <Widget>[
-            ListTile(title: const Text('EDC Terminal'), trailing: Text(state.peripherals.edcLabel)),
-            ListTile(
-              title: const Text('Receipt Printer'),
-              trailing: Text(state.peripherals.printerLabel),
-            ),
+            KeyValueRow(label: 'EDC Terminal', value: state.peripherals.edcLabel),
+            KeyValueRow(label: 'Receipt Printer', value: state.peripherals.printerLabel),
           ],
         ),
       ],

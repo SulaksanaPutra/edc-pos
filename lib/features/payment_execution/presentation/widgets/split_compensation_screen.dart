@@ -4,6 +4,7 @@ import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 
@@ -89,28 +90,11 @@ class SplitCompensationScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      DecoratedBox(
+                      StatusPill(
                         key: const ValueKey<String>('comp-state-badge'),
-                        decoration: BoxDecoration(
-                          color: _isRollbackCommitted
-                              ? PosColors.successContainer
-                              : PosColors.warningContainer,
-                          borderRadius: Radii.pillRadius,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Spacing.sm,
-                            vertical: Spacing.xs,
-                          ),
-                          child: Text(
-                            _stateLabel,
-                            style: PosTypography.labelSm.copyWith(
-                              color: _isRollbackCommitted
-                                  ? PosColors.onSuccessContainer
-                                  : PosColors.onWarningContainer,
-                            ),
-                          ),
-                        ),
+                        label: _stateLabel,
+                        tone: _isRollbackCommitted ? StatusTone.ready : StatusTone.warning,
+                        showDot: false,
                       ),
                     ],
                   ),

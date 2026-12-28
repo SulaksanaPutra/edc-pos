@@ -116,18 +116,12 @@ class ReceiptConfirmedScreen extends StatelessWidget {
               for (var i = 0; i < channels.length; i++) ...<Widget>[
                 if (i > 0) const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: OutlinedButton(
+                  child: SecondaryButton(
                     key: ValueKey<String>('receipt-dispatch-${channels[i].toLowerCase()}'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
-                      shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
-                      foregroundColor: PosColors.onSurface,
-                    ),
+                    label: channels[i],
                     onPressed: onSendDigitalReceipt == null
                         ? null
                         : () => onSendDigitalReceipt?.call(channels[i]),
-                    child: Text(channels[i], maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],

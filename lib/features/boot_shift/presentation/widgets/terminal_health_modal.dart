@@ -34,8 +34,6 @@ class TerminalHealthModal extends StatelessWidget {
     VoidCallback? onDone,
     Widget? extraSection,
   }) {
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-
     Widget buildLiveSheet(BuildContext sheetContext) {
       return ValueListenableBuilder<TerminalIntegritySnapshot>(
         valueListenable: integrityListenable,
@@ -56,22 +54,7 @@ class TerminalHealthModal extends StatelessWidget {
       );
     }
 
-    if (isTablet) {
-      return showDialog<void>(
-        context: context,
-        barrierColor: PosColors.scrim,
-        builder: buildLiveSheet,
-      );
-    }
-
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: PosColors.scrim,
-      elevation: 0,
-      builder: buildLiveSheet,
-    );
+    return ModalSheet.present<void>(context: context, builder: buildLiveSheet);
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -37,111 +38,108 @@ class AppBootstrapScreen extends StatelessWidget {
             : (state.completedSteps / state.totalSteps).clamp(0.0, 1.0);
         final errorMessage = state.errorMessage;
 
-        return Scaffold(
+        return ResponsiveScaffold(
           backgroundColor: PosColors.surfaceSubtle,
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Spacing.xl),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: SurfaceCard(
-                    padding: const EdgeInsets.all(Spacing.xl),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  const Text('POS', style: PosTypography.headlineLg),
-                                  Text(
-                                    'Terminal Provisioning & Sync',
-                                    style: PosTypography.bodyMd.copyWith(
-                                      color: PosColors.onSurfaceVariant,
-                                    ),
+          applyContentPadding: false,
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(Spacing.xl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: SurfaceCard(
+                  padding: const EdgeInsets.all(Spacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                const Text('POS', style: PosTypography.headlineLg),
+                                Text(
+                                  'Terminal Provisioning & Sync',
+                                  style: PosTypography.bodyMd.copyWith(
+                                    color: PosColors.onSurfaceVariant,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            StatusPill(label: environmentLabel),
-                          ],
-                        ),
-                        const SizedBox(height: Spacing.xl),
-                        LinearProgressIndicator(
-                          key: const ValueKey<String>('bootstrap-progress-bar'),
-                          value: state.isInProgress ? progressValue : 1.0,
-                          minHeight: 6,
-                          backgroundColor: PosColors.surfaceSubtle,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            state.canContinueOffline ? PosColors.warning : PosColors.primary,
                           ),
+                          StatusPill(label: environmentLabel),
+                        ],
+                      ),
+                      const SizedBox(height: Spacing.xl),
+                      LinearProgressIndicator(
+                        key: const ValueKey<String>('bootstrap-progress-bar'),
+                        value: state.isInProgress ? progressValue : 1.0,
+                        minHeight: 6,
+                        backgroundColor: PosColors.surfaceSubtle,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          state.canContinueOffline ? PosColors.warning : PosColors.primary,
                         ),
-                        const SizedBox(height: Spacing.md),
-                        Text(
-                          _friendlyStatusMessage(state.message),
-                          key: const ValueKey<String>('bootstrap-status-message'),
-                          style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
-                        ),
+                      ),
+                      const SizedBox(height: Spacing.md),
+                      Text(
+                        _friendlyStatusMessage(state.message),
+                        key: const ValueKey<String>('bootstrap-status-message'),
+                        style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
+                      ),
+                      const SizedBox(height: Spacing.lg),
+                      _BootstrapStepRow(
+                        label: 'Encrypted SQLite & WAL Journal',
+                        isDone: state.completedSteps >= 2,
+                        isActive: state.stage == SyncStage.openingDatabase,
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                      _BootstrapStepRow(
+                        label: 'Terminal Configuration API',
+                        isDone: state.completedSteps >= 3,
+                        isActive: state.stage == SyncStage.fetchingTerminalConfig,
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                      _BootstrapStepRow(
+                        label: 'Active Operators Directory',
+                        isDone: state.completedSteps >= 4,
+                        isActive: state.stage == SyncStage.fetchingOperators,
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                      _BootstrapStepRow(
+                        label: 'Product Catalog & SQLite Provisioning',
+                        isDone: state.stage == SyncStage.completed || state.isReady,
+                        isActive:
+                            state.stage == SyncStage.fetchingCatalog ||
+                            state.stage == SyncStage.provisioningSqlite,
+                      ),
+                      if (errorMessage != null) ...<Widget>[
                         const SizedBox(height: Spacing.lg),
-                        _BootstrapStepRow(
-                          label: 'Encrypted SQLite & WAL Journal',
-                          isDone: state.completedSteps >= 2,
-                          isActive: state.stage == SyncStage.openingDatabase,
-                        ),
-                        const SizedBox(height: Spacing.sm),
-                        _BootstrapStepRow(
-                          label: 'Terminal Configuration API',
-                          isDone: state.completedSteps >= 3,
-                          isActive: state.stage == SyncStage.fetchingTerminalConfig,
-                        ),
-                        const SizedBox(height: Spacing.sm),
-                        _BootstrapStepRow(
-                          label: 'Active Operators Directory',
-                          isDone: state.completedSteps >= 4,
-                          isActive: state.stage == SyncStage.fetchingOperators,
-                        ),
-                        const SizedBox(height: Spacing.sm),
-                        _BootstrapStepRow(
-                          label: 'Product Catalog & SQLite Provisioning',
-                          isDone: state.stage == SyncStage.completed || state.isReady,
-                          isActive:
-                              state.stage == SyncStage.fetchingCatalog ||
-                              state.stage == SyncStage.provisioningSqlite,
-                        ),
-                        if (errorMessage != null) ...<Widget>[
-                          const SizedBox(height: Spacing.lg),
-                          () {
-                            final (warningTitle, warningMessage) = _friendlySyncWarning(
-                              errorMessage,
-                            );
-                            return CalloutBanner(
-                              tone: CalloutTone.warning,
-                              title: warningTitle,
-                              message: warningMessage,
-                            );
-                          }(),
-                        ],
-                        if (state.canContinueOffline) ...<Widget>[
-                          const SizedBox(height: Spacing.lg),
-                          PrimaryButton(
-                            key: const ValueKey<String>('bootstrap-retry-button'),
-                            label: 'Retry Sync',
-                            onPressed: () => unawaited(cubit.startBootstrap()),
-                          ),
-                          const SizedBox(height: Spacing.sm),
-                          SecondaryButton(
-                            key: const ValueKey<String>('bootstrap-continue-offline-button'),
-                            label: 'Continue Offline',
-                            isExpanded: true,
-                            onPressed: cubit.continueOffline,
-                          ),
-                        ],
+                        () {
+                          final (warningTitle, warningMessage) = _friendlySyncWarning(errorMessage);
+                          return CalloutBanner(
+                            tone: CalloutTone.warning,
+                            title: warningTitle,
+                            message: warningMessage,
+                          );
+                        }(),
                       ],
-                    ),
+                      if (state.canContinueOffline) ...<Widget>[
+                        const SizedBox(height: Spacing.lg),
+                        PrimaryButton(
+                          key: const ValueKey<String>('bootstrap-retry-button'),
+                          label: 'Retry Sync',
+                          onPressed: () => unawaited(cubit.startBootstrap()),
+                        ),
+                        const SizedBox(height: Spacing.sm),
+                        SecondaryButton(
+                          key: const ValueKey<String>('bootstrap-continue-offline-button'),
+                          label: 'Continue Offline',
+                          isExpanded: true,
+                          onPressed: cubit.continueOffline,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
