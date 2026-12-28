@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
@@ -49,21 +48,36 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Center(
-                child: IconBadge(
-                  icon: LucideIcons.hourglass,
-                  tone: IconBadgeTone.warningSoft,
-                  size: IconBadgeSize.xl,
-                  shape: IconBadgeShape.circle,
+              Semantics(
+                key: const ValueKey<String>('timeout-do-not-recharge-callout'),
+                liveRegion: true,
+                child: InsetContainer(
+                  hasBorder: true,
+                  tone: InsetContainerTone.warning,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const IconBadge(
+                        icon: LucideIcons.hourglass,
+                        tone: IconBadgeTone.warningSoft,
+                        size: IconBadgeSize.xl,
+                        shape: IconBadgeShape.circle,
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                      Text(
+                        'Do not charge again',
+                        style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: Spacing.xs),
+                      Text(
+                        'Checking if the payment went through.',
+                        style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: Spacing.md),
-              const CalloutBanner(
-                key: ValueKey<String>('timeout-do-not-recharge-callout'),
-                tone: CalloutTone.warning,
-                title: 'Do not charge again',
-                message: 'Checking if the payment went through.',
-                isLiveRegion: true,
               ),
               const SizedBox(height: Spacing.md),
               LinearProgressIndicator(

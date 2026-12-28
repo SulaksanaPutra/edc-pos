@@ -207,6 +207,28 @@ void main(List<String> args) {
         checkPaletteSpan(rel, clean, span);
       }
     }
+
+    final semanticBadgeToneRx = RegExp(
+      r'\bIconBadgeTone\.(warningSoft|warning|errorSoft|error|successSoft|success)\b',
+    );
+    final insetToneArgRx = RegExp(r'\btone\s*:');
+    for (final span in findBalancedConstructorSpans(clean, 'InsetContainer')) {
+      if (insetToneArgRx.hasMatch(span.body)) continue;
+      for (final bSpan in findBalancedConstructorSpans(span.body, 'IconBadge')) {
+        final bm = semanticBadgeToneRx.firstMatch(bSpan.body);
+        if (bm != null) {
+          violations.add(
+            GateViolation(
+              ruleId: 'TOK-12',
+              file: rel,
+              line: lineNumberAtOffset(clean, span.offset + bSpan.offset + bm.start),
+              message:
+                  'Neutral InsetContainer wraps semantic IconBadgeTone.${bm.group(1)}; pass a matching tone: to InsetContainer.',
+            ),
+          );
+        }
+      }
+    }
   }
 
   finishGate('TOK-12', violations);

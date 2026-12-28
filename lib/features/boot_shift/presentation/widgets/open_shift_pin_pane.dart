@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pin_dots.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -36,29 +36,38 @@ class OpenShiftPinPane extends StatelessWidget {
     if (state.preFlight.isAttestationFatal) {
       return SurfaceCard(
         padding: const EdgeInsets.all(Spacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            const Center(
-              child: IconBadge(
-                icon: LucideIcons.shieldAlert,
-                tone: IconBadgeTone.criticalSoft,
-                size: IconBadgeSize.xl,
-              ),
-            ),
-            const SizedBox(height: Spacing.lg),
-            CalloutBanner(
-              key: const ValueKey<String>('fatal-attestation-banner'),
-              tone: CalloutTone.critical,
-              title: 'Security Violation: Tampered Device',
-              message:
+        child: Semantics(
+          key: const ValueKey<String>('fatal-attestation-banner'),
+          liveRegion: true,
+          child: InsetContainer(
+            hasBorder: true,
+            tone: InsetContainerTone.error,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const IconBadge(
+                  icon: LucideIcons.shieldAlert,
+                  tone: IconBadgeTone.criticalSoft,
+                  size: IconBadgeSize.xl,
+                  shape: IconBadgeShape.circle,
+                ),
+                const SizedBox(height: Spacing.sm),
+                Text(
+                  'Security Violation: Tampered Device',
+                  style: PosTypography.titleMd.copyWith(color: PosColors.onErrorContainer),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: Spacing.xs),
+                Text(
                   state.preFlight.failureReason ??
-                  'Hardware attestation or SIM binding failed. '
-                      'Defensive zeroization is active and this terminal is locked.',
-              isLiveRegion: true,
+                      'Hardware attestation or SIM binding failed. '
+                          'Defensive zeroization is active and this terminal is locked.',
+                  style: PosTypography.bodyMd.copyWith(color: PosColors.onErrorContainer),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
@@ -70,27 +79,43 @@ class OpenShiftPinPane extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Center(
-              child: IconBadge(
-                icon: LucideIcons.clock,
-                tone: IconBadgeTone.warningSoft,
-                size: IconBadgeSize.xl,
+            Semantics(
+              key: const ValueKey<String>('clock-skew-banner'),
+              liveRegion: true,
+              child: InsetContainer(
+                hasBorder: true,
+                tone: InsetContainerTone.error,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const IconBadge(
+                      icon: LucideIcons.clock,
+                      tone: IconBadgeTone.criticalSoft,
+                      size: IconBadgeSize.xl,
+                      shape: IconBadgeShape.circle,
+                    ),
+                    const SizedBox(height: Spacing.sm),
+                    Text(
+                      'Clock Skew Exceeds Policy (>2.0s)',
+                      style: PosTypography.titleMd.copyWith(color: PosColors.onErrorContainer),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: Spacing.xs),
+                    Text(
+                      'Terminal clock drift is ${state.preFlight.clockDriftMs}ms. '
+                      'Resync server clock to unlock authentication.',
+                      style: PosTypography.bodyMd.copyWith(color: PosColors.onErrorContainer),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: Spacing.lg),
-            CalloutBanner(
-              key: const ValueKey<String>('clock-skew-banner'),
-              tone: CalloutTone.critical,
-              title: 'Clock Skew Exceeds Policy (>2.0s)',
-              message:
-                  'Terminal clock drift is ${state.preFlight.clockDriftMs}ms. '
-                  'Resync server clock to unlock authentication.',
-              isLiveRegion: true,
-              action: SecondaryButton(
-                key: const ValueKey<String>('resync-clock-btn'),
-                label: 'Resync Server Clock',
-                onPressed: onResyncClock,
-              ),
+            const SizedBox(height: Spacing.md),
+            SecondaryButton(
+              key: const ValueKey<String>('resync-clock-btn'),
+              label: 'Resync Server Clock',
+              onPressed: onResyncClock,
             ),
           ],
         ),

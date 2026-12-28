@@ -88,3 +88,19 @@ criteria:
     question: "Do all icons across `lib/` use rounded outline icons (`LucideIcons.*` from `lucide_icons_flutter`)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_rounded_outline_icons.dart"
     anti_gaming_note: "Bans Material Icons.* and CupertinoIcons.* across lib/ so icon stroke weight and rounded-outline geometry stay uniform."
+
+  - id: UI-11
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_container_text_length.dart
+    question: "Do all fixed-width SizedBox containers keep Text literals concise enough to fit within their font-size and container-width budget?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_container_text_length.dart"
+    anti_gaming_note: "Estimates rendered width from text length * fontSize against fixed SizedBox width so copy cannot wrap excessively inside compact boxes."
+
+  - id: UI-12
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_layout_composition.dart
+    question: "Do all feature screens and modals follow standardized POS composition patterns (unified toned status containers, ModalSheet, shared buttons/cards)?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_layout_composition.dart"
+    anti_gaming_note: "Bans floating IconBadge stacked directly above CalloutBanner and raw AlertDialog/SimpleDialog/ElevatedButton/FilledButton/Card in lib/features/**."

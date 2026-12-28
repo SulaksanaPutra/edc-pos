@@ -32,6 +32,7 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 3. **Intentional Light-Mode Console (Screen 06)**: `lib/features/chaos_console/` MUST use light-mode surfaces (`PosColors.surface` / `PosColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B ledger in horizontal scroll protection, and be 100% stripped from `lib/main_production.dart`.
 4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units) or `MoneyIdr`. Zero `double`/`num` money types and zero USD (`$`) currency strings.
 5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero `DateTime.now()` in `lib/domain/fsm/`).
+6. **Zero Technical Jargon in UI/UX**: Cashier, supervisor, and customer-facing copy must use plain language (e.g., "first payment" / "second payment", never `Leg 1`/`Leg 2`, `WAL`, `FM-0x`, raw error codes, or `webhook`/`settlement`/`intent`/`gateway`).
 
 ## Enforced Rule Registry (49 Rules)
 
@@ -57,6 +58,8 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **STY-13** (`verifications/tier1/style/verify_no_inline_comments.dart`): Bans all comments (`//`, `///`, `/* ... */`) in `lib/**` (allows only `SEC-04`-governed ignore directives).
 - **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all inputs use `PosTextField` / `PosSearchField`.
 - **UI-10** (`verifications/tier1/ui/verify_rounded_outline_icons.dart`): Bans Material `Icons.*` and `CupertinoIcons.*` in `lib/**` so all icons use rounded outline `LucideIcons.*`.
+- **UI-11** (`verifications/tier1/ui/verify_container_text_length.dart`): Bans overly long `Text` literals inside fixed-width `SizedBox` containers based on font size, text length, and container width.
+- **UI-12** (`verifications/tier1/ui/verify_layout_composition.dart`): Enforces standardized UI/UX composition in `lib/features/**` (bans floating `IconBadge` stacked directly above `CalloutBanner`, and bans raw `AlertDialog`/`SimpleDialog`/`ElevatedButton`/`FilledButton`/`Card`).
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all icon sizes use `PosIconSize.*`.
 - **TOK-10** (`verifications/tier1/tokens/verify_typography_pairings.dart`): Enforces container-size typography pairing rules (bans `display*`/`headlineLg` in compact controls/rows, bans `display*`+`headlineLg` mixing in one file, restricts `overline` to `SettingsGroup`, bans `bodyMd`/`overline` in buttons).
 - **TOK-11** (`verifications/tier1/tokens/verify_spacing_tokens.dart`): Enforces `Spacing.*` tokens for all visual gaps, `EdgeInsets.*`, and `spacing`/`runSpacing` literals in `lib/**` (excludes `scrollPadding` keyboard clearance).

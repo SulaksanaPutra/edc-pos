@@ -146,6 +146,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                   const SizedBox(height: Spacing.md),
                   InsetContainer(
                     hasBorder: true,
+                    tone: _isFaultState ? InsetContainerTone.warning : InsetContainerTone.neutral,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
@@ -161,13 +162,21 @@ class EdcCardExecutionScreen extends StatelessWidget {
                         Text(
                           _headline,
                           key: const ValueKey<String>('edc-phase-headline'),
-                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                          style: PosTypography.titleMd.copyWith(
+                            color: _isFaultState
+                                ? PosColors.onWarningContainer
+                                : PosColors.onSurface,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: Spacing.xs),
                         Text(
                           _subtitle,
-                          style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
+                          style: PosTypography.bodyMd.copyWith(
+                            color: _isFaultState
+                                ? PosColors.onWarningContainer
+                                : PosColors.onSurface,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],
