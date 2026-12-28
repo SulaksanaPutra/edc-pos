@@ -54,17 +54,17 @@ final class CartOrderBuilder {
     required int nowMs,
     int sequence = 1,
     Duration? offsetOverride,
+    String? receiptNumber,
     String? note,
   }) {
     final orderId = uuid.v7();
     final trimmed = note?.trim();
+    final normalizedReceiptNumber = receiptNumber?.replaceFirst(RegExp('^#'), '').trim();
     return Order(
       id: orderId,
-      receiptNumber: formatHeldOrderId(
-        epochMs: nowMs,
-        sequence: sequence,
-        offsetOverride: offsetOverride,
-      ),
+      receiptNumber: (normalizedReceiptNumber != null && normalizedReceiptNumber.isNotEmpty)
+          ? normalizedReceiptNumber
+          : formatHeldOrderId(epochMs: nowMs, sequence: sequence, offsetOverride: offsetOverride),
       shiftId: shiftId,
       operatorId: operatorId,
       note: (trimmed == null || trimmed.isEmpty) ? 'Held Order' : trimmed,
@@ -100,5 +100,39 @@ final class CartOrderBuilder {
           ),
         )
         .toList(growable: false);
+  }
+
+  List<CartLineItem> toCartLineItems(List<OrderLineItem> rows) {
+    return rows
+        .map(
+          (row) => CartLineItem(
+            id: row.id,
+            catalogItemId: row.catalogItemId,
+            sku: row.sku,
+            name: row.name,
+            unitPriceMinor: row.unitPriceMinor,
+            quantity: row.quantity,
+            customNote: row.customNote,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  static int computeNextHeldSequence({
+    required int nowMs,
+    required List<Order> existingHeldOrders,
+    required String? lastSequenceDate,
+    required int lastSequence,
+  }) {
+    final datePrefix = formatHeldOrderDatePrefix(epochMs: nowMs);
+    var maxSeq = lastSequenceDate == datePrefix ? lastSequence : 0;
+    for (final order in existingHeldOrders) {
+      final cleaned = order.receiptNumber.replaceFirst(RegExp('^#'), '');
+      if (cleaned.startsWith(datePrefix) && cleaned.length > datePrefix.length) {
+        final parsed = int.tryParse(cleaned.substring(datePrefix.length));
+        if (parsed != null && parsed > maxSeq) maxSeq = parsed;
+      }
+    }
+    return maxSeq + 1;
   }
 }

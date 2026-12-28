@@ -49,32 +49,62 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   int _heldOrderSequence = 0;
 
   int _nextHeldOrderSequence(int nowMs, List<Order> existingHeldOrders) {
-    final datePrefix = CartOrderBuilder.formatHeldOrderDatePrefix(epochMs: nowMs);
-    var maxSeq = _heldOrderSequenceDate == datePrefix ? _heldOrderSequence : 0;
-    for (final order in existingHeldOrders) {
-      final cleaned = order.receiptNumber.replaceFirst(RegExp('^#'), '');
-      if (cleaned.startsWith(datePrefix) && cleaned.length > datePrefix.length) {
-        final parsed = int.tryParse(cleaned.substring(datePrefix.length));
-        if (parsed != null && parsed > maxSeq) maxSeq = parsed;
-      }
-    }
-    final next = maxSeq + 1;
-    _heldOrderSequenceDate = datePrefix;
+    final next = CartOrderBuilder.computeNextHeldSequence(
+      nowMs: nowMs,
+      existingHeldOrders: existingHeldOrders,
+      lastSequenceDate: _heldOrderSequenceDate,
+      lastSequence: _heldOrderSequence,
+    );
+    _heldOrderSequenceDate = CartOrderBuilder.formatHeldOrderDatePrefix(epochMs: nowMs);
     _heldOrderSequence = next;
     return next;
   }
 
-  Future<void> _onStarted(CartStarted event, Emitter<CartState> emit) async {
-    await _heldCountSubscription?.cancel();
-    final initialOrders = await _heldOrderRepo.getHeldOrders(shiftId);
+  Future<(List<Order>, Map<String, List<OrderLineItem>>)> _loadHeldOrdersSnapshot() async {
+    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
+    final itemsByOrder = <String, List<OrderLineItem>>{};
+    for (final order in orders) {
+      itemsByOrder[order.id] = await _heldOrderRepo.getLineItemsForOrder(order.id);
+    }
+    return (orders, itemsByOrder);
+  }
+
+  Future<void> _emitHeldSnapshot(
+    Emitter<CartState> emit, {
+    List<CartLineItem>? items,
+    DiscountMode? discountMode,
+    String? lastParkedOrderId,
+    bool clearLastParkedOrderId = false,
+  }) async {
+    final (orders, itemsByOrder) = await _loadHeldOrdersSnapshot();
     if (isClosed) return;
+    final nextItems = items ?? state.items;
+    final nextMode = discountMode ?? state.discountMode;
     emit(
       state.copyWith(
-        heldOrdersCount: initialOrders.length,
-        heldOrders: initialOrders,
+        items: items,
+        discountMode: discountMode,
+        pricing: items != null || discountMode != null
+            ? _builder.calculatePricing(
+                items: nextItems,
+                discountMode: nextMode,
+                mdrBasisPoints: state.mdrBasisPoints,
+              )
+            : null,
+        heldOrdersCount: orders.length,
+        heldOrders: orders,
+        heldOrderItems: itemsByOrder,
+        lastParkedOrderId: lastParkedOrderId,
+        clearLastParkedOrderId: clearLastParkedOrderId,
         clearErrorMessage: true,
       ),
     );
+  }
+
+  Future<void> _onStarted(CartStarted event, Emitter<CartState> emit) async {
+    await _heldCountSubscription?.cancel();
+    await _emitHeldSnapshot(emit);
+    if (isClosed) return;
     _heldCountSubscription = _heldOrderRepo.watchHeldOrdersCount(shiftId).listen((count) {
       unawaited(_syncHeldOrders(count));
     });
@@ -82,12 +112,22 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   Future<void> _syncHeldOrders(int count) async {
     if (isClosed) return;
-    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
-    if (!isClosed) add(CartHeldOrdersCountUpdated(count: count, heldOrders: orders));
+    final (orders, itemsByOrder) = await _loadHeldOrdersSnapshot();
+    if (!isClosed) {
+      add(
+        CartHeldOrdersCountUpdated(count: count, heldOrders: orders, heldOrderItems: itemsByOrder),
+      );
+    }
   }
 
   void _onHeldOrdersCountUpdated(CartHeldOrdersCountUpdated event, Emitter<CartState> emit) {
-    emit(state.copyWith(heldOrdersCount: event.count, heldOrders: event.heldOrders));
+    emit(
+      state.copyWith(
+        heldOrdersCount: event.count,
+        heldOrders: event.heldOrders,
+        heldOrderItems: event.heldOrderItems,
+      ),
+    );
   }
 
   void _onItemAdded(CartItemAdded event, Emitter<CartState> emit) {
@@ -187,27 +227,17 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       discountMode: state.discountMode,
       pricing: state.pricing,
       note: event.note,
+      receiptNumber: event.orderNumber,
       nowMs: nowMs,
       sequence: _nextHeldOrderSequence(nowMs, state.heldOrders),
     );
     final draftLineItems = _builder.toOrderLineItems(draftOrder.id, state.items);
     await _heldOrderRepo.parkHeldOrder(order: draftOrder, lineItems: draftLineItems);
-    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
-    if (isClosed) return;
-    emit(
-      state.copyWith(
-        items: const <CartLineItem>[],
-        discountMode: DiscountMode.none,
-        pricing: _builder.calculatePricing(
-          items: const <CartLineItem>[],
-          discountMode: DiscountMode.none,
-          mdrBasisPoints: state.mdrBasisPoints,
-        ),
-        heldOrdersCount: orders.length,
-        heldOrders: orders,
-        lastParkedOrderId: draftOrder.id,
-        clearErrorMessage: true,
-      ),
+    await _emitHeldSnapshot(
+      emit,
+      items: const <CartLineItem>[],
+      discountMode: DiscountMode.none,
+      lastParkedOrderId: draftOrder.id,
     );
   }
 
@@ -236,37 +266,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit(state.copyWith(errorMessage: 'Held order not found.'));
       return;
     }
-    final restoredItems = snapshot.lineItems
-        .map(
-          (row) => CartLineItem(
-            id: row.id,
-            catalogItemId: row.catalogItemId,
-            sku: row.sku,
-            name: row.name,
-            unitPriceMinor: row.unitPriceMinor,
-            quantity: row.quantity,
-            customNote: row.customNote,
-          ),
-        )
-        .toList(growable: false);
-    final restoredMode = snapshot.order.discountMode;
-    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
-    if (isClosed) return;
-    emit(
-      state.copyWith(
-        items: restoredItems,
-        discountMode: restoredMode,
-        pricing: _builder.calculatePricing(
-          items: restoredItems,
-          discountMode: restoredMode,
-          mdrBasisPoints: state.mdrBasisPoints,
-        ),
-        heldOrdersCount: orders.length,
-        heldOrders: orders,
-        lastParkedOrderId: parkOrder?.id,
-        clearLastParkedOrderId: parkOrder == null,
-        clearErrorMessage: true,
-      ),
+    await _emitHeldSnapshot(
+      emit,
+      items: _builder.toCartLineItems(snapshot.lineItems),
+      discountMode: snapshot.order.discountMode,
+      lastParkedOrderId: parkOrder?.id,
+      clearLastParkedOrderId: parkOrder == null,
     );
   }
 
@@ -280,11 +285,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit(state.copyWith(errorMessage: 'Held order not found.'));
       return;
     }
-    final orders = await _heldOrderRepo.getHeldOrders(shiftId);
-    if (isClosed) return;
-    emit(
-      state.copyWith(heldOrdersCount: orders.length, heldOrders: orders, clearErrorMessage: true),
-    );
+    await _emitHeldSnapshot(emit);
   }
 
   void _emitRecalculated(

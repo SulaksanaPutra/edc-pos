@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 
@@ -69,6 +70,7 @@ final class CartState extends Equatable {
     this.mdrBasisPoints = 0,
     this.heldOrdersCount = 0,
     this.heldOrders = const <Order>[],
+    this.heldOrderItems = const <String, List<OrderLineItem>>{},
     this.lastParkedOrderId,
     this.errorMessage,
   });
@@ -79,6 +81,7 @@ final class CartState extends Equatable {
   final int mdrBasisPoints;
   final int heldOrdersCount;
   final List<Order> heldOrders;
+  final Map<String, List<OrderLineItem>> heldOrderItems;
   final String? lastParkedOrderId;
   final String? errorMessage;
 
@@ -99,6 +102,7 @@ final class CartState extends Equatable {
     int? mdrBasisPoints,
     int? heldOrdersCount,
     List<Order>? heldOrders,
+    Map<String, List<OrderLineItem>>? heldOrderItems,
     String? lastParkedOrderId,
     bool clearLastParkedOrderId = false,
     String? errorMessage,
@@ -111,6 +115,7 @@ final class CartState extends Equatable {
       mdrBasisPoints: mdrBasisPoints ?? this.mdrBasisPoints,
       heldOrdersCount: heldOrdersCount ?? this.heldOrdersCount,
       heldOrders: heldOrders ?? this.heldOrders,
+      heldOrderItems: heldOrderItems ?? this.heldOrderItems,
       lastParkedOrderId: clearLastParkedOrderId
           ? null
           : (lastParkedOrderId ?? this.lastParkedOrderId),
@@ -126,6 +131,7 @@ final class CartState extends Equatable {
     mdrBasisPoints,
     heldOrdersCount,
     heldOrders,
+    heldOrderItems,
     lastParkedOrderId,
     errorMessage,
   ];
