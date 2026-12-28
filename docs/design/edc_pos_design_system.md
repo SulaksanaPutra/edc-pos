@@ -111,6 +111,12 @@ typography:
     fontWeight: 600
     lineHeight: 16px
     letterSpacing: 0.2px
+  overline:
+    fontFamily: "Instrument Sans"
+    fontSize: 11px
+    fontWeight: 600
+    lineHeight: 14px
+    letterSpacing: 0.6px
   mono-sm:
     fontFamily: "Source Code Pro"
     fontSize: 13px
@@ -118,6 +124,18 @@ typography:
     lineHeight: 18px
     letterSpacing: 0px
 ```
+
+### Typography Hierarchy & Container Pairing Rules
+
+| Container / Surface | Allowed Tokens | Recommended Pairing | Disallowed |
+| --- | --- | --- | --- |
+| Full-screen hero / payment total (`≥ 320px` height or summary card) | `display-lg` (tablet), `display-lg-mobile` (handheld `< 900px`) | `display-lg` / `display-lg-mobile` paired with `label-md` or `body-md` supporting text | Do not pair `display-lg` next to `headline-lg` in the same container; never use `display-lg` inside chips, badges, table rows, or compact list items. |
+| Screen / modal header (`TopStatusBar`, `ModalSheet`, `SlideOverDrawer`) | `headline-lg` (major screen title), `headline-md` (modal/drawer title) | `headline-lg` with `body-md` or `label-md` subtitle; `headline-md` with `body-md` description | Do not stack `headline-lg` and `display-lg` on the same header row. |
+| Cards, list rows, cart lines (`ProductTile`, `SettingsGroup`, `CartLineRow`) | `title-md`, `body-md`, `label-md`, `label-sm`, `overline` | `title-md` title + `label-md` or `body-md` metadata; `overline` strictly for uppercase grouped-section headers above `SettingsGroup` | Never use `display-lg` or `headline-lg` inside standard list rows or product cards. |
+| Controls (`PrimaryButton`, `SecondaryButton`, `FilterChip`, `StatusPill`, `SegmentedControl`) | `label-lg` (primary/secondary CTA ≥ 48dp), `label-md` (tabs/chips), `label-sm` (compact pills/badges) | Match button height to label size (`label-lg` in ≥ 48dp CTAs; `label-sm` in pills/badges) | Never use `body-md` or `overline` as primary button labels, and never use `display-*`/`headline-*` inside chips or pills. |
+| Reference codes, RRN, Auth codes, ledger tables, Screen 06 | `mono-sm` | Pair `mono-sm` value with `label-sm` or `label-md` label | Keep `mono-sm` out of marketing/friendly cashier headings and primary CTAs. |
+
+**Enforcement note**: `TOK-03` statically enforces zero raw `fontSize:` literals anywhere in `lib/**` outside `lib/core/theme/tokens.dart`. `TOK-10` statically enforces the container-size and pairing rules above (no `display*`/`headline-lg` in compact controls or rows, no `display*` + `headline-lg` mixing in the same component, `overline` restricted to `SettingsGroup`, and no `body-md`/`overline` in button primitives).
 
 ## Layout & Spacing
 

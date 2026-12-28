@@ -143,6 +143,16 @@ final class PosTypography {
     color: PosColors.onSurface,
   );
 
+  static const TextStyle overline = TextStyle(
+    fontFamily: sansFontFamily,
+    fontFamilyFallback: sansFontFallback,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    height: 14 / 11,
+    letterSpacing: 0.6,
+    color: PosColors.onSurfaceVariant,
+  );
+
   static const TextStyle monoSm = TextStyle(
     fontFamily: monoFontFamily,
     fontFamilyFallback: monoFontFallback,
@@ -158,6 +168,7 @@ final class PosTypography {
 final class Spacing {
   const Spacing._();
 
+  static const double xxs = 2;
   static const double xs = 4;
   static const double sm = 8;
   static const double md = 12;
