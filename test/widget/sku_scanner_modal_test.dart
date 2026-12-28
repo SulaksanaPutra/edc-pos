@@ -305,9 +305,7 @@ void main() {
           body: Builder(
             builder: (context) => scanner.errorBuilder!(
               context,
-              const MobileScannerException(
-                errorCode: MobileScannerErrorCode.permissionDenied,
-              ),
+              const MobileScannerException(errorCode: MobileScannerErrorCode.permissionDenied),
             ),
           ),
         ),
@@ -316,9 +314,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Camera Permission Needed'), findsOneWidget);
-    expect(
-      find.text('Allow camera access in settings. Enter SKU manually below.'),
-      findsOneWidget,
-    );
+    expect(find.text('Allow camera access in settings. Enter SKU manually below.'), findsOneWidget);
   });
 }

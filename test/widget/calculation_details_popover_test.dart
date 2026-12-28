@@ -148,23 +148,22 @@ void main() {
     final heldRepo = _FakeHeldRepo();
     final cartBloc =
         CartBloc(
-            heldOrderDao: heldRepo,
-            clock: _FakeClock(),
-            shiftId: 'shift-1',
-            operatorId: 'op-1',
-          )
-          ..add(
-            const CartItemAdded(
-              CatalogItem(
-                id: 'c1',
-                sku: 'BEV-001',
-                name: 'Espresso',
-                category: CatalogCategory.bev,
-                unitPriceMinor: 100000,
-                stockCount: 5,
-              ),
+          heldOrderDao: heldRepo,
+          clock: _FakeClock(),
+          shiftId: 'shift-1',
+          operatorId: 'op-1',
+        )..add(
+          const CartItemAdded(
+            CatalogItem(
+              id: 'c1',
+              sku: 'BEV-001',
+              name: 'Espresso',
+              category: CatalogCategory.bev,
+              unitPriceMinor: 100000,
+              stockCount: 5,
             ),
-          );
+          ),
+        );
     addTearDown(() async {
       await cartBloc.close();
       await heldRepo.dispose();

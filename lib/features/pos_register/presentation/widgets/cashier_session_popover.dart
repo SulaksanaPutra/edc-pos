@@ -8,6 +8,8 @@ import 'package:aegistill_mpos/features/pos_register/application/staging_chaos_t
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 
+part 'cashier_session_action_tile.dart';
+
 /// Canonical Screen 02I Cashier Session & Navigation Popover (`#54`).
 class CashierSessionPopover extends StatelessWidget {
   const CashierSessionPopover({
@@ -112,7 +114,6 @@ class CashierSessionPopover extends StatelessWidget {
 
     return AegisAnchoredPopover(
       anchorRect: anchorRect,
-      width: AegisAnchoredPopover.maxPopoverWidth,
       title: 'Cashier Session',
       onClose: onClose,
       child: Column(
@@ -277,75 +278,6 @@ class CashierSessionPopover extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _SessionActionTile extends StatelessWidget {
-  const _SessionActionTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    super.key,
-    this.badgeCount = 0,
-    this.trailingBadgeLabel,
-    this.trailingBadgeTone = AegisCountBadgeTone.neutral,
-    this.trailingBadgeKey,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final int badgeCount;
-  final String? trailingBadgeLabel;
-  final AegisCountBadgeTone trailingBadgeTone;
-  final Key? trailingBadgeKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final trailingLabel = trailingBadgeLabel;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AegisRadii.controlRadius,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AegisSpacing.sm,
-            vertical: AegisSpacing.xs,
-          ),
-          child: Row(
-            children: <Widget>[
-              Icon(icon, size: 20, color: AegisColors.onSurface),
-              const SizedBox(width: AegisSpacing.sm),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AegisTypography.bodyMd.copyWith(color: AegisColors.onSurface),
-                ),
-              ),
-              if (badgeCount > 0) ...<Widget>[
-                const SizedBox(width: AegisSpacing.xs),
-                AegisCountBadge(
-                  key: const ValueKey<String>('supervisor-exception-badge'),
-                  label: '$badgeCount open',
-                  tone: AegisCountBadgeTone.criticalSolid,
-                ),
-              ] else if (trailingLabel != null) ...<Widget>[
-                const SizedBox(width: AegisSpacing.xs),
-                AegisCountBadge(
-                  key: trailingBadgeKey,
-                  label: trailingLabel,
-                  tone: trailingBadgeTone,
-                ),
-              ],
-            ],
-          ),
-        ),
       ),
     );
   }

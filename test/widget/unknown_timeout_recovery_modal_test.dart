@@ -114,38 +114,37 @@ void main() {
     );
   }
 
-  testWidgets(
-    'renders simplified checking copy and disables reversal before exhaustion',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AegisTheme.light,
-          home: Scaffold(
-            body: Center(
-              child: UnknownTimeoutRecoveryModal(
-                orderReference: 'ORD-0392',
-                paymentMethodLabel: 'EDC Card',
-                amountMinor: 125000,
-                attemptNumber: 2,
-                maxAttempts: 5,
-                retryingInSeconds: 6,
-                canForceReversalInquiry: false,
-                onForceReversalInquiry: () {},
-              ),
+  testWidgets('renders simplified checking copy and disables reversal before exhaustion', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AegisTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: UnknownTimeoutRecoveryModal(
+              orderReference: 'ORD-0392',
+              paymentMethodLabel: 'EDC Card',
+              amountMinor: 125000,
+              attemptNumber: 2,
+              maxAttempts: 5,
+              retryingInSeconds: 6,
+              canForceReversalInquiry: false,
+              onForceReversalInquiry: () {},
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text('Do not charge again'), findsOneWidget);
-      expect(find.text('Checking if the payment went through.'), findsOneWidget);
-      expect(find.text('Checking… Attempt 2 of 5 (retry in 6s)'), findsOneWidget);
-      expect(find.text('Cancel & Check Reversal'), findsOneWidget);
-      expect(find.textContaining('payment gateway'), findsNothing);
-      expect(find.textContaining('gateway status'), findsNothing);
-      expect(find.textContaining('inquiries exhausted'), findsNothing);
-      expect(find.text('Force Reversal Inquiry'), findsNothing);
-    },
-  );
+    expect(find.text('Do not charge again'), findsOneWidget);
+    expect(find.text('Checking if the payment went through.'), findsOneWidget);
+    expect(find.text('Checking… Attempt 2 of 5 (retry in 6s)'), findsOneWidget);
+    expect(find.text('Cancel & Check Reversal'), findsOneWidget);
+    expect(find.textContaining('payment gateway'), findsNothing);
+    expect(find.textContaining('gateway status'), findsNothing);
+    expect(find.textContaining('inquiries exhausted'), findsNothing);
+    expect(find.text('Force Reversal Inquiry'), findsNothing);
+  });
 }

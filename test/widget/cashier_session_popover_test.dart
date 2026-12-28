@@ -101,7 +101,10 @@ void main() {
         expect(find.text('STAGING'), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('session-chaos-staging-badge')), findsOneWidget);
         expect(find.text('Ready'), findsOneWidget);
-        expect(find.byKey(const ValueKey<String>('session-diagnostics-status-badge')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('session-diagnostics-status-badge')),
+          findsOneWidget,
+        );
         expect(find.byKey(const ValueKey<String>('session-status-system')), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('session-status-edc')), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('session-status-printer')), findsOneWidget);
@@ -167,7 +170,6 @@ void main() {
             shiftLabel: 'Morning',
             shiftStartedTimeLabel: '08:00',
             openingFloatMinor: 500000,
-            enableChaosEntry: false,
             onLockTerminal: () {},
             onOpenDiagnostics: () {},
             onOpenSupervisorConsole: () {},
@@ -185,63 +187,64 @@ void main() {
     expect(find.byType(Divider), findsNWidgets(2));
   });
 
-  testWidgets('surfaces warning Alert and critical Fault badges and falls back to diagnostics tap', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1180, 820);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'surfaces warning Alert and critical Fault badges and falls back to diagnostics tap',
+    (tester) async {
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    var diagTaps = 0;
+      var diagTaps = 0;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AegisTheme.light,
-        home: Scaffold(
-          body: CashierSessionPopover(
-            anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
-            operatorName: 'Putu Wijaya',
-            operatorRole: 'CASHIER',
-            shiftLabel: 'Morning',
-            shiftStartedTimeLabel: '08:00',
-            openingFloatMinor: 500000,
-            printerStatusTone: AegisStatusTone.warning,
-            onLockTerminal: () {},
-            onOpenDiagnostics: () => diagTaps++,
-            onOpenSupervisorConsole: () {},
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AegisTheme.light,
+          home: Scaffold(
+            body: CashierSessionPopover(
+              anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
+              operatorName: 'Putu Wijaya',
+              operatorRole: 'CASHIER',
+              shiftLabel: 'Morning',
+              shiftStartedTimeLabel: '08:00',
+              openingFloatMinor: 500000,
+              printerStatusTone: AegisStatusTone.warning,
+              onLockTerminal: () {},
+              onOpenDiagnostics: () => diagTaps++,
+              onOpenSupervisorConsole: () {},
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Alert'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey<String>('session-status-printer')));
-    await tester.pump();
-    expect(diagTaps, 1);
+      expect(find.text('Alert'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('session-status-printer')));
+      await tester.pump();
+      expect(diagTaps, 1);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AegisTheme.light,
-        home: Scaffold(
-          body: CashierSessionPopover(
-            anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
-            operatorName: 'Putu Wijaya',
-            operatorRole: 'CASHIER',
-            shiftLabel: 'Morning',
-            shiftStartedTimeLabel: '08:00',
-            openingFloatMinor: 500000,
-            edcStatusTone: AegisStatusTone.critical,
-            onLockTerminal: () {},
-            onOpenDiagnostics: () => diagTaps++,
-            onOpenSupervisorConsole: () {},
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AegisTheme.light,
+          home: Scaffold(
+            body: CashierSessionPopover(
+              anchorRect: const Rect.fromLTWH(16, 12, 220, 48),
+              operatorName: 'Putu Wijaya',
+              operatorRole: 'CASHIER',
+              shiftLabel: 'Morning',
+              shiftStartedTimeLabel: '08:00',
+              openingFloatMinor: 500000,
+              edcStatusTone: AegisStatusTone.critical,
+              onLockTerminal: () {},
+              onOpenDiagnostics: () => diagTaps++,
+              onOpenSupervisorConsole: () {},
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Fault'), findsOneWidget);
-  });
+      expect(find.text('Fault'), findsOneWidget);
+    },
+  );
 }

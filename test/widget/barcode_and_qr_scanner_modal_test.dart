@@ -1,6 +1,5 @@
 import 'dart:async';
 
-
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
 import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
@@ -258,9 +257,7 @@ void main() {
           theme: AegisTheme.light,
           home: const Scaffold(
             body: AegisScannerErrorFallback(
-              error: MobileScannerException(
-                errorCode: MobileScannerErrorCode.permissionDenied,
-              ),
+              error: MobileScannerException(errorCode: MobileScannerErrorCode.permissionDenied),
               fallbackHint: 'Enter the badge ID manually below.',
             ),
           ),

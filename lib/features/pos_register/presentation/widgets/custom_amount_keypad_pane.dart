@@ -124,9 +124,8 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                                   '+${IdrFormatter.format(CustomAmountKeypadPane.additivePresetsMinor[i])}',
                               selected: false,
                               size: AegisFilterChipSize.compact,
-                              onSelected: (_) => cubit.addPreset(
-                                CustomAmountKeypadPane.additivePresetsMinor[i],
-                              ),
+                              onSelected: (_) =>
+                                  cubit.addPreset(CustomAmountKeypadPane.additivePresetsMinor[i]),
                             ),
                           ],
                         ],

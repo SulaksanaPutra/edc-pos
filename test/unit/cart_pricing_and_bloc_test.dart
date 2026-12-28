@@ -230,7 +230,7 @@ void main() {
     });
 
     test('formats held order IDs as YYYYMMDD + 3-digit sequence without # prefix', () {
-      final dec27Utc = DateTime.utc(2026, 12, 27, 10, 0).millisecondsSinceEpoch;
+      final dec27Utc = DateTime.utc(2026, 12, 27, 10).millisecondsSinceEpoch;
       expect(
         CartOrderBuilder.formatHeldOrderId(
           epochMs: dec27Utc,
@@ -264,7 +264,7 @@ void main() {
         '20261227100',
       );
 
-      final rolloverUtc = DateTime.utc(2026, 12, 27, 17, 0).millisecondsSinceEpoch;
+      final rolloverUtc = DateTime.utc(2026, 12, 27, 17).millisecondsSinceEpoch;
       expect(
         CartOrderBuilder.formatHeldOrderId(
           epochMs: rolloverUtc,

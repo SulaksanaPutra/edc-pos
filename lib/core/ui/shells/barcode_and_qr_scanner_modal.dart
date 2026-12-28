@@ -672,9 +672,7 @@ class AegisScannerErrorFallback extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Icon(
-                isPermissionDenied
-                    ? Icons.no_photography_outlined
-                    : Icons.videocam_off_outlined,
+                isPermissionDenied ? Icons.no_photography_outlined : Icons.videocam_off_outlined,
                 size: 32,
                 color: AegisColors.surfaceSubtle,
               ),

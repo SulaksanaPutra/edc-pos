@@ -30,7 +30,8 @@ void main(List<String> args) {
 
     if (rel ==
             'lib/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart' &&
-        !cleaned.contains('AegisSegmentedControl')) {
+        !cleaned.contains('AegisSegmentedControl') &&
+        !cleaned.contains('AegisTopStatusBar.supervisorConsole')) {
       violations.add(
         GateViolation(
           ruleId: 'UI-08',

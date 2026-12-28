@@ -19,6 +19,8 @@ import 'package:aegistill_mpos/features/boot_shift/presentation/widgets/terminal
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+part 'supervisor_refund_bounds_field.dart';
+
 /// Canonical reusable Supervisor Elevation modal (`docs/ui-contract.md` Section 3.2)
 /// reused across 01C, 05A, 05C, and 05D.
 class SupervisorElevationModal extends StatefulWidget {
@@ -49,7 +51,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
   final TextEditingController _refundController = TextEditingController();
   String _rawRefundDigits = '';
   bool _hasDetailsStep = true;
-  _ElevationStep _step = _ElevationStep.details;
+  final ValueNotifier<_ElevationStep> _step = ValueNotifier<_ElevationStep>(_ElevationStep.details);
 
   @override
   void initState() {
@@ -59,7 +61,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
         initialState.allowedReasonCodes.isNotEmpty ||
         initialState.refundBounds != null ||
         initialState.requiresVelocityReauth;
-    _step = _hasDetailsStep ? _ElevationStep.details : _ElevationStep.pin;
+    _step.value = _hasDetailsStep ? _ElevationStep.details : _ElevationStep.pin;
 
     final initialAmount = initialState.refundAmountMinor;
     if (initialAmount != null && initialAmount >= 0) {
@@ -112,19 +114,15 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
 
   @override
   void dispose() {
+    _step.dispose();
     _refundController.dispose();
     super.dispose();
   }
 
-  static String _labelForReason(StructuredReasonCode code) {
-    return switch (code) {
-      StructuredReasonCode.defectiveProduct => 'Defective Product',
-      StructuredReasonCode.customerCancellation => 'Customer Cancellation',
-      StructuredReasonCode.duplicateCharge => 'Duplicate Charge',
-      StructuredReasonCode.fraudDispute => 'Fraud Dispute',
-      StructuredReasonCode.eodVarianceApproved => 'EOD Variance Approved',
-      StructuredReasonCode.bootRecoveryDeferred => 'Boot Recovery Deferred',
-    };
+  void _handleAuthorize(SupervisorElevationCubit cubit) {
+    if (cubit.submit() != null) {
+      widget.onAuthorized?.call();
+    }
   }
 
   Widget _buildDetailsStep(SupervisorElevationCubit cubit, SupervisorElevationState state) {
@@ -201,9 +199,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           key: const ValueKey<String>('supervisor-continue-pin-btn'),
           label: 'Continue to PIN',
           isEnabled: canContinue,
-          onPressed: () {
-            setState(() => _step = _ElevationStep.pin);
-          },
+          onPressed: () => _step.value = _ElevationStep.pin,
         ),
       ],
     );
@@ -222,37 +218,10 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (selectedReason != null || refundMinor != null) ...<Widget>[
-          AegisInsetContainer(
-            key: const ValueKey<String>('supervisor-pin-summary'),
-            hasBorder: true,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AegisSpacing.md,
-              vertical: AegisSpacing.sm,
-            ),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AegisSpacing.md,
-              runSpacing: AegisSpacing.xs,
-              children: <Widget>[
-                if (selectedReason != null)
-                  Text(
-                    _labelForReason(selectedReason),
-                    style: AegisTypography.labelLg.copyWith(color: AegisColors.onSurface),
-                  ),
-                if (refundMinor != null)
-                  AegisCurrencyText(
-                    amountMinor: refundMinor,
-                    style: AegisTypography.labelLg.copyWith(color: AegisColors.onSurface),
-                  ),
-              ],
-            ),
-          ),
+          _PinStepSummary(selectedReason: selectedReason, refundMinor: refundMinor),
           const SizedBox(height: AegisSpacing.md),
         ],
-        const Center(
-          child: Text('Enter Supervisor PIN', style: AegisTypography.labelLg),
-        ),
+        const Center(child: Text('Enter Supervisor PIN', style: AegisTypography.labelLg)),
         const SizedBox(height: AegisSpacing.sm),
         Center(
           child: AegisPinDots(
@@ -278,9 +247,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                 child: AegisSecondaryButton(
                   key: const ValueKey<String>('supervisor-back-btn'),
                   label: 'Back',
-                  onPressed: () {
-                    setState(() => _step = _ElevationStep.details);
-                  },
+                  onPressed: () => _step.value = _ElevationStep.details,
                 ),
               ),
               const SizedBox(width: AegisSpacing.md),
@@ -290,12 +257,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                   key: const ValueKey<String>('supervisor-authorize-btn'),
                   label: 'Authorize Action',
                   isEnabled: state.canSubmit,
-                  onPressed: () {
-                    final result = cubit.submit();
-                    if (result != null) {
-                      widget.onAuthorized?.call();
-                    }
-                  },
+                  onPressed: () => _handleAuthorize(cubit),
                 ),
               ),
             ],
@@ -305,12 +267,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
             key: const ValueKey<String>('supervisor-authorize-btn'),
             label: 'Authorize Action',
             isEnabled: state.canSubmit,
-            onPressed: () {
-              final result = cubit.submit();
-              if (result != null) {
-                widget.onAuthorized?.call();
-              }
-            },
+            onPressed: () => _handleAuthorize(cubit),
           ),
       ],
     );
@@ -333,72 +290,16 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                       terminalId: widget.terminalId,
                       onScanSupervisorOverrideQr: widget.onScanSupervisorOverrideQr,
                     )
-                  : _step == _ElevationStep.details
-                  ? _buildDetailsStep(cubit, state)
-                  : _buildPinStep(cubit, lockoutState, state),
+                  : ValueListenableBuilder<_ElevationStep>(
+                      valueListenable: _step,
+                      builder: (context, step, _) => step == _ElevationStep.details
+                          ? _buildDetailsStep(cubit, state)
+                          : _buildPinStep(cubit, lockoutState, state),
+                    ),
             );
           },
         );
       },
-    );
-  }
-}
-
-class _RefundBoundsField extends StatelessWidget {
-  const _RefundBoundsField({
-    required this.bounds,
-    required this.controller,
-    this.errorText,
-  });
-
-  final SupervisorRefundBounds bounds;
-  final TextEditingController controller;
-  final String? errorText;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AegisSpacing.xs,
-          runSpacing: AegisSpacing.xs,
-          children: <Widget>[
-            const Text('Refund Amount (IDR)', style: AegisTypography.labelLg),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  'Max ',
-                  style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
-                ),
-                AegisCurrencyText(
-                  amountMinor: bounds.maxRefundableMinor,
-                  style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: AegisSpacing.xs),
-        TextField(
-          key: const ValueKey<String>('supervisor-refund-input'),
-          controller: controller,
-          readOnly: true,
-          keyboardType: TextInputType.none,
-          enableInteractiveSelection: false,
-          showCursor: false,
-          scrollPadding: const EdgeInsets.only(bottom: 96),
-          decoration: InputDecoration(
-            prefixText: 'Rp ',
-            errorText: errorText,
-            border: const OutlineInputBorder(borderRadius: AegisRadii.controlRadius),
-            isDense: true,
-          ),
-        ),
-      ],
     );
   }
 }

@@ -62,7 +62,9 @@ void main() {
         expect(find.text('Refunding'), findsOneWidget);
         expect(find.text('Second Payment Declined'), findsOneWidget);
         expect(
-          find.text('Insufficient Funds. Cancelling the first payment so the customer is not charged.'),
+          find.text(
+            'Insufficient Funds. Cancelling the first payment so the customer is not charged.',
+          ),
           findsOneWidget,
         );
         expect(find.text('First Payment · QRIS'), findsOneWidget);
@@ -140,14 +142,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
-      findsWidgets,
-    );
+    expect(find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop), findsWidgets);
     expect(find.text('Needs Review'), findsOneWidget);
     expect(find.text('Second Payment Declined'), findsOneWidget);
     expect(
-      find.text('Card Declined. Could not cancel automatically. Please ask a supervisor to review.'),
+      find.text(
+        'Card Declined. Could not cancel automatically. Please ask a supervisor to review.',
+      ),
       findsOneWidget,
     );
     expect(find.text('First Payment · EDC Card'), findsOneWidget);

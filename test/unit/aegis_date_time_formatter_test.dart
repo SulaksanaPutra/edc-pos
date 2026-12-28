@@ -37,10 +37,7 @@ void main() {
 
     test('formats UTC+0 as UTC', () {
       expect(
-        AegisDateTimeFormatter.formatServerTimestamp(
-          sampleEpochMs,
-          offsetOverride: Duration.zero,
-        ),
+        AegisDateTimeFormatter.formatServerTimestamp(sampleEpochMs, offsetOverride: Duration.zero),
         equals('24 Dec 2024, 00:26 UTC'),
       );
     });
@@ -74,7 +71,7 @@ void main() {
     });
 
     test('handles midnight and year/month rollovers cleanly', () {
-      final newYearEveUtc = DateTime.utc(2024, 12, 31, 17, 0);
+      final newYearEveUtc = DateTime.utc(2024, 12, 31, 17);
       expect(
         AegisDateTimeFormatter.formatServerTimestamp(
           newYearEveUtc.millisecondsSinceEpoch,
@@ -95,10 +92,7 @@ void main() {
 
     test('formatServerTimestamp without override produces d MMM yyyy, HH:mm <TZ>', () {
       final formatted = AegisDateTimeFormatter.formatServerTimestamp(sampleEpochMs);
-      expect(
-        formatted,
-        matches(RegExp(r'^\d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} .+$')),
-      );
+      expect(formatted, matches(RegExp(r'^\d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} .+$')));
       expect(formatted, isNot(equals('2024-12-24 00:26:40 UTC')));
     });
   });
@@ -107,10 +101,7 @@ void main() {
     test('formats DateTime directly with explicit offset', () {
       final dt = DateTime.utc(2025, 7, 4, 15, 5);
       expect(
-        AegisDateTimeFormatter.formatDateTime(
-          dt,
-          offsetOverride: const Duration(hours: 7),
-        ),
+        AegisDateTimeFormatter.formatDateTime(dt, offsetOverride: const Duration(hours: 7)),
         equals('4 Jul 2025, 22:05 WIB'),
       );
     });
@@ -123,17 +114,11 @@ void main() {
       expect(AegisDateTimeFormatter.resolveTimeZoneLabel(const Duration(hours: 9)), 'WIT');
       expect(AegisDateTimeFormatter.resolveTimeZoneLabel(Duration.zero), 'UTC');
       expect(
-        AegisDateTimeFormatter.resolveTimeZoneLabel(
-          const Duration(hours: 2),
-          timeZoneName: 'CEST',
-        ),
+        AegisDateTimeFormatter.resolveTimeZoneLabel(const Duration(hours: 2), timeZoneName: 'CEST'),
         'CEST',
       );
       expect(
-        AegisDateTimeFormatter.resolveTimeZoneLabel(
-          const Duration(hours: 3),
-          timeZoneName: '   ',
-        ),
+        AegisDateTimeFormatter.resolveTimeZoneLabel(const Duration(hours: 3), timeZoneName: '   '),
         'UTC+3',
       );
     });

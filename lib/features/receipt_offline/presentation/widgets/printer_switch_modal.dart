@@ -49,12 +49,12 @@ class PrinterSwitchModal extends StatelessWidget {
                   ],
                 ),
               )
-            else if (errorMessage != null && errorMessage!.isNotEmpty) ...<Widget>[
+            else if (errorMessage case final message? when message.isNotEmpty) ...<Widget>[
               AegisCalloutBanner(
                 key: const ValueKey<String>('printer-switch-error'),
                 tone: AegisCalloutTone.warning,
                 title: 'Unable to load printers',
-                message: errorMessage,
+                message: message,
                 isLiveRegion: true,
               ),
               if (onRetry != null) ...<Widget>[
@@ -77,63 +77,63 @@ class PrinterSwitchModal extends StatelessWidget {
               )
             else
               for (final printer in printers) ...<Widget>[
-              AegisInsetContainer(
-                key: ValueKey<String>('printer-row-${printer.id}'),
-                hasBorder: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            printer.name,
-                            style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: printer.isConnected && printer.hasPaper
-                                ? AegisColors.successContainer
-                                : AegisColors.warningContainer,
-                            borderRadius: AegisRadii.pillRadius,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AegisSpacing.sm,
-                              vertical: AegisSpacing.xs,
-                            ),
+                AegisInsetContainer(
+                  key: ValueKey<String>('printer-row-${printer.id}'),
+                  hasBorder: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(
                             child: Text(
-                              !printer.isConnected
-                                  ? 'Offline'
-                                  : (!printer.hasPaper ? 'Paper Out' : 'Ready'),
-                              style: AegisTypography.labelSm.copyWith(
-                                color: printer.isConnected && printer.hasPaper
-                                    ? AegisColors.onSuccessContainer
-                                    : AegisColors.onWarningContainer,
+                              printer.name,
+                              style: AegisTypography.titleMd.copyWith(color: AegisColors.onSurface),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: printer.isConnected && printer.hasPaper
+                                  ? AegisColors.successContainer
+                                  : AegisColors.warningContainer,
+                              borderRadius: AegisRadii.pillRadius,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AegisSpacing.sm,
+                                vertical: AegisSpacing.xs,
+                              ),
+                              child: Text(
+                                !printer.isConnected
+                                    ? 'Offline'
+                                    : (!printer.hasPaper ? 'Paper Out' : 'Ready'),
+                                style: AegisTypography.labelSm.copyWith(
+                                  color: printer.isConnected && printer.hasPaper
+                                      ? AegisColors.onSuccessContainer
+                                      : AegisColors.onWarningContainer,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AegisSpacing.sm),
-                    AegisPrimaryButton(
-                      key: ValueKey<String>('printer-select-${printer.id}'),
-                      label: printer.isActive
-                          ? 'Active · Reprint Duplicate'
-                          : 'Switch & Reprint Duplicate',
-                      onPressed: printer.isConnected && printer.hasPaper
-                          ? () => onSelectAndReprint(printer.id)
-                          : null,
-                    ),
-                  ],
+                        ],
+                      ),
+                      const SizedBox(height: AegisSpacing.sm),
+                      AegisPrimaryButton(
+                        key: ValueKey<String>('printer-select-${printer.id}'),
+                        label: printer.isActive
+                            ? 'Active · Reprint Duplicate'
+                            : 'Switch & Reprint Duplicate',
+                        onPressed: printer.isConnected && printer.hasPaper
+                            ? () => onSelectAndReprint(printer.id)
+                            : null,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AegisSpacing.sm),
-            ],
+                const SizedBox(height: AegisSpacing.sm),
+              ],
           ],
         ),
       ),

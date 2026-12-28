@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:aegistill_mpos/core/theme/aegistill_theme.dart';
 import 'package:aegistill_mpos/core/theme/aegistill_tokens.dart';
 import 'package:aegistill_mpos/core/time/fake_dual_clock.dart';
-import 'package:aegistill_mpos/core/ui/overlays/aegis_modal_sheet.dart';
 import 'package:aegistill_mpos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:aegistill_mpos/core/utils/session_context.dart';
 import 'package:aegistill_mpos/domain/entities/catalog_item.dart';
@@ -257,9 +256,7 @@ Future<void> _capture(
         .widgetList<ErrorWidget>(find.byType(ErrorWidget))
         .map((w) => w.message)
         .toList(growable: false);
-    fatalErrors.add(
-      'ErrorWidget rendered in widget tree: ${errorWidgets.join(' | ')}',
-    );
+    fatalErrors.add('ErrorWidget rendered in widget tree: ${errorWidgets.join(' | ')}');
   }
 
   if (fatalErrors.isNotEmpty) {

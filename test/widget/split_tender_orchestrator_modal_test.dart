@@ -212,7 +212,9 @@ void main() {
 
         // Verify tablet two-column layout places totals & splits on right (#203)
         if (viewport.width >= 900) {
-          final selectorRect = tester.getRect(find.byKey(const ValueKey<String>('add-tender-cash')));
+          final selectorRect = tester.getRect(
+            find.byKey(const ValueKey<String>('add-tender-cash')),
+          );
           final totalsRect = tester.getRect(
             find.byKey(const ValueKey<String>('split-remaining-amount')),
           );

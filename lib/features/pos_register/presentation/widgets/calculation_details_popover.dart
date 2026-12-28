@@ -103,11 +103,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
           ],
           _CalcRow(label: 'Tax (11%)', amountMinor: state.taxMinor),
           if (state.cashRoundingMinor != 0)
-            _CalcRow(
-              label: 'Rounding',
-              amountMinor: state.cashRoundingMinor,
-              showSign: true,
-            ),
+            _CalcRow(label: 'Rounding', amountMinor: state.cashRoundingMinor, showSign: true),
           if (serviceFeeMinor != 0)
             const _CalcRow(label: 'Service Fee', amountMinor: serviceFeeMinor),
         ];
@@ -145,10 +141,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                         ),
                         onPressed: () => _showCoaNotifier.value = !expanded,
                         icon: Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
-                        label: const Text(
-                          'Account Details',
-                          style: AegisTypography.labelLg,
-                        ),
+                        label: const Text('Account Details', style: AegisTypography.labelLg),
                       ),
                       if (expanded) ...<Widget>[
                         const SizedBox(height: AegisSpacing.xs),

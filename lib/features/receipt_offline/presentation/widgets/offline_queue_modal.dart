@@ -70,9 +70,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                         Text(
                           '${widget.queuedCount} / 10',
                           key: const ValueKey<String>('offline-kpi-count'),
-                          style: AegisTypography.headlineMd.copyWith(
-                            color: AegisColors.onSurface,
-                          ),
+                          style: AegisTypography.headlineMd.copyWith(color: AegisColors.onSurface),
                         ),
                       ],
                     ),
@@ -99,9 +97,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                           amountMinor: widget.aggregateExposureMinor,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AegisTypography.headlineMd.copyWith(
-                            color: AegisColors.onSurface,
-                          ),
+                          style: AegisTypography.headlineMd.copyWith(color: AegisColors.onSurface),
                         ),
                       ],
                     ),

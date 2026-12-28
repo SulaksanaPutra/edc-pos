@@ -124,102 +124,87 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               )
             : null;
 
-        final methodSelector = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              'Add Payment Method',
-              style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
-            ),
+        final methodChips = <Widget>[
+          Text(
+            'Add Payment Method',
+            style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
+          ),
+          const SizedBox(height: AegisSpacing.xs),
+          Wrap(
+            spacing: AegisSpacing.xs,
+            runSpacing: AegisSpacing.xs,
+            children: <Widget>[
+              _TenderChip(
+                key: const ValueKey<String>('add-tender-cash'),
+                label: '+ Cash',
+                enabled: state.railAvailability[TenderType.cash]?.isAvailable ?? true,
+                onTap: () => bloc.add(const TenderLegAdded(TenderType.cash)),
+              ),
+              _TenderChip(
+                key: const ValueKey<String>('add-tender-qris'),
+                label: '+ QRIS',
+                enabled:
+                    state.isOnline &&
+                    (state.railAvailability[TenderType.qris]?.isAvailable ?? true),
+                onTap: () => bloc.add(const TenderLegAdded(TenderType.qris)),
+              ),
+              _TenderChip(
+                key: const ValueKey<String>('add-tender-edc'),
+                label: '+ EDC Card',
+                enabled: state.railAvailability[TenderType.edcCard]?.isAvailable ?? true,
+                onTap: () => bloc.add(const TenderLegAdded(TenderType.edcCard)),
+              ),
+              _TenderChip(
+                key: const ValueKey<String>('add-tender-loyalty'),
+                label: '+ Loyalty Points',
+                enabled:
+                    state.isOnline &&
+                    (state.railAvailability[TenderType.loyaltyWallet]?.isAvailable ?? true),
+                onTap: () => bloc.add(const TenderLegAdded(TenderType.loyaltyWallet)),
+              ),
+              AegisSecondaryButton(
+                key: const ValueKey<String>('split-evenly-btn'),
+                label: 'Split Evenly',
+                onPressed: state.legs.length >= 2
+                    ? () => bloc.add(const SplitEvenlyRequested())
+                    : null,
+              ),
+            ],
+          ),
+          if (!state.isOnline) ...<Widget>[
             const SizedBox(height: AegisSpacing.xs),
-            Wrap(
-              spacing: AegisSpacing.xs,
-              runSpacing: AegisSpacing.xs,
-              children: <Widget>[
-                _TenderChip(
-                  key: const ValueKey<String>('add-tender-cash'),
-                  label: '+ Cash',
-                  enabled: state.railAvailability[TenderType.cash]?.isAvailable ?? true,
-                  onTap: () => bloc.add(const TenderLegAdded(TenderType.cash)),
-                ),
-                _TenderChip(
-                  key: const ValueKey<String>('add-tender-qris'),
-                  label: '+ QRIS',
-                  enabled:
-                      state.isOnline &&
-                      (state.railAvailability[TenderType.qris]?.isAvailable ?? true),
-                  onTap: () => bloc.add(const TenderLegAdded(TenderType.qris)),
-                ),
-                _TenderChip(
-                  key: const ValueKey<String>('add-tender-edc'),
-                  label: '+ EDC Card',
-                  enabled: state.railAvailability[TenderType.edcCard]?.isAvailable ?? true,
-                  onTap: () => bloc.add(const TenderLegAdded(TenderType.edcCard)),
-                ),
-                _TenderChip(
-                  key: const ValueKey<String>('add-tender-loyalty'),
-                  label: '+ Loyalty Points',
-                  enabled:
-                      state.isOnline &&
-                      (state.railAvailability[TenderType.loyaltyWallet]?.isAvailable ?? true),
-                  onTap: () => bloc.add(const TenderLegAdded(TenderType.loyaltyWallet)),
-                ),
-                AegisSecondaryButton(
-                  key: const ValueKey<String>('split-evenly-btn'),
-                  label: 'Split Evenly',
-                  onPressed: state.legs.length >= 2
-                      ? () => bloc.add(const SplitEvenlyRequested())
-                      : null,
-                ),
-              ],
+            Text(
+              'Offline Mode: QRIS and Loyalty Points are unavailable.',
+              key: const ValueKey<String>('split-offline-caption'),
+              style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
             ),
-            if (!state.isOnline) ...<Widget>[
-              const SizedBox(height: AegisSpacing.xs),
-              Text(
-                'Offline Mode: QRIS and Loyalty Points are unavailable.',
-                key: const ValueKey<String>('split-offline-caption'),
-                style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
-              ),
-            ],
-            if (edcOfflineBanner != null) ...<Widget>[
-              const SizedBox(height: AegisSpacing.sm),
-              edcOfflineBanner,
-            ],
           ],
-        );
+        ];
 
-        final splitsAndTotals = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            totalsSummary,
-            if (state.legs.isNotEmpty) const SizedBox(height: AegisSpacing.md),
-            for (var index = 0; index < state.legs.length; index++) ...<Widget>[
-              if (index > 0) const SizedBox(height: AegisSpacing.sm),
-              _SplitLegCard(
-                leg: state.legs[index],
-                title: 'Payment ${index + 1} · ${_labelForTender(state.legs[index].tenderType)}',
-                isUnavailable:
-                    !(state.railAvailability[state.legs[index].tenderType]?.isAvailable ?? true),
-                onAmountChanged: (amount) => bloc.add(
-                  TenderLegAmountChanged(legId: state.legs[index].id, amountMinor: amount),
-                ),
-                onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
+        final legListAndAction = <Widget>[
+          if (state.legs.isNotEmpty) const SizedBox(height: AegisSpacing.md),
+          for (var index = 0; index < state.legs.length; index++) ...<Widget>[
+            if (index > 0) const SizedBox(height: AegisSpacing.sm),
+            _SplitLegCard(
+              leg: state.legs[index],
+              title: 'Payment ${index + 1} · ${_labelForTender(state.legs[index].tenderType)}',
+              isUnavailable:
+                  !(state.railAvailability[state.legs[index].tenderType]?.isAvailable ?? true),
+              onAmountChanged: (amount) => bloc.add(
+                TenderLegAmountChanged(legId: state.legs[index].id, amountMinor: amount),
               ),
-            ],
-            const SizedBox(height: AegisSpacing.md),
-            AegisPrimaryButton(
-              key: const ValueKey<String>('split-lock-and-pay-btn'),
-              label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
-              isEnabled: canLockSplit,
-              enableTapGuard: false,
-              onPressed: canLockSplit
-                  ? () => bloc.add(const ConfirmAndLockOrderRequested())
-                  : null,
+              onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
             ),
           ],
-        );
+          const SizedBox(height: AegisSpacing.md),
+          AegisPrimaryButton(
+            key: const ValueKey<String>('split-lock-and-pay-btn'),
+            label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
+            isEnabled: canLockSplit,
+            enableTapGuard: false,
+            onPressed: canLockSplit ? () => bloc.add(const ConfirmAndLockOrderRequested()) : null,
+          ),
+        ];
 
         return AegisModalSheet(
           maxWidth: 820,
@@ -229,9 +214,29 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Expanded(flex: 5, child: methodSelector),
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          ...methodChips,
+                          if (edcOfflineBanner != null) ...<Widget>[
+                            const SizedBox(height: AegisSpacing.sm),
+                            edcOfflineBanner,
+                          ],
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: AegisSpacing.xl),
-                    Expanded(flex: 6, child: splitsAndTotals),
+                    Expanded(
+                      flex: 6,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[totalsSummary, ...legListAndAction],
+                      ),
+                    ),
                   ],
                 )
               : Column(
@@ -244,87 +249,8 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                       edcOfflineBanner,
                     ],
                     const SizedBox(height: AegisSpacing.md),
-                    Text(
-                      'Add Payment Method',
-                      style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: AegisSpacing.xs),
-                    Wrap(
-                      spacing: AegisSpacing.xs,
-                      runSpacing: AegisSpacing.xs,
-                      children: <Widget>[
-                        _TenderChip(
-                          key: const ValueKey<String>('add-tender-cash'),
-                          label: '+ Cash',
-                          enabled: state.railAvailability[TenderType.cash]?.isAvailable ?? true,
-                          onTap: () => bloc.add(const TenderLegAdded(TenderType.cash)),
-                        ),
-                        _TenderChip(
-                          key: const ValueKey<String>('add-tender-qris'),
-                          label: '+ QRIS',
-                          enabled:
-                              state.isOnline &&
-                              (state.railAvailability[TenderType.qris]?.isAvailable ?? true),
-                          onTap: () => bloc.add(const TenderLegAdded(TenderType.qris)),
-                        ),
-                        _TenderChip(
-                          key: const ValueKey<String>('add-tender-edc'),
-                          label: '+ EDC Card',
-                          enabled: state.railAvailability[TenderType.edcCard]?.isAvailable ?? true,
-                          onTap: () => bloc.add(const TenderLegAdded(TenderType.edcCard)),
-                        ),
-                        _TenderChip(
-                          key: const ValueKey<String>('add-tender-loyalty'),
-                          label: '+ Loyalty Points',
-                          enabled:
-                              state.isOnline &&
-                              (state.railAvailability[TenderType.loyaltyWallet]?.isAvailable ??
-                                  true),
-                          onTap: () => bloc.add(const TenderLegAdded(TenderType.loyaltyWallet)),
-                        ),
-                        AegisSecondaryButton(
-                          key: const ValueKey<String>('split-evenly-btn'),
-                          label: 'Split Evenly',
-                          onPressed: state.legs.length >= 2
-                              ? () => bloc.add(const SplitEvenlyRequested())
-                              : null,
-                        ),
-                      ],
-                    ),
-                    if (!state.isOnline) ...<Widget>[
-                      const SizedBox(height: AegisSpacing.xs),
-                      Text(
-                        'Offline Mode: QRIS and Loyalty Points are unavailable.',
-                        key: const ValueKey<String>('split-offline-caption'),
-                        style: AegisTypography.labelMd.copyWith(color: AegisColors.onSurface),
-                      ),
-                    ],
-                    if (state.legs.isNotEmpty) const SizedBox(height: AegisSpacing.md),
-                    for (var index = 0; index < state.legs.length; index++) ...<Widget>[
-                      if (index > 0) const SizedBox(height: AegisSpacing.sm),
-                      _SplitLegCard(
-                        leg: state.legs[index],
-                        title:
-                            'Payment ${index + 1} · ${_labelForTender(state.legs[index].tenderType)}',
-                        isUnavailable:
-                            !(state.railAvailability[state.legs[index].tenderType]?.isAvailable ??
-                                true),
-                        onAmountChanged: (amount) => bloc.add(
-                          TenderLegAmountChanged(legId: state.legs[index].id, amountMinor: amount),
-                        ),
-                        onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
-                      ),
-                    ],
-                    const SizedBox(height: AegisSpacing.md),
-                    AegisPrimaryButton(
-                      key: const ValueKey<String>('split-lock-and-pay-btn'),
-                      label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
-                      isEnabled: canLockSplit,
-                      enableTapGuard: false,
-                      onPressed: canLockSplit
-                          ? () => bloc.add(const ConfirmAndLockOrderRequested())
-                          : null,
-                    ),
+                    ...methodChips,
+                    ...legListAndAction,
                   ],
                 ),
         );

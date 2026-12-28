@@ -25,14 +25,12 @@ class _SplitLegCardState extends State<_SplitLegCard> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   String _rawDigits = '0';
-  bool _isFocused = false;
 
   @override
   void initState() {
     super.initState();
     _rawDigits = widget.leg.amountMinor >= 0 ? widget.leg.amountMinor.toString() : '0';
     _syncController();
-    _focusNode.addListener(_onFocusChanged);
   }
 
   String _formatDigits(String rawDigits) {
@@ -52,13 +50,6 @@ class _SplitLegCardState extends State<_SplitLegCard> {
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),
     );
-  }
-
-  void _onFocusChanged() {
-    if (!mounted) {
-      return;
-    }
-    setState(() => _isFocused = _focusNode.hasFocus);
   }
 
   void _appendDigits(String digits) {
@@ -93,9 +84,7 @@ class _SplitLegCardState extends State<_SplitLegCard> {
 
   @override
   void dispose() {
-    _focusNode
-      ..removeListener(_onFocusChanged)
-      ..dispose();
+    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -137,20 +126,32 @@ class _SplitLegCardState extends State<_SplitLegCard> {
             scrollPadding: const EdgeInsets.only(bottom: 96),
             decoration: const InputDecoration(labelText: 'Amount', prefixText: 'Rp '),
           ),
-          if (_isFocused) ...<Widget>[
-            const SizedBox(height: AegisSpacing.sm),
-            AegisNumericKeypad(
-              mode: AegisKeypadMode.currencyGrid,
-              spacing: AegisSpacing.xs,
-              onDigitPressed: _appendDigits,
-              onBackspace: _backspace,
-            ),
-            const SizedBox(height: AegisSpacing.xs),
-            Align(
-              alignment: Alignment.centerRight,
-              child: AegisSecondaryButton(label: 'Done', onPressed: _focusNode.unfocus),
-            ),
-          ],
+          ListenableBuilder(
+            listenable: _focusNode,
+            builder: (context, _) {
+              if (!_focusNode.hasFocus) {
+                return const SizedBox.shrink();
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const SizedBox(height: AegisSpacing.sm),
+                  AegisNumericKeypad(
+                    mode: AegisKeypadMode.currencyGrid,
+                    spacing: AegisSpacing.xs,
+                    onDigitPressed: _appendDigits,
+                    onBackspace: _backspace,
+                  ),
+                  const SizedBox(height: AegisSpacing.xs),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: AegisSecondaryButton(label: 'Done', onPressed: _focusNode.unfocus),
+                  ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );

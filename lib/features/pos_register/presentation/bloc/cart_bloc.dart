@@ -52,14 +52,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final datePrefix = CartOrderBuilder.formatHeldOrderDatePrefix(epochMs: nowMs);
     var maxSeq = _heldOrderSequenceDate == datePrefix ? _heldOrderSequence : 0;
     for (final order in existingHeldOrders) {
-      final cleaned = order.receiptNumber.startsWith('#')
-          ? order.receiptNumber.substring(1)
-          : order.receiptNumber;
+      final cleaned = order.receiptNumber.replaceFirst(RegExp('^#'), '');
       if (cleaned.startsWith(datePrefix) && cleaned.length > datePrefix.length) {
         final parsed = int.tryParse(cleaned.substring(datePrefix.length));
-        if (parsed != null && parsed > maxSeq) {
-          maxSeq = parsed;
-        }
+        if (parsed != null && parsed > maxSeq) maxSeq = parsed;
       }
     }
     final next = maxSeq + 1;
@@ -85,13 +81,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   Future<void> _syncHeldOrders(int count) async {
-    if (isClosed) {
-      return;
-    }
+    if (isClosed) return;
     final orders = await _heldOrderRepo.getHeldOrders(shiftId);
-    if (!isClosed) {
-      add(CartHeldOrdersCountUpdated(count: count, heldOrders: orders));
-    }
+    if (!isClosed) add(CartHeldOrdersCountUpdated(count: count, heldOrders: orders));
   }
 
   void _onHeldOrdersCountUpdated(CartHeldOrdersCountUpdated event, Emitter<CartState> emit) {
@@ -143,9 +135,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   void _onItemIncremented(CartItemIncremented event, Emitter<CartState> emit) {
     final index = state.items.indexWhere((line) => line.id == event.lineItemId);
-    if (index < 0) {
-      return;
-    }
+    if (index < 0) return;
     final updated = List<CartLineItem>.of(state.items);
     updated[index] = updated[index].copyWith(quantity: updated[index].quantity + 1);
     _emitRecalculated(emit, items: updated);
@@ -153,9 +143,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   void _onItemDecremented(CartItemDecremented event, Emitter<CartState> emit) {
     final index = state.items.indexWhere((line) => line.id == event.lineItemId);
-    if (index < 0) {
-      return;
-    }
+    if (index < 0) return;
     final updated = List<CartLineItem>.of(state.items);
     final current = updated[index];
     if (current.quantity <= 1) {
@@ -244,11 +232,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       parkCurrentLineItems: parkLineItems,
     );
     if (isClosed) return;
-    if (isClosed) return;
-    if (isClosed) return;
-    if (isClosed) return;
-    if (isClosed) return;
-    if (isClosed) return;
     if (snapshot == null) {
       emit(state.copyWith(errorMessage: 'Held order not found.'));
       return;
@@ -292,11 +275,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       orderId: event.heldOrderId,
       nowServerMs: _clock.serverSyncedMs,
     );
-    if (isClosed) return;
-    if (isClosed) return;
-    if (isClosed) return;
-    if (isClosed) return;
-    if (isClosed) return;
     if (isClosed) return;
     if (!discarded) {
       emit(state.copyWith(errorMessage: 'Held order not found.'));

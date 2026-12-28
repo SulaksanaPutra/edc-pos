@@ -14,11 +14,7 @@ void main(List<String> args) {
   }
 
   const allowedTopDirs = {'features', 'domain', 'ports', 'adapters', 'core'};
-  const allowedTopFiles = {
-    'main.dart',
-    'main_staging.dart',
-    'main_production.dart',
-  };
+  const allowedTopFiles = {'main.dart', 'main_staging.dart', 'main_production.dart'};
   const allowedSlices = {
     'boot_shift',
     'pos_register',
@@ -29,59 +25,23 @@ void main(List<String> args) {
   };
   const allowedSliceDirs = {'application', 'presentation'};
   const allowedPresentationDirs = {'bloc', 'screens', 'widgets'};
-  const allowedAdapterDirs = {
-    'database',
-    'gateway',
-    'edc',
-    'printer',
-    'security',
-  };
-  const allowedDomainDirs = {
-    'entities',
-    'value_objects',
-    'enums',
-    'financial',
-    'fsm',
-    'ledger',
-  };
-  const allowedCoreDirs = {
-    'ui',
-    'theme',
-    'utils',
-    'constants',
-    'time',
-    'errors',
-    'di',
-    'routing',
-  };
+  const allowedAdapterDirs = {'database', 'gateway', 'edc', 'printer', 'security'};
+  const allowedDomainDirs = {'entities', 'value_objects', 'enums', 'financial', 'fsm', 'ledger'};
+  const allowedCoreDirs = {'ui', 'theme', 'utils', 'constants', 'time', 'errors', 'di', 'routing'};
 
   void addViolation(String file, int line, String message) {
-    violations.add(
-      GateViolation(
-        ruleId: 'ARCH-09',
-        file: file,
-        line: line,
-        message: message,
-      ),
-    );
+    violations.add(GateViolation(ruleId: 'ARCH-09', file: file, line: line, message: message));
   }
 
-  String baseName(FileSystemEntity entity) =>
-      normalizePath(entity.path).split('/').last;
+  String baseName(FileSystemEntity entity) => normalizePath(entity.path).split('/').last;
 
   List<FileSystemEntity> sortedChildren(Directory dir) {
     final items = dir.listSync(followLinks: false);
-    items.sort(
-      (a, b) => normalizePath(a.path).compareTo(normalizePath(b.path)),
-    );
+    items.sort((a, b) => normalizePath(a.path).compareTo(normalizePath(b.path)));
     return items;
   }
 
-  void checkSubdirAllowlist(
-    String relDir,
-    Set<String> allowedDirs,
-    String label,
-  ) {
+  void checkSubdirAllowlist(String relDir, Set<String> allowedDirs, String label) {
     final dir = Directory('$root/$relDir');
     if (!dir.existsSync()) return;
     for (final entity in sortedChildren(dir)) {
@@ -132,11 +92,7 @@ void main(List<String> args) {
       final sliceName = baseName(slice);
       final sliceRel = toRelativePath(root, slice.path);
       if (slice is File) {
-        addViolation(
-          sliceRel,
-          1,
-          'Loose file is not allowed directly in lib/features/',
-        );
+        addViolation(sliceRel, 1, 'Loose file is not allowed directly in lib/features/');
         continue;
       }
       if (slice is! Directory) continue;
@@ -153,13 +109,8 @@ void main(List<String> args) {
         final childName = baseName(child);
         final childRel = toRelativePath(root, child.path);
         if (child is File) {
-          addViolation(
-            childRel,
-            1,
-            'Loose file is not allowed directly in $sliceRel/',
-          );
-        } else if (child is Directory &&
-            !allowedSliceDirs.contains(childName)) {
+          addViolation(childRel, 1, 'Loose file is not allowed directly in $sliceRel/');
+        } else if (child is Directory && !allowedSliceDirs.contains(childName)) {
           addViolation(
             childRel,
             1,
@@ -174,13 +125,8 @@ void main(List<String> args) {
           final pName = baseName(pChild);
           final pRel = toRelativePath(root, pChild.path);
           if (pChild is File) {
-            addViolation(
-              pRel,
-              1,
-              'Loose file is not allowed directly in $sliceRel/presentation/',
-            );
-          } else if (pChild is Directory &&
-              !allowedPresentationDirs.contains(pName)) {
+            addViolation(pRel, 1, 'Loose file is not allowed directly in $sliceRel/presentation/');
+          } else if (pChild is Directory && !allowedPresentationDirs.contains(pName)) {
             addViolation(
               pRel,
               1,
@@ -238,11 +184,7 @@ void main(List<String> args) {
     final rel = toRelativePath(root, file.path);
     final code = stripCommentsAndStrings(file.readAsStringSync());
     if (!abstractDeclRx.hasMatch(code)) {
-      addViolation(
-        rel,
-        1,
-        'Port file must declare at least one abstract class/interface',
-      );
+      addViolation(rel, 1, 'Port file must declare at least one abstract class/interface');
     }
     for (final m in concreteImplRx.allMatches(code)) {
       final className = m.group(1)!;
