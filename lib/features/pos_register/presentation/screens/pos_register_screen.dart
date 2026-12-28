@@ -220,7 +220,7 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    'Welcome to $resolvedStore · Self-Checkout',
+                    'Welcome to $resolvedStore',
                     style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

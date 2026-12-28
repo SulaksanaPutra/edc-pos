@@ -23,6 +23,7 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
@@ -79,6 +80,7 @@ import 'package:pos/features/pos_register/presentation/widgets/cashier_session_p
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
+import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
@@ -2324,5 +2326,107 @@ void main() {
       ),
     );
     await _capture(tester, kLedgerEmpty, 'screenshots/chaos/ledger_live_viewer_empty.png');
+  });
+
+  testWidgets('8. Self-Checkout', (tester) async {
+    _setViewport(tester, _tabletSize);
+
+    final wal = _MockWalRepository();
+    when(wal.getActiveCatalogCategories).thenAnswer(
+      (_) async => const <ProductCategory>[
+        ProductCategory(id: 'cat-bev', name: 'Beverages'),
+        ProductCategory(id: 'cat-pst', name: 'Pastries'),
+        ProductCategory(id: 'cat-mrc', name: 'Beans & Merch'),
+      ],
+    );
+    when(wal.getActiveCatalogItems).thenAnswer((_) async => _seedCatalog);
+    final heldRepo = _FakeHeldOrderRepo();
+    final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
+    final cartBloc = CartBloc(
+      heldOrderDao: heldRepo,
+      clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+      shiftId: 'shift-001',
+      operatorId: _seedCashier.id,
+    )..add(const CartStarted());
+
+    cartBloc
+      ..add(CartItemAdded(_seedCatalog[0]))
+      ..add(CartItemAdded(_seedCatalog[1]));
+
+    final kSelfCheckout = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kSelfCheckout,
+        child: MultiBlocProvider(
+          providers: <BlocProvider<dynamic>>[
+            BlocProvider<CatalogBloc>.value(value: catalogBloc),
+            BlocProvider<CartBloc>.value(value: cartBloc),
+            BlocProvider<CustomAmountKeypadCubit>(create: (_) => CustomAmountKeypadCubit()),
+          ],
+          child: PosRegisterScreen(
+            storeName: 'Dummy Store',
+            registerLabel: 'Kiosk 01',
+            cashierShortName: 'Self-Checkout',
+            orderNumber: '20261201042',
+            accessMode: AccessMode.selfCheckout,
+            onRequestAssistance: () {},
+            onStaffLogin: () {},
+            onScanBarcode: () {},
+            onTaxInfoPressed: () {},
+            onHoldOrder: () {},
+            onSplitPayment: () {},
+            onCharge: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _capture(
+      tester,
+      kSelfCheckout,
+      'screenshots/self_checkout/self_checkout_register_default.png',
+    );
+    addTearDown(() async {
+      await cartBloc.close();
+      await catalogBloc.close();
+      await heldRepo.dispose();
+    });
+
+    final kAssistDefault = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kAssistDefault,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: Center(
+            child: SelfCheckoutAssistanceModal(
+              onRequestHelp: (_) {},
+              onAttendantUnlock: () {},
+              onCancel: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kAssistDefault, 'screenshots/self_checkout/self_checkout_assistance_default.png');
+
+    final kAssistSent = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kAssistSent,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: Center(
+            child: SelfCheckoutAssistanceModal(
+              initialRequested: true,
+              onRequestHelp: (_) {},
+              onAttendantUnlock: () {},
+              onCancel: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kAssistSent, 'screenshots/self_checkout/self_checkout_assistance_requested.png');
   });
 }
