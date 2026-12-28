@@ -81,11 +81,11 @@ class IconBadge extends StatelessWidget {
 
   double _iconSizeForSize(IconBadgeSize value) {
     return switch (value) {
-      IconBadgeSize.sm => 18,
-      IconBadgeSize.md => 22,
-      IconBadgeSize.lg => 24,
-      IconBadgeSize.xl => 32,
-      IconBadgeSize.hero => 44,
+      IconBadgeSize.sm => PosIconSize.md,
+      IconBadgeSize.md => PosIconSize.lg,
+      IconBadgeSize.lg => PosIconSize.xl,
+      IconBadgeSize.xl => PosIconSize.xxl,
+      IconBadgeSize.hero => PosIconSize.hero,
     };
   }
 

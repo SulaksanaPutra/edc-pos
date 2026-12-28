@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -23,10 +24,10 @@ class ProductTile extends StatelessWidget {
 
   IconData _iconForCategory(CatalogCategory category) {
     return switch (category) {
-      CatalogCategory.bev => Icons.local_cafe_outlined,
-      CatalogCategory.pst => Icons.bakery_dining_outlined,
-      CatalogCategory.mrc => Icons.shopping_bag_outlined,
-      CatalogCategory.custom => Icons.edit_note_outlined,
+      CatalogCategory.bev => LucideIcons.coffee,
+      CatalogCategory.pst => LucideIcons.croissant,
+      CatalogCategory.mrc => LucideIcons.shoppingBag,
+      CatalogCategory.custom => LucideIcons.filePenLine,
     };
   }
 

@@ -56,3 +56,5 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **STY-12** (`verifications/tier1/style/verify_single_idempotency_resolution.dart`): Requires single `idempotencyKey` resolution per gateway request so header and body never diverge.
 - **STY-13** (`verifications/tier1/style/verify_no_inline_comments.dart`): Bans all comments (`//`, `///`, `/* ... */`) in `lib/**` (allows only `SEC-04`-governed ignore directives).
 - **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all inputs use `PosTextField` / `PosSearchField`.
+- **UI-10** (`verifications/tier1/ui/verify_rounded_outline_icons.dart`): Bans Material `Icons.*` and `CupertinoIcons.*` in `lib/**` so all icons use rounded outline `LucideIcons.*`.
+- **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all icon sizes use `PosIconSize.*`.

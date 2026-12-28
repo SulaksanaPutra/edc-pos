@@ -121,7 +121,7 @@ class CountdownBadge extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 if (leadingIcon != null) ...<Widget>[
-                  Icon(leadingIcon, size: 14, color: toneStyle.foreground),
+                  Icon(leadingIcon, size: PosIconSize.xs, color: toneStyle.foreground),
                   const SizedBox(width: Spacing.xs),
                 ],
                 Text(

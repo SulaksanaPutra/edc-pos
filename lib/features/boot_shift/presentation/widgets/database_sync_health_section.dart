@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/destructive_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -58,7 +59,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
               children: <Widget>[
                 KeyValueRow(
                   label: 'Realtime Transport',
-                  leadingIcon: Icons.sync_rounded,
+                  leadingIcon: LucideIcons.refreshCw,
                   leadingIconColor: transportColor,
                   semanticLabel: 'Realtime Transport: $transportLabel',
                   trailing: Text(
@@ -68,7 +69,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                 ),
                 KeyValueRow(
                   label: 'Sync Status',
-                  leadingIcon: Icons.cloud_done_outlined,
+                  leadingIcon: LucideIcons.cloudCheck,
                   semanticLabel: 'Sync Status: ${status.syncCount} completed',
                   trailing: status.isSyncing
                       ? const SizedBox(
@@ -102,7 +103,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                   child: SecondaryButton(
                     key: const ValueKey<String>('health-sync-now-button'),
                     label: 'Sync Now',
-                    leadingIcon: Icons.sync_rounded,
+                    leadingIcon: LucideIcons.refreshCw,
                     isLoading: status.isSyncing,
                     isExpanded: true,
                     onPressed: isBusy ? null : onSyncNow,

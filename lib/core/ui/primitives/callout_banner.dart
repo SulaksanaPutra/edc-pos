@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 enum CalloutTone { warning, success, critical, info }
@@ -47,25 +48,25 @@ class CalloutBanner extends StatelessWidget {
         background: PosColors.warningContainer,
         border: PosColors.warning,
         foreground: PosColors.onWarningContainer,
-        defaultIcon: Icons.warning_amber_rounded,
+        defaultIcon: LucideIcons.triangleAlert,
       ),
       CalloutTone.success => const _CalloutToneTokens(
         background: PosColors.successContainer,
         border: PosColors.success,
         foreground: PosColors.onSuccessContainer,
-        defaultIcon: Icons.check_circle_outline_rounded,
+        defaultIcon: LucideIcons.circleCheck,
       ),
       CalloutTone.critical => const _CalloutToneTokens(
         background: PosColors.errorContainer,
         border: PosColors.error,
         foreground: PosColors.onErrorContainer,
-        defaultIcon: Icons.error_outline_rounded,
+        defaultIcon: LucideIcons.circleAlert,
       ),
       CalloutTone.info => const _CalloutToneTokens(
         background: PosColors.primaryContainer,
         border: PosColors.primary,
         foreground: PosColors.onPrimaryContainer,
-        defaultIcon: Icons.info_outline_rounded,
+        defaultIcon: LucideIcons.info,
       ),
     };
   }
@@ -96,7 +97,7 @@ class CalloutBanner extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Icon(icon ?? tokens.defaultIcon, size: 20, color: tokens.foreground),
+                  Icon(icon ?? tokens.defaultIcon, size: PosIconSize.lg, color: tokens.foreground),
                   const SizedBox(width: Spacing.md),
                   Expanded(
                     child: Column(

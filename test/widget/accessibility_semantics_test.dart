@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/responsive_scaffold.dart';
@@ -75,7 +76,7 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
           runSpacing: Spacing.sm,
           children: [
             const CountBadge(label: '3'),
-            const IconBadge(icon: Icons.point_of_sale, semanticLabel: 'POS Terminal'),
+            const IconBadge(icon: LucideIcons.store, semanticLabel: 'POS Terminal'),
             PosFilterChip(label: 'Coffee', selected: true, onSelected: (_) => onAction()),
             StatusPill(
               label: 'System Ready',

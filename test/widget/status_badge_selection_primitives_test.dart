@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
@@ -75,7 +76,7 @@ void main() {
         _wrap(
           const Row(
             children: <Widget>[
-              IconBadge(icon: Icons.point_of_sale, size: IconBadgeSize.lg),
+              IconBadge(icon: LucideIcons.store, size: IconBadgeSize.lg),
               SizedBox(width: Spacing.sm),
               IconBadge(
                 initials: 'SP',

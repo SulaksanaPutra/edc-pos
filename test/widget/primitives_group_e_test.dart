@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/countdown_badge.dart';
@@ -83,7 +84,7 @@ void main() {
                 remainingMs: 282000,
                 prefix: 'Expires in ',
                 tone: CountdownTone.warning,
-                icon: Icons.timer_outlined,
+                icon: LucideIcons.clock,
               ),
               SizedBox(height: Spacing.md),
               CountdownBadge(

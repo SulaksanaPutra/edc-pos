@@ -169,6 +169,18 @@ final class Spacing {
   static const double tabletBreakpoint = 900;
 }
 
+final class PosIconSize {
+  const PosIconSize._();
+
+  static const double xs = 14;
+  static const double sm = 16;
+  static const double md = 18;
+  static const double lg = 20;
+  static const double xl = 24;
+  static const double xxl = 32;
+  static const double hero = 48;
+}
+
 final class Radii {
   const Radii._();
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
@@ -183,7 +184,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           IconBadge(
-                            icon: Icons.qr_code_scanner_rounded,
+                            icon: LucideIcons.scanQrCode,
                             size: IconBadgeSize.xl,
                             shape: IconBadgeShape.circle,
                           ),

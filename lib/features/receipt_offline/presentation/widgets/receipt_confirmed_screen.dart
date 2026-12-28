@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
@@ -55,7 +56,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
         child: Column(
           children: <Widget>[
             const IconBadge(
-              icon: Icons.check_circle_rounded,
+              icon: LucideIcons.circleCheck,
               tone: IconBadgeTone.successSoft,
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
@@ -50,7 +51,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
             children: <Widget>[
               const Center(
                 child: IconBadge(
-                  icon: Icons.hourglass_top_rounded,
+                  icon: LucideIcons.hourglass,
                   tone: IconBadgeTone.warningSoft,
                   size: IconBadgeSize.xl,
                   shape: IconBadgeShape.circle,

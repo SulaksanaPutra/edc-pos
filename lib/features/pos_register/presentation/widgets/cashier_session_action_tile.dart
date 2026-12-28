@@ -33,7 +33,7 @@ class _SessionActionTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.xs),
           child: Row(
             children: <Widget>[
-              Icon(icon, size: 20, color: PosColors.onSurface),
+              Icon(icon, size: PosIconSize.lg, color: PosColors.onSurface),
               const SizedBox(width: Spacing.sm),
               Expanded(
                 child: Text(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/anchored_popover.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -138,7 +139,10 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                           foregroundColor: PosColors.primary,
                         ),
                         onPressed: () => _showCoaNotifier.value = !expanded,
-                        icon: Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
+                        icon: Icon(
+                          expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                          size: PosIconSize.lg,
+                        ),
                         label: const Text('Account Details', style: PosTypography.labelLg),
                       ),
                       if (expanded) ...<Widget>[

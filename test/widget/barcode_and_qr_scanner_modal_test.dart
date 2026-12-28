@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
@@ -176,12 +177,12 @@ void main() {
 
         final torchFinder = find.byTooltip('Toggle flashlight');
         expect(torchFinder, findsOneWidget);
-        expect(find.byIcon(Icons.flashlight_off_outlined), findsOneWidget);
+        expect(find.byIcon(LucideIcons.flashlightOff), findsOneWidget);
 
         await tester.tap(torchFinder);
         await tester.pumpAndSettle();
 
-        expect(find.byIcon(Icons.flashlight_on_rounded), findsOneWidget);
+        expect(find.byIcon(LucideIcons.flashlight), findsOneWidget);
       } finally {
         handle.dispose();
       }

@@ -96,7 +96,7 @@ class PosFilterChip extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             if (resolvedIcon != null) ...<Widget>[
-              Icon(resolvedIcon, size: 16, color: palette.foreground),
+              Icon(resolvedIcon, size: PosIconSize.sm, color: palette.foreground),
               const SizedBox(width: Spacing.xs),
             ],
             Flexible(

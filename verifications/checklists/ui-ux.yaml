@@ -80,3 +80,11 @@ criteria:
     question: "Are all text and currency inputs built using shared primitives (`PosTextField` / `PosSearchField`) instead of raw `TextField` / `TextFormField`?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_input_field_primitives.dart"
     anti_gaming_note: "Bans raw TextField(/TextFormField( outside lib/core/ui/primitives/ so input styling cannot drift across modals and screens."
+
+  - id: UI-10
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_rounded_outline_icons.dart
+    question: "Do all icons across `lib/` use rounded outline icons (`LucideIcons.*` from `lucide_icons_flutter`)?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_rounded_outline_icons.dart"
+    anti_gaming_note: "Bans Material Icons.* and CupertinoIcons.* across lib/ so icon stroke weight and rounded-outline geometry stay uniform."

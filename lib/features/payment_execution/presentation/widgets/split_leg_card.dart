@@ -110,7 +110,7 @@ class _SplitLegCardState extends State<_SplitLegCard> {
                 tooltip: 'Remove ${widget.title}',
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: widget.onRemove,
-                icon: const Icon(Icons.delete_outline_rounded, color: PosColors.onSurface),
+                icon: const Icon(LucideIcons.trash2, color: PosColors.onSurface),
               ),
             ],
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/destructive_button.dart';
@@ -111,7 +112,7 @@ void main() {
 
       expect(taps, 0);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.byIcon(LucideIcons.lock), findsOneWidget);
     });
   });
 
@@ -134,7 +135,7 @@ void main() {
       await tester.tap(find.text('Void Locked'), warnIfMissed: false);
       await tester.pump();
       expect(taps, 1);
-      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.byIcon(LucideIcons.lock), findsOneWidget);
     });
 
     testWidgets('DestructiveButton renders all 4 variants with #FFFFFF on #FF3B30', (tester) async {

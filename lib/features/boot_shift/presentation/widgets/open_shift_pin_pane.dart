@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
@@ -41,7 +42,7 @@ class OpenShiftPinPane extends StatelessWidget {
           children: <Widget>[
             const Center(
               child: IconBadge(
-                icon: Icons.gpp_bad_outlined,
+                icon: LucideIcons.shieldAlert,
                 tone: IconBadgeTone.criticalSoft,
                 size: IconBadgeSize.xl,
               ),
@@ -71,7 +72,7 @@ class OpenShiftPinPane extends StatelessWidget {
           children: <Widget>[
             const Center(
               child: IconBadge(
-                icon: Icons.schedule_rounded,
+                icon: LucideIcons.clock,
                 tone: IconBadgeTone.warningSoft,
                 size: IconBadgeSize.xl,
               ),
@@ -102,7 +103,7 @@ class OpenShiftPinPane extends StatelessWidget {
         SecondaryButton(
           key: const ValueKey<String>('keypad-shuffle-toggle'),
           label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
-          leadingIcon: Icons.shuffle_rounded,
+          leadingIcon: LucideIcons.shuffle,
           onPressed: onToggleRandomize,
         ),
       ],

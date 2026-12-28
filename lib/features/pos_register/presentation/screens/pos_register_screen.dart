@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/top_status_bar.dart';
@@ -250,7 +251,7 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
             SecondaryButton(
               key: const ValueKey<String>('self-checkout-need-help-btn'),
               label: 'Need Help',
-              leadingIcon: Icons.support_agent_rounded,
+              leadingIcon: LucideIcons.headset,
               onPressed: onRequestAssistance,
             ),
           if (onStaffLogin != null) ...<Widget>[
@@ -262,7 +263,7 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
                 foregroundColor: PosColors.onSurfaceVariant,
               ),
               onPressed: onStaffLogin,
-              icon: const Icon(Icons.lock_outline_rounded, size: 18),
+              icon: const Icon(LucideIcons.lock, size: PosIconSize.md),
               label: const Text('Staff Login'),
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class SecondaryButton extends StatelessWidget {
@@ -64,7 +65,7 @@ class SecondaryButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.lock_outline, size: 18, color: foregroundColor),
+          Icon(LucideIcons.lock, size: PosIconSize.md, color: foregroundColor),
           const SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -76,7 +77,7 @@ class SecondaryButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(leadingIcon, size: 18, color: foregroundColor),
+          Icon(leadingIcon, size: PosIconSize.md, color: foregroundColor),
           const SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),

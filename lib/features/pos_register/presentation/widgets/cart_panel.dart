@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
@@ -80,7 +81,7 @@ class CartPanel extends StatelessWidget {
                         },
                       )
                     : EmptyState(
-                        icon: Icons.shopping_cart_outlined,
+                        icon: LucideIcons.shoppingCart,
                         title: isSelfCheckout
                             ? 'Scan your first item to begin'
                             : 'No items in cart',
