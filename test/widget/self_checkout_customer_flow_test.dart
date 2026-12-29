@@ -27,7 +27,6 @@ Future<void> _seedSelfCheckoutDb(PosDatabase db) async {
         categoryId: 'cat-bev',
         categoryName: 'Beverages',
         unitPriceMinor: 32000,
-        stockCount: 40,
       ),
     ],
     operators: const <Operator>[

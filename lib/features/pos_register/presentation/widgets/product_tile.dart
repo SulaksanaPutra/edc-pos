@@ -9,26 +9,16 @@ import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 
 class ProductTile extends StatelessWidget {
-  const ProductTile({
-    required this.item,
-    required this.onTap,
-    super.key,
-    this.inventoryTrackingEnabled = false,
-    this.inCartQuantity = 0,
-  });
+  const ProductTile({required this.item, required this.onTap, super.key, this.inCartQuantity = 0});
 
   static const double minTileHeight = 200;
 
   final CatalogItem item;
   final ValueChanged<CatalogItem> onTap;
-  final bool inventoryTrackingEnabled;
   final int inCartQuantity;
 
   @override
   Widget build(BuildContext context) {
-    final stock = item.stockCount;
-    final showStockBadge = inventoryTrackingEnabled && stock != null;
-
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: minTileHeight),
       child: PressScale(
@@ -60,15 +50,6 @@ class ProductTile extends StatelessWidget {
                             label: '×$inCartQuantity',
                             tone: CountBadgeTone.primarySolid,
                             semanticLabel: '$inCartQuantity in cart',
-                          ),
-                        ),
-                      if (showStockBadge)
-                        Positioned(
-                          top: Spacing.xs,
-                          right: Spacing.xs,
-                          child: CountBadge(
-                            label: '$stock left',
-                            tone: stock > 0 ? CountBadgeTone.neutral : CountBadgeTone.warning,
                           ),
                         ),
                     ],

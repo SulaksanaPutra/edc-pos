@@ -53,7 +53,6 @@ void main() {
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
     unitPriceMinor: 50000,
-    stockCount: 100,
   );
 
   Future<void> insertBaseMasterData(WalRepositoryImpl repo) async {

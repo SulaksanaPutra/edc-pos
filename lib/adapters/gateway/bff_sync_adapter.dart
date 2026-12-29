@@ -6,8 +6,8 @@ import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/operator.dart';
-import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
@@ -383,14 +383,14 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     return result;
   }
 
-  List<ProductCategory> _parseCategories(List<Object?>? categoriesData) {
+  List<CatalogItemCategory> _parseCategories(List<Object?>? categoriesData) {
     if (categoriesData == null) {
-      return const <ProductCategory>[];
+      return const <CatalogItemCategory>[];
     }
-    final result = <ProductCategory>[];
+    final result = <CatalogItemCategory>[];
     for (final raw in categoriesData) {
       if (raw is Map<String, Object?>) {
-        result.add(ProductCategory.fromJson(raw));
+        result.add(CatalogItemCategory.fromJson(raw));
       }
     }
     return result;

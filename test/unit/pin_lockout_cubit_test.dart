@@ -2,7 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/entities/product_category.dart';
+import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
 import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
@@ -71,7 +71,8 @@ final class _FakeWalRepository implements WalRepositoryPort {
   }) async {}
 
   @override
-  Future<List<ProductCategory>> getActiveCatalogCategories() async => const <ProductCategory>[];
+  Future<List<CatalogItemCategory>> getActiveCatalogCategories() async =>
+      const <CatalogItemCategory>[];
 
   @override
   Future<List<CatalogItem>> getActiveCatalogItems() async => const <CatalogItem>[];

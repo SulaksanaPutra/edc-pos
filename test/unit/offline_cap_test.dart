@@ -52,7 +52,6 @@ void main() {
         categoryId: 'cat-bev',
         categoryName: 'Beverages',
         unitPriceMinor: 32000,
-        stockCount: 100,
       ),
     );
     await repository.saveShiftSession(

@@ -17,13 +17,13 @@ import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/booking_check_in_session.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
-import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -127,8 +127,7 @@ final class _FakeBookingPort implements BookingPort {
       );
 
   @override
-  Stream<Booking> watchCheckInSession({required String sessionId}) =>
-      const Stream<Booking>.empty();
+  Stream<Booking> watchCheckInSession({required String sessionId}) => const Stream<Booking>.empty();
 
   @override
   Future<BookingLookupResult> lookupBooking({required String code}) async =>
@@ -516,7 +515,6 @@ const _seedCatalog = <CatalogItem>[
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
     unitPriceMinor: 28000,
-    stockCount: 24,
   ),
   CatalogItem(
     id: 'c2',
@@ -525,7 +523,6 @@ const _seedCatalog = <CatalogItem>[
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
     unitPriceMinor: 42000,
-    stockCount: 18,
   ),
   CatalogItem(
     id: 'c3',
@@ -534,7 +531,6 @@ const _seedCatalog = <CatalogItem>[
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
     unitPriceMinor: 46000,
-    stockCount: 12,
   ),
   CatalogItem(
     id: 'c4',
@@ -543,7 +539,6 @@ const _seedCatalog = <CatalogItem>[
     categoryId: 'cat-pst',
     categoryName: 'Pastries',
     unitPriceMinor: 32000,
-    stockCount: 15,
   ),
   CatalogItem(
     id: 'c5',
@@ -552,7 +547,6 @@ const _seedCatalog = <CatalogItem>[
     categoryId: 'cat-pst',
     categoryName: 'Pastries',
     unitPriceMinor: 38000,
-    stockCount: 9,
   ),
   CatalogItem(
     id: 'c6',
@@ -561,7 +555,6 @@ const _seedCatalog = <CatalogItem>[
     categoryId: 'cat-mrc',
     categoryName: 'Beans & Merch',
     unitPriceMinor: 115000,
-    stockCount: 7,
   ),
 ];
 
@@ -1395,11 +1388,11 @@ void main() {
         final wal = _MockWalRepository();
         when(wal.getActiveCatalogCategories).thenAnswer(
           (_) async => catalog.isEmpty
-              ? const <ProductCategory>[]
-              : const <ProductCategory>[
-                  ProductCategory(id: 'cat-bev', name: 'Beverages'),
-                  ProductCategory(id: 'cat-pst', name: 'Pastries'),
-                  ProductCategory(id: 'cat-mrc', name: 'Beans & Merch'),
+              ? const <CatalogItemCategory>[]
+              : const <CatalogItemCategory>[
+                  CatalogItemCategory(id: 'cat-bev', name: 'Beverages'),
+                  CatalogItemCategory(id: 'cat-pst', name: 'Pastries'),
+                  CatalogItemCategory(id: 'cat-mrc', name: 'Beans & Merch'),
                 ],
         );
         when(wal.getActiveCatalogItems).thenAnswer((_) async => catalog);
@@ -1717,10 +1710,10 @@ void main() {
       // 3i. SKU Scanner Modal (default + keyboard open)
       final walSku = _MockWalRepository();
       when(walSku.getActiveCatalogCategories).thenAnswer(
-        (_) async => const <ProductCategory>[
-          ProductCategory(id: 'cat-bev', name: 'Beverages'),
-          ProductCategory(id: 'cat-pst', name: 'Pastries'),
-          ProductCategory(id: 'cat-mrc', name: 'Beans & Merch'),
+        (_) async => const <CatalogItemCategory>[
+          CatalogItemCategory(id: 'cat-bev', name: 'Beverages'),
+          CatalogItemCategory(id: 'cat-pst', name: 'Pastries'),
+          CatalogItemCategory(id: 'cat-mrc', name: 'Beans & Merch'),
         ],
       );
       when(walSku.getActiveCatalogItems).thenAnswer((_) async => _seedCatalog);
@@ -2889,10 +2882,10 @@ void main() {
 
     final wal = _MockWalRepository();
     when(wal.getActiveCatalogCategories).thenAnswer(
-      (_) async => const <ProductCategory>[
-        ProductCategory(id: 'cat-bev', name: 'Beverages'),
-        ProductCategory(id: 'cat-pst', name: 'Pastries'),
-        ProductCategory(id: 'cat-mrc', name: 'Beans & Merch'),
+      (_) async => const <CatalogItemCategory>[
+        CatalogItemCategory(id: 'cat-bev', name: 'Beverages'),
+        CatalogItemCategory(id: 'cat-pst', name: 'Pastries'),
+        CatalogItemCategory(id: 'cat-mrc', name: 'Beans & Merch'),
       ],
     );
     when(wal.getActiveCatalogItems).thenAnswer((_) async => _seedCatalog);

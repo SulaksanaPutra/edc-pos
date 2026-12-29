@@ -22,7 +22,6 @@ class PosCatalogWorkspace extends StatefulWidget {
     super.key,
     this.onScanBarcode,
     this.onOpenBookingLookup,
-    this.inventoryTrackingEnabled = false,
     this.isSelfCheckout = false,
     this.cartQuantitiesBySku = const <String, int>{},
     this.keypadChild,
@@ -33,7 +32,6 @@ class PosCatalogWorkspace extends StatefulWidget {
   final ValueChanged<CatalogItem> onProductSelected;
   final VoidCallback? onScanBarcode;
   final VoidCallback? onOpenBookingLookup;
-  final bool inventoryTrackingEnabled;
   final bool isSelfCheckout;
   final Map<String, int> cartQuantitiesBySku;
   final Widget? keypadChild;
@@ -209,7 +207,6 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                                 return ProductTile(
                                   key: ValueKey<String>('pos-product-tile-${item.sku}'),
                                   item: item,
-                                  inventoryTrackingEnabled: widget.inventoryTrackingEnabled,
                                   inCartQuantity: widget.cartQuantitiesBySku[item.sku] ?? 0,
                                   onTap: widget.onProductSelected,
                                 );

@@ -16,7 +16,6 @@ void main() {
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
       unitPriceMinor: 32000,
-      stockCount: 120,
     ),
     CatalogItem(
       id: 'cat-bev-02',
@@ -25,7 +24,6 @@ void main() {
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
       unitPriceMinor: 48000,
-      stockCount: 85,
     ),
     CatalogItem(
       id: 'cat-bev-03',
@@ -34,7 +32,6 @@ void main() {
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
       unitPriceMinor: 50000,
-      stockCount: 55,
     ),
     CatalogItem(
       id: 'cat-pst-01',
@@ -43,7 +40,6 @@ void main() {
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
       unitPriceMinor: 38000,
-      stockCount: 24,
     ),
     CatalogItem(
       id: 'cat-mrc-01',
@@ -52,7 +48,6 @@ void main() {
       categoryId: 'cat-mrc',
       categoryName: 'Beans & Merch',
       unitPriceMinor: 165000,
-      stockCount: 16,
     ),
   ];
 

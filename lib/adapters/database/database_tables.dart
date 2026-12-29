@@ -69,7 +69,6 @@ class CatalogItems extends Table {
   TextColumn get categoryName => text()();
   Int64Column get unitPriceMinor => int64()();
   TextColumn get thumbnailUrl => text().nullable()();
-  IntColumn get stockCount => integer().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant<bool>(true))();
 
   @override

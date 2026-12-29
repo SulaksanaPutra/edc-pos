@@ -84,7 +84,6 @@ const CatalogItem _latte = CatalogItem(
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
   unitPriceMinor: 42000,
-  stockCount: 8,
 );
 
 void main() {

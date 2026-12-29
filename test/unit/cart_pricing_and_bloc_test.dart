@@ -28,7 +28,6 @@ void main() {
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
       unitPriceMinor: 48000,
-      stockCount: 85,
     );
     const croissant = CatalogItem(
       id: 'cat-pst-01',
@@ -37,7 +36,6 @@ void main() {
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
       unitPriceMinor: 38000,
-      stockCount: 24,
     );
 
     Future<({PosDatabase db, HeldOrderDao heldDao, FakeDualClock clock, CartBloc bloc})>
