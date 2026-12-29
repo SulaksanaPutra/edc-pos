@@ -254,7 +254,7 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
           if (onOpenBookingLookup != null) ...<Widget>[
             SecondaryButton(
               key: const ValueKey<String>('self-checkout-booking-btn'),
-              label: 'Booking / QR',
+              label: 'Booked Order',
               leadingIcon: LucideIcons.qrCode,
               onPressed: onOpenBookingLookup,
             ),

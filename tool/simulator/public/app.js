@@ -2,6 +2,7 @@ const TAB_FRAMES = {
   'tab-edc': 'frame-edc',
   'tab-qris': 'frame-qris',
   'tab-printer': 'frame-printer',
+  'tab-booking': 'frame-booking',
 };
 
 const state = {
@@ -37,6 +38,10 @@ const state = {
     hwState: 'connected',
     paperRoll: 100,
     soundEnabled: true,
+  },
+  bookings: [],
+  bookingDraft: {
+    status: 'pending_payment',
   },
 };
 
@@ -100,6 +105,11 @@ function syncDrawerSections() {
       ? (state.qrisSubTab === 'va' ? 'Apply Account' : 'Apply Wallet')
       : 'Apply Network';
     secAction.classList.add('hidden');
+  } else if (state.activeTab === 'tab-booking') {
+    deviceLabel.textContent = 'Passes';
+    titleEl.textContent = state.drawerTab === 'device' ? 'Manage Booking Passes' : 'Network Scenario';
+    applyBtn.textContent = state.drawerTab === 'device' ? 'Done' : 'Apply Network';
+    secAction.classList.add('hidden');
   } else {
     deviceLabel.textContent = 'Printer';
     titleEl.textContent = state.drawerTab === 'device' ? 'Printer Settings' : 'Network Scenario';
@@ -126,6 +136,7 @@ function syncDrawerSections() {
   toggleFlex('sec-edc', state.drawerTab === 'device' && state.activeTab === 'tab-edc');
   toggleFlex('sec-qris', state.drawerTab === 'device' && state.activeTab === 'tab-qris');
   toggleFlex('sec-printer', state.drawerTab === 'device' && state.activeTab === 'tab-printer');
+  toggleFlex('sec-booking', state.drawerTab === 'device' && state.activeTab === 'tab-booking');
   toggleFlex('sec-network', state.drawerTab === 'network');
 }
 
@@ -222,6 +233,123 @@ function syncNetworkForm() {
   });
 }
 
+function bookingStatusBadge(status) {
+  switch (status) {
+    case 'paid':
+      return { label: 'Paid', cls: 'bg-[#E8F8EE] text-[#15803D]' };
+    case 'checked_in':
+      return { label: 'Checked In', cls: 'bg-[#E8F8EE] text-[#15803D]' };
+    case 'deposit_paid':
+      return { label: 'Deposit Paid', cls: 'bg-[#FFF4E5] text-[#B25000]' };
+    case 'pending_payment':
+      return { label: 'Pay at Door', cls: 'bg-[#FFF4E5] text-[#B25000]' };
+    default:
+      return { label: 'Unavailable', cls: 'bg-[#FFEBEA] text-[#FF3B30]' };
+  }
+}
+
+function showBookingFeedback(tone, text) {
+  const el = document.getElementById('bk-settings-feedback');
+  if (!el) return;
+  el.classList.remove('hidden', 'bg-[#E8F8EE]', 'text-[#15803D]', 'bg-[#FFEBEA]', 'text-[#FF3B30]');
+  if (tone === 'error') {
+    el.classList.add('bg-[#FFEBEA]', 'text-[#FF3B30]');
+  } else {
+    el.classList.add('bg-[#E8F8EE]', 'text-[#15803D]');
+  }
+  el.textContent = text;
+}
+
+function syncBookingForm() {
+  document.querySelectorAll('.bk-status-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.bkStatus === state.bookingDraft.status);
+  });
+  const totalInput = document.getElementById('bk-total-input');
+  const paidInput = document.getElementById('bk-paid-input');
+  const total = parseRupiah(totalInput.value);
+  if (state.bookingDraft.status === 'deposit_paid') {
+    paidInput.disabled = false;
+    const paid = parseRupiah(paidInput.value);
+    if (paid <= 0 || paid >= total) {
+      paidInput.value = formatRupiah(Math.round(total / 2));
+    }
+  } else if (state.bookingDraft.status === 'pending_payment') {
+    paidInput.disabled = true;
+    paidInput.value = formatRupiah(0);
+  } else {
+    paidInput.disabled = true;
+    paidInput.value = formatRupiah(total);
+  }
+  renderBookingPassList();
+}
+
+function renderBookingPassList() {
+  const list = document.getElementById('bk-pass-list');
+  const countEl = document.getElementById('bk-pass-count');
+  if (!list || !countEl) return;
+  countEl.textContent = String(state.bookings.length);
+  list.innerHTML = '';
+  if (state.bookings.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'text-[12.5px] text-[#8E8E93] text-center py-4';
+    empty.textContent = 'No passes yet. Add one above.';
+    list.appendChild(empty);
+    return;
+  }
+  for (const b of state.bookings) {
+    const meta = bookingStatusBadge(b.status);
+    const row = document.createElement('div');
+    row.className = 'rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] px-3 py-2.5 flex items-center justify-between gap-2';
+
+    const info = document.createElement('div');
+    info.className = 'min-w-0';
+
+    const top = document.createElement('div');
+    top.className = 'flex items-center gap-1.5';
+    const codeEl = document.createElement('span');
+    codeEl.className = 'font-mono text-[12px] font-semibold text-[#1D1D1F]';
+    codeEl.textContent = b.bookingCode;
+    const badgeEl = document.createElement('span');
+    badgeEl.className = `rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.cls}`;
+    badgeEl.textContent = meta.label;
+    top.append(codeEl, badgeEl);
+
+    const sub = document.createElement('p');
+    sub.className = 'text-[12px] text-[#6E6E73] truncate mt-0.5';
+    sub.textContent = `${b.guestName} · Due ${formatRupiah(b.remainingBalanceMinor)}`;
+    info.append(top, sub);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.title = `Remove ${b.bookingCode}`;
+    removeBtn.setAttribute('aria-label', `Remove ${b.bookingCode}`);
+    removeBtn.className = 'shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-[#8E8E93] hover:bg-[#FFEBEA] hover:text-[#FF3B30] transition-colors cursor-pointer';
+    removeBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>';
+    removeBtn.addEventListener('click', () => removeBookingPass(b.bookingCode));
+
+    row.append(info, removeBtn);
+    list.appendChild(row);
+  }
+}
+
+async function removeBookingPass(code) {
+  try {
+    const resp = await fetch(`/__sim/bookings/${encodeURIComponent(code)}`, { method: 'DELETE' });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      showBookingFeedback('error', data.errorMessage || `Could not remove ${code}.`);
+      return;
+    }
+    if (Array.isArray(data.bookings)) {
+      state.bookings = data.bookings;
+      renderBookingPassList();
+    }
+    showBookingFeedback('success', `Removed ${code}.`);
+  } catch (err) {
+    showBookingFeedback('error', `Remove failed: ${err.message}`);
+  }
+}
+
 function syncServerControlsIntoState(controls) {
   if (!controls) return;
   if (!controls.bffOnline) state.network.condition = 'offline';
@@ -243,6 +371,7 @@ function openDrawer({ drawerTab = 'device', qrisSubTab = null } = {}) {
   syncEdcForm();
   syncQrisForm();
   syncPrinterForm();
+  syncBookingForm();
   syncNetworkForm();
   syncDrawerSections();
   document.getElementById('settings-backdrop').classList.remove('hidden');
@@ -274,7 +403,19 @@ function connectEvents() {
     for (const it of (snap.intents || []).slice().reverse()) {
       state.intents.set(it.gatewayIntentId, it);
     }
+    if (Array.isArray(snap.bookings)) {
+      state.bookings = snap.bookings;
+      renderBookingPassList();
+    }
     updateIntentBadge();
+  });
+
+  es.addEventListener('bookings', (e) => {
+    const list = JSON.parse(e.data);
+    if (Array.isArray(list)) {
+      state.bookings = list;
+      renderBookingPassList();
+    }
   });
 
   es.addEventListener('controls', (e) => syncServerControlsIntoState(JSON.parse(e.data)));
@@ -402,6 +543,61 @@ function wireUi() {
       state.printer.soundEnabled = b.dataset.soundOpt === 'on';
       syncPrinterForm();
     });
+  });
+
+  // Booking pass form listeners
+  document.querySelectorAll('.bk-status-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.bookingDraft.status = b.dataset.bkStatus;
+      syncBookingForm();
+    });
+  });
+  document.getElementById('bk-total-input').addEventListener('input', syncBookingForm);
+  document.getElementById('booking-add-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const guestName = document.getElementById('bk-guest-name').value.trim();
+    if (!guestName) {
+      showBookingFeedback('error', 'Enter a guest name.');
+      return;
+    }
+    const status = state.bookingDraft.status;
+    const totalAmountMinor = parseRupiah(document.getElementById('bk-total-input').value);
+    const paidAmountMinor =
+      status === 'deposit_paid'
+        ? Math.min(totalAmountMinor, parseRupiah(document.getElementById('bk-paid-input').value))
+        : status === 'pending_payment'
+          ? 0
+          : totalAmountMinor;
+    const scheduledTimeLabel = document.getElementById('bk-scheduled-time').value.trim();
+    const notes = document.getElementById('bk-notes-input').value.trim();
+    const bookingCode = document.getElementById('bk-code-input').value.trim();
+
+    try {
+      const resp = await fetch('/__sim/bookings/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingCode: bookingCode || undefined,
+          guestName,
+          totalAmountMinor,
+          paidAmountMinor,
+          status,
+          scheduledTimeLabel: scheduledTimeLabel || undefined,
+          notes: notes || undefined,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        showBookingFeedback('error', data.errorMessage || 'Could not add pass.');
+        return;
+      }
+      document.getElementById('bk-guest-name').value = '';
+      document.getElementById('bk-notes-input').value = '';
+      document.getElementById('bk-code-input').value = '';
+      showBookingFeedback('success', `Added ${data.booking.bookingCode}.`);
+    } catch (err) {
+      showBookingFeedback('error', `Add failed: ${err.message}`);
+    }
   });
 
   // Network scenario listeners

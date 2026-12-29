@@ -28,6 +28,15 @@ void main(List<String> args) {
   const allowedAdapterDirs = {'database', 'gateway', 'edc', 'printer', 'security'};
   const allowedDomainDirs = {'entities', 'value_objects', 'enums', 'financial', 'fsm', 'ledger'};
   const allowedCoreDirs = {'ui', 'theme', 'utils', 'constants', 'time', 'errors', 'di', 'routing'};
+  const allowedTestDirs = {
+    'core',
+    'features',
+    'golden',
+    'goldens',
+    'integration',
+    'unit',
+    'widget',
+  };
 
   void addViolation(String file, int line, String message) {
     violations.add(GateViolation(ruleId: 'ARCH-09', file: file, line: line, message: message));
@@ -143,6 +152,25 @@ void main(List<String> args) {
   checkSubdirAllowlist('lib/adapters', allowedAdapterDirs, 'lib/adapters');
   checkSubdirAllowlist('lib/domain', allowedDomainDirs, 'lib/domain');
   checkSubdirAllowlist('lib/core', allowedCoreDirs, 'lib/core');
+
+  // 3b. Top-level test/ directory allowlist
+  final testDir = Directory('$root/test');
+  if (testDir.existsSync()) {
+    for (final entity in sortedChildren(testDir)) {
+      if (entity is! Directory) continue;
+      final name = baseName(entity);
+      if (name.startsWith('.')) continue;
+      if (!allowedTestDirs.contains(name)) {
+        final rel = toRelativePath(root, entity.path);
+        addViolation(
+          rel,
+          1,
+          'Disallowed top-level directory "$name" in test/ '
+          '(allowed: ${allowedTestDirs.join(', ')})',
+        );
+      }
+    }
+  }
 
   // 4. Duplicate public type check across lib/domain/
   final typeDeclRx = RegExp(

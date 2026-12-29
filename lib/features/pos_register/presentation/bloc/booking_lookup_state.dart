@@ -1,18 +1,23 @@
 import 'package:equatable/equatable.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_check_in_session.dart';
 
 enum BookingLookupPhase { idle, loading, found, checkingIn, checkedIn, error }
 
 final class BookingLookupState extends Equatable {
   const BookingLookupState({
     this.phase = BookingLookupPhase.idle,
+    this.session,
+    this.isCreatingSession = false,
     this.booking,
     this.errorMessage,
     this.lastQueriedCode,
   });
 
   final BookingLookupPhase phase;
-  final VenueBooking? booking;
+  final BookingCheckInSession? session;
+  final bool isCreatingSession;
+  final Booking? booking;
   final String? errorMessage;
   final String? lastQueriedCode;
 
@@ -20,7 +25,10 @@ final class BookingLookupState extends Equatable {
 
   BookingLookupState copyWith({
     BookingLookupPhase? phase,
-    VenueBooking? booking,
+    BookingCheckInSession? session,
+    bool clearSession = false,
+    bool? isCreatingSession,
+    Booking? booking,
     bool clearBooking = false,
     String? errorMessage,
     bool clearErrorMessage = false,
@@ -29,6 +37,8 @@ final class BookingLookupState extends Equatable {
   }) {
     return BookingLookupState(
       phase: phase ?? this.phase,
+      session: clearSession ? null : (session ?? this.session),
+      isCreatingSession: isCreatingSession ?? this.isCreatingSession,
       booking: clearBooking ? null : (booking ?? this.booking),
       errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
       lastQueriedCode: clearLastQueriedCode ? null : (lastQueriedCode ?? this.lastQueriedCode),
@@ -36,5 +46,12 @@ final class BookingLookupState extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[phase, booking, errorMessage, lastQueriedCode];
+  List<Object?> get props => <Object?>[
+    phase,
+    session,
+    isCreatingSession,
+    booking,
+    errorMessage,
+    lastQueriedCode,
+  ];
 }

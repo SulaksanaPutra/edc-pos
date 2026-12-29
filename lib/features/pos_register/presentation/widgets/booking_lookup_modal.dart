@@ -3,21 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_result_panel.dart';
 import 'package:pos/ports/booking_port.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 class BookingLookupModal extends StatefulWidget {
   const BookingLookupModal({
@@ -25,32 +23,29 @@ class BookingLookupModal extends StatefulWidget {
     super.key,
     this.onCheckInCompleted,
     this.onClose,
-    this.useMockViewfinder = false,
-    this.simulatedScanStream,
   });
 
-  final ValueChanged<VenueBooking> onProceedToPayment;
-  final ValueChanged<VenueBooking>? onCheckInCompleted;
+  final ValueChanged<Booking> onProceedToPayment;
+  final ValueChanged<Booking>? onCheckInCompleted;
   final VoidCallback? onClose;
-  final bool useMockViewfinder;
-  final Stream<String>? simulatedScanStream;
 
   static Future<void> show({
     required BuildContext context,
     required BookingPort bookingPort,
-    required ValueChanged<VenueBooking> onProceedToPayment,
-    ValueChanged<VenueBooking>? onCheckInCompleted,
-    bool useMockViewfinder = false,
-    Stream<String>? simulatedScanStream,
+    required ValueChanged<Booking> onProceedToPayment,
+    String terminalId = 'POS-TERM-01',
+    ValueChanged<Booking>? onCheckInCompleted,
   }) {
     return ModalSheet.present<void>(
       context: context,
       builder: (dialogContext) => BlocProvider<BookingLookupCubit>(
-        create: (_) => BookingLookupCubit(bookingPort: bookingPort),
+        create: (_) {
+          final cubit = BookingLookupCubit(bookingPort: bookingPort, terminalId: terminalId);
+          unawaited(cubit.startSession());
+          return cubit;
+        },
         child: Center(
           child: BookingLookupModal(
-            useMockViewfinder: useMockViewfinder,
-            simulatedScanStream: simulatedScanStream,
             onProceedToPayment: (booking) {
               Navigator.of(dialogContext).pop();
               onProceedToPayment(booking);
@@ -69,55 +64,11 @@ class BookingLookupModal extends StatefulWidget {
 
 class _BookingLookupModalState extends State<BookingLookupModal> {
   final TextEditingController _codeController = TextEditingController();
-  MobileScannerController? _scannerController;
-  StreamSubscription<String>? _simulatedSubscription;
-  final Stopwatch _captureDebounceWatch = Stopwatch()..start();
-  String? _lastCameraPayload;
-  int _lastCameraCaptureMs = -1500;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.useMockViewfinder) {
-      _scannerController = MobileScannerController();
-    }
-    _simulatedSubscription = widget.simulatedScanStream?.listen(_submitCode);
-  }
-
-  @override
-  void didUpdateWidget(covariant BookingLookupModal oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.simulatedScanStream != widget.simulatedScanStream) {
-      unawaited(_simulatedSubscription?.cancel());
-      _simulatedSubscription = widget.simulatedScanStream?.listen(_submitCode);
-    }
-  }
 
   @override
   void dispose() {
-    unawaited(_simulatedSubscription?.cancel());
-    if (_scannerController case final MobileScannerController controller) {
-      unawaited(controller.dispose());
-    }
     _codeController.dispose();
     super.dispose();
-  }
-
-  void _handleBarcodeCapture(BarcodeCapture capture) {
-    final nowMs = _captureDebounceWatch.elapsedMilliseconds;
-    for (final barcode in capture.barcodes) {
-      final rawValue = barcode.rawValue?.trim();
-      if (rawValue == null || rawValue.isEmpty) {
-        continue;
-      }
-      if (rawValue == _lastCameraPayload && nowMs - _lastCameraCaptureMs < 1500) {
-        return;
-      }
-      _lastCameraPayload = rawValue;
-      _lastCameraCaptureMs = nowMs;
-      _submitCode(rawValue);
-      return;
-    }
   }
 
   void _submitCode(String rawCode) {
@@ -131,14 +82,14 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
 
   void _resetSearch() {
     _codeController.clear();
-    context.read<BookingLookupCubit>().reset();
+    unawaited(context.read<BookingLookupCubit>().reset());
   }
 
   @override
   Widget build(BuildContext context) {
     return ModalSheet(
       maxWidth: 500,
-      title: 'Booking & Guest Pass',
+      title: 'Booking Pass',
       onClose: widget.onClose,
       child: BlocConsumer<BookingLookupCubit, BookingLookupState>(
         listenWhen: (previous, current) =>
@@ -151,57 +102,55 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
         },
         builder: (context, state) {
           final booking = state.booking;
+          final session = state.session;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (booking == null) ...<Widget>[
                 InsetContainer(
+                  key: const ValueKey<String>('booking-pos-qr-card'),
                   hasBorder: true,
-                  child: _scannerController != null
-                      ? ClipRRect(
-                          borderRadius: Radii.controlRadius,
-                          child: SizedBox(
-                            height: 168,
-                            child: MobileScanner(
-                              key: const ValueKey<String>('booking-live-mobile-scanner'),
-                              controller: _scannerController,
-                              onDetect: _handleBarcodeCapture,
-                              errorBuilder: (context, error) => ScannerErrorFallback(
-                                key: const ValueKey<String>('booking-scanner-error-fallback'),
-                                error: error,
-                                fallbackHint: 'Enter your booking code below.',
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (session != null && !state.isCreatingSession)
+                        DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: PosColors.surface,
+                            borderRadius: Radii.cardRadius,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(Spacing.sm),
+                            child: QrImageView(
+                              key: const ValueKey<String>('booking-session-qr-code'),
+                              data: session.qrPayload,
+                              size: 164,
+                              backgroundColor: PosColors.surface,
+                              eyeStyle: const QrEyeStyle(
+                                eyeShape: QrEyeShape.square,
+                                color: PosColors.onSurface,
+                              ),
+                              dataModuleStyle: const QrDataModuleStyle(
+                                dataModuleShape: QrDataModuleShape.square,
+                                color: PosColors.onSurface,
                               ),
                             ),
                           ),
                         )
-                      : const Padding(
-                          padding: EdgeInsets.symmetric(vertical: Spacing.sm),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              IconBadge(
-                                icon: LucideIcons.qrCode,
-                                size: IconBadgeSize.xl,
-                                shape: IconBadgeShape.circle,
-                                animate: true,
-                                loop: true,
-                              ),
-                              SizedBox(height: Spacing.sm),
-                              Text(
-                                'Ready to Scan Booking QR',
-                                style: PosTypography.titleMd,
-                                textAlign: TextAlign.center,
-                              ),
-                              SizedBox(height: Spacing.xs),
-                              Text(
-                                'Hold your table booking or guest list QR in front of the camera.',
-                                style: PosTypography.bodyMd,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
+                      else
+                        const SizedBox(
+                          height: 164,
+                          child: Center(child: CircularProgressIndicator()),
                         ),
+                      const SizedBox(height: Spacing.sm),
+                      Text(
+                        'Scan with your phone to load your booking pass',
+                        style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: Spacing.md),
               ],
@@ -233,8 +182,8 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                       child: PosTextField(
                         key: const ValueKey<String>('booking-code-input'),
                         controller: _codeController,
-                        labelText: 'Booking Code',
-                        hintText: 'e.g., VIP-101 or GL-888',
+                        labelText: 'Or enter booking code',
+                        hintText: 'e.g., BK-7F4K-9M2P',
                         textInputAction: TextInputAction.done,
                         onSubmitted: _submitCode,
                       ),
@@ -253,10 +202,27 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                   ],
                 ),
                 const SizedBox(height: Spacing.md),
-                SecondaryButton(
-                  key: const ValueKey<String>('booking-close-btn'),
-                  label: 'Cancel',
-                  onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: SecondaryButton(
+                        key: const ValueKey<String>('booking-refresh-qr-btn'),
+                        label: 'Refresh QR',
+                        leadingIcon: LucideIcons.refreshCw,
+                        onPressed: state.isCreatingSession
+                            ? null
+                            : () => unawaited(context.read<BookingLookupCubit>().startSession()),
+                      ),
+                    ),
+                    const SizedBox(width: Spacing.sm),
+                    Expanded(
+                      child: SecondaryButton(
+                        key: const ValueKey<String>('booking-close-btn'),
+                        label: 'Cancel',
+                        onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ],

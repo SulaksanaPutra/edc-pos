@@ -1,4 +1,5 @@
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +56,173 @@ const CARD_PROFILES = {
   },
 };
 
+const BOOKING_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function generateBookingCode(existing = new Map()) {
+  for (let attempt = 0; attempt < 32; attempt += 1) {
+    const bytes = crypto.randomBytes(8);
+    let chars = '';
+    for (let i = 0; i < 8; i += 1) {
+      chars += BOOKING_CODE_ALPHABET[bytes[i] % BOOKING_CODE_ALPHABET.length];
+    }
+    const candidate = `BK-${chars.slice(0, 4)}-${chars.slice(4, 8)}`;
+    if (!existing.has(candidate)) {
+      return candidate;
+    }
+  }
+  return `BK-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+}
+
+function createDefaultBookings() {
+  return new Map([
+    [
+      'BK-7F4K-9M2P',
+      {
+        bookingCode: 'BK-7F4K-9M2P',
+        guestName: 'Raka Pratama',
+        totalAmountMinor: 3000000,
+        paidAmountMinor: 1500000,
+        remainingBalanceMinor: 1500000,
+        status: 'deposit_paid',
+        scheduledTimeLabel: '21:00 WITA',
+        notes: 'Deposit paid online',
+      },
+    ],
+    [
+      'BK-3R8N-5W6Q',
+      {
+        bookingCode: 'BK-3R8N-5W6Q',
+        guestName: 'Nadia Putri',
+        totalAmountMinor: 2000000,
+        paidAmountMinor: 0,
+        remainingBalanceMinor: 2000000,
+        status: 'pending_payment',
+        scheduledTimeLabel: '19:30 WITA',
+        notes: null,
+      },
+    ],
+    [
+      'BK-9D2V-4H7T',
+      {
+        bookingCode: 'BK-9D2V-4H7T',
+        guestName: 'Kevin Wijaya',
+        totalAmountMinor: 0,
+        paidAmountMinor: 0,
+        remainingBalanceMinor: 0,
+        status: 'paid',
+        scheduledTimeLabel: '22:00 WITA',
+        notes: null,
+      },
+    ],
+    [
+      'BK-6X5L-8C3J',
+      {
+        bookingCode: 'BK-6X5L-8C3J',
+        guestName: 'Sinta Dewi',
+        totalAmountMinor: 2500000,
+        paidAmountMinor: 2500000,
+        remainingBalanceMinor: 0,
+        status: 'checked_in',
+        scheduledTimeLabel: '20:00 WITA',
+        notes: null,
+      },
+    ],
+  ]);
+}
+
+function normalizeBookingCode(rawInput) {
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return '';
+  const upper = trimmed.toUpperCase();
+  if (upper.startsWith('BOOKING:')) {
+    return upper.slice('BOOKING:'.length).trim();
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const q = parsed.searchParams.get('code') || parsed.searchParams.get('bookingCode');
+    if (q && q.trim()) return q.trim().toUpperCase();
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1].trim().toUpperCase();
+  } catch {
+    // Plain code
+  }
+  return upper;
+}
+
+const BOOKING_QR_HMAC_SECRET =
+  process.env.BOOKING_QR_HMAC_SECRET || crypto.randomBytes(32).toString('hex');
+const BOOKING_QR_TTL_MS = 60 * 1000;
+
+function signBookingSessionWatermark({ sessionId, terminalId, issuedAtServerMs, nonce }) {
+  return crypto
+    .createHmac('sha256', BOOKING_QR_HMAC_SECRET)
+    .update(`${sessionId}|${terminalId}|${issuedAtServerMs}|${nonce}`)
+    .digest('hex')
+    .slice(0, 16)
+    .toUpperCase();
+}
+
+function verifyBookingQrPayload(session, rawQrPayload) {
+  const trimmed = String(rawQrPayload || '').trim();
+  if (!trimmed) {
+    return { ok: false, reason: 'Missing POS QR watermark. Scan directly from the POS screen.' };
+  }
+  const parts = trimmed.split(':');
+  if (parts.length !== 6 || parts[0].toUpperCase() !== 'CHECKIN') {
+    return { ok: false, reason: 'Invalid POS QR format. Scan directly from the POS screen.' };
+  }
+  const [, payloadSessionId, payloadTerminalId, payloadIssuedAtRaw, payloadNonce, payloadSig] =
+    parts;
+  const payloadIssuedAt = Number(payloadIssuedAtRaw);
+  if (
+    payloadSessionId.toUpperCase() !== session.sessionId.toUpperCase() ||
+    payloadTerminalId !== session.terminalId ||
+    !Number.isFinite(payloadIssuedAt) ||
+    payloadIssuedAt !== session.issuedAtServerMs ||
+    payloadNonce.toUpperCase() !== session.nonce.toUpperCase()
+  ) {
+    return {
+      ok: false,
+      reason: 'POS QR watermark mismatch. Refresh and scan the latest QR on POS.',
+    };
+  }
+  const expectedSig = signBookingSessionWatermark({
+    sessionId: session.sessionId,
+    terminalId: session.terminalId,
+    issuedAtServerMs: session.issuedAtServerMs,
+    nonce: session.nonce,
+  });
+  const providedBuf = Buffer.from(payloadSig.toUpperCase(), 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  if (providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
+    return {
+      ok: false,
+      reason: 'Invalid or tampered POS QR signature. Scan directly from the POS screen.',
+    };
+  }
+  return { ok: true };
+}
+
+function normalizeSessionId(rawInput) {
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return '';
+  const upper = trimmed.toUpperCase();
+  if (upper.startsWith('CHECKIN:')) {
+    const parts = upper.split(':');
+    return (parts[1] || '').trim();
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const q = parsed.searchParams.get('session') || parsed.searchParams.get('sessionId');
+    if (q && q.trim()) return q.trim().toUpperCase();
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1].trim().toUpperCase();
+  } catch {
+    // Plain session ID
+  }
+  return upper;
+}
+
 const state = {
   controls: {
     bffOnline: true,
@@ -90,10 +258,15 @@ const state = {
     drawerKickCount: 0,
   },
   intents: new Map(),
+  bookings: createDefaultBookings(),
+  bookingSessions: new Map(),
   logs: [],
 };
 
 const uiClients = new Set();
+const bookingScanClients = new Set();
+const sessionStreamClients = new Map();
+let nextBookingSessionSeq = 1;
 let activeEdcStreamRes = null;
 let activeEdcAutoTimer = null;
 let nextLogId = 1;
@@ -216,6 +389,7 @@ function snapshotState() {
       drawerKickCount: state.printer.drawerKickCount,
     },
     intents: Array.from(state.intents.values()).reverse(),
+    bookings: Array.from(state.bookings.values()),
     logs: state.logs.slice(0, 80),
   };
 }
@@ -685,6 +859,128 @@ async function handleSimApi(req, res, url) {
     return;
   }
 
+  if (method === 'GET' && pathname === '/__sim/bookings/stream') {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': '*',
+    });
+    res.write('event: ready\ndata: {"ok":true}\n\n');
+    bookingScanClients.add(res);
+    req.on('close', () => bookingScanClients.delete(res));
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/__sim/bookings/scan') {
+    const raw = await readBody(req);
+    const body = parseJsonSafe(raw.toString('utf8')) || {};
+    const code = normalizeBookingCode(body.code || body.qrPayload || '');
+    if (!code) {
+      sendJson(res, 400, { ok: false, errorMessage: 'Missing booking code.' });
+      return;
+    }
+    const booking = state.bookings.get(code) || null;
+    const scanPayload = {
+      code,
+      qrPayload: `BOOKING:${code}`,
+      found: Boolean(booking),
+      booking,
+      scannedAt: new Date().toISOString(),
+    };
+    const frame = `event: scan\ndata: ${JSON.stringify(scanPayload)}\n\n`;
+    for (const client of bookingScanClients) {
+      try {
+        client.write(frame);
+      } catch {
+        bookingScanClients.delete(client);
+      }
+    }
+    broadcast('booking_scan', scanPayload);
+    pushLog({
+      source: 'simulator',
+      method,
+      path: pathname,
+      statusCode: booking ? 200 : 404,
+      latencyMs: 0,
+      requestBody: { code },
+      responseBody: scanPayload,
+    });
+    sendJson(res, booking ? 200 : 404, {
+      ok: Boolean(booking),
+      ...scanPayload,
+      ...(booking ? {} : { errorMessage: `Booking "${code}" was not found.` }),
+    });
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/__sim/bookings/create') {
+    const raw = await readBody(req);
+    const body = parseJsonSafe(raw.toString('utf8')) || {};
+    const code = normalizeBookingCode(
+      body.bookingCode || generateBookingCode(state.bookings),
+    );
+    const totalMinor = Math.max(0, Math.round(Number(body.totalAmountMinor || 0)));
+    const requestedStatus = String(body.status || '').trim().toLowerCase();
+    let paidMinor = Math.max(0, Math.min(totalMinor, Math.round(Number(body.paidAmountMinor || 0))));
+    let remainingMinor = Math.max(0, totalMinor - paidMinor);
+    let status =
+      remainingMinor === 0
+        ? 'paid'
+        : paidMinor > 0
+          ? 'deposit_paid'
+          : 'pending_payment';
+    if (requestedStatus === 'checked_in') {
+      paidMinor = totalMinor;
+      remainingMinor = 0;
+      status = 'checked_in';
+    } else if (requestedStatus === 'paid') {
+      paidMinor = totalMinor;
+      remainingMinor = 0;
+      status = 'paid';
+    } else if (requestedStatus === 'pending_payment') {
+      paidMinor = 0;
+      remainingMinor = totalMinor;
+      status = totalMinor > 0 ? 'pending_payment' : 'paid';
+    }
+    const notesRaw = body.notes ? String(body.notes).trim() : '';
+    const booking = {
+      bookingCode: code,
+      guestName: String(body.guestName || 'Guest').trim() || 'Guest',
+      totalAmountMinor: totalMinor,
+      paidAmountMinor: paidMinor,
+      remainingBalanceMinor: remainingMinor,
+      status,
+      scheduledTimeLabel: body.scheduledTimeLabel ? String(body.scheduledTimeLabel).trim() : '21:00 WITA',
+      notes: notesRaw || null,
+    };
+    state.bookings.set(code, booking);
+    broadcast('bookings', Array.from(state.bookings.values()));
+    sendJson(res, 201, { ok: true, booking });
+    return;
+  }
+
+  const deleteBookingMatch = pathname.match(/^\/__sim\/bookings\/([^/]+)$/);
+  if (method === 'DELETE' && deleteBookingMatch) {
+    const code = normalizeBookingCode(decodeURIComponent(deleteBookingMatch[1]));
+    if (!state.bookings.has(code)) {
+      sendJson(res, 404, { ok: false, errorMessage: `Booking "${code}" was not found.` });
+      return;
+    }
+    state.bookings.delete(code);
+    broadcast('bookings', Array.from(state.bookings.values()));
+    sendJson(res, 200, { ok: true, deletedCode: code, bookings: Array.from(state.bookings.values()) });
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/__sim/bookings/reset') {
+    state.bookings = createDefaultBookings();
+    state.bookingSessions.clear();
+    broadcast('bookings', Array.from(state.bookings.values()));
+    sendJson(res, 200, { ok: true, bookings: Array.from(state.bookings.values()) });
+    return;
+  }
+
   sendJson(res, 404, { error: 'Unknown simulator endpoint' });
 }
 
@@ -1009,6 +1305,280 @@ async function handleProxy(req, res, url) {
   }
 }
 
+async function handleBookingsApi(req, res, url) {
+  const method = req.method || 'GET';
+  const pathname = url.pathname;
+
+  if (state.controls.bffLatencyMs > 0) {
+    await sleep(state.controls.bffLatencyMs);
+  }
+  if (!state.controls.bffOnline) {
+    sendJson(res, 503, {
+      errorCode: 'SIM_BFF_OFFLINE',
+      errorMessage: 'Cloud BFF simulator switch is OFF',
+    });
+    return true;
+  }
+
+  if (method === 'GET' && pathname === '/v1/bookings') {
+    sendJson(res, 200, Array.from(state.bookings.values()));
+    return true;
+  }
+
+  if (method === 'POST' && pathname === '/v1/bookings/sessions') {
+    const raw = await readBody(req);
+    const reqJson = parseJsonSafe(raw.toString('utf8')) || {};
+    const terminalId = String(reqJson.terminalId || 'POS-TERM-01').trim() || 'POS-TERM-01';
+    for (const [existingId, existingSession] of state.bookingSessions.entries()) {
+      if (existingSession.terminalId === terminalId && existingSession.status === 'waiting') {
+        state.bookingSessions.set(existingId, { ...existingSession, status: 'superseded' });
+        const staleClients = sessionStreamClients.get(existingId);
+        if (staleClients) {
+          for (const clientRes of staleClients) {
+            try {
+              clientRes.write(`event: superseded\ndata: ${JSON.stringify({ sessionId: existingId })}\n\n`);
+              clientRes.end();
+            } catch {
+              // ignore
+            }
+          }
+          sessionStreamClients.delete(existingId);
+        }
+      }
+    }
+    const idSalt = crypto.randomBytes(3).toString('hex').toUpperCase();
+    const sessionId = `CHK-${String(nextBookingSessionSeq++).padStart(4, '0')}-${idSalt}`;
+    const issuedAtServerMs = Date.now();
+    const expiresAtServerMs = issuedAtServerMs + BOOKING_QR_TTL_MS;
+    const nonce = crypto.randomBytes(6).toString('hex').toUpperCase();
+    const watermark = signBookingSessionWatermark({
+      sessionId,
+      terminalId,
+      issuedAtServerMs,
+      nonce,
+    });
+    const qrPayload = `CHECKIN:${sessionId}:${terminalId}:${issuedAtServerMs}:${nonce}:${watermark}`;
+    const session = {
+      sessionId,
+      terminalId,
+      qrPayload,
+      nonce,
+      watermark,
+      status: 'waiting',
+      bookingCode: null,
+      createdAt: new Date(issuedAtServerMs).toISOString(),
+      issuedAtServerMs,
+      expiresAtServerMs,
+    };
+    state.bookingSessions.set(sessionId, session);
+    if (state.bookingSessions.size > 40) {
+      const oldest = state.bookingSessions.keys().next().value;
+      if (oldest) state.bookingSessions.delete(oldest);
+    }
+    pushLog({
+      source: 'pos-bff',
+      method,
+      path: pathname,
+      statusCode: 201,
+      latencyMs: state.controls.bffLatencyMs,
+      requestBody: reqJson,
+      responseBody: session,
+    });
+    sendJson(res, 201, session);
+    return true;
+  }
+
+  const sessionStreamMatch = pathname.match(/^\/v1\/bookings\/sessions\/([^/]+)\/stream$/);
+  if (method === 'GET' && sessionStreamMatch) {
+    const sessionId = normalizeSessionId(decodeURIComponent(sessionStreamMatch[1]));
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': '*',
+    });
+    const existing = state.bookingSessions.get(sessionId);
+    if (existing && existing.status === 'claimed' && existing.booking) {
+      res.write(`event: claimed\ndata: ${JSON.stringify({ sessionId, booking: existing.booking })}\n\n`);
+      res.end();
+      return true;
+    }
+    res.write(`event: waiting\ndata: ${JSON.stringify({ sessionId })}\n\n`);
+    if (!sessionStreamClients.has(sessionId)) {
+      sessionStreamClients.set(sessionId, new Set());
+    }
+    const clients = sessionStreamClients.get(sessionId);
+    clients.add(res);
+    req.on('close', () => {
+      clients.delete(res);
+      if (clients.size === 0) sessionStreamClients.delete(sessionId);
+    });
+    return true;
+  }
+
+  const sessionClaimMatch = pathname.match(/^\/v1\/bookings\/sessions\/([^/]+)\/claim$/);
+  if (method === 'POST' && sessionClaimMatch) {
+    const sessionId = normalizeSessionId(decodeURIComponent(sessionClaimMatch[1]));
+    const raw = await readBody(req);
+    const reqJson = parseJsonSafe(raw.toString('utf8')) || {};
+    const session = state.bookingSessions.get(sessionId);
+    if (!session) {
+      sendJson(res, 404, { ok: false, errorMessage: `Check-in QR "${sessionId}" was not found.` });
+      return true;
+    }
+    if (session.status === 'superseded') {
+      sendJson(res, 410, {
+        ok: false,
+        errorMessage: 'This POS QR was refreshed. Scan the latest QR on POS.',
+      });
+      return true;
+    }
+    if (Date.now() > session.expiresAtServerMs) {
+      session.status = 'expired';
+      sendJson(res, 410, {
+        ok: false,
+        errorMessage: 'This one-time POS QR has expired. Refresh QR on POS.',
+      });
+      return true;
+    }
+    if (session.status === 'claimed') {
+      sendJson(res, 409, { ok: false, errorMessage: 'This one-time POS QR was already used.' });
+      return true;
+    }
+    const watermarkCheck = verifyBookingQrPayload(session, reqJson.qrPayload);
+    if (!watermarkCheck.ok) {
+      sendJson(res, 403, { ok: false, errorMessage: watermarkCheck.reason });
+      return true;
+    }
+    const bookingCode = normalizeBookingCode(reqJson.bookingCode || reqJson.code || '');
+    const booking = state.bookings.get(bookingCode);
+    if (!booking) {
+      sendJson(res, 404, { ok: false, errorMessage: `Booking "${bookingCode}" was not found.` });
+      return true;
+    }
+    const updatedSession = {
+      ...session,
+      status: 'claimed',
+      bookingCode: booking.bookingCode,
+      booking,
+      claimedAt: new Date().toISOString(),
+    };
+    state.bookingSessions.set(sessionId, updatedSession);
+    const clients = sessionStreamClients.get(sessionId);
+    if (clients) {
+      const frame = `event: claimed\ndata: ${JSON.stringify({ sessionId, booking })}\n\n`;
+      for (const client of clients) {
+        try {
+          client.write(frame);
+          client.end();
+        } catch {
+          // Ignore closed client
+        }
+      }
+      sessionStreamClients.delete(sessionId);
+    }
+    pushLog({
+      source: 'simulator',
+      method,
+      path: pathname,
+      statusCode: 200,
+      latencyMs: state.controls.bffLatencyMs,
+      requestBody: reqJson,
+      responseBody: { ok: true, sessionId, bookingCode: booking.bookingCode },
+    });
+    sendJson(res, 200, { ok: true, session: updatedSession, booking });
+    return true;
+  }
+
+  const checkInMatch = pathname.match(/^\/v1\/bookings\/([^/]+)\/check-in$/);
+  if (method === 'POST' && checkInMatch) {
+    const code = normalizeBookingCode(decodeURIComponent(checkInMatch[1]));
+    const raw = await readBody(req);
+    const reqJson = parseJsonSafe(raw.toString('utf8')) || {};
+    const existing = state.bookings.get(code);
+    if (!existing) {
+      const body = { errorMessage: `Booking "${code}" was not found.` };
+      pushLog({
+        source: 'pos-bff',
+        method,
+        path: pathname,
+        statusCode: 404,
+        latencyMs: state.controls.bffLatencyMs,
+        requestBody: reqJson,
+        responseBody: body,
+      });
+      sendJson(res, 404, body);
+      return true;
+    }
+    if (existing.status === 'checked_in') {
+      const body = { errorMessage: 'This booking has already been checked in.' };
+      pushLog({
+        source: 'pos-bff',
+        method,
+        path: pathname,
+        statusCode: 409,
+        latencyMs: state.controls.bffLatencyMs,
+        requestBody: reqJson,
+        responseBody: body,
+      });
+      sendJson(res, 409, body);
+      return true;
+    }
+    const updated = {
+      ...existing,
+      status: 'checked_in',
+      paidAmountMinor: existing.totalAmountMinor,
+      remainingBalanceMinor: 0,
+      checkedInOrderId: reqJson.orderId || null,
+      checkedInAt: new Date().toISOString(),
+    };
+    state.bookings.set(code, updated);
+    broadcast('bookings', Array.from(state.bookings.values()));
+    pushLog({
+      source: 'pos-bff',
+      method,
+      path: pathname,
+      statusCode: 200,
+      latencyMs: state.controls.bffLatencyMs,
+      requestBody: reqJson,
+      responseBody: updated,
+    });
+    sendJson(res, 200, updated);
+    return true;
+  }
+
+  const lookupMatch = pathname.match(/^\/v1\/bookings\/([^/]+)$/);
+  if (method === 'GET' && lookupMatch) {
+    const code = normalizeBookingCode(decodeURIComponent(lookupMatch[1]));
+    const booking = state.bookings.get(code);
+    if (!booking) {
+      const body = { errorMessage: `Booking "${code}" was not found.` };
+      pushLog({
+        source: 'pos-bff',
+        method,
+        path: pathname,
+        statusCode: 404,
+        latencyMs: state.controls.bffLatencyMs,
+        responseBody: body,
+      });
+      sendJson(res, 404, body);
+      return true;
+    }
+    pushLog({
+      source: 'pos-bff',
+      method,
+      path: pathname,
+      statusCode: 200,
+      latencyMs: state.controls.bffLatencyMs,
+      responseBody: booking,
+    });
+    sendJson(res, 200, booking);
+    return true;
+  }
+
+  return false;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
@@ -1030,6 +1600,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/__hal/')) {
       await handleHalApi(req, res, url);
       return;
+    }
+    if (url.pathname.startsWith('/v1/bookings')) {
+      const handled = await handleBookingsApi(req, res, url);
+      if (handled) return;
     }
     if (url.pathname.startsWith('/v1/')) {
       await handleProxy(req, res, url);

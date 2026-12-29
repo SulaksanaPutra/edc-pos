@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 
@@ -84,7 +84,7 @@ final class CartState extends Equatable {
   final List<CartLineItem> items;
   final DiscountMode discountMode;
   final AppliedCoupon? appliedCoupon;
-  final VenueBooking? activeBooking;
+  final Booking? activeBooking;
   final bool isApplyingCoupon;
   final String? couponErrorMessage;
   final OrderPricingBreakdown pricing;
@@ -110,7 +110,7 @@ final class CartState extends Equatable {
     DiscountMode? discountMode,
     AppliedCoupon? appliedCoupon,
     bool clearAppliedCoupon = false,
-    VenueBooking? activeBooking,
+    Booking? activeBooking,
     bool clearActiveBooking = false,
     bool? isApplyingCoupon,
     String? couponErrorMessage,

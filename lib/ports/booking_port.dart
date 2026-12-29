@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_check_in_session.dart';
 
 sealed class BookingLookupResult extends Equatable {
   const BookingLookupResult();
@@ -11,7 +12,7 @@ sealed class BookingLookupResult extends Equatable {
 final class BookingLookupSuccess extends BookingLookupResult {
   const BookingLookupSuccess(this.booking);
 
-  final VenueBooking booking;
+  final Booking booking;
 
   @override
   List<Object?> get props => <Object?>[booking];
@@ -36,7 +37,7 @@ sealed class BookingCheckInResult extends Equatable {
 final class BookingCheckInSuccess extends BookingCheckInResult {
   const BookingCheckInSuccess(this.booking);
 
-  final VenueBooking booking;
+  final Booking booking;
 
   @override
   List<Object?> get props => <Object?>[booking];
@@ -52,6 +53,10 @@ final class BookingCheckInFailure extends BookingCheckInResult {
 }
 
 abstract interface class BookingPort {
+  Future<BookingCheckInSession> createCheckInSession({required String terminalId});
+
+  Stream<Booking> watchCheckInSession({required String sessionId});
+
   Future<BookingLookupResult> lookupBooking({required String code});
 
   Future<BookingCheckInResult> confirmCheckIn({required String bookingCode, String? orderId});
