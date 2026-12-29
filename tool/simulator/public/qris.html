@@ -2633,24 +2633,39 @@ globalThis.tailwind.config = {
         }
       }
 
-      const simEvents = new EventSource('/__sim/events');
-      simEvents.addEventListener('snapshot', (e) => {
-        try {
-          const snap = JSON.parse(e.data);
-          for (const it of (snap.intents || []).slice().reverse()) {
-            ingestLiveIntent(it);
-          }
-        } catch (_) {}
-      });
-      simEvents.addEventListener('intent', (e) => {
-        try {
-          ingestLiveIntent(JSON.parse(e.data));
-        } catch (_) {}
-      });
+      if (window.top === window) {
+        const simEvents = new EventSource('/__sim/events');
+        simEvents.addEventListener('snapshot', (e) => {
+          try {
+            const snap = JSON.parse(e.data);
+            for (const it of (snap.intents || []).slice().reverse()) {
+              ingestLiveIntent(it);
+            }
+          } catch (_) {}
+        });
+        simEvents.addEventListener('intent', (e) => {
+          try {
+            ingestLiveIntent(JSON.parse(e.data));
+          } catch (_) {}
+        });
+      } else if (window.parent) {
+        window.parent.postMessage({ type: 'request-sim-snapshot' }, '*');
+      }
 
       window.addEventListener('message', (e) => {
         const msg = e.data;
-        if (!msg || !msg.config) return;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'sim-snapshot' && msg.snapshot) {
+          for (const it of (msg.snapshot.intents || []).slice().reverse()) {
+            ingestLiveIntent(it);
+          }
+          return;
+        }
+        if (msg.type === 'sim-intent' && msg.intent) {
+          ingestLiveIntent(msg.intent);
+          return;
+        }
+        if (!msg.config) return;
         if (msg.type === 'apply-qris-config') {
           state.qrisWalletApp = msg.config.walletApp || state.qrisWalletApp;
           state.qrisBalance = Number(msg.config.balance ?? state.qrisBalance);

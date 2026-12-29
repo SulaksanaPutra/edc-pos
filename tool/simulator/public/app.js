@@ -399,6 +399,7 @@ function connectEvents() {
   const es = new EventSource('/__sim/events');
   es.addEventListener('snapshot', (e) => {
     const snap = JSON.parse(e.data);
+    state.lastSnapshot = snap;
     syncServerControlsIntoState(snap.controls);
     if (snap.edc) {
       document.getElementById('badge-edc').classList.toggle('hidden', snap.edc.phase !== 'WAITING_FOR_CARD');
@@ -415,6 +416,9 @@ function connectEvents() {
     if (Array.isArray(snap.coupons)) {
       state.coupons = snap.coupons;
     }
+    postToFrame('frame-edc', { type: 'sim-snapshot', snapshot: snap });
+    postToFrame('frame-qris', { type: 'sim-snapshot', snapshot: snap });
+    postToFrame('frame-printer', { type: 'sim-snapshot', snapshot: snap });
     postToFrame('frame-apps', {
       type: 'sim-snapshot',
       bookings: state.bookings,
@@ -440,11 +444,16 @@ function connectEvents() {
     }
   });
 
-  es.addEventListener('controls', (e) => syncServerControlsIntoState(JSON.parse(e.data)));
+  es.addEventListener('controls', (e) => {
+    const controls = JSON.parse(e.data);
+    syncServerControlsIntoState(controls);
+    postToFrame('frame-printer', { type: 'sim-controls', controls });
+  });
 
   es.addEventListener('edc', (e) => {
     const edc = JSON.parse(e.data);
     document.getElementById('badge-edc').classList.toggle('hidden', edc.phase !== 'WAITING_FOR_CARD');
+    postToFrame('frame-edc', { type: 'sim-edc', edc });
     if (edc.phase === 'WAITING_FOR_CARD') selectTab('tab-edc');
   });
 
@@ -453,12 +462,14 @@ function connectEvents() {
     const isNew = !state.intents.has(it.gatewayIntentId);
     state.intents.set(it.gatewayIntentId, it);
     updateIntentBadge();
+    postToFrame('frame-qris', { type: 'sim-intent', intent: it });
     if (isNew && (it.state === 'PENDING' || it.state === 'HELD')) selectTab('tab-qris');
   });
 
   es.addEventListener('printer', (e) => {
     const printer = JSON.parse(e.data);
     const count = (printer.receipts || []).length;
+    postToFrame('frame-printer', { type: 'sim-printer', printer });
     if (count > state.lastReceiptCount) selectTab('tab-printer');
     state.lastReceiptCount = count;
   });
@@ -666,6 +677,11 @@ function wireUi() {
     const msg = e.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'request-sim-snapshot') {
+      if (state.lastSnapshot) {
+        postToFrame('frame-edc', { type: 'sim-snapshot', snapshot: state.lastSnapshot });
+        postToFrame('frame-qris', { type: 'sim-snapshot', snapshot: state.lastSnapshot });
+        postToFrame('frame-printer', { type: 'sim-snapshot', snapshot: state.lastSnapshot });
+      }
       postToFrame('frame-apps', {
         type: 'sim-snapshot',
         bookings: state.bookings || [],

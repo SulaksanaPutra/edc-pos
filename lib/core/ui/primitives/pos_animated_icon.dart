@@ -36,17 +36,19 @@ class PosAnimatedIcon extends StatefulWidget {
 }
 
 class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProviderStateMixin {
+  static const Duration _idleNudgePause = Duration(milliseconds: 4368);
+  static const Duration _idleNudgeDuration = Duration(milliseconds: 832);
+
   final AnimatedIconController _controller = AnimatedIconController();
   late final AnimationController _nudgeController;
   Timer? _delayTimer;
+  Timer? _nudgeTimer;
 
   @override
   void initState() {
     super.initState();
-    _nudgeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5200),
-    );
+    _nudgeController = AnimationController(vsync: this, duration: _idleNudgeDuration)
+      ..addStatusListener(_handleNudgeStatus);
     _schedulePlay();
   }
 
@@ -74,24 +76,53 @@ class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProv
     }
   }
 
+  void _handleNudgeStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed || !mounted) {
+      return;
+    }
+    _nudgeController.reset();
+    _scheduleIdleNudge();
+  }
+
+  void _scheduleIdleNudge() {
+    _nudgeTimer?.cancel();
+    _nudgeTimer = Timer(_idleNudgePause, () {
+      if (!mounted) {
+        return;
+      }
+      final animationsDisabled = MediaQuery.disableAnimationsOf(context) || !TickerMode.of(context);
+      if (!widget.idleNudge || widget.loop || animationsDisabled) {
+        return;
+      }
+      _nudgeController.forward(from: 0);
+    });
+  }
+
   void _syncIdleNudge() {
     final animationsDisabled = MediaQuery.disableAnimationsOf(context) || !TickerMode.of(context);
     final shouldNudge = widget.idleNudge && !widget.loop && !animationsDisabled;
     if (shouldNudge) {
-      if (!_nudgeController.isAnimating) {
-        _nudgeController.repeat();
+      if (!_nudgeController.isAnimating && _nudgeTimer == null) {
+        _scheduleIdleNudge();
       }
-    } else if (_nudgeController.isAnimating || _nudgeController.value != 0) {
-      _nudgeController
-        ..stop()
-        ..reset();
+    } else {
+      _nudgeTimer?.cancel();
+      _nudgeTimer = null;
+      if (_nudgeController.isAnimating || _nudgeController.value != 0) {
+        _nudgeController
+          ..stop()
+          ..reset();
+      }
     }
   }
 
   @override
   void dispose() {
     _delayTimer?.cancel();
-    _nudgeController.dispose();
+    _nudgeTimer?.cancel();
+    _nudgeController
+      ..removeStatusListener(_handleNudgeStatus)
+      ..dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -411,11 +442,10 @@ class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProv
         animation: _nudgeController,
         builder: (context, child) {
           final content = child ?? const SizedBox.shrink();
-          final v = _nudgeController.value;
-          if (v < 0.84) {
+          if (!_nudgeController.isAnimating) {
             return content;
           }
-          final t = (v - 0.84) / 0.16;
+          final t = _nudgeController.value;
           final decay = 1 - t * 0.35;
           final wobble = math.sin(t * math.pi * 5) * decay;
           final hop = -math.sin(t * math.pi) * 4.5;

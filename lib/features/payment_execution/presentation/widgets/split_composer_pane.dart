@@ -142,35 +142,22 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
             final selectedValue = _supportedMethods.contains(selectedTender)
                 ? selectedTender
                 : TenderType.cash;
-            return DropdownButtonFormField<TenderType>(
+            return PosSelectField<TenderType>(
               key: ValueKey<String>('split-method-select-${selectedValue.name}'),
-              initialValue: selectedValue,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Payment Method',
-                border: OutlineInputBorder(borderRadius: Radii.controlRadius),
-                contentPadding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
-              ),
-              items: <DropdownMenuItem<TenderType>>[
+              labelText: 'Payment Method',
+              value: selectedValue,
+              closeSemanticLabel: 'Close payment method list',
+              options: <PosSelectOption<TenderType>>[
                 for (final method in _supportedMethods)
-                  DropdownMenuItem<TenderType>(
+                  PosSelectOption<TenderType>(
                     value: method,
+                    label: _labelForTender(method),
+                    subtitle: _isMethodAvailable(state, method) ? null : 'Unavailable offline',
                     enabled: _isMethodAvailable(state, method),
-                    child: Text(
-                      _isMethodAvailable(state, method)
-                          ? _labelForTender(method)
-                          : '${_labelForTender(method)} (Unavailable)',
-                      overflow: TextOverflow.ellipsis,
-                      style: PosTypography.bodyMd.copyWith(
-                        color: _isMethodAvailable(state, method)
-                            ? PosColors.onSurface
-                            : PosColors.onSurfaceVariant,
-                      ),
-                    ),
                   ),
               ],
               onChanged: (value) {
-                if (value != null && _isMethodAvailable(state, value)) {
+                if (_isMethodAvailable(state, value)) {
                   _selectedTender.value = value;
                 }
               },
