@@ -100,52 +100,94 @@ final class BookingBffAdapter implements BookingPort {
   }
 
   @override
-  Stream<Booking> watchCheckInSession({required String sessionId}) async* {
+  Stream<Booking> watchCheckInSession({required String sessionId}) {
     final sessionDio = _sessionDio;
     if (sessionDio == null) {
-      return;
+      return const Stream<Booking>.empty();
     }
-    final cancelToken = CancelToken();
-    try {
-      final response = await sessionDio.get<ResponseBody>(
-        '/v1/bookings/sessions/${Uri.encodeComponent(sessionId)}/stream',
-        cancelToken: cancelToken,
-        options: Options(
-          responseType: ResponseType.stream,
-          receiveTimeout: const Duration(minutes: 10),
-          headers: const <String, Object?>{'Accept': 'text/event-stream'},
-        ),
-      );
-      final body = response.data;
-      if (body == null) {
-        return;
-      }
-      final lines = body.stream
-          .cast<List<int>>()
-          .transform(utf8.decoder)
-          .transform(const LineSplitter());
 
-      await for (final line in lines) {
-        if (!line.startsWith('data:')) {
-          continue;
-        }
-        final rawPayload = line.substring(5).trim();
-        if (rawPayload.isEmpty) {
-          continue;
-        }
-        final booking = _decodeClaimedBooking(rawPayload);
-        if (booking != null) {
-          yield booking;
-          return;
-        }
-      }
-    } on DioException {
-      return;
-    } finally {
+    final cancelToken = CancelToken();
+    StreamSubscription<String>? lineSubscription;
+    late final StreamController<Booking> controller;
+
+    Future<void> tearDown() async {
       if (!cancelToken.isCancelled) {
         cancelToken.cancel('closed');
       }
+      final cancelFuture = lineSubscription?.cancel();
+      lineSubscription = null;
+      if (cancelFuture != null) {
+        await cancelFuture;
+      }
+      if (!controller.isClosed) {
+        await controller.close();
+      }
     }
+
+    controller = StreamController<Booking>(
+      onListen: () {
+        unawaited(() async {
+          try {
+            final response = await sessionDio.get<ResponseBody>(
+              '/v1/bookings/sessions/${Uri.encodeComponent(sessionId)}/stream',
+              cancelToken: cancelToken,
+              options: Options(
+                responseType: ResponseType.stream,
+                receiveTimeout: const Duration(minutes: 10),
+                headers: const <String, Object?>{'Accept': 'text/event-stream'},
+              ),
+            );
+            final body = response.data;
+            if (body == null || controller.isClosed || cancelToken.isCancelled) {
+              await tearDown();
+              return;
+            }
+            final lines = body.stream
+                .cast<List<int>>()
+                .transform(utf8.decoder)
+                .transform(const LineSplitter());
+
+            lineSubscription = lines.listen(
+              (line) {
+                if (!line.startsWith('data:')) {
+                  return;
+                }
+                final rawPayload = line.substring(5).trim();
+                if (rawPayload.isEmpty) {
+                  return;
+                }
+                final booking = _decodeClaimedBooking(rawPayload);
+                if (booking != null && !controller.isClosed) {
+                  controller.add(booking);
+                  unawaited(tearDown());
+                }
+              },
+              onError: (Object _, StackTrace _) {
+                unawaited(tearDown());
+              },
+              onDone: () {
+                unawaited(tearDown());
+              },
+              cancelOnError: true,
+            );
+          } on DioException {
+            await tearDown();
+          }
+        }());
+      },
+      onCancel: () async {
+        if (!cancelToken.isCancelled) {
+          cancelToken.cancel('closed');
+        }
+        final cancelFuture = lineSubscription?.cancel();
+        lineSubscription = null;
+        if (cancelFuture != null) {
+          await cancelFuture;
+        }
+      },
+    );
+
+    return controller.stream;
   }
 
   Booking? _decodeClaimedBooking(String rawJson) {
