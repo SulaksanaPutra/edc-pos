@@ -170,6 +170,8 @@ function upsertIntent(patch) {
     orderId: null,
     idempotencyKey: null,
     qrPayload: null,
+    vaNumber: null,
+    vaBank: null,
     approvalCode: null,
     rrn: null,
     updatedAt: new Date().toISOString(),
@@ -500,6 +502,8 @@ function capturePaymentIntent(method, pathname, reqJson, resJson) {
         idempotencyKey: reqJson?.idempotencyKey || null,
         state: resJson.state || (pathname.endsWith('/holds') ? 'HELD' : 'PENDING'),
         qrPayload: resJson.qrPayload || null,
+        vaNumber: resJson.vaNumber || null,
+        vaBank: resJson.vaBank || null,
         approvalCode: resJson.approvalCode || null,
         rrn: resJson.rrn || null,
       });

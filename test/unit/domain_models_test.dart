@@ -52,8 +52,7 @@ void main() {
       expect(TenderType.cash.isOfflineEligible, isTrue);
       expect(TenderType.edcCard.isOfflineEligible, isTrue);
       expect(TenderType.qris.isOfflineEligible, isFalse);
-      expect(TenderType.ewallet.isOfflineEligible, isFalse);
-      expect(TenderType.loyaltyWallet.isOfflineEligible, isFalse);
+      expect(TenderType.virtualAccount.isOfflineEligible, isFalse);
     });
   });
 
@@ -78,7 +77,7 @@ void main() {
         sku: 'BEV-001',
         name: 'Iced Coffee',
         categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+        categoryName: 'Beverages',
         unitPriceMinor: 28000,
       );
       expect(TerminalConfig.fromJson(config.toJson()), equals(config));

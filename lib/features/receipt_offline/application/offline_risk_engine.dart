@@ -16,7 +16,7 @@ class OfflineRiskEngine {
   static bool isRailOfflineEligible(TenderType rail) {
     return switch (rail) {
       TenderType.edcCard || TenderType.cash => true,
-      TenderType.qris || TenderType.ewallet || TenderType.loyaltyWallet => false,
+      TenderType.qris || TenderType.virtualAccount => false,
     };
   }
 

@@ -130,11 +130,7 @@ class _DefaultThumbnail extends StatelessWidget {
     return const ColoredBox(
       color: PosColors.surfaceSubtle,
       child: Center(
-        child: Icon(
-          LucideIcons.image,
-          size: PosIconSize.xl,
-          color: PosColors.onSurfaceVariant,
-        ),
+        child: Icon(LucideIcons.image, size: PosIconSize.xl, color: PosColors.onSurfaceVariant),
       ),
     );
   }

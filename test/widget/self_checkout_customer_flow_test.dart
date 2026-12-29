@@ -25,7 +25,7 @@ Future<void> _seedSelfCheckoutDb(PosDatabase db) async {
         sku: 'BEV-ESP',
         name: 'Double Espresso',
         categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+        categoryName: 'Beverages',
         unitPriceMinor: 32000,
         stockCount: 40,
       ),
@@ -100,7 +100,8 @@ void main() {
 
     expect(find.text('Select Payment Method'), findsOneWidget);
     expect(find.text('Card (Tap or Insert)'), findsOneWidget);
-    expect(find.text('QRIS / E-Wallet'), findsOneWidget);
+    expect(find.text('QRIS'), findsOneWidget);
+    expect(find.text('Virtual Account'), findsOneWidget);
     expect(find.text('Cash'), findsNothing);
   });
 

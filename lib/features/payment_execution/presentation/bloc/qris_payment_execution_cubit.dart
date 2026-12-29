@@ -62,6 +62,8 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
         remainingTtlMs: QrisExpiryGuard.qrTtlMs,
         clearGatewayIntentId: true,
         clearQrPayload: true,
+        clearVaNumber: true,
+        clearVaBank: true,
         clearErrorMessage: true,
       ),
     );
@@ -85,10 +87,48 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
           isAuthorizing: false,
           gatewayIntentId: result.gatewayIntentId,
           qrPayload: result.qrPayload,
+          vaNumber: result.vaNumber,
+          vaBank: result.vaBank,
           settlementResult: result,
           clearErrorMessage: true,
         ),
       );
+      return;
+    }
+
+    if (_tenderType == TenderType.virtualAccount) {
+      final vaNumber = result.vaNumber?.trim();
+      if (vaNumber == null || vaNumber.isEmpty) {
+        emit(
+          state.copyWith(
+            isAuthorizing: false,
+            gatewayIntentId: result.gatewayIntentId,
+            clearVaNumber: true,
+            clearVaBank: true,
+            canCheckStatus: false,
+            errorMessage:
+                result.errorMessage ??
+                result.errorCode ??
+                'Unable to generate a Virtual Account number right now.',
+          ),
+        );
+        return;
+      }
+
+      _startedMonotonicMs = _clock.monotonicMs;
+      _lastManualPollMonotonicMs = null;
+      emit(
+        state.copyWith(
+          isAuthorizing: false,
+          gatewayIntentId: result.gatewayIntentId,
+          vaNumber: vaNumber,
+          vaBank: result.vaBank?.trim(),
+          remainingTtlMs: QrisExpiryGuard.qrTtlMs,
+          canCheckStatus: true,
+          clearErrorMessage: true,
+        ),
+      );
+      _startTimers();
       return;
     }
 

@@ -468,7 +468,7 @@ const _seedCatalog = <CatalogItem>[
     sku: 'BEV-001',
     name: 'Kopi Susu Gula Aren',
     categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+    categoryName: 'Beverages',
     unitPriceMinor: 28000,
     stockCount: 24,
   ),
@@ -477,7 +477,7 @@ const _seedCatalog = <CatalogItem>[
     sku: 'BEV-002',
     name: 'Oat Milk Latte',
     categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+    categoryName: 'Beverages',
     unitPriceMinor: 42000,
     stockCount: 18,
   ),
@@ -486,7 +486,7 @@ const _seedCatalog = <CatalogItem>[
     sku: 'BEV-003',
     name: 'Matcha Espresso Fusion',
     categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+    categoryName: 'Beverages',
     unitPriceMinor: 46000,
     stockCount: 12,
   ),
@@ -495,7 +495,7 @@ const _seedCatalog = <CatalogItem>[
     sku: 'PST-001',
     name: 'Butter Croissant',
     categoryId: 'cat-pst',
-      categoryName: 'Pastries',
+    categoryName: 'Pastries',
     unitPriceMinor: 32000,
     stockCount: 15,
   ),
@@ -504,7 +504,7 @@ const _seedCatalog = <CatalogItem>[
     sku: 'PST-002',
     name: 'Sourdough Toast',
     categoryId: 'cat-pst',
-      categoryName: 'Pastries',
+    categoryName: 'Pastries',
     unitPriceMinor: 38000,
     stockCount: 9,
   ),
@@ -513,7 +513,7 @@ const _seedCatalog = <CatalogItem>[
     sku: 'MRC-001',
     name: 'House Blend 250g',
     categoryId: 'cat-mrc',
-      categoryName: 'Beans & Merch',
+    categoryName: 'Beans & Merch',
     unitPriceMinor: 115000,
     stockCount: 7,
   ),
@@ -902,9 +902,7 @@ void main() {
         boundaryKey: kReprov,
         child: Scaffold(
           backgroundColor: PosColors.scrim,
-          body: Center(
-            child: SqliteReprovisionProgressDialog(progressStream: reprovCtrl.stream),
-          ),
+          body: Center(child: SqliteReprovisionProgressDialog(progressStream: reprovCtrl.stream)),
         ),
       ),
     );
@@ -1244,12 +1242,7 @@ void main() {
       walRepository: walLock,
       terminalId: 'AGT-9942',
       overrideSigningSecret: 'secret',
-    )..emit(
-      const PinLockoutState(
-        tier: PinLockoutTier.hardLockdown,
-        consecutiveFailures: 6,
-      ),
-    );
+    )..emit(const PinLockoutState(tier: PinLockoutTier.hardLockdown, consecutiveFailures: 6));
     final lockedElevCubit = SupervisorElevationCubit(
       operators: <Operator>[_seedSupervisor],
       allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
@@ -2791,7 +2784,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kAssistDefault, 'screenshots/self_checkout/self_checkout_assistance_default.png');
+    await _capture(
+      tester,
+      kAssistDefault,
+      'screenshots/self_checkout/self_checkout_assistance_default.png',
+    );
 
     final kAssistSent = GlobalKey();
     await tester.pumpWidget(
@@ -2810,7 +2807,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kAssistSent, 'screenshots/self_checkout/self_checkout_assistance_requested.png');
+    await _capture(
+      tester,
+      kAssistSent,
+      'screenshots/self_checkout/self_checkout_assistance_requested.png',
+    );
 
     final scLockoutCubit = PinLockoutCubit(
       dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),

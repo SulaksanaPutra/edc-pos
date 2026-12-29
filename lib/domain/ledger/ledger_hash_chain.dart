@@ -20,8 +20,7 @@ final class LedgerHashChain {
       TenderType.cash => AccountCode.cash,
       TenderType.edcCard ||
       TenderType.qris ||
-      TenderType.ewallet ||
-      TenderType.loyaltyWallet => AccountCode.merchantClearing,
+      TenderType.virtualAccount => AccountCode.merchantClearing,
     };
   }
 

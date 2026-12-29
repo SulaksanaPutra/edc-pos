@@ -9,12 +9,12 @@ import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
 import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
+import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/remote_http_printer_adapter.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -45,7 +45,7 @@ Future<GetIt> registerStagingDependencies({
   }
 
   final faultRegistry = faultRegistryOverride ?? FaultInjectionRegistry();
-  final clock = clockOverride ?? FakeDualClock();
+  final clock = clockOverride ?? SystemDualClock();
   if (databaseOverride == null) {
     open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
   }
@@ -111,7 +111,8 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<ConnectivityPort>(SimulatedConnectivityAdapter())
     ..registerSingleton<ProcessLifecyclePort>(StagingProcessLifecycleAdapter())
     ..registerSingleton<PinHashVerifier>((operator, pin) {
-      if (operator.pinHash.startsWith('sha256:cashier_demo') ||
+      if (operator.pinHash.startsWith('sha256:staff_demo') ||
+          operator.pinHash.startsWith('sha256:cashier_demo') ||
           operator.pinHash.startsWith('sha256:supervisor_demo')) {
         return pin == '123456';
       }

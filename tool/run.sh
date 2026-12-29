@@ -57,14 +57,14 @@ fi
 cleanup() {
   if [[ -n "${SIM_PID:-}" ]] && kill -0 "$SIM_PID" 2>/dev/null; then
     echo ""
-    echo "🛑 Stopping auto-started Simulator Lab (PID ${SIM_PID})..."
+    echo "Stopping auto-started Simulator Lab (PID ${SIM_PID})..."
     kill "$SIM_PID" 2>/dev/null || true
     wait "$SIM_PID" 2>/dev/null || true
     SIM_PID=""
   fi
   if [[ -n "${MOCKOON_PID:-}" ]] && kill -0 "$MOCKOON_PID" 2>/dev/null; then
     echo ""
-    echo "🛑 Stopping auto-started Mockoon BFF (PID ${MOCKOON_PID})..."
+    echo "Stopping auto-started Mockoon BFF (PID ${MOCKOON_PID})..."
     kill "$MOCKOON_PID" 2>/dev/null || true
     wait "$MOCKOON_PID" 2>/dev/null || true
     MOCKOON_PID=""
@@ -175,22 +175,22 @@ ensure_simulator() {
   fi
 
   if is_port_listening "$SIM_PORT"; then
-    echo "✔ Simulator Lab already listening on http://localhost:${SIM_PORT}"
+    echo "Simulator Lab already listening on http://localhost:${SIM_PORT}"
     return 0
   fi
 
   if [[ ! -f "$SIM_SCRIPT" ]]; then
-    echo "⚠️  Simulator script not found at ${SIM_SCRIPT}; skipping auto-start."
+    echo "WARNING: Simulator script not found at ${SIM_SCRIPT}; skipping auto-start."
     return 0
   fi
 
   if ! command -v node >/dev/null 2>&1; then
-    echo "⚠️  Node.js not found; skipping Simulator Lab auto-start."
+    echo "WARNING: Node.js not found; skipping Simulator Lab auto-start."
     return 0
   fi
 
   local log_file="/tmp/pos_simulator_${SIM_PORT}.log"
-  echo -n "🧪 Starting Simulator Lab on http://localhost:${SIM_PORT} (log: ${log_file})"
+  echo -n "Starting Simulator Lab on http://localhost:${SIM_PORT} (log: ${log_file})"
   node "$SIM_SCRIPT" --port "$SIM_PORT" --mockoon "http://127.0.0.1:${MOCKOON_PORT}" >"$log_file" 2>&1 &
   SIM_PID=$!
 
@@ -198,12 +198,12 @@ ensure_simulator() {
   for attempt in $(seq 1 40); do
     if is_port_listening "$SIM_PORT"; then
       echo ""
-      echo "✔ Simulator Lab started at http://localhost:${SIM_PORT} (PID ${SIM_PID})"
+      echo "Simulator Lab started at http://localhost:${SIM_PORT} (PID ${SIM_PID})"
       return 0
     fi
     if ! kill -0 "$SIM_PID" 2>/dev/null; then
       echo ""
-      echo "❌ Simulator Lab exited unexpectedly. Last log lines:" >&2
+      echo "ERROR: Simulator Lab exited unexpectedly. Last log lines:" >&2
       tail -n 20 "$log_file" >&2 || true
       SIM_PID=""
       return 1
@@ -213,7 +213,7 @@ ensure_simulator() {
   done
 
   echo ""
-  echo "❌ Timed out waiting for Simulator Lab on port ${SIM_PORT}." >&2
+  echo "ERROR: Timed out waiting for Simulator Lab on port ${SIM_PORT}." >&2
   return 1
 }
 
@@ -339,7 +339,7 @@ launch_emulator_and_wait() {
     before_ids="${before_ids}|${id}|"
   done < <(list_running_devices mobile)
 
-  echo "🚀 Launching '${emu_name}'..."
+  echo "Launching '${emu_name}'..."
   if [[ "$emu_plat" == "ios-sim" ]]; then
     xcrun simctl boot "$emu_id" 2>/dev/null || true
     open -a Simulator --args -CurrentDeviceUDID "$emu_id" >/dev/null 2>&1 || open -a Simulator
@@ -347,7 +347,7 @@ launch_emulator_and_wait() {
     "${FLUTTER_CMD[@]}" emulators --launch "$emu_id"
   fi
 
-  echo -n "⏳ Waiting for ${emu_name} to boot"
+  echo -n "Waiting for ${emu_name} to boot"
   local attempt new_id new_name new_plat
   for attempt in $(seq 1 45); do
     sleep 2
@@ -356,7 +356,7 @@ launch_emulator_and_wait() {
       [[ -z "$new_id" ]] && continue
       if [[ "$emu_plat" == "ios-sim" && "$new_id" == "$emu_id" ]]; then
         echo ""
-        echo "✔ Simulator ready: ${new_name} (${new_id})"
+        echo "Simulator ready: ${new_name} (${new_id})"
         DEVICE="$new_id"
         return 0
       fi
@@ -365,7 +365,7 @@ launch_emulator_and_wait() {
            [[ "$emu_plat" == "ios" && "$new_plat" == ios* ]] || \
            [[ -z "$emu_plat" ]]; then
           echo ""
-          echo "✔ Emulator ready: ${new_name} (${new_id})"
+          echo "Emulator ready: ${new_name} (${new_id})"
           DEVICE="$new_id"
           return 0
         fi
@@ -374,7 +374,7 @@ launch_emulator_and_wait() {
   done
 
   echo ""
-  echo "❌ Timed out waiting for '${emu_name}' to appear in 'flutter devices'." >&2
+  echo "ERROR: Timed out waiting for '${emu_name}' to appear in 'flutter devices'." >&2
   return 1
 }
 
@@ -385,7 +385,7 @@ ensure_device() {
   fi
 
   if [[ "$DEVICE_EXPLICIT" == true && -n "$DEVICE" ]]; then
-    echo "⚠️  Configured device '${DEVICE}' is not currently running."
+    echo "WARNING: Configured device '${DEVICE}' is not currently running."
   fi
 
   local running_ids=()
@@ -403,7 +403,7 @@ ensure_device() {
   # If no device was explicitly requested and exactly one mobile device is running, auto-select it.
   if [[ "$DEVICE_EXPLICIT" == false && ${#running_ids[@]} -eq 1 ]]; then
     DEVICE="${running_ids[0]}"
-    echo "✔ Using running device: ${running_names[0]} (${DEVICE})"
+    echo "Using running device: ${running_names[0]} (${DEVICE})"
     return 0
   fi
 
@@ -419,7 +419,7 @@ ensure_device() {
 
   local total=$(( ${#running_ids[@]} + ${#emu_ids[@]} ))
   if [[ $total -eq 0 ]]; then
-    echo "❌ No running mobile devices or emulators found." >&2
+    echo "ERROR: No running mobile devices or emulators found." >&2
     echo "   Create an emulator in Android Studio or Xcode, or pass -d <device_id>." >&2
     return 1
   fi
@@ -427,7 +427,7 @@ ensure_device() {
   echo ""
   local idx=1
   if [[ ${#running_ids[@]} -gt 0 ]]; then
-    echo "📱 Running devices:"
+    echo "Running devices:"
     for i in "${!running_ids[@]}"; do
       echo "  ${idx}) ${running_names[$i]} (${running_ids[$i]}) [${running_plats[$i]}]"
       idx=$((idx + 1))
@@ -436,9 +436,9 @@ ensure_device() {
 
   if [[ ${#emu_ids[@]} -gt 0 ]]; then
     if [[ ${#running_ids[@]} -eq 0 ]]; then
-      echo "📱 No running mobile device found. Select an emulator to launch:"
+      echo "No running mobile device found. Select an emulator to launch:"
     else
-      echo "🚀 Or launch an emulator:"
+      echo "Or launch an emulator:"
     fi
     for i in "${!emu_ids[@]}"; do
       echo "  ${idx}) ${emu_names[$i]} (${emu_ids[$i]}) [${emu_plats[$i]}]"
@@ -464,7 +464,7 @@ ensure_device() {
   if (( pick <= ${#running_ids[@]} )); then
     local r_idx=$((pick - 1))
     DEVICE="${running_ids[$r_idx]}"
-    echo "✔ Selected running device: ${running_names[$r_idx]} (${DEVICE})"
+    echo "Selected running device: ${running_names[$r_idx]} (${DEVICE})"
     return 0
   else
     local e_idx=$((pick - ${#running_ids[@]} - 1))
@@ -480,20 +480,20 @@ ensure_mockoon() {
   fi
 
   if is_port_listening "$MOCKOON_PORT"; then
-    echo "✔ Mockoon BFF already listening on port ${MOCKOON_PORT}"
+    echo "Mockoon BFF already listening on port ${MOCKOON_PORT}"
     return 0
   fi
 
   if [[ "$AUTO_MOCKOON" != "1" ]]; then
     echo ""
-    echo "⚠️  Mockoon is not listening on port ${MOCKOON_PORT} (--no-mockoon enabled)."
+    echo "WARNING: Mockoon is not listening on port ${MOCKOON_PORT} (--no-mockoon enabled)."
     echo "   Start Mockoon with ${MOCKOON_DATA} so operators & catalog load."
     echo ""
     return 0
   fi
 
   if [[ ! -f "$MOCKOON_DATA" ]]; then
-    echo "⚠️  Mockoon data file not found at ${MOCKOON_DATA}; skipping auto-start."
+    echo "WARNING: Mockoon data file not found at ${MOCKOON_DATA}; skipping auto-start."
     return 0
   fi
 
@@ -504,14 +504,14 @@ ensure_mockoon() {
     mockoon_cmd=(npx --yes @mockoon/cli)
   else
     echo ""
-    echo "⚠️  Mockoon is not listening on port ${MOCKOON_PORT}, and neither 'mockoon-cli' nor 'npx' was found."
+    echo "WARNING: Mockoon is not listening on port ${MOCKOON_PORT}, and neither 'mockoon-cli' nor 'npx' was found."
     echo "   Start Mockoon Desktop manually with ${MOCKOON_DATA} (or install Node.js / @mockoon/cli)."
     echo ""
     return 0
   fi
 
   local log_file="/tmp/pos_mockoon_${MOCKOON_PORT}.log"
-  echo -n "🚀 Starting Mockoon BFF on port ${MOCKOON_PORT} (log: ${log_file})"
+  echo -n "Starting Mockoon BFF on port ${MOCKOON_PORT} (log: ${log_file})"
   "${mockoon_cmd[@]}" start --data "$MOCKOON_DATA" --port "$MOCKOON_PORT" --hostname 0.0.0.0 >"$log_file" 2>&1 &
   MOCKOON_PID=$!
 
@@ -519,12 +519,12 @@ ensure_mockoon() {
   for attempt in $(seq 1 120); do
     if is_port_listening "$MOCKOON_PORT"; then
       echo ""
-      echo "✔ Mockoon BFF started automatically on port ${MOCKOON_PORT} (PID ${MOCKOON_PID})"
+      echo "Mockoon BFF started automatically on port ${MOCKOON_PORT} (PID ${MOCKOON_PID})"
       return 0
     fi
     if ! kill -0 "$MOCKOON_PID" 2>/dev/null; then
       echo ""
-      echo "❌ Mockoon CLI exited unexpectedly. Last log lines:" >&2
+      echo "ERROR: Mockoon CLI exited unexpectedly. Last log lines:" >&2
       tail -n 20 "$log_file" >&2 || true
       MOCKOON_PID=""
       return 1
@@ -536,7 +536,7 @@ ensure_mockoon() {
   done
 
   echo ""
-  echo "❌ Timed out waiting for Mockoon BFF on port ${MOCKOON_PORT} (see ${log_file})." >&2
+  echo "ERROR: Timed out waiting for Mockoon BFF on port ${MOCKOON_PORT} (see ${log_file})." >&2
   return 1
 }
 
@@ -560,7 +560,7 @@ run_action() {
         define_args+=(--dart-define="BFF_BASE_URL=${url}")
         [[ -n "$hal_url" ]] && define_args+=(--dart-define="HARDWARE_SIM_URL=${hal_url}")
       fi
-      echo "▶ Running Staging App on ${DEVICE} (env: ${env_path:-none}, Demo PIN: 123456)"
+      echo "Running Staging App on ${DEVICE} (env: ${env_path:-none}, Demo PIN: 123456)"
       "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     staging-no-chaos)
@@ -579,12 +579,12 @@ run_action() {
         [[ -n "$hal_url" ]] && define_args+=(--dart-define="HARDWARE_SIM_URL=${hal_url}")
       fi
       define_args+=(--dart-define=ENABLE_CHAOS=false)
-      echo "▶ Running Staging App (No Chaos) on ${DEVICE} (env: ${env_path:-none})"
+      echo "Running Staging App (No Chaos) on ${DEVICE} (env: ${env_path:-none})"
       "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     simulator)
       ensure_mockoon || return 1
-      echo "▶ Starting POS Simulator Lab at http://localhost:${SIM_PORT} (Mockoon: :${MOCKOON_PORT})"
+      echo "Starting POS Simulator Lab at http://localhost:${SIM_PORT} (Mockoon: :${MOCKOON_PORT})"
       node "$SIM_SCRIPT" --port "$SIM_PORT" --mockoon "http://127.0.0.1:${MOCKOON_PORT}"
       ;;
     prod)
@@ -594,14 +594,14 @@ run_action() {
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       define_args+=(--dart-define=ENABLE_CHAOS=false)
-      echo "▶ Running Production App on ${DEVICE} (env: ${env_path:-none})"
+      echo "Running Production App on ${DEVICE} (env: ${env_path:-none})"
       "${FLUTTER_CMD[@]}" run -t lib/main_production.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     demo)
       ensure_device || return 1
       ensure_mockoon || return 1
       url="$(resolve_bff_url)"
-      echo "▶ Running Hands-Free E2E Demo on ${DEVICE} (BFF: ${url}, Pause: ${STEP_MS}ms)"
+      echo "Running Hands-Free E2E Demo on ${DEVICE} (BFF: ${url}, Pause: ${STEP_MS}ms)"
       "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
         --dart-define="BFF_BASE_URL=${url}" \
         --dart-define=HUMAN_REVIEW=true \
@@ -611,33 +611,33 @@ run_action() {
       ensure_device || return 1
       ensure_mockoon || return 1
       url="$(resolve_bff_url)"
-      echo "▶ Running Fast E2E Test on ${DEVICE} (BFF: ${url})"
+      echo "Running Fast E2E Test on ${DEVICE} (BFF: ${url})"
       "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
         --dart-define="BFF_BASE_URL=${url}"
       ;;
     test)
-      echo "▶ Running flutter analyze & flutter test"
+      echo "Running flutter analyze & flutter test"
       "${FLUTTER_CMD[@]}" analyze
       "${FLUTTER_CMD[@]}" test
       ;;
     tier1)
-      echo "▶ Running Tier 1 Gate (changed files)"
+      echo "Running Tier 1 Gate (changed files)"
       "${DART_CMD[@]}" run verifications/tier1/run_tier1_local.dart --aspect=changed
       ;;
     tier1-strict)
-      echo "▶ Running Tier 1 Full Strict Gate"
+      echo "Running Tier 1 Full Strict Gate"
       "${DART_CMD[@]}" run verifications/tier1/run_tier1_local.dart --strict
       ;;
     self-test)
-      echo "▶ Running Tier 1 Self-Test"
+      echo "Running Tier 1 Self-Test"
       "${DART_CMD[@]}" run verifications/tier1/verify_self_test.dart
       ;;
     golden)
-      echo "▶ Running Tier 2 Visual Golden Audit"
+      echo "Running Tier 2 Visual Golden Audit"
       "${DART_CMD[@]}" run verifications/tier2/golden_audit_runner.dart
       ;;
     build-apk)
-      echo "▶ Building Production Release APK + Chaos-Strip Audit"
+      echo "Building Production Release APK + Chaos-Strip Audit"
       "${FLUTTER_CMD[@]}" build apk --release -t lib/main_production.dart \
         --dart-define=ENABLE_CHAOS=false
       "${DART_CMD[@]}" run verifications/tier2/verify_prod_chaos_stripped.dart \

@@ -146,10 +146,19 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
           _TenderOptionCard(
             key: const ValueKey<String>('tender-option-qris'),
             icon: LucideIcons.qrCode,
-            title: isCustomer ? 'QRIS / E-Wallet' : 'Dynamic QRIS / E-Wallet',
+            title: isCustomer ? 'QRIS' : 'Dynamic QRIS',
             subtitle: qrisSubtitle,
             enabled: qrisEnabled,
             onTap: () => _handleSelect(TenderType.qris),
+          ),
+          const SizedBox(height: Spacing.sm),
+          _TenderOptionCard(
+            key: const ValueKey<String>('tender-option-va'),
+            icon: LucideIcons.landmark,
+            title: 'Virtual Account',
+            subtitle: qrisSubtitle,
+            enabled: qrisEnabled,
+            onTap: () => _handleSelect(TenderType.virtualAccount),
           ),
           if (!isCustomer) ...<Widget>[
             const SizedBox(height: Spacing.sm),

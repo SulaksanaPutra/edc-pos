@@ -40,7 +40,7 @@ final class CheckoutStagingCalculator {
     for (final tender in TenderType.values) {
       result[tender] = switch (tender) {
         TenderType.cash => const TenderRailAvailability.available(),
-        TenderType.qris || TenderType.ewallet || TenderType.loyaltyWallet =>
+        TenderType.qris || TenderType.virtualAccount =>
           isOnline
               ? const TenderRailAvailability.available()
               : const TenderRailAvailability.unavailable(_offlineReason),
@@ -116,8 +116,7 @@ final class CheckoutStagingCalculator {
       TenderType.cash => '/checkout/cash',
       TenderType.edcCard => '/checkout/edc',
       TenderType.qris => '/checkout/qris',
-      TenderType.ewallet => '/checkout/ewallet',
-      TenderType.loyaltyWallet => '/checkout/loyalty',
+      TenderType.virtualAccount => '/checkout/va',
     };
   }
 

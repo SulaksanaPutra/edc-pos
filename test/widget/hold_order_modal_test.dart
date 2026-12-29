@@ -68,7 +68,7 @@ const CatalogItem _kopi = CatalogItem(
   sku: 'BEV-001',
   name: 'Kopi Susu Gula Aren',
   categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+  categoryName: 'Beverages',
   unitPriceMinor: 28000,
   stockCount: 10,
 );

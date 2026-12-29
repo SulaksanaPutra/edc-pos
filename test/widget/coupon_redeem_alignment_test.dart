@@ -33,7 +33,10 @@ final class _FakeClock implements DualClock {
 final class _FakeHeldRepo implements HeldOrderRepositoryPort {
   final StreamController<int> _controller = StreamController<int>.broadcast();
   @override
-  Future<void> parkHeldOrder({required Order order, required List<OrderLineItem> lineItems}) async {}
+  Future<void> parkHeldOrder({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+  }) async {}
   @override
   Future<List<Order>> getHeldOrders(String shiftId) async => const <Order>[];
   @override
@@ -137,17 +140,20 @@ Widget _simulatedKeyboard({required double height}) {
 }
 
 void main() {
-  testWidgets('coupon input and Apply button heights match and keyboard lifts panel', (tester) async {
+  testWidgets('coupon input and Apply button heights match and keyboard lifts panel', (
+    tester,
+  ) async {
     final heldRepo = _FakeHeldRepo();
-    final cartBloc = CartBloc(
-      heldOrderDao: heldRepo,
-      clock: _FakeClock(),
-      couponPort: CouponBffAdapter(),
-      shiftId: 'shift-1',
-      operatorId: 'op-guest',
-    )
-      ..add(const CartItemAdded(_kopi))
-      ..add(const CartItemAdded(_oat));
+    final cartBloc =
+        CartBloc(
+            heldOrderDao: heldRepo,
+            clock: _FakeClock(),
+            couponPort: CouponBffAdapter(),
+            shiftId: 'shift-1',
+            operatorId: 'op-guest',
+          )
+          ..add(const CartItemAdded(_kopi))
+          ..add(const CartItemAdded(_oat));
 
     addTearDown(() async {
       await cartBloc.close();
@@ -234,7 +240,8 @@ void main() {
     debugPrint('INPUT RECT: $inputRect (height=${inputRect.height})');
     debugPrint('BUTTON RECT: $btnRect (height=${btnRect.height})');
 
-    const artifactDir = '/Users/putubayu/.gemini/antigravity/brain/91a63cdf-2b03-4f94-b01e-d4ef9020d907';
+    const artifactDir =
+        '/Users/putubayu/.gemini/antigravity/brain/91a63cdf-2b03-4f94-b01e-d4ef9020d907';
     await _captureBoundary(tester, boundaryKey, '$artifactDir/coupon_idle_tablet_1180x820.png');
 
     await tester.pumpWidget(buildTablet(keyboardHeight: 300));
