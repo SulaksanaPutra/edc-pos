@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -555,10 +556,11 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                 painter: const _ReticlePainter(color: PosColors.primary),
                 child: Center(
                   child: widget.useMockViewfinder
-                      ? const Icon(
+                      ? const PosAnimatedIcon(
                           LucideIcons.scanQrCode,
                           size: PosIconSize.xxl,
                           color: PosColors.surfaceSubtle,
+                          loop: true,
                         )
                       : null,
                 ),
@@ -630,7 +632,7 @@ class ScannerErrorFallback extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(
+              PosAnimatedIcon(
                 isPermissionDenied ? LucideIcons.cameraOff : LucideIcons.videoOff,
                 size: PosIconSize.xxl,
                 color: PosColors.surfaceSubtle,

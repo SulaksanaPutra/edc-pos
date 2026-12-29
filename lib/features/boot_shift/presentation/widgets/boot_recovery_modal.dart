@@ -60,6 +60,7 @@ class BootRecoveryModal extends StatelessWidget {
           leading: const IconBadge(
             icon: LucideIcons.triangleAlert,
             tone: IconBadgeTone.warningSoft,
+            animate: true,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

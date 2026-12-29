@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
@@ -42,7 +44,12 @@ class PrinterSwitchModal extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  CircularProgressIndicator(color: PosColors.primary),
+                  PosAnimatedIcon(
+                    LucideIcons.loaderCircle,
+                    size: PosIconSize.xxl,
+                    color: PosColors.primary,
+                    loop: true,
+                  ),
                   SizedBox(height: Spacing.sm),
                   Text('Loading printers...', style: PosTypography.bodyMd),
                 ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 
 enum CalloutTone { warning, success, critical, info }
 
@@ -97,7 +98,11 @@ class CalloutBanner extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Icon(icon ?? tokens.defaultIcon, size: PosIconSize.lg, color: tokens.foreground),
+                  PosAnimatedIcon(
+                    icon ?? tokens.defaultIcon,
+                    size: PosIconSize.lg,
+                    color: tokens.foreground,
+                  ),
                   const SizedBox(width: Spacing.md),
                   Expanded(
                     child: Column(

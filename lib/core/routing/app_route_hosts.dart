@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -13,6 +14,7 @@ import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/destructive_button.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -1478,7 +1480,14 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                           SagaStepper(legs: state.legs, activeLegIndex: state.activeLegIndex),
                         const SizedBox(height: Spacing.md),
                         if (!isFailed)
-                          const Center(child: CircularProgressIndicator(color: PosColors.primary))
+                          const Center(
+                            child: PosAnimatedIcon(
+                              LucideIcons.loaderCircle,
+                              size: PosIconSize.xxl,
+                              color: PosColors.primary,
+                              loop: true,
+                            ),
+                          )
                         else ...<Widget>[
                           CalloutBanner(
                             key: const ValueKey<String>('split-saga-error-banner'),

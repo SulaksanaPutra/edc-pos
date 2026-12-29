@@ -40,7 +40,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(
           find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
@@ -101,7 +101,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Processing payment. Please wait.'), findsOneWidget);
     expect(find.textContaining('acquirer host'), findsNothing);
 

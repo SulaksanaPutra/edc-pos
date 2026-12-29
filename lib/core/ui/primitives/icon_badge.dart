@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 
 enum IconBadgeTone {
   primarySoft,
@@ -30,6 +31,9 @@ class IconBadge extends StatelessWidget {
     this.tone = IconBadgeTone.primarySoft,
     this.size = IconBadgeSize.md,
     this.shape = IconBadgeShape.rounded,
+    this.animate = false,
+    this.loop = false,
+    this.idleNudge = false,
     this.semanticLabel,
   }) : assert(icon != null || initials != null, 'Either icon or initials must be provided.');
 
@@ -38,6 +42,9 @@ class IconBadge extends StatelessWidget {
   final IconBadgeTone tone;
   final IconBadgeSize size;
   final IconBadgeShape shape;
+  final bool animate;
+  final bool loop;
+  final bool idleNudge;
   final String? semanticLabel;
 
   _IconBadgePalette _paletteForTone(IconBadgeTone value) {
@@ -112,7 +119,15 @@ class IconBadge extends StatelessWidget {
 
     final Widget content;
     if (resolvedIcon != null) {
-      content = Icon(resolvedIcon, size: _iconSizeForSize(size), color: palette.foreground);
+      content = animate
+          ? PosAnimatedIcon(
+              resolvedIcon,
+              size: _iconSizeForSize(size),
+              color: palette.foreground,
+              loop: loop,
+              idleNudge: idleNudge,
+            )
+          : Icon(resolvedIcon, size: _iconSizeForSize(size), color: palette.foreground);
     } else {
       content = Text(
         resolvedInitials ?? '',

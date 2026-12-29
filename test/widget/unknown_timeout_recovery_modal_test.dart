@@ -82,7 +82,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text('Do not charge again'), findsOneWidget);
         expect(find.text('Checking if the payment went through.'), findsOneWidget);
@@ -98,9 +98,9 @@ void main() {
 
         final btn = find.byKey(const ValueKey<String>('timeout-force-reversal-btn'));
         await tester.ensureVisible(btn);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         await tester.tap(btn);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(forced, isTrue);
 
         final semantics = tester.ensureSemantics();
@@ -136,7 +136,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Do not charge again'), findsOneWidget);
     expect(find.text('Checking if the payment went through.'), findsOneWidget);

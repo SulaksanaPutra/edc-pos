@@ -185,6 +185,8 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                           icon: LucideIcons.scanQrCode,
                           size: IconBadgeSize.xl,
                           shape: IconBadgeShape.circle,
+                          animate: true,
+                          loop: true,
                         ),
                         SizedBox(height: Spacing.sm),
                         Text(
