@@ -1,9 +1,6 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
@@ -11,6 +8,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/coupon_scan_session.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -42,6 +40,19 @@ final class _FakeCouponPort implements CouponPort {
 
   @override
   Future<List<AppliedCoupon>> getActiveCoupons() async => const <AppliedCoupon>[];
+
+  @override
+  Future<CouponScanSession> createCouponSession({required String terminalId}) async =>
+      CouponScanSession(
+        sessionId: 'CPN-0001-TEST01',
+        terminalId: terminalId,
+        qrPayload: 'COUPON:CPN-0001-TEST01:$terminalId:1735000000000:NONCE:SIG',
+        issuedAtServerMs: 1735000000000,
+        expiresAtServerMs: 1735000060000,
+      );
+
+  @override
+  Stream<String> watchCouponSession({required String sessionId}) => const Stream<String>.empty();
 }
 
 final class _FakeClock implements DualClock {
@@ -99,20 +110,6 @@ const CatalogItem _oat = CatalogItem(
   categoryName: 'Beverages',
   unitPriceMinor: 42000,
 );
-
-Future<void> _captureBoundary(WidgetTester tester, GlobalKey boundaryKey, String outputPath) async {
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 220));
-  final boundary = boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-  if (boundary == null) return;
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 1.0);
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (byteData != null) {
-      await File(outputPath).writeAsBytes(byteData.buffer.asUint8List());
-    }
-  });
-}
 
 Widget _simulatedKeyboard({required double height}) {
   return Positioned(
@@ -264,41 +261,29 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey<String>('cart-coupon-open-modal-btn')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-open-modal-btn')));
+    await tester.pumpAndSettle();
+
     final inputRect = tester.getRect(find.byKey(const ValueKey<String>('cart-coupon-input')));
     final btnRect = tester.getRect(find.byKey(const ValueKey<String>('cart-coupon-apply-btn')));
-    debugPrint('INPUT RECT: $inputRect (height=${inputRect.height})');
-    debugPrint('BUTTON RECT: $btnRect (height=${btnRect.height})');
-
-    const artifactDir =
-        '/Users/putubayu/.gemini/antigravity/brain/91a63cdf-2b03-4f94-b01e-d4ef9020d907';
-    await _captureBoundary(tester, boundaryKey, '$artifactDir/coupon_idle_tablet_1180x820.png');
+    expect(inputRect.height, greaterThanOrEqualTo(48));
+    expect(btnRect.height, greaterThanOrEqualTo(48));
 
     await tester.pumpWidget(buildTablet(keyboardHeight: 300));
     await tester.enterText(find.byKey(const ValueKey<String>('cart-coupon-input')), 'MEMBER10');
     await tester.pumpAndSettle();
-    await _captureBoundary(
-      tester,
-      boundaryKey,
-      '$artifactDir/coupon_keyboard_open_tablet_1180x820.png',
-    );
 
     final inputRectKb = tester.getRect(find.byKey(const ValueKey<String>('cart-coupon-input')));
     final btnRectKb = tester.getRect(find.byKey(const ValueKey<String>('cart-coupon-apply-btn')));
-    final cartSurfaceRectKb = tester.getRect(
-      find.descendant(of: find.byType(CartPanel), matching: find.byType(DecoratedBox)).first,
-    );
-    debugPrint('KB INPUT RECT: $inputRectKb (bottom=${inputRectKb.bottom})');
-    debugPrint('KB BUTTON RECT: $btnRectKb (bottom=${btnRectKb.bottom})');
     expect(inputRectKb.bottom, lessThanOrEqualTo(520));
     expect(btnRectKb.bottom, lessThanOrEqualTo(520));
-    // CartPanel outer surface must remain full-height (no gray gap exposed underneath).
-    expect(cartSurfaceRectKb.bottom, closeTo(820, 0.5));
 
     await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-apply-btn')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('cart-coupon-applied-card')), findsOneWidget);
 
-    // Focusing an input outside CartPanel while keyboard is open must NOT shift CartPanel.
     await tester.tap(find.byKey(const ValueKey<String>('sibling-catalog-search')));
     await tester.pumpAndSettle();
     final cartFooterAfterSiblingFocus = tester.getRect(
@@ -308,6 +293,5 @@ void main() {
     await tester.pumpAndSettle();
     final cartFooterIdle = tester.getRect(find.byKey(const ValueKey<String>('cart-total-amount')));
     expect(cartFooterAfterSiblingFocus.bottom, closeTo(cartFooterIdle.bottom, 0.5));
-    await _captureBoundary(tester, boundaryKey, '$artifactDir/coupon_applied_tablet_1180x820.png');
   });
 }

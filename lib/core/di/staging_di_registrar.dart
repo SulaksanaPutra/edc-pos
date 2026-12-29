@@ -99,7 +99,10 @@ Future<GetIt> registerStagingDependencies({
       ),
     )
     ..registerSingleton<CouponPort>(
-      CouponBffAdapter(dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null),
+      CouponBffAdapter(
+        dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null,
+        sessionDio: hardwareSimDio,
+      ),
     )
     ..registerSingleton<BookingPort>(
       BookingBffAdapter(

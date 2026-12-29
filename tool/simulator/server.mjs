@@ -73,6 +73,105 @@ function generateBookingCode(existing = new Map()) {
   return `BK-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
+function createDefaultCoupons() {
+  return new Map([
+    [
+      'MEMBER10',
+      {
+        code: 'MEMBER10',
+        label: 'Member 10% off',
+        discountType: 'PERCENTAGE',
+        basisPoints: 1000,
+        minSubtotalMinor: 0,
+      },
+    ],
+    [
+      'WELCOME15',
+      {
+        code: 'WELCOME15',
+        label: 'Welcome 15% off',
+        discountType: 'PERCENTAGE',
+        basisPoints: 1500,
+        minSubtotalMinor: 50000,
+      },
+    ],
+    [
+      'HEMAT10K',
+      {
+        code: 'HEMAT10K',
+        label: 'Rp 10.000 off',
+        discountType: 'FIXED',
+        fixedAmountMinor: 10000,
+        minSubtotalMinor: 50000,
+      },
+    ],
+    [
+      'KOPI20',
+      {
+        code: 'KOPI20',
+        label: 'Coffee Promo 20% off',
+        discountType: 'PERCENTAGE',
+        basisPoints: 2000,
+        minSubtotalMinor: 0,
+      },
+    ],
+  ]);
+}
+
+function normalizeCouponCode(rawInput) {
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return '';
+  const upper = trimmed.toUpperCase();
+  if (upper.startsWith('COUPON:')) {
+    return upper.slice('COUPON:'.length).trim();
+  }
+  return upper;
+}
+
+function normalizeCouponSessionId(rawInput) {
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return '';
+  const upper = trimmed.toUpperCase();
+  if (upper.startsWith('COUPON:')) {
+    const parts = upper.split(':');
+    return (parts[1] || '').trim();
+  }
+  return upper;
+}
+
+function verifyCouponQrPayload(session, rawQrPayload) {
+  const trimmed = String(rawQrPayload || '').trim();
+  if (!trimmed) {
+    return { ok: false, reason: 'Missing POS QR watermark. Scan directly from the POS screen.' };
+  }
+  const parts = trimmed.split(':');
+  if (parts.length !== 6 || parts[0].toUpperCase() !== 'COUPON') {
+    return { ok: false, reason: 'Invalid POS QR format. Scan directly from the POS screen.' };
+  }
+  const [, payloadSessionId, payloadTerminalId, payloadIssuedAtRaw, payloadNonce, payloadSig] =
+    parts;
+  const payloadIssuedAt = Number(payloadIssuedAtRaw);
+  if (
+    payloadSessionId.toUpperCase() !== session.sessionId.toUpperCase() ||
+    payloadTerminalId !== session.terminalId ||
+    !Number.isFinite(payloadIssuedAt) ||
+    payloadIssuedAt !== session.issuedAtServerMs ||
+    payloadNonce.toUpperCase() !== session.nonce.toUpperCase()
+  ) {
+    return { ok: false, reason: 'POS QR payload mismatch. Scan the latest QR on POS.' };
+  }
+  const expectedSig = signBookingSessionWatermark({
+    sessionId: session.sessionId,
+    terminalId: session.terminalId,
+    issuedAtServerMs: session.issuedAtServerMs,
+    nonce: session.nonce,
+  });
+  if (payloadSig.toUpperCase() !== expectedSig) {
+    return { ok: false, reason: 'Invalid POS QR signature. Scan directly from the POS screen.' };
+  }
+  return { ok: true };
+}
+
 function createDefaultBookings() {
   return new Map([
     [
@@ -260,13 +359,17 @@ const state = {
   intents: new Map(),
   bookings: createDefaultBookings(),
   bookingSessions: new Map(),
+  coupons: createDefaultCoupons(),
+  couponSessions: new Map(),
   logs: [],
 };
 
 const uiClients = new Set();
 const bookingScanClients = new Set();
 const sessionStreamClients = new Map();
+const couponSessionStreamClients = new Map();
 let nextBookingSessionSeq = 1;
+let nextCouponSessionSeq = 1;
 let activeEdcStreamRes = null;
 let activeEdcAutoTimer = null;
 let nextLogId = 1;
@@ -390,6 +493,7 @@ function snapshotState() {
     },
     intents: Array.from(state.intents.values()).reverse(),
     bookings: Array.from(state.bookings.values()),
+    coupons: Array.from(state.coupons.values()),
     logs: state.logs.slice(0, 80),
   };
 }
@@ -978,6 +1082,14 @@ async function handleSimApi(req, res, url) {
     state.bookingSessions.clear();
     broadcast('bookings', Array.from(state.bookings.values()));
     sendJson(res, 200, { ok: true, bookings: Array.from(state.bookings.values()) });
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/__sim/coupons/reset') {
+    state.coupons = createDefaultCoupons();
+    state.couponSessions.clear();
+    broadcast('coupons', Array.from(state.coupons.values()));
+    sendJson(res, 200, { ok: true, coupons: Array.from(state.coupons.values()) });
     return;
   }
 
@@ -1579,6 +1691,194 @@ async function handleBookingsApi(req, res, url) {
   return false;
 }
 
+async function handleCouponSessionsApi(req, res, url) {
+  const pathname = url.pathname;
+  const method = req.method || 'GET';
+
+  if (state.controls.bffLatencyMs > 0) {
+    await new Promise((r) => setTimeout(r, state.controls.bffLatencyMs));
+  }
+  if (!state.controls.bffOnline) {
+    sendJson(res, 503, {
+      errorCode: 'SIM_BFF_OFFLINE',
+      errorMessage: 'Cloud BFF simulator switch is OFF',
+    });
+    return true;
+  }
+
+  if (method === 'POST' && pathname === '/v1/coupons/sessions') {
+    const raw = await readBody(req);
+    const reqJson = parseJsonSafe(raw.toString('utf8')) || {};
+    const terminalId = String(reqJson.terminalId || 'POS-TERM-01').trim() || 'POS-TERM-01';
+    for (const [existingId, existingSession] of state.couponSessions.entries()) {
+      if (existingSession.terminalId === terminalId && existingSession.status === 'waiting') {
+        state.couponSessions.set(existingId, { ...existingSession, status: 'superseded' });
+        const staleClients = couponSessionStreamClients.get(existingId);
+        if (staleClients) {
+          for (const clientRes of staleClients) {
+            try {
+              clientRes.write(`event: superseded\ndata: ${JSON.stringify({ sessionId: existingId })}\n\n`);
+              clientRes.end();
+            } catch {
+              // ignore
+            }
+          }
+          couponSessionStreamClients.delete(existingId);
+        }
+      }
+    }
+    const idSalt = crypto.randomBytes(3).toString('hex').toUpperCase();
+    const sessionId = `CPN-${String(nextCouponSessionSeq++).padStart(4, '0')}-${idSalt}`;
+    const issuedAtServerMs = Date.now();
+    const expiresAtServerMs = issuedAtServerMs + BOOKING_QR_TTL_MS;
+    const nonce = crypto.randomBytes(6).toString('hex').toUpperCase();
+    const watermark = signBookingSessionWatermark({
+      sessionId,
+      terminalId,
+      issuedAtServerMs,
+      nonce,
+    });
+    const qrPayload = `COUPON:${sessionId}:${terminalId}:${issuedAtServerMs}:${nonce}:${watermark}`;
+    const session = {
+      sessionId,
+      terminalId,
+      qrPayload,
+      nonce,
+      watermark,
+      status: 'waiting',
+      couponCode: null,
+      createdAt: new Date(issuedAtServerMs).toISOString(),
+      issuedAtServerMs,
+      expiresAtServerMs,
+    };
+    state.couponSessions.set(sessionId, session);
+    if (state.couponSessions.size > 40) {
+      const oldest = state.couponSessions.keys().next().value;
+      if (oldest) state.couponSessions.delete(oldest);
+    }
+    pushLog({
+      source: 'pos-bff',
+      method,
+      path: pathname,
+      statusCode: 201,
+      latencyMs: state.controls.bffLatencyMs,
+      requestBody: reqJson,
+      responseBody: session,
+    });
+    sendJson(res, 201, session);
+    return true;
+  }
+
+  const sessionStreamMatch = pathname.match(/^\/v1\/coupons\/sessions\/([^/]+)\/stream$/);
+  if (method === 'GET' && sessionStreamMatch) {
+    const sessionId = normalizeCouponSessionId(decodeURIComponent(sessionStreamMatch[1]));
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': '*',
+    });
+    const existing = state.couponSessions.get(sessionId);
+    if (existing && existing.status === 'claimed' && existing.couponCode) {
+      res.write(
+        `event: claimed\ndata: ${JSON.stringify({ sessionId, couponCode: existing.couponCode })}\n\n`,
+      );
+      res.end();
+      return true;
+    }
+    res.write(`event: waiting\ndata: ${JSON.stringify({ sessionId })}\n\n`);
+    if (!couponSessionStreamClients.has(sessionId)) {
+      couponSessionStreamClients.set(sessionId, new Set());
+    }
+    const clients = couponSessionStreamClients.get(sessionId);
+    clients.add(res);
+    req.on('close', () => {
+      clients.delete(res);
+      if (clients.size === 0) couponSessionStreamClients.delete(sessionId);
+    });
+    return true;
+  }
+
+  const sessionClaimMatch = pathname.match(/^\/v1\/coupons\/sessions\/([^/]+)\/claim$/);
+  if (method === 'POST' && sessionClaimMatch) {
+    const sessionId = normalizeCouponSessionId(decodeURIComponent(sessionClaimMatch[1]));
+    const raw = await readBody(req);
+    const reqJson = parseJsonSafe(raw.toString('utf8')) || {};
+    const session = state.couponSessions.get(sessionId);
+    if (!session) {
+      sendJson(res, 404, { ok: false, errorMessage: `Coupon QR "${sessionId}" was not found.` });
+      return true;
+    }
+    if (session.status === 'superseded') {
+      sendJson(res, 410, {
+        ok: false,
+        errorMessage: 'This POS QR was refreshed. Scan the latest QR on POS.',
+      });
+      return true;
+    }
+    if (Date.now() > session.expiresAtServerMs) {
+      session.status = 'expired';
+      sendJson(res, 410, {
+        ok: false,
+        errorMessage: 'This one-time POS QR has expired. Refresh QR on POS.',
+      });
+      return true;
+    }
+    if (session.status === 'claimed') {
+      sendJson(res, 409, { ok: false, errorMessage: 'This one-time POS QR was already used.' });
+      return true;
+    }
+    const watermarkCheck = verifyCouponQrPayload(session, reqJson.qrPayload);
+    if (!watermarkCheck.ok) {
+      sendJson(res, 403, { ok: false, errorMessage: watermarkCheck.reason });
+      return true;
+    }
+    const couponCode = normalizeCouponCode(reqJson.couponCode || reqJson.code || '');
+    if (!couponCode) {
+      sendJson(res, 400, { ok: false, errorMessage: 'Select a coupon to send to POS.' });
+      return true;
+    }
+    const coupon = state.coupons.get(couponCode) || {
+      code: couponCode,
+      label: couponCode,
+    };
+    const updatedSession = {
+      ...session,
+      status: 'claimed',
+      couponCode: coupon.code,
+      coupon,
+      claimedAt: new Date().toISOString(),
+    };
+    state.couponSessions.set(sessionId, updatedSession);
+    const clients = couponSessionStreamClients.get(sessionId);
+    if (clients) {
+      const frame = `event: claimed\ndata: ${JSON.stringify({ sessionId, couponCode: coupon.code, coupon })}\n\n`;
+      for (const client of clients) {
+        try {
+          client.write(frame);
+          client.end();
+        } catch {
+          // Ignore closed client
+        }
+      }
+      couponSessionStreamClients.delete(sessionId);
+    }
+    pushLog({
+      source: 'simulator',
+      method,
+      path: pathname,
+      statusCode: 200,
+      latencyMs: state.controls.bffLatencyMs,
+      requestBody: reqJson,
+      responseBody: { ok: true, sessionId, couponCode: coupon.code },
+    });
+    sendJson(res, 200, { ok: true, session: updatedSession, coupon });
+    return true;
+  }
+
+  return false;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
@@ -1603,6 +1903,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith('/v1/bookings')) {
       const handled = await handleBookingsApi(req, res, url);
+      if (handled) return;
+    }
+    if (url.pathname.startsWith('/v1/coupons/sessions')) {
+      const handled = await handleCouponSessionsApi(req, res, url);
       if (handled) return;
     }
     if (url.pathname.startsWith('/v1/')) {

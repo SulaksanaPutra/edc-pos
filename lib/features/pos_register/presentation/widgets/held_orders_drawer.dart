@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -21,24 +23,14 @@ class HeldOrdersDrawer extends StatefulWidget {
   final VoidCallback? onClose;
 
   static Future<void> show({required BuildContext context, required CartBloc cartBloc}) {
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-    Widget buildRoute(BuildContext routeContext) => BlocProvider<CartBloc>.value(
-      value: cartBloc,
-      child: HeldOrdersDrawer(onClose: () => Navigator.of(routeContext).maybePop()),
+    return SlideOverDrawer.present<void>(
+      context: context,
+      closeSemanticLabel: 'Close Held Orders',
+      builder: (routeContext) => BlocProvider<CartBloc>.value(
+        value: cartBloc,
+        child: HeldOrdersDrawer(onClose: () => Navigator.of(routeContext).maybePop()),
+      ),
     );
-    if (isTablet) {
-      return showGeneralDialog<void>(
-        context: context,
-        barrierLabel: 'Close Held Orders',
-        barrierColor: PosColors.scrim,
-        transitionDuration: Motion.surfaceEnter,
-        pageBuilder: (dialogContext, _, _) => buildRoute(dialogContext),
-      );
-    }
-    return Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push<void>(MaterialPageRoute<void>(fullscreenDialog: true, builder: buildRoute));
   }
 
   @override
@@ -47,10 +39,37 @@ class HeldOrdersDrawer extends StatefulWidget {
 
 class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
   final ValueNotifier<String?> _pendingDiscardOrderId = ValueNotifier<String?>(null);
+  final ValueNotifier<Set<String>> _exitingOrderIds = ValueNotifier<Set<String>>(<String>{});
+  final Map<String, Timer> _exitTimers = <String, Timer>{};
+
+  void _animateOutAndDispatch({required String orderId, required VoidCallback onComplete}) {
+    if (_exitingOrderIds.value.contains(orderId)) {
+      return;
+    }
+    if (_pendingDiscardOrderId.value == orderId) {
+      _pendingDiscardOrderId.value = null;
+    }
+    _exitingOrderIds.value = <String>{..._exitingOrderIds.value, orderId};
+    _exitTimers[orderId]?.cancel();
+    _exitTimers[orderId] = Timer(Motion.surfaceExit, () {
+      _exitTimers.remove(orderId);
+      if (!mounted) {
+        return;
+      }
+      final nextExiting = <String>{..._exitingOrderIds.value}..remove(orderId);
+      _exitingOrderIds.value = nextExiting;
+      onComplete();
+    });
+  }
 
   @override
   void dispose() {
+    for (final timer in _exitTimers.values) {
+      timer.cancel();
+    }
+    _exitTimers.clear();
     _pendingDiscardOrderId.dispose();
+    _exitingOrderIds.dispose();
     super.dispose();
   }
 
@@ -78,36 +97,96 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
               : ValueListenableBuilder<String?>(
                   valueListenable: _pendingDiscardOrderId,
                   builder: (context, pendingDiscardId, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        for (var index = 0; index < state.heldOrders.length; index++) ...<Widget>[
-                          if (index > 0) const SizedBox(height: Spacing.sm),
-                          _HeldOrderCard(
-                            order: state.heldOrders[index],
-                            items:
-                                state.heldOrderItems[state.heldOrders[index].id] ??
-                                const <OrderLineItem>[],
-                            isConfirmingDiscard: pendingDiscardId == state.heldOrders[index].id,
-                            onResume: () =>
-                                bloc.add(CartHeldOrderResumed(state.heldOrders[index].id)),
-                            onRequestDiscard: () =>
-                                _pendingDiscardOrderId.value = state.heldOrders[index].id,
-                            onCancelDiscard: () => _pendingDiscardOrderId.value = null,
-                            onConfirmDiscard: () {
-                              final targetId = state.heldOrders[index].id;
-                              _pendingDiscardOrderId.value = null;
-                              bloc.add(CartHeldOrderDiscarded(targetId));
-                            },
-                          ),
-                        ],
-                      ],
+                    return ValueListenableBuilder<Set<String>>(
+                      valueListenable: _exitingOrderIds,
+                      builder: (context, exitingIds, _) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            for (var index = 0; index < state.heldOrders.length; index++)
+                              _AnimatedHeldOrderItem(
+                                key: ValueKey<String>(
+                                  'held-order-item-${state.heldOrders[index].id}',
+                                ),
+                                isExiting: exitingIds.contains(state.heldOrders[index].id),
+                                hasTopGap: index > 0,
+                                child: _HeldOrderCard(
+                                  order: state.heldOrders[index],
+                                  items:
+                                      state.heldOrderItems[state.heldOrders[index].id] ??
+                                      const <OrderLineItem>[],
+                                  isConfirmingDiscard:
+                                      pendingDiscardId == state.heldOrders[index].id,
+                                  onResume: () {
+                                    final targetId = state.heldOrders[index].id;
+                                    _animateOutAndDispatch(
+                                      orderId: targetId,
+                                      onComplete: () => bloc.add(CartHeldOrderResumed(targetId)),
+                                    );
+                                  },
+                                  onRequestDiscard: () =>
+                                      _pendingDiscardOrderId.value = state.heldOrders[index].id,
+                                  onCancelDiscard: () => _pendingDiscardOrderId.value = null,
+                                  onConfirmDiscard: () {
+                                    final targetId = state.heldOrders[index].id;
+                                    _animateOutAndDispatch(
+                                      orderId: targetId,
+                                      onComplete: () => bloc.add(CartHeldOrderDiscarded(targetId)),
+                                    );
+                                  },
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
         );
       },
+    );
+  }
+}
+
+class _AnimatedHeldOrderItem extends StatelessWidget {
+  const _AnimatedHeldOrderItem({
+    required this.isExiting,
+    required this.hasTopGap,
+    required this.child,
+    super.key,
+  });
+
+  final bool isExiting;
+  final bool hasTopGap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: AnimatedAlign(
+        alignment: Alignment.topCenter,
+        heightFactor: isExiting ? 0 : 1,
+        duration: Motion.surfaceExit,
+        curve: Motion.surfaceExitCurve,
+        child: AnimatedSlide(
+          offset: isExiting ? const Offset(0.08, 0) : Offset.zero,
+          duration: Motion.surfaceExit,
+          curve: Motion.surfaceExitCurve,
+          child: AnimatedOpacity(
+            opacity: isExiting ? 0 : 1,
+            duration: Motion.surfaceExit,
+            curve: Motion.surfaceExitCurve,
+            child: IgnorePointer(
+              ignoring: isExiting,
+              child: Padding(
+                padding: hasTopGap ? const EdgeInsets.only(top: Spacing.sm) : EdgeInsets.zero,
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

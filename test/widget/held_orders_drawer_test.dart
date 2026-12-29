@@ -160,5 +160,116 @@ void main() {
         }
       },
     );
+
+    testWidgets(
+      'HeldOrdersDrawer.show slides in from the right at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final repo = _InMemoryHeldRepo();
+        final cartBloc = CartBloc(
+          heldOrderDao: repo,
+          clock: _FakeClock(),
+          shiftId: 'shift-1',
+          operatorId: 'op-1',
+        );
+        addTearDown(() async {
+          await cartBloc.close();
+          await repo.dispose();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: PosTheme.light,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => Center(
+                  child: ElevatedButton(
+                    onPressed: () => HeldOrdersDrawer.show(context: context, cartBloc: cartBloc),
+                    child: const Text('Open Held Orders'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open Held Orders'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final slide = tester.widget<SlideTransition>(
+          find
+              .ancestor(of: find.byType(HeldOrdersDrawer), matching: find.byType(SlideTransition))
+              .first,
+        );
+        expect(slide.position.value.dx, greaterThan(0));
+        await tester.pumpAndSettle();
+        expect(find.text('No held orders'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'HeldOrdersDrawer smoothly animates card out on Resume Order at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      (tester) async {
+        tester.view.physicalSize = viewport;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final repo = _InMemoryHeldRepo();
+        final cartBloc =
+            CartBloc(
+                heldOrderDao: repo,
+                clock: _FakeClock(),
+                shiftId: 'shift-1',
+                operatorId: 'op-1',
+              )
+              ..add(const CartItemAdded(_latte))
+              ..add(const CartOrderParked(note: 'Table 3', orderNumber: '20261201100'));
+        addTearDown(() async {
+          await cartBloc.close();
+          await repo.dispose();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: PosTheme.light,
+            home: BlocProvider<CartBloc>.value(
+              value: cartBloc,
+              child: const Scaffold(body: HeldOrdersDrawer()),
+            ),
+          ),
+        );
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+
+        final heldId = cartBloc.state.heldOrders.single.id;
+        final itemFinder = find.byKey(ValueKey<String>('held-order-item-$heldId'));
+        final initialHeight = tester.getSize(itemFinder).height;
+
+        await tester.tap(find.byKey(ValueKey<String>('held-order-resume-$heldId')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 75));
+
+        expect(itemFinder, findsOneWidget);
+        expect(tester.getSize(itemFinder).height, lessThan(initialHeight));
+        final animatedOpacity = tester.widget<AnimatedOpacity>(
+          find.descendant(of: itemFinder, matching: find.byType(AnimatedOpacity)),
+        );
+        expect(animatedOpacity.opacity, 0);
+
+        await tester.pumpAndSettle();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+
+        expect(cartBloc.state.heldOrdersCount, 0);
+        expect(cartBloc.state.items.length, 1);
+        expect(find.text('No held orders'), findsOneWidget);
+      },
+    );
   }
 }

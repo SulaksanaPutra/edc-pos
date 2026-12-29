@@ -86,6 +86,7 @@ import 'package:pos/features/pos_register/presentation/screens/pos_register_scre
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
@@ -1231,6 +1232,16 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 : null,
             onOpenHeldOrders: () => unawaited(
               HeldOrdersDrawer.show(context: innerContext, cartBloc: innerContext.read<CartBloc>()),
+            ),
+            onOpenCouponModal: () => unawaited(
+              CouponRedeemModal.show(
+                context: innerContext,
+                cartBloc: innerContext.read<CartBloc>(),
+                couponPort: widget.locator.isRegistered<CouponPort>()
+                    ? widget.locator<CouponPort>()
+                    : null,
+                terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
+              ),
             ),
             onTaxInfoPressed: () => unawaited(
               CalculationDetailsPopover.show(

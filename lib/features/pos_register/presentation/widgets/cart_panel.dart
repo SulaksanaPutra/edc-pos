@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -11,6 +13,7 @@ import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cart_line_row.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cart_summary_footer.dart';
+import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
 
 class CartPanel extends StatelessWidget {
   const CartPanel({
@@ -21,12 +24,14 @@ class CartPanel extends StatelessWidget {
     this.accessMode = AccessMode.cashierAdmin,
     this.orderNumber = '',
     this.onOpenHeldOrders,
+    this.onOpenCouponModal,
     this.onTaxInfoPressed,
   });
 
   final AccessMode accessMode;
   final String orderNumber;
   final VoidCallback? onOpenHeldOrders;
+  final VoidCallback? onOpenCouponModal;
   final VoidCallback? onTaxInfoPressed;
   final VoidCallback onHoldOrder;
   final VoidCallback onSplitPayment;
@@ -98,7 +103,9 @@ class CartPanel extends StatelessWidget {
                   state: state,
                   isCompact: isCompact,
                   accessMode: accessMode,
-                  onRedeemCoupon: (code) => bloc.add(CartCouponRedeemed(code)),
+                  onOpenCouponModal:
+                      onOpenCouponModal ??
+                      () => unawaited(CouponRedeemModal.show(context: context, cartBloc: bloc)),
                   onRemoveCoupon: () => bloc.add(const CartCouponRemoved()),
                   onTaxInfoPressed: isSelfCheckout ? null : onTaxInfoPressed,
                   onHoldOrder: onHoldOrder,

@@ -21,6 +21,8 @@ class SlideOverDrawer extends StatelessWidget {
   static const double maxDrawerWidth = 480;
   static const double defaultWidth = 460;
   static const double mobileHeaderMinHeight = 56;
+  static const Duration _enterDuration = Duration(milliseconds: 320);
+  static const Duration _exitDuration = Duration(milliseconds: 280);
 
   final Widget child;
   final String? title;
@@ -32,6 +34,53 @@ class SlideOverDrawer extends StatelessWidget {
   final String closeSemanticLabel;
   final EdgeInsetsGeometry padding;
   final bool fillViewport;
+
+  static Widget _buildSlideTransition(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Motion.surfaceEnterCurve,
+      reverseCurve: Curves.easeInOutCubic,
+    );
+    return SlideTransition(
+      position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(curved),
+      child: child,
+    );
+  }
+
+  static Future<T?> present<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    String closeSemanticLabel = 'Close',
+    bool useRootNavigator = true,
+  }) {
+    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+    if (isTablet) {
+      return showGeneralDialog<T>(
+        context: context,
+        useRootNavigator: useRootNavigator,
+        barrierLabel: closeSemanticLabel,
+        barrierColor: PosColors.scrim,
+        transitionDuration: _enterDuration,
+        pageBuilder: (dialogContext, _, _) => builder(dialogContext),
+        transitionBuilder: _buildSlideTransition,
+      );
+    }
+
+    return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
+      PageRouteBuilder<T>(
+        fullscreenDialog: true,
+        transitionDuration: _enterDuration,
+        reverseTransitionDuration: _exitDuration,
+        pageBuilder: (routeContext, _, _) => builder(routeContext),
+        transitionsBuilder: _buildSlideTransition,
+      ),
+    );
+  }
 
   static Future<T?> show<T>({
     required BuildContext context,
@@ -46,44 +95,22 @@ class SlideOverDrawer extends StatelessWidget {
     EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.lg),
     bool fillViewport = false,
   }) {
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-    Widget buildDrawer(BuildContext drawerContext) => SlideOverDrawer(
-      title: title,
-      trailing: trailing,
-      footer: footer,
-      width: width,
-      isBlocking: isBlocking,
-      onClose: onClose ?? () => Navigator.of(drawerContext).maybePop(),
+    return present<T>(
+      context: context,
       closeSemanticLabel: closeSemanticLabel,
-      padding: padding,
-      fillViewport: fillViewport,
-      child: child,
+      builder: (drawerContext) => SlideOverDrawer(
+        title: title,
+        trailing: trailing,
+        footer: footer,
+        width: width,
+        isBlocking: isBlocking,
+        onClose: onClose ?? () => Navigator.of(drawerContext).maybePop(),
+        closeSemanticLabel: closeSemanticLabel,
+        padding: padding,
+        fillViewport: fillViewport,
+        child: child,
+      ),
     );
-
-    if (isTablet) {
-      return showGeneralDialog<T>(
-        context: context,
-        barrierLabel: closeSemanticLabel,
-        barrierColor: PosColors.scrim,
-        transitionDuration: Motion.surfaceEnter,
-        pageBuilder: (dialogContext, _, _) => buildDrawer(dialogContext),
-        transitionBuilder: (_, animation, _, dialogChild) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Motion.surfaceEnterCurve,
-            reverseCurve: Motion.surfaceExitCurve,
-          );
-          return SlideTransition(
-            position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(curved),
-            child: dialogChild,
-          );
-        },
-      );
-    }
-
-    return Navigator.of(
-      context,
-    ).push<T>(MaterialPageRoute<T>(fullscreenDialog: true, builder: buildDrawer));
   }
 
   @override

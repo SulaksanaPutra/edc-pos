@@ -48,6 +48,7 @@ class PosRegisterScreen extends StatefulWidget {
     this.onScanBarcode,
     this.onOpenBookingLookup,
     this.onOpenHeldOrders,
+    this.onOpenCouponModal,
     this.onTaxInfoPressed,
     this.keypadChild,
   });
@@ -78,6 +79,7 @@ class PosRegisterScreen extends StatefulWidget {
   final VoidCallback? onScanBarcode;
   final VoidCallback? onOpenBookingLookup;
   final VoidCallback? onOpenHeldOrders;
+  final VoidCallback? onOpenCouponModal;
   final VoidCallback? onTaxInfoPressed;
   final VoidCallback onHoldOrder;
   final VoidCallback onSplitPayment;
@@ -112,6 +114,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
             accessMode: widget.accessMode,
             orderNumber: widget.orderNumber,
             onOpenHeldOrders: widget.onOpenHeldOrders,
+            onOpenCouponModal: widget.onOpenCouponModal,
             onTaxInfoPressed: widget.onTaxInfoPressed,
             onHoldOrder: widget.onHoldOrder,
             onSplitPayment: widget.onSplitPayment,
@@ -184,6 +187,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
         accessMode: widget.accessMode,
         orderNumber: widget.orderNumber,
         onOpenHeldOrders: widget.onOpenHeldOrders,
+        onOpenCouponModal: widget.onOpenCouponModal,
         onTaxInfoPressed: widget.onTaxInfoPressed,
         onHoldOrder: widget.onHoldOrder,
         onSplitPayment: widget.onSplitPayment,
