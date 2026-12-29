@@ -665,6 +665,7 @@ class RegisterRouteHost extends StatefulWidget {
 class _RegisterRouteHostState extends State<RegisterRouteHost> {
   int _exceptionCount = 0;
   int _offlineCount = 0;
+  bool _isSessionMenuOpen = false;
   String _storeName = '';
   String _registerLabel = '';
   String _terminalId = '';
@@ -900,6 +901,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   }
 
   Future<void> _openSessionMenu(BuildContext context) async {
+    if (_isSessionMenuOpen) {
+      return;
+    }
+    _isSessionMenuOpen = true;
     const anchorRect = Rect.fromLTWH(20, 16, 200, 48);
     final operator = widget.coordinator.activeOperator;
     final shift = widget.coordinator.activeShift;
@@ -907,55 +912,59 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final openedMs = shift?.openedAtMonotonicMs ?? clock.monotonicMs;
     final uptime = _formatUptime(clock.monotonicMs - openedMs);
 
-    await AnchoredPopover.present<void>(
-      context: context,
-      closeSemanticLabel: 'Close session menu',
-      builder: (dialogContext) => CashierSessionPopover(
-        anchorRect: anchorRect,
-        operatorName: operator?.displayName ?? '-',
-        operatorRole: operator?.role.name.toUpperCase() ?? '-',
-        shiftLabel: '#${shift?.batchNumber ?? 1}',
-        shiftStartedTimeLabel: 'Boot',
-        uptimeLabel: uptime,
-        openingFloatMinor: shift?.openingFloatMinor ?? 1500000,
-        exceptionCount: _exceptionCount,
-        isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
-        enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
-        onClose: () => Navigator.of(dialogContext).pop(),
-        onExitGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout
-            ? () {
-                Navigator.of(dialogContext).pop();
-                unawaited(_exitGuestSelfCheckout(context));
-              }
-            : null,
-        onHardRepopulateSqlite: widget.locator.isRegistered<MasterDataSyncPort>()
-            ? () {
-                Navigator.of(dialogContext).pop();
-                unawaited(
-                  _confirmAndHardRepopulateSqlite(context, widget.locator, widget.coordinator),
-                );
-              }
-            : null,
-        onLockTerminal: () {
-          Navigator.of(dialogContext).pop();
-          unawaited(_openTerminalLock(context));
-        },
-        onOpenDiagnostics: () {
-          Navigator.of(dialogContext).pop();
-          unawaited(_showTerminalHealthSheet(context, widget.locator, widget.coordinator));
-        },
-        onOpenSupervisorConsole: () {
-          Navigator.of(dialogContext).pop();
-          unawaited(_openSupervisorWithRbac(context));
-        },
-        onOpenChaosConsole: widget.chaosEnabled
-            ? () {
-                Navigator.of(dialogContext).pop();
-                context.go(Routes.chaos);
-              }
-            : null,
-      ),
-    );
+    try {
+      await AnchoredPopover.present<void>(
+        context: context,
+        closeSemanticLabel: 'Close session menu',
+        builder: (dialogContext) => CashierSessionPopover(
+          anchorRect: anchorRect,
+          operatorName: operator?.displayName ?? '-',
+          operatorRole: operator?.role.name.toUpperCase() ?? '-',
+          shiftLabel: '#${shift?.batchNumber ?? 1}',
+          shiftStartedTimeLabel: 'Boot',
+          uptimeLabel: uptime,
+          openingFloatMinor: shift?.openingFloatMinor ?? 1500000,
+          exceptionCount: _exceptionCount,
+          isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
+          enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
+          onClose: () => Navigator.of(dialogContext).pop(),
+          onExitGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout
+              ? () {
+                  Navigator.of(dialogContext).pop();
+                  unawaited(_exitGuestSelfCheckout(context));
+                }
+              : null,
+          onHardRepopulateSqlite: widget.locator.isRegistered<MasterDataSyncPort>()
+              ? () {
+                  Navigator.of(dialogContext).pop();
+                  unawaited(
+                    _confirmAndHardRepopulateSqlite(context, widget.locator, widget.coordinator),
+                  );
+                }
+              : null,
+          onLockTerminal: () {
+            Navigator.of(dialogContext).pop();
+            unawaited(_openTerminalLock(context));
+          },
+          onOpenDiagnostics: () {
+            Navigator.of(dialogContext).pop();
+            unawaited(_showTerminalHealthSheet(context, widget.locator, widget.coordinator));
+          },
+          onOpenSupervisorConsole: () {
+            Navigator.of(dialogContext).pop();
+            unawaited(_openSupervisorWithRbac(context));
+          },
+          onOpenChaosConsole: widget.chaosEnabled
+              ? () {
+                  Navigator.of(dialogContext).pop();
+                  context.go(Routes.chaos);
+                }
+              : null,
+        ),
+      );
+    } finally {
+      _isSessionMenuOpen = false;
+    }
   }
 
   Future<void> _exitGuestSelfCheckout(BuildContext context) async {

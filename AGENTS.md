@@ -1,6 +1,9 @@
 # AGENTS.md — POS Engineering & Verification Contract
 
-This file is the machine-checked operational contract for AI coding agents and human engineers working on POS (Flutter 3.35.x / Dart >=3.9.2). Every path, command, and rule ID below is verified by `ARCH-08` (`verifications/tier1/arch/check_agents_md_drift.dart`).
+This file is the machine-checked operational contract for AI coding agents and
+human engineers working on POS (Flutter 3.35.x / Dart >=3.9.2). Every path,
+command, and rule ID below is verified by `ARCH-08`
+(`verifications/tier1/arch/check_agents_md_drift.dart`).
 
 ## Mandatory Verification Commands
 
@@ -27,46 +30,147 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 
 ## Non-Negotiable Architecture & Product Invariants
 
-1. **Hexagonal + Feature-First + BLoC**: `lib/domain/` and `lib/ports/` are 100% pure Dart (zero Flutter, Drift, Dio, or Adapter imports).
-2. **Design Tokens Only**: All colors, radii, spacing, and typography live in `lib/core/theme/tokens.dart` and `lib/core/theme/theme.dart`.
-3. **Intentional Light-Mode Console (Screen 06)**: `lib/features/chaos_console/` MUST use light-mode surfaces (`PosColors.surface` / `PosColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B ledger in horizontal scroll protection, and be 100% stripped from `lib/main_production.dart`.
-4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units) or `MoneyIdr`. Zero `double`/`num` money types and zero USD (`$`) currency strings.
-5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero `DateTime.now()` in `lib/domain/fsm/`).
-6. **Zero Technical Jargon in UI/UX**: Cashier, supervisor, and customer-facing copy must use plain language (e.g., "first payment" / "second payment", never `Leg 1`/`Leg 2`, `WAL`, `FM-0x`, raw error codes, or `webhook`/`settlement`/`intent`/`gateway`).
+1. **Hexagonal + Feature-First + BLoC**: `lib/domain/` and `lib/ports/` are 100%
+   pure Dart (zero Flutter, Drift, Dio, or Adapter imports).
+2. **Design Tokens Only**: All colors, radii, spacing, and typography live in
+   `lib/core/theme/tokens.dart` and `lib/core/theme/theme.dart`.
+3. **Intentional Light-Mode Console (Screen 06)**: `lib/features/chaos_console/`
+   MUST use light-mode surfaces (`PosColors.surface` /
+   `PosColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B
+   ledger in horizontal scroll protection, and be 100% stripped from
+   `lib/main_production.dart`.
+4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units)
+   or `MoneyIdr`. Zero `double`/`num` money types and zero USD (`$`) currency
+   strings.
+5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero
+   `DateTime.now()` in `lib/domain/fsm/`).
+6. **Zero Technical Jargon in UI/UX**: Cashier, supervisor, and customer-facing
+   copy must use plain language (e.g., "first payment" / "second payment", never
+   `Leg 1`/`Leg 2`, `WAL`, `FM-0x`, raw error codes, or
+   `webhook`/`settlement`/`intent`/`gateway`).
 
 ## Enforced Rule Registry (49 Rules)
 
-- **Architecture (`verifications/checklists/architecture.yaml`)**: `ARCH-01`, `ARCH-02`, `ARCH-03`, `ARCH-04`, `ARCH-05`, `ARCH-06`, `ARCH-07`, `ARCH-08`, `ARCH-09`
-- **Design Tokens (`verifications/checklists/design-tokens.yaml`)**: `TOK-01`, `TOK-02`, `TOK-03`, `TOK-04`, `TOK-05`, `TOK-06`, `TOK-07`, `TOK-08`
-- **Financial Invariants (`verifications/checklists/financial-invariants.yaml`)**: `FIN-01`, `FIN-02`, `FIN-03`, `FIN-04`, `FIN-05`, `FIN-06`, `FIN-07`
-- **Database & HAL (`verifications/checklists/db-hal.yaml`)**: `DB-01`, `DB-02`, `DB-03`, `DB-04`, `DB-05`, `DB-06`
-- **Security & Anti-Slop (`verifications/checklists/security.yaml`)**: `SEC-01`, `SEC-02`, `SEC-03`, `SEC-04`, `SEC-05`, `SEC-06`
-- **UI/UX & Goldens (`verifications/checklists/ui-ux.yaml`)**: `UI-01`, `UI-02`, `UI-03`, `UI-04`, `UI-05`, `UI-06`
-- **Rigid Coding Style (`verifications/checklists/coding-style.yaml`)**: `STY-01`, `STY-02`, `STY-03`, `STY-04`, `STY-05`, `STY-06`, `STY-07`, `STY-08`
+- **Architecture (`verifications/checklists/architecture.yaml`)**: `ARCH-01`,
+  `ARCH-02`, `ARCH-03`, `ARCH-04`, `ARCH-05`, `ARCH-06`, `ARCH-07`, `ARCH-08`,
+  `ARCH-09`
+- **Design Tokens (`verifications/checklists/design-tokens.yaml`)**: `TOK-01`,
+  `TOK-02`, `TOK-03`, `TOK-04`, `TOK-05`, `TOK-06`, `TOK-07`, `TOK-08`
+- **Financial Invariants
+  (`verifications/checklists/financial-invariants.yaml`)**: `FIN-01`, `FIN-02`,
+  `FIN-03`, `FIN-04`, `FIN-05`, `FIN-06`, `FIN-07`
+- **Database & HAL (`verifications/checklists/db-hal.yaml`)**: `DB-01`, `DB-02`,
+  `DB-03`, `DB-04`, `DB-05`, `DB-06`
+- **Security & Anti-Slop (`verifications/checklists/security.yaml`)**: `SEC-01`,
+  `SEC-02`, `SEC-03`, `SEC-04`, `SEC-05`, `SEC-06`
+- **UI/UX & Goldens (`verifications/checklists/ui-ux.yaml`)**: `UI-01`, `UI-02`,
+  `UI-03`, `UI-04`, `UI-05`, `UI-06`
+- **Rigid Coding Style (`verifications/checklists/coding-style.yaml`)**:
+  `STY-01`, `STY-02`, `STY-03`, `STY-04`, `STY-05`, `STY-06`, `STY-07`, `STY-08`
 
 ## Hardened Coding-Sense Tier 1 Gates (Additive Deterministic Rules)
-- **STY-09** (`verifications/tier1/style/verify_bloc_async_emit_guard.dart`): Every `emit()` after `await` in `*_bloc.dart` / `*_cubit.dart` must be guarded by `isClosed`.
-- **STY-10** (`verifications/tier1/style/verify_error_handling_hygiene.dart`): Bans silent empty `catch (...) {}` blocks and synchronous `throw` inside non-`async*` `Stream`-returning methods.
-- **STY-11** (`verifications/tier1/style/verify_no_hardcoded_runner_pass.dart`): Bans hardcoded `const` `passed: true` result lists in `*_runner.dart` files.
-- **FIN-08** (`verifications/tier1/financial/verify_variance_abs_aggregation.dart`): Requires `.varianceMinor.abs()` in EOD variance folds so opposite-sign rail discrepancies cannot cancel to `0`.
-- **SEC-07** (`verifications/tier1/security/verify_chaos_release_lock.dart`): Requires `!kReleaseMode` alongside any `ENABLE_CHAOS` check in `lib/**`.
-- **UI-07** (`verifications/tier1/ui/verify_form_field_key_stability.dart`): Bans volatile `ValueKey` paired with `initialValue` on `TextFormField` (prevents focus/cursor drop on keystroke).
-- **UI-08** (`verifications/tier1/ui/verify_tablet_taste_and_copy.dart`): Enforces modal soft-keyboard `viewInsets` handling, bans internal `WAL`/`FM-0x` jargon in cashier/supervisor UI copy, and enforces `SegmentedControl` tab uniformity.
-- **FIN-09** (`verifications/tier1/financial/verify_positive_monetary_guards.dart`): Requires `<= 0` guards on monetary entrypoints (`evaluateEligibility`, `executeRefund`, `executeVoid`).
-- **SEC-08** (`verifications/tier1/security/verify_uuid_case_normalization.dart`): Requires `.toLowerCase()` normalization for case-insensitive UUID deduplication.
-- **STY-12** (`verifications/tier1/style/verify_single_idempotency_resolution.dart`): Requires single `idempotencyKey` resolution per gateway request so header and body never diverge.
-- **STY-13** (`verifications/tier1/style/verify_no_inline_comments.dart`): Bans all comments (`//`, `///`, `/* ... */`) in `lib/**` (allows only `SEC-04`-governed ignore directives).
-- **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all inputs use `PosTextField` / `PosSearchField`.
-- **UI-10** (`verifications/tier1/ui/verify_rounded_outline_icons.dart`): Bans Material `Icons.*` and `CupertinoIcons.*` in `lib/**` so all icons use rounded outline `LucideIcons.*`.
-- **UI-11** (`verifications/tier1/ui/verify_container_text_length.dart`): Bans overly long `Text` literals inside fixed-width `SizedBox` containers based on font size, text length, and container width.
-- **UI-12** (`verifications/tier1/ui/verify_layout_composition.dart`): Enforces standardized UI/UX composition in `lib/features/**` (bans floating `IconBadge` stacked directly above `CalloutBanner`, raw `Dialog`/`AlertDialog`/`SimpleDialog`/`showDialog`/`showModalBottomSheet`, raw `ElevatedButton`/`FilledButton`/`OutlinedButton`, raw `Card`/`ListTile`/`Scaffold`, and hand-rolled `BoxDecoration` `Radii.pillRadius` badges) and bans raw `Dialog`/`AlertDialog`/`SimpleDialog`/`showDialog`/`showModalBottomSheet` in `lib/core/routing/**` (use `ModalSheet.show/present`, `SlideOverDrawer.show`, or `AnchoredPopover.show/present`).
-- **DB-06** (`verifications/tier1/db/verify_no_insert_or_replace.dart`): Bans `INSERT OR REPLACE` in `lib/adapters/database/**` so all SQLite upserts use FK-safe `INSERT INTO ... ON CONFLICT(...) DO UPDATE SET ...`.
-- **UI-13** (`verifications/tier1/ui/verify_screen_composition_rules.dart`): Enforces systemic screen and modal layout discipline in `lib/features/**` (bans ad-hoc `Spacing.tabletBreakpoint` arithmetic offsets, double-nested `ModalSheet`, and redundant `SingleChildScrollView` inside `ModalSheet.child`).
-- **UI-14** (`verifications/tier1/ui/verify_empty_state_consistency.dart`): Enforces consistent `EmptyState` vertical centering in `lib/features/**` (requires `fillViewport:` on `SlideOverDrawer` containing `EmptyState`, bans wrapping `EmptyState` in `Column(mainAxisSize: MainAxisSize.min)` inside `SlideOverDrawer`, and bans `EmptyState` inside `SingleChildScrollView`).
-- **UI-15** (`verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart`): Bans hardcoded dynamic data in `lib/features/**/presentation/**` outside `chaos_console/` (bans formatted `Rp` price literals, `CatalogCategory` UI maps/`values` iteration, domain entity constructors in widgets, and `dummy`/`mock`/`fixture`/`sample` data).
-- **UI-16** (`verifications/tier1/ui/verify_screenshot_coverage.dart`): Enforces deterministic screenshot coverage and manifest bijection across `tool/screenshots.sh`, `tool/screenshot_manifest.txt`, `test/qa_screenshot_capture_test.dart`, all presentation surface files, and every `SupervisorElevationModal` call-site title in `app_route_hosts.dart`.
-- **UI-17** (`verifications/tier1/ui/verify_modal_barrier_dismissible.dart`): Bans `barrierDismissible: true`/`!isBlocking`, `isDismissible: true`/`!isBlocking`, `enableDrag: true`/`!isBlocking`, and nullable/true `barrierDismissible` defaults across `lib/` (excluding `anchored_popover.dart`) so every modal and drawer only closes via explicit controls.
-- **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all icon sizes use `PosIconSize.*`.
-- **TOK-10** (`verifications/tier1/tokens/verify_typography_pairings.dart`): Enforces container-size typography pairing rules (bans `display*`/`headlineLg` in compact controls/rows, bans `display*`+`headlineLg` mixing in one file, restricts `overline` to `SettingsGroup`, bans `bodyMd`/`overline` in buttons).
-- **TOK-11** (`verifications/tier1/tokens/verify_spacing_tokens.dart`): Enforces `Spacing.*` tokens for all visual gaps, `EdgeInsets.*`, and `spacing`/`runSpacing` literals in `lib/**` (excludes `scrollPadding` keyboard clearance).
-- **TOK-12** (`verifications/tier1/tokens/verify_semantic_container_pairs.dart`): Enforces matching semantic tones between containers (`*Container`, `primary`, `error`) and their text, icon, and border colors.
+
+- **STY-09** (`verifications/tier1/style/verify_bloc_async_emit_guard.dart`):
+  Every `emit()` after `await` in `*_bloc.dart` / `*_cubit.dart` must be guarded
+  by `isClosed`.
+- **STY-10** (`verifications/tier1/style/verify_error_handling_hygiene.dart`):
+  Bans silent empty `catch (...) {}` blocks and synchronous `throw` inside
+  non-`async*` `Stream`-returning methods.
+- **STY-11** (`verifications/tier1/style/verify_no_hardcoded_runner_pass.dart`):
+  Bans hardcoded `const` `passed: true` result lists in `*_runner.dart` files.
+- **FIN-08**
+  (`verifications/tier1/financial/verify_variance_abs_aggregation.dart`):
+  Requires `.varianceMinor.abs()` in EOD variance folds so opposite-sign rail
+  discrepancies cannot cancel to `0`.
+- **SEC-07** (`verifications/tier1/security/verify_chaos_release_lock.dart`):
+  Requires `!kReleaseMode` alongside any `ENABLE_CHAOS` check in `lib/**`.
+- **UI-07** (`verifications/tier1/ui/verify_form_field_key_stability.dart`):
+  Bans volatile `ValueKey` paired with `initialValue` on `TextFormField`
+  (prevents focus/cursor drop on keystroke).
+- **UI-08** (`verifications/tier1/ui/verify_tablet_taste_and_copy.dart`):
+  Enforces modal soft-keyboard `viewInsets` handling, bans internal
+  `WAL`/`FM-0x` jargon in cashier/supervisor UI copy, and enforces
+  `SegmentedControl` tab uniformity.
+- **FIN-09**
+  (`verifications/tier1/financial/verify_positive_monetary_guards.dart`):
+  Requires `<= 0` guards on monetary entrypoints (`evaluateEligibility`,
+  `executeRefund`, `executeVoid`).
+- **SEC-08**
+  (`verifications/tier1/security/verify_uuid_case_normalization.dart`): Requires
+  `.toLowerCase()` normalization for case-insensitive UUID deduplication.
+- **STY-12**
+  (`verifications/tier1/style/verify_single_idempotency_resolution.dart`):
+  Requires single `idempotencyKey` resolution per gateway request so header and
+  body never diverge.
+- **STY-13** (`verifications/tier1/style/verify_no_inline_comments.dart`): Bans
+  all comments (`//`, `///`, `/* ... */`) in `lib/**` (allows only
+  `SEC-04`-governed ignore directives).
+- **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans
+  raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all
+  inputs use `PosTextField` / `PosSearchField`.
+- **UI-10** (`verifications/tier1/ui/verify_rounded_outline_icons.dart`): Bans
+  Material `Icons.*` and `CupertinoIcons.*` in `lib/**` so all icons use rounded
+  outline `LucideIcons.*`.
+- **UI-11** (`verifications/tier1/ui/verify_container_text_length.dart`): Bans
+  overly long `Text` literals inside fixed-width `SizedBox` containers based on
+  font size, text length, and container width.
+- **UI-12** (`verifications/tier1/ui/verify_layout_composition.dart`): Enforces
+  standardized UI/UX composition in `lib/features/**` (bans floating `IconBadge`
+  stacked directly above `CalloutBanner`, raw
+  `Dialog`/`AlertDialog`/`SimpleDialog`/`showDialog`/`showModalBottomSheet`, raw
+  `ElevatedButton`/`FilledButton`/`OutlinedButton`, raw
+  `Card`/`ListTile`/`Scaffold`, and hand-rolled `BoxDecoration`
+  `Radii.pillRadius` badges) and bans raw
+  `Dialog`/`AlertDialog`/`SimpleDialog`/`showDialog`/`showModalBottomSheet` in
+  `lib/core/routing/**` (use `ModalSheet.show/present`, `SlideOverDrawer.show`,
+  or `AnchoredPopover.show/present`).
+- **DB-06** (`verifications/tier1/db/verify_no_insert_or_replace.dart`): Bans
+  `INSERT OR REPLACE` in `lib/adapters/database/**` so all SQLite upserts use
+  FK-safe `INSERT INTO ... ON CONFLICT(...) DO UPDATE SET ...`.
+- **UI-13** (`verifications/tier1/ui/verify_screen_composition_rules.dart`):
+  Enforces systemic screen and modal layout discipline in `lib/features/**`
+  (bans ad-hoc `Spacing.tabletBreakpoint` arithmetic offsets, double-nested
+  `ModalSheet`, and redundant `SingleChildScrollView` inside
+  `ModalSheet.child`).
+- **UI-14** (`verifications/tier1/ui/verify_empty_state_consistency.dart`):
+  Enforces consistent `EmptyState` vertical centering in `lib/features/**`
+  (requires `fillViewport:` on `SlideOverDrawer` containing `EmptyState`, bans
+  wrapping `EmptyState` in `Column(mainAxisSize: MainAxisSize.min)` inside
+  `SlideOverDrawer`, and bans `EmptyState` inside `SingleChildScrollView`).
+- **UI-15** (`verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart`):
+  Bans hardcoded dynamic data in `lib/features/**/presentation/**` outside
+  `chaos_console/` (bans formatted `Rp` price literals, `CatalogCategory` UI
+  maps/`values` iteration, domain entity constructors in widgets, and
+  `dummy`/`mock`/`fixture`/`sample` data).
+- **UI-16** (`verifications/tier1/ui/verify_screenshot_coverage.dart`): Enforces
+  deterministic screenshot coverage and manifest bijection across
+  `tool/screenshots.sh`, `tool/screenshot_manifest.txt`,
+  `test/qa_screenshot_capture_test.dart`, all presentation surface files, and
+  every `SupervisorElevationModal` call-site title in `app_route_hosts.dart`.
+- **UI-17** (`verifications/tier1/ui/verify_modal_barrier_dismissible.dart`):
+  Bans `barrierDismissible: true`/`!isBlocking`,
+  `isDismissible: true`/`!isBlocking`, `enableDrag: true`/`!isBlocking`, and
+  nullable/true `barrierDismissible` defaults everywhere in `lib/` (popovers
+  must use entrance-guarded `_PopoverDismissBarrier`, not raw
+  `barrierDismissible: true`).
+- **UI-18**
+  (`verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart`): Bans
+  raw `viewInsets`/`viewInsetsOf` in `lib/features/**` (use
+  `FocusScopedKeyboardPadding`) and bans wrapping panel surfaces
+  (`DecoratedBox`/`Container`/`Material`) inside keyboard-inset padding anywhere
+  in `lib/**`.
+- **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
+  raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
+  icon sizes use `PosIconSize.*`.
+- **TOK-10** (`verifications/tier1/tokens/verify_typography_pairings.dart`):
+  Enforces container-size typography pairing rules (bans `display*`/`headlineLg`
+  in compact controls/rows, bans `display*`+`headlineLg` mixing in one file,
+  restricts `overline` to `SettingsGroup`, bans `bodyMd`/`overline` in buttons).
+- **TOK-11** (`verifications/tier1/tokens/verify_spacing_tokens.dart`): Enforces
+  `Spacing.*` tokens for all visual gaps, `EdgeInsets.*`, and
+  `spacing`/`runSpacing` literals in `lib/**` (excludes `scrollPadding` keyboard
+  clearance).
+- **TOK-12**
+  (`verifications/tier1/tokens/verify_semantic_container_pairs.dart`): Enforces
+  matching semantic tones between containers (`*Container`, `primary`, `error`)
+  and their text, icon, and border colors.

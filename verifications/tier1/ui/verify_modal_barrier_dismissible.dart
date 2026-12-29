@@ -1,13 +1,13 @@
 import '../lib/gate_utils.dart';
 
-/// UI-17: Enforces explicit-only dismissal on all modals and drawers across `lib/`.
-/// Popovers (`anchored_popover.dart`) are intentionally excluded because anchored
-/// menus dismiss on outside click.
+/// UI-17: Enforces explicit-only or entrance-guarded dismissal across all overlays in `lib/`.
+/// Popovers (`anchored_popover.dart`) use `_PopoverDismissBarrier` instead of raw
+/// `barrierDismissible: true` so bounce taps during entrance never dismiss them.
 ///
 /// Rules:
 /// 1. Bans `barrierDismissible: true`, `barrierDismissible: !isBlocking`,
 ///    `isDismissible: true`, `isDismissible: !isBlocking`, `enableDrag: true`,
-///    and `enableDrag: !isBlocking` everywhere in `lib/` outside `anchored_popover.dart`.
+///    and `enableDrag: !isBlocking` everywhere in `lib/`.
 /// 2. Requires `ModalSheet.present` / `ModalSheet.show` parameter default
 ///    `bool barrierDismissible = false`.
 void main(List<String> args) {
@@ -23,10 +23,6 @@ void main(List<String> args) {
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    if (rel == 'lib/core/ui/overlays/anchored_popover.dart') {
-      continue;
-    }
-
     final clean = stripCommentsAndStrings(file.readAsStringSync());
 
     for (final m in badFlagRx.allMatches(clean)) {

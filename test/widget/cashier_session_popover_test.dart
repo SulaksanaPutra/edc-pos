@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/overlays/anchored_popover.dart';
 import 'package:pos/features/pos_register/application/staging_chaos_tap_detector.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 
@@ -173,4 +174,82 @@ void main() {
     // Header divider + profile card divider only.
     expect(find.byType(Divider), findsNWidgets(2));
   });
+
+  testWidgets(
+    'presented CashierSessionPopover ignores bounce taps during open, keeps open on interior taps, and dismisses on settled outside tap',
+    (tester) async {
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PosTheme.light,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextButton(
+                    onPressed: () {
+                      AnchoredPopover.present<void>(
+                        context: context,
+                        closeSemanticLabel: 'Close session menu',
+                        builder: (dialogContext) => CashierSessionPopover(
+                          anchorRect: const Rect.fromLTWH(20, 16, 200, 48),
+                          operatorName: 'Ayu Pratiwi',
+                          operatorRole: 'CASHIER',
+                          shiftLabel: '#1',
+                          shiftStartedTimeLabel: 'Boot',
+                          uptimeLabel: '2h 14m',
+                          openingFloatMinor: 1500000,
+                          exceptionCount: 2,
+                          enableChaosEntry: true,
+                          onClose: () => Navigator.of(dialogContext).pop(),
+                          onLockTerminal: () => Navigator.of(dialogContext).pop(),
+                          onOpenDiagnostics: () => Navigator.of(dialogContext).pop(),
+                          onOpenSupervisorConsole: () => Navigator.of(dialogContext).pop(),
+                          onOpenChaosConsole: () => Navigator.of(dialogContext).pop(),
+                        ),
+                      );
+                    },
+                    child: const Text('Open Session'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // Open popover and simulate a rapid bounce tap outside during the entrance animation.
+      await tester.tap(find.text('Open Session'));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Cashier Session'), findsOneWidget);
+
+      await tester.tapAt(const Offset(900, 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Cashier Session'), findsOneWidget);
+
+      // Tapping non-interactive interior regions (header title, operator profile) must not dismiss.
+      await tester.tap(find.text('Cashier Session'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cashier Session'), findsOneWidget);
+
+      await tester.tap(find.text('Ayu Pratiwi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cashier Session'), findsOneWidget);
+
+      await tester.tap(find.text('Opening Float'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cashier Session'), findsOneWidget);
+
+      // Tapping outside after the popover has settled dismisses it cleanly.
+      await tester.tapAt(const Offset(900, 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Cashier Session'), findsNothing);
+    },
+  );
 }

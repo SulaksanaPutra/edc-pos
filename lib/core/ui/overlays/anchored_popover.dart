@@ -40,13 +40,16 @@ class AnchoredPopover extends StatelessWidget {
     if (isTablet) {
       return showGeneralDialog<T>(
         context: context,
-        barrierDismissible: true,
         barrierLabel: closeSemanticLabel,
         barrierColor: Colors.transparent,
-        transitionDuration: Motion.stateChange,
+        transitionDuration: Motion.surfaceEnter,
         pageBuilder: (dialogContext, _, _) => builder(dialogContext),
-        transitionBuilder: (_, animation, _, dialogChild) =>
-            FadeTransition(opacity: animation, child: dialogChild),
+        transitionBuilder: (dialogContext, animation, _, dialogChild) => _PopoverDismissBarrier(
+          animation: animation,
+          closeSemanticLabel: closeSemanticLabel,
+          onDismiss: () => Navigator.of(dialogContext).maybePop(),
+          child: FadeTransition(opacity: animation, child: dialogChild),
+        ),
       );
     }
 
@@ -70,37 +73,18 @@ class AnchoredPopover extends StatelessWidget {
     VoidCallback? onClose,
     String closeSemanticLabel = 'Close',
   }) {
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-    Widget buildPopover(BuildContext popoverContext) => AnchoredPopover(
-      anchorRect: anchorRect,
-      title: title,
-      width: width,
-      padding: padding,
-      onClose: onClose ?? () => Navigator.of(popoverContext).maybePop(),
-      closeSemanticLabel: closeSemanticLabel,
-      child: child,
-    );
-
-    if (isTablet) {
-      return showGeneralDialog<T>(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel: closeSemanticLabel,
-        barrierColor: Colors.transparent,
-        transitionDuration: Motion.stateChange,
-        pageBuilder: (dialogContext, _, _) => buildPopover(dialogContext),
-        transitionBuilder: (_, animation, _, dialogChild) =>
-            FadeTransition(opacity: animation, child: dialogChild),
-      );
-    }
-
-    return showModalBottomSheet<T>(
+    return present<T>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: PosColors.scrim,
-      elevation: 0,
-      builder: buildPopover,
+      closeSemanticLabel: closeSemanticLabel,
+      builder: (popoverContext) => AnchoredPopover(
+        anchorRect: anchorRect,
+        title: title,
+        width: width,
+        padding: padding,
+        onClose: onClose ?? () => Navigator.of(popoverContext).maybePop(),
+        closeSemanticLabel: closeSemanticLabel,
+        child: child,
+      ),
     );
   }
 
@@ -171,43 +155,48 @@ class AnchoredPopover extends StatelessWidget {
             left: left,
             top: top,
             width: clampedWidth,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: clampedWidth,
-                  height: caretHeight,
-                  child: CustomPaint(
-                    painter: _PopoverCaretPainter(centerX: caretCenterX, caretWidth: caretWidth),
-                  ),
-                ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: maxCardHeight),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: PosColors.surfaceContainer,
-                      borderRadius: Radii.cardRadius,
-                      border: Border.all(color: PosColors.outlineVariant),
-                      boxShadow: [
-                        BoxShadow(
-                          color: PosColors.onSurface.withValues(alpha: 0.08),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: () {},
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: clampedWidth,
+                    height: caretHeight,
+                    child: CustomPaint(
+                      painter: _PopoverCaretPainter(centerX: caretCenterX, caretWidth: caretWidth),
                     ),
-                    child: ClipRRect(
-                      borderRadius: Radii.cardRadius,
-                      child: Material(
+                  ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: maxCardHeight),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
                         color: PosColors.surfaceContainer,
-                        surfaceTintColor: Colors.transparent,
-                        child: body,
+                        borderRadius: Radii.cardRadius,
+                        border: Border.all(color: PosColors.outlineVariant),
+                        boxShadow: [
+                          BoxShadow(
+                            color: PosColors.onSurface.withValues(alpha: 0.08),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: Radii.cardRadius,
+                        child: Material(
+                          color: PosColors.surfaceContainer,
+                          surfaceTintColor: Colors.transparent,
+                          child: body,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -232,6 +221,48 @@ class AnchoredPopover extends StatelessWidget {
           child: SafeArea(top: false, child: body),
         ),
       ),
+    );
+  }
+}
+
+class _PopoverDismissBarrier extends StatelessWidget {
+  const _PopoverDismissBarrier({
+    required this.animation,
+    required this.closeSemanticLabel,
+    required this.onDismiss,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final String closeSemanticLabel;
+  final VoidCallback onDismiss;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AnimatedBuilder(
+          animation: animation,
+          builder: (context, _) {
+            final isArmed = animation.status == AnimationStatus.completed;
+            return IgnorePointer(
+              ignoring: !isArmed,
+              child: Semantics(
+                label: closeSemanticLabel,
+                onTap: isArmed ? onDismiss : null,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: isArmed ? onDismiss : null,
+                ),
+              ),
+            );
+          },
+        ),
+        child,
+      ],
     );
   }
 }
