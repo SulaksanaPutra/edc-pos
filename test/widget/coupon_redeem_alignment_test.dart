@@ -89,7 +89,6 @@ const CatalogItem _kopi = CatalogItem(
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
   unitPriceMinor: 28000,
-  stockCount: 50,
 );
 
 const CatalogItem _oat = CatalogItem(
@@ -99,7 +98,6 @@ const CatalogItem _oat = CatalogItem(
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
   unitPriceMinor: 42000,
-  stockCount: 40,
 );
 
 Future<void> _captureBoundary(WidgetTester tester, GlobalKey boundaryKey, String outputPath) async {

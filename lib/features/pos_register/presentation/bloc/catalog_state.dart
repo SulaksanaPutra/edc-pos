@@ -1,13 +1,13 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/entities/product_category.dart';
+import 'package:pos/domain/entities/catalog_item_category.dart';
 
 enum CatalogStatus { initial, loading, ready, failure }
 
 final class CatalogState extends Equatable {
   const CatalogState({
     this.status = CatalogStatus.initial,
-    this.categories = const <ProductCategory>[],
+    this.categories = const <CatalogItemCategory>[],
     this.allItems = const <CatalogItem>[],
     this.filteredItems = const <CatalogItem>[],
     this.selectedCategoryId,
@@ -18,7 +18,7 @@ final class CatalogState extends Equatable {
   });
 
   final CatalogStatus status;
-  final List<ProductCategory> categories;
+  final List<CatalogItemCategory> categories;
   final List<CatalogItem> allItems;
   final List<CatalogItem> filteredItems;
   final String? selectedCategoryId;
@@ -29,7 +29,7 @@ final class CatalogState extends Equatable {
 
   CatalogState copyWith({
     CatalogStatus? status,
-    List<ProductCategory>? categories,
+    List<CatalogItemCategory>? categories,
     List<CatalogItem>? allItems,
     List<CatalogItem>? filteredItems,
     String? selectedCategoryId,

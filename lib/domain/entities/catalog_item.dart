@@ -9,7 +9,6 @@ class CatalogItem extends Equatable {
     required this.categoryName,
     required this.unitPriceMinor,
     this.thumbnailUrl,
-    this.stockCount,
     this.isActive = true,
   });
 
@@ -22,7 +21,6 @@ class CatalogItem extends Equatable {
       categoryName: _req<String>(json, 'category_name'),
       unitPriceMinor: _req<int>(json, 'unitPriceMinor'),
       thumbnailUrl: json['thumbnail_url'] as String?,
-      stockCount: json['stockCount'] as int?,
       isActive: (json['isActive'] as bool?) ?? true,
     );
   }
@@ -34,7 +32,6 @@ class CatalogItem extends Equatable {
   final String categoryName;
   final int unitPriceMinor;
   final String? thumbnailUrl;
-  final int? stockCount;
   final bool isActive;
 
   CatalogItem copyWith({
@@ -46,7 +43,6 @@ class CatalogItem extends Equatable {
     int? unitPriceMinor,
     String? thumbnailUrl,
     bool clearThumbnailUrl = false,
-    int? stockCount,
     bool? isActive,
   }) {
     return CatalogItem(
@@ -57,7 +53,6 @@ class CatalogItem extends Equatable {
       categoryName: categoryName ?? this.categoryName,
       unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
       thumbnailUrl: clearThumbnailUrl ? null : (thumbnailUrl ?? this.thumbnailUrl),
-      stockCount: stockCount ?? this.stockCount,
       isActive: isActive ?? this.isActive,
     );
   }
@@ -71,7 +66,6 @@ class CatalogItem extends Equatable {
       'category_name': categoryName,
       'unitPriceMinor': unitPriceMinor,
       'thumbnail_url': thumbnailUrl,
-      'stockCount': stockCount,
       'isActive': isActive,
     };
   }
@@ -86,7 +80,6 @@ class CatalogItem extends Equatable {
       categoryName,
       unitPriceMinor,
       thumbnailUrl,
-      stockCount,
       isActive,
     ];
   }

@@ -82,7 +82,6 @@ List<Map<String, Object?>> _sampleCatalog({int price = 35000, String name = 'Es 
       'category_name': 'Beverages',
       'unitPriceMinor': price,
       'thumbnail_url': null,
-      'stockCount': 50,
       'isActive': true,
     },
   ];

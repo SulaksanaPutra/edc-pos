@@ -134,7 +134,6 @@ class PragmaDao {
       category_name TEXT NOT NULL,
       unit_price_minor INTEGER NOT NULL,
       thumbnail_url TEXT,
-      stock_count INTEGER,
       is_active INTEGER NOT NULL DEFAULT 1
     )
     ''',

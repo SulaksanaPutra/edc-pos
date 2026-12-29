@@ -1,4 +1,5 @@
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
 import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
@@ -7,7 +8,6 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
-import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
@@ -28,7 +28,7 @@ abstract interface class WalRepositoryPort {
   Future<TerminalConfig?> getTerminalConfig();
   Future<List<Operator>> getActiveOperators();
   Future<List<CatalogItem>> getActiveCatalogItems();
-  Future<List<ProductCategory>> getActiveCatalogCategories();
+  Future<List<CatalogItemCategory>> getActiveCatalogCategories();
   Future<ShiftSession?> getActiveShift();
   Future<void> saveShiftSession(ShiftSession shift);
   Future<void> commitOrderAndLegs({

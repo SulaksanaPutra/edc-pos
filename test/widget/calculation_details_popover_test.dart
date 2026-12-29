@@ -80,7 +80,6 @@ void main() {
                     categoryId: 'cat-bev',
                     categoryName: 'Beverages',
                     unitPriceMinor: 100000,
-                    stockCount: 5,
                   ),
                 ),
               )
@@ -161,7 +160,6 @@ void main() {
               categoryId: 'cat-bev',
               categoryName: 'Beverages',
               unitPriceMinor: 100000,
-              stockCount: 5,
             ),
           ),
         );

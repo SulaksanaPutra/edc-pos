@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/operator.dart';
-import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 
@@ -53,7 +53,7 @@ class MasterDataDao {
   Future<void> upsertMasterData({
     TerminalConfig? config,
     List<Operator> operators = const <Operator>[],
-    List<ProductCategory> categories = const <ProductCategory>[],
+    List<CatalogItemCategory> categories = const <CatalogItemCategory>[],
     List<CatalogItem> catalogItems = const <CatalogItem>[],
   }) async {
     await _db.transaction(() async {
@@ -75,7 +75,7 @@ class MasterDataDao {
   Future<void> hardRepopulateMasterData({
     TerminalConfig? config,
     List<Operator> operators = const <Operator>[],
-    List<ProductCategory> categories = const <ProductCategory>[],
+    List<CatalogItemCategory> categories = const <CatalogItemCategory>[],
     List<CatalogItem> catalogItems = const <CatalogItem>[],
   }) async {
     await _db.transaction(() async {
@@ -187,7 +187,7 @@ class MasterDataDao {
     );
   }
 
-  Future<void> _upsertCategory(ProductCategory category) async {
+  Future<void> _upsertCategory(CatalogItemCategory category) async {
     await _db.customInsert(
       'INSERT INTO catalog_categories (id, name) VALUES (?, ?) '
       'ON CONFLICT(id) DO UPDATE SET '
@@ -202,8 +202,8 @@ class MasterDataDao {
   Future<void> _upsertCatalogItem(CatalogItem item) async {
     await _db.customInsert(
       'INSERT INTO catalog_items ( '
-      'id, sku, name, category_id, category_name, unit_price_minor, thumbnail_url, stock_count, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) '
+      'id, sku, name, category_id, category_name, unit_price_minor, thumbnail_url, is_active'
+      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(id) DO UPDATE SET '
       'sku = excluded.sku, '
       'name = excluded.name, '
@@ -211,7 +211,6 @@ class MasterDataDao {
       'category_name = excluded.category_name, '
       'unit_price_minor = excluded.unit_price_minor, '
       'thumbnail_url = excluded.thumbnail_url, '
-      'stock_count = excluded.stock_count, '
       'is_active = excluded.is_active',
       variables: <Variable<Object>>[
         Variable.withString(item.id),
@@ -221,7 +220,6 @@ class MasterDataDao {
         Variable.withString(item.categoryName),
         Variable.withInt(item.unitPriceMinor),
         Variable<String>(item.thumbnailUrl),
-        Variable<int>(item.stockCount),
         Variable.withInt(item.isActive ? 1 : 0),
       ],
     );

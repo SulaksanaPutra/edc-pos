@@ -16,7 +16,6 @@ void main() {
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
     unitPriceMinor: 32000,
-    stockCount: 50,
   );
 
   group('SelfCheckoutBffAdapter (local sandbox pipeline)', () {

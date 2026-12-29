@@ -141,7 +141,6 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
               categoryName: (itemJson['category_name'] as String?) ?? '',
               unitPriceMinor: (itemJson['unitPriceMinor'] as int?) ?? 0,
               thumbnailUrl: itemJson['thumbnail_url'] as String?,
-              stockCount: (itemJson['stockCount'] as int?) ?? 0,
             ),
           );
         }

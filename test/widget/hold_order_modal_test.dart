@@ -70,7 +70,6 @@ const CatalogItem _kopi = CatalogItem(
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
   unitPriceMinor: 28000,
-  stockCount: 10,
 );
 
 void main() {

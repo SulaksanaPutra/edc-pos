@@ -110,7 +110,6 @@ const CatalogItem _espresso = CatalogItem(
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
   unitPriceMinor: 35000,
-  stockCount: 14,
 );
 
 const CatalogItem _croissant = CatalogItem(
@@ -120,58 +119,34 @@ const CatalogItem _croissant = CatalogItem(
   categoryId: 'cat-pst',
   categoryName: 'Pastries',
   unitPriceMinor: 45000,
-  stockCount: 0,
 );
 
 void main() {
   group('ProductTile', () {
-    testWidgets(
-      'enforces minHeight >= 132dp, omits stock badge when disabled, and triggers onTap',
-      (tester) async {
-        CatalogItem? tapped;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: PosTheme.light,
-            home: Scaffold(
-              body: SizedBox(
-                width: 220,
-                child: ProductTile(item: _espresso, onTap: (item) => tapped = item),
-              ),
-            ),
-          ),
-        );
-
-        final tileSize = tester.getSize(find.byType(ProductTile));
-        expect(tileSize.height, greaterThanOrEqualTo(132));
-        expect(find.text('Beverages'), findsOneWidget);
-        expect(find.text('BEV'), findsNothing);
-        expect(find.text('Single Origin Espresso'), findsOneWidget);
-        expect(find.text('Rp 35.000'), findsOneWidget);
-        expect(find.textContaining('left'), findsNothing);
-
-        await tester.tap(find.byType(ProductTile));
-        await tester.pump();
-        expect(tapped, equals(_espresso));
-      },
-    );
-
-    testWidgets('shows stock badge only when inventoryTrackingEnabled is true', (tester) async {
+    testWidgets('enforces minHeight >= 132dp and triggers onTap', (tester) async {
+      CatalogItem? tapped;
       await tester.pumpWidget(
         MaterialApp(
           theme: PosTheme.light,
           home: Scaffold(
             body: SizedBox(
               width: 220,
-              child: ProductTile(item: _croissant, inventoryTrackingEnabled: true, onTap: (_) {}),
+              child: ProductTile(item: _espresso, onTap: (item) => tapped = item),
             ),
           ),
         ),
       );
 
-      expect(find.text('0 left'), findsOneWidget);
-      expect(find.text('Pastries'), findsOneWidget);
-      expect(find.text('PST'), findsNothing);
-      expect(find.text('Rp 45.000'), findsOneWidget);
+      final tileSize = tester.getSize(find.byType(ProductTile));
+      expect(tileSize.height, greaterThanOrEqualTo(132));
+      expect(find.text('Beverages'), findsOneWidget);
+      expect(find.text('BEV'), findsNothing);
+      expect(find.text('Single Origin Espresso'), findsOneWidget);
+      expect(find.text('Rp 35.000'), findsOneWidget);
+
+      await tester.tap(find.byType(ProductTile));
+      await tester.pump();
+      expect(tapped, equals(_espresso));
     });
   });
 

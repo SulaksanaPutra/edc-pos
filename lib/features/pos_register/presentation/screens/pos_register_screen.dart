@@ -35,7 +35,6 @@ class PosRegisterScreen extends StatefulWidget {
     this.edcStatusTone = StatusTone.neutral,
     this.printerStatusLabel = 'Printer',
     this.printerStatusTone = StatusTone.neutral,
-    this.inventoryTrackingEnabled = false,
     this.accessMode = AccessMode.cashierAdmin,
     this.onRequestAssistance,
     this.onStaffLogin,
@@ -66,7 +65,6 @@ class PosRegisterScreen extends StatefulWidget {
   final StatusTone edcStatusTone;
   final String printerStatusLabel;
   final StatusTone printerStatusTone;
-  final bool inventoryTrackingEnabled;
   final AccessMode accessMode;
   final VoidCallback? onRequestAssistance;
   final VoidCallback? onStaffLogin;
@@ -175,7 +173,6 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
               onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
               onScanBarcode: widget.onScanBarcode,
               onOpenBookingLookup: widget.onOpenBookingLookup,
-              inventoryTrackingEnabled: widget.inventoryTrackingEnabled,
               isSelfCheckout: isSelfCheckout,
               cartQuantitiesBySku: cartQuantities,
               keypadChild: widget.keypadChild,
