@@ -59,6 +59,7 @@ screenshots/register/booking_lookup_modal_default.png
 screenshots/register/booking_lookup_modal_found.png
 screenshots/register/calculation_details_popover.png
 screenshots/register/cashier_session_popover.png
+screenshots/register/coupon_redeem_modal_default.png
 screenshots/register/held_orders_drawer_default.png
 screenshots/register/held_orders_drawer_empty.png
 screenshots/register/held_orders_drawer_keyboard_open.png

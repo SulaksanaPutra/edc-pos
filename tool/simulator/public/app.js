@@ -3,6 +3,7 @@ const TAB_FRAMES = {
   'tab-qris': 'frame-qris',
   'tab-printer': 'frame-printer',
   'tab-booking': 'frame-booking',
+  'tab-coupon': 'frame-coupon',
 };
 
 const state = {
@@ -108,6 +109,11 @@ function syncDrawerSections() {
   } else if (state.activeTab === 'tab-booking') {
     deviceLabel.textContent = 'Passes';
     titleEl.textContent = state.drawerTab === 'device' ? 'Manage Booking Passes' : 'Network Scenario';
+    applyBtn.textContent = state.drawerTab === 'device' ? 'Done' : 'Apply Network';
+    secAction.classList.add('hidden');
+  } else if (state.activeTab === 'tab-coupon') {
+    deviceLabel.textContent = 'Coupons';
+    titleEl.textContent = state.drawerTab === 'device' ? 'Coupon Simulator' : 'Network Scenario';
     applyBtn.textContent = state.drawerTab === 'device' ? 'Done' : 'Apply Network';
     secAction.classList.add('hidden');
   } else {

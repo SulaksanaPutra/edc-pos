@@ -13,7 +13,7 @@ class CartSummaryFooter extends StatelessWidget {
   const CartSummaryFooter({
     required this.state,
     required this.isCompact,
-    required this.onRedeemCoupon,
+    required this.onOpenCouponModal,
     required this.onRemoveCoupon,
     required this.onHoldOrder,
     required this.onSplitPayment,
@@ -26,7 +26,7 @@ class CartSummaryFooter extends StatelessWidget {
   final CartState state;
   final bool isCompact;
   final AccessMode accessMode;
-  final ValueChanged<String> onRedeemCoupon;
+  final VoidCallback onOpenCouponModal;
   final VoidCallback onRemoveCoupon;
   final VoidCallback? onTaxInfoPressed;
   final VoidCallback onHoldOrder;
@@ -47,9 +47,7 @@ class CartSummaryFooter extends StatelessWidget {
           CouponRedeemBar(
             appliedCoupon: state.appliedCoupon,
             subtotalMinor: state.subtotalMinor,
-            isApplying: state.isApplyingCoupon,
-            errorMessage: state.couponErrorMessage,
-            onApply: onRedeemCoupon,
+            onOpenModal: onOpenCouponModal,
             onRemove: onRemoveCoupon,
           ),
           const SizedBox(height: Spacing.sm),

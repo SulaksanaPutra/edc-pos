@@ -76,6 +76,7 @@ import 'package:pos/features/payment_execution/presentation/widgets/split_compen
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
+import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_cubit.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
@@ -83,6 +84,7 @@ import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
+import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
@@ -1819,6 +1821,27 @@ void main() {
         await bookingCubitDefault.close();
         await bookingCubitFound.close();
       });
+
+      final couponRedeemCubit = CouponRedeemCubit();
+      final kCouponModal = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kCouponModal,
+          child: Scaffold(
+            backgroundColor: PosColors.scrim,
+            body: MultiBlocProvider(
+              providers: <BlocProvider<dynamic>>[
+                BlocProvider<CartBloc>.value(value: cartSku),
+                BlocProvider<CouponRedeemCubit>.value(value: couponRedeemCubit),
+              ],
+              child: const CouponRedeemModal(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, kCouponModal, 'screenshots/register/coupon_redeem_modal_default.png');
+      await tester.runAsync(couponRedeemCubit.close);
 
       // 3j. Cashier Session Popover
       final kSessionPop = GlobalKey();

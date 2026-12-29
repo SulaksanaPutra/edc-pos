@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
+import 'package:pos/domain/entities/coupon_scan_session.dart';
 
 sealed class CouponValidationResult extends Equatable {
   const CouponValidationResult();
@@ -30,4 +31,8 @@ abstract interface class CouponPort {
   Future<CouponValidationResult> validateCoupon({required String code, required int subtotalMinor});
 
   Future<List<AppliedCoupon>> getActiveCoupons();
+
+  Future<CouponScanSession> createCouponSession({required String terminalId});
+
+  Stream<String> watchCouponSession({required String sessionId});
 }

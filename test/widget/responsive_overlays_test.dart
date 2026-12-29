@@ -155,6 +155,14 @@ void main() {
       );
 
       await tester.tap(find.text('Open Drawer'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final tabletSlide = tester.widget<SlideTransition>(
+        find
+            .ancestor(of: find.byType(SlideOverDrawer), matching: find.byType(SlideTransition))
+            .first,
+      );
+      expect(tabletSlide.position.value.dx, greaterThan(0));
       await tester.pumpAndSettle();
 
       final drawerSize = tester.getSize(
@@ -170,6 +178,14 @@ void main() {
       await _setViewport(tester, _mobileSize);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open Drawer'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final mobileSlide = tester.widget<SlideTransition>(
+        find
+            .ancestor(of: find.byType(SlideOverDrawer), matching: find.byType(SlideTransition))
+            .first,
+      );
+      expect(mobileSlide.position.value.dx, greaterThan(0));
       await tester.pumpAndSettle();
       expect(find.text('Receipt #1001'), findsOneWidget);
     });

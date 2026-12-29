@@ -7,6 +7,7 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/coupon_scan_session.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -39,6 +40,19 @@ final class _FakeCouponPort implements CouponPort {
 
   @override
   Future<List<AppliedCoupon>> getActiveCoupons() async => const <AppliedCoupon>[];
+
+  @override
+  Future<CouponScanSession> createCouponSession({required String terminalId}) async =>
+      CouponScanSession(
+        sessionId: 'CPN-0001-TEST01',
+        terminalId: terminalId,
+        qrPayload: 'COUPON:CPN-0001-TEST01:$terminalId:1735000000000:NONCE:SIG',
+        issuedAtServerMs: 1735000000000,
+        expiresAtServerMs: 1735000060000,
+      );
+
+  @override
+  Stream<String> watchCouponSession({required String sessionId}) => const Stream<String>.empty();
 }
 
 final class _FakeDualClock implements DualClock {
@@ -306,10 +320,13 @@ void main() {
         expect(find.text('2'), findsOneWidget, reason: 'Rendered texts: $renderedTexts');
         expect(find.text('Rp 77.700'), findsOneWidget);
 
-        // Redeem MEMBER10 coupon -> discount 7,000, net 63,000, PPN 6,930, total 69,930
+        // Redeem MEMBER10 coupon via modal -> discount 7,000, net 63,000, PPN 6,930, total 69,930
+        await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-open-modal-btn')));
+        await tester.pumpAndSettle();
         await tester.enterText(find.byKey(const ValueKey<String>('cart-coupon-input')), 'member10');
         await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-apply-btn')));
         await flushBloc(tester);
+        await tester.pumpAndSettle();
         expect(find.text('Coupon (MEMBER10)'), findsOneWidget);
         expect(find.text('Rp 69.930'), findsOneWidget);
 
