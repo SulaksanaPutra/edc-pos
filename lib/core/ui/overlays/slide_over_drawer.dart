@@ -194,7 +194,9 @@ class SlideOverDrawer extends StatelessWidget {
         canPop: !isBlocking,
         child: SafeArea(
           left: false,
-          child: Padding(
+          child: AnimatedPadding(
+            duration: Motion.stateChange,
+            curve: Motion.stateChangeCurve,
             padding: EdgeInsets.only(bottom: keyboardInset),
             child: Align(
               alignment: Alignment.centerRight,

@@ -89,6 +89,18 @@ class SecondaryButton extends StatelessWidget {
     }
 
     final isDisabledOpacity = (!isEnabled || onPressed == null) && !isLocked && !isLoading;
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final labelDuration = animationsDisabled ? Duration.zero : Motion.surfaceEnter;
+    final contentKey = ValueKey<String>(
+      '$isLoading|$isLocked|${leadingIcon?.codePoint}|$label',
+    );
+    final animatedContent = AnimatedSwitcher(
+      duration: labelDuration,
+      reverseDuration: labelDuration,
+      switchInCurve: const Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
+      switchOutCurve: const Interval(0.65, 1, curve: Motion.surfaceExitCurve),
+      child: KeyedSubtree(key: contentKey, child: content),
+    );
 
     return Semantics(
       button: true,
@@ -117,7 +129,7 @@ class SecondaryButton extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
-                child: Center(widthFactor: isExpanded ? null : 1, child: content),
+                child: Center(widthFactor: isExpanded ? null : 1, child: animatedContent),
               ),
             ),
           ),

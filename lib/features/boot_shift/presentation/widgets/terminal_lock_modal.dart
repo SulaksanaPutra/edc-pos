@@ -9,6 +9,7 @@ import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pin_dots.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
@@ -70,133 +71,136 @@ class TerminalLockModal extends StatelessWidget {
           final cubit = context.read<TerminalLockCubit>();
           return BlocBuilder<PinLockoutCubit, PinLockoutState>(
             builder: (context, lockoutState) {
+              final stepChild = lockoutState.isKeypadLocked
+                  ? TerminalLockoutCard(
+                      key: const ValueKey<String>('terminal-lock-step-lockout'),
+                      state: lockoutState,
+                      terminalId: terminalId,
+                      onScanSupervisorOverrideQr: onScanSupervisorOverrideQr,
+                    )
+                  : !state.isKeypadVisible
+                  ? Column(
+                      key: const ValueKey<String>('terminal-lock-step-chooser'),
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const SizedBox(height: Spacing.md),
+                        const Center(
+                          child: IconBadge(
+                            key: ValueKey<String>('terminal-lock-icon'),
+                            icon: LucideIcons.lock,
+                            tone: IconBadgeTone.neutralSubtle,
+                            size: IconBadgeSize.hero,
+                            shape: IconBadgeShape.circle,
+                            animate: true,
+                            loop: true,
+                            pulseRing: true,
+                          ),
+                        ),
+                        const SizedBox(height: Spacing.lg),
+                        Text(
+                          activeOwnerName,
+                          textAlign: TextAlign.center,
+                          style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                        ),
+                        const SizedBox(height: Spacing.xs),
+                        Text(
+                          'Choose how to unlock this register.',
+                          textAlign: TextAlign.center,
+                          style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: Spacing.xl),
+                        PrimaryButton(
+                          key: const ValueKey<String>('lock-mode-owner'),
+                          label: 'Owner Unlock',
+                          onPressed: () => cubit.setMode(TerminalLockMode.ownerUnlock),
+                        ),
+                        const SizedBox(height: Spacing.sm),
+                        SecondaryButton(
+                          key: const ValueKey<String>('lock-mode-supervisor'),
+                          label: 'Supervisor Takeover',
+                          leadingIcon: LucideIcons.shieldCheck,
+                          isExpanded: true,
+                          onPressed: () => cubit.setMode(TerminalLockMode.supervisorTakeover),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      key: ValueKey<String>('terminal-lock-step-keypad-${state.mode.name}'),
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            IconButton(
+                              key: const ValueKey<String>('lock-back-button'),
+                              onPressed: state.isBusy ? null : cubit.hideKeypad,
+                              tooltip: 'Back',
+                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                              icon: const Icon(
+                                LucideIcons.arrowLeft,
+                                color: PosColors.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(width: Spacing.xs),
+                            Expanded(
+                              child: Text(
+                                state.mode == TerminalLockMode.ownerUnlock
+                                    ? 'Owner Unlock'
+                                    : 'Supervisor Takeover',
+                                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (state.mode == TerminalLockMode.supervisorTakeover) ...<Widget>[
+                          const SizedBox(height: Spacing.sm),
+                          const CalloutBanner(
+                            key: ValueKey<String>('takeover-audit-banner'),
+                            tone: CalloutTone.warning,
+                            title: 'Supervisor Takeover',
+                            message:
+                                'Reassigns active shift operator and records an '
+                                'audit entry for this takeover.',
+                          ),
+                        ],
+                        const SizedBox(height: Spacing.md),
+                        Center(
+                          child: PinDots(
+                            enteredLength: state.enteredPin.length,
+                            hasError: state.errorMessage != null,
+                            errorMessage: state.errorMessage,
+                            shakeKey: state.shakeKey,
+                          ),
+                        ),
+                        const SizedBox(height: Spacing.md),
+                        Center(
+                          child: NumericKeypad(
+                            onDigitPressed: cubit.appendDigit,
+                            onBackspace: cubit.backspace,
+                            onClear: cubit.clearPin,
+                          ),
+                        ),
+                        const SizedBox(height: Spacing.md),
+                        PrimaryButton(
+                          key: const ValueKey<String>('terminal-unlock-submit'),
+                          label: state.mode == TerminalLockMode.ownerUnlock
+                              ? 'Unlock Terminal'
+                              : 'Authorize Takeover',
+                          isLoading: state.isBusy,
+                          onPressed: state.isPinComplete && !state.isBusy ? cubit.submitPin : null,
+                        ),
+                      ],
+                    );
+
               return ModalSheet(
                 title: 'Terminal Locked',
                 isBlocking: true,
                 showCloseButton: false,
                 maxWidth: 480,
-                child: lockoutState.isKeypadLocked
-                    ? TerminalLockoutCard(
-                        state: lockoutState,
-                        terminalId: terminalId,
-                        onScanSupervisorOverrideQr: onScanSupervisorOverrideQr,
-                      )
-                    : !state.isKeypadVisible
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          const SizedBox(height: Spacing.md),
-                          const Center(
-                            child: IconBadge(
-                              key: ValueKey<String>('terminal-lock-icon'),
-                              icon: LucideIcons.lock,
-                              tone: IconBadgeTone.neutralSubtle,
-                              size: IconBadgeSize.hero,
-                              shape: IconBadgeShape.circle,
-                              animate: true,
-                              loop: true,
-                              pulseRing: true,
-                            ),
-                          ),
-                          const SizedBox(height: Spacing.lg),
-                          Text(
-                            activeOwnerName,
-                            textAlign: TextAlign.center,
-                            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                          ),
-                          const SizedBox(height: Spacing.xs),
-                          Text(
-                            'Choose how to unlock this register.',
-                            textAlign: TextAlign.center,
-                            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
-                          ),
-                          const SizedBox(height: Spacing.xl),
-                          PrimaryButton(
-                            key: const ValueKey<String>('lock-mode-owner'),
-                            label: 'Owner Unlock',
-                            onPressed: () => cubit.setMode(TerminalLockMode.ownerUnlock),
-                          ),
-                          const SizedBox(height: Spacing.sm),
-                          SecondaryButton(
-                            key: const ValueKey<String>('lock-mode-supervisor'),
-                            label: 'Supervisor Takeover',
-                            leadingIcon: LucideIcons.shieldCheck,
-                            isExpanded: true,
-                            onPressed: () => cubit.setMode(TerminalLockMode.supervisorTakeover),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              IconButton(
-                                key: const ValueKey<String>('lock-back-button'),
-                                onPressed: state.isBusy ? null : cubit.hideKeypad,
-                                tooltip: 'Back',
-                                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                                icon: const Icon(
-                                  LucideIcons.arrowLeft,
-                                  color: PosColors.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(width: Spacing.xs),
-                              Expanded(
-                                child: Text(
-                                  state.mode == TerminalLockMode.ownerUnlock
-                                      ? 'Owner Unlock'
-                                      : 'Supervisor Takeover',
-                                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (state.mode == TerminalLockMode.supervisorTakeover) ...<Widget>[
-                            const SizedBox(height: Spacing.sm),
-                            const CalloutBanner(
-                              key: ValueKey<String>('takeover-audit-banner'),
-                              tone: CalloutTone.warning,
-                              title: 'Supervisor Takeover',
-                              message:
-                                  'Reassigns active shift operator and records an '
-                                  'audit entry for this takeover.',
-                            ),
-                          ],
-                          const SizedBox(height: Spacing.md),
-                          Center(
-                            child: PinDots(
-                              enteredLength: state.enteredPin.length,
-                              hasError: state.errorMessage != null,
-                              errorMessage: state.errorMessage,
-                              shakeKey: state.shakeKey,
-                            ),
-                          ),
-                          const SizedBox(height: Spacing.md),
-                          Center(
-                            child: NumericKeypad(
-                              onDigitPressed: cubit.appendDigit,
-                              onBackspace: cubit.backspace,
-                              onClear: cubit.clearPin,
-                            ),
-                          ),
-                          const SizedBox(height: Spacing.md),
-                          PrimaryButton(
-                            key: const ValueKey<String>('terminal-unlock-submit'),
-                            label: state.mode == TerminalLockMode.ownerUnlock
-                                ? 'Unlock Terminal'
-                                : 'Authorize Takeover',
-                            isLoading: state.isBusy,
-                            onPressed: state.isPinComplete && !state.isBusy
-                                ? cubit.submitPin
-                                : null,
-                          ),
-                        ],
-                      ),
+                child: SmoothStepSwitcher(child: stepChild),
               );
             },
           );

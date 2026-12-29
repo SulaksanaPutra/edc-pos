@@ -10,6 +10,7 @@ import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
@@ -114,35 +115,41 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      if (session != null && !state.isCreatingSession)
-                        DecoratedBox(
-                          decoration: const BoxDecoration(
-                            color: PosColors.surface,
-                            borderRadius: Radii.cardRadius,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(Spacing.sm),
-                            child: QrImageView(
-                              key: const ValueKey<String>('booking-session-qr-code'),
-                              data: session.qrPayload,
-                              size: 164,
-                              backgroundColor: PosColors.surface,
-                              eyeStyle: const QrEyeStyle(
-                                eyeShape: QrEyeShape.square,
-                                color: PosColors.onSurface,
+                      SmoothStepSwitcher(
+                        animateSize: false,
+                        slide: false,
+                        crossfade: true,
+                        child: session != null && !state.isCreatingSession
+                            ? DecoratedBox(
+                                key: const ValueKey<String>('booking-qr-ready'),
+                                decoration: const BoxDecoration(
+                                  color: PosColors.surface,
+                                  borderRadius: Radii.cardRadius,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(Spacing.sm),
+                                  child: QrImageView(
+                                    key: const ValueKey<String>('booking-session-qr-code'),
+                                    data: session.qrPayload,
+                                    size: 164,
+                                    backgroundColor: PosColors.surface,
+                                    eyeStyle: const QrEyeStyle(
+                                      eyeShape: QrEyeShape.square,
+                                      color: PosColors.onSurface,
+                                    ),
+                                    dataModuleStyle: const QrDataModuleStyle(
+                                      dataModuleShape: QrDataModuleShape.square,
+                                      color: PosColors.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox(
+                                key: ValueKey<String>('booking-qr-loading'),
+                                height: 164,
+                                child: Center(child: CircularProgressIndicator()),
                               ),
-                              dataModuleStyle: const QrDataModuleStyle(
-                                dataModuleShape: QrDataModuleShape.square,
-                                color: PosColors.onSurface,
-                              ),
-                            ),
-                          ),
-                        )
-                      else
-                        const SizedBox(
-                          height: 164,
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
+                      ),
                       const SizedBox(height: Spacing.sm),
                       Text(
                         'Scan with your phone to load your booking pass',

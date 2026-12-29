@@ -156,3 +156,11 @@ criteria:
     question: "Do feature panes scope soft-keyboard insets via FocusScopedKeyboardPadding and keep panel surfaces (DecoratedBox/Container/Material) outside keyboard padding?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart"
     anti_gaming_note: "Bans direct viewInsets/viewInsetsOf reads in lib/features/** and bans wrapping DecoratedBox/Container/Material inside FocusScopedKeyboardPadding or keyboard-inset Padding/AnimatedPadding anywhere in lib/**."
+
+  - id: UI-19
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_smooth_motion_transitions.dart
+    question: "Do all modals, drawers, popovers, bottom sheets, route builders, implicit animations, and keyboard-inset pads implement smooth curved transitions?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_smooth_motion_transitions.dart"
+    anti_gaming_note: "Bans raw showDialog in core overlays/shells, requires transitionDuration/transitionBuilder/CurvedAnimation on showGeneralDialog, sheetAnimationStyle on showModalBottomSheet, explicit curves and non-zero durations on implicit animations, and AnimatedPadding for keyboard viewInsets."

@@ -664,6 +664,62 @@ class CartState {
     );
 
     await runCase(
+      name:
+          'UI-19 rejects raw showDialog, unstyled showModalBottomSheet, linear showGeneralDialog, '
+          'missing curve, hardcoded Duration.zero, abrupt viewInsets Padding, and raw ModalSheet step swap',
+      verifier: 'verifications/tier1/ui/verify_smooth_motion_transitions.dart',
+      files: {
+        'lib/core/ui/overlays/bad_modal.dart':
+            'Future<void> open(c) => showDialog(context: c, builder: (_) => SizedBox());\n'
+            'Future<void> sheet(c) => showModalBottomSheet(context: c, builder: (_) => SizedBox());',
+        'lib/core/ui/overlays/linear_popover.dart':
+            'Future<void> open(c) => showGeneralDialog(context: c, transitionDuration: Motion.surfaceEnter, '
+            'pageBuilder: (_, _, _) => SizedBox(), transitionBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child));',
+        'lib/core/ui/overlays/bad_inset.dart':
+            'Widget build(c) { final k = MediaQuery.viewInsetsOf(c).bottom; '
+            'return Padding(padding: EdgeInsets.only(bottom: k), child: SizedBox()); }',
+        'lib/core/ui/primitives/bad_anim.dart':
+            'Widget build(c) => AnimatedContainer(duration: Duration.zero, child: SizedBox());',
+        'lib/features/boot_shift/presentation/widgets/bad_steps.dart':
+            'Widget build(c) => ModalSheet(title: "Steps", child: isFirst ? FirstStep() : SecondStep());',
+        'lib/features/boot_shift/presentation/widgets/bad_inline_modal.dart':
+            'Widget build(c) => Column(children: [\n'
+            '  if (confirming)\n'
+            '    Row()\n'
+            '  else\n'
+            '    Row()\n'
+            ']);',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'UI-19 allows curved showGeneralDialog, styled showModalBottomSheet, '
+          'ternary reduced-motion duration, AnimatedPadding viewInsets, and AnimatedSwitcher ModalSheet steps',
+      verifier: 'verifications/tier1/ui/verify_smooth_motion_transitions.dart',
+      files: {
+        'lib/core/ui/overlays/good_modal.dart':
+            'Future<void> open(c) => showGeneralDialog(context: c, transitionDuration: Motion.surfaceEnter, '
+            'pageBuilder: (_, _, _) => SizedBox(), transitionBuilder: (_, a, _, child) => '
+            'FadeTransition(opacity: CurvedAnimation(parent: a, curve: Motion.surfaceEnterCurve), child: child));\n'
+            'Future<void> sheet(c) => showModalBottomSheet(context: c, '
+            'sheetAnimationStyle: AnimationStyle(duration: Motion.surfaceEnter), builder: (_) => SizedBox());\n'
+            'Widget build(c) { final k = MediaQuery.viewInsetsOf(c).bottom; '
+            'return AnimatedPadding(duration: Motion.stateChange, curve: Motion.stateChangeCurve, '
+            'padding: EdgeInsets.only(bottom: k), child: SizedBox()); }',
+        'lib/core/ui/primitives/good_anim.dart':
+            'Widget build(c) => AnimatedContainer(duration: off ? Duration.zero : Motion.stateChange, '
+            'curve: Motion.stateChangeCurve, child: SizedBox());',
+        'lib/features/boot_shift/presentation/widgets/good_steps.dart':
+            'Widget build(c) => ModalSheet(title: "Steps", child: AnimatedSize(duration: Motion.surfaceEnter, '
+            'curve: Motion.surfaceEnterCurve, child: AnimatedSwitcher(duration: Motion.surfaceEnter, '
+            'switchInCurve: Motion.surfaceEnterCurve, switchOutCurve: Motion.surfaceExitCurve, '
+            'child: isFirst ? FirstStep() : SecondStep())));',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'TOK-09 rejects raw numeric Icon(size:) and iconSize:',
       verifier: 'verifications/tier1/tokens/verify_icon_size_tokens.dart',
       files: {

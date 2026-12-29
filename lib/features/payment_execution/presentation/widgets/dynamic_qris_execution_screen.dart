@@ -8,6 +8,7 @@ import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/qr_canvas.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -138,28 +139,32 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: Spacing.md),
-                if (_isExpired || (!_hasActiveCredential && !isAuthorizing))
-                  PrimaryButton(
-                    key: const ValueKey<String>('qris-regenerate-btn'),
-                    label: _isExpired
-                        ? (_isVirtualAccount ? 'Generate New VA' : 'Generate New QRIS')
-                        : 'Try Again',
-                    onPressed: onGenerateNewQr,
-                  )
-                else
-                  PrimaryButton(
-                    key: const ValueKey<String>('qris-check-status-btn'),
-                    label: isAuthorizing
-                        ? (_isVirtualAccount
-                              ? 'Generating Virtual Account...'
-                              : 'Requesting Dynamic QRIS...')
-                        : (canCheckStatus
-                              ? 'Check Payment Status'
-                              : 'Checking Status (5s Cooldown)'),
-                    onPressed: (!isAuthorizing && _hasActiveCredential && canCheckStatus)
-                        ? onCheckStatus
-                        : null,
-                  ),
+                SmoothStepSwitcher(
+                  animateSize: false,
+                  slide: false,
+                  crossfade: true,
+                  child: (_isExpired || (!_hasActiveCredential && !isAuthorizing))
+                      ? PrimaryButton(
+                          key: const ValueKey<String>('qris-regenerate-btn'),
+                          label: _isExpired
+                              ? (_isVirtualAccount ? 'Generate New VA' : 'Generate New QRIS')
+                              : 'Try Again',
+                          onPressed: onGenerateNewQr,
+                        )
+                      : PrimaryButton(
+                          key: const ValueKey<String>('qris-check-status-btn'),
+                          label: isAuthorizing
+                              ? (_isVirtualAccount
+                                    ? 'Generating Virtual Account...'
+                                    : 'Requesting Dynamic QRIS...')
+                              : (canCheckStatus
+                                    ? 'Check Payment Status'
+                                    : 'Checking Status (5s Cooldown)'),
+                          onPressed: (!isAuthorizing && _hasActiveCredential && canCheckStatus)
+                              ? onCheckStatus
+                              : null,
+                        ),
+                ),
                 const SizedBox(height: Spacing.sm),
                 SecondaryButton(
                   key: const ValueKey<String>('qris-cancel-btn'),

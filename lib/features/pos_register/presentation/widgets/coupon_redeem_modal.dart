@@ -10,6 +10,7 @@ import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
@@ -130,35 +131,41 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            if (session != null && !redeemState.isCreatingSession)
-                              DecoratedBox(
-                                decoration: const BoxDecoration(
-                                  color: PosColors.surface,
-                                  borderRadius: Radii.cardRadius,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(Spacing.sm),
-                                  child: QrImageView(
-                                    key: const ValueKey<String>('coupon-session-qr-code'),
-                                    data: session.qrPayload,
-                                    size: 164,
-                                    backgroundColor: PosColors.surface,
-                                    eyeStyle: const QrEyeStyle(
-                                      eyeShape: QrEyeShape.square,
-                                      color: PosColors.onSurface,
+                            SmoothStepSwitcher(
+                              animateSize: false,
+                              slide: false,
+                              crossfade: true,
+                              child: session != null && !redeemState.isCreatingSession
+                                  ? DecoratedBox(
+                                      key: const ValueKey<String>('coupon-qr-ready'),
+                                      decoration: const BoxDecoration(
+                                        color: PosColors.surface,
+                                        borderRadius: Radii.cardRadius,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(Spacing.sm),
+                                        child: QrImageView(
+                                          key: const ValueKey<String>('coupon-session-qr-code'),
+                                          data: session.qrPayload,
+                                          size: 164,
+                                          backgroundColor: PosColors.surface,
+                                          eyeStyle: const QrEyeStyle(
+                                            eyeShape: QrEyeShape.square,
+                                            color: PosColors.onSurface,
+                                          ),
+                                          dataModuleStyle: const QrDataModuleStyle(
+                                            dataModuleShape: QrDataModuleShape.square,
+                                            color: PosColors.onSurface,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox(
+                                      key: ValueKey<String>('coupon-qr-loading'),
+                                      height: 164,
+                                      child: Center(child: CircularProgressIndicator()),
                                     ),
-                                    dataModuleStyle: const QrDataModuleStyle(
-                                      dataModuleShape: QrDataModuleShape.square,
-                                      color: PosColors.onSurface,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else
-                              const SizedBox(
-                                height: 164,
-                                child: Center(child: CircularProgressIndicator()),
-                              ),
+                            ),
                             const SizedBox(height: Spacing.sm),
                             Text(
                               'Scan with your phone to apply a coupon',

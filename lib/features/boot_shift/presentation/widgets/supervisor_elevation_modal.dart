@@ -11,6 +11,7 @@ import 'package:pos/core/ui/primitives/pin_dots.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
@@ -234,35 +235,39 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        if (_hasDetailsStep)
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: SecondaryButton(
-                  key: const ValueKey<String>('supervisor-back-btn'),
-                  label: 'Back',
-                  onPressed: () => _step.value = _ElevationStep.details,
-                ),
-              ),
-              const SizedBox(width: Spacing.md),
-              Expanded(
-                flex: 2,
-                child: PrimaryButton(
+        SmoothStepSwitcher(
+          animateSize: false,
+          slide: false,
+          child: _hasDetailsStep
+              ? Row(
+                  key: const ValueKey<String>('supervisor-pin-actions-with-back'),
+                  children: <Widget>[
+                    Expanded(
+                      child: SecondaryButton(
+                        key: const ValueKey<String>('supervisor-back-btn'),
+                        label: 'Back',
+                        onPressed: () => _step.value = _ElevationStep.details,
+                      ),
+                    ),
+                    const SizedBox(width: Spacing.md),
+                    Expanded(
+                      flex: 2,
+                      child: PrimaryButton(
+                        key: const ValueKey<String>('supervisor-authorize-btn'),
+                        label: 'Authorize Action',
+                        isEnabled: state.canSubmit,
+                        onPressed: () => _handleAuthorize(cubit),
+                      ),
+                    ),
+                  ],
+                )
+              : PrimaryButton(
                   key: const ValueKey<String>('supervisor-authorize-btn'),
                   label: 'Authorize Action',
                   isEnabled: state.canSubmit,
                   onPressed: () => _handleAuthorize(cubit),
                 ),
-              ),
-            ],
-          )
-        else
-          PrimaryButton(
-            key: const ValueKey<String>('supervisor-authorize-btn'),
-            label: 'Authorize Action',
-            isEnabled: state.canSubmit,
-            onPressed: () => _handleAuthorize(cubit),
-          ),
+        ),
       ],
     );
   }
@@ -278,18 +283,29 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
             return ModalSheet(
               title: widget.title,
               maxWidth: 520,
-              child: lockoutState.isKeypadLocked
-                  ? TerminalLockoutCard(
-                      state: lockoutState,
-                      terminalId: widget.terminalId,
-                      onScanSupervisorOverrideQr: widget.onScanSupervisorOverrideQr,
-                    )
-                  : ValueListenableBuilder<_ElevationStep>(
-                      valueListenable: _step,
-                      builder: (context, step, _) => step == _ElevationStep.details
-                          ? _buildDetailsStep(cubit, state)
-                          : _buildPinStep(cubit, lockoutState, state),
-                    ),
+              child: ValueListenableBuilder<_ElevationStep>(
+                valueListenable: _step,
+                builder: (context, step, _) {
+                  final stepChild = lockoutState.isKeypadLocked
+                      ? TerminalLockoutCard(
+                          key: const ValueKey<String>('elevation-step-lockout'),
+                          state: lockoutState,
+                          terminalId: widget.terminalId,
+                          onScanSupervisorOverrideQr: widget.onScanSupervisorOverrideQr,
+                        )
+                      : step == _ElevationStep.details
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('elevation-step-details'),
+                          child: _buildDetailsStep(cubit, state),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('elevation-step-pin'),
+                          child: _buildPinStep(cubit, lockoutState, state),
+                        );
+
+                  return SmoothStepSwitcher(child: stepChild);
+                },
+              ),
             );
           },
         );

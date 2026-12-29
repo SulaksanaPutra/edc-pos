@@ -150,6 +150,18 @@ class _PrimaryButtonState extends State<PrimaryButton> {
     }
 
     final isVisuallyMuted = !widget.isEnabled || widget.isLocked || widget.onPressed == null;
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    final labelDuration = animationsDisabled ? Duration.zero : Motion.surfaceEnter;
+    final contentKey = ValueKey<String>(
+      '${widget.isLoading}|${widget.isLocked}|${widget.leadingIcon?.codePoint}|${widget.label}',
+    );
+    final animatedContent = AnimatedSwitcher(
+      duration: labelDuration,
+      reverseDuration: labelDuration,
+      switchInCurve: const Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
+      switchOutCurve: const Interval(0.65, 1, curve: Motion.surfaceExitCurve),
+      child: KeyedSubtree(key: contentKey, child: content),
+    );
 
     return Semantics(
       button: true,
@@ -173,7 +185,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
-                child: Center(widthFactor: widget.isExpanded ? null : 1, child: content),
+                child: Center(widthFactor: widget.isExpanded ? null : 1, child: animatedContent),
               ),
             ),
           ),

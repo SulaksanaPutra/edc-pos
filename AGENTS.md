@@ -160,6 +160,13 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   `FocusScopedKeyboardPadding`) and bans wrapping panel surfaces
   (`DecoratedBox`/`Container`/`Material`) inside keyboard-inset padding anywhere
   in `lib/**`.
+- **UI-19**
+  (`verifications/tier1/ui/verify_smooth_motion_transitions.dart`): Bans raw
+  `showDialog` in `lib/core/ui/overlays/` and `lib/core/ui/shells/`, requires
+  `transitionDuration`/`transitionBuilder`/`CurvedAnimation` on
+  `showGeneralDialog`, `sheetAnimationStyle` on `showModalBottomSheet`, explicit
+  curves and non-zero durations on implicit animations, and `AnimatedPadding`
+  for keyboard `viewInsets` padding.
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.
