@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// FIN-09: Ensures risk/refund/void engines taking `amountMinor` or `requestedRefundMinor`
-/// explicitly guard against non-positive values (`<= 0`).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [

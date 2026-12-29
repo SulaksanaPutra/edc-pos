@@ -1,19 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-12: Enforces standardized UI/UX layout compositions across `lib/features/**` and `lib/core/routing/**`:
-/// 1. Bans a floating `IconBadge` stacked directly above a `CalloutBanner`
-///    (separated only by optional `SizedBox` spacers), which causes redundant
-///    double-icon status layouts. Unify status icon + title + subtitle inside a
-///    toned `InsetContainer`, or place `IconBadge` in `ModalSheet.leading:`.
-/// 2. Bans raw `AlertDialog(`, `SimpleDialog(`, `Dialog(`, `showDialog(`, and
-///    `showModalBottomSheet(` in `lib/features/**` (use `ModalSheet` / `SlideOverDrawer`).
-/// 3. Bans raw `ElevatedButton(`, `FilledButton(`, and `OutlinedButton(` /
-///    `OutlinedButton.icon(` in `lib/features/**` (use `PrimaryButton`,
-///    `SecondaryButton`, or `DestructiveButton`).
-/// 4. Bans raw `Card(`, `ListTile(`, and `Scaffold(` in `lib/features/**`
-///    (use `SurfaceCard` / `InsetContainer`, `KeyValueRow`, and `ResponsiveScaffold`).
-/// 5. Bans hand-rolled pill badges via `BoxDecoration(..., borderRadius: Radii.pillRadius)`
-///    in `lib/features/**` (use `StatusPill` or `CountBadge`).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [

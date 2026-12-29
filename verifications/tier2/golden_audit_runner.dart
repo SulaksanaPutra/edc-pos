@@ -1,7 +1,6 @@
 import 'dart:io';
 import '../tier1/lib/gate_utils.dart';
 
-/// UI-01 & UI-02 (Tier 2): Validates test/flutter_test_config.dart font bundling & runs Alchemist golden suite.
 Future<void> main(List<String> args) async {
   final root = resolveProjectRoot(args);
   final cfg = File('$root/test/flutter_test_config.dart');

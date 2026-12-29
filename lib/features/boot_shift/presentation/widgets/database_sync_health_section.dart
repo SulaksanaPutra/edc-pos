@@ -113,7 +113,10 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                   child: DestructiveButton(
                     key: const ValueKey<String>('health-hard-repopulate-button'),
                     label: 'Hard Repopulate',
+                    variant: DestructiveVariant.outlined,
+                    leadingIcon: LucideIcons.database,
                     isLoading: isHardRepopulating,
+                    isExpanded: true,
                     onPressed: isBusy ? null : onHardRepopulateSqlite,
                   ),
                 ),

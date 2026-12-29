@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-02: Zero `double` or `num` types anywhere in lib/domain/**.
-/// Forces integer minor units (MoneyIdr / int) and integer basis points (e.g. 1100 bps = 11.00% PPN).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/domain');

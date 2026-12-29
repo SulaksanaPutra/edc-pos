@@ -1,8 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-12: Prevents gateway adapters from calling `_resolveIdempotencyKey(` inside a request
-/// body literal while also passing raw `idempotencyKey` to `_postPaymentAction` (which resolves
-/// it a second time and generates mismatched header vs. body UUIDs on empty keys).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/adapters/gateway');

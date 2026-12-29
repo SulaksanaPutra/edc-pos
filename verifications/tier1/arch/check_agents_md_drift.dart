@@ -1,7 +1,6 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
-/// ARCH-08: Verifies every verifications/... path and rule ID in AGENTS.md exists on disk and in checklists/*.yaml.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
@@ -13,7 +12,6 @@ void main(List<String> args) {
     finishGate('ARCH-08', violations);
   }
 
-  // Load all rule IDs defined in checklists/*.yaml
   final checklistRuleIds = <String>{};
   final checklistsDir = Directory('$root/verifications/checklists');
   if (checklistsDir.existsSync()) {

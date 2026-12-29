@@ -342,7 +342,6 @@ void main() {
       expect(wal.ledger.any((e) => e.accountCode == AccountCode.unsettledHold), isTrue);
       expect(wal.ledger.any((e) => e.accountCode == AccountCode.mdrExpense), isTrue);
 
-      // FM-03: Delayed regressive IN_FLIGHT after PAID must be rejected without mutating WAL
       final callsBefore = wal.updateLegCalls;
       bloc.add(
         const CheckoutSagaExternalEventReceived(

@@ -1,6 +1,5 @@
 import 'dart:io';
 
-/// Result returned by [validateOpenApiYaml].
 final class OpenApiValidationResult {
   const OpenApiValidationResult({required this.errors});
 
@@ -56,10 +55,8 @@ void main(List<String> args) {
   stdout.writeln('Validated $filePath (OpenAPI 3.1 OK)');
 }
 
-/// Returns the deterministic OpenAPI 3.1.0 YAML contract for the Cloud BFF.
 String generateBffOpenApiYaml() => _bffOpenApiYaml;
 
-/// Performs structural OpenAPI 3.1 validation without external dependencies.
 OpenApiValidationResult validateOpenApiYaml(String content) {
   final errors = <String>[];
   final lines = content.split('\n');

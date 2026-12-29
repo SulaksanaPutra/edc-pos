@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// SEC-07: Any file in `lib/**` checking `ENABLE_CHAOS` MUST also enforce `!kReleaseMode`
-/// so a misconfigured `--dart-define=ENABLE_CHAOS=true` can never activate chaos in release builds.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

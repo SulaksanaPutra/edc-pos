@@ -55,7 +55,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Plain copy checks (no jargon)
         expect(find.text('Thermal Printer'), findsNothing);
         expect(find.text('Reprint Duplicate Receipt'), findsNothing);
         expect(find.textContaining('DUPLICATE header'), findsNothing);
@@ -64,7 +63,6 @@ void main() {
         expect(find.text('Printed once.'), findsNothing);
         expect(find.text('Reprint Receipt'), findsOneWidget);
 
-        // Harmonized hero card + successSoft badge
         final heroBox = tester.widget<DecoratedBox>(
           find.byKey(const ValueKey<String>('receipt-confirmed-hero')),
         );
@@ -76,7 +74,6 @@ void main() {
         expect(find.text('Order #202612011042'), findsOneWidget);
         expect(find.text('QRIS'), findsNothing);
 
-        // Single centered vertical layout across both viewports
         final heroRect = tester.getRect(
           find.byKey(const ValueKey<String>('receipt-confirmed-hero')),
         );
@@ -96,7 +93,6 @@ void main() {
         expect(newSaleRect.top, greaterThanOrEqualTo(waRect.bottom));
         expect(printBtnRect.top, greaterThanOrEqualTo(newSaleRect.bottom));
 
-        // Evenly spaced single-row digital receipt buttons
         expect(waRect.center.dy, closeTo(smsRect.center.dy, 0.5));
         expect(smsRect.center.dy, closeTo(emailRect.center.dy, 0.5));
         expect(waRect.width, closeTo(smsRect.width, 1.0));

@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// DB-04: Zero customSelect / customStatement calls outside lib/adapters/database/daos/**.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

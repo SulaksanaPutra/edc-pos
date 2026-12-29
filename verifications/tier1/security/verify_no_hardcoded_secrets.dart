@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// SEC-03: Blocks hardcoded gateway API keys, raw SQLCipher passphrases, and private keys in lib/.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

@@ -69,7 +69,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Launches directly into customer Self-Checkout without PIN
     expect(find.byType(PosRegisterScreen), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('self-checkout-welcome-bar')), findsOneWidget);
     expect(find.text('Your Basket'), findsOneWidget);
@@ -78,11 +77,9 @@ void main() {
     expect(find.text('Hold Order'), findsNothing);
     expect(find.text('Split Payment'), findsNothing);
 
-    // Tap catalog item to add to basket
     await tester.tap(find.text('Double Espresso'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Verify 48x48dp Remove Item touch target removes the item
     final removeBtn = find.byTooltip('Remove Item');
     expect(removeBtn, findsOneWidget);
     expect(tester.getSize(removeBtn).width, greaterThanOrEqualTo(48));
@@ -91,7 +88,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Scan your first item to begin'), findsOneWidget);
 
-    // Re-add item and tap Pay Now -> opens Select Payment Method (cashless)
     await tester.tap(find.text('Double Espresso'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
@@ -117,7 +113,6 @@ void main() {
     await _seedSelfCheckoutDb(db);
     await registerStagingDependencies(locator: sl, databaseOverride: db);
 
-    // Confirm seeded supervisor exists in WAL
     final ops = await sl<WalRepositoryPort>().getActiveOperators();
     expect(ops.any((Operator o) => o.role == OperatorRole.supervisor), isTrue);
 
@@ -135,7 +130,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Customer taps Need Help -> notifies attendant -> sees reassuring banner
     await tester.tap(find.byKey(const ValueKey<String>('self-checkout-need-help-btn')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Attendant Assistance Needed'), findsOneWidget);
@@ -144,7 +138,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey<String>('assistance-notified-banner')), findsOneWidget);
 
-    // Staff taps Staff Login -> goes straight to PIN -> enters Supervisor PIN 123456 -> unlocks /boot
     await tester.tap(find.byKey(const ValueKey<String>('assistance-attendant-unlock-btn')));
     await tester.pump(const Duration(milliseconds: 300));
 

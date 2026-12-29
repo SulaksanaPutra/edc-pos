@@ -1,14 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-18: Enforces keyboard-inset surface integrity and focus scoping.
-///
-/// Rules:
-/// 1. Bans direct `viewInsets` / `viewInsetsOf` reads in `lib/features/**`
-///    (use `FocusScopedKeyboardPadding` from `lib/core/ui/layout/focus_scoped_keyboard_padding.dart`
-///    so keyboard insets only shift the pane holding input focus).
-/// 2. Bans wrapping a surface container (`DecoratedBox`, `Container`, `Material`)
-///    inside `FocusScopedKeyboardPadding` or a keyboard-inset `Padding`/`AnimatedPadding`
-///    anywhere in `lib/**` ("surface outside, keyboard inset inside").
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

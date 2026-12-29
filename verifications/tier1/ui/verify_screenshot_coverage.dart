@@ -2,10 +2,6 @@ import 'dart:io';
 
 import '../lib/gate_utils.dart';
 
-/// UI-16: Deterministic screenshot coverage & manifest drift gate.
-/// Ensures `tool/screenshots.sh`, `tool/screenshot_manifest.txt`, and
-/// `test/qa_screenshot_capture_test.dart` never miss a screen, modal, drawer,
-/// popover, dialog, view, shell, or SupervisorElevationModal call site.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];

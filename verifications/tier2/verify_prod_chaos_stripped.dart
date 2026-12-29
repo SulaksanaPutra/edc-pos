@@ -1,7 +1,5 @@
 import 'dart:io';
 
-/// SEC-01 (Tier 2): Scans a compiled release APK/AAB or symbol dump for forbidden chaos/mock markers.
-/// Usage: dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/outputs/flutter-apk/app-release.apk
 void main(List<String> args) {
   String? apkPath;
   for (final a in args) {

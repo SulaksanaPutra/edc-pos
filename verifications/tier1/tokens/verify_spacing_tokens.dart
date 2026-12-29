@@ -1,10 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-11: Enforces standardized `Spacing.*` tokens for all visual gaps and padding across `lib/`:
-/// 1. Bans raw non-zero numeric literals in `EdgeInsets.all/symmetric/only/fromLTRB(...)`
-///    (excluding `scrollPadding` keyboard-clearance arguments).
-/// 2. Bans raw non-zero numeric literals in pure gap `SizedBox(width: ...)` / `SizedBox(height: ...)`.
-/// 3. Bans raw non-zero numeric literals in `spacing:` / `runSpacing:`.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

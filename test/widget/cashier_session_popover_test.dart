@@ -38,7 +38,6 @@ void main() {
     }
     expect(stagingDetector.recordTap(), isTrue);
 
-    // Slow taps exceeding 2000ms window do not trigger
     for (var i = 0; i < 4; i++) {
       expect(stagingDetector.recordTap(), isFalse);
       clock.advance(700);
@@ -114,7 +113,6 @@ void main() {
           expect(textWidget.overflow, TextOverflow.ellipsis);
         }
 
-        // Header divider + profile card divider + staging section divider.
         expect(find.byType(Divider), findsNWidgets(3));
 
         await tester.tap(find.byKey(const ValueKey<String>('session-action-lock')));
@@ -171,12 +169,11 @@ void main() {
     expect(find.byKey(const ValueKey<String>('session-action-chaos')), findsNothing);
     expect(find.text('Chaos Fault Console'), findsNothing);
     expect(find.text('STAGING'), findsNothing);
-    // Header divider + profile card divider only.
     expect(find.byType(Divider), findsNWidgets(2));
   });
 
   testWidgets(
-    'presented CashierSessionPopover ignores bounce taps during open, keeps open on interior taps, and dismisses on settled outside tap',
+    'presented CashierSessionPopover stays open on outside and interior taps until explicitly closed',
     (tester) async {
       tester.view.physicalSize = const Size(1180, 820);
       tester.view.devicePixelRatio = 1.0;
@@ -224,7 +221,6 @@ void main() {
         ),
       );
 
-      // Open popover and simulate a rapid bounce tap outside during the entrance animation.
       await tester.tap(find.text('Open Session'));
       await tester.pump(const Duration(milliseconds: 50));
       expect(find.text('Cashier Session'), findsOneWidget);
@@ -233,7 +229,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Cashier Session'), findsOneWidget);
 
-      // Tapping non-interactive interior regions (header title, operator profile) must not dismiss.
       await tester.tap(find.text('Cashier Session'));
       await tester.pumpAndSettle();
       expect(find.text('Cashier Session'), findsOneWidget);
@@ -246,8 +241,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Cashier Session'), findsOneWidget);
 
-      // Tapping outside after the popover has settled dismisses it cleanly.
       await tester.tapAt(const Offset(900, 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Cashier Session'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.text('Cashier Session'), findsNothing);
     },

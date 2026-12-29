@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-02: Zero raw BorderRadius/Radius constructors in lib/features/** (use Radii.*).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features');

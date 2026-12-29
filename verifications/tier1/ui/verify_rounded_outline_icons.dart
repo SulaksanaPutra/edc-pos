@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-10: Enforces rounded outline icons (`LucideIcons.*` from `lucide_icons_flutter`)
-/// across all files in `lib/`, banning Material `Icons.*` and `CupertinoIcons.*`.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

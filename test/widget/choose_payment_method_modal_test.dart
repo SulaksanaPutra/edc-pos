@@ -64,7 +64,6 @@ void main() {
       await tester.pump();
       expect(selected, isEmpty);
 
-      // Cash works and obeys 750ms single-flight guard
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-cash')));
       clock.advance(200);
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-cash')));

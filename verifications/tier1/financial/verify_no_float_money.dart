@@ -1,13 +1,10 @@
 import '../lib/gate_utils.dart';
 
-/// FIN-01: Zero double or num types for monetary fields/parameters (strict int minor units or MoneyIdr).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
 
-  // Matches `double` or `num` (nullable or not) followed by a monetary identifier,
-  // while explicitly allowing non-money rates/ratios like `taxRate`, `discountPercent`, `mdrRatio`.
   final floatMoneyRx = RegExp(
     r'\b(?:double|num)\??\s+([a-zA-Z0-9_]*(?:amount|price|total|tax|subtotal|discount|float|refunded|balance|fee|mdr|tender|change|cash|harga|bayar|diskon|pajak|kembalian|saldo|biaya)[a-zA-Z0-9_]*)\b',
     caseSensitive: false,

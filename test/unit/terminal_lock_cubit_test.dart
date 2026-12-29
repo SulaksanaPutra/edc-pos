@@ -232,7 +232,6 @@ void main() {
     await cubit.lockShift();
     cubit.setMode(TerminalLockMode.supervisorTakeover);
 
-    // Cashier PIN rejected in supervisor takeover mode and escalates lockout
     for (var attempt = 0; attempt < 4; attempt++) {
       for (final d in <String>['1', '1', '1', '1', '1', '1']) {
         cubit.appendDigit(d);
@@ -241,7 +240,6 @@ void main() {
     }
     expect(lockout.state.tier, PinLockoutTier.cooldown30s);
 
-    // Clear cooldown via monotonic advance and authorize with supervisor PIN
     clock.monotonicMs += 31000;
     lockout.refreshCountdown();
     expect(lockout.state.isKeypadLocked, isFalse);

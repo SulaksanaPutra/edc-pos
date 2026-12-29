@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// ARCH-02: Zero Flutter, Drift, Dio, dart:io, DI, prefs, or Adapter imports
-/// inside lib/domain/ or lib/ports/.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final pkg = detectPackageName(root);

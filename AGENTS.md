@@ -103,8 +103,9 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   Requires single `idempotencyKey` resolution per gateway request so header and
   body never diverge.
 - **STY-13** (`verifications/tier1/style/verify_no_inline_comments.dart`): Bans
-  all comments (`//`, `///`, `/* ... */`) in `lib/**` (allows only
-  `SEC-04`-governed ignore directives).
+  all comments (`//`, `///`, `/* ... */`) in `lib/**`, `test/**`,
+  `packages/**`, `tool/**`, `verifications/**`, `web/**`, and
+  `integration_test/**` (allows only `SEC-04`-governed ignore directives).
 - **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans
   raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all
   inputs use `PosTextField` / `PosSearchField`.

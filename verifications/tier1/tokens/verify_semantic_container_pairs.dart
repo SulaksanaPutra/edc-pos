@@ -1,13 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-12: Enforces semantic container-to-foreground color pairing across `lib/**`:
-/// 1. Tonal containers (`PosColors.<tone>Container`) must not mix foreground or border colors
-///    from a different semantic tone, and must use `on<Tone>Container` rather than raw base
-///    hues (`success`, `warning`, `error`) for text inside pastel containers.
-/// 2. Solid semantic containers (`PosColors.primary`, `PosColors.error`) must pair with
-///    `onPrimary` / `onError` rather than `onSurface` or a conflicting tone.
-/// 3. Primitive palette constructors (`*Palette`, `*Tokens`, `*Style`) that declare
-///    `background: PosColors.<tone>Container` must pair matching `foreground` / `border` tones.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-01: Zero Color(0x...), Color.fromARGB/RGBO, or Colors.<name> outside tokens.dart & theme.dart.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

@@ -66,12 +66,10 @@ void main() {
     final submitted = await pumpCardAndOpenModal(tester, initialAmountMinor: 0);
     expect(findFloatField(tester).controller?.text, '0');
 
-    // Leading zeros stay normalized to 0.
     await tester.tap(find.byKey(const ValueKey<String>('keypad-triple-zero')));
     await tester.pump();
     expect(findFloatField(tester).controller?.text, '0');
 
-    // Enter 1, 5, 0, 000 => 1.500.000.
     await tester.tap(find.byKey(const ValueKey<String>('keypad-digit-1')));
     await tester.pump();
     expect(findFloatField(tester).controller?.text, '1');
@@ -92,12 +90,10 @@ void main() {
     await tester.pump();
     expect(findFloatField(tester).controller?.text, '1.500.000');
 
-    // Backspace removes one digit and re-formats.
     await tester.tap(find.byKey(const ValueKey<String>('keypad-backspace')));
     await tester.pump();
     expect(findFloatField(tester).controller?.text, '150.000');
 
-    // Restore trailing zero and submit exact integer minor units.
     await tester.tap(find.byKey(const ValueKey<String>('keypad-digit-0')));
     await tester.pump();
     expect(findFloatField(tester).controller?.text, '1.500.000');
@@ -111,7 +107,6 @@ void main() {
     final submitted = await pumpCardAndOpenModal(tester, initialAmountMinor: 1234567890);
     expect(findFloatField(tester).controller?.text, '1.234.567.890');
 
-    // Additional digits are ignored beyond 10 digits.
     await tester.tap(find.byKey(const ValueKey<String>('keypad-digit-9')));
     await tester.pump();
     expect(findFloatField(tester).controller?.text, '1.234.567.890');
@@ -120,7 +115,6 @@ void main() {
     await tester.pump();
     expect(findFloatField(tester).controller?.text, '1.234.567.890');
 
-    // Backspace all 10 digits to empty and verify validation error on submit.
     for (var i = 0; i < 10; i++) {
       await tester.tap(find.byKey(const ValueKey<String>('keypad-backspace')));
     }

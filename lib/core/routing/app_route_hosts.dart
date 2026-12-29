@@ -938,14 +938,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                   unawaited(_exitGuestSelfCheckout(context));
                 }
               : null,
-          onHardRepopulateSqlite: widget.locator.isRegistered<MasterDataSyncPort>()
-              ? () {
-                  Navigator.of(dialogContext).pop();
-                  unawaited(
-                    _confirmAndHardRepopulateSqlite(context, widget.locator, widget.coordinator),
-                  );
-                }
-              : null,
           onLockTerminal: () {
             Navigator.of(dialogContext).pop();
             unawaited(_openTerminalLock(context));

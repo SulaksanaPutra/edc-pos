@@ -248,7 +248,6 @@ void main() {
       await cubit.reconcileActiveLeg();
       expect(cubit.state.phase, BootRecoveryPhase.inquiryFailed);
 
-      // Tamper OS wall clock by +60s while monotonic is only 14,999ms
       clock
         ..tamperWallClock(60000)
         ..advanceMonotonic(14999);
@@ -262,7 +261,6 @@ void main() {
       );
       expect(await cubit.confirmSupervisorBypass(elevation), isFalse);
 
-      // Advance 1 more monotonic ms -> reaches 15,000ms
       clock.advanceMonotonic(1);
       cubit.refreshBypassTimer();
       expect(cubit.state.canBypass, isTrue);

@@ -1,6 +1,5 @@
 import 'dart:io';
 
-/// Parsed representation of a single member (method or getter) on a port class.
 final class PortMember {
   const PortMember({
     required this.name,
@@ -15,7 +14,6 @@ final class PortMember {
   final bool isGetter;
 }
 
-/// Parsed representation of a single Hexagonal port interface declaration.
 final class PortContract {
   const PortContract({required this.name, required this.filePath, required this.members});
 
@@ -60,9 +58,6 @@ void main(List<String> args) {
   stdout.writeln('Generated $outputPath');
 }
 
-/// Reads all `*.dart` files under [portsDirPath], parses every abstract
-/// Hexagonal port contract, sorts ports and members lexicographically, and
-/// renders deterministic Markdown with zero timestamps.
 String generatePortContractsMarkdown(String portsDirPath) {
   final directory = Directory(portsDirPath);
   final dartFiles =
@@ -115,8 +110,6 @@ String generatePortContractsMarkdown(String portsDirPath) {
   return buffer.toString();
 }
 
-/// Extracts all `abstract interface class` and `abstract class` port
-/// declarations from Dart [source] text without external packages.
 List<PortContract> extractPortContracts(String source, {required String filePath}) {
   final stripped = _stripComments(source);
   final classPattern = RegExp(

@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-04: Enforces <= 300 non-blank lines per file and max 1 top-level public type per file
-/// (allowing sealed union hierarchies in *_state.dart, *_event.dart, and failure.dart).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [...listDartFiles(root, 'lib/domain'), ...listDartFiles(root, 'lib/features')];

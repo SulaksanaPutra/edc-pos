@@ -1,11 +1,6 @@
 import 'dart:io';
 import 'lib/gate_utils.dart';
 
-/// Master Tier 1 Deterministic Verification Gate Runner.
-/// Usage:
-///   dart run verifications/tier1/run_tier1_local.dart --aspect=changed
-///   dart run verifications/tier1/run_tier1_local.dart --aspect=design-tokens
-///   dart run verifications/tier1/run_tier1_local.dart --strict
 Future<void> main(List<String> args) async {
   final root = resolveProjectRoot(args);
   final strict = args.contains('--strict');

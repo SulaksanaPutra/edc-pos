@@ -1,7 +1,6 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
-/// TOK-06: Primary cashier primitives must enforce minHeight / height >= 48.0dp.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];

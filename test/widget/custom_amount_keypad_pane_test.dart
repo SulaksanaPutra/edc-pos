@@ -68,7 +68,6 @@ void main() {
       cubit.addPreset(10000);
       expect(cubit.state.amountMinor, 25000);
 
-      // 9-digit cap test
       cubit
         ..clear()
         ..appendDigit('9')

@@ -300,11 +300,9 @@ void main() {
           onCharge: () => chargeCalls++,
         );
 
-        // 35,000 + 11% PPN (3,850) = 38,850
         expect(find.text('Single Origin Espresso'), findsOneWidget);
         expect(find.text('Rp 38.850'), findsOneWidget);
 
-        // Increment quantity to 2 -> subtotal 70,000, PPN 7,700, total 77,700
         await tester.tap(
           find.descendant(
             of: find.byKey(const ValueKey<String>('qty-stepper-increment')),
@@ -320,7 +318,6 @@ void main() {
         expect(find.text('2'), findsOneWidget, reason: 'Rendered texts: $renderedTexts');
         expect(find.text('Rp 77.700'), findsOneWidget);
 
-        // Redeem MEMBER10 coupon via modal -> discount 7,000, net 63,000, PPN 6,930, total 69,930
         await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-open-modal-btn')));
         await tester.pumpAndSettle();
         await tester.enterText(find.byKey(const ValueKey<String>('cart-coupon-input')), 'member10');
@@ -330,13 +327,11 @@ void main() {
         expect(find.text('Coupon (MEMBER10)'), findsOneWidget);
         expect(find.text('Rp 69.930'), findsOneWidget);
 
-        // Remove coupon -> back to 77,700
         await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-remove-btn')));
         await flushBloc(tester);
         expect(find.text('Coupon (MEMBER10)'), findsNothing);
         expect(find.text('Rp 77.700'), findsOneWidget);
 
-        // CTAs are enabled when non-empty
         await tester.tap(find.byKey(const ValueKey<String>('cart-hold-order-btn')));
         await tester.tap(find.byKey(const ValueKey<String>('cart-split-payment-btn')));
         await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
@@ -345,7 +340,6 @@ void main() {
         expect(splitCalls, 1);
         expect(chargeCalls, 1);
 
-        // Decrement twice: 2 -> 1 -> removed cleanly
         await tester.tap(find.byKey(const ValueKey<String>('qty-stepper-decrement')));
         await flushBloc(tester);
         expect(find.text('1'), findsOneWidget);
@@ -353,7 +347,6 @@ void main() {
         await flushBloc(tester);
         expect(find.text('No items in cart'), findsOneWidget);
 
-        // Re-add and verify Clear Cart resets cart
         cartBloc.add(const CartItemAdded(_croissant));
         await flushBloc(tester);
         expect(find.text('Butter Croissant'), findsOneWidget);

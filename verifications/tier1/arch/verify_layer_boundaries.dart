@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// ARCH-01: Zero circular imports across lib/ + unidirectional Hexagonal layer matrix.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final pkg = detectPackageName(root);
@@ -19,7 +18,6 @@ void main(List<String> args) {
         graph[rel]!.add(target);
       }
 
-      // Layer matrix checks
       if (rel.startsWith('lib/adapters/')) {
         if (target != null &&
             (target.startsWith('lib/features/') || target.startsWith('lib/core/ui/'))) {
@@ -49,7 +47,6 @@ void main(List<String> args) {
     }
   }
 
-  // 3-color DFS cycle detection across lib/
   final state = <String, int>{}; // 0=unvisited, 1=visiting, 2=done
   final stack = <String>[];
 

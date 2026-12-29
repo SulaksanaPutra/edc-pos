@@ -182,13 +182,11 @@ void main() {
         );
         expect(await wal.getActiveShift(), isNotNull);
 
-        // Failure must preserve existing SQLite data.
         failApi = true;
         final failed = await adapter.hardRepopulateDatabase();
         expect(failed.succeeded, isFalse);
         expect(await wal.getActiveShift(), isNotNull);
 
-        // Success wipes shift and repopulates fresh catalog price.
         failApi = false;
         catalogPrice = 42000;
         final repopulated = await adapter.hardRepopulateDatabase();

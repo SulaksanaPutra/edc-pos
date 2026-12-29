@@ -1,7 +1,6 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
-/// SEC-02: Zero raw PAN/CVV/Track-2/PIN logging + mandatory PanMasker.sanitize() in FSM log stream.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

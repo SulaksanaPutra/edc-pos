@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// DB-05: In DAO `resume*` transaction methods, target row existence (`getSingleOrNull` / `row == null`)
-/// must be verified BEFORE inserting any auto-parked companion row to prevent orphan records.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/adapters/database/daos');

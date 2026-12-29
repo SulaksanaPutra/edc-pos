@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-01: Bans `dynamic` in lib/domain/**, lib/ports/**, and lib/features/** (zero untyped escapes).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [

@@ -180,7 +180,6 @@ void main() {
       expect(cubit.state.isKeypadLocked, isTrue);
       expect(cubit.state.remainingMs, 30000);
 
-      // Jump wall-clock forward by 24 hours AND backward by 24 hours: monotonicMs unchanged!
       clock.serverSyncedMs += 86400000;
       cubit.refreshCountdown();
       expect(cubit.state.isKeypadLocked, isTrue);
@@ -191,13 +190,11 @@ void main() {
       expect(cubit.state.isKeypadLocked, isTrue);
       expect(cubit.state.remainingMs, 30000);
 
-      // Advance monotonic clock by 29s -> still locked with 1000ms remaining
       clock.monotonicMs += 29000;
       cubit.refreshCountdown();
       expect(cubit.state.isKeypadLocked, isTrue);
       expect(cubit.state.remainingMs, 1000);
 
-      // Advance final 1s -> cooldown expires cleanly
       clock.monotonicMs += 1000;
       cubit.refreshCountdown();
       expect(cubit.state.isKeypadLocked, isFalse);
@@ -222,7 +219,6 @@ void main() {
       expect(cubit.state.isHardLockdown, isTrue);
       expect(cubit.state.lockoutUntilMonotonicMs, isNull);
 
-      // Advancing monotonic clock by 10 hours never expires Hard Lockdown
       clock.monotonicMs += 36000000;
       cubit.refreshCountdown();
       expect(cubit.state.isHardLockdown, isTrue);
@@ -237,7 +233,6 @@ void main() {
         }
         expect(cubit.state.isHardLockdown, isTrue);
 
-        // Tampered payload rejected
         final badResult = await cubit.submitSupervisorOverrideQr(
           'pos-override:v1:$terminalId:sup-01:nonce-1:1735000000000:${'0' * 64}',
         );
@@ -246,7 +241,6 @@ void main() {
         expect(cubit.state.overrideError, contains('signature'));
         expect(wal.savedExceptions, isEmpty);
 
-        // Valid signed payload accepted
         final signed = PinLockoutPolicy.buildSignedPayload(
           signingSecret: secret,
           terminalId: terminalId,
@@ -264,7 +258,6 @@ void main() {
         expect(wal.savedExceptions.single.resolvedBySupervisorId, 'sup-01');
         expect(wal.savedExceptions.single.gatewayRef, 'SUPERVISOR_OVERRIDE_QR:nonce-abc-1');
 
-        // Re-trigger Hard Lockdown and verify exact same nonce is rejected as replay
         for (var i = 0; i < 8; i++) {
           cubit.recordFailedAttempt();
         }

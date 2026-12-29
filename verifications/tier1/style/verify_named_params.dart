@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-05: Bans positional boolean parameters across lib/domain/**, lib/ports/**, and lib/core/ui/**.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [
@@ -9,7 +8,6 @@ void main(List<String> args) {
     ...listDartFiles(root, 'lib/core/ui'),
   ];
   final violations = <GateViolation>[];
-  // Multiline scan: matches `(..., bool foo` before any `{` named parameter block
   final posBoolRx = RegExp(r'\([^\{\)]*\bbool\??\s+[a-zA-Z_][a-zA-Z0-9_]*\s*[,)]', dotAll: true);
 
   for (final file in files) {

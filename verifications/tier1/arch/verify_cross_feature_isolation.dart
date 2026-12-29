@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// ARCH-04: Feature <A> must never import internals of feature <B>.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final pkg = detectPackageName(root);

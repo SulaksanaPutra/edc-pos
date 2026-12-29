@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// ARCH-03: lib/core/ui/primitives/ must not import features, adapters, ports, flutter_bloc, or get_it.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final pkg = detectPackageName(root);

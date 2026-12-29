@@ -2,28 +2,27 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/error/listener.dart';
 import 'package:custom_lint_builder/custom_lint_builder.dart';
 
-/// Entrypoint for `custom_lint` (enable under `analyzer: plugins: [custom_lint]` in root analysis_options.yaml).
 PluginBase createPlugin() => _PosLintsPlugin();
 
 class _PosLintsPlugin extends PluginBase {
   @override
   List<LintRule> getLintRules(CustomLintConfigs configs) => const [
-        ZeroDoubleDomainRule(),
-        NoTextStyleFontSizeRule(),
-        StrictImmutabilityAstRule(),
-        ExhaustiveSwitchAstRule(),
-      ];
+    ZeroDoubleDomainRule(),
+    NoTextStyleFontSizeRule(),
+    StrictImmutabilityAstRule(),
+    ExhaustiveSwitchAstRule(),
+  ];
 }
 
-/// AST-backed STY-02 / FIN-01: Catches BOTH explicit `double`/`num` AND type-inferred floats (`var r = 1 / 2`) in lib/domain/.
 class ZeroDoubleDomainRule extends DartLintRule {
   const ZeroDoubleDomainRule()
-      : super(
-          code: const LintCode(
-            name: 'zero_double_domain',
-            problemMessage: 'Floating-point type (double/num) is strictly forbidden in lib/domain/. Use int minor units or bps.',
-          ),
-        );
+    : super(
+        code: const LintCode(
+          name: 'zero_double_domain',
+          problemMessage:
+              'Floating-point type (double/num) is strictly forbidden in lib/domain/. Use int minor units or bps.',
+        ),
+      );
 
   @override
   void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
@@ -37,15 +36,15 @@ class ZeroDoubleDomainRule extends DartLintRule {
   }
 }
 
-/// AST-backed TOK-03: Catches TextStyle(fontSize: ...) regardless of formatting or nested parentheses.
 class NoTextStyleFontSizeRule extends DartLintRule {
   const NoTextStyleFontSizeRule()
-      : super(
-          code: const LintCode(
-            name: 'no_raw_textstyle_fontsize',
-            problemMessage: 'Raw TextStyle(fontSize: ...) is forbidden in lib/features/. Use PosTypography.* or textTheme.',
-          ),
-        );
+    : super(
+        code: const LintCode(
+          name: 'no_raw_textstyle_fontsize',
+          problemMessage:
+              'Raw TextStyle(fontSize: ...) is forbidden in lib/features/. Use PosTypography.* or textTheme.',
+        ),
+      );
 
   @override
   void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
@@ -61,20 +60,21 @@ class NoTextStyleFontSizeRule extends DartLintRule {
   }
 }
 
-/// AST-backed STY-03: Inspects actual FieldDeclaration nodes (zero false positives on `bool operator ==`).
 class StrictImmutabilityAstRule extends DartLintRule {
   const StrictImmutabilityAstRule()
-      : super(
-          code: const LintCode(
-            name: 'strict_immutability',
-            problemMessage: 'Mutable non-final fields are forbidden in domain entities, value objects, and BLoC states/events.',
-          ),
-        );
+    : super(
+        code: const LintCode(
+          name: 'strict_immutability',
+          problemMessage:
+              'Mutable non-final fields are forbidden in domain entities, value objects, and BLoC states/events.',
+        ),
+      );
 
   @override
   void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {
     final p = resolver.path.replaceAll('\\', '/');
-    final isTarget = p.contains('/lib/domain/entities/') ||
+    final isTarget =
+        p.contains('/lib/domain/entities/') ||
         p.contains('/lib/domain/value_objects/') ||
         p.endsWith('_state.dart') ||
         p.endsWith('_event.dart');
@@ -87,15 +87,15 @@ class StrictImmutabilityAstRule extends DartLintRule {
   }
 }
 
-/// AST-backed STY-06: Blocks switch default: and wildcard `_ =>` catch-all branches in domain & features.
 class ExhaustiveSwitchAstRule extends DartLintRule {
   const ExhaustiveSwitchAstRule()
-      : super(
-          code: const LintCode(
-            name: 'exhaustive_switch',
-            problemMessage: 'Catch-all default:/_ => branch forbidden. Enumerate all sealed/enum cases explicitly.',
-          ),
-        );
+    : super(
+        code: const LintCode(
+          name: 'exhaustive_switch',
+          problemMessage:
+              'Catch-all default:/_ => branch forbidden. Enumerate all sealed/enum cases explicitly.',
+        ),
+      );
 
   @override
   void run(CustomLintResolver resolver, ErrorReporter reporter, CustomLintContext context) {

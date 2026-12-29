@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-06: Bans `default:` in switch statements under lib/domain/** and lib/features/**
-/// so Dart 3 enforces compile-time exhaustiveness on all enums and sealed classes.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [...listDartFiles(root, 'lib/domain'), ...listDartFiles(root, 'lib/features')];
