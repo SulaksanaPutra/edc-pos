@@ -47,6 +47,7 @@ class PosRegisterScreen extends StatefulWidget {
     this.onEdcStatusTap,
     this.onPrinterStatusTap,
     this.onScanBarcode,
+    this.onOpenBookingLookup,
     this.onOpenHeldOrders,
     this.onTaxInfoPressed,
     this.keypadChild,
@@ -77,6 +78,7 @@ class PosRegisterScreen extends StatefulWidget {
   final VoidCallback? onEdcStatusTap;
   final VoidCallback? onPrinterStatusTap;
   final VoidCallback? onScanBarcode;
+  final VoidCallback? onOpenBookingLookup;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback? onTaxInfoPressed;
   final VoidCallback onHoldOrder;
@@ -131,6 +133,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
     final topBar = isSelfCheckout
         ? _SelfCheckoutWelcomeBar(
             storeName: widget.storeName,
+            onOpenBookingLookup: widget.onOpenBookingLookup,
             onRequestAssistance: widget.onRequestAssistance,
             onStaffLogin: widget.onStaffLogin ?? widget.onSessionTap,
           )
@@ -171,6 +174,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
               onModeChanged: (next) => _modeNotifier.value = next,
               onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
               onScanBarcode: widget.onScanBarcode,
+              onOpenBookingLookup: widget.onOpenBookingLookup,
               inventoryTrackingEnabled: widget.inventoryTrackingEnabled,
               isSelfCheckout: isSelfCheckout,
               cartQuantitiesBySku: cartQuantities,
@@ -199,11 +203,13 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
 class _SelfCheckoutWelcomeBar extends StatelessWidget {
   const _SelfCheckoutWelcomeBar({
     required this.storeName,
+    this.onOpenBookingLookup,
     this.onRequestAssistance,
     this.onStaffLogin,
   });
 
   final String storeName;
+  final VoidCallback? onOpenBookingLookup;
   final VoidCallback? onRequestAssistance;
   final VoidCallback? onStaffLogin;
 
@@ -245,6 +251,15 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Spacing.sm),
+          if (onOpenBookingLookup != null) ...<Widget>[
+            SecondaryButton(
+              key: const ValueKey<String>('self-checkout-booking-btn'),
+              label: 'Booking / QR',
+              leadingIcon: LucideIcons.qrCode,
+              onPressed: onOpenBookingLookup,
+            ),
+            const SizedBox(width: Spacing.sm),
+          ],
           if (onRequestAssistance != null)
             SecondaryButton(
               key: const ValueKey<String>('self-checkout-need-help-btn'),

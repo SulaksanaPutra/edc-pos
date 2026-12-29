@@ -1,6 +1,7 @@
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/venue_booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
@@ -14,6 +15,33 @@ final class CartOrderBuilder {
   final Uuid uuid;
   final String shiftId;
   final String operatorId;
+
+  CartLineItem buildBookingLineItem(VenueBooking booking) {
+    return CartLineItem(
+      id: uuid.v7(),
+      sku: booking.bookingCode,
+      name: '${booking.tableLabel} (${booking.guestName})',
+      unitPriceMinor: booking.remainingBalanceMinor,
+      quantity: 1,
+      customNote: 'Booking ${booking.bookingCode} · ${booking.partySize} guests',
+    );
+  }
+
+  CartLineItem buildCustomLineItem({
+    required int unitPriceMinor,
+    required String name,
+    String? customNote,
+  }) {
+    final trimmedNote = customNote?.trim();
+    return CartLineItem(
+      id: uuid.v7(),
+      sku: 'CUSTOM',
+      name: name.trim().isEmpty ? 'Custom Amount' : name.trim(),
+      unitPriceMinor: unitPriceMinor,
+      quantity: 1,
+      customNote: (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote,
+    );
+  }
 
   OrderPricingBreakdown calculatePricing({
     required List<CartLineItem> items,
