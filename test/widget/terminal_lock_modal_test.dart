@@ -176,15 +176,17 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
       expect(popScope.canPop, isFalse);
       expect(find.text('Terminal Locked'), findsOneWidget);
       expect(find.textContaining('is paused for'), findsNothing);
       expect(find.textContaining('held order(s) are preserved'), findsNothing);
+      expect(find.byKey(const ValueKey<String>('terminal-lock-icon')), findsOneWidget);
       expect(find.text('Owner Unlock'), findsOneWidget);
       expect(find.text('Supervisor Takeover'), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('terminal-unlock-submit')), findsNothing);
 
       final semantics = tester.ensureSemantics();
       try {
@@ -193,6 +195,15 @@ void main() {
       } finally {
         semantics.dispose();
       }
+
+      await tester.tap(find.byKey(const ValueKey<String>('lock-mode-owner')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey<String>('terminal-unlock-submit')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('lock-back-button')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey<String>('terminal-unlock-submit')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('terminal-lock-icon')), findsOneWidget);
     });
   }
 }
