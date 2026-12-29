@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS Device Simulator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            headline: ['"Mulish"', 'sans-serif'],
+            body: ['"Instrument Sans"', 'sans-serif'],
+            label: ['"Instrument Sans"', 'sans-serif'],
+            mono: ['"Spline Sans Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-[#FFFFFF] text-[#1D1D1F] font-body antialiased h-screen overflow-hidden flex flex-col">
+  <header class="h-[54px] shrink-0 px-3.5 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E5EA] flex items-center justify-between gap-2 z-20">
+    <div class="inline-flex items-center rounded-[12px] bg-[#F2F2F7] p-1 gap-0.5 overflow-x-auto" role="tablist" aria-label="Simulated POS devices">
+      <button type="button" role="tab" id="tab-edc" aria-selected="true" class="device-tab inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap bg-[#FFFFFF] text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+        <span>EDC Terminal</span>
+        <span id="badge-edc" class="w-1.5 h-1.5 rounded-full bg-[#007AFF] hidden"></span>
+      </button>
+      <button type="button" role="tab" id="tab-qris" aria-selected="false" class="device-tab inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap text-[#6E6E73] hover:text-[#1D1D1F]">
+        <span>QRIS / VA</span>
+        <span id="badge-qris" class="hidden px-1.5 py-0.5 rounded-full bg-[#007AFF] text-[#FFFFFF] text-[10px] font-bold leading-none">0</span>
+      </button>
+      <button type="button" role="tab" id="tab-printer" aria-selected="false" class="device-tab inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap text-[#6E6E73] hover:text-[#1D1D1F]">
+        <span>Printer</span>
+        <span id="badge-printer" class="hidden px-1.5 py-0.5 rounded-full bg-[#007AFF] text-[#FFFFFF] text-[10px] font-bold leading-none">0</span>
+      </button>
+    </div>
+
+    <button type="button" id="btn-open-drawer" aria-label="Open settings" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F2F2F7] border border-[#E5E5EA] text-[#1D1D1F] hover:bg-[#E5E5EA] transition-colors cursor-pointer shrink-0">
+      <span class="material-symbols-outlined text-[19px]" aria-hidden="true">tune</span>
+    </button>
+  </header>
+
+  <main class="relative flex-1 min-h-0 w-full">
+    <iframe id="frame-edc" class="device-frame" src="/edc.html" title="EDC Payment Terminal Simulator"></iframe>
+    <iframe id="frame-qris" class="device-frame" src="/qris.html" title="Mobile QRIS and Virtual Account Simulator" hidden></iframe>
+    <iframe id="frame-printer" class="device-frame" src="/printer.html" title="Thermal Receipt Printer Simulator" hidden></iframe>
+  </main>
+
+  <!-- Unified Settings Slide-Over Drawer -->
+  <div id="settings-backdrop" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-md flex justify-end" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div id="settings-panel" class="w-full max-w-[400px] h-full bg-[#FFFFFF] shadow-[0_24px_60px_rgba(0,0,0,0.18)] border-l border-[#E5E5EA] flex flex-col overflow-hidden">
+
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#E5E5EA] shrink-0">
+        <h2 id="drawer-title" class="font-headline text-[18px] leading-snug font-extrabold text-[#1D1D1F]">Configure Mock Card</h2>
+        <button type="button" id="btn-close-drawer" aria-label="Close settings" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F5F5F7] text-[#6E6E73] hover:bg-[#E5E5EA] hover:text-[#1D1D1F] transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Segmented Sub-Tabs inside Drawer -->
+      <div class="px-6 pt-3.5 pb-1 shrink-0">
+        <div class="grid grid-cols-2 rounded-[12px] bg-[#F2F2F7] p-1 gap-1" role="tablist" aria-label="Settings sections">
+          <button type="button" id="dtab-device" role="tab" aria-selected="true" class="drawer-tab rounded-[9px] py-1.5 text-[12.5px] font-semibold bg-[#FFFFFF] text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all cursor-pointer">
+            <span id="dtab-device-label">Mock Card</span>
+          </button>
+          <button type="button" id="dtab-network" role="tab" aria-selected="false" class="drawer-tab rounded-[9px] py-1.5 text-[12.5px] font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-all cursor-pointer">
+            Network
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-5">
+
+        <!-- ========================================================= -->
+        <!-- SECTION A: EDC MOCK CARD & TERMINAL SETTINGS              -->
+        <!-- ========================================================= -->
+        <div id="sec-edc" class="flex flex-col gap-5">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Terminal Connection</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-edc-conn="online" class="opt-btn edc-conn-btn">Connected</button>
+              <button type="button" data-edc-conn="offline" class="opt-btn edc-conn-btn">Disconnected</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Card Type &amp; Network</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-card-type="visa-credit" class="opt-btn card-type-btn">Visa Credit</button>
+              <button type="button" data-card-type="mc-credit" class="opt-btn card-type-btn">Mastercard Credit</button>
+              <button type="button" data-card-type="visa-debit" class="opt-btn card-type-btn">Visa Debit</button>
+              <button type="button" data-card-type="gpn-debit" class="opt-btn card-type-btn">GPN Debit (Insert Only)</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="edc-balance-input" class="font-label text-[12px] font-semibold text-[#6E6E73]">Available Balance / Limit</label>
+            <input id="edc-balance-input" type="text" value="Rp 500.000" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-3 py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <button type="button" data-edc-preset="50000" class="chip-btn edc-preset-chip">Rp 50.000</button>
+              <button type="button" data-edc-preset="500000" class="chip-btn edc-preset-chip">Rp 500.000</button>
+              <button type="button" data-edc-preset="5000000" class="chip-btn edc-preset-chip">Rp 5.000.000</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Test Scenario</span>
+            <div class="flex flex-col gap-1.5" role="radiogroup" aria-label="EDC test scenario">
+              <label class="radio-card edc-scenario-opt">
+                <input type="radio" name="edc-scenario" value="normal" checked class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+                <span class="text-[14px] text-[#1D1D1F]">Normal (PIN: 123456)</span>
+              </label>
+              <label class="radio-card edc-scenario-opt">
+                <input type="radio" name="edc-scenario" value="expired" class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+                <span class="text-[14px] text-[#1D1D1F]">Expired Card</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION B: QRIS / VA WALLET & BANK SETTINGS               -->
+        <!-- ========================================================= -->
+        <div id="sec-qris" class="hidden flex-col gap-5">
+          <div class="grid grid-cols-2 rounded-[10px] bg-[#F2F2F7] p-1 gap-1">
+            <button type="button" id="qris-sub-wallet" class="rounded-[8px] py-1.5 text-[12px] font-semibold bg-[#FFFFFF] text-[#1D1D1F] shadow-sm cursor-pointer">QRIS Wallet</button>
+            <button type="button" id="qris-sub-va" class="rounded-[8px] py-1.5 text-[12px] font-semibold text-[#6E6E73] cursor-pointer">Virtual Account</button>
+          </div>
+
+          <div id="qris-wallet-fields" class="flex flex-col gap-4">
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-[12px] font-semibold text-[#6E6E73]">E-Wallet / M-Banking App</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-wallet-app="GoPay" class="opt-btn qris-app-btn">GoPay</button>
+                <button type="button" data-wallet-app="OVO" class="opt-btn qris-app-btn">OVO</button>
+                <button type="button" data-wallet-app="DANA" class="opt-btn qris-app-btn">DANA</button>
+                <button type="button" data-wallet-app="BCA Mobile" class="opt-btn qris-app-btn">BCA Mobile</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="qris-balance-input" class="font-label text-[12px] font-semibold text-[#6E6E73]">Available Wallet Balance</label>
+              <input id="qris-balance-input" type="text" value="Rp 500.000" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-3 py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <button type="button" data-qris-preset="50000" class="chip-btn qris-preset-chip">Rp 50.000</button>
+                <button type="button" data-qris-preset="500000" class="chip-btn qris-preset-chip">Rp 500.000</button>
+                <button type="button" data-qris-preset="5000000" class="chip-btn qris-preset-chip">Rp 5.000.000</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="qris-pin-input" class="font-label text-[12px] font-semibold text-[#6E6E73]">Security PIN (6 digits)</label>
+              <input id="qris-pin-input" type="text" inputmode="numeric" maxlength="6" value="123456" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-3 py-2 font-mono text-[14px] tracking-[0.25em] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Test Scenario</span>
+              <div class="flex flex-col gap-1.5">
+                <label class="radio-card qris-scenario-opt">
+                  <input type="radio" name="qris-scenario" value="normal" checked class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+                  <span class="text-[14px] text-[#1D1D1F]">Normal (Realistic Approval)</span>
+                </label>
+                <label class="radio-card qris-scenario-opt">
+                  <input type="radio" name="qris-scenario" value="expired" class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+                  <span class="text-[14px] text-[#1D1D1F]">Expired QRIS Code</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="qris-va-fields" class="hidden flex-col gap-4">
+            <div class="flex flex-col gap-2">
+              <label for="va-balance-input" class="font-label text-[12px] font-semibold text-[#6E6E73]">Available Bank Balance</label>
+              <input id="va-balance-input" type="text" value="Rp 500.000" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-3 py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <button type="button" data-va-preset="50000" class="chip-btn va-preset-chip">Rp 50.000</button>
+                <button type="button" data-va-preset="500000" class="chip-btn va-preset-chip">Rp 500.000</button>
+                <button type="button" data-va-preset="5000000" class="chip-btn va-preset-chip">Rp 5.000.000</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="va-pin-input" class="font-label text-[12px] font-semibold text-[#6E6E73]">m-PIN (6 digits)</label>
+              <input id="va-pin-input" type="text" inputmode="numeric" maxlength="6" value="123456" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-3 py-2 font-mono text-[14px] tracking-[0.25em] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Test Scenario</span>
+              <div class="flex flex-col gap-1.5">
+                <label class="radio-card va-scenario-opt">
+                  <input type="radio" name="va-scenario" value="normal" checked class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+                  <span class="text-[14px] text-[#1D1D1F]">Normal (Realistic Approval)</span>
+                </label>
+                <label class="radio-card va-scenario-opt">
+                  <input type="radio" name="va-scenario" value="expired" class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+                  <span class="text-[14px] text-[#1D1D1F]">Expired Virtual Account</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION C: THERMAL PRINTER SETTINGS                       -->
+        <!-- ========================================================= -->
+        <div id="sec-printer" class="hidden flex-col gap-5">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Printer State</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-hw-state="connected" class="opt-btn hw-state-btn">Connected</button>
+              <button type="button" data-hw-state="paperOut" class="opt-btn hw-state-btn">Out of Paper</button>
+              <button type="button" data-hw-state="disconnected" class="opt-btn hw-state-btn">Disconnected</button>
+              <button type="button" data-hw-state="broken" class="opt-btn hw-state-btn">Machine Broken</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <label for="paper-roll-slider" class="font-label text-[12px] font-semibold text-[#6E6E73]">Paper Roll Status</label>
+              <span id="paper-roll-label" class="font-mono text-[12px] font-semibold text-[#1D1D1F] tabular-nums">100% (~20 receipts)</span>
+            </div>
+            <div class="rounded-[12px] bg-[#F2F2F7] p-3 flex flex-col gap-2.5">
+              <div class="w-full h-2 rounded-full bg-[#E5E5EA] overflow-hidden">
+                <div id="paper-roll-bar" class="h-full rounded-full bg-[#34C759] transition-all duration-150" style="width: 100%;"></div>
+              </div>
+              <input id="paper-roll-slider" type="range" min="0" max="100" step="1" value="100" class="w-full accent-[#007AFF] cursor-pointer">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-roll-preset="100" class="chip-btn roll-preset-chip">100% Full</button>
+                <button type="button" data-roll-preset="20" class="chip-btn roll-preset-chip">20% Low</button>
+                <button type="button" data-roll-preset="3" class="chip-btn roll-preset-chip">3% Mid-Out</button>
+                <button type="button" data-roll-preset="0" class="chip-btn roll-preset-chip">0% Empty</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Audio Feedback</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-sound-opt="on" class="opt-btn sound-opt-btn">Sound On</button>
+              <button type="button" data-sound-opt="off" class="opt-btn sound-opt-btn">Muted</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SECTION D: NETWORK TEST SCENARIOS                         -->
+        <!-- ========================================================= -->
+        <div id="sec-network" class="hidden flex-col gap-5">
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Network Condition</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-net-cond="online" class="opt-btn net-cond-btn">Online (Normal)</button>
+              <button type="button" data-net-cond="offline" class="opt-btn net-cond-btn">Disconnected</button>
+              <button type="button" data-net-cond="error500" class="opt-btn net-cond-btn">Server Error (500)</button>
+              <button type="button" data-net-cond="timeout" class="opt-btn net-cond-btn">Network Timeout</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-[12px] font-semibold text-[#6E6E73]">Simulated Latency</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-latency="0" class="chip-btn latency-chip">0 ms</button>
+              <button type="button" data-latency="300" class="chip-btn latency-chip">300 ms</button>
+              <button type="button" data-latency="1200" class="chip-btn latency-chip">1.2 s</button>
+              <button type="button" data-latency="3000" class="chip-btn latency-chip">3.0 s</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Drawer Footer -->
+      <div id="drawer-footer" class="flex items-center justify-between gap-2 px-6 py-4 bg-[#F2F2F7] border-t border-[#E5E5EA] shrink-0">
+        <button type="button" id="btn-drawer-secondary-action" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-semibold transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px] text-[#007AFF]" aria-hidden="true">print</span>
+          <span>Print Test</span>
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="btn-cancel-drawer" class="px-4 py-2 rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13.5px] font-semibold transition-colors cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" id="btn-apply-drawer" class="px-4 py-2 rounded-[10px] bg-[#007AFF] text-[#FFFFFF] hover:bg-[#0062CC] font-label text-[13.5px] font-semibold shadow-sm transition-colors cursor-pointer">
+            Apply Card
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

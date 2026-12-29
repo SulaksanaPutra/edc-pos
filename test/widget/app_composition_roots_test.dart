@@ -4,13 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/edc/platform_channel_edc_adapter.dart';
-import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
+import 'package:pos/adapters/edc/remote_http_edc_adapter.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/platform_connectivity_adapter.dart';
-import 'package:pos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
-import 'package:pos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
+import 'package:pos/adapters/printer/remote_http_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
@@ -37,7 +36,7 @@ void main() {
   const viewports = <Size>[Size(1180, 820), Size(390, 844)];
 
   group('Staging composition root', () {
-    test('registers simulated adapters and FaultInjectionRegistry', () async {
+    test('registers remote API/HAL adapters and FaultInjectionRegistry', () async {
       final sl = GetIt.asNewInstance();
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -49,9 +48,9 @@ void main() {
       expect(sl<IdempotencyGuard>(), isNotNull);
       expect(sl<LedgerJournalEngine>(), isNotNull);
       expect(sl<WalRepositoryPort>(), isNotNull);
-      expect(sl<PaymentGatewayPort>(), isA<SandboxPaymentGatewayAdapter>());
-      expect(sl<EdcDriverPort>(), isA<SimulatedHalEdcAdapter>());
-      expect(sl<ReceiptPrinterPort>(), isA<SimulatedEscPosPrinterAdapter>());
+      expect(sl<PaymentGatewayPort>(), isA<CloudBffGatewayAdapter>());
+      expect(sl<EdcDriverPort>(), isA<RemoteHttpEdcAdapter>());
+      expect(sl<ReceiptPrinterPort>(), isA<RemoteHttpPrinterAdapter>());
       expect(sl<AttestationPort>(), isA<SimulatedAttestationAdapter>());
       expect(sl<ConnectivityPort>(), isA<SimulatedConnectivityAdapter>());
       expect(sl<ProcessLifecyclePort>(), isA<StagingProcessLifecycleAdapter>());

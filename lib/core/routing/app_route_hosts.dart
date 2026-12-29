@@ -85,6 +85,7 @@ import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawe
 import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
+import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
@@ -122,6 +123,10 @@ class AppRouteCoordinator {
   String? lastOrderId;
   int? lastPaidAmountMinor;
   String? lastRailLabel;
+  Order? lastOrder;
+  List<OrderLineItem> lastOrderItems = const <OrderLineItem>[];
+  String? lastApprovalCode;
+  String? lastMaskedPan;
   int orderCounter = 1;
   int totalSalesMinor = 0;
   int nextBatchNumber = 1;
@@ -233,6 +238,10 @@ class AppRouteCoordinator {
     ];
 
     await walRepository.commitOrderAndLegs(order: order, lineItems: items, legs: <PaymentLeg>[leg]);
+    lastOrder = order;
+    lastOrderItems = List<OrderLineItem>.unmodifiable(items);
+    lastApprovalCode = approvalCode;
+    lastMaskedPan = maskedPan;
     await walRepository.appendLedgerBatch(<LedgerEntry>[
       LedgerEntry(
         id: 'led-$orderId-1',
@@ -298,6 +307,25 @@ class AppRouteCoordinator {
       firstPan ??= leg.maskedPan;
       firstIntent ??= leg.gatewayIntentId;
     }
+
+    final cartItems = pendingCartState?.items ?? const <CartLineItem>[];
+    lastOrder = order;
+    lastOrderItems = List<OrderLineItem>.unmodifiable(<OrderLineItem>[
+      for (var index = 0; index < cartItems.length; index++)
+        OrderLineItem(
+          id: '$displayOrderId-line-${index + 1}',
+          orderId: displayOrderId,
+          catalogItemId: cartItems[index].catalogItemId,
+          sku: cartItems[index].sku,
+          name: cartItems[index].name,
+          unitPriceMinor: cartItems[index].unitPriceMinor,
+          quantity: cartItems[index].quantity,
+          lineTotalMinor: cartItems[index].lineTotalMinor,
+          customNote: cartItems[index].customNote,
+        ),
+    ]);
+    lastApprovalCode = firstApproval;
+    lastMaskedPan = firstPan;
 
     recordedHistory.insert(
       0,
@@ -434,7 +462,7 @@ Future<void> _showTerminalHealthSheet(
     );
     peripheralNotifier.value = PeripheralHealthSnapshot(
       edcStatus: edcConnected ? EdcHealthStatus.connected : EdcHealthStatus.disconnected,
-      edcModelLabel: 'Verifone V240m (Simulated)',
+      edcModelLabel: edcConnected ? 'Connected EDC Terminal' : 'EDC Terminal Offline',
       printerStatus: printerStatus,
       printerModelLabel: activePrinter?.name ?? 'ESC/POS',
     );
@@ -1331,6 +1359,11 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                 railLabel: 'Cash',
                 tenderType: TenderType.cash,
               );
+              if (widget.locator.isRegistered<ReceiptPrinterPort>()) {
+                unawaited(
+                  widget.locator<ReceiptPrinterPort>().openCashDrawer().catchError((Object _) {}),
+                );
+              }
               if (context.mounted) {
                 context.go(Routes.receipt);
               }
@@ -1556,9 +1589,15 @@ class ReceiptRouteHost extends StatefulWidget {
 }
 
 class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
-  int _printCount = 1;
+  int _printCount = 0;
 
-  Future<void> _printReceipt() async {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_printReceipt(silentOnError: true));
+  }
+
+  Future<void> _printReceipt({bool silentOnError = false}) async {
     final printer = widget.locator<ReceiptPrinterPort>();
     final config =
         widget.coordinator.terminalConfig ??
@@ -1566,16 +1605,25 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     final orderId =
         widget.coordinator.lastOrderId ??
         widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
+    final totalMinor = widget.coordinator.lastPaidAmountMinor ?? 0;
+    final railLabel = widget.coordinator.lastRailLabel ?? 'Cash';
+    final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
+      orderId: orderId,
+      totalMinor: totalMinor,
+      railLabel: railLabel,
+      printCountBeforeIncrement: _printCount,
+      terminalConfig: config,
+      order: widget.coordinator.lastOrder,
+      items: widget.coordinator.lastOrderItems,
+      maskedPan: widget.coordinator.lastMaskedPan,
+      approvalCode: widget.coordinator.lastApprovalCode,
+    );
     final status = await printer.printReceipt(
       ReceiptPrintRequest(
         orderId: orderId,
         receiptNumber: '#$orderId',
-        contentLines: <String>[
-          if (config != null && config.storeName.isNotEmpty) config.storeName,
-          'Order #$orderId',
-          'Paid: ${widget.coordinator.lastPaidAmountMinor ?? 0}',
-        ],
-        printCount: _printCount + 1,
+        contentLines: lines,
+        printCount: _printCount,
       ),
     );
     if (!mounted) {
@@ -1585,9 +1633,11 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       setState(() => _printCount += 1);
       return;
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('Printer fault: ${status.name}')));
+    if (!silentOnError) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Printer fault: ${status.name}')));
+    }
   }
 
   @override
