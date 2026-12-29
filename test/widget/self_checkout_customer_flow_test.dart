@@ -99,7 +99,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Select Payment Method'), findsOneWidget);
-    expect(find.text('Card (Tap or Insert)'), findsOneWidget);
+    expect(find.text('Card'), findsOneWidget);
     expect(find.text('QRIS'), findsOneWidget);
     expect(find.text('Virtual Account'), findsOneWidget);
     expect(find.text('Cash'), findsNothing);

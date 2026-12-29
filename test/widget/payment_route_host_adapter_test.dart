@@ -344,7 +344,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsNothing);
+      expect(find.text('Waiting for Card'), findsNothing);
+      expect(find.text('EDC Terminal Attention Required'), findsOneWidget);
       expect(find.textContaining('disconnected'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsNothing);
       expect(h.coordinator.recordedHistory, isEmpty);

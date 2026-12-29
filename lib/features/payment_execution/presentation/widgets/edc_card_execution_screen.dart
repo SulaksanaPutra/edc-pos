@@ -52,12 +52,47 @@ class EdcCardExecutionScreen extends StatelessWidget {
       phase == EdcCardPhase.multiCardCollision ||
       _hasTerminalError;
 
-  bool get _showTerminalErrorBanner =>
+  bool get _showTerminalErrorInMainCard =>
       _hasTerminalError &&
       phase != EdcCardPhase.cardRemovedEarly &&
       phase != EdcCardPhase.multiCardCollision;
 
+  bool get _isDeclinedError {
+    final message = _sanitizedTerminalErrorMessage;
+    return message != null && message.toUpperCase().startsWith('DECLINED');
+  }
+
+  String get _terminalErrorSubtitle {
+    final message = _sanitizedTerminalErrorMessage ?? '';
+    final normalized = message.toLowerCase();
+    if (_isDeclinedError) {
+      if (normalized.contains('insufficient')) {
+        return 'Please try another card or payment method.';
+      }
+      if (normalized.contains('expired')) {
+        return 'This card could not be used. Please try another card or payment method.';
+      }
+      if (normalized.contains('pin')) {
+        return 'Card verification was not completed. Please try again or use another card.';
+      }
+      if (normalized.contains('limit')) {
+        return 'This transaction could not be approved. Please try another card or payment method.';
+      }
+      if (normalized.contains('cancel')) {
+        return 'The payment was cancelled on the terminal. You can try again.';
+      }
+      return 'The card issuer did not approve this payment. Please try another card or payment method.';
+    }
+    if (normalized.contains('cancel')) {
+      return 'The payment was cancelled on the terminal. You can try again.';
+    }
+    return message.isEmpty ? 'Please try another card or payment method.' : message;
+  }
+
   String get _headline {
+    if (_showTerminalErrorInMainCard) {
+      return _isDeclinedError ? 'Card Payment Declined' : 'EDC Terminal Attention Required';
+    }
     return switch (phase) {
       EdcCardPhase.waitingForCard => 'Waiting for Card',
       EdcCardPhase.readingChip => 'Reading Chip: Do Not Remove',
@@ -69,6 +104,9 @@ class EdcCardExecutionScreen extends StatelessWidget {
   }
 
   String get _subtitle {
+    if (_showTerminalErrorInMainCard) {
+      return _terminalErrorSubtitle;
+    }
     return switch (phase) {
       EdcCardPhase.waitingForCard => 'Tap, insert, or swipe card on the terminal.',
       EdcCardPhase.readingChip => 'Keep the card steady. Do not remove.',
@@ -80,6 +118,9 @@ class EdcCardExecutionScreen extends StatelessWidget {
   }
 
   IconData get _icon {
+    if (_showTerminalErrorInMainCard) {
+      return LucideIcons.triangleAlert;
+    }
     return switch (phase) {
       EdcCardPhase.waitingForCard => LucideIcons.nfc,
       EdcCardPhase.readingChip => LucideIcons.cpu,
@@ -166,17 +207,6 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (_sanitizedTerminalErrorMessage case final errorMessage?
-                      when _showTerminalErrorBanner) ...<Widget>[
-                    const SizedBox(height: Spacing.md),
-                    CalloutBanner(
-                      key: const ValueKey<String>('edc-fault-banner'),
-                      tone: CalloutTone.warning,
-                      title: 'EDC Terminal Attention Required',
-                      message: errorMessage,
-                      isLiveRegion: true,
-                    ),
-                  ],
                   if (isVelocityLocked) ...<Widget>[
                     const SizedBox(height: Spacing.md),
                     const CalloutBanner(

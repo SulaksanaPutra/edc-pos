@@ -36,16 +36,14 @@ class CartPanel extends StatelessWidget {
     final mediaQuery = MediaQuery.of(context);
     final isCompact = mediaQuery.size.width < Spacing.tabletBreakpoint;
     final isSelfCheckout = accessMode.isSelfCheckout;
-    final keyboardInset = isCompact ? 0.0 : mediaQuery.viewInsets.bottom;
+    final keyboardInset = isCompact ? 0.0 : MediaQuery.viewInsetsOf(context).bottom;
 
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
         final bloc = context.read<CartBloc>();
         final hasItems = !state.isEmpty;
 
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
+        return Padding(
           padding: EdgeInsets.only(bottom: keyboardInset),
           child: DecoratedBox(
             decoration: const BoxDecoration(

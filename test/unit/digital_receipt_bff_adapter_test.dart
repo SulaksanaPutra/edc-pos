@@ -1,0 +1,141 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/gateway/digital_receipt_bff_adapter.dart';
+import 'package:pos/ports/digital_receipt_port.dart';
+
+class _StubHttpAdapter implements HttpClientAdapter {
+  _StubHttpAdapter(this._handler);
+
+  final ResponseBody Function(RequestOptions options) _handler;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return _handler(options);
+  }
+}
+
+void main() {
+  test('validates email and phone destinations locally before calling API', () async {
+    var called = false;
+    final dio = Dio()
+      ..httpClientAdapter = _StubHttpAdapter((_) {
+        called = true;
+        return ResponseBody.fromString('{}', 200);
+      });
+    final adapter = DigitalReceiptBffAdapter(dio: dio);
+
+    final badEmail = await adapter.sendReceipt(
+      orderId: '20261229001',
+      amountMinor: 100000,
+      channel: DigitalReceiptChannel.email,
+      destination: 'not-an-email',
+      railLabel: 'QRIS',
+    );
+    expect(badEmail, isA<DigitalReceiptFailure>());
+    expect(called, isFalse);
+
+    final badPhone = await adapter.sendReceipt(
+      orderId: '20261229001',
+      amountMinor: 100000,
+      channel: DigitalReceiptChannel.whatsapp,
+      destination: '123',
+      railLabel: 'QRIS',
+    );
+    expect(badPhone, isA<DigitalReceiptFailure>());
+    expect(called, isFalse);
+  });
+
+  test('posts to /v1/receipts/send and returns DigitalReceiptSent on 200', () async {
+    RequestOptions? captured;
+    final dio = Dio()
+      ..httpClientAdapter = _StubHttpAdapter((options) {
+        captured = options;
+        return ResponseBody.fromString(
+          jsonEncode(<String, Object?>{
+            'deliveryId': 'rcpt-abc123',
+            'orderId': '20261229003',
+            'channel': 'EMAIL',
+            'destination': 'buyer@example.com',
+            'status': 'QUEUED',
+          }),
+          200,
+          headers: <String, List<String>>{
+            Headers.contentTypeHeader: <String>['application/json'],
+          },
+        );
+      });
+    final adapter = DigitalReceiptBffAdapter(dio: dio);
+
+    final result = await adapter.sendReceipt(
+      orderId: '20261229003',
+      amountMinor: 195360,
+      channel: DigitalReceiptChannel.email,
+      destination: 'buyer@example.com',
+      railLabel: 'QRIS',
+    );
+
+    expect(captured?.method, 'POST');
+    expect(captured?.path, '/v1/receipts/send');
+    expect(
+      result,
+      const DigitalReceiptSent(
+        channel: DigitalReceiptChannel.email,
+        destination: 'buyer@example.com',
+        deliveryId: 'rcpt-abc123',
+      ),
+    );
+  });
+
+  test('maps server errorMessage on 400 to DigitalReceiptFailure', () async {
+    final dio = Dio()
+      ..httpClientAdapter = _StubHttpAdapter((_) {
+        return ResponseBody.fromString(
+          jsonEncode(<String, Object?>{
+            'errorMessage': 'Please check the recipient details and try again.',
+          }),
+          400,
+          headers: <String, List<String>>{
+            Headers.contentTypeHeader: <String>['application/json'],
+          },
+        );
+      });
+    final adapter = DigitalReceiptBffAdapter(dio: dio);
+
+    final result = await adapter.sendReceipt(
+      orderId: '20261229003',
+      amountMinor: 195360,
+      channel: DigitalReceiptChannel.sms,
+      destination: '+628123456789',
+      railLabel: 'Cash',
+    );
+
+    expect(
+      result,
+      const DigitalReceiptFailure('Please check the recipient details and try again.'),
+    );
+  });
+
+  test('returns offline DigitalReceiptSent when dio is null', () async {
+    final adapter = DigitalReceiptBffAdapter();
+    final result = await adapter.sendReceipt(
+      orderId: '20261229003',
+      amountMinor: 195360,
+      channel: DigitalReceiptChannel.whatsapp,
+      destination: '+628123456789',
+      railLabel: 'QRIS',
+    );
+    expect(result, isA<DigitalReceiptSent>());
+    final sent = result as DigitalReceiptSent;
+    expect(sent.deliveryId, 'rcpt-offline-20261229003-whatsapp');
+  });
+}

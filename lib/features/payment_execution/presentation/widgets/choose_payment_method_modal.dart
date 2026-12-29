@@ -137,7 +137,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
           _TenderOptionCard(
             key: const ValueKey<String>('tender-option-edc'),
             icon: LucideIcons.creditCard,
-            title: isCustomer ? 'Card (Tap or Insert)' : 'EDC Card (Chip or Tap)',
+            title: isCustomer ? 'Card' : 'EDC Card (Chip or Tap)',
             subtitle: edcSubtitle,
             enabled: edcEnabled,
             onTap: () => _handleSelect(TenderType.edcCard),

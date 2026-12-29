@@ -19,33 +19,46 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trailingAction = action;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            IconBadge(
-              icon: icon,
-              tone: IconBadgeTone.neutralSubtle,
-              size: IconBadgeSize.xl,
-              shape: IconBadgeShape.circle,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final content = Center(
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                IconBadge(
+                  icon: icon,
+                  tone: IconBadgeTone.neutralSubtle,
+                  size: IconBadgeSize.xl,
+                  shape: IconBadgeShape.circle,
+                ),
+                const SizedBox(height: Spacing.md),
+                Text(title, style: PosTypography.titleMd, textAlign: TextAlign.center),
+                const SizedBox(height: Spacing.xs),
+                Text(
+                  message,
+                  style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+                  textAlign: TextAlign.center,
+                ),
+                if (trailingAction != null) ...<Widget>[
+                  const SizedBox(height: Spacing.md),
+                  trailingAction,
+                ],
+              ],
             ),
-            const SizedBox(height: Spacing.md),
-            Text(title, style: PosTypography.titleMd, textAlign: TextAlign.center),
-            const SizedBox(height: Spacing.xs),
-            Text(
-              message,
-              style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            if (trailingAction != null) ...<Widget>[
-              const SizedBox(height: Spacing.md),
-              trailingAction,
-            ],
-          ],
-        ),
-      ),
+          ),
+        );
+        if (!constraints.hasBoundedHeight) {
+          return content;
+        }
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: content,
+          ),
+        );
+      },
     );
   }
 }

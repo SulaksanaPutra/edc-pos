@@ -1920,6 +1920,74 @@ void main() {
     );
     await _capture(tester, kQrisAuth, 'screenshots/payment/qris_execution_authorizing.png');
 
+    // 4c-2. Virtual Account waiting, error & authorizing
+    final kVa = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kVa,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: DynamicQrisExecutionScreen(
+            amountMinor: 108780,
+            remainingTtlMs: 296000,
+            canCheckStatus: true,
+            tenderType: TenderType.virtualAccount,
+            vaBank: 'BCA',
+            vaNumber: '8801 8876 5357 8173',
+            gatewayIntentId: 'gw-va-9921',
+            onCheckStatus: () {},
+            onGenerateNewQr: () {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kVa, 'screenshots/payment/virtual_account_waiting.png');
+
+    final kVaErr = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kVaErr,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: DynamicQrisExecutionScreen(
+            amountMinor: 108780,
+            remainingTtlMs: 0,
+            canCheckStatus: false,
+            tenderType: TenderType.virtualAccount,
+            gatewayIntentId: 'gw-va-9921',
+            errorMessage: 'Unable to generate a Virtual Account right now. Please try again.',
+            onCheckStatus: () {},
+            onGenerateNewQr: () {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kVaErr, 'screenshots/payment/virtual_account_error.png');
+
+    final kVaAuth = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kVaAuth,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: DynamicQrisExecutionScreen(
+            amountMinor: 108780,
+            remainingTtlMs: 300000,
+            canCheckStatus: false,
+            tenderType: TenderType.virtualAccount,
+            isAuthorizing: true,
+            gatewayIntentId: 'gw-va-9921',
+            onCheckStatus: () {},
+            onGenerateNewQr: () {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kVaAuth, 'screenshots/payment/virtual_account_authorizing.png');
+
     // 4d. EDC Card waiting & error
     final kEdc = GlobalKey();
     await tester.pumpWidget(
@@ -1957,6 +2025,25 @@ void main() {
       ),
     );
     await _capture(tester, kEdcErr, 'screenshots/payment/edc_card_error.png');
+
+    final kEdcDeclined = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kEdcDeclined,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: EdcCardExecutionScreen(
+            amountMinor: 108780,
+            phase: EdcCardPhase.waitingForCard,
+            idempotencyKey: 'idem-edc-0042',
+            terminalErrorMessage: 'DECLINED: INSUFFICIENT FUNDS',
+            onRetryWithIdempotencyKey: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(tester, kEdcDeclined, 'screenshots/payment/edc_card_declined.png');
 
     final kEdcRead = GlobalKey();
     await tester.pumpWidget(

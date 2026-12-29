@@ -33,6 +33,7 @@ screenshots/payment/cash_tender_active_input.png
 screenshots/payment/cash_tender_default.png
 screenshots/payment/choose_method_modal.png
 screenshots/payment/edc_card_authorizing.png
+screenshots/payment/edc_card_declined.png
 screenshots/payment/edc_card_error.png
 screenshots/payment/edc_card_multi_collision.png
 screenshots/payment/edc_card_offline_queued.png
@@ -47,6 +48,9 @@ screenshots/payment/split_compensation_reversed.png
 screenshots/payment/split_tender_default.png
 screenshots/payment/split_tender_focused.png
 screenshots/payment/unknown_timeout_recovery.png
+screenshots/payment/virtual_account_authorizing.png
+screenshots/payment/virtual_account_error.png
+screenshots/payment/virtual_account_waiting.png
 screenshots/receipt/offline_queue_modal.png
 screenshots/receipt/printer_fault_recovery.png
 screenshots/receipt/printer_switch_modal.png
