@@ -20,7 +20,7 @@ void main(List<String> args) {
   final categoryValuesRx = RegExp(r'\bCatalogCategory\.values\b');
   final categoryCaseRx = RegExp(r'\bCatalogCategory\.\w+\s*=>');
   final domainEntityCtorRx = RegExp(
-    r'(?<![A-Za-z0-9_.])(?:CatalogItem|Order|OrderLineItem|TransactionHistoryEntry)\s*\(',
+    r'(?<![A-Za-z0-9_.])(?:CatalogItem|Order|OrderLineItem|TransactionHistoryEntry|Booking|AppliedCoupon)\s*\(',
   );
   final mockIdentifierRx = RegExp(
     r'\b(?:dummy|mock|fixture|sample)[A-Za-z0-9_]*\b',

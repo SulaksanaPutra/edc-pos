@@ -519,6 +519,61 @@ class CartState {
       expectPass: true,
     );
 
+    // ARCH-09: test/ top-level taxonomy allowlist
+    await runCase(
+      name: 'ARCH-09 rejects unauthorized top-level directory in test/ (e.g. test/fakes/)',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {
+        'lib/main.dart': 'void main() {}',
+        'test/fakes/fake_booking_port.dart': 'class FakeBookingPort {}',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-09 allows standard test/ directories (unit, widget, features)',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {'lib/main.dart': 'void main() {}', 'test/unit/sample_test.dart': 'void main() {}'},
+      expectPass: true,
+    );
+
+    // ARCH-09: test/ top-level taxonomy allowlist
+    await runCase(
+      name: 'ARCH-09 rejects unauthorized top-level directory in test/ (e.g. test/fakes/)',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {
+        'lib/main.dart': 'void main() {}',
+        'test/fakes/fake_booking_port.dart': 'class FakeBookingPort {}',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-09 allows standard test/ directories (unit, widget, features)',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {'lib/main.dart': 'void main() {}', 'test/unit/sample_test.dart': 'void main() {}'},
+      expectPass: true,
+    );
+
+    // SEC-05: No hardcoded domain fixtures in production adapters
+    await runCase(
+      name: 'SEC-05 rejects hardcoded Booking/AppliedCoupon fixtures in production adapters',
+      verifier: 'verifications/tier1/security/verify_production_stub_scan.dart',
+      files: {
+        'lib/adapters/gateway/booking_bff_adapter.dart':
+            "final m = {'BK-1': const Booking(bookingCode: 'BK-1')};",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-05 allows simulated/sandbox adapters and non-hardcoded production adapters',
+      verifier: 'verifications/tier1/security/verify_production_stub_scan.dart',
+      files: {
+        'lib/adapters/gateway/booking_bff_adapter.dart': 'final b = Booking.fromJson(data);',
+        'lib/adapters/gateway/sandbox_booking_adapter.dart':
+            "final m = {'BK-1': const Booking(bookingCode: 'BK-1')};",
+      },
+      expectPass: true,
+    );
+
     // UI-15: No hardcoded dynamic data in presentation layer
     await runCase(
       name:

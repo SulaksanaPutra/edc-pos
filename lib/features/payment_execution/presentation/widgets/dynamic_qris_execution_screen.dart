@@ -116,36 +116,17 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                 ),
                 const SizedBox(height: Spacing.md),
-                if (_isVirtualAccount)
-                  InsetContainer(
-                    key: const ValueKey<String>('va-details-box'),
-                    hasBorder: true,
-                    tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
-                    child: _buildCredentialContent(
-                      context,
-                      payload: payload,
-                      number: number,
-                      bank: bank,
-                    ),
-                  )
-                else
-                  Center(
-                    child: SizedBox(
-                      width: 248,
-                      height: 248,
-                      child: InsetContainer(
-                        key: const ValueKey<String>('qris-canvas-box'),
-                        hasBorder: true,
-                        tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
-                        child: _buildCredentialContent(
-                          context,
-                          payload: payload,
-                          number: number,
-                          bank: bank,
-                        ),
-                      ),
-                    ),
+                InsetContainer(
+                  key: ValueKey<String>(_isVirtualAccount ? 'va-details-box' : 'qris-canvas-box'),
+                  hasBorder: true,
+                  tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
+                  child: _buildCredentialContent(
+                    context,
+                    payload: payload,
+                    number: number,
+                    bank: bank,
                   ),
+                ),
                 if (!_isExpired && activeError != null && activeError.isNotEmpty) ...<Widget>[
                   const SizedBox(height: Spacing.md),
                   CalloutBanner(
@@ -205,9 +186,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         liveRegion: true,
         child: Center(
           child: Padding(
-            padding: _isVirtualAccount
-                ? const EdgeInsets.symmetric(vertical: Spacing.lg)
-                : EdgeInsets.zero,
+            padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -242,9 +221,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
       return Center(
         key: const ValueKey<String>('qris-authorizing-spinner'),
         child: Padding(
-          padding: _isVirtualAccount
-              ? const EdgeInsets.symmetric(vertical: Spacing.lg)
-              : EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -270,9 +247,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
       return Center(
         key: const ValueKey<String>('qris-awaiting-gateway'),
         child: Padding(
-          padding: _isVirtualAccount
-              ? const EdgeInsets.symmetric(vertical: Spacing.lg)
-              : EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -303,7 +278,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         key: const ValueKey<String>('qris-dynamic-qr-canvas'),
         data: payload ?? '',
         qrSize: 184,
-        quietZonePadding: Spacing.md,
+        quietZonePadding: Spacing.sm,
         semanticLabel: 'Dynamic QRIS code for ${payload ?? ''}',
       ),
     );

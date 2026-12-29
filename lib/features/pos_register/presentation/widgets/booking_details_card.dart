@@ -2,33 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
-import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/entities/booking.dart';
 
 class BookingDetailsCard extends StatelessWidget {
   const BookingDetailsCard({required this.booking, super.key});
 
-  final VenueBooking booking;
-
-  StatusTone _statusTone(BookingStatus status) {
-    return switch (status) {
-      BookingStatus.paid || BookingStatus.checkedIn => StatusTone.ready,
-      BookingStatus.depositPaid || BookingStatus.pendingPayment => StatusTone.warning,
-      BookingStatus.cancelled || BookingStatus.expired => StatusTone.critical,
-    };
-  }
-
-  String _statusLabel(BookingStatus status) {
-    return switch (status) {
-      BookingStatus.pendingPayment => 'Pay at Door',
-      BookingStatus.depositPaid => 'Deposit Paid',
-      BookingStatus.paid => 'Paid',
-      BookingStatus.checkedIn => 'Checked In',
-      BookingStatus.cancelled => 'Cancelled',
-      BookingStatus.expired => 'Expired',
-    };
-  }
+  final Booking booking;
 
   @override
   Widget build(BuildContext context) {
@@ -39,30 +18,24 @@ class BookingDetailsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      booking.guestName,
-                      style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: Spacing.xxs),
-                    Text(
-                      '${booking.tableLabel} · ${booking.partySize} guests',
-                      style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
+              Text(
+                booking.guestName,
+                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(width: Spacing.sm),
-              StatusPill(label: _statusLabel(booking.status), tone: _statusTone(booking.status)),
+              if (booking.notes case final String note when note.trim().isNotEmpty) ...<Widget>[
+                const SizedBox(height: Spacing.xxs),
+                Text(
+                  note,
+                  style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: Spacing.sm),
@@ -73,15 +46,11 @@ class BookingDetailsCard extends StatelessWidget {
             const SizedBox(height: Spacing.xs),
             _MetaRow(label: 'Arrival Time', value: timeLabel),
           ],
-          if (booking.affiliateName case final String affiliate) ...<Widget>[
-            const SizedBox(height: Spacing.xs),
-            _MetaRow(label: 'Referred By', value: affiliate),
-          ],
           if (booking.totalAmountMinor > 0) ...<Widget>[
             const SizedBox(height: Spacing.sm),
             const Divider(height: 1, color: PosColors.outlineVariant),
             const SizedBox(height: Spacing.sm),
-            _AmountRow(label: 'Table Total', amountMinor: booking.totalAmountMinor),
+            _AmountRow(label: 'Total', amountMinor: booking.totalAmountMinor),
             if (booking.paidAmountMinor > 0) ...<Widget>[
               const SizedBox(height: Spacing.xs),
               _AmountRow(label: 'Deposit Paid', amountMinor: booking.paidAmountMinor),

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/features/pos_register/application/cart_held_order_service.dart';
 import 'package:pos/features/pos_register/application/cart_order_builder.dart';
@@ -279,7 +279,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     AppliedCoupon? appliedCoupon,
     bool clearAppliedCoupon = false,
     bool clearCouponErrorMessage = false,
-    VenueBooking? activeBooking,
+    Booking? activeBooking,
     bool clearActiveBooking = false,
     int? mdrBasisPoints,
   }) {

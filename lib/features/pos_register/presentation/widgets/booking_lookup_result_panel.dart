@@ -4,7 +4,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_details_card.dart';
@@ -20,7 +20,7 @@ class BookingLookupResultPanel extends StatelessWidget {
     super.key,
   });
 
-  final VenueBooking booking;
+  final Booking booking;
   final BookingLookupState state;
   final VoidCallback onProceedToPayment;
   final VoidCallback onConfirmFreeCheckIn;
@@ -40,7 +40,7 @@ class BookingLookupResultPanel extends StatelessWidget {
             key: const ValueKey<String>('booking-checked-in-banner'),
             tone: CalloutTone.success,
             title: 'Checked In',
-            message: '${booking.guestName} · ${booking.tableLabel} (${booking.partySize} guests)',
+            message: '${booking.guestName} · ${booking.bookingCode}',
             isLiveRegion: true,
           ),
           const SizedBox(height: Spacing.md),
@@ -53,7 +53,6 @@ class BookingLookupResultPanel extends StatelessWidget {
           PrimaryButton(
             key: const ValueKey<String>('booking-proceed-payment-btn'),
             label: 'Proceed to Payment',
-            leadingIcon: LucideIcons.creditCard,
             onPressed: onProceedToPayment,
           ),
           const SizedBox(height: Spacing.sm),

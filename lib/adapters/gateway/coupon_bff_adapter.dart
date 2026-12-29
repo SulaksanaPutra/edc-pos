@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
-import 'package:pos/domain/enums/coupon_discount_type.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/ports/coupon_port.dart';
 
@@ -8,35 +7,6 @@ final class CouponBffAdapter implements CouponPort {
   CouponBffAdapter({Dio? dio}) : _dio = dio;
 
   final Dio? _dio;
-
-  static const Map<String, AppliedCoupon> _offlineFallbackCoupons = <String, AppliedCoupon>{
-    'MEMBER10': AppliedCoupon(
-      code: 'MEMBER10',
-      label: 'Member 10% off',
-      discountType: CouponDiscountType.percentage,
-      discountValue: 1000,
-    ),
-    'WELCOME15': AppliedCoupon(
-      code: 'WELCOME15',
-      label: 'Welcome 15% off',
-      discountType: CouponDiscountType.percentage,
-      discountValue: 1500,
-      minSubtotalMinor: 50000,
-    ),
-    'HEMAT10K': AppliedCoupon(
-      code: 'HEMAT10K',
-      label: 'Rp 10.000 off',
-      discountType: CouponDiscountType.fixed,
-      discountValue: 10000,
-      minSubtotalMinor: 50000,
-    ),
-    'KOPI20': AppliedCoupon(
-      code: 'KOPI20',
-      label: 'Coffee Promo 20% off',
-      discountType: CouponDiscountType.percentage,
-      discountValue: 2000,
-    ),
-  };
 
   @override
   Future<CouponValidationResult> validateCoupon({
@@ -50,7 +20,9 @@ final class CouponBffAdapter implements CouponPort {
 
     final dio = _dio;
     if (dio == null) {
-      return _validateOffline(normalized, subtotalMinor);
+      return const CouponValidationFailure(
+        'Coupon service is unavailable. Please connect to the server.',
+      );
     }
 
     try {
@@ -93,7 +65,7 @@ final class CouponBffAdapter implements CouponPort {
   Future<List<AppliedCoupon>> getActiveCoupons() async {
     final dio = _dio;
     if (dio == null) {
-      return _offlineFallbackCoupons.values.toList(growable: false);
+      return const <AppliedCoupon>[];
     }
     try {
       final response = await dio.get<List<Object?>>('/v1/coupons');
@@ -113,21 +85,5 @@ final class CouponBffAdapter implements CouponPort {
     } on FormatException {
       return const <AppliedCoupon>[];
     }
-  }
-
-  CouponValidationResult _validateOffline(String normalized, int subtotalMinor) {
-    if (normalized == 'EXPIRED') {
-      return const CouponValidationFailure('This coupon code has expired.');
-    }
-    final coupon = _offlineFallbackCoupons[normalized];
-    if (coupon == null) {
-      return const CouponValidationFailure('Coupon code not found. Please check and try again.');
-    }
-    if (subtotalMinor < coupon.minSubtotalMinor) {
-      return CouponValidationFailure(
-        'Minimum order ${IdrFormatter.format(coupon.minSubtotalMinor)} required for ${coupon.code}.',
-      );
-    }
-    return CouponValidationSuccess(coupon);
   }
 }

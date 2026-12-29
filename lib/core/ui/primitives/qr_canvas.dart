@@ -73,11 +73,7 @@ class QrCanvas extends StatelessWidget {
       label: resolvedSemanticLabel,
       child: DecoratedBox(
         key: const ValueKey<String>('pos-qr-quiet-zone'),
-        decoration: BoxDecoration(
-          color: PosColors.surfaceContainer,
-          borderRadius: Radii.cardRadius,
-          border: Border.all(color: PosColors.outlineVariant),
-        ),
+        decoration: const BoxDecoration(color: PosColors.surface, borderRadius: Radii.cardRadius),
         child: Padding(
           padding: EdgeInsets.all(resolvedQuietZone),
           child: SizedBox(
@@ -90,7 +86,7 @@ class QrCanvas extends StatelessWidget {
                   data: data,
                   size: resolvedSize,
                   padding: EdgeInsets.zero,
-                  backgroundColor: PosColors.surfaceContainer,
+                  backgroundColor: PosColors.surface,
                   errorCorrectionLevel: errorLevel,
                   eyeStyle: const QrEyeStyle(
                     eyeShape: QrEyeShape.square,
@@ -105,7 +101,7 @@ class QrCanvas extends StatelessWidget {
                   DecoratedBox(
                     key: const ValueKey<String>('pos-qr-shield-badge'),
                     decoration: BoxDecoration(
-                      color: PosColors.surfaceContainer,
+                      color: PosColors.surface,
                       borderRadius: Radii.smRadius,
                       border: Border.all(color: PosColors.outlineVariant),
                     ),
@@ -123,7 +119,7 @@ class QrCanvas extends StatelessWidget {
                     child: DecoratedBox(
                       key: const ValueKey<String>('pos-qr-expired-overlay'),
                       decoration: BoxDecoration(
-                        color: PosColors.surfaceContainer.withValues(alpha: 0.92),
+                        color: PosColors.surface.withValues(alpha: 0.92),
                         borderRadius: Radii.smRadius,
                       ),
                       child: Column(

@@ -1,66 +1,19 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:dio/dio.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
-import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_check_in_session.dart';
 import 'package:pos/ports/booking_port.dart';
 
 final class BookingBffAdapter implements BookingPort {
-  BookingBffAdapter({Dio? dio}) : _dio = dio;
+  BookingBffAdapter({Dio? dio, Dio? sessionDio}) : _dio = dio, _sessionDio = sessionDio ?? dio;
 
   final Dio? _dio;
-
-  final Map<String, VenueBooking> _offlineBookings = <String, VenueBooking>{
-    'VIP-101': const VenueBooking(
-      bookingCode: 'VIP-101',
-      guestName: 'Raka Pratama',
-      tableLabel: 'VIP Sofa 01',
-      partySize: 6,
-      totalAmountMinor: 3000000,
-      paidAmountMinor: 1500000,
-      remainingBalanceMinor: 1500000,
-      status: BookingStatus.depositPaid,
-      affiliateCode: 'AFF-BALI01',
-      affiliateName: 'Made Surya',
-      scheduledTimeLabel: '21:00 WITA',
-      notes: 'Includes 1 welcome bottle',
-    ),
-    'TBL-202': const VenueBooking(
-      bookingCode: 'TBL-202',
-      guestName: 'Nadia Putri',
-      tableLabel: 'Poolside Daybed B-04',
-      partySize: 4,
-      totalAmountMinor: 2000000,
-      paidAmountMinor: 0,
-      remainingBalanceMinor: 2000000,
-      status: BookingStatus.pendingPayment,
-      affiliateCode: 'AFF-CANGGU',
-      affiliateName: 'Dewa Mahendra',
-      scheduledTimeLabel: '19:30 WITA',
-    ),
-    'GL-888': const VenueBooking(
-      bookingCode: 'GL-888',
-      guestName: 'Kevin Wijaya',
-      tableLabel: 'Guest List Entry',
-      partySize: 2,
-      totalAmountMinor: 0,
-      paidAmountMinor: 0,
-      remainingBalanceMinor: 0,
-      status: BookingStatus.paid,
-      affiliateCode: 'AFF-BALI01',
-      affiliateName: 'Made Surya',
-      scheduledTimeLabel: '22:00 WITA',
-    ),
-    'USED-001': const VenueBooking(
-      bookingCode: 'USED-001',
-      guestName: 'Sinta Dewi',
-      tableLabel: 'VIP Table 03',
-      partySize: 4,
-      totalAmountMinor: 2500000,
-      paidAmountMinor: 2500000,
-      remainingBalanceMinor: 0,
-      status: BookingStatus.checkedIn,
-      scheduledTimeLabel: '20:00 WITA',
-    ),
-  };
+  final Dio? _sessionDio;
+  final Random _random = Random.secure();
+  int _offlineSessionCounter = 0;
 
   static String normalizeCode(String rawInput) {
     final trimmed = rawInput.trim();
@@ -85,15 +38,146 @@ final class BookingBffAdapter implements BookingPort {
   }
 
   @override
+  Future<BookingCheckInSession> createCheckInSession({required String terminalId}) async {
+    final resolvedTerminal = terminalId.trim().isEmpty ? 'POS-TERM-01' : terminalId.trim();
+    final sessionDio = _sessionDio;
+    if (sessionDio != null) {
+      try {
+        final response = await sessionDio.post<Map<String, Object?>>(
+          '/v1/bookings/sessions',
+          data: <String, Object?>{'terminalId': resolvedTerminal},
+        );
+        final data = response.data;
+        if (data != null) {
+          return BookingCheckInSession.fromJson(data);
+        }
+      } on DioException {
+        return _createOfflineSession(resolvedTerminal);
+      } on FormatException {
+        return _createOfflineSession(resolvedTerminal);
+      }
+    }
+    return _createOfflineSession(resolvedTerminal);
+  }
+
+  BookingCheckInSession _createOfflineSession(String terminalId) {
+    _offlineSessionCounter += 1;
+    final suffix = _offlineSessionCounter.toString().padLeft(4, '0');
+    final idSalt = _randomHex(6);
+    final sessionId = 'CHK-$suffix-$idSalt';
+    final issuedAtServerMs = DateTime.now().millisecondsSinceEpoch;
+    final expiresAtServerMs = issuedAtServerMs + 60000;
+    final nonce = _randomHex(12);
+    final watermark = _computeOfflineWatermark('$sessionId|$terminalId|$issuedAtServerMs|$nonce');
+    return BookingCheckInSession(
+      sessionId: sessionId,
+      terminalId: terminalId,
+      qrPayload: 'CHECKIN:$sessionId:$terminalId:$issuedAtServerMs:$nonce:$watermark',
+      issuedAtServerMs: issuedAtServerMs,
+      expiresAtServerMs: expiresAtServerMs,
+      watermark: watermark,
+    );
+  }
+
+  String _randomHex(int length) {
+    const hexChars = '0123456789ABCDEF';
+    final buffer = StringBuffer();
+    for (var i = 0; i < length; i += 1) {
+      buffer.write(hexChars[_random.nextInt(16)]);
+    }
+    return buffer.toString();
+  }
+
+  String _computeOfflineWatermark(String input) {
+    var hashA = 0x811C9DC5;
+    var hashB = 0x9E3779B9;
+    for (final unit in utf8.encode(input)) {
+      hashA = ((hashA ^ unit) * 0x01000193) & 0xFFFFFFFF;
+      hashB = ((hashB ^ (unit * 31)) * 0x85EBCA6B) & 0xFFFFFFFF;
+    }
+    return '${hashA.toRadixString(16).padLeft(8, '0')}${hashB.toRadixString(16).padLeft(8, '0')}'
+        .toUpperCase();
+  }
+
+  @override
+  Stream<Booking> watchCheckInSession({required String sessionId}) async* {
+    final sessionDio = _sessionDio;
+    if (sessionDio == null) {
+      return;
+    }
+    final cancelToken = CancelToken();
+    try {
+      final response = await sessionDio.get<ResponseBody>(
+        '/v1/bookings/sessions/${Uri.encodeComponent(sessionId)}/stream',
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: ResponseType.stream,
+          receiveTimeout: const Duration(minutes: 10),
+          headers: const <String, Object?>{'Accept': 'text/event-stream'},
+        ),
+      );
+      final body = response.data;
+      if (body == null) {
+        return;
+      }
+      final lines = body.stream
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter());
+
+      await for (final line in lines) {
+        if (!line.startsWith('data:')) {
+          continue;
+        }
+        final rawPayload = line.substring(5).trim();
+        if (rawPayload.isEmpty) {
+          continue;
+        }
+        final booking = _decodeClaimedBooking(rawPayload);
+        if (booking != null) {
+          yield booking;
+          return;
+        }
+      }
+    } on DioException {
+      return;
+    } finally {
+      if (!cancelToken.isCancelled) {
+        cancelToken.cancel('closed');
+      }
+    }
+  }
+
+  Booking? _decodeClaimedBooking(String rawJson) {
+    try {
+      final decoded = jsonDecode(rawJson);
+      if (decoded is Map<String, Object?>) {
+        final nested = decoded['booking'];
+        if (nested is Map<String, Object?>) {
+          return Booking.fromJson(nested);
+        }
+        if (decoded['bookingCode'] is String) {
+          return Booking.fromJson(decoded);
+        }
+      }
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  @override
   Future<BookingLookupResult> lookupBooking({required String code}) async {
     final normalized = normalizeCode(code);
     if (normalized.isEmpty) {
-      return const BookingLookupFailure('Enter a booking code or scan a QR pass.');
+      return const BookingLookupFailure('Enter a booking code to look up your reservation.');
     }
 
     final dio = _dio;
     if (dio == null) {
-      return _lookupOffline(normalized);
+      return const BookingLookupFailure(
+        'Booking service is unavailable. Please connect to the server.',
+      );
     }
 
     try {
@@ -104,7 +188,7 @@ final class BookingBffAdapter implements BookingPort {
       if (data == null) {
         return const BookingLookupFailure('Could not load booking details. Please try again.');
       }
-      return BookingLookupSuccess(VenueBooking.fromJson(data));
+      return BookingLookupSuccess(Booking.fromJson(data));
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {
@@ -137,7 +221,9 @@ final class BookingBffAdapter implements BookingPort {
 
     final dio = _dio;
     if (dio == null) {
-      return _confirmCheckInOffline(normalized);
+      return const BookingCheckInFailure(
+        'Booking service is unavailable. Please connect to the server.',
+      );
     }
 
     try {
@@ -149,7 +235,7 @@ final class BookingBffAdapter implements BookingPort {
       if (data == null) {
         return const BookingCheckInFailure('Could not confirm check-in. Please try again.');
       }
-      return BookingCheckInSuccess(VenueBooking.fromJson(data));
+      return BookingCheckInSuccess(Booking.fromJson(data));
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {
@@ -168,33 +254,5 @@ final class BookingBffAdapter implements BookingPort {
     } on FormatException {
       return const BookingCheckInFailure('Check-in response could not be read. Please try again.');
     }
-  }
-
-  BookingLookupResult _lookupOffline(String normalized) {
-    final booking = _offlineBookings[normalized];
-    if (booking == null) {
-      return BookingLookupFailure('Booking "$normalized" was not found.');
-    }
-    return BookingLookupSuccess(booking);
-  }
-
-  BookingCheckInResult _confirmCheckInOffline(String normalized) {
-    final existing = _offlineBookings[normalized];
-    if (existing == null) {
-      return BookingCheckInFailure('Booking "$normalized" was not found.');
-    }
-    if (existing.status == BookingStatus.checkedIn) {
-      return const BookingCheckInFailure('This booking has already been checked in.');
-    }
-    if (!existing.status.canCheckIn) {
-      return const BookingCheckInFailure('This booking can no longer be checked in.');
-    }
-    final updated = existing.copyWith(
-      status: BookingStatus.checkedIn,
-      paidAmountMinor: existing.totalAmountMinor,
-      remainingBalanceMinor: 0,
-    );
-    _offlineBookings[normalized] = updated;
-    return BookingCheckInSuccess(updated);
   }
 }

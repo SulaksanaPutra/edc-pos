@@ -21,6 +21,7 @@ import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
@@ -1104,6 +1105,31 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     }
   }
 
+  Future<void> _printBookingCheckInReceipt(Booking booking) async {
+    if (!widget.locator.isRegistered<ReceiptPrinterPort>()) {
+      return;
+    }
+    final printer = widget.locator<ReceiptPrinterPort>();
+    final config =
+        widget.coordinator.terminalConfig ??
+        (widget.locator.isRegistered<WalRepositoryPort>()
+            ? await widget.locator<WalRepositoryPort>().getTerminalConfig()
+            : null);
+    final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
+      booking: booking,
+      printCountBeforeIncrement: 0,
+      terminalConfig: config,
+    );
+    await printer.printReceipt(
+      ReceiptPrintRequest(
+        orderId: booking.bookingCode,
+        receiptNumber: '#${booking.bookingCode}',
+        contentLines: lines,
+        printCount: 0,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -1173,28 +1199,35 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
               ),
             ),
             onOpenBookingLookup: widget.locator.isRegistered<BookingPort>()
-                ? () => unawaited(
-                    BookingLookupModal.show(
-                      context: innerContext,
-                      bookingPort: widget.locator<BookingPort>(),
-                      onProceedToPayment: (booking) {
-                        final cartBloc = innerContext.read<CartBloc>()
-                          ..add(CartBookingApplied(booking));
-                        unawaited(
-                          cartBloc.stream
-                              .firstWhere(
-                                (state) => state.activeBooking?.bookingCode == booking.bookingCode,
-                              )
-                              .then((updatedCartState) {
-                                if (!innerContext.mounted) {
-                                  return;
-                                }
-                                _openChoosePaymentModal(innerContext, updatedCartState);
-                              }),
-                        );
-                      },
-                    ),
-                  )
+                ? () {
+                    final bookingPort = widget.locator<BookingPort>();
+                    unawaited(
+                      BookingLookupModal.show(
+                        context: innerContext,
+                        bookingPort: bookingPort,
+                        terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
+                        onCheckInCompleted: (booking) =>
+                            unawaited(_printBookingCheckInReceipt(booking)),
+                        onProceedToPayment: (booking) {
+                          final cartBloc = innerContext.read<CartBloc>()
+                            ..add(CartBookingApplied(booking));
+                          unawaited(
+                            cartBloc.stream
+                                .firstWhere(
+                                  (state) =>
+                                      state.activeBooking?.bookingCode == booking.bookingCode,
+                                )
+                                .then((updatedCartState) {
+                                  if (!innerContext.mounted) {
+                                    return;
+                                  }
+                                  _openChoosePaymentModal(innerContext, updatedCartState);
+                                }),
+                          );
+                        },
+                      ),
+                    );
+                  }
                 : null,
             onOpenHeldOrders: () => unawaited(
               HeldOrdersDrawer.show(context: innerContext, cartBloc: innerContext.read<CartBloc>()),

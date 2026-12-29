@@ -14,18 +14,21 @@ import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_check_in_session.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/product_category.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
@@ -72,21 +75,20 @@ import 'package:pos/features/payment_execution/presentation/widgets/edc_card_exe
 import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
+import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
-import 'package:pos/adapters/gateway/booking_bff_adapter.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
-import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
@@ -104,12 +106,50 @@ import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+
+final class _FakeBookingPort implements BookingPort {
+  @override
+  Future<BookingCheckInSession> createCheckInSession({required String terminalId}) async =>
+      const BookingCheckInSession(
+        sessionId: 'CHK-0001-QA',
+        terminalId: 'POS-TERM-01',
+        qrPayload: 'CHECKIN:CHK-0001-QA:POS-TERM-01:1700000000000:AABBCCDDEEFF:0123456789ABCDEF',
+        issuedAtServerMs: 1700000000000,
+        expiresAtServerMs: 1700000060000,
+        watermark: '0123456789ABCDEF',
+      );
+
+  @override
+  Stream<Booking> watchCheckInSession({required String sessionId}) =>
+      const Stream<Booking>.empty();
+
+  @override
+  Future<BookingLookupResult> lookupBooking({required String code}) async =>
+      const BookingLookupSuccess(
+        Booking(
+          bookingCode: 'BK-7F4K-9M2P',
+          guestName: 'Raka Pratama',
+          totalAmountMinor: 3000000,
+          paidAmountMinor: 1500000,
+          remainingBalanceMinor: 1500000,
+          status: BookingStatus.depositPaid,
+          scheduledTimeLabel: '21:00 WITA',
+        ),
+      );
+
+  @override
+  Future<BookingCheckInResult> confirmCheckIn({
+    required String bookingCode,
+    String? orderId,
+  }) async => const BookingCheckInFailure('Unused in screenshot test');
+}
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
 
@@ -1741,8 +1781,9 @@ void main() {
       );
 
       // 3i-b. Booking & Guest Pass Modal (default + found)
-      final bookingPort = BookingBffAdapter();
+      final bookingPort = _FakeBookingPort();
       final bookingCubitDefault = BookingLookupCubit(bookingPort: bookingPort);
+      await bookingCubitDefault.startSession();
       final kBookingDefault = GlobalKey();
       await tester.pumpWidget(
         _wrapScreen(
@@ -1751,7 +1792,7 @@ void main() {
             backgroundColor: PosColors.scrim,
             body: BlocProvider<BookingLookupCubit>.value(
               value: bookingCubitDefault,
-              child: BookingLookupModal(useMockViewfinder: true, onProceedToPayment: (_) {}),
+              child: BookingLookupModal(onProceedToPayment: (_) {}),
             ),
           ),
         ),
@@ -1765,7 +1806,7 @@ void main() {
       );
 
       final bookingCubitFound = BookingLookupCubit(bookingPort: bookingPort);
-      await bookingCubitFound.lookupCode('VIP-101');
+      await bookingCubitFound.lookupCode('BK-7F4K-9M2P');
       final kBookingFound = GlobalKey();
       await tester.pumpWidget(
         _wrapScreen(
@@ -1774,15 +1815,17 @@ void main() {
             backgroundColor: PosColors.scrim,
             body: BlocProvider<BookingLookupCubit>.value(
               value: bookingCubitFound,
-              child: BookingLookupModal(useMockViewfinder: true, onProceedToPayment: (_) {}),
+              child: BookingLookupModal(onProceedToPayment: (_) {}),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       await _capture(tester, kBookingFound, 'screenshots/register/booking_lookup_modal_found.png');
-      await bookingCubitDefault.close();
-      await bookingCubitFound.close();
+      await tester.runAsync(() async {
+        await bookingCubitDefault.close();
+        await bookingCubitFound.close();
+      });
 
       // 3j. Cashier Session Popover
       final kSessionPop = GlobalKey();

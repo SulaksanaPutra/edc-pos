@@ -1,22 +1,142 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/gateway/booking_bff_adapter.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_check_in_session.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
 import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
+import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
+
+final class _MockHttpClientAdapter implements HttpClientAdapter {
+  _MockHttpClientAdapter(this._handler);
+
+  final Future<ResponseBody> Function(RequestOptions options) _handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => _handler(options);
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ResponseBody _jsonResponse(Map<String, Object?> body, {int statusCode = 200}) {
+  return ResponseBody.fromString(
+    jsonEncode(body),
+    statusCode,
+    headers: const <String, List<String>>{
+      Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+    },
+  );
+}
+
+final class _FakeBookingPort implements BookingPort {
+  final BookingBffAdapter _sessionGenerator = BookingBffAdapter();
+  final StreamController<Booking> _claimController = StreamController<Booking>.broadcast();
+  final Map<String, Booking> _bookings = <String, Booking>{
+    'BK-7F4K-9M2P': const Booking(
+      bookingCode: 'BK-7F4K-9M2P',
+      guestName: 'Raka Pratama',
+      totalAmountMinor: 3000000,
+      paidAmountMinor: 1500000,
+      remainingBalanceMinor: 1500000,
+      status: BookingStatus.depositPaid,
+      scheduledTimeLabel: '21:00 WITA',
+      notes: 'Deposit paid online',
+    ),
+    'BK-3R8N-5W6Q': const Booking(
+      bookingCode: 'BK-3R8N-5W6Q',
+      guestName: 'Nadia Putri',
+      totalAmountMinor: 2000000,
+      paidAmountMinor: 0,
+      remainingBalanceMinor: 2000000,
+      status: BookingStatus.pendingPayment,
+      scheduledTimeLabel: '19:30 WITA',
+    ),
+    'BK-9D2V-4H7T': const Booking(
+      bookingCode: 'BK-9D2V-4H7T',
+      guestName: 'Kevin Wijaya',
+      totalAmountMinor: 0,
+      paidAmountMinor: 0,
+      remainingBalanceMinor: 0,
+      status: BookingStatus.paid,
+      scheduledTimeLabel: '22:00 WITA',
+    ),
+    'BK-6X5L-8C3J': const Booking(
+      bookingCode: 'BK-6X5L-8C3J',
+      guestName: 'Sinta Dewi',
+      totalAmountMinor: 2500000,
+      paidAmountMinor: 2500000,
+      remainingBalanceMinor: 0,
+      status: BookingStatus.checkedIn,
+      scheduledTimeLabel: '20:00 WITA',
+    ),
+  };
+
+  void simulatePhoneClaim(Booking booking) {
+    _claimController.add(booking);
+  }
+
+  Future<void> dispose() => _claimController.close();
+
+  @override
+  Future<BookingCheckInSession> createCheckInSession({required String terminalId}) =>
+      _sessionGenerator.createCheckInSession(terminalId: terminalId);
+
+  @override
+  Stream<Booking> watchCheckInSession({required String sessionId}) => _claimController.stream;
+
+  @override
+  Future<BookingLookupResult> lookupBooking({required String code}) async {
+    final normalized = BookingBffAdapter.normalizeCode(code);
+    final booking = _bookings[normalized];
+    if (booking == null) {
+      return BookingLookupFailure('Booking "$normalized" was not found.');
+    }
+    return BookingLookupSuccess(booking);
+  }
+
+  @override
+  Future<BookingCheckInResult> confirmCheckIn({
+    required String bookingCode,
+    String? orderId,
+  }) async {
+    final normalized = BookingBffAdapter.normalizeCode(bookingCode);
+    final existing = _bookings[normalized];
+    if (existing == null) {
+      return BookingCheckInFailure('Booking "$normalized" was not found.');
+    }
+    if (existing.status == BookingStatus.checkedIn) {
+      return const BookingCheckInFailure('This booking has already been checked in.');
+    }
+    final updated = existing.copyWith(
+      status: BookingStatus.checkedIn,
+      paidAmountMinor: existing.totalAmountMinor,
+      remainingBalanceMinor: 0,
+    );
+    _bookings[normalized] = updated;
+    return BookingCheckInSuccess(updated);
+  }
+}
 
 class _InMemoryHeldOrderRepository implements HeldOrderRepositoryPort {
   @override
@@ -52,35 +172,102 @@ class _InMemoryHeldOrderRepository implements HeldOrderRepositoryPort {
 void main() {
   group('BookingBffAdapter', () {
     test('normalizes plain codes, BOOKING: prefix, and booking URLs', () {
-      expect(BookingBffAdapter.normalizeCode('  vip-101 '), 'VIP-101');
-      expect(BookingBffAdapter.normalizeCode('BOOKING:tbl-202'), 'TBL-202');
-      expect(BookingBffAdapter.normalizeCode('https://venue.app/b/gl-888'), 'GL-888');
-      expect(BookingBffAdapter.normalizeCode('https://venue.app/checkin?code=vip-101'), 'VIP-101');
+      expect(BookingBffAdapter.normalizeCode('  bk-7f4k-9m2p '), 'BK-7F4K-9M2P');
+      expect(BookingBffAdapter.normalizeCode('BOOKING:bk-3r8n-5w6q'), 'BK-3R8N-5W6Q');
+      expect(BookingBffAdapter.normalizeCode('https://venue.app/b/bk-9d2v-4h7t'), 'BK-9D2V-4H7T');
+      expect(
+        BookingBffAdapter.normalizeCode('https://venue.app/checkin?code=bk-7f4k-9m2p'),
+        'BK-7F4K-9M2P',
+      );
     });
 
-    test('resolves offline demo bookings and confirms check-in', () async {
+    test('creates one-time offline check-in sessions and resolves demo bookings', () async {
       final adapter = BookingBffAdapter();
 
-      final depositResult = await adapter.lookupBooking(code: 'VIP-101');
+      final session = await adapter.createCheckInSession(terminalId: 'POS-DOOR-01');
+      expect(session.sessionId, matches(RegExp(r'^CHK-0001-[0-9A-F]{6}$')));
+      expect(session.terminalId, 'POS-DOOR-01');
+      expect(session.issuedAtServerMs, greaterThan(0));
+      expect(session.expiresAtServerMs, greaterThan(session.issuedAtServerMs));
+      expect(session.watermark, matches(RegExp(r'^[0-9A-F]{16}$')));
+      expect(
+        session.qrPayload,
+        'CHECKIN:${session.sessionId}:POS-DOOR-01:${session.issuedAtServerMs}:'
+        '${session.qrPayload.split(':')[4]}:${session.watermark}',
+      );
+
+      final refreshed = await adapter.createCheckInSession(terminalId: 'POS-DOOR-01');
+      expect(refreshed.sessionId, matches(RegExp(r'^CHK-0002-[0-9A-F]{6}$')));
+      expect(refreshed.qrPayload, isNot(session.qrPayload));
+      expect(refreshed.watermark, isNot(session.watermark));
+
+      final unavailableLookup = await adapter.lookupBooking(code: 'BK-7F4K-9M2P');
+      expect(unavailableLookup, isA<BookingLookupFailure>());
+
+      final unavailableCheckIn = await adapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
+      expect(unavailableCheckIn, isA<BookingCheckInFailure>());
+
+      var checkedIn = false;
+      final dio = Dio(BaseOptions(baseUrl: 'https://bff.test'))
+        ..httpClientAdapter = _MockHttpClientAdapter((options) async {
+          if (options.path == '/v1/bookings/BK-7F4K-9M2P') {
+            return _jsonResponse(<String, Object?>{
+              'bookingCode': 'BK-7F4K-9M2P',
+              'guestName': 'Raka Pratama',
+              'totalAmountMinor': 3000000,
+              'paidAmountMinor': 1500000,
+              'remainingBalanceMinor': 1500000,
+              'status': 'deposit_paid',
+            });
+          }
+          if (options.path == '/v1/bookings/BK-9D2V-4H7T') {
+            return _jsonResponse(<String, Object?>{
+              'bookingCode': 'BK-9D2V-4H7T',
+              'guestName': 'Kevin Wijaya',
+              'totalAmountMinor': 0,
+              'paidAmountMinor': 0,
+              'remainingBalanceMinor': 0,
+              'status': 'paid',
+            });
+          }
+          if (options.path == '/v1/bookings/BK-9D2V-4H7T/check-in') {
+            if (checkedIn) {
+              return _jsonResponse(<String, Object?>{}, statusCode: 409);
+            }
+            checkedIn = true;
+            return _jsonResponse(<String, Object?>{
+              'bookingCode': 'BK-9D2V-4H7T',
+              'guestName': 'Kevin Wijaya',
+              'totalAmountMinor': 0,
+              'paidAmountMinor': 0,
+              'remainingBalanceMinor': 0,
+              'status': 'checked_in',
+            });
+          }
+          return _jsonResponse(<String, Object?>{}, statusCode: 404);
+        });
+
+      final bffAdapter = BookingBffAdapter(dio: dio);
+      final depositResult = await bffAdapter.lookupBooking(code: 'BK-7F4K-9M2P');
       expect(depositResult, isA<BookingLookupSuccess>());
       final vip = (depositResult as BookingLookupSuccess).booking;
       expect(vip.remainingBalanceMinor, 1500000);
       expect(vip.hasBalanceDue, isTrue);
 
-      final guestListResult = await adapter.lookupBooking(code: 'GL-888');
+      final guestListResult = await bffAdapter.lookupBooking(code: 'BK-9D2V-4H7T');
       expect(guestListResult, isA<BookingLookupSuccess>());
       final gl = (guestListResult as BookingLookupSuccess).booking;
       expect(gl.remainingBalanceMinor, 0);
       expect(gl.isReadyForFreeCheckIn, isTrue);
 
-      final checkInResult = await adapter.confirmCheckIn(bookingCode: 'GL-888');
+      final checkInResult = await bffAdapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
       expect(checkInResult, isA<BookingCheckInSuccess>());
       expect((checkInResult as BookingCheckInSuccess).booking.status, BookingStatus.checkedIn);
 
-      final duplicateCheckIn = await adapter.confirmCheckIn(bookingCode: 'GL-888');
+      final duplicateCheckIn = await bffAdapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
       expect(duplicateCheckIn, isA<BookingCheckInFailure>());
 
-      final missingResult = await adapter.lookupBooking(code: 'NOPE-999');
+      final missingResult = await bffAdapter.lookupBooking(code: 'NOPE-999');
       expect(missingResult, isA<BookingLookupFailure>());
     });
   });
@@ -95,11 +282,9 @@ void main() {
         operatorId: 'op-1',
       );
 
-      const booking = VenueBooking(
-        bookingCode: 'VIP-101',
+      const booking = Booking(
+        bookingCode: 'BK-7F4K-9M2P',
         guestName: 'Raka Pratama',
-        tableLabel: 'VIP Sofa 01',
-        partySize: 6,
         totalAmountMinor: 3000000,
         paidAmountMinor: 1500000,
         remainingBalanceMinor: 1500000,
@@ -111,7 +296,7 @@ void main() {
 
       expect(cartBloc.state.activeBooking, booking);
       expect(cartBloc.state.items, hasLength(1));
-      expect(cartBloc.state.items.first.sku, 'VIP-101');
+      expect(cartBloc.state.items.first.sku, 'BK-7F4K-9M2P');
       expect(cartBloc.state.items.first.unitPriceMinor, 1500000);
       expect(cartBloc.state.subtotalMinor, 1500000);
 
@@ -125,22 +310,23 @@ void main() {
     });
   });
 
-  group('BookingLookupModal', () {
+  group('BookingLookupModal (POS Displays One-Time QR)', () {
     Widget buildModal({
       required BookingPort port,
-      required ValueChanged<VenueBooking> onProceedToPayment,
-      ValueChanged<VenueBooking>? onCheckInCompleted,
-      Stream<String>? simulatedScanStream,
+      required ValueChanged<Booking> onProceedToPayment,
+      ValueChanged<Booking>? onCheckInCompleted,
     }) {
       return MaterialApp(
         theme: PosTheme.light,
         home: Scaffold(
           body: BlocProvider<BookingLookupCubit>(
-            create: (_) => BookingLookupCubit(bookingPort: port),
+            create: (_) {
+              final cubit = BookingLookupCubit(bookingPort: port);
+              unawaited(cubit.startSession());
+              return cubit;
+            },
             child: Center(
               child: BookingLookupModal(
-                useMockViewfinder: true,
-                simulatedScanStream: simulatedScanStream,
                 onProceedToPayment: onProceedToPayment,
                 onCheckInCompleted: onCheckInCompleted,
               ),
@@ -150,44 +336,64 @@ void main() {
       );
     }
 
-    testWidgets('finds deposit-paid booking and triggers proceed to payment', (tester) async {
-      final port = BookingBffAdapter();
-      VenueBooking? selectedBooking;
+    testWidgets('displays one-time POS QR and auto-loads booking when guest phone claims it', (
+      tester,
+    ) async {
+      final port = _FakeBookingPort();
+      Booking? selectedBooking;
 
       await tester.pumpWidget(
         buildModal(port: port, onProceedToPayment: (booking) => selectedBooking = booking),
       );
+      await tester.pumpAndSettle();
 
-      await tester.enterText(find.byKey(const ValueKey<String>('booking-code-input')), 'VIP-101');
-      await tester.tap(find.byKey(const ValueKey<String>('booking-find-btn')));
+      expect(find.byKey(const ValueKey<String>('booking-pos-qr-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('booking-session-qr-code')), findsOneWidget);
+      expect(find.text('One-Time Check-In QR'), findsNothing);
+      expect(find.text('CHK-0001'), findsNothing);
+
+      final lookup = await port.lookupBooking(code: 'BK-7F4K-9M2P') as BookingLookupSuccess;
+      port.simulatePhoneClaim(lookup.booking);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey<String>('booking-details-card')), findsOneWidget);
+      expect(find.text('Booking Pass'), findsOneWidget);
       expect(find.text('Raka Pratama'), findsOneWidget);
+      expect(find.text('Total'), findsOneWidget);
+      expect(find.text('Table Total'), findsNothing);
+      expect(find.text('Referred By'), findsNothing);
       expect(find.byKey(const ValueKey<String>('booking-proceed-payment-btn')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey<String>('booking-proceed-payment-btn')));
       await tester.pumpAndSettle();
 
-      expect(selectedBooking?.bookingCode, 'VIP-101');
+      expect(selectedBooking?.bookingCode, 'BK-7F4K-9M2P');
       expect(selectedBooking?.remainingBalanceMinor, 1500000);
+
+      await port.dispose();
     });
 
-    testWidgets('checks in zero-balance guest list pass via simulated QR scan', (tester) async {
-      final port = BookingBffAdapter();
-      final scanController = StreamController<String>();
-      VenueBooking? checkedInBooking;
+    testWidgets('supports manual booking code fallback for zero-balance guest list check-in', (
+      tester,
+    ) async {
+      final port = _FakeBookingPort();
+      addTearDown(port.dispose);
+      Booking? checkedInBooking;
 
       await tester.pumpWidget(
         buildModal(
           port: port,
-          simulatedScanStream: scanController.stream,
           onProceedToPayment: (_) {},
           onCheckInCompleted: (booking) => checkedInBooking = booking,
         ),
       );
+      await tester.pumpAndSettle();
 
-      scanController.add('BOOKING:GL-888');
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('booking-code-input')),
+        'BK-9D2V-4H7T',
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('booking-find-btn')));
       await tester.pumpAndSettle();
 
       expect(find.text('Kevin Wijaya'), findsOneWidget);
@@ -197,16 +403,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey<String>('booking-checked-in-banner')), findsOneWidget);
-      expect(checkedInBooking?.bookingCode, 'GL-888');
+      expect(checkedInBooking?.bookingCode, 'BK-9D2V-4H7T');
       expect(checkedInBooking?.status, BookingStatus.checkedIn);
-
-      await scanController.close();
     });
 
-    testWidgets('shows warning banner when booking code is not found', (tester) async {
-      final port = BookingBffAdapter();
+    testWidgets('shows warning banner when manual booking code is not found', (tester) async {
+      final port = _FakeBookingPort();
+      addTearDown(port.dispose);
 
       await tester.pumpWidget(buildModal(port: port, onProceedToPayment: (_) {}));
+      await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(const ValueKey<String>('booking-code-input')), 'BAD-404');
       await tester.tap(find.byKey(const ValueKey<String>('booking-find-btn')));
@@ -215,22 +421,117 @@ void main() {
       expect(find.byKey(const ValueKey<String>('booking-lookup-error-banner')), findsOneWidget);
       expect(find.text('Booking "BAD-404" was not found.'), findsOneWidget);
     });
+
+    testWidgets('already checked-in pass shows info banner only and does not trigger check-in', (
+      tester,
+    ) async {
+      final port = _FakeBookingPort();
+      addTearDown(port.dispose);
+      var checkInCompletedCalls = 0;
+      var proceedToPaymentCalls = 0;
+
+      await tester.pumpWidget(
+        buildModal(
+          port: port,
+          onProceedToPayment: (_) => proceedToPaymentCalls += 1,
+          onCheckInCompleted: (_) => checkInCompletedCalls += 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('booking-code-input')),
+        'BK-6X5L-8C3J',
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('booking-find-btn')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey<String>('booking-inactive-banner')), findsOneWidget);
+      expect(find.text('Already Checked In'), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('booking-confirm-checkin-btn')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('booking-proceed-payment-btn')), findsNothing);
+      expect(checkInCompletedCalls, 0);
+      expect(proceedToPaymentCalls, 0);
+    });
+  });
+
+  group('ReceiptPrintFormatter.formatBookingCheckInLines', () {
+    test('formats check-in receipt lines for zero-balance booking pass', () {
+      const booking = Booking(
+        bookingCode: 'BK-9D2V-4H7T',
+        guestName: 'Kevin Wijaya',
+        totalAmountMinor: 0,
+        paidAmountMinor: 0,
+        remainingBalanceMinor: 0,
+        status: BookingStatus.checkedIn,
+        scheduledTimeLabel: '22:00 WITA',
+        notes: 'Front desk check-in',
+      );
+
+      final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
+        booking: booking,
+        printCountBeforeIncrement: 0,
+        timestamp: DateTime(2026, 12, 29, 21, 55),
+      );
+
+      expect(lines, contains('Check-In #BK-9D2V-4H7T | 21:55'));
+      expect(lines, contains('Guest | Kevin Wijaya'));
+      expect(lines, contains('Scheduled | 22:00 WITA'));
+      expect(lines, contains('Notes | Front desk check-in'));
+      expect(lines, contains('STATUS: CHECKED IN'));
+    });
   });
 
   group('BookingLookupCubit', () {
-    test('transitions cleanly through lookup and reset', () async {
-      final cubit = BookingLookupCubit(bookingPort: BookingBffAdapter());
+    test('creates one-time session, looks up code, and resets to a fresh session', () async {
+      final port = _FakeBookingPort();
+      final cubit = BookingLookupCubit(bookingPort: port);
       expect(cubit.state.phase, BookingLookupPhase.idle);
 
-      await cubit.lookupCode('TBL-202');
-      expect(cubit.state.phase, BookingLookupPhase.found);
-      expect(cubit.state.booking?.bookingCode, 'TBL-202');
+      await cubit.startSession();
+      final firstSession = cubit.state.session;
+      expect(firstSession, isNotNull);
+      expect(firstSession!.sessionId, startsWith('CHK-0001-'));
 
-      cubit.reset();
+      await cubit.lookupCode('BK-3R8N-5W6Q');
+      expect(cubit.state.phase, BookingLookupPhase.found);
+      expect(cubit.state.booking?.bookingCode, 'BK-3R8N-5W6Q');
+
+      await cubit.reset();
       expect(cubit.state.phase, BookingLookupPhase.idle);
       expect(cubit.state.booking, isNull);
+      final secondSession = cubit.state.session;
+      expect(secondSession, isNotNull);
+      expect(secondSession!.sessionId, startsWith('CHK-0002-'));
+      expect(secondSession.qrPayload, isNot(firstSession.qrPayload));
 
       await cubit.close();
+      await port.dispose();
+    });
+
+    test('auto-rotates QR session on refreshInterval and clears session after check-in', () async {
+      final port = _FakeBookingPort();
+      final cubit = BookingLookupCubit(
+        bookingPort: port,
+        refreshInterval: const Duration(milliseconds: 30),
+      );
+
+      await cubit.startSession();
+      final initialPayload = cubit.state.session?.qrPayload;
+      expect(initialPayload, isNotNull);
+
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      final rotatedPayload = cubit.state.session?.qrPayload;
+      expect(rotatedPayload, isNotNull);
+      expect(rotatedPayload, isNot(initialPayload));
+
+      await cubit.lookupCode('BK-9D2V-4H7T');
+      await cubit.confirmFreeCheckIn();
+      expect(cubit.state.phase, BookingLookupPhase.checkedIn);
+      expect(cubit.state.session, isNull);
+
+      await cubit.close();
+      await port.dispose();
     });
   });
 }

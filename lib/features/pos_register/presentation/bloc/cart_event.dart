@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 
 sealed class CartEvent extends Equatable {
@@ -105,7 +105,7 @@ final class CartCleared extends CartEvent {
 final class CartBookingApplied extends CartEvent {
   const CartBookingApplied(this.booking);
 
-  final VenueBooking booking;
+  final Booking booking;
 
   @override
   List<Object?> get props => <Object?>[booking];

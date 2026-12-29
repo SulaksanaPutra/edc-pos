@@ -1,7 +1,7 @@
 import 'package:pos/domain/entities/applied_coupon.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/entities/venue_booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
@@ -16,14 +16,15 @@ final class CartOrderBuilder {
   final String shiftId;
   final String operatorId;
 
-  CartLineItem buildBookingLineItem(VenueBooking booking) {
+  CartLineItem buildBookingLineItem(Booking booking) {
+    final note = booking.notes?.trim();
     return CartLineItem(
       id: uuid.v7(),
       sku: booking.bookingCode,
-      name: '${booking.tableLabel} (${booking.guestName})',
+      name: 'Booking ${booking.bookingCode} (${booking.guestName})',
       unitPriceMinor: booking.remainingBalanceMinor,
       quantity: 1,
-      customNote: 'Booking ${booking.bookingCode} · ${booking.partySize} guests',
+      customNote: (note != null && note.isNotEmpty) ? note : booking.scheduledTimeLabel,
     );
   }
 
