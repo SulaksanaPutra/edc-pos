@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 class SqliteReprovisionProgressDialog extends StatelessWidget {
@@ -71,13 +72,10 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
-                    ),
+                  const PosAnimatedIcon(
+                    LucideIcons.loaderCircle,
+                    color: PosColors.primary,
+                    loop: true,
                   ),
                   const SizedBox(width: Spacing.md),
                   Expanded(
@@ -144,19 +142,17 @@ class _ReprovisionStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leading = isDone
-        ? const Icon(
+        ? const PosAnimatedIcon(
             LucideIcons.circleCheck,
             size: PosIconSize.sm,
             color: PosColors.onSuccessContainer,
           )
         : isActive
-        ? const SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
-            ),
+        ? const PosAnimatedIcon(
+            LucideIcons.loaderCircle,
+            size: PosIconSize.xs,
+            color: PosColors.primary,
+            loop: true,
           )
         : const Icon(LucideIcons.circle, size: PosIconSize.sm, color: PosColors.outline);
 

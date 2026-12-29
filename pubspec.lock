@@ -655,6 +655,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.2"
+  not_static_icons:
+    dependency: "direct main"
+    description:
+      name: not_static_icons
+      sha256: c13c0733092fcfe2afe541bfc053dbde26bbc30d7df46d67189efa4c5dfbae36
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.59.0"
   package_config:
     dependency: transitive
     description:

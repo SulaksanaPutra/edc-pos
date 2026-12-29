@@ -4,6 +4,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/qr_canvas.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -210,7 +211,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const Icon(
+                const PosAnimatedIcon(
                   LucideIcons.timerOff,
                   size: PosIconSize.hero,
                   color: PosColors.onWarningContainer,
@@ -247,7 +248,12 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const CircularProgressIndicator(color: PosColors.primary),
+              const PosAnimatedIcon(
+                LucideIcons.loaderCircle,
+                size: PosIconSize.xxl,
+                color: PosColors.primary,
+                loop: true,
+              ),
               const SizedBox(height: Spacing.sm),
               Text(
                 _isVirtualAccount ? 'Generating Virtual Account...' : 'Requesting QR Code...',
@@ -270,10 +276,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Icon(
+              const PosAnimatedIcon(
                 LucideIcons.cloudOff,
                 size: PosIconSize.hero,
                 color: PosColors.onWarningContainer,
+                loop: true,
               ),
               const SizedBox(height: Spacing.xs),
               Text(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
@@ -37,7 +38,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
   }
 
   group('TerminalLockoutCard (01D)', () {
@@ -61,7 +62,7 @@ void main() {
       expect(find.text('04:59'), findsOneWidget);
       expect(find.textContaining('monotonic'), findsNothing);
       expect(find.textContaining('Monotonic'), findsNothing);
-      expect(find.byType(Icon), findsOneWidget);
+      expect(find.byType(PosAnimatedIcon), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('lockout-hero-countdown')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('scan-supervisor-override-btn')), findsNothing);
 
@@ -92,7 +93,7 @@ void main() {
       expect(find.text('00:28'), findsOneWidget);
       expect(find.textContaining('monotonic'), findsNothing);
       expect(find.textContaining('Monotonic'), findsNothing);
-      expect(find.byType(Icon), findsOneWidget);
+      expect(find.byType(PosAnimatedIcon), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('lockout-hero-countdown')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('scan-supervisor-override-btn')), findsNothing);
     });

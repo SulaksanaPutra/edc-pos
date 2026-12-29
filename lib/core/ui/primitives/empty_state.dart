@@ -8,6 +8,7 @@ class EmptyState extends StatelessWidget {
     required this.title,
     required this.message,
     this.action,
+    this.idleNudge = false,
     super.key,
   });
 
@@ -15,6 +16,7 @@ class EmptyState extends StatelessWidget {
   final String title;
   final String message;
   final Widget? action;
+  final bool idleNudge;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +34,8 @@ class EmptyState extends StatelessWidget {
                   tone: IconBadgeTone.neutralSubtle,
                   size: IconBadgeSize.xl,
                   shape: IconBadgeShape.circle,
+                  animate: true,
+                  idleNudge: idleNudge,
                 ),
                 const SizedBox(height: Spacing.md),
                 Text(title, style: PosTypography.titleMd, textAlign: TextAlign.center),

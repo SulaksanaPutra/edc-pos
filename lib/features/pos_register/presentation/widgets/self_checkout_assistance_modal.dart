@@ -105,6 +105,8 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
               icon: LucideIcons.headset,
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,
+              animate: true,
+              loop: true,
             ),
           ),
           const SizedBox(height: Spacing.md),

@@ -92,6 +92,7 @@ class CartPanel extends StatelessWidget {
                           message: isSelfCheckout
                               ? 'Scan a barcode or tap an item on the left to add it to your basket.'
                               : 'Select a product or enter a custom amount to start an order.',
+                          idleNudge: true,
                         ),
                 ),
                 CartSummaryFooter(

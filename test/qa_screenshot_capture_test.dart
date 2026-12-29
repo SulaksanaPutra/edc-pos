@@ -301,7 +301,10 @@ Widget _wrapScreen({
         child: Stack(
           children: <Widget>[
             MediaQuery(
-              data: base.copyWith(viewInsets: EdgeInsets.only(bottom: keyboardHeight)),
+              data: base.copyWith(
+                viewInsets: EdgeInsets.only(bottom: keyboardHeight),
+                disableAnimations: true,
+              ),
               child: inner!,
             ),
             if (keyboardHeight > 0)

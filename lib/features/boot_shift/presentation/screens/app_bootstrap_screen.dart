@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
@@ -184,19 +185,17 @@ class _BootstrapStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leading = isDone
-        ? const Icon(
+        ? const PosAnimatedIcon(
             LucideIcons.circleCheck,
             size: PosIconSize.md,
             color: PosColors.onSuccessContainer,
           )
         : isActive
-        ? const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
-            ),
+        ? const PosAnimatedIcon(
+            LucideIcons.loaderCircle,
+            size: PosIconSize.sm,
+            color: PosColors.primary,
+            loop: true,
           )
         : const Icon(LucideIcons.circle, size: PosIconSize.md, color: PosColors.outline);
 

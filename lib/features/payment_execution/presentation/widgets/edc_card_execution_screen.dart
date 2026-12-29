@@ -182,6 +182,8 @@ class EdcCardExecutionScreen extends StatelessWidget {
                               : IconBadgeTone.primarySoft,
                           size: IconBadgeSize.xl,
                           shape: IconBadgeShape.circle,
+                          animate: true,
+                          loop: !_isFaultState,
                         ),
                         const SizedBox(height: Spacing.sm),
                         Text(

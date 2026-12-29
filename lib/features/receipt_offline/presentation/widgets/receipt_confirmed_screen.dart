@@ -49,6 +49,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
               tone: IconBadgeTone.successSoft,
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,
+              animate: true,
             ),
             const SizedBox(height: Spacing.sm),
             Text(

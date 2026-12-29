@@ -68,7 +68,7 @@ void main() {
     await tester.pumpWidget(
       PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // Launches directly into customer Self-Checkout without PIN
     expect(find.byType(PosRegisterScreen), findsOneWidget);
@@ -81,7 +81,7 @@ void main() {
 
     // Tap catalog item to add to basket
     await tester.tap(find.text('Double Espresso'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // Verify 48x48dp Remove Item touch target removes the item
     final removeBtn = find.byTooltip('Remove Item');
@@ -89,14 +89,14 @@ void main() {
     expect(tester.getSize(removeBtn).width, greaterThanOrEqualTo(48));
     expect(tester.getSize(removeBtn).height, greaterThanOrEqualTo(48));
     await tester.tap(removeBtn);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Scan your first item to begin'), findsOneWidget);
 
     // Re-add item and tap Pay Now -> opens Select Payment Method (cashless)
     await tester.tap(find.text('Double Espresso'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Select Payment Method'), findsOneWidget);
     expect(find.text('Card'), findsOneWidget);
@@ -134,20 +134,20 @@ void main() {
     await tester.pumpWidget(
       PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     // Customer taps Need Help -> notifies attendant -> sees reassuring banner
     await tester.tap(find.byKey(const ValueKey<String>('self-checkout-need-help-btn')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Attendant Assistance Needed'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('assistance-notify-btn')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey<String>('assistance-notified-banner')), findsOneWidget);
 
     // Staff taps Staff Login -> goes straight to PIN -> enters Supervisor PIN 123456 -> unlocks /boot
     await tester.tap(find.byKey(const ValueKey<String>('assistance-attendant-unlock-btn')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('EOD Variance Approved'), findsNothing);
     expect(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')), findsNothing);

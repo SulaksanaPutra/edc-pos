@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/destructive_button.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/settings_group.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -72,13 +73,11 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                   leadingIcon: LucideIcons.cloudCheck,
                   semanticLabel: 'Sync Status: ${status.syncCount} completed',
                   trailing: status.isSyncing
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
-                          ),
+                      ? const PosAnimatedIcon(
+                          LucideIcons.loaderCircle,
+                          size: PosIconSize.sm,
+                          color: PosColors.primary,
+                          loop: true,
                         )
                       : Text(
                           '${status.syncCount} synced',

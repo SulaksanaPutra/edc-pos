@@ -61,6 +61,8 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                       tone: IconBadgeTone.warningSoft,
                       size: IconBadgeSize.xl,
                       shape: IconBadgeShape.circle,
+                      animate: true,
+                      loop: true,
                     ),
                     const SizedBox(height: Spacing.sm),
                     Text(

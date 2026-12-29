@@ -54,6 +54,8 @@ class TerminalLockoutCard extends StatelessWidget {
               tone: isHardLockdown ? IconBadgeTone.criticalSoft : IconBadgeTone.warningSoft,
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,
+              animate: true,
+              loop: !isHardLockdown,
             ),
           ),
           const SizedBox(height: Spacing.md),

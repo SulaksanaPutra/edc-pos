@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/settings_group.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal_footer.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
@@ -169,23 +170,21 @@ class TerminalHealthModal extends StatelessWidget {
     };
     final trailingWidget = switch (status) {
       IntegrityCheckStatus.verified => null,
-      IntegrityCheckStatus.warning => const Icon(
+      IntegrityCheckStatus.warning => const PosAnimatedIcon(
         LucideIcons.triangleAlert,
         size: PosIconSize.md,
         color: PosColors.onWarningContainer,
       ),
-      IntegrityCheckStatus.failed => const Icon(
+      IntegrityCheckStatus.failed => const PosAnimatedIcon(
         LucideIcons.circleAlert,
         size: PosIconSize.md,
         color: PosColors.onErrorContainer,
       ),
-      IntegrityCheckStatus.checking => const SizedBox(
-        width: 16,
-        height: 16,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
-        ),
+      IntegrityCheckStatus.checking => const PosAnimatedIcon(
+        LucideIcons.loaderCircle,
+        size: PosIconSize.sm,
+        color: PosColors.primary,
+        loop: true,
       ),
     };
 

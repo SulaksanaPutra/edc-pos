@@ -50,6 +50,7 @@ class OpenShiftPinPane extends StatelessWidget {
                   tone: IconBadgeTone.criticalSoft,
                   size: IconBadgeSize.xl,
                   shape: IconBadgeShape.circle,
+                  animate: true,
                 ),
                 const SizedBox(height: Spacing.sm),
                 Text(
@@ -93,6 +94,8 @@ class OpenShiftPinPane extends StatelessWidget {
                       tone: IconBadgeTone.criticalSoft,
                       size: IconBadgeSize.xl,
                       shape: IconBadgeShape.circle,
+                      animate: true,
+                      loop: true,
                     ),
                     const SizedBox(height: Spacing.sm),
                     Text(
