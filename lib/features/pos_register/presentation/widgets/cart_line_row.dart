@@ -5,7 +5,7 @@ import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/qty_stepper.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 
-class CartLineRow extends StatelessWidget {
+class CartLineRow extends StatefulWidget {
   const CartLineRow({
     required this.lineItem,
     required this.onIncrement,
@@ -20,10 +20,29 @@ class CartLineRow extends StatelessWidget {
   final VoidCallback? onRemove;
 
   @override
-  Widget build(BuildContext context) {
-    final note = lineItem.customNote;
+  State<CartLineRow> createState() => _CartLineRowState();
+}
 
-    return Padding(
+class _CartLineRowState extends State<CartLineRow> {
+  int _flashEpoch = 0;
+
+  @override
+  void didUpdateWidget(covariant CartLineRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.lineItem.quantity != widget.lineItem.quantity) {
+      setState(() {
+        _flashEpoch += 1;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lineItem = widget.lineItem;
+    final note = lineItem.customNote;
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
       child: Row(
         children: <Widget>[
@@ -61,8 +80,8 @@ class CartLineRow extends StatelessWidget {
             key: ValueKey<String>('cart-qty-stepper-${lineItem.id}'),
             quantity: lineItem.quantity,
             itemName: lineItem.name,
-            onDecrement: onDecrement,
-            onIncrement: onIncrement,
+            onDecrement: widget.onDecrement,
+            onIncrement: widget.onIncrement,
           ),
           const SizedBox(width: Spacing.sm),
           ConstrainedBox(
@@ -75,7 +94,7 @@ class CartLineRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (onRemove != null) ...<Widget>[
+          if (widget.onRemove != null) ...<Widget>[
             const SizedBox(width: Spacing.xs),
             Semantics(
               button: true,
@@ -84,13 +103,34 @@ class CartLineRow extends StatelessWidget {
                 key: ValueKey<String>('cart-remove-item-${lineItem.id}'),
                 tooltip: 'Remove Item',
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                onPressed: onRemove,
+                onPressed: widget.onRemove,
                 icon: const Icon(LucideIcons.trash2, color: PosColors.onErrorContainer),
               ),
             ),
           ],
         ],
       ),
+    );
+
+    if (animationsDisabled || _flashEpoch == 0) {
+      return row;
+    }
+
+    return TweenAnimationBuilder<Color?>(
+      key: ValueKey<int>(_flashEpoch),
+      tween: ColorTween(
+        begin: PosColors.primaryContainer,
+        end: PosColors.primaryContainer.withValues(alpha: 0),
+      ),
+      duration: const Duration(milliseconds: 420),
+      curve: Motion.surfaceEnterCurve,
+      builder: (context, tint, child) {
+        return DecoratedBox(
+          decoration: BoxDecoration(color: tint, borderRadius: Radii.smRadius),
+          child: child,
+        );
+      },
+      child: row,
     );
   }
 }

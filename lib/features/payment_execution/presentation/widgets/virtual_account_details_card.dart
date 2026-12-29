@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/pos_toast.dart';
 
 class VirtualAccountDetailsCard extends StatelessWidget {
   const VirtualAccountDetailsCard({required this.bank, required this.vaNumber, super.key});
@@ -41,9 +42,7 @@ class VirtualAccountDetailsCard extends StatelessWidget {
               icon: const Icon(LucideIcons.copy, size: PosIconSize.md, color: PosColors.primary),
               onPressed: () {
                 unawaited(Clipboard.setData(ClipboardData(text: vaNumber)));
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(const SnackBar(content: Text('Virtual Account number copied.')));
+                PosToast.show(context, message: 'Virtual Account number copied.');
               },
             ),
           ],

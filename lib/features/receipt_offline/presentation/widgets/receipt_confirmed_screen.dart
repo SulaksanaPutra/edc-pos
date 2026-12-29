@@ -50,6 +50,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,
               animate: true,
+              pulseRing: true,
             ),
             const SizedBox(height: Spacing.sm),
             Text(

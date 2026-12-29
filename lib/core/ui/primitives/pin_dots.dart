@@ -2,8 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/pos_haptics.dart';
 
-class PinDots extends StatelessWidget {
+class PinDots extends StatefulWidget {
   const PinDots({
     required this.enteredLength,
     this.hasError = false,
@@ -29,15 +30,39 @@ class PinDots extends StatelessWidget {
   final String semanticContext;
 
   @override
+  State<PinDots> createState() => _PinDotsState();
+}
+
+class _PinDotsState extends State<PinDots> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.hasError) {
+      PosHaptics.error();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant PinDots oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final triggeredError =
+        widget.hasError && (!oldWidget.hasError || oldWidget.shakeKey != widget.shakeKey);
+    if (triggeredError) {
+      PosHaptics.error();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final clampedLength = enteredLength.clamp(0, pinLength);
-    final caption = errorMessage;
+    final clampedLength = widget.enteredLength.clamp(0, PinDots.pinLength);
+    final caption = widget.errorMessage;
+    final hasError = widget.hasError;
 
     final dotRow = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        for (var i = 0; i < pinLength; i++) ...<Widget>[
+        for (var i = 0; i < PinDots.pinLength; i++) ...<Widget>[
           if (i > 0) const SizedBox(width: Spacing.lg),
           _PinDot(isFilled: i < clampedLength, hasError: hasError),
         ],
@@ -45,12 +70,12 @@ class PinDots extends StatelessWidget {
     );
 
     final animatedDots = TweenAnimationBuilder<double>(
-      key: ValueKey<int>(hasError ? shakeKey : -1),
+      key: ValueKey<int>(hasError ? widget.shakeKey : -1),
       tween: Tween<double>(begin: 0, end: hasError ? 1 : 0),
-      duration: hasError ? _shakeDuration : Duration.zero,
+      duration: hasError ? PinDots._shakeDuration : Duration.zero,
       builder: (BuildContext context, double value, Widget? child) {
         final offsetX = hasError
-            ? math.sin(value * math.pi * 6) * _shakeAmplitude * (1 - value)
+            ? math.sin(value * math.pi * 6) * PinDots._shakeAmplitude * (1 - value)
             : 0.0;
         return Transform.translate(offset: Offset(offsetX, 0), child: child);
       },
@@ -61,7 +86,7 @@ class PinDots extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Semantics(
-          label: '$semanticContext: $clampedLength of $pinLength digits entered',
+          label: '${widget.semanticContext}: $clampedLength of ${PinDots.pinLength} digits entered',
           child: ExcludeSemantics(child: animatedDots),
         ),
         if (caption != null && caption.isNotEmpty) ...<Widget>[

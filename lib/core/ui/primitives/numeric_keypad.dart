@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/pos_haptics.dart';
+import 'package:pos/core/ui/primitives/press_scale.dart';
 
 enum KeypadMode { pinCircular, currencyGrid, phoneGrid }
 
@@ -289,13 +291,21 @@ class _KeypadKeyShell extends StatelessWidget {
           child: SizedBox(
             width: isCircular ? height : double.infinity,
             height: height,
-            child: Material(
-              color: backgroundColor,
-              shape: shape,
-              child: InkWell(
-                customBorder: shape,
-                onTap: onTap,
-                child: Center(child: child),
+            child: PressScale(
+              enabled: enabled && onTap != null,
+              child: Material(
+                color: backgroundColor,
+                shape: shape,
+                child: InkWell(
+                  customBorder: shape,
+                  onTap: onTap == null
+                      ? null
+                      : () {
+                          PosHaptics.tap();
+                          onTap?.call();
+                        },
+                  child: Center(child: child),
+                ),
               ),
             ),
           ),

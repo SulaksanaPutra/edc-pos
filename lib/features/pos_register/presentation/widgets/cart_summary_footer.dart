@@ -104,6 +104,7 @@ class CartSummaryFooter extends StatelessWidget {
                   key: const ValueKey<String>('cart-total-amount'),
                   amountMinor: state.totalMinor,
                   style: totalStyle,
+                  animate: true,
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
