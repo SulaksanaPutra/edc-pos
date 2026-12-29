@@ -2,14 +2,14 @@ const TAB_FRAMES = {
   'tab-edc': 'frame-edc',
   'tab-qris': 'frame-qris',
   'tab-printer': 'frame-printer',
-  'tab-booking': 'frame-booking',
-  'tab-coupon': 'frame-coupon',
+  'tab-apps': 'frame-apps',
 };
 
 const state = {
   activeTab: 'tab-edc',
   drawerTab: 'device', // 'device' | 'network'
   qrisSubTab: 'wallet', // 'wallet' | 'va'
+  appsSubTab: 'booking', // 'booking' | 'coupon'
   intents: new Map(),
   lastReceiptCount: 0,
   network: {
@@ -41,6 +41,7 @@ const state = {
     soundEnabled: true,
   },
   bookings: [],
+  coupons: [],
   bookingDraft: {
     status: 'pending_payment',
   },
@@ -106,14 +107,12 @@ function syncDrawerSections() {
       ? (state.qrisSubTab === 'va' ? 'Apply Account' : 'Apply Wallet')
       : 'Apply Network';
     secAction.classList.add('hidden');
-  } else if (state.activeTab === 'tab-booking') {
-    deviceLabel.textContent = 'Passes';
-    titleEl.textContent = state.drawerTab === 'device' ? 'Manage Booking Passes' : 'Network Scenario';
-    applyBtn.textContent = state.drawerTab === 'device' ? 'Done' : 'Apply Network';
-    secAction.classList.add('hidden');
-  } else if (state.activeTab === 'tab-coupon') {
-    deviceLabel.textContent = 'Coupons';
-    titleEl.textContent = state.drawerTab === 'device' ? 'Coupon Simulator' : 'Network Scenario';
+  } else if (state.activeTab === 'tab-apps') {
+    const isCoupon = state.appsSubTab === 'coupon';
+    deviceLabel.textContent = isCoupon ? 'Coupons' : 'Passes';
+    titleEl.textContent = state.drawerTab === 'device'
+      ? (isCoupon ? 'Coupon Simulator' : 'Manage Booking Passes')
+      : 'Network Scenario';
     applyBtn.textContent = state.drawerTab === 'device' ? 'Done' : 'Apply Network';
     secAction.classList.add('hidden');
   } else {
@@ -142,7 +141,7 @@ function syncDrawerSections() {
   toggleFlex('sec-edc', state.drawerTab === 'device' && state.activeTab === 'tab-edc');
   toggleFlex('sec-qris', state.drawerTab === 'device' && state.activeTab === 'tab-qris');
   toggleFlex('sec-printer', state.drawerTab === 'device' && state.activeTab === 'tab-printer');
-  toggleFlex('sec-booking', state.drawerTab === 'device' && state.activeTab === 'tab-booking');
+  toggleFlex('sec-booking', state.drawerTab === 'device' && state.activeTab === 'tab-apps' && state.appsSubTab === 'booking');
   toggleFlex('sec-network', state.drawerTab === 'network');
 }
 
@@ -413,6 +412,14 @@ function connectEvents() {
       state.bookings = snap.bookings;
       renderBookingPassList();
     }
+    if (Array.isArray(snap.coupons)) {
+      state.coupons = snap.coupons;
+    }
+    postToFrame('frame-apps', {
+      type: 'sim-snapshot',
+      bookings: state.bookings,
+      coupons: state.coupons,
+    });
     updateIntentBadge();
   });
 
@@ -421,6 +428,15 @@ function connectEvents() {
     if (Array.isArray(list)) {
       state.bookings = list;
       renderBookingPassList();
+      postToFrame('frame-apps', { type: 'sim-bookings', bookings: list });
+    }
+  });
+
+  es.addEventListener('coupons', (e) => {
+    const list = JSON.parse(e.data);
+    if (Array.isArray(list)) {
+      state.coupons = list;
+      postToFrame('frame-apps', { type: 'sim-coupons', coupons: list });
     }
   });
 
@@ -649,6 +665,21 @@ function wireUi() {
   window.addEventListener('message', (e) => {
     const msg = e.data;
     if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'request-sim-snapshot') {
+      postToFrame('frame-apps', {
+        type: 'sim-snapshot',
+        bookings: state.bookings || [],
+        coupons: state.coupons || [],
+      });
+      return;
+    }
+    if (msg.type === 'apps-subtab-changed') {
+      state.appsSubTab = msg.subTab === 'coupon' ? 'coupon' : 'booking';
+      if (state.activeTab === 'tab-apps') {
+        syncDrawerSections();
+      }
+      return;
+    }
     if (msg.type === 'open-settings') {
       if (msg.state) {
         if (msg.section === 'edc') state.edc = { ...state.edc, ...msg.state };

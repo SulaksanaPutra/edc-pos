@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Guest Phone — Scan POS Coupon QR</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script>
@@ -190,43 +191,14 @@
                     </button>
                   </div>
 
-                  <!-- Divider -->
-                  <div class="relative flex items-center py-0.5">
-                    <div class="flex-grow border-t border-[#E5E5EA]"></div>
-                    <span class="flex-shrink mx-3 text-[10px] font-semibold tracking-[0.06em] text-[#8E8E93] uppercase">OR ENTER POS SESSION</span>
-                    <div class="flex-grow border-t border-[#E5E5EA]"></div>
-                  </div>
-
-                  <!-- Manual Session Input -->
-                  <form id="claim-session-form" class="flex flex-col gap-1.5" novalidate>
-                    <label for="session-id-input" class="sr-only">POS Session QR Code</label>
-                    <div class="relative flex items-center">
-                      <input
-                        id="session-id-input"
-                        name="sessionId"
-                        type="text"
-                        autocomplete="off"
-                        autocorrect="off"
-                        autocapitalize="characters"
-                        spellcheck="false"
-                        enterkeyhint="go"
-                        placeholder="COUPON:CPN-0001"
-                        class="w-full rounded-[12px] border border-transparent bg-[#F2F2F7] pl-3.5 pr-16 py-2.5 font-mono text-[12px] text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#007AFF]/40 focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#007AFF]/15 focus:outline-none transition-all"
-                      >
-                      <button type="button" id="btn-paste-session" class="absolute right-1.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#F5F5F7] shadow-[0_1px_2px_rgba(0,0,0,0.06)] px-2.5 py-1 text-[11px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
-                        Paste
-                      </button>
-                    </div>
-
-                    <!-- Live Status Feedback -->
-                    <div id="status-banner" role="status" aria-live="polite" class="hidden rounded-[10px] px-3 py-2 text-[11.5px] font-medium leading-snug"></div>
-                  </form>
+                  <!-- Live Status Feedback -->
+                  <div id="status-banner" role="status" aria-live="polite" class="hidden rounded-[10px] px-3 py-2 text-[11.5px] font-medium leading-snug"></div>
                 </div>
 
-                <!-- Bottom Primary Button + Home Indicator -->
+                <!-- Bottom Resend Button (only shown after QR scan) + Home Indicator -->
                 <div class="pt-1 flex flex-col gap-2.5">
-                  <button type="submit" form="claim-session-form" id="btn-claim-submit" disabled class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] disabled:bg-[#C7C7CC] disabled:cursor-not-allowed py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer flex items-center justify-center gap-2">
-                    <span id="btn-claim-submit-label">Send Coupon to POS</span>
+                  <button type="button" id="btn-claim-submit" class="hidden w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] disabled:bg-[#C7C7CC] disabled:cursor-not-allowed py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer items-center justify-center gap-2">
+                    <span id="btn-claim-submit-label">Resend Coupon</span>
                   </button>
                   <div class="flex justify-center pt-0.5">
                     <div class="w-[108px] h-[4px] rounded-full bg-[#1D1D1F]/20"></div>
@@ -245,6 +217,7 @@
     const state = {
       coupons: [],
       selectedCode: 'MEMBER10',
+      scannedQrPayload: '',
       claimedSessionId: null,
     };
 
@@ -300,6 +273,8 @@
       $('btn-clear-qr-preview').classList.add('hidden');
       $('qr-scan-beam').classList.add('hidden');
       $('qr-preview-img').src = '';
+      state.scannedQrPayload = '';
+      updateSubmitButton();
     }
 
     function renderCoupons() {
@@ -360,21 +335,19 @@
     }
 
     function updateSubmitButton() {
-      const sessionId = extractSessionId($('session-id-input').value);
+      const sessionId = extractSessionId(state.scannedQrPayload);
       const btn = $('btn-claim-submit');
       const label = $('btn-claim-submit-label');
       if (!sessionId || !state.selectedCode) {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
         btn.disabled = true;
-        label.textContent = 'Send Coupon to POS';
         return;
       }
-      if (state.claimedSessionId && sessionId === state.claimedSessionId) {
-        btn.disabled = true;
-        label.textContent = 'Sent';
-        return;
-      }
+      btn.classList.remove('hidden');
+      btn.classList.add('flex');
       btn.disabled = false;
-      label.textContent = 'Send Coupon to POS';
+      label.textContent = 'Resend Coupon';
     }
 
     async function claimSession(rawQrOrId) {
@@ -388,33 +361,40 @@
       try {
         await new Promise((r) => setTimeout(r, 200));
         setLoading(true, 'Applying Coupon', 'Sending coupon code to POS terminal...', 84);
-        const resp = await fetch(`/v1/coupons/sessions/${encodeURIComponent(sessionId)}/claim`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            couponCode: state.selectedCode,
-            qrPayload: String(rawQrOrId || '').trim(),
-          }),
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        let resp;
+        try {
+          resp = await fetch(`/v1/coupons/sessions/${encodeURIComponent(sessionId)}/claim`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              couponCode: state.selectedCode,
+              qrPayload: String(rawQrOrId || '').trim(),
+            }),
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
         const data = await resp.json();
         await new Promise((r) => setTimeout(r, 150));
-        setLoading(false);
 
         if (!resp.ok || !data.ok) {
           showBanner('error', data.errorMessage || 'Could not send coupon to POS.');
-          updateSubmitButton();
           return;
         }
         state.claimedSessionId = sessionId;
-        updateSubmitButton();
         showBanner(
           'success',
           `Sent ${data.coupon.code} (${data.coupon.label}) to ${data.session.terminalId}.`,
         );
       } catch (err) {
+        const msg = err?.name === 'AbortError' ? 'Request timed out. Please retry.' : `Request failed: ${err.message}`;
+        showBanner('error', msg);
+      } finally {
         setLoading(false);
         updateSubmitButton();
-        showBanner('error', `Request failed: ${err.message}`);
       }
     }
 
@@ -440,11 +420,13 @@
         $('qr-scan-beam').classList.add('hidden');
         if (decoded?.data) {
           $('qr-preview-badge').textContent = decoded.data;
-          $('session-id-input').value = decoded.data;
+          state.scannedQrPayload = decoded.data;
           updateSubmitButton();
           claimSession(decoded.data);
         } else {
           $('qr-preview-badge').textContent = 'No QR found';
+          state.scannedQrPayload = '';
+          updateSubmitButton();
           showBanner('error', 'No POS Coupon QR code detected in that image.');
         }
       };
@@ -456,22 +438,9 @@
       img.src = url;
     }
 
-    $('claim-session-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      claimSession($('session-id-input').value);
-    });
-
-    $('session-id-input').addEventListener('input', updateSubmitButton);
-
-    $('btn-paste-session').addEventListener('click', async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        if (text && text.trim()) {
-          $('session-id-input').value = text.trim();
-          updateSubmitButton();
-        }
-      } catch {
-        showBanner('info', 'Press Ctrl+V to paste a POS QR image or session ID.');
+    $('btn-claim-submit').addEventListener('click', () => {
+      if (state.scannedQrPayload) {
+        claimSession(state.scannedQrPayload);
       }
     });
 
@@ -479,10 +448,8 @@
 
     $('btn-reset-demo').addEventListener('click', async () => {
       await fetch('/__sim/coupons/reset', { method: 'POST' });
-      clearQrPreview();
       state.claimedSessionId = null;
-      $('session-id-input').value = '';
-      updateSubmitButton();
+      clearQrPreview();
       showBanner('info', 'Demo coupons and POS sessions reset.');
     });
 
@@ -520,19 +487,32 @@
       }
     });
 
-    const sse = new EventSource('/__sim/events');
-    sse.addEventListener('snapshot', (e) => {
-      const data = JSON.parse(e.data);
-      if (Array.isArray(data.coupons)) state.coupons = data.coupons;
-      renderCoupons();
-    });
-    sse.addEventListener('coupons', (e) => {
-      const list = JSON.parse(e.data);
+    function applyCoupons(list) {
       if (Array.isArray(list)) {
         state.coupons = list;
         renderCoupons();
       }
+    }
+
+    window.addEventListener('message', (e) => {
+      const msg = e.data;
+      if (msg && msg.type === 'sim-coupons') {
+        applyCoupons(msg.coupons);
+      }
     });
+
+    if (window.top === window) {
+      const sse = new EventSource('/__sim/events');
+      sse.addEventListener('snapshot', (e) => {
+        const data = JSON.parse(e.data);
+        applyCoupons(data.coupons);
+      });
+      sse.addEventListener('coupons', (e) => {
+        applyCoupons(JSON.parse(e.data));
+      });
+    } else if (window.parent) {
+      window.parent.postMessage({ type: 'request-sim-snapshot' }, '*');
+    }
 
     updateSubmitButton();
     updateClock();

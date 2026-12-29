@@ -284,6 +284,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('cart-coupon-applied-card')), findsOneWidget);
 
+    final subtotalRight = tester.getRect(find.text('Rp 70.000')).right;
+    final couponAmountRight = tester.getRect(find.text('-Rp 7.000')).right;
+    expect(couponAmountRight, closeTo(subtotalRight, 0.5));
+
     await tester.tap(find.byKey(const ValueKey<String>('sibling-catalog-search')));
     await tester.pumpAndSettle();
     final cartFooterAfterSiblingFocus = tester.getRect(

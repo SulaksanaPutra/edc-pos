@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apps Simulator — Booking &amp; Coupon</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            body: ['"Instrument Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .dotted-canvas {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(rgba(142, 142, 147, 0.18) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .app-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .app-frame[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body class="dotted-canvas font-body antialiased h-screen overflow-hidden flex flex-col">
+  <div class="shrink-0 pt-2.5 pb-0.5 flex justify-center z-10">
+    <div class="inline-flex items-center rounded-[12px] bg-[#F2F2F7] border border-[#E5E5EA] p-1 gap-0.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" role="tablist" aria-label="Guest apps">
+      <button type="button" role="tab" id="subtab-booking" aria-selected="true" class="rounded-[9px] px-4 py-1 text-[12px] font-semibold transition-all cursor-pointer bg-[#FFFFFF] text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+        Booking
+      </button>
+      <button type="button" role="tab" id="subtab-coupon" aria-selected="false" class="rounded-[9px] px-4 py-1 text-[12px] font-semibold transition-all cursor-pointer text-[#6E6E73] hover:text-[#1D1D1F]">
+        Coupon
+      </button>
+    </div>
+  </div>
+
+  <main class="relative flex-1 min-h-0 w-full">
+    <iframe id="frame-booking" class="app-frame" src="/booking.html" title="Venue Booking and Guest Pass Simulator"></iframe>
+    <iframe id="frame-coupon" class="app-frame" src="/coupon.html" title="Coupon QR Simulator" hidden></iframe>
+  </main>
+
+  <script>
+    const subTabs = {
+      booking: { btn: document.getElementById('subtab-booking'), frame: document.getElementById('frame-booking') },
+      coupon: { btn: document.getElementById('subtab-coupon'), frame: document.getElementById('frame-coupon') },
+    };
+
+    const activeCls = 'rounded-[9px] px-4 py-1 text-[12px] font-semibold transition-all cursor-pointer bg-[#FFFFFF] text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]';
+    const idleCls = 'rounded-[9px] px-4 py-1 text-[12px] font-semibold transition-all cursor-pointer text-[#6E6E73] hover:text-[#1D1D1F]';
+
+    function selectApp(name) {
+      for (const [key, entry] of Object.entries(subTabs)) {
+        const active = key === name;
+        entry.btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        entry.btn.className = active ? activeCls : idleCls;
+        entry.frame.hidden = !active;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'apps-subtab-changed', subTab: name }, '*');
+      }
+    }
+
+    subTabs.booking.btn.addEventListener('click', () => selectApp('booking'));
+    subTabs.coupon.btn.addEventListener('click', () => selectApp('coupon'));
+
+    window.addEventListener('message', (e) => {
+      const msg = e.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'request-sim-snapshot') {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(msg, '*');
+        }
+        return;
+      }
+      if (msg.type === 'sim-snapshot') {
+        subTabs.booking.frame.contentWindow?.postMessage({ type: 'sim-bookings', bookings: msg.bookings || [] }, '*');
+        subTabs.coupon.frame.contentWindow?.postMessage({ type: 'sim-coupons', coupons: msg.coupons || [] }, '*');
+      } else if (msg.type === 'sim-bookings') {
+        subTabs.booking.frame.contentWindow?.postMessage(msg, '*');
+      } else if (msg.type === 'sim-coupons') {
+        subTabs.coupon.frame.contentWindow?.postMessage(msg, '*');
+      }
+    });
+  </script>
+</body>
+</html>

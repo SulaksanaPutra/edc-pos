@@ -44,20 +44,19 @@ class CartSummaryFooter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          _SummaryRow(label: 'Subtotal', amountMinor: state.subtotalMinor),
+          const SizedBox(height: Spacing.xs),
           CouponRedeemBar(
             appliedCoupon: state.appliedCoupon,
             subtotalMinor: state.subtotalMinor,
+            discountMinor: state.discountMinor,
             onOpenModal: onOpenCouponModal,
             onRemove: onRemoveCoupon,
           ),
-          const SizedBox(height: Spacing.sm),
-          _SummaryRow(label: 'Subtotal', amountMinor: state.subtotalMinor),
-          if (state.discountMinor > 0) ...<Widget>[
+          if (state.appliedCoupon == null && state.discountMinor > 0) ...<Widget>[
             const SizedBox(height: Spacing.xs),
             _SummaryRow(
-              label: state.appliedCoupon != null
-                  ? 'Coupon (${state.appliedCoupon!.code})'
-                  : 'Discount (10%)',
+              label: 'Discount (10%)',
               amountMinor: -state.discountMinor,
               valueColor: PosColors.onSuccessContainer,
             ),
