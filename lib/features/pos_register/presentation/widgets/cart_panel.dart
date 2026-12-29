@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/focus_scoped_keyboard_padding.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -33,23 +34,21 @@ class CartPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    final isCompact = mediaQuery.size.width < Spacing.tabletBreakpoint;
+    final isCompact = MediaQuery.sizeOf(context).width < Spacing.tabletBreakpoint;
     final isSelfCheckout = accessMode.isSelfCheckout;
-    final keyboardInset = isCompact ? 0.0 : MediaQuery.viewInsetsOf(context).bottom;
 
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
         final bloc = context.read<CartBloc>();
         final hasItems = !state.isEmpty;
 
-        return Padding(
-          padding: EdgeInsets.only(bottom: keyboardInset),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              color: PosColors.surfaceContainer,
-              border: Border(left: BorderSide(color: PosColors.outlineVariant)),
-            ),
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            color: PosColors.surfaceContainer,
+            border: Border(left: BorderSide(color: PosColors.outlineVariant)),
+          ),
+          child: FocusScopedKeyboardPadding(
+            enabled: !isCompact,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[

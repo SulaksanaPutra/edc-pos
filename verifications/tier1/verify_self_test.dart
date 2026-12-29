@@ -586,28 +586,55 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-17: Explicit-only modal & drawer dismissal (barrierDismissible: false)
+    // UI-17: Explicit-only & entrance-guarded overlay dismissal (no raw barrierDismissible: true anywhere)
     await runCase(
-      name: 'UI-17 rejects barrierDismissible: true, !isBlocking, and nullable ModalSheet default',
+      name:
+          'UI-17 rejects barrierDismissible: true (including anchored_popover.dart), !isBlocking, and nullable ModalSheet default',
       verifier: 'verifications/tier1/ui/verify_modal_barrier_dismissible.dart',
       files: {
         'lib/core/ui/overlays/modal_sheet.dart':
             'Future<void> show({bool? barrierDismissible,}) => '
             'showDialog(barrierDismissible: !isBlocking);',
+        'lib/core/ui/overlays/anchored_popover.dart':
+            'Future<void> show() => showGeneralDialog(barrierDismissible: true);',
         'lib/features/pos_register/presentation/widgets/held_orders_drawer.dart':
             'Future<void> show() => showGeneralDialog(barrierDismissible: true);',
       },
       expectPass: false,
     );
     await runCase(
-      name: 'UI-17 allows barrierDismissible: false default and anchored_popover.dart',
+      name: 'UI-17 allows barrierDismissible: false default and entrance-guarded anchored_popover',
       verifier: 'verifications/tier1/ui/verify_modal_barrier_dismissible.dart',
       files: {
         'lib/core/ui/overlays/modal_sheet.dart':
             'Future<void> show({bool barrierDismissible = false}) => '
             'showDialog(barrierDismissible: false);',
         'lib/core/ui/overlays/anchored_popover.dart':
-            'Future<void> show() => showGeneralDialog(barrierDismissible: true);',
+            'Future<void> show() => showGeneralDialog(barrierLabel: "Close");',
+      },
+      expectPass: true,
+    );
+
+    // UI-18: Keyboard-inset surface integrity and focus scoping
+    await runCase(
+      name: 'UI-18 rejects raw viewInsets in features and surface wrapped in keyboard padding',
+      verifier: 'verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/bad_panel.dart':
+            'Widget build(BuildContext c) { final keyboardInset = MediaQuery.viewInsetsOf(c).bottom; '
+            'return Padding(padding: EdgeInsets.only(bottom: keyboardInset), child: DecoratedBox(decoration: BoxDecoration())); }',
+        'lib/features/pos_register/presentation/widgets/bad_surface_wrap.dart':
+            'Widget build(BuildContext c) => FocusScopedKeyboardPadding(child: DecoratedBox(decoration: BoxDecoration()));',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-18 allows DecoratedBox outside FocusScopedKeyboardPadding',
+      verifier: 'verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/good_panel.dart':
+            'Widget build(BuildContext c) => DecoratedBox(decoration: BoxDecoration(), '
+            'child: FocusScopedKeyboardPadding(child: Column()));',
       },
       expectPass: true,
     );

@@ -202,7 +202,13 @@ void main() {
                             const Expanded(
                               flex: 3,
                               child: Center(
-                                child: Text('Catalog Grid', style: PosTypography.titleMd),
+                                child: SizedBox(
+                                  width: 240,
+                                  child: TextField(
+                                    key: ValueKey<String>('sibling-catalog-search'),
+                                    decoration: InputDecoration(hintText: 'Catalog Search'),
+                                  ),
+                                ),
                               ),
                             ),
                             Expanded(
@@ -255,15 +261,30 @@ void main() {
 
     final inputRectKb = tester.getRect(find.byKey(const ValueKey<String>('cart-coupon-input')));
     final btnRectKb = tester.getRect(find.byKey(const ValueKey<String>('cart-coupon-apply-btn')));
+    final cartSurfaceRectKb = tester.getRect(
+      find.descendant(of: find.byType(CartPanel), matching: find.byType(DecoratedBox)).first,
+    );
     debugPrint('KB INPUT RECT: $inputRectKb (bottom=${inputRectKb.bottom})');
     debugPrint('KB BUTTON RECT: $btnRectKb (bottom=${btnRectKb.bottom})');
     expect(inputRectKb.bottom, lessThanOrEqualTo(520));
     expect(btnRectKb.bottom, lessThanOrEqualTo(520));
+    // CartPanel outer surface must remain full-height (no gray gap exposed underneath).
+    expect(cartSurfaceRectKb.bottom, closeTo(820, 0.5));
 
     await tester.tap(find.byKey(const ValueKey<String>('cart-coupon-apply-btn')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pumpAndSettle();
+
+    // Focusing an input outside CartPanel while keyboard is open must NOT shift CartPanel.
+    await tester.tap(find.byKey(const ValueKey<String>('sibling-catalog-search')));
+    await tester.pumpAndSettle();
+    final cartFooterAfterSiblingFocus = tester.getRect(
+      find.byKey(const ValueKey<String>('cart-total-amount')),
+    );
     await tester.pumpWidget(buildTablet());
     await tester.pumpAndSettle();
+    final cartFooterIdle = tester.getRect(find.byKey(const ValueKey<String>('cart-total-amount')));
+    expect(cartFooterAfterSiblingFocus.bottom, closeTo(cartFooterIdle.bottom, 0.5));
     await _captureBoundary(tester, boundaryKey, '$artifactDir/coupon_applied_tablet_1180x820.png');
   });
 }
