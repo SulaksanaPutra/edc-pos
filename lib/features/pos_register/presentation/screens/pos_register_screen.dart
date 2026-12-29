@@ -11,6 +11,7 @@ import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/pos_register/application/register_workspace_mode.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cart_panel.dart';
 import 'package:pos/features/pos_register/presentation/widgets/pos_bottom_cart_dock.dart';
 import 'package:pos/features/pos_register/presentation/widgets/pos_catalog_workspace.dart';
@@ -158,17 +159,25 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
     return ResponsiveScaffold(
       resizeToAvoidBottomInset: !isTablet,
       topBar: topBar,
-      primaryPane: ValueListenableBuilder<RegisterWorkspaceMode>(
-        valueListenable: _modeNotifier,
-        builder: (context, mode, _) => PosCatalogWorkspace(
-          mode: isSelfCheckout ? RegisterWorkspaceMode.catalog : mode,
-          onModeChanged: (next) => _modeNotifier.value = next,
-          onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
-          onScanBarcode: widget.onScanBarcode,
-          inventoryTrackingEnabled: widget.inventoryTrackingEnabled,
-          isSelfCheckout: isSelfCheckout,
-          keypadChild: widget.keypadChild,
-        ),
+      primaryPane: BlocBuilder<CartBloc, CartState>(
+        builder: (context, cartState) {
+          final cartQuantities = <String, int>{
+            for (final line in cartState.items) line.sku: line.quantity,
+          };
+          return ValueListenableBuilder<RegisterWorkspaceMode>(
+            valueListenable: _modeNotifier,
+            builder: (context, mode, _) => PosCatalogWorkspace(
+              mode: isSelfCheckout ? RegisterWorkspaceMode.catalog : mode,
+              onModeChanged: (next) => _modeNotifier.value = next,
+              onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
+              onScanBarcode: widget.onScanBarcode,
+              inventoryTrackingEnabled: widget.inventoryTrackingEnabled,
+              isSelfCheckout: isSelfCheckout,
+              cartQuantitiesBySku: cartQuantities,
+              keypadChild: widget.keypadChild,
+            ),
+          );
+        },
       ),
       secondaryPane: CartPanel(
         accessMode: widget.accessMode,

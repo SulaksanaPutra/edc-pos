@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/pos_haptics.dart';
 
 enum PosFilterChipStyle { primarySoft, highContrastInk }
 
@@ -126,7 +127,12 @@ class PosFilterChip extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: callback == null ? null : () => callback(!selected),
+            onTap: callback == null
+                ? null
+                : () {
+                    PosHaptics.tap();
+                    callback(!selected);
+                  },
             borderRadius: Radii.pillRadius,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

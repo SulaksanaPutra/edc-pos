@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/pos_haptics.dart';
 
 class PrimaryButton extends StatefulWidget {
   const PrimaryButton({
@@ -70,6 +71,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         }
       });
     }
+    PosHaptics.medium();
     callback();
   }
 

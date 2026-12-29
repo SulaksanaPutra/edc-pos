@@ -9,6 +9,7 @@ class CurrencyText extends StatelessWidget {
     this.style,
     this.color,
     this.showPlusSign = false,
+    this.animate = false,
     this.textAlign,
     this.maxLines,
     this.overflow,
@@ -20,6 +21,7 @@ class CurrencyText extends StatelessWidget {
   final TextStyle? style;
   final Color? color;
   final bool showPlusSign;
+  final bool animate;
   final TextAlign? textAlign;
   final int? maxLines;
   final TextOverflow? overflow;
@@ -38,16 +40,36 @@ class CurrencyText extends StatelessWidget {
       color: color ?? baseStyle.color,
       fontFeatures: tabularFeatures,
     );
-    final formatted = IdrFormatter.format(amountMinor, showPlusSign: showPlusSign);
+    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+    if (!animate || animationsDisabled) {
+      final formatted = IdrFormatter.format(amountMinor, showPlusSign: showPlusSign);
+      return Text(
+        formatted,
+        style: effectiveStyle,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+        softWrap: softWrap,
+        semanticsLabel: semanticLabel,
+      );
+    }
 
-    return Text(
-      formatted,
-      style: effectiveStyle,
-      textAlign: textAlign,
-      maxLines: maxLines,
-      overflow: overflow,
-      softWrap: softWrap,
-      semanticsLabel: semanticLabel,
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: amountMinor.toDouble()),
+      duration: Motion.surfaceEnter,
+      curve: Motion.surfaceEnterCurve,
+      builder: (context, animatedValue, _) {
+        final formatted = IdrFormatter.format(animatedValue.round(), showPlusSign: showPlusSign);
+        return Text(
+          formatted,
+          style: effectiveStyle,
+          textAlign: textAlign,
+          maxLines: maxLines,
+          overflow: overflow,
+          softWrap: softWrap,
+          semanticsLabel: semanticLabel,
+        );
+      },
     );
   }
 }

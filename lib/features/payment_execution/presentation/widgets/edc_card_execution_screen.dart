@@ -184,27 +184,41 @@ class EdcCardExecutionScreen extends StatelessWidget {
                           shape: IconBadgeShape.circle,
                           animate: true,
                           loop: !_isFaultState,
+                          pulseRing: !_isFaultState,
                         ),
                         const SizedBox(height: Spacing.sm),
-                        Text(
-                          _headline,
-                          key: const ValueKey<String>('edc-phase-headline'),
-                          style: PosTypography.titleMd.copyWith(
-                            color: _isFaultState
-                                ? PosColors.onWarningContainer
-                                : PosColors.onSurface,
+                        AnimatedSwitcher(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : Motion.surfaceEnter,
+                          switchInCurve: Motion.surfaceEnterCurve,
+                          switchOutCurve: Motion.surfaceExitCurve,
+                          child: Column(
+                            key: ValueKey<String>('$_headline|$_subtitle'),
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                _headline,
+                                key: const ValueKey<String>('edc-phase-headline'),
+                                style: PosTypography.titleMd.copyWith(
+                                  color: _isFaultState
+                                      ? PosColors.onWarningContainer
+                                      : PosColors.onSurface,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: Spacing.xs),
+                              Text(
+                                _subtitle,
+                                style: PosTypography.bodyMd.copyWith(
+                                  color: _isFaultState
+                                      ? PosColors.onWarningContainer
+                                      : PosColors.onSurface,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: Spacing.xs),
-                        Text(
-                          _subtitle,
-                          style: PosTypography.bodyMd.copyWith(
-                            color: _isFaultState
-                                ? PosColors.onWarningContainer
-                                : PosColors.onSurface,
-                          ),
-                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),

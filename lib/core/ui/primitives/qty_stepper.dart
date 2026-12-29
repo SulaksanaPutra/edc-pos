@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/pos_haptics.dart';
 
 class QtyStepper extends StatelessWidget {
   const QtyStepper({
@@ -96,7 +97,12 @@ class _StepperButton extends StatelessWidget {
         borderRadius: Radii.controlRadius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onPressed,
+          onTap: onPressed == null
+              ? null
+              : () {
+                  PosHaptics.tap();
+                  onPressed?.call();
+                },
           borderRadius: Radii.controlRadius,
           splashColor: PosColors.outlineVariant,
           highlightColor: PosColors.outlineVariant,
