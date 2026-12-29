@@ -5,8 +5,9 @@ set -euo pipefail
 #
 # Usage:
 #   ./run.sh                    # Open interactive menu
-#   ./run.sh staging            # Run staging app (auto-starts emulator & Mockoon BFF)
+#   ./run.sh staging            # Run staging app (auto-starts emulator, Mockoon & Simulator Lab)
 #   ./run.sh staging-no-chaos   # Run staging app with ENABLE_CHAOS=false
+#   ./run.sh simulator          # Start Mockoon BFF + Visual Simulator Lab web UI only
 #   ./run.sh prod               # Run production flavor
 #   ./run.sh demo               # Hands-free E2E demo (2s pause/step)
 #   ./run.sh e2e                # Full E2E test (fast, no pauses)
@@ -21,9 +22,12 @@ set -euo pipefail
 # Options (can precede or follow subcommand):
 #   -d, --device <id>           Target Flutter device (default: auto-detect or prompt emulator)
 #   --port <port>               Mockoon BFF port (default: 3001)
+#   --sim-port <port>           Simulator Lab proxy & UI port (default: 3002)
+#   --env <file>                Env file passed via --dart-define-from-file (default: .env.local / .env.production)
 #   --step-ms <ms>              Hands-free demo pause per step (default: 2000)
 #   --bff-url <url>             Override BFF_BASE_URL explicitly (skips auto-Mockoon)
 #   --no-mockoon                Do not auto-start Mockoon CLI
+#   --no-sim                    Do not auto-start Simulator Lab (talk to Mockoon directly)
 
 DEVICE="${POS_DEVICE:-}"
 DEVICE_EXPLICIT=false
@@ -32,6 +36,11 @@ MOCKOON_PORT="${POS_MOCKOON_PORT:-3001}"
 MOCKOON_DATA="tool/mockoon/bff_mockoon.json"
 AUTO_MOCKOON="${POS_AUTO_MOCKOON:-1}"
 MOCKOON_PID=""
+SIM_PORT="${POS_SIM_PORT:-3002}"
+SIM_SCRIPT="tool/simulator/server.mjs"
+AUTO_SIM="${POS_AUTO_SIM:-1}"
+SIM_PID=""
+ENV_FILE="${POS_ENV_FILE:-}"
 STEP_MS="${POS_STEP_MS:-2000}"
 BFF_URL="${POS_BFF_URL:-}"
 ACTION=""
@@ -46,6 +55,13 @@ else
 fi
 
 cleanup() {
+  if [[ -n "${SIM_PID:-}" ]] && kill -0 "$SIM_PID" 2>/dev/null; then
+    echo ""
+    echo "🛑 Stopping auto-started Simulator Lab (PID ${SIM_PID})..."
+    kill "$SIM_PID" 2>/dev/null || true
+    wait "$SIM_PID" 2>/dev/null || true
+    SIM_PID=""
+  fi
   if [[ -n "${MOCKOON_PID:-}" ]] && kill -0 "$MOCKOON_PID" 2>/dev/null; then
     echo ""
     echo "🛑 Stopping auto-started Mockoon BFF (PID ${MOCKOON_PID})..."
@@ -67,6 +83,14 @@ while [[ $# -gt 0 ]]; do
       MOCKOON_PORT="${2:-3001}"
       shift 2
       ;;
+    --sim-port)
+      SIM_PORT="${2:-3002}"
+      shift 2
+      ;;
+    --env)
+      ENV_FILE="${2:-}"
+      shift 2
+      ;;
     --step-ms)
       STEP_MS="${2:-2000}"
       shift 2
@@ -77,6 +101,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --no-mockoon)
       AUTO_MOCKOON=0
+      shift
+      ;;
+    --no-sim)
+      AUTO_SIM=0
       shift
       ;;
     -h|--help)
@@ -94,16 +122,99 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+resolve_env_file() {
+  local mode="$1"
+  if [[ -n "$ENV_FILE" ]]; then
+    echo "$ENV_FILE"
+    return
+  fi
+  if [[ "$mode" == "prod" ]]; then
+    if [[ -f ".env.production" ]]; then
+      echo ".env.production"
+    fi
+    return
+  fi
+  if [[ -f ".env.local" ]]; then
+    echo ".env.local"
+  elif [[ -f ".env.example" ]]; then
+    echo ".env.example"
+  fi
+}
+
 resolve_bff_url() {
   if [[ -n "$BFF_URL" ]]; then
     echo "$BFF_URL"
     return
   fi
-  if [[ "$DEVICE" == emulator-* ]]; then
-    echo "http://10.0.2.2:${MOCKOON_PORT}"
-  else
-    echo "http://localhost:${MOCKOON_PORT}"
+  local target_port="$MOCKOON_PORT"
+  if [[ "$AUTO_SIM" == "1" ]] && is_port_listening "$SIM_PORT"; then
+    target_port="$SIM_PORT"
   fi
+  if [[ "$DEVICE" == emulator-* ]]; then
+    echo "http://10.0.2.2:${target_port}"
+  else
+    echo "http://localhost:${target_port}"
+  fi
+}
+
+resolve_hardware_sim_url() {
+  if [[ "$AUTO_SIM" != "1" ]] || ! is_port_listening "$SIM_PORT"; then
+    echo ""
+    return
+  fi
+  if [[ "$DEVICE" == emulator-* ]]; then
+    echo "http://10.0.2.2:${SIM_PORT}"
+  else
+    echo "http://localhost:${SIM_PORT}"
+  fi
+}
+
+ensure_simulator() {
+  if [[ -n "$BFF_URL" ]] || [[ "$AUTO_SIM" != "1" ]]; then
+    return 0
+  fi
+
+  if is_port_listening "$SIM_PORT"; then
+    echo "✔ Simulator Lab already listening on http://localhost:${SIM_PORT}"
+    return 0
+  fi
+
+  if [[ ! -f "$SIM_SCRIPT" ]]; then
+    echo "⚠️  Simulator script not found at ${SIM_SCRIPT}; skipping auto-start."
+    return 0
+  fi
+
+  if ! command -v node >/dev/null 2>&1; then
+    echo "⚠️  Node.js not found; skipping Simulator Lab auto-start."
+    return 0
+  fi
+
+  local log_file="/tmp/pos_simulator_${SIM_PORT}.log"
+  echo -n "🧪 Starting Simulator Lab on http://localhost:${SIM_PORT} (log: ${log_file})"
+  node "$SIM_SCRIPT" --port "$SIM_PORT" --mockoon "http://127.0.0.1:${MOCKOON_PORT}" >"$log_file" 2>&1 &
+  SIM_PID=$!
+
+  local attempt
+  for attempt in $(seq 1 40); do
+    if is_port_listening "$SIM_PORT"; then
+      echo ""
+      echo "✔ Simulator Lab started at http://localhost:${SIM_PORT} (PID ${SIM_PID})"
+      return 0
+    fi
+    if ! kill -0 "$SIM_PID" 2>/dev/null; then
+      echo ""
+      echo "❌ Simulator Lab exited unexpectedly. Last log lines:" >&2
+      tail -n 20 "$log_file" >&2 || true
+      SIM_PID=""
+      return 1
+    fi
+    sleep 0.25
+    echo -n "."
+  done
+
+  echo ""
+  echo "❌ Timed out waiting for Simulator Lab on port ${SIM_PORT}." >&2
+  return 1
 }
 
 is_port_listening() {
@@ -437,25 +548,54 @@ run_action() {
     staging)
       ensure_device || return 1
       ensure_mockoon || return 1
-      url="$(resolve_bff_url)"
-      echo "▶ Running Staging App on ${DEVICE} (BFF: ${url}, Demo PIN: 123456)"
-      "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" \
-        --dart-define="BFF_BASE_URL=${url}"
+      ensure_simulator || return 1
+      local env_path
+      env_path="$(resolve_env_file local)"
+      local define_args=()
+      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
+      if [[ -n "$BFF_URL" || "$DEVICE" == emulator-* ]]; then
+        url="$(resolve_bff_url)"
+        local hal_url
+        hal_url="$(resolve_hardware_sim_url)"
+        define_args+=(--dart-define="BFF_BASE_URL=${url}")
+        [[ -n "$hal_url" ]] && define_args+=(--dart-define="HARDWARE_SIM_URL=${hal_url}")
+      fi
+      echo "▶ Running Staging App on ${DEVICE} (env: ${env_path:-none}, Demo PIN: 123456)"
+      "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     staging-no-chaos)
       ensure_device || return 1
       ensure_mockoon || return 1
-      url="$(resolve_bff_url)"
-      echo "▶ Running Staging App (No Chaos) on ${DEVICE} (BFF: ${url})"
-      "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" \
-        --dart-define="BFF_BASE_URL=${url}" \
-        --dart-define=ENABLE_CHAOS=false
+      ensure_simulator || return 1
+      local env_path
+      env_path="$(resolve_env_file local)"
+      local define_args=()
+      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
+      if [[ -n "$BFF_URL" || "$DEVICE" == emulator-* ]]; then
+        url="$(resolve_bff_url)"
+        local hal_url
+        hal_url="$(resolve_hardware_sim_url)"
+        define_args+=(--dart-define="BFF_BASE_URL=${url}")
+        [[ -n "$hal_url" ]] && define_args+=(--dart-define="HARDWARE_SIM_URL=${hal_url}")
+      fi
+      define_args+=(--dart-define=ENABLE_CHAOS=false)
+      echo "▶ Running Staging App (No Chaos) on ${DEVICE} (env: ${env_path:-none})"
+      "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" "${define_args[@]}"
+      ;;
+    simulator)
+      ensure_mockoon || return 1
+      echo "▶ Starting POS Simulator Lab at http://localhost:${SIM_PORT} (Mockoon: :${MOCKOON_PORT})"
+      node "$SIM_SCRIPT" --port "$SIM_PORT" --mockoon "http://127.0.0.1:${MOCKOON_PORT}"
       ;;
     prod)
       ensure_device || return 1
-      echo "▶ Running Production App on ${DEVICE}"
-      "${FLUTTER_CMD[@]}" run -t lib/main_production.dart -d "$DEVICE" \
-        --dart-define=ENABLE_CHAOS=false
+      local env_path
+      env_path="$(resolve_env_file prod)"
+      local define_args=()
+      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
+      define_args+=(--dart-define=ENABLE_CHAOS=false)
+      echo "▶ Running Production App on ${DEVICE} (env: ${env_path:-none})"
+      "${FLUTTER_CMD[@]}" run -t lib/main_production.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     demo)
       ensure_device || return 1

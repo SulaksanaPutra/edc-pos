@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDC Payment Terminal Simulator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'success-border': '#86EFAC',
+            'light-primary': '#0037B0',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#1D4ED8',
+            'light-on-primary-container': '#FFFFFF',
+            'light-secondary': '#4D5B94',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#E0E7FF',
+            'light-on-secondary-container': '#1E293B',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#F5F7FA',
+            'light-on-background': '#1A1B23',
+            'light-surface': '#F5F7FA',
+            'light-surface-dim': '#D9D9E5',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F3F2FE',
+            'light-surface-container': '#EDEDF9',
+            'light-surface-container-high': '#E8E7F3',
+            'light-surface-container-highest': '#E2E1ED',
+            'light-on-surface': '#1A1B23',
+            'light-surface-variant': '#E0E1F4',
+            'light-on-surface-variant': '#434655',
+            'light-outline': '#747686',
+            'light-outline-variant': '#C4C5D7',
+            'light-inverse-surface': '#2E3039',
+            'light-inverse-on-surface': '#F0F0FB',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'section': '32px',
+            'page-margin': '16px',
+          },
+          fontFamily: {
+            'display': ['"Mulish"', 'sans-serif'],
+            'headline': ['"Mulish"', 'sans-serif'],
+            'title': ['"Mulish"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '100ms',
+            'surface-enter': '200ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    .dotted-canvas {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(rgba(142, 142, 147, 0.18) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* NFC Ring Pulse Animations */
+    @keyframes nfcRingPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.45; }
+      50% { transform: scale(1.14); opacity: 0.9; }
+    }
+    .nfc-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nfcRingPulse 1.8s ease-in-out infinite;
+    }
+    .nfc-pulse-ring-delay {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nfcRingPulse 1.8s ease-in-out 0.45s infinite;
+    }
+
+    /* Status Dot Pulse */
+    @keyframes statusDotPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+    .status-dot-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: statusDotPulse 1.3s ease-in-out infinite;
+    }
+
+    /* Confirm Key Glow */
+    @keyframes confirmGlow {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.85; }
+    }
+    .confirm-key-glow {
+      animation: confirmGlow 1.8s ease-in-out infinite;
+    }
+
+    /* Upward & Downward Chevron Bounce */
+    @keyframes chevronUp {
+      0%, 100% { transform: translateY(2px); opacity: 0.65; }
+      50% { transform: translateY(-2px); opacity: 1; }
+    }
+    .chevron-up-anim {
+      animation: chevronUp 1.3s ease-in-out infinite;
+    }
+    @keyframes chevronDown {
+      0%, 100% { transform: translateY(-2px); opacity: 0.65; }
+      50% { transform: translateY(3px); opacity: 1; }
+    }
+    .chevron-down-anim {
+      animation: chevronDown 1.3s ease-in-out infinite;
+    }
+
+    /* Processing Spinner */
+    @keyframes spinSvg {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .svg-spinner {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSvg 0.9s linear infinite;
+    }
+
+    /* Keypad tactile press */
+    .svg-key {
+      cursor: pointer;
+      transition: transform 70ms ease-out, filter 70ms ease-out;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .svg-key:hover { filter: brightness(0.97); }
+    .svg-key:active, .svg-key.is-pressed { transform: translateY(2px); }
+
+    /* Receipt slide transition */
+    #bank-receipt-slip {
+      transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+    }
+    #bank-receipt-slip.hidden-slip {
+      transform: translateY(125px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #bank-receipt-slip.visible-slip {
+      transform: translateY(0px);
+      opacity: 1;
+      cursor: pointer;
+    }
+
+    /* Inserted card slide transition */
+    #inserted-card-inner {
+      transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 200ms ease;
+    }
+    #inserted-card-inner.retracted {
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #inserted-card-inner.inserted {
+      transform: translateY(0px);
+      opacity: 1;
+      cursor: grab;
+    }
+    #inserted-card-inner.inserted:active {
+      cursor: grabbing;
+    }
+
+    /* Floating dragged card */
+    #floating-card {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      pointer-events: none;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    /* Smooth spring return for floating card */
+    #floating-card.returning {
+      transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 220ms ease;
+    }
+
+    /* Card inner visual transform (tilt / rotate) */
+    #floating-card-inner {
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease;
+    }
+
+    /* Shake animation for invalid PIN or error */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-anim {
+      animation: shakeX 320ms ease-in-out;
+    }
+
+    /* Draggable card dock */
+    #dock-card {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Terminal wrapper smooth height/padding adaptation */
+    #edc-stage {
+      transition: padding-top 450ms cubic-bezier(0.22, 1, 0.36, 1), padding-bottom 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="dotted-canvas text-[#1D1D1F] font-body antialiased p-3 flex flex-col items-center justify-center h-screen overflow-hidden">
+
+  <!-- White Rounded Card Container (Static Size Across Tabs) -->
+  <div class="w-full max-w-[420px] h-[calc(100vh-24px)] max-h-[640px] rounded-[22px] bg-[#FFFFFF] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.08)] border border-[#E5E5EA] flex flex-col items-center justify-center gap-3 relative overflow-hidden">
+
+    <!-- 3D Vector SVG EDC Terminal Stage -->
+    <div id="edc-stage" class="relative w-[270px] select-none pt-0 pb-0">
+      <!-- Unified SVG Terminal: viewBox covers body (0 28 320 454), overflow-visible lets receipt & inserted card extend cleanly -->
+      <svg id="edc-svg" viewBox="0 28 320 454" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto overflow-visible" role="img" aria-label="Interactive EDC Payment Terminal">
+          <defs>
+            <linearGradient id="edcShellDepth" x1="160" y1="54" x2="160" y2="466" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D1D1D6"></stop>
+              <stop offset="65%" stop-color="#AEAEB2"></stop>
+              <stop offset="100%" stop-color="#8E8E93"></stop>
+            </linearGradient>
+            <linearGradient id="edcBodyGrad" x1="156" y1="48" x2="156" y2="444" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="55%" stop-color="#F5F5F7"></stop>
+              <stop offset="100%" stop-color="#E5E5EA"></stop>
+            </linearGradient>
+            <linearGradient id="edcTopHoodGrad" x1="156" y1="36" x2="156" y2="62" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8E8E93"></stop>
+              <stop offset="100%" stop-color="#636366"></stop>
+            </linearGradient>
+            <linearGradient id="edcBezelGrad" x1="156" y1="104" x2="156" y2="264" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E5E5EA"></stop>
+              <stop offset="100%" stop-color="#D1D1D6"></stop>
+            </linearGradient>
+            <linearGradient id="edcScreenGlare" x1="62" y1="116" x2="180" y2="200" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"></stop>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"></stop>
+            </linearGradient>
+            <linearGradient id="magstripeGrad" x1="274" y1="118" x2="290" y2="290" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#007AFF"></stop>
+              <stop offset="100%" stop-color="#0040DD"></stop>
+            </linearGradient>
+            <linearGradient id="receiptPaperGrad" x1="156" y1="-72" x2="156" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="85%" stop-color="#F5F5F7"></stop>
+              <stop offset="100%" stop-color="#E5E5EA"></stop>
+            </linearGradient>
+            <linearGradient id="insertedCardGrad" x1="90" y1="436" x2="222" y2="546" gradientUnits="userSpaceOnUse">
+              <stop id="ic-stop-1" offset="0%" stop-color="#007AFF"></stop>
+              <stop id="ic-stop-2" offset="100%" stop-color="#0040DD"></stop>
+            </linearGradient>
+            <linearGradient id="cardSlotShadow" x1="156" y1="436" x2="156" y2="466" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1D1D1F" stop-opacity="0.45"></stop>
+              <stop offset="100%" stop-color="#1D1D1F" stop-opacity="0"></stop>
+            </linearGradient>
+            <radialGradient id="nfcGlowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#32ADE6" stop-opacity="0.38"></stop>
+              <stop offset="55%" stop-color="#007AFF" stop-opacity="0.16"></stop>
+              <stop offset="100%" stop-color="#007AFF" stop-opacity="0"></stop>
+            </radialGradient>
+            <filter id="deviceShadow" x="-14%" y="-18%" width="130%" height="145%">
+              <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#1D1D1F" flood-opacity="0.12"></feDropShadow>
+            </filter>
+            <filter id="receiptShadow" x="-14%" y="-14%" width="128%" height="128%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1D1D1F" flood-opacity="0.10"></feDropShadow>
+            </filter>
+            <filter id="screenInset" x="-5%" y="-5%" width="110%" height="110%">
+              <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#1D1D1F" flood-opacity="0.08"></feDropShadow>
+            </filter>
+            <filter id="greenGlow" x="-30%" y="-20%" width="160%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#34C759" flood-opacity="0.55"></feDropShadow>
+            </filter>
+            <!-- Clip for emerging paper receipt -->
+            <clipPath id="receiptClip">
+              <rect x="70" y="-92" width="180" height="141"></rect>
+            </clipPath>
+            <!-- Clip for inserted card below slot -->
+            <clipPath id="insertedCardClip">
+              <path d="M90 436 L222 436 L222 534 C222 540.6 216.6 546 210 546 L102 546 C95.4 546 90 540.6 90 534 Z"></path>
+            </clipPath>
+          </defs>
+
+          <!-- Ground Contact Shadow -->
+          <ellipse id="ground-shadow" cx="160" cy="472" rx="116" ry="12" fill="#1D1D1F" opacity="0.08"></ellipse>
+
+          <g filter="url(#deviceShadow)">
+            <!-- 3D Extruded Back/Bottom Chassis Shell -->
+            <rect x="34" y="60" width="248" height="402" rx="30" fill="url(#edcShellDepth)" stroke="#AEAEB2" stroke-width="1"></rect>
+            <!-- Side Right 3D Bevel Edge -->
+            <path d="M268 74 C276 78 282 86 282 96 L282 426 C282 442 270 456 254 460 L254 446 C264 440 270 430 270 416 L270 76 Z" fill="#C7C7CC"></path>
+
+            <!-- Side Magstripe Reader Groove -->
+            <path d="M274 118 L285 123 C289 125 291 130 291 135 L291 278 C291 283 289 288 285 290 L274 295 Z" fill="url(#magstripeGrad)"></path>
+            <rect x="279" y="136" width="4" height="140" rx="2" fill="#003E9E"></rect>
+            <line x1="285" y1="138" x2="285" y2="274" stroke="#5AC8FA" stroke-width="1" stroke-opacity="0.55"></line>
+
+            <!-- Top 3D Paper Printer Hood -->
+            <path d="M74 58 L78 42 C79 38 83 36 87 36 L225 36 C229 36 233 38 234 42 L238 58 Z" fill="url(#edcTopHoodGrad)"></path>
+            <rect x="84" y="45" width="144" height="6" rx="3" fill="#3A3A3C"></rect>
+
+            <!-- Emerging White Paper Bank Receipt Slip -->
+            <g clip-path="url(#receiptClip)">
+              <g id="bank-receipt-slip" class="hidden-slip" filter="url(#receiptShadow)" title="Click to tear off receipt">
+                <path d="M90 48 L90 -66 L96 -72 L102 -66 L108 -72 L114 -66 L120 -72 L126 -66 L132 -72 L138 -66 L144 -72 L150 -66 L156 -72 L162 -66 L168 -72 L174 -66 L180 -72 L186 -66 L192 -72 L198 -66 L204 -72 L210 -66 L216 -72 L222 -66 L224 48 Z" fill="url(#receiptPaperGrad)" stroke="#D1D1D6" stroke-width="1"></path>
+                <text x="157" y="-50" text-anchor="middle" fill="#1D1D1F" font-family="Spline Sans Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.6">MERCHANT COPY</text>
+                <line x1="100" y1="-42" x2="214" y2="-42" stroke="#D1D1D6" stroke-width="1" stroke-dasharray="2.5 2.5"></line>
+                <text id="rcpt-card-line" x="100" y="-29" fill="#6E6E73" font-family="Spline Sans Mono, monospace" font-size="6.1" font-weight="500">VISA CREDIT •••• 1114</text>
+                <text id="rcpt-amt-line" x="100" y="-16" fill="#1D1D1F" font-family="Spline Sans Mono, monospace" font-size="7.2" font-weight="600">AMOUNT: Rp 0</text>
+                <text id="rcpt-auth-line" x="100" y="-3" fill="#6E6E73" font-family="Spline Sans Mono, monospace" font-size="7" font-weight="500">APPROVAL: ------</text>
+                <text id="rcpt-cvm-line" x="100" y="10" fill="#248A3D" font-family="Spline Sans Mono, monospace" font-size="7.2" font-weight="600">PIN VERIFIED</text>
+                <line x1="100" y1="19" x2="214" y2="19" stroke="#D1D1D6" stroke-width="1" stroke-dasharray="2.5 2.5"></line>
+                <text x="157" y="33" text-anchor="middle" fill="#8E8E93" font-family="Instrument Sans, sans-serif" font-size="6" font-weight="500">TAP RECEIPT TO TEAR</text>
+              </g>
+            </g>
+            <!-- Paper Slot Front Lip Overlap -->
+            <rect x="84" y="47" width="144" height="5" rx="2.5" fill="#636366"></rect>
+
+            <!-- Main Front EDC Terminal Face -->
+            <rect x="36" y="54" width="240" height="392" rx="26" fill="url(#edcBodyGrad)" stroke="#D1D1D6" stroke-width="1.5"></rect>
+            <rect x="37.5" y="55.5" width="237" height="389" rx="24.5" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.9"></rect>
+
+            <!-- Top Contactless Deck (Drop Target Hitbox) -->
+            <g id="nfc-drop-zone">
+              <path id="nfc-deck-bg" d="M37 80 C37 66.2 48.2 55 62 55 L250 55 C263.8 55 275 66.2 275 80 L275 96 L37 96 Z" fill="#F5F5F7"></path>
+              <line x1="37" y1="96" x2="275" y2="96" stroke="#E5E5EA" stroke-width="1"></line>
+
+              <!-- NFC Dimmed / Inactive -->
+              <g id="nfc-inactive" transform="translate(156, 73)" opacity="0.45" class="hidden">
+                <path d="M-8 -5 C-5 -2.5 -5 0.5 -8 3" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round"></path>
+                <path d="M-3 -8 C1 -4 1 2 -3 6" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round"></path>
+                <path d="M2 -11 C7 -5.5 7 3.5 2 9" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round"></path>
+                <text x="0" y="18" text-anchor="middle" fill="#8E8E93" font-family="Instrument Sans, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1.4">CONTACTLESS</text>
+              </g>
+
+              <!-- NFC Ready (Soft Blue Pulse) -->
+              <g id="nfc-ready" transform="translate(156, 73)">
+                <circle class="nfc-pulse-ring" cx="0" cy="-1" r="18" fill="url(#nfcGlowGrad)" stroke="#007AFF" stroke-width="1" stroke-opacity="0.4"></circle>
+                <path d="M-8 -5 C-5 -2.5 -5 0.5 -8 3" stroke="#007AFF" stroke-width="1.9" stroke-linecap="round"></path>
+                <path d="M-3 -8 C1 -4 1 2 -3 6" stroke="#007AFF" stroke-width="1.9" stroke-linecap="round"></path>
+                <path d="M2 -11 C7 -5.5 7 3.5 2 9" stroke="#007AFF" stroke-width="1.9" stroke-linecap="round"></path>
+                <text x="0" y="18" text-anchor="middle" fill="#007AFF" font-family="Instrument Sans, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1.4">CONTACTLESS</text>
+              </g>
+
+              <!-- NFC Hover / Reading (Concentric Glowing Waves) -->
+              <g id="nfc-reading" transform="translate(156, 73)" class="hidden">
+                <circle class="nfc-pulse-ring" cx="0" cy="-2" r="34" fill="url(#nfcGlowGrad)" stroke="#32ADE6" stroke-width="1.2" stroke-opacity="0.55"></circle>
+                <circle class="nfc-pulse-ring-delay" cx="0" cy="-2" r="24" fill="none" stroke="#007AFF" stroke-width="1.5" stroke-opacity="0.75"></circle>
+                <circle cx="0" cy="-2" r="15" fill="none" stroke="#5AC8FA" stroke-width="1.6" stroke-opacity="0.9"></circle>
+                <path d="M-8 -5 C-5 -2.5 -5 0.5 -8 3" stroke="#007AFF" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M-3 -8 C1 -4 1 2 -3 6" stroke="#007AFF" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M2 -11 C7 -5.5 7 3.5 2 9" stroke="#007AFF" stroke-width="2" stroke-linecap="round"></path>
+                <text x="0" y="18" text-anchor="middle" fill="#007AFF" font-family="Instrument Sans, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1.4">CONTACTLESS</text>
+              </g>
+            </g>
+
+            <!-- 3D Recessed Screen Bezel -->
+            <rect x="52" y="106" width="208" height="156" rx="14" fill="url(#edcBezelGrad)" stroke="#C7C7CC" stroke-width="1"></rect>
+            <rect x="54" y="108" width="204" height="152" rx="12" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.7"></rect>
+
+            <!-- LCD Display Area (Apple Light Mode) -->
+            <g filter="url(#screenInset)">
+              <rect x="62" y="116" width="188" height="106" rx="8" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1"></rect>
+            </g>
+
+            <!-- ================= LCD SCREENS BY STATE ================= -->
+
+            <!-- 1. SCREEN: IDLE -->
+            <g id="screen-idle" class="hidden">
+              <text x="74" y="133" fill="#8E8E93" font-family="Spline Sans Mono, monospace" font-size="8.5" font-weight="500" letter-spacing="0.9">IDLE</text>
+              <circle cx="234" cy="130" r="4" fill="#AEAEB2"></circle>
+              <text x="156" y="168" text-anchor="middle" fill="#1D1D1F" font-family="Instrument Sans, sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.3">WAITING FOR POS...</text>
+              <text id="idle-clock-text" x="156" y="188" text-anchor="middle" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="500">Terminal Ready • 09:42</text>
+            </g>
+
+            <!-- 2. SCREEN: READY -->
+            <g id="screen-ready">
+              <text x="74" y="133" fill="#007AFF" font-family="Spline Sans Mono, monospace" font-size="8.5" font-weight="500" letter-spacing="0.9">READY</text>
+              <circle cx="234" cy="130" r="4" fill="#007AFF"></circle>
+              <text x="74" y="164" fill="#1D1D1F" font-family="Mulish, sans-serif" font-size="18" font-weight="800">TAP OR INSERT</text>
+              <text id="ready-subtext" x="74" y="185" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="500">Awaiting card...</text>
+              <text id="ready-amount" x="74" y="207" fill="#007AFF" font-family="Spline Sans Mono, monospace" font-size="12" font-weight="600">Rp 0</text>
+            </g>
+
+            <!-- 3. SCREEN: TAP READING -->
+            <g id="screen-tap-reading" class="hidden">
+              <text x="74" y="132" fill="#007AFF" font-family="Spline Sans Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.9">CONTACTLESS</text>
+              <circle class="status-dot-pulse" cx="234" cy="129" r="5.5" fill="#32ADE6" fill-opacity="0.28"></circle>
+              <circle cx="234" cy="129" r="3.5" fill="#32ADE6"></circle>
+              <!-- 4 LED Indicator Dots (light up sequentially during reading) -->
+              <g id="nfc-leds" transform="translate(156, 148)">
+                <circle id="led-1-glow" cx="-30" cy="0" r="5" fill="#34C759" fill-opacity="0"></circle>
+                <circle id="led-1" cx="-30" cy="0" r="3.2" fill="#D1D1D6"></circle>
+                <circle id="led-2-glow" cx="-10" cy="0" r="5" fill="#34C759" fill-opacity="0"></circle>
+                <circle id="led-2" cx="-10" cy="0" r="3.2" fill="#D1D1D6"></circle>
+                <circle id="led-3-glow" cx="10" cy="0" r="5" fill="#32ADE6" fill-opacity="0"></circle>
+                <circle id="led-3" cx="10" cy="0" r="3.2" fill="#D1D1D6"></circle>
+                <circle id="led-4-glow" cx="30" cy="0" r="5" fill="#007AFF" fill-opacity="0"></circle>
+                <circle id="led-4" cx="30" cy="0" r="3.2" fill="#D1D1D6"></circle>
+              </g>
+              <text x="156" y="179" text-anchor="middle" fill="#1D1D1F" font-family="Mulish, sans-serif" font-size="16.5" font-weight="800" letter-spacing="0.3">READING CARD...</text>
+              <text x="156" y="201" text-anchor="middle" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="10.2" font-weight="500">Hold card near top • <tspan id="tap-amount" fill="#007AFF" font-family="Spline Sans Mono, monospace" font-weight="600">Rp 0</tspan></text>
+            </g>
+
+            <!-- 4. SCREEN: PIN ENTRY -->
+            <g id="screen-pin" class="hidden">
+              <circle cx="76" cy="129" r="3.5" fill="#FF9500"></circle>
+              <text x="84" y="132" fill="#C93400" font-family="Spline Sans Mono, monospace" font-size="8" font-weight="600" letter-spacing="0.6">CARD INSERTED</text>
+              <text id="pin-amount" x="238" y="132" text-anchor="end" fill="#007AFF" font-family="Spline Sans Mono, monospace" font-size="9" font-weight="600">Rp 0</text>
+              <text id="pin-title" x="156" y="158" text-anchor="middle" fill="#1D1D1F" font-family="Mulish, sans-serif" font-size="13" font-weight="800" letter-spacing="0.5">ENTER 6-DIGIT PIN</text>
+              <!-- Six PIN Slots dynamically updated via JS -->
+              <g id="pin-slots-group">
+                <circle id="pin-dot-0" cx="101" cy="178" r="4.5" fill="#1D1D1F" opacity="0"></circle>
+                <line id="pin-line-0" x1="94" y1="188" x2="108" y2="188" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"></line>
+
+                <circle id="pin-dot-1" cx="123" cy="178" r="4.5" fill="#1D1D1F" opacity="0"></circle>
+                <line id="pin-line-1" x1="116" y1="188" x2="130" y2="188" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"></line>
+
+                <circle id="pin-dot-2" cx="145" cy="178" r="4.5" fill="#1D1D1F" opacity="0"></circle>
+                <line id="pin-line-2" x1="138" y1="188" x2="152" y2="188" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"></line>
+
+                <circle id="pin-dot-3" cx="167" cy="178" r="4.5" fill="#1D1D1F" opacity="0"></circle>
+                <line id="pin-line-3" x1="160" y1="188" x2="174" y2="188" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"></line>
+
+                <circle id="pin-dot-4" cx="189" cy="178" r="4.5" fill="#1D1D1F" opacity="0"></circle>
+                <line id="pin-line-4" x1="182" y1="188" x2="196" y2="188" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"></line>
+
+                <circle id="pin-dot-5" cx="211" cy="178" r="4.5" fill="#1D1D1F" opacity="0"></circle>
+                <line id="pin-line-5" x1="204" y1="188" x2="218" y2="188" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round"></line>
+              </g>
+              <text id="pin-helper" x="156" y="209" text-anchor="middle" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="8.2" font-weight="500">Press ✓ to confirm or X to cancel (PIN: 123456)</text>
+            </g>
+
+            <!-- 5. SCREEN: PROCESSING -->
+            <g id="screen-processing" class="hidden">
+              <text id="proc-status-label" x="74" y="132" fill="#007AFF" font-family="Spline Sans Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.8">AUTHORIZING</text>
+              <circle class="status-dot-pulse" cx="234" cy="129" r="3.5" fill="#007AFF"></circle>
+              <g transform="translate(156, 155)">
+                <circle cx="0" cy="0" r="13" stroke="#E5E5EA" stroke-width="3" fill="none"></circle>
+                <circle class="svg-spinner" cx="0" cy="0" r="13" stroke="#007AFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 60" fill="none"></circle>
+              </g>
+              <text id="proc-title" x="156" y="187" text-anchor="middle" fill="#1D1D1F" font-family="Mulish, sans-serif" font-size="13.5" font-weight="800" letter-spacing="0.4">PROCESSING...</text>
+              <text id="proc-subtext" x="156" y="205" text-anchor="middle" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="9.5" font-weight="500">Contacting bank host</text>
+            </g>
+
+            <!-- 6. SCREEN: APPROVED -->
+            <g id="screen-approved" class="hidden">
+              <circle cx="156" cy="142" r="15" fill="#E8F8ED" stroke="#34C759" stroke-width="1.5"></circle>
+              <path d="M149.5 142 L154 146.5 L163 137" stroke="#248A3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              <text x="156" y="174" text-anchor="middle" fill="#248A3D" font-family="Mulish, sans-serif" font-size="15" font-weight="800" letter-spacing="0.8">APPROVED</text>
+              <text id="approved-code-text" x="156" y="191" text-anchor="middle" fill="#1D1D1F" font-family="Spline Sans Mono, monospace" font-size="9" font-weight="500">Approval Code: ------</text>
+              <text id="approved-footer-text" x="156" y="212" text-anchor="middle" fill="#007AFF" font-family="Instrument Sans, sans-serif" font-size="7.2" font-weight="600" letter-spacing="0.3">PRINTING SLIP... PLEASE REMOVE CARD</text>
+            </g>
+
+            <!-- 7. SCREEN: DECLINED -->
+            <g id="screen-declined" class="hidden">
+              <circle cx="74" cy="129" r="3.5" fill="#FF3B30"></circle>
+              <text x="82" y="132" fill="#D70015" font-family="Spline Sans Mono, monospace" font-size="8.5" font-weight="600" letter-spacing="0.8">FAILED</text>
+              <circle cx="156" cy="143" r="14" fill="#FFEBEA" stroke="#FF3B30" stroke-width="1.5"></circle>
+              <path d="M150.5 137.5 L161.5 148.5 M161.5 137.5 L150.5 148.5" stroke="#D70015" stroke-width="2.2" stroke-linecap="round"></path>
+              <text x="156" y="172" text-anchor="middle" fill="#D70015" font-family="Mulish, sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.8">DECLINED</text>
+              <rect x="88" y="179" width="136" height="16" rx="4" fill="#FFEBEA" stroke="#FF3B30" stroke-opacity="0.4"></rect>
+              <text id="declined-reason-text" x="156" y="190" text-anchor="middle" fill="#D70015" font-family="Spline Sans Mono, monospace" font-size="7.6" font-weight="600" letter-spacing="0.5">INSUFFICIENT FUNDS</text>
+              <text id="declined-helper-text" x="156" y="211" text-anchor="middle" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="8.5" font-weight="500">Please try another card</text>
+            </g>
+
+            <!-- Screen Glare Overlay -->
+            <path d="M62 124 C62 119.6 65.6 116 70 116 L186 116 L112 222 L70 222 C65.6 222 62 218.4 62 214 Z" fill="url(#edcScreenGlare)" pointer-events="none"></path>
+
+            <!-- 4 Raised Function Keys inside Bezel -->
+            <g transform="translate(62, 232)">
+              <g class="svg-key" data-key="F1">
+                <rect x="0" y="2" width="41" height="16" rx="4" fill="#C7C7CC"></rect>
+                <rect x="0" y="0" width="41" height="16" rx="4" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1"></rect>
+                <line x1="12" y1="8" x2="29" y2="8" stroke="#8E8E93" stroke-width="1.5" stroke-linecap="round"></line>
+              </g>
+              <g class="svg-key" data-key="F2">
+                <rect x="49" y="2" width="41" height="16" rx="4" fill="#C7C7CC"></rect>
+                <rect x="49" y="0" width="41" height="16" rx="4" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1"></rect>
+                <line x1="61" y1="8" x2="78" y2="8" stroke="#8E8E93" stroke-width="1.5" stroke-linecap="round"></line>
+              </g>
+              <g class="svg-key" data-key="F3">
+                <rect x="98" y="2" width="41" height="16" rx="4" fill="#C7C7CC"></rect>
+                <rect x="98" y="0" width="41" height="16" rx="4" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1"></rect>
+                <line x1="110" y1="8" x2="127" y2="8" stroke="#8E8E93" stroke-width="1.5" stroke-linecap="round"></line>
+              </g>
+              <g class="svg-key" data-key="F4">
+                <rect x="147" y="2" width="41" height="16" rx="4" fill="#C7C7CC"></rect>
+                <rect x="147" y="0" width="41" height="16" rx="4" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1"></rect>
+                <line x1="159" y1="8" x2="176" y2="8" stroke="#8E8E93" stroke-width="1.5" stroke-linecap="round"></line>
+              </g>
+            </g>
+
+            <!-- Recessed Keypad Well -->
+            <rect x="48" y="270" width="216" height="148" rx="12" fill="#E5E5EA" stroke="#D1D1D6" stroke-width="1"></rect>
+
+            <!-- 3D Tactile 3x4 Numeric Keypad + Action Keys -->
+            <g transform="translate(54, 276)" font-family="Instrument Sans, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+              <!-- Row 1 -->
+              <g class="svg-key" data-key="1">
+                <rect x="0" y="2.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="0" y="0" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="23" y="19" fill="#1D1D1F">1</text>
+              </g>
+              <g class="svg-key" data-key="2">
+                <rect x="52" y="2.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="52" y="0" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="75" y="19" fill="#1D1D1F">2</text>
+              </g>
+              <g class="svg-key" data-key="3">
+                <rect x="104" y="2.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="104" y="0" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="127" y="19" fill="#1D1D1F">3</text>
+              </g>
+              <g class="svg-key" data-key="CANCEL">
+                <rect x="158" y="2.5" width="46" height="29" rx="6" fill="#FF8A80"></rect>
+                <rect x="158" y="0" width="46" height="29" rx="6" fill="#FFEBEA" stroke="#FF3B30" stroke-opacity="0.45"></rect>
+                <path d="M176 9.5 L186 19.5 M186 9.5 L176 19.5" stroke="#D70015" stroke-width="2" stroke-linecap="round"></path>
+              </g>
+
+              <!-- Row 2 -->
+              <g class="svg-key" data-key="4">
+                <rect x="0" y="37.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="0" y="35" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="23" y="54" fill="#1D1D1F">4</text>
+              </g>
+              <g class="svg-key" data-key="5">
+                <rect x="52" y="37.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="52" y="35" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="75" y="54" fill="#1D1D1F">5</text>
+              </g>
+              <g class="svg-key" data-key="6">
+                <rect x="104" y="37.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="104" y="35" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="127" y="54" fill="#1D1D1F">6</text>
+              </g>
+              <g class="svg-key" data-key="BACKSPACE">
+                <rect x="158" y="37.5" width="46" height="29" rx="6" fill="#FFD180"></rect>
+                <rect x="158" y="35" width="46" height="29" rx="6" fill="#FFF4E5" stroke="#FF9500" stroke-opacity="0.5"></rect>
+                <path d="M186 49.5 L176 49.5 M180 44.5 L175 49.5 L180 54.5" stroke="#C93400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </g>
+
+              <!-- Row 3 -->
+              <g class="svg-key" data-key="7">
+                <rect x="0" y="72.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="0" y="70" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="23" y="89" fill="#1D1D1F">7</text>
+              </g>
+              <g class="svg-key" data-key="8">
+                <rect x="52" y="72.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="52" y="70" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="75" y="89" fill="#1D1D1F">8</text>
+              </g>
+              <g class="svg-key" data-key="9">
+                <rect x="104" y="72.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="104" y="70" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="127" y="89" fill="#1D1D1F">9</text>
+              </g>
+
+              <!-- Row 4 -->
+              <g class="svg-key" data-key="*">
+                <rect x="0" y="107.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="0" y="105" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="23" y="125" fill="#6E6E73">*</text>
+              </g>
+              <g class="svg-key" data-key="0">
+                <rect x="52" y="107.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="52" y="105" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="75" y="124" fill="#1D1D1F">0</text>
+              </g>
+              <g class="svg-key" data-key="#">
+                <rect x="104" y="107.5" width="46" height="29" rx="6" fill="#C7C7CC"></rect>
+                <rect x="104" y="105" width="46" height="29" rx="6" fill="#FFFFFF" stroke="#D1D1D6"></rect>
+                <text x="127" y="124" fill="#6E6E73">#</text>
+              </g>
+
+              <!-- Tall Green Checkmark Key -->
+              <g id="key-confirm" class="svg-key" data-key="CONFIRM">
+                <rect id="confirm-glow-rect" class="confirm-key-glow hidden" x="155" y="67" width="52" height="72" rx="9" fill="#34C759" opacity="0.25"></rect>
+                <rect x="158" y="72.5" width="46" height="64" rx="6" fill="#80E29C"></rect>
+                <rect x="158" y="70" width="46" height="64" rx="6" fill="#E8F8ED" stroke="#34C759" stroke-width="1.2"></rect>
+                <path d="M174 102 L179 107 L189 96" stroke="#248A3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+              </g>
+            </g>
+
+            <!-- Bottom EMV Chip Card Slot (Drop Target Hitbox) -->
+            <g id="slot-drop-zone">
+              <rect id="slot-outer" x="84" y="429" width="144" height="14" rx="6" fill="#3A3A3C" stroke="#007AFF" stroke-width="1.4" stroke-opacity="0.85"></rect>
+              <rect x="92" y="434" width="128" height="5" rx="2.5" fill="#1C1C1E"></rect>
+              <!-- Upward Insert Chevron (visible in READY) -->
+              <g id="slot-insert-chevron" class="chevron-up-anim">
+                <path d="M150 455 L156 449 L162 455" stroke="#007AFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </g>
+            </g>
+
+            <!-- Protruding Inserted Card (Rotated 90° Chip-First inside Bottom Slot) -->
+            <g id="inserted-card-clip-wrap" clip-path="url(#insertedCardClip)">
+              <g id="inserted-card-inner" class="retracted" title="Click or pull down to remove card">
+                <rect x="90" y="436" width="132" height="110" fill="url(#insertedCardGrad)"></rect>
+                <g transform="translate(156, 491) rotate(90)">
+                  <text id="ic-network" x="45" y="-32" text-anchor="end" fill="#FFFFFF" font-family="Mulish, sans-serif" font-size="13" font-weight="800" letter-spacing="1.2">VISA</text>
+                  <text id="ic-sub-label" x="45" y="28" text-anchor="end" fill="#BAE6FD" font-family="Instrument Sans, sans-serif" font-size="6.2" font-weight="600" letter-spacing="0.5">VALID THRU</text>
+                  <text id="ic-sub-value" x="45" y="42" text-anchor="end" fill="#FFFFFF" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="700">08/29</text>
+                  <text id="ic-number" x="45" y="4" text-anchor="end" fill="#FFFFFF" font-family="Spline Sans Mono, monospace" font-size="9.8" font-weight="500" letter-spacing="1.1">4811 ···· ···· 1114</text>
+                </g>
+                <!-- Slot Lip Depth Shadow -->
+                <rect x="90" y="436" width="132" height="24" fill="url(#cardSlotShadow)"></rect>
+                <path d="M90.5 436 L221.5 436 L221.5 534 C221.5 540.3 216.3 545.5 210 545.5 L102 545.5 C95.7 545.5 90.5 540.3 90.5 534 Z" stroke="#000000" stroke-opacity="0.18" stroke-width="1" fill="none"></path>
+              </g>
+            </g>
+
+            <!-- Downward Remove Card Cue (below protruding card) -->
+            <g id="remove-card-cue" class="hidden cursor-pointer">
+              <g class="chevron-down-anim">
+                <line x1="156" y1="552" x2="156" y2="566" stroke="#007AFF" stroke-width="2" stroke-linecap="round"></line>
+                <path d="M150 561 L156 567 L162 561" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </g>
+              <text x="156" y="582" text-anchor="middle" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="8.5" font-weight="600" letter-spacing="0.8">REMOVE CARD</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Bottom Card Dock Container -->
+      <div id="card-dock-wrapper" class="w-full flex flex-col items-center gap-gutter-md relative">
+
+        <!-- Dashed Placeholder (shown when card is lifted to tap / drag) -->
+        <div id="dock-placeholder" class="hidden w-[248px] max-w-full min-h-[148px] aspect-[1.586/1] rounded-[15px] border-2 border-dashed border-[#D1D1D6] bg-[#F5F5F7] flex flex-col items-center justify-center gap-gutter-xs p-3.5 text-[#8E8E93] transition-all">
+          <span id="placeholder-icon" class="material-symbols-outlined text-[20px] opacity-75" aria-hidden="true">contactless</span>
+          <span id="placeholder-text" class="font-label text-[12px] font-medium">Card lifted to tap</span>
+        </div>
+
+        <!-- Draggable Interactive Mock Card -->
+        <div id="dock-card" class="w-[248px] max-w-full min-h-[148px] aspect-[1.586/1] rounded-[15px] p-3.5 shadow-[0_10px_28px_rgba(0,122,255,0.22)] hover:shadow-2xl transition-all duration-150 text-[#FFFFFF] flex flex-col justify-between cursor-grab active:cursor-grabbing relative overflow-hidden" style="background: linear-gradient(135deg, #007AFF 0%, #0040DD 100%);">
+          <!-- Subtle diagonal sheen -->
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/10"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <!-- Vector EMV Chip -->
+              <svg width="34" height="25" viewBox="0 0 38 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="0.5" y="0.5" width="37" height="27" rx="4.5" fill="#E5B95C" stroke="#B78A28"></rect>
+                <line x1="12" y1="1" x2="12" y2="27" stroke="#9B7218" stroke-width="1"></line>
+                <line x1="26" y1="1" x2="26" y2="27" stroke="#9B7218" stroke-width="1"></line>
+                <line x1="1" y1="9" x2="37" y2="9" stroke="#9B7218" stroke-width="1"></line>
+                <line x1="1" y1="19" x2="37" y2="19" stroke="#9B7218" stroke-width="1"></line>
+              </svg>
+              <!-- Contactless Wave Indicator on Card -->
+              <span id="card-nfc-icon" class="material-symbols-outlined text-[18px] opacity-80" aria-hidden="true">contactless</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span id="card-network-label" class="font-headline text-[16px] font-extrabold tracking-wider">VISA</span>
+            </div>
+          </div>
+
+          <p id="card-number-display" class="relative z-10 font-mono text-[15px] tracking-widest tabular-nums">4811 ···· ···· 1114</p>
+
+          <div class="relative z-10 flex items-end justify-between gap-2">
+            <div class="flex flex-col">
+              <span id="card-balance-caption" class="font-label text-[10px] font-medium opacity-75">AVAILABLE BALANCE</span>
+              <span id="card-balance-display" class="font-headline text-[16px] font-extrabold tabular-nums">Rp 500.000</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span class="font-label text-[10px] font-medium opacity-75">VALID THRU</span>
+              <span id="card-expiry-display" class="font-label text-[13px] font-semibold tabular-nums">08/29</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+  </div>
+
+  <!-- Floating Dragged Card Layer (follows pointer smoothly) -->
+  <div id="floating-card" class="hidden" aria-hidden="true">
+    <div id="floating-card-inner" class="w-[248px] max-w-[85vw] aspect-[1.586/1] rounded-[15px] p-3.5 shadow-[0_24px_48px_rgba(0,0,0,0.28)] text-[#FFFFFF] flex flex-col justify-between relative overflow-hidden" style="background: linear-gradient(135deg, #007AFF 0%, #0040DD 100%);">
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/10"></div>
+      <div class="relative z-10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg width="38" height="28" viewBox="0 0 38 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0.5" y="0.5" width="37" height="27" rx="4.5" fill="#E5B95C" stroke="#B78A28"></rect>
+            <line x1="12" y1="1" x2="12" y2="27" stroke="#9B7218" stroke-width="1"></line>
+            <line x1="26" y1="1" x2="26" y2="27" stroke="#9B7218" stroke-width="1"></line>
+            <line x1="1" y1="9" x2="37" y2="9" stroke="#9B7218" stroke-width="1"></line>
+            <line x1="1" y1="19" x2="37" y2="19" stroke="#9B7218" stroke-width="1"></line>
+          </svg>
+          <span id="fc-nfc-icon" class="material-symbols-outlined text-[18px] opacity-80">contactless</span>
+        </div>
+        <span id="fc-network" class="font-headline text-[18px] font-extrabold tracking-wider">VISA</span>
+      </div>
+      <p id="fc-number" class="relative z-10 font-mono text-[18px] tracking-widest tabular-nums">4811 ···· ···· 1114</p>
+      <div class="relative z-10 flex items-end justify-between">
+        <div class="flex flex-col">
+          <span class="font-label text-[10px] font-medium opacity-75">AVAILABLE BALANCE</span>
+          <span id="fc-balance" class="font-headline text-[18px] font-extrabold tabular-nums">Rp 500.000</span>
+        </div>
+        <div class="flex flex-col items-end">
+          <span class="font-label text-[10px] font-medium opacity-75">VALID THRU</span>
+          <span id="fc-expiry" class="font-label text-[14px] font-semibold tabular-nums">08/29</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configure Mock Card Modal -->
+  <div id="config-modal" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-md flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-[400px] rounded-[20px] bg-[#FFFFFF] shadow-[0_24px_60px_rgba(0,0,0,0.16)] border border-[#E5E5EA] flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-gutter-xl py-gutter-lg border-b border-[#E5E5EA]">
+        <h2 id="modal-title" class="font-headline text-[18px] leading-snug font-extrabold text-[#1D1D1F]">Configure Mock Card</h2>
+        <button id="btn-close-modal" type="button" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F5F5F7] text-[#6E6E73] hover:bg-[#E5E5EA] hover:text-[#1D1D1F] transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Section 1: Card Type & Network -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm font-semibold text-[#6E6E73]">Card Type &amp; Network</span>
+          <div id="card-type-grid" class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" data-card-type="visa-credit" aria-pressed="true" class="card-type-option text-left px-gutter-md py-gutter-md rounded-[12px] border-[1.5px] border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-label text-[13px] font-semibold leading-tight transition-colors">
+              Visa Credit
+            </button>
+            <button type="button" data-card-type="mc-credit" aria-pressed="false" class="card-type-option text-left px-gutter-md py-gutter-md rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors">
+              Mastercard Credit
+            </button>
+            <button type="button" data-card-type="visa-debit" aria-pressed="false" class="card-type-option text-left px-gutter-md py-gutter-md rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors">
+              Visa Debit
+            </button>
+            <button type="button" data-card-type="gpn-debit" aria-pressed="false" class="card-type-option text-left px-gutter-md py-gutter-md rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors">
+              GPN Debit (Insert Only)
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 2: Available Balance -->
+        <div class="flex flex-col gap-gutter-sm">
+          <label for="balance-input" class="font-label text-label-sm font-semibold text-[#6E6E73]">Available Balance / Limit</label>
+          <input id="balance-input" type="text" value="Rp 500.000" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-gutter-md py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+          <div id="balance-presets" class="flex flex-wrap items-center gap-gutter-sm pt-0.5">
+            <button type="button" data-preset="50000" class="preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors">
+              Rp 50.000
+            </button>
+            <button type="button" data-preset="500000" class="preset-chip px-2.5 py-1 rounded-full border border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors">
+              Rp 500.000
+            </button>
+            <button type="button" data-preset="5000000" class="preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors">
+              Rp 5.000.000
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 3: Test Scenario -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm font-semibold text-[#6E6E73]">Test Scenario</span>
+          <div id="scenario-list" class="flex flex-col gap-gutter-xs" role="radiogroup" aria-label="Test Scenario">
+            <label class="scenario-option flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-[12px] border-[1.5px] border-[#007AFF] bg-[#EBF3FF]/70 cursor-pointer transition-colors">
+              <input type="radio" name="test-scenario" value="normal" checked class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+              <span class="font-body text-body-md font-medium text-[#1D1D1F]">Normal (PIN: 123456)</span>
+            </label>
+            <label class="scenario-option flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] hover:bg-[#F5F5F7] cursor-pointer transition-colors">
+              <input type="radio" name="test-scenario" value="expired" class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+              <span class="font-body text-body-md text-[#1D1D1F]">Expired Card</span>
+            </label>
+            <label class="scenario-option flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] hover:bg-[#F5F5F7] cursor-pointer transition-colors">
+              <input type="radio" name="test-scenario" value="timeout" class="h-4 w-4 text-[#007AFF] border-[#D1D1D6] focus:ring-[#007AFF]">
+              <span class="font-body text-body-md text-[#1D1D1F]">Simulate Network Timeout</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-end gap-gutter-sm px-gutter-xl py-gutter-lg bg-[#F2F2F7] border-t border-[#E5E5EA]">
+        <button id="btn-cancel-modal" type="button" class="px-gutter-lg py-2 rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[14px] font-semibold transition-colors">
+          Cancel
+        </button>
+        <button id="btn-apply-modal" type="button" class="px-gutter-lg py-2 rounded-[10px] bg-[#007AFF] text-[#FFFFFF] hover:bg-[#0062CC] font-label text-[14px] font-semibold shadow-sm transition-colors">
+          Apply Card
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. AUDIO SYNTHESIZER (Web Audio API — zero external assets)
+      ===================================================================== */
+      const SoundFX = (() => {
+        let ctx = null;
+        let enabled = true;
+
+        function getCtx() {
+          if (!enabled) return null;
+          try {
+            if (!ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) ctx = new AudioCtx();
+            }
+            if (ctx && ctx.state === 'suspended') ctx.resume();
+            return ctx;
+          } catch {
+            return null;
+          }
+        }
+
+        function tone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+          const ac = getCtx();
+          if (!ac) return;
+          const now = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        return {
+          get enabled() { return enabled; },
+          toggle() { enabled = !enabled; return enabled; },
+          key() { tone(1240, 0.045, 'triangle', 0.06); },
+          insert() {
+            tone(320, 0.05, 'square', 0.035);
+            tone(880, 0.07, 'sine', 0.06, 0.06);
+          },
+          remove() {
+            tone(620, 0.05, 'sine', 0.05);
+            tone(420, 0.06, 'sine', 0.04, 0.05);
+          },
+          tap() {
+            tone(1568, 0.09, 'sine', 0.08);
+            tone(2093, 0.11, 'sine', 0.08, 0.09);
+          },
+          approved() {
+            tone(880, 0.09, 'sine', 0.08, 0);
+            tone(1174.66, 0.09, 'sine', 0.08, 0.09);
+            tone(1760, 0.18, 'sine', 0.09, 0.18);
+          },
+          declined() {
+            tone(260, 0.14, 'sawtooth', 0.06, 0);
+            tone(210, 0.22, 'sawtooth', 0.06, 0.16);
+          }
+        };
+      })();
+
+      /* =====================================================================
+         2. CARD CATALOG & APPLICATION STATE
+      ===================================================================== */
+      const CARD_PRESETS = {
+        'visa-credit': {
+          id: 'visa-credit',
+          name: 'Visa Credit',
+          badge: 'VISA',
+          receiptLabel: 'VISA CREDIT',
+          number: '4811 ···· ···· 1114',
+          last4: '1114',
+          gradient: 'linear-gradient(135deg, #007AFF 0%, #0040DD 100%)',
+          svgStops: ['#007AFF', '#0040DD'],
+          shadow: '0 12px 28px rgba(0, 122, 255, 0.22)',
+          contactless: true
+        },
+        'mc-credit': {
+          id: 'mc-credit',
+          name: 'Mastercard Credit',
+          badge: 'MASTERCARD',
+          receiptLabel: 'MASTERCARD',
+          number: '5425 ···· ···· 8821',
+          last4: '8821',
+          gradient: 'linear-gradient(135deg, #2C3E50 0%, #0F172A 100%)',
+          svgStops: ['#2C3E50', '#0F172A'],
+          shadow: '0 12px 28px rgba(15, 23, 42, 0.28)',
+          contactless: true
+        },
+        'visa-debit': {
+          id: 'visa-debit',
+          name: 'Visa Debit',
+          badge: 'VISA DEBIT',
+          receiptLabel: 'VISA DEBIT',
+          number: '4111 ···· ···· 3092',
+          last4: '3092',
+          gradient: 'linear-gradient(135deg, #0EA5E9 0%, #0369A1 100%)',
+          svgStops: ['#0EA5E9', '#0369A1'],
+          shadow: '0 12px 28px rgba(3, 105, 161, 0.24)',
+          contactless: true
+        },
+        'gpn-debit': {
+          id: 'gpn-debit',
+          name: 'GPN Debit (Insert Only)',
+          badge: 'GPN',
+          receiptLabel: 'GPN DEBIT',
+          number: '6274 ···· ···· 5509',
+          last4: '5509',
+          gradient: 'linear-gradient(135deg, #DC2626 0%, #881337 100%)',
+          svgStops: ['#DC2626', '#881337'],
+          shadow: '0 12px 28px rgba(185, 28, 28, 0.24)',
+          contactless: false
+        }
+      };
+
+      const VALID_PIN = '123456';
+
+      const state = {
+        mode: 'IDLE', // 'IDLE' | 'READY' | 'TAP_READING' | 'PIN_ENTRY' | 'PROCESSING' | 'APPROVED' | 'DECLINED'
+        method: null,  // 'TAP' | 'CHIP' | null
+        activeSaleKey: null,
+        activeSaleToken: null,
+        cardInserted: false,
+        receiptPrinted: false,
+        chargeAmount: 0,
+        pin: '',
+        approvalCode: '',
+        declineReason: 'INSUFFICIENT FUNDS',
+        insufficientHighlight: false,
+        card: {
+          type: 'visa-credit',
+          balance: 500000,
+          scenario: 'normal', // 'normal' | 'expired' | 'timeout'
+          expiry: '08/29'
+        },
+        // Modal temporary draft
+        draft: {
+          type: 'visa-credit',
+          balance: 500000,
+          scenario: 'normal'
+        }
+      };
+
+      async function sendEdcAction(action, extra = {}) {
+        try {
+          await fetch('/__sim/edc/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...extra }),
+          });
+        } catch (_) {}
+      }
+
+      let activeTimers = [];
+      function clearTimers() {
+        activeTimers.forEach(t => clearTimeout(t));
+        activeTimers = [];
+      }
+      function schedule(fn, ms) {
+        const id = setTimeout(fn, ms);
+        activeTimers.push(id);
+        return id;
+      }
+
+      /* =====================================================================
+         3. FORMATTERS & HELPERS
+      ===================================================================== */
+      function formatRupiah(num, withPrefix = true) {
+        const clean = Math.max(0, Math.floor(Number(num) || 0));
+        const formatted = clean.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return withPrefix ? `Rp ${formatted}` : formatted;
+      }
+
+      function parseRupiah(str) {
+        const digits = String(str || '').replace(/[^\d]/g, '');
+        return parseInt(digits, 10) || 0;
+      }
+
+      function generateApprovalCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      /* =====================================================================
+         4. DOM REFERENCES
+      ===================================================================== */
+      const els = {
+        edcStage: document.getElementById('edc-stage'),
+        edcSvg: document.getElementById('edc-svg'),
+        nfcDropZone: document.getElementById('nfc-drop-zone'),
+        slotDropZone: document.getElementById('slot-drop-zone'),
+        slotOuter: document.getElementById('slot-outer'),
+        slotInsertChevron: document.getElementById('slot-insert-chevron'),
+        groundShadow: document.getElementById('ground-shadow'),
+
+        nfcInactive: document.getElementById('nfc-inactive'),
+        nfcReady: document.getElementById('nfc-ready'),
+        nfcReading: document.getElementById('nfc-reading'),
+
+        screens: {
+          IDLE: document.getElementById('screen-idle'),
+          READY: document.getElementById('screen-ready'),
+          TAP_READING: document.getElementById('screen-tap-reading'),
+          PIN_ENTRY: document.getElementById('screen-pin'),
+          PROCESSING: document.getElementById('screen-processing'),
+          APPROVED: document.getElementById('screen-approved'),
+          DECLINED: document.getElementById('screen-declined')
+        },
+
+        idleClockText: document.getElementById('idle-clock-text'),
+        readyAmount: document.getElementById('ready-amount'),
+        readySubtext: document.getElementById('ready-subtext'),
+        tapAmount: document.getElementById('tap-amount'),
+        pinAmount: document.getElementById('pin-amount'),
+        pinTitle: document.getElementById('pin-title'),
+        pinHelper: document.getElementById('pin-helper'),
+        pinSlotsGroup: document.getElementById('pin-slots-group'),
+        confirmKey: document.getElementById('key-confirm'),
+        confirmGlowRect: document.getElementById('confirm-glow-rect'),
+
+        procStatusLabel: document.getElementById('proc-status-label'),
+        procTitle: document.getElementById('proc-title'),
+        procSubtext: document.getElementById('proc-subtext'),
+
+        approvedCodeText: document.getElementById('approved-code-text'),
+        approvedFooterText: document.getElementById('approved-footer-text'),
+        declinedReasonText: document.getElementById('declined-reason-text'),
+        declinedHelperText: document.getElementById('declined-helper-text'),
+
+        receiptSlip: document.getElementById('bank-receipt-slip'),
+        rcptCardLine: document.getElementById('rcpt-card-line'),
+        rcptAmtLine: document.getElementById('rcpt-amt-line'),
+        rcptAuthLine: document.getElementById('rcpt-auth-line'),
+        rcptCvmLine: document.getElementById('rcpt-cvm-line'),
+
+        insertedCardInner: document.getElementById('inserted-card-inner'),
+        icStop1: document.getElementById('ic-stop-1'),
+        icStop2: document.getElementById('ic-stop-2'),
+        icNetwork: document.getElementById('ic-network'),
+        icSubLabel: document.getElementById('ic-sub-label'),
+        icSubValue: document.getElementById('ic-sub-value'),
+        icNumber: document.getElementById('ic-number'),
+        removeCardCue: document.getElementById('remove-card-cue'),
+
+        dockWrapper: document.getElementById('card-dock-wrapper'),
+        dockCard: document.getElementById('dock-card'),
+        dockPlaceholder: document.getElementById('dock-placeholder'),
+        placeholderIcon: document.getElementById('placeholder-icon'),
+        placeholderText: document.getElementById('placeholder-text'),
+        idleConfigPill: document.getElementById('idle-config-pill'),
+
+        cardNfcIcon: document.getElementById('card-nfc-icon'),
+        cardNetworkLabel: document.getElementById('card-network-label'),
+        cardNumberDisplay: document.getElementById('card-number-display'),
+        cardBalanceCaption: document.getElementById('card-balance-caption'),
+        cardBalanceDisplay: document.getElementById('card-balance-display'),
+        cardExpiryDisplay: document.getElementById('card-expiry-display'),
+        btnOpenConfig: document.getElementById('btn-open-config'),
+
+        floatingCard: document.getElementById('floating-card'),
+        floatingCardInner: document.getElementById('floating-card-inner'),
+        fcNfcIcon: document.getElementById('fc-nfc-icon'),
+        fcNetwork: document.getElementById('fc-network'),
+        fcNumber: document.getElementById('fc-number'),
+        fcBalance: document.getElementById('fc-balance'),
+        fcExpiry: document.getElementById('fc-expiry'),
+
+        configModal: document.getElementById('config-modal'),
+        btnCloseModal: document.getElementById('btn-close-modal'),
+        btnCancelModal: document.getElementById('btn-cancel-modal'),
+        btnApplyModal: document.getElementById('btn-apply-modal'),
+        balanceInput: document.getElementById('balance-input')
+      };
+
+      /* =====================================================================
+         5. RENDER ENGINE
+      ===================================================================== */
+      function setNfcLeds(litCount) {
+        const colors = ['#34C759', '#34C759', '#32ADE6', '#007AFF'];
+        for (let i = 1; i <= 4; i++) {
+          const led = document.getElementById(`led-${i}`);
+          const glow = document.getElementById(`led-${i}-glow`);
+          const isLit = i <= litCount;
+          led.setAttribute('fill', isLit ? colors[i - 1] : '#D1D1D6');
+          glow.setAttribute('fill-opacity', isLit ? '0.24' : '0');
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        els.idleClockText.textContent = `Terminal Ready • ${hh}:${mm}`;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      function renderCardVisuals() {
+        const preset = CARD_PRESETS[state.card.type];
+        const expiry = state.card.scenario === 'expired' ? '02/24' : '08/29';
+        state.card.expiry = expiry;
+
+        // Dock card
+        els.dockCard.style.background = preset.gradient;
+        els.dockCard.style.boxShadow = preset.shadow;
+        els.cardNetworkLabel.textContent = preset.badge;
+        els.cardNumberDisplay.textContent = preset.number;
+        els.cardBalanceDisplay.textContent = formatRupiah(state.card.balance);
+        els.cardExpiryDisplay.textContent = expiry;
+        els.cardNfcIcon.classList.toggle('hidden', !preset.contactless);
+
+        // Insufficient funds highlight on dock card
+        if (state.insufficientHighlight) {
+          els.cardBalanceCaption.classList.add('text-[#FFD1CE]', 'opacity-100');
+          els.cardBalanceCaption.classList.remove('opacity-75');
+          els.cardBalanceDisplay.classList.add('text-[#FFD1CE]');
+        } else {
+          els.cardBalanceCaption.classList.remove('text-[#FFD1CE]', 'opacity-100');
+          els.cardBalanceCaption.classList.add('opacity-75');
+          els.cardBalanceDisplay.classList.remove('text-[#FFD1CE]');
+        }
+
+        // Floating card mirror
+        els.floatingCardInner.style.background = preset.gradient;
+        els.fcNetwork.textContent = preset.badge;
+        els.fcNumber.textContent = preset.number;
+        els.fcBalance.textContent = formatRupiah(state.card.balance);
+        els.fcExpiry.textContent = expiry;
+        els.fcNfcIcon.classList.toggle('hidden', !preset.contactless);
+
+        // SVG inserted card mirror
+        els.icStop1.setAttribute('stop-color', preset.svgStops[0]);
+        els.icStop2.setAttribute('stop-color', preset.svgStops[1]);
+        els.icNetwork.textContent = preset.badge;
+        els.icNumber.textContent = preset.number;
+
+        if (state.insufficientHighlight) {
+          els.icSubLabel.textContent = 'AVAILABLE BALANCE';
+          els.icSubLabel.setAttribute('fill', '#FFD1CE');
+          els.icSubValue.textContent = formatRupiah(state.card.balance);
+          els.icSubValue.setAttribute('fill', '#FFD1CE');
+        } else {
+          els.icSubLabel.textContent = 'VALID THRU';
+          els.icSubLabel.setAttribute('fill', '#BAE6FD');
+          els.icSubValue.textContent = expiry;
+          els.icSubValue.setAttribute('fill', '#FFFFFF');
+        }
+      }
+
+      function renderPinSlots() {
+        for (let i = 0; i < 6; i++) {
+          const dot = document.getElementById(`pin-dot-${i}`);
+          const line = document.getElementById(`pin-line-${i}`);
+          const filled = i < state.pin.length;
+          dot.setAttribute('opacity', filled ? '1' : '0');
+          line.setAttribute('stroke', filled ? '#007AFF' : '#C7C7CC');
+          line.setAttribute('stroke-width', filled ? '1.8' : '2');
+        }
+        // Highlight green confirm key when 6 digits entered
+        const readyToConfirm = state.mode === 'PIN_ENTRY' && state.pin.length === 6;
+        els.confirmGlowRect.classList.toggle('hidden', !readyToConfirm);
+        if (readyToConfirm) {
+          els.confirmKey.setAttribute('filter', 'url(#greenGlow)');
+        } else {
+          els.confirmKey.removeAttribute('filter');
+        }
+      }
+
+      function renderAll(dragHoverZone = null) {
+        const amtText = formatRupiah(state.chargeAmount);
+
+        // 1. Toggle LCD Screens
+        Object.entries(els.screens).forEach(([key, node]) => {
+          node.classList.toggle('hidden', key !== state.mode);
+        });
+
+        // Update amounts on screens
+        els.readyAmount.textContent = amtText;
+        els.tapAmount.textContent = amtText;
+        els.pinAmount.textContent = amtText;
+
+        // 2. NFC Zone State
+        const showNfcReading = state.mode === 'TAP_READING' || (state.mode === 'READY' && dragHoverZone === 'NFC');
+        const showNfcReady = state.mode === 'READY' && !showNfcReading;
+        els.nfcReading.classList.toggle('hidden', !showNfcReading);
+        els.nfcReady.classList.toggle('hidden', !showNfcReady);
+        els.nfcInactive.classList.toggle('hidden', showNfcReading || showNfcReady);
+
+        // 3. Bottom Slot State
+        const highlightSlot = state.mode === 'READY' && !state.cardInserted;
+        if (highlightSlot) {
+          els.slotOuter.setAttribute('fill', '#3A3A3C');
+          els.slotOuter.setAttribute('stroke', '#007AFF');
+          els.slotOuter.setAttribute('stroke-width', dragHoverZone === 'SLOT' ? '2.4' : '1.4');
+          els.slotOuter.setAttribute('stroke-opacity', dragHoverZone === 'SLOT' ? '1' : '0.85');
+          els.slotInsertChevron.classList.remove('hidden');
+        } else {
+          els.slotOuter.setAttribute('fill', '#D1D1D6');
+          els.slotOuter.setAttribute('stroke', '#AEAEB2');
+          els.slotOuter.setAttribute('stroke-width', '1');
+          els.slotOuter.setAttribute('stroke-opacity', '1');
+          els.slotInsertChevron.classList.add('hidden');
+        }
+
+        // 4. Protruding Inserted Card & Stage Padding
+        if (state.cardInserted) {
+          els.insertedCardInner.classList.remove('retracted');
+          els.insertedCardInner.classList.add('inserted');
+          els.groundShadow.setAttribute('cy', '554');
+          els.groundShadow.setAttribute('rx', '88');
+        } else {
+          els.insertedCardInner.classList.add('retracted');
+          els.insertedCardInner.classList.remove('inserted');
+          els.groundShadow.setAttribute('cy', '472');
+          els.groundShadow.setAttribute('rx', '116');
+        }
+
+        const showRemoveCue = state.cardInserted && (state.mode === 'APPROVED' || state.mode === 'DECLINED' || state.mode === 'PIN_ENTRY');
+        els.removeCardCue.classList.toggle('hidden', !showRemoveCue);
+
+        // Dynamic top/bottom padding on terminal stage so receipt & inserted card never clip
+        els.edcStage.style.paddingTop = state.receiptPrinted ? '86px' : '0px';
+        els.edcStage.style.paddingBottom = state.cardInserted ? '92px' : '0px';
+
+        // 5. Paper Receipt Slip
+        if (state.receiptPrinted) {
+          const preset = CARD_PRESETS[state.card.type];
+          const methodTag = state.method === 'TAP' ? 'CONTACTLESS' : preset.receiptLabel;
+          els.rcptCardLine.textContent = `${state.method === 'TAP' ? preset.badge + ' CONTACTLESS' : methodTag} •••• ${preset.last4}`;
+          els.rcptAmtLine.textContent = `AMOUNT: ${amtText}`;
+          els.rcptAuthLine.textContent = `APPROVAL: ${state.approvalCode}`;
+          els.rcptCvmLine.textContent = state.method === 'TAP' ? 'NO PIN REQUIRED' : 'PIN VERIFIED';
+          els.receiptSlip.classList.remove('hidden-slip');
+          els.receiptSlip.classList.add('visible-slip');
+        } else {
+          els.receiptSlip.classList.add('hidden-slip');
+          els.receiptSlip.classList.remove('visible-slip');
+        }
+
+        // 6. Approved / Declined Dynamic Copy
+        if (state.mode === 'APPROVED') {
+          els.approvedCodeText.textContent = state.method === 'TAP'
+            ? `Tap Payment • Code ${state.approvalCode}`
+            : `Approval Code: ${state.approvalCode}`;
+          els.approvedFooterText.textContent = state.cardInserted
+            ? 'PRINTING SLIP... PLEASE REMOVE CARD'
+            : 'PRINTING SLIP...';
+        }
+        if (state.mode === 'DECLINED') {
+          els.declinedReasonText.textContent = state.declineReason;
+          els.declinedHelperText.textContent = state.cardInserted
+            ? 'Please remove card to retry'
+            : 'Please try another card';
+        }
+
+        // 7. Bottom Card Dock Visibility & Opacity
+        if (state.cardInserted) {
+          // Card is physically inside the EDC slot
+          els.dockWrapper.classList.add('hidden');
+        } else {
+          els.dockWrapper.classList.remove('hidden');
+          const isIdle = state.mode === 'IDLE' || !state.activeSaleKey;
+          els.dockCard.classList.toggle('opacity-60', isIdle);
+          els.dockCard.classList.toggle('cursor-not-allowed', isIdle);
+          els.dockCard.classList.toggle('cursor-grab', !isIdle);
+        }
+
+        renderCardVisuals();
+        renderPinSlots();
+      }
+
+      /* =====================================================================
+         6. TRANSACTION STATE MACHINE (WITH REALISTIC TIMING & DELAYS)
+      ===================================================================== */
+      function resetToIdle() {
+        clearTimers();
+        state.mode = 'IDLE';
+        state.method = null;
+        state.pin = '';
+        state.receiptPrinted = false;
+        state.insufficientHighlight = false;
+        state.cardInserted = false;
+        renderAll();
+      }
+
+      function startReadySession() {
+        clearTimers();
+        state.mode = 'READY';
+        state.method = null;
+        state.pin = '';
+        state.receiptPrinted = false;
+        state.insufficientHighlight = false;
+        state.cardInserted = false;
+        renderAll();
+      }
+
+      function authorizeTransaction(method) {
+        clearTimers();
+        state.mode = 'PROCESSING';
+        state.method = method;
+        els.procStatusLabel.textContent = 'AUTHORIZING';
+        els.procTitle.textContent = 'PROCESSING...';
+        els.procSubtext.textContent = 'Contacting bank host';
+        renderAll();
+        if (state.activeSaleKey) {
+          sendEdcAction('authorizing');
+        }
+
+        // Realistic bank host communication delay
+        const isTimeout = state.card.scenario === 'timeout';
+        const delayMs = isTimeout ? 3200 : 1750;
+
+        if (isTimeout) {
+          schedule(() => {
+            if (state.mode === 'PROCESSING') {
+              els.procSubtext.textContent = 'Waiting for host response...';
+            }
+          }, 1500);
+        }
+
+        schedule(() => {
+          // 1. Check Network Timeout scenario
+          if (state.card.scenario === 'timeout') {
+            triggerDeclined('NETWORK TIMEOUT');
+            return;
+          }
+          // 2. Check Expired Card scenario
+          if (state.card.scenario === 'expired') {
+            triggerDeclined('CARD EXPIRED');
+            return;
+          }
+          // 3. Check Balance
+          if (state.card.balance < state.chargeAmount) {
+            state.insufficientHighlight = true;
+            triggerDeclined('INSUFFICIENT FUNDS');
+            return;
+          }
+          // 4. Approve!
+          const preset = CARD_PRESETS[state.card.type];
+          state.card.balance -= state.chargeAmount;
+          state.approvalCode = generateApprovalCode();
+          state.mode = 'APPROVED';
+          state.insufficientHighlight = false;
+          SoundFX.approved();
+          renderAll();
+
+          if (state.activeSaleKey) {
+            const saleKey = state.activeSaleKey;
+            state.activeSaleKey = null;
+            sendEdcAction('approve', {
+              approvalCode: state.approvalCode,
+              maskedPan: preset.number.replaceAll('·', 'X'),
+              cardTokenHash: `tok_${preset.id}_${preset.last4}`,
+              skipIntermediate: true,
+              idempotencyKey: saleKey,
+            });
+          }
+
+          // Realistic thermal printer delay before slip emerges
+          schedule(() => {
+            state.receiptPrinted = true;
+            renderAll();
+
+            // For contactless tap (card already back in dock), auto-reset to IDLE/READY after user sees receipt
+            if (!state.cardInserted) {
+              schedule(() => {
+                if (state.mode === 'APPROVED' && !state.cardInserted) {
+                  if (state.activeSaleKey) startReadySession();
+                  else resetToIdle();
+                }
+              }, 4200);
+            }
+          }, 550);
+        }, delayMs);
+      }
+
+      function triggerDeclined(reason, { silentServer = false } = {}) {
+        state.mode = 'DECLINED';
+        state.declineReason = reason;
+        state.receiptPrinted = false;
+        SoundFX.declined();
+        renderAll();
+        if (!silentServer && state.activeSaleKey) {
+          state.activeSaleKey = null;
+          sendEdcAction('decline', {
+            errorCode: reason.replace(/[^A-Z0-9]+/gi, '_').toUpperCase(),
+            message: `DECLINED: ${reason}`,
+          });
+        }
+      }
+
+      function handleTapTrigger() {
+        if (state.mode !== 'READY' && state.mode !== 'DECLINED' && state.mode !== 'APPROVED') {
+          return;
+        }
+        const preset = CARD_PRESETS[state.card.type];
+        clearTimers();
+        state.receiptPrinted = false;
+        state.insufficientHighlight = false;
+
+        // Check if card supports contactless
+        if (!preset.contactless) {
+          state.mode = 'TAP_READING';
+          state.method = 'TAP';
+          setNfcLeds(1);
+          renderAll();
+          schedule(() => {
+            triggerDeclined('INSERT CARD ONLY');
+          }, 650);
+          return;
+        }
+
+        // Start Contactless Reading sequence with sequential LEDs
+        SoundFX.tap();
+        state.mode = 'TAP_READING';
+        state.method = 'TAP';
+        setNfcLeds(1);
+        renderAll();
+        if (state.activeSaleKey) {
+          sendEdcAction('reading_chip');
+        }
+
+        schedule(() => setNfcLeds(2), 300);
+        schedule(() => setNfcLeds(3), 620);
+        schedule(() => setNfcLeds(4), 940);
+
+        schedule(() => {
+          authorizeTransaction('TAP');
+        }, 1450);
+      }
+
+      function handleChipInsert() {
+        if (state.mode !== 'READY' && state.mode !== 'DECLINED' && state.mode !== 'APPROVED') {
+          return;
+        }
+        clearTimers();
+        SoundFX.insert();
+        state.cardInserted = true;
+        state.method = 'CHIP';
+        state.pin = '';
+        state.receiptPrinted = false;
+        state.insufficientHighlight = false;
+
+        // Brief realistic EMV chip initialization before PIN prompt
+        state.mode = 'PROCESSING';
+        els.procStatusLabel.textContent = 'CHIP DETECTED';
+        els.procTitle.textContent = 'READING CHIP...';
+        els.procSubtext.textContent = 'Do not remove card';
+        renderAll();
+        if (state.activeSaleKey) {
+          sendEdcAction('reading_chip');
+        }
+
+        schedule(() => {
+          if (!state.cardInserted) return;
+          state.mode = 'PIN_ENTRY';
+          els.pinTitle.textContent = 'ENTER 6-DIGIT PIN';
+          els.pinTitle.setAttribute('fill', '#1D1D1F');
+          els.pinHelper.textContent = 'Press ✓ to confirm or X to cancel';
+          renderAll();
+        }, 850);
+      }
+
+      function handleChipRemove() {
+        if (!state.cardInserted) return;
+        const pulledEarly = Boolean(state.activeSaleKey) && (state.mode === 'PROCESSING' || state.mode === 'PIN_ENTRY');
+        clearTimers();
+        SoundFX.remove();
+        state.cardInserted = false;
+        state.pin = '';
+        state.receiptPrinted = false;
+        if (pulledEarly) {
+          state.activeSaleKey = null;
+          sendEdcAction('early_pull');
+          triggerDeclined('EARLY CHIP REMOVAL', { silentServer: true });
+          return;
+        }
+        state.mode = state.activeSaleKey ? 'READY' : 'IDLE';
+        renderAll();
+      }
+
+      /* =====================================================================
+         7. KEYPAD INTERACTION (Mouse / Touch / Physical Keyboard)
+      ===================================================================== */
+      function handleKeypadPress(key) {
+        SoundFX.key();
+
+        if (state.mode === 'PIN_ENTRY') {
+          if (/^[0-9]$/.test(key)) {
+            if (state.pin.length < 6) {
+              state.pin += key;
+              els.pinTitle.textContent = 'ENTER 6-DIGIT PIN';
+              els.pinTitle.setAttribute('fill', '#1D1D1F');
+              renderPinSlots();
+            }
+          } else if (key === 'BACKSPACE') {
+            state.pin = state.pin.slice(0, -1);
+            renderPinSlots();
+          } else if (key === 'CANCEL') {
+            state.pin = '';
+            triggerDeclined('CANCELLED BY USER');
+          } else if (key === 'CONFIRM') {
+            if (state.pin.length < 6) {
+              els.pinTitle.textContent = 'ENTER ALL 6 DIGITS';
+              els.pinTitle.setAttribute('fill', '#D70015');
+              els.pinSlotsGroup.classList.remove('shake-anim');
+              void els.pinSlotsGroup.offsetWidth;
+              els.pinSlotsGroup.classList.add('shake-anim');
+              SoundFX.declined();
+              return;
+            }
+            if (state.card.scenario === 'normal' && state.pin !== VALID_PIN) {
+              els.pinTitle.textContent = 'INVALID PIN';
+              els.pinTitle.setAttribute('fill', '#D70015');
+              state.pin = '';
+              renderPinSlots();
+              els.pinSlotsGroup.classList.remove('shake-anim');
+              void els.pinSlotsGroup.offsetWidth;
+              els.pinSlotsGroup.classList.add('shake-anim');
+              SoundFX.declined();
+              return;
+            }
+            authorizeTransaction('CHIP');
+          }
+        } else if (key === 'CANCEL') {
+          if (state.activeSaleKey && (state.mode === 'READY' || state.mode === 'DECLINED') && !state.cardInserted) {
+            triggerDeclined('CANCELLED BY USER');
+          }
+        } else if (key === 'CONFIRM') {
+          if (state.activeSaleKey && state.mode === 'DECLINED' && !state.cardInserted) {
+            startReadySession();
+          }
+        }
+      }
+
+      document.querySelectorAll('.svg-key').forEach((keyEl) => {
+        keyEl.addEventListener('click', () => {
+          const val = keyEl.getAttribute('data-key');
+          if (val) handleKeypadPress(val);
+        });
+      });
+
+      // Physical keyboard support for fast PIN typing
+      window.addEventListener('keydown', (e) => {
+        if (!els.configModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeConfigModal();
+          return;
+        }
+
+        if (/^[0-9]$/.test(e.key)) {
+          flashSvgKey(e.key);
+          handleKeypadPress(e.key);
+        } else if (e.key === 'Backspace') {
+          flashSvgKey('BACKSPACE');
+          handleKeypadPress('BACKSPACE');
+        } else if (e.key === 'Enter') {
+          flashSvgKey('CONFIRM');
+          handleKeypadPress('CONFIRM');
+        } else if (e.key === 'Escape') {
+          flashSvgKey('CANCEL');
+          handleKeypadPress('CANCEL');
+        }
+      });
+
+      function flashSvgKey(keyVal) {
+        const el = document.querySelector(`.svg-key[data-key="${keyVal}"]`);
+        if (!el) return;
+        el.classList.add('is-pressed');
+        setTimeout(() => el.classList.remove('is-pressed'), 110);
+      }
+
+      /* =====================================================================
+         8. PHYSICAL DRAG-AND-DROP ENGINE (Pointer Events — Mouse + Touch)
+      ===================================================================== */
+      const drag = {
+        active: false,
+        started: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        currentX: 0,
+        currentY: 0,
+        hoverZone: null, // 'NFC' | 'SLOT' | null
+        cardWidth: 340,
+        cardHeight: 214,
+        dockRect: null
+      };
+
+      function detectDropZone(clientX, clientY) {
+        const nfcRect = els.nfcDropZone.getBoundingClientRect();
+        const slotRect = els.slotDropZone.getBoundingClientRect();
+
+        // Generous hit padding so tapping & inserting feel effortless
+        const padX = 56;
+        const nfcHit = (
+          clientX >= nfcRect.left - padX &&
+          clientX <= nfcRect.right + padX &&
+          clientY >= nfcRect.top - 55 &&
+          clientY <= nfcRect.bottom + 42
+        );
+        if (nfcHit) return 'NFC';
+
+        const slotHit = (
+          clientX >= slotRect.left - padX &&
+          clientX <= slotRect.right + padX &&
+          clientY >= slotRect.top - 48 &&
+          clientY <= slotRect.bottom + 72
+        );
+        if (slotHit) return 'SLOT';
+
+        return null;
+      }
+
+      function updateFloatingCardPosition(x, y, zone) {
+        const halfW = drag.cardWidth / 2;
+        const halfH = drag.cardHeight / 2;
+        els.floatingCard.style.transform = `translate3d(${x - halfW}px, ${y - halfH}px, 0)`;
+
+        if (zone === 'NFC') {
+          // Hover tilt over top contactless deck
+          els.floatingCardInner.style.transform = 'scale(0.72) rotate(-7deg)';
+        } else if (zone === 'SLOT') {
+          // Rotate 90deg chip-first (gold EMV chip on left -> points UP when rotated +90deg)
+          els.floatingCardInner.style.transform = 'scale(0.66) rotate(90deg)';
+        } else {
+          // Subtle dynamic tilt while carrying
+          els.floatingCardInner.style.transform = 'scale(0.86) rotate(-2deg)';
+        }
+      }
+
+      els.dockCard.addEventListener('pointerdown', (e) => {
+        // Only allow dragging when the POS has started an active card payment
+        if (!state.activeSaleKey || state.mode === 'IDLE') {
+          return;
+        }
+
+        // Allow dragging in READY or DECLINED (while sale is still active)
+        if (state.mode !== 'READY' && state.mode !== 'DECLINED') {
+          return;
+        }
+
+        drag.active = true;
+        drag.started = false;
+        drag.pointerId = e.pointerId;
+        drag.startX = e.clientX;
+        drag.startY = e.clientY;
+        drag.currentX = e.clientX;
+        drag.currentY = e.clientY;
+        drag.hoverZone = null;
+        drag.dockRect = els.dockCard.getBoundingClientRect();
+
+        els.dockCard.setPointerCapture(e.pointerId);
+      });
+
+      els.dockCard.addEventListener('pointermove', (e) => {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+
+        if (!drag.started && Math.hypot(dx, dy) > 6) {
+          drag.started = true;
+          // Show floating card & swap dock card with dashed placeholder
+          els.floatingCard.classList.remove('hidden', 'returning');
+          els.dockCard.classList.add('hidden');
+          els.dockPlaceholder.classList.remove('hidden');
+
+          const fcRect = els.floatingCardInner.getBoundingClientRect();
+          drag.cardWidth = fcRect.width || 340;
+          drag.cardHeight = fcRect.height || 214;
+        }
+
+        if (drag.started) {
+          drag.currentX = e.clientX;
+          drag.currentY = e.clientY;
+
+          const newZone = detectDropZone(e.clientX, e.clientY);
+          if (newZone !== drag.hoverZone) {
+            drag.hoverZone = newZone;
+            if (newZone === 'NFC') {
+              els.placeholderIcon.textContent = 'contactless';
+              els.placeholderText.textContent = 'Release to tap card';
+            } else if (newZone === 'SLOT') {
+              els.placeholderIcon.textContent = 'credit_card';
+              els.placeholderText.textContent = 'Release to insert chip';
+            } else {
+              els.placeholderIcon.textContent = 'pan_tool_alt';
+              els.placeholderText.textContent = 'Drag to NFC top or bottom slot';
+            }
+            renderAll(newZone);
+          }
+
+          updateFloatingCardPosition(e.clientX, e.clientY, newZone);
+        }
+      });
+
+      function finishDrag(e) {
+        if (!drag.active || (e && e.pointerId !== drag.pointerId)) return;
+        const wasDragging = drag.started;
+        const droppedZone = drag.hoverZone;
+
+        drag.active = false;
+        drag.started = false;
+        drag.hoverZone = null;
+
+        try {
+          if (e) els.dockCard.releasePointerCapture(e.pointerId);
+        } catch {}
+
+        if (!wasDragging) return;
+
+        if (droppedZone === 'SLOT') {
+          // Animate floating card sliding straight into the bottom chip slot
+          const slotRect = els.slotDropZone.getBoundingClientRect();
+          const targetX = slotRect.left + slotRect.width / 2 - drag.cardWidth / 2;
+          const targetY = slotRect.top + 34 - drag.cardHeight / 2;
+
+          els.floatingCard.classList.add('returning');
+          els.floatingCard.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+          els.floatingCardInner.style.transform = 'scale(0.55) rotate(90deg)';
+
+          setTimeout(() => {
+            els.floatingCard.classList.add('hidden');
+            els.floatingCard.classList.remove('returning');
+            els.dockPlaceholder.classList.add('hidden');
+            els.dockCard.classList.remove('hidden');
+            handleChipInsert();
+          }, 210);
+          return;
+        }
+
+        if (droppedZone === 'NFC') {
+          // Trigger tap action, then smoothly fly the card back to its original dock place!
+          handleTapTrigger();
+          flyFloatingCardBackToDock();
+          return;
+        }
+
+        // Released outside drop zones -> spring smoothly back to original place
+        renderAll(null);
+        flyFloatingCardBackToDock();
+      }
+
+      function flyFloatingCardBackToDock() {
+        const targetRect = els.dockPlaceholder.getBoundingClientRect();
+        const targetCenterX = targetRect.left + targetRect.width / 2;
+        const targetCenterY = targetRect.top + targetRect.height / 2;
+
+        els.floatingCard.classList.add('returning');
+        els.floatingCard.style.transform = `translate3d(${targetCenterX - drag.cardWidth / 2}px, ${targetCenterY - drag.cardHeight / 2}px, 0)`;
+        els.floatingCardInner.style.transform = 'scale(1) rotate(0deg)';
+
+        setTimeout(() => {
+          els.floatingCard.classList.add('hidden');
+          els.floatingCard.classList.remove('returning');
+          els.dockPlaceholder.classList.add('hidden');
+          if (!state.cardInserted) {
+            els.dockCard.classList.remove('hidden');
+          }
+        }, 310);
+      }
+
+      els.dockCard.addEventListener('pointerup', finishDrag);
+      els.dockCard.addEventListener('pointercancel', finishDrag);
+
+      /* =====================================================================
+         9. PULL DOWN OR CLICK INSERTED CARD TO REMOVE
+      ===================================================================== */
+      let pullStartY = null;
+      let isPulling = false;
+
+      els.insertedCardInner.addEventListener('pointerdown', (e) => {
+        if (!state.cardInserted) return;
+        isPulling = true;
+        pullStartY = e.clientY;
+        els.insertedCardInner.setPointerCapture(e.pointerId);
+      });
+
+      els.insertedCardInner.addEventListener('pointermove', (e) => {
+        if (!isPulling || !state.cardInserted) return;
+        const dy = Math.max(0, Math.min(70, e.clientY - pullStartY));
+        els.insertedCardInner.style.transition = 'none';
+        els.insertedCardInner.style.transform = `translateY(${dy}px)`;
+      });
+
+      function endPull(e) {
+        if (!isPulling) return;
+        isPulling = false;
+        const dy = e ? e.clientY - pullStartY : 0;
+        els.insertedCardInner.style.transition = '';
+        els.insertedCardInner.style.transform = '';
+        try {
+          if (e) els.insertedCardInner.releasePointerCapture(e.pointerId);
+        } catch {}
+
+        // Click (dy < 8) or downward pull (dy > 22) removes the card
+        if (dy < 8 || dy > 22) {
+          handleChipRemove();
+        }
+      }
+
+      els.insertedCardInner.addEventListener('pointerup', endPull);
+      els.insertedCardInner.addEventListener('pointercancel', endPull);
+      els.removeCardCue.addEventListener('click', handleChipRemove);
+
+      // Tear off receipt on click
+      els.receiptSlip.addEventListener('click', () => {
+        if (!state.receiptPrinted) return;
+        SoundFX.key();
+        state.receiptPrinted = false;
+        if (!state.cardInserted && state.mode === 'APPROVED') {
+          startReadySession();
+        } else {
+          renderAll();
+        }
+      });
+
+      /* =====================================================================
+         10. CONFIGURE MOCK CARD MODAL LOGIC
+      ===================================================================== */
+      const cardTypeBtns = document.querySelectorAll('.card-type-option');
+      const presetChips = document.querySelectorAll('.preset-chip');
+      const scenarioOptions = document.querySelectorAll('.scenario-option');
+
+      function syncModalUI() {
+        // Card types
+        cardTypeBtns.forEach((btn) => {
+          const active = btn.dataset.cardType === state.draft.type;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.className = active
+            ? 'card-type-option text-left px-gutter-md py-gutter-md rounded-[12px] border-[1.5px] border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-label text-[13px] font-semibold leading-tight transition-colors'
+            : 'card-type-option text-left px-gutter-md py-gutter-md rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors';
+        });
+
+        // Balance input & chips
+        els.balanceInput.value = formatRupiah(state.draft.balance);
+        presetChips.forEach((chip) => {
+          const active = Number(chip.dataset.preset) === state.draft.balance;
+          chip.className = active
+            ? 'preset-chip px-2.5 py-1 rounded-full border border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors'
+            : 'preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors';
+        });
+
+        // Scenarios
+        scenarioOptions.forEach((label) => {
+          const radio = label.querySelector('input[type="radio"]');
+          const active = radio.value === state.draft.scenario;
+          radio.checked = active;
+          label.className = active
+            ? 'scenario-option flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-[12px] border-[1.5px] border-[#007AFF] bg-[#EBF3FF]/70 cursor-pointer transition-colors'
+            : 'scenario-option flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] hover:bg-[#F5F5F7] cursor-pointer transition-colors';
+          label.querySelector('span').classList.toggle('font-medium', active);
+        });
+      }
+
+      function openConfigModal() {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'open-settings',
+            section: 'edc',
+            state: {
+              type: state.card.type,
+              balance: state.card.balance,
+              scenario: state.card.scenario,
+            },
+          }, '*');
+          return;
+        }
+        state.draft = {
+          type: state.card.type,
+          balance: state.card.balance,
+          scenario: state.card.scenario
+        };
+        syncModalUI();
+        els.configModal.classList.remove('hidden');
+      }
+
+      function closeConfigModal() {
+        els.configModal.classList.add('hidden');
+      }
+
+      if (els.btnOpenConfig) {
+        els.btnOpenConfig.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openConfigModal();
+        });
+      }
+      els.btnCloseModal.addEventListener('click', closeConfigModal);
+      els.btnCancelModal.addEventListener('click', closeConfigModal);
+      els.configModal.addEventListener('click', (e) => {
+        if (e.target === els.configModal) closeConfigModal();
+      });
+
+      cardTypeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.draft.type = btn.dataset.cardType;
+          syncModalUI();
+        });
+      });
+
+      presetChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.draft.balance = Number(chip.dataset.preset);
+          syncModalUI();
+        });
+      });
+
+      els.balanceInput.addEventListener('input', () => {
+        state.draft.balance = parseRupiah(els.balanceInput.value);
+      });
+      els.balanceInput.addEventListener('blur', () => {
+        els.balanceInput.value = formatRupiah(state.draft.balance);
+      });
+
+      scenarioOptions.forEach((label) => {
+        const radio = label.querySelector('input[type="radio"]');
+        radio.addEventListener('change', () => {
+          state.draft.scenario = radio.value;
+          syncModalUI();
+        });
+      });
+
+      els.btnApplyModal.addEventListener('click', () => {
+        state.card.type = state.draft.type;
+        state.card.balance = parseRupiah(els.balanceInput.value);
+        state.card.scenario = state.draft.scenario;
+        state.insufficientHighlight = false;
+
+        // If terminal was in DECLINED state, reset to READY for immediate retry
+        if (state.mode === 'DECLINED' && !state.cardInserted) {
+          state.mode = state.activeSaleKey ? 'READY' : 'IDLE';
+        }
+        closeConfigModal();
+        SoundFX.key();
+        renderAll();
+      });
+
+      /* =====================================================================
+         11. LIVE POS BACKEND SSE SYNC & INITIAL BOOT
+      ===================================================================== */
+      function syncFromServerEdc(edc) {
+        if (!edc) return;
+        if (edc.activeSale && edc.phase === 'WAITING_FOR_CARD') {
+          const saleToken = `${edc.activeSale.idempotencyKey}:${edc.activeSale.startedAt || ''}`;
+          if (state.activeSaleToken !== saleToken) {
+            state.activeSaleToken = saleToken;
+            state.activeSaleKey = edc.activeSale.idempotencyKey;
+            state.chargeAmount = Number(edc.activeSale.amountMinor || 0);
+            startReadySession();
+            SoundFX.key();
+          }
+          return;
+        }
+        if (edc.phase === 'DISCONNECTED') {
+          state.activeSaleKey = null;
+          state.activeSaleToken = null;
+          triggerDeclined('READER OFFLINE', { silentServer: true });
+          return;
+        }
+        if (!edc.activeSale && state.activeSaleKey && edc.phase === 'IDLE') {
+          state.activeSaleKey = null;
+          state.activeSaleToken = null;
+          if (state.mode !== 'APPROVED') {
+            resetToIdle();
+          }
+        }
+      }
+
+      const simEvents = new EventSource('/__sim/events');
+      simEvents.addEventListener('snapshot', (e) => {
+        try {
+          const snap = JSON.parse(e.data);
+          syncFromServerEdc(snap.edc);
+        } catch (_) {}
+      });
+      simEvents.addEventListener('edc', (e) => {
+        try {
+          syncFromServerEdc(JSON.parse(e.data));
+        } catch (_) {}
+      });
+
+      window.addEventListener('message', (e) => {
+        const msg = e.data;
+        if (!msg || msg.type !== 'apply-edc-config' || !msg.config) return;
+        state.card.type = msg.config.type || state.card.type;
+        state.card.balance = Number(msg.config.balance ?? state.card.balance);
+        state.card.scenario = msg.config.scenario || state.card.scenario;
+        state.insufficientHighlight = false;
+        if (state.mode === 'DECLINED' && !state.cardInserted) {
+          state.mode = state.activeSaleKey ? 'READY' : 'IDLE';
+        }
+        SoundFX.key();
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

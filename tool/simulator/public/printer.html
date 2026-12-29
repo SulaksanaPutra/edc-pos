@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt Printer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'success-border': '#86EFAC',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0E7FF',
+        'light-on-secondary-container': '#1E293B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FA',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#F5F7FA',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .dotted-canvas {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(rgba(142, 142, 147, 0.18) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .svg-key {
+      cursor: pointer;
+      transition: transform 70ms ease-out, filter 70ms ease-out;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .svg-key:hover { filter: brightness(0.96); }
+    .svg-key:active { transform: translateY(2px); }
+
+    @keyframes dataPulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .led-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dataPulseRing 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes errorPulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.7); opacity: 0; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .led-error-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: errorPulseRing 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes motorBuzz {
+      0%, 100% { transform: translate(0px, 0px); }
+      25% { transform: translate(0.35px, -0.25px); }
+      50% { transform: translate(-0.35px, 0.25px); }
+      75% { transform: translate(0.25px, 0.2px); }
+    }
+    .printer-vibrating {
+      animation: motorBuzz 85ms linear infinite;
+    }
+
+    /* Anchored stage: printer stays rock-solid while paper rises smoothly above the slot */
+    #printer-stage {
+      width: 320px;
+      position: relative;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    #printer-hardware-wrap {
+      position: relative;
+      width: 320px;
+      height: 229.33px;
+      flex-shrink: 0;
+    }
+
+    /* Paper slot plane: clips strictly at the bottom (slot lip y=279), unclipped top/left/right for tearing */
+    #paper-slot-plane {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 171.56px;
+      height: 0px;
+      z-index: 20;
+      pointer-events: none;
+      clip-path: inset(-2400px -2400px 0px -2400px);
+    }
+
+    /* Paper strip wrapper: scales cleanly for 58mm vs 80mm */
+    #paper-width-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 160px;
+      transform: translateX(-50%) scaleX(1);
+      transform-origin: center bottom;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
+
+    #paper-drag-layer {
+      position: relative;
+      width: 100%;
+      touch-action: none;
+      transform-origin: center bottom;
+      will-change: transform, opacity;
+    }
+    #paper-drag-layer.grabbable {
+      cursor: grab;
+    }
+    #paper-drag-layer.grabbable:hover #paper-sheet-body {
+      filter: drop-shadow(0 8px 14px rgba(29, 29, 31, 0.13));
+    }
+    #paper-drag-layer.grabbing {
+      cursor: grabbing;
+    }
+    #paper-drag-layer.spring-back {
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #paper-drag-layer.torn-away {
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #paper-sheet-body {
+      position: relative;
+      width: 100%;
+      background: #FFFFFF;
+      border-left: 1px solid #D1D1D6;
+      border-right: 1px solid #D1D1D6;
+      box-shadow: 0 5px 12px rgba(29, 29, 31, 0.08);
+      transition: filter 160ms ease;
+    }
+
+    /* Realistic serrated top tear edge */
+    .serrated-top {
+      display: block;
+      width: 100%;
+      height: 6px;
+      margin-bottom: -1px;
+    }
+
+    /* Slot exit shadow pinned at the dark slot lip */
+    #slot-exit-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 158px;
+      height: 18px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, rgba(29, 29, 31, 0) 0%, rgba(29, 29, 31, 0.17) 100%);
+      pointer-events: none;
+      z-index: 25;
+      transition: opacity 150ms ease, width 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tear tension perforation flash right at the serrated metal bar */
+    #tear-bar-tension {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 162px;
+      height: 2px;
+      transform: translateX(-50%);
+      border-top: 2px dashed #FF3B30;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 80ms ease;
+    }
+
+    /* Front slot lip overlay sitting above the paper bottom edge for 3D depth */
+    #front-slot-lip-svg {
+      position: absolute;
+      inset: 0;
+      width: 320px;
+      height: 229.33px;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* Low-paper red edge stripes (real thermal roll warning) */
+    .low-paper-segment {
+      background-image:
+        linear-gradient(to right, rgba(255, 59, 48, 0.24) 0px, rgba(255, 59, 48, 0.24) 3px, transparent 3px),
+        linear-gradient(to left, rgba(255, 59, 48, 0.24) 0px, rgba(255, 59, 48, 0.24) 3px, transparent 3px);
+    }
+
+    .receipt-divider {
+      border-top: 1px dashed #C7C7CC;
+      margin: 6px 0;
+    }
+    .reprint-perforation {
+      border-top: 1px dashed #AEAEB2;
+      position: relative;
+      margin: 8px -10px 6px -10px;
+    }
+    #receipt-segments {
+      font-family: 'Spline Sans Mono', monospace;
+      color: #1D1D1F;
+      padding: 6px 10px 16px 10px;
+      user-select: none;
+    }
+    .rcpt-seg { position: relative; padding: 0 2px; }
+    .rcpt-reprint-tag { text-align: center; font-size: 6.5px; font-weight: 600; letter-spacing: 0.06em; color: #8E8E93; margin-bottom: 4px; line-height: 1.3; }
+    .rcpt-title { text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.25; }
+    .rcpt-addr { text-align: center; font-size: 7px; font-weight: 500; color: #6E6E73; margin-top: 1px; line-height: 1.3; }
+    .rcpt-row { display: flex; justify-content: space-between; align-items: baseline; line-height: 1.5; }
+    .rcpt-meta { font-size: 6.8px; font-weight: 500; color: #6E6E73; }
+    .rcpt-item { font-size: 7.3px; font-weight: 500; color: #1D1D1F; }
+    .rcpt-sub { font-size: 7.2px; font-weight: 500; color: #6E6E73; }
+    .rcpt-total { font-size: 8.4px; font-weight: 700; color: #1D1D1F; margin-top: 3px; }
+    .rcpt-pay { font-size: 6.8px; font-weight: 500; color: #1D1D1F; line-height: 1.45; }
+    .rcpt-pay-sub { font-size: 6.8px; font-weight: 500; color: #6E6E73; line-height: 1.45; }
+    .rcpt-thanks { text-align: center; font-size: 7px; font-weight: 500; color: #6E6E73; margin-top: 8px; line-height: 1.3; }
+    .rcpt-num { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="dotted-canvas text-[#1D1D1F] font-body antialiased p-3 flex flex-col items-center justify-center h-screen relative overflow-hidden">
+
+  <!-- White Rounded Card Container (Static Size Across Tabs) -->
+  <main id="printer-card" class="w-full max-w-[420px] h-[calc(100vh-24px)] max-h-[640px] rounded-[22px] bg-[#FFFFFF] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.08)] border border-[#E5E5EA] flex flex-col items-center justify-end gap-4 overflow-hidden transition-opacity duration-150">
+
+    <!-- Anchored Thermal Printer Stage -->
+    <div id="printer-stage">
+      <!-- Dynamic headroom spacer so paper rises naturally without ever shifting or scaling the printer SVG -->
+      <div id="paper-headroom" style="height: 0px; width: 100%; flex-shrink: 0;"></div>
+
+      <div id="printer-hardware-wrap">
+        <!-- Thermal Paper Emerging Strictly Out of the Dark Output Slot -->
+        <div id="paper-slot-plane">
+          <div id="paper-width-wrap">
+            <div id="paper-drag-layer">
+              <div id="paper-feed-translate" style="transform: translateY(0px);">
+                <svg class="serrated-top" viewBox="0 0 160 6" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 6 L0 4 L5 1 L10 4 L15 1 L20 4 L25 1 L30 4 L35 1 L40 4 L45 1 L50 4 L55 1 L60 4 L65 1 L70 4 L75 1 L80 4 L85 1 L90 4 L95 1 L100 4 L105 1 L110 4 L115 1 L120 4 L125 1 L130 4 L135 1 L140 4 L145 1 L150 4 L155 1 L160 4 L160 6 Z" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="0.9"></path>
+                </svg>
+                <div id="paper-sheet-body">
+                  <div id="receipt-segments" class="font-mono text-[#1D1D1F] px-[10px] pt-[6px] pb-[18px] select-none"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="slot-exit-shadow"></div>
+          <div id="tear-bar-tension"></div>
+        </div>
+
+        <!-- Anchored 3D Vector SVG Desktop Receipt Printer (Constant viewBox, zero layout jump) -->
+        <svg id="printer-svg" viewBox="0 214 360 258" width="320" height="229.33" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thermal Receipt Printer Simulation" class="relative z-10 block">
+          <defs>
+            <linearGradient id="printerTopDeck" x1="180" y1="240" x2="180" y2="310" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F5F5F7"></stop>
+              <stop offset="100%" stop-color="#E5E5EA"></stop>
+            </linearGradient>
+            <linearGradient id="printerFrontFace" x1="180" y1="288" x2="180" y2="432" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"></stop>
+              <stop offset="55%" stop-color="#F5F5F7"></stop>
+              <stop offset="100%" stop-color="#E5E5EA"></stop>
+            </linearGradient>
+            <linearGradient id="printerBaseDepth" x1="180" y1="410" x2="180" y2="446" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D1D1D6"></stop>
+              <stop offset="65%" stop-color="#AEAEB2"></stop>
+              <stop offset="100%" stop-color="#8E8E93"></stop>
+            </linearGradient>
+            <linearGradient id="printerBezelGrad" x1="126" y1="338" x2="126" y2="402" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E5E5EA"></stop>
+              <stop offset="100%" stop-color="#D1D1D6"></stop>
+            </linearGradient>
+            <linearGradient id="printerScreenGlare" x1="64" y1="344" x2="132" y2="394" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"></stop>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"></stop>
+            </linearGradient>
+            <filter id="deviceShadow" x="-12%" y="-8%" width="124%" height="128%">
+              <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#1D1D1F" flood-opacity="0.12"></feDropShadow>
+            </filter>
+            <filter id="screenInset" x="-5%" y="-5%" width="110%" height="110%">
+              <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.08"></feDropShadow>
+            </filter>
+          </defs>
+
+          <!-- Ground Contact Shadow -->
+          <ellipse cx="180" cy="452" rx="136" ry="10" fill="#1D1D1F" opacity="0.08"></ellipse>
+
+          <g filter="url(#deviceShadow)">
+            <!-- Rubber Feet -->
+            <rect x="64" y="436" width="28" height="8" rx="4" fill="#636366"></rect>
+            <rect x="268" y="436" width="28" height="8" rx="4" fill="#636366"></rect>
+
+            <!-- 3D Extruded Lower Base Chassis -->
+            <rect x="42" y="398" width="276" height="42" rx="16" fill="url(#printerBaseDepth)" stroke="#AEAEB2" stroke-width="1"></rect>
+            <rect x="92" y="420" width="176" height="5" rx="2.5" fill="#8E8E93" opacity="0.45"></rect>
+
+            <!-- Top Angled Printer Lid / Deck -->
+            <path d="M56 260 C59 248 69 240 81 240 L279 240 C291 240 301 248 304 260 L318 302 L42 302 Z" fill="url(#printerTopDeck)" stroke="#D1D1D6" stroke-width="1.2"></path>
+            <path d="M74 255 L286 255" stroke="#FFFFFF" stroke-width="1.2" stroke-opacity="0.8" stroke-linecap="round"></path>
+
+            <!-- Dark Horizontal Paper Output Slot near the Top -->
+            <rect x="78" y="267" width="204" height="16" rx="5" fill="#1D1D1F"></rect>
+            <rect x="81" y="269.5" width="198" height="11" rx="3.5" fill="#3A3A3C"></rect>
+            <line x1="84" y1="281" x2="276" y2="281" stroke="#636366" stroke-width="1" stroke-dasharray="3 2" opacity="0.7"></line>
+
+            <!-- Main Front Printer Face -->
+            <rect x="38" y="288" width="284" height="138" rx="22" fill="url(#printerFrontFace)" stroke="#D1D1D6" stroke-width="1.5"></rect>
+            <rect x="39.5" y="289.5" width="281" height="135" rx="20.5" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.9"></rect>
+
+            <!-- Front Lid Seam -->
+            <line x1="40" y1="318" x2="320" y2="318" stroke="#E5E5EA" stroke-width="1.2"></line>
+            <line x1="40" y1="319.2" x2="320" y2="319.2" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.85"></line>
+
+            <!-- Left: 3D Recessed Status Screen -->
+            <g aria-label="Printer LCD status display">
+              <rect x="54" y="334" width="144" height="72" rx="12" fill="url(#printerBezelGrad)" stroke="#C7C7CC" stroke-width="1"></rect>
+              <rect x="56" y="336" width="140" height="68" rx="10" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.7"></rect>
+
+              <g filter="url(#screenInset)">
+                <rect x="61" y="341" width="130" height="58" rx="7" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1"></rect>
+              </g>
+              <path d="M61 348 C61 344.1 64.1 341 68 341 L146 341 L102 399 L68 399 C64.1 399 61 395.9 61 392 Z" fill="url(#printerScreenGlare)" pointer-events="none"></path>
+
+              <circle id="lcdConnDot" cx="72" cy="353" r="3.5" fill="#34C759"></circle>
+              <text id="lcdConnText" x="79" y="356" fill="#1B7A34" font-family="Instrument Sans, sans-serif" font-size="8" font-weight="600">Connected</text>
+              <text id="lcdInterfaceText" x="182" y="356" text-anchor="end" fill="#8E8E93" font-family="Spline Sans Mono, monospace" font-size="7.5" font-weight="500">USB/BT</text>
+
+              <g id="lcdSpinner" transform="translate(177, 353)" style="display: none;">
+                <circle cx="0" cy="0" r="4.5" stroke="#007AFF" stroke-opacity="0.22" stroke-width="1.6" fill="none"></circle>
+                <circle cx="0" cy="0" r="4.5" stroke="#007AFF" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="10 20" fill="none">
+                  <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="0.75s" repeatCount="indefinite"></animateTransform>
+                </circle>
+              </g>
+
+              <text id="lcdMainStatus" x="126" y="375" text-anchor="middle" fill="#1D1D1F" font-family="Instrument Sans, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.2">PRINTER READY</text>
+              <text id="lcdSubStatus" x="126" y="389" text-anchor="middle" fill="#6E6E73" font-family="Instrument Sans, sans-serif" font-size="8.5" font-weight="500">Waiting for POS receipt...</text>
+            </g>
+
+            <!-- Right: Recessed Control Panel (POWER LED, ERROR LED, 3D Tactile REPRINT Key) -->
+            <g transform="translate(210, 334)">
+              <rect x="0" y="0" width="96" height="72" rx="12" fill="#E5E5EA" stroke="#D1D1D6" stroke-width="1"></rect>
+              <rect x="1" y="1" width="94" height="70" rx="11" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.65"></rect>
+
+              <!-- POWER LED -->
+              <circle id="ledPowerPulse" cx="20" cy="24" r="6.5" stroke="#007AFF" stroke-width="1.5" class="led-pulse-ring" style="display: none;"></circle>
+              <circle id="ledPowerDot" cx="20" cy="24" r="4.5" fill="#34C759"></circle>
+              <circle id="ledPowerHalo" cx="20" cy="24" r="6.5" stroke="#34C759" stroke-width="1" stroke-opacity="0.25"></circle>
+              <text x="20" y="40" text-anchor="middle" fill="#6E6E73" font-family="Spline Sans Mono, monospace" font-size="6.2" font-weight="500" letter-spacing="0.2">POWER</text>
+
+              <!-- ERROR LED -->
+              <circle id="ledErrorPulse" cx="44" cy="24" r="6.5" stroke="#FF3B30" stroke-width="1.5" class="led-error-ring" style="display: none;"></circle>
+              <circle id="ledErrorDot" cx="44" cy="24" r="4.5" fill="#D1D1D6"></circle>
+              <circle id="ledErrorHalo" cx="44" cy="24" r="6.5" stroke="#D1D1D6" stroke-width="1" stroke-opacity="0.25"></circle>
+              <text id="ledErrorLabel" x="44" y="40" text-anchor="middle" fill="#6E6E73" font-family="Spline Sans Mono, monospace" font-size="6.2" font-weight="500" letter-spacing="0.2">ERROR</text>
+
+              <!-- 3D Tactile REPRINT Key -->
+              <g id="reprint-btn" class="svg-key" role="button" tabindex="0" aria-label="Reprint receipt">
+                <circle cx="74" cy="26" r="11" fill="#C7C7CC"></circle>
+                <circle cx="74" cy="24" r="11" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1"></circle>
+                <path id="reprintIcon" d="M77.5 23.2 A3.8 3.8 0 1 0 77.2 26.2" stroke="#1D1D1F" stroke-width="1.45" stroke-linecap="round" fill="none"></path>
+                <path id="reprintArrow" d="M75.8 23.4 L77.9 23.6 L77.7 21.3" stroke="#1D1D1F" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                <text x="74" y="47" text-anchor="middle" fill="#6E6E73" font-family="Spline Sans Mono, monospace" font-size="5.8" font-weight="600" letter-spacing="0.2">REPRINT</text>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Front Serrated Tear Bar Lip Overlay (sits in front of paper exit) -->
+        <svg id="front-slot-lip-svg" viewBox="0 214 360 258" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="78" y="279" width="204" height="4" rx="2" fill="#3A3A3C"></rect>
+          <line x1="84" y1="281" x2="276" y2="281" stroke="#636366" stroke-width="1" stroke-dasharray="3 2" opacity="0.75"></line>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- CONTEXTUAL STATUS / CONTROLS BELOW PRINTER                -->
+    <!-- ========================================================= -->
+
+    <!-- Bottom Bar: Paper Width Toggle -->
+    <div class="w-full flex items-center justify-center pt-1">
+      <div class="inline-flex items-center rounded-full bg-[#F2F2F7] p-1" role="group" aria-label="Paper width">
+        <button type="button" id="btn58mm" class="rounded-full px-3 py-1 text-[12px] font-semibold text-[#6E6E73] transition-all cursor-pointer">58mm</button>
+        <button type="button" id="btn80mm" class="rounded-full bg-[#FFFFFF] px-3 py-1 text-[12px] font-semibold text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all cursor-pointer">80mm</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- PRINTER SETTINGS MODAL                                    -->
+  <!-- ========================================================= -->
+  <div id="modal-printer-settings" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-md flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="w-full max-w-[400px] rounded-[20px] bg-[#FFFFFF] shadow-[0_24px_60px_rgba(0,0,0,0.16)] border border-[#E5E5EA] flex flex-col overflow-hidden">
+
+      <div class="flex items-center justify-between px-gutter-xl py-gutter-lg border-b border-[#E5E5EA]">
+        <h2 id="settings-modal-title" data-design-text-token="headline-md" class="font-headline text-[18px] leading-snug font-extrabold text-[#1D1D1F]">Printer Settings</h2>
+        <button type="button" id="btnCloseSettings" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F5F5F7] text-[#6E6E73] hover:bg-[#E5E5EA] hover:text-[#1D1D1F] transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Section 1: Printer State (Hardware Condition Only) -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-[#6E6E73]">Printer State</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" data-hw-state="connected" aria-pressed="true" class="hw-state-option text-left px-gutter-md py-gutter-md rounded-[12px] border-[1.5px] border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-label text-[13px] font-semibold leading-tight transition-colors cursor-pointer">
+              Connected
+            </button>
+            <button type="button" data-hw-state="paperOut" aria-pressed="false" class="hw-state-option text-left px-gutter-md py-gutter-md rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors cursor-pointer">
+              Out of Paper
+            </button>
+            <button type="button" data-hw-state="disconnected" aria-pressed="false" class="hw-state-option text-left px-gutter-md py-gutter-md rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors cursor-pointer">
+              Disconnected
+            </button>
+            <button type="button" data-hw-state="broken" aria-pressed="false" class="hw-state-option text-left px-gutter-md py-gutter-md rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors cursor-pointer">
+              Machine Broken
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 2: Current Paper Roll Status -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <label for="paper-roll-slider" data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-[#6E6E73]">Paper Roll Status</label>
+            <span id="paper-roll-label" class="font-mono text-[12px] font-semibold text-[#1D1D1F] tabular-nums">100% (~20 receipts)</span>
+          </div>
+          <div class="rounded-[12px] bg-[#F2F2F7] p-3 flex flex-col gap-2.5">
+            <div class="w-full h-2 rounded-full bg-[#E5E5EA] overflow-hidden">
+              <div id="paper-roll-bar" class="h-full rounded-full bg-[#34C759] transition-all duration-150" style="width: 100%;"></div>
+            </div>
+            <input id="paper-roll-slider" type="range" min="0" max="100" step="1" value="100" class="w-full accent-[#007AFF] cursor-pointer">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" data-roll-preset="100" class="roll-preset-chip px-2.5 py-1 rounded-full border border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">100% Full</button>
+              <button type="button" data-roll-preset="20" class="roll-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#FFFFFF] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">20% Low</button>
+              <button type="button" data-roll-preset="3" class="roll-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#FFFFFF] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">3% Mid-Out</button>
+              <button type="button" data-roll-preset="0" class="roll-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#FFFFFF] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">0% Empty</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Paper Width & Sound -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold text-[#6E6E73]">Paper Width</span>
+            <button type="button" id="btnSoundToggle" class="inline-flex items-center gap-1 text-[11px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer">
+              <span id="soundToggleIcon" class="material-symbols-outlined text-[14px]" aria-hidden="true">volume_up</span>
+              <span id="soundToggleText">Sound On</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" data-width-option="58" aria-pressed="false" class="width-option text-left px-gutter-md py-2.5 rounded-[12px] border border-[#E5E5EA] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-medium leading-tight transition-colors cursor-pointer">
+              58mm Roll
+            </button>
+            <button type="button" data-width-option="80" aria-pressed="true" class="width-option text-left px-gutter-md py-2.5 rounded-[12px] border-[1.5px] border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-label text-[13px] font-semibold leading-tight transition-colors cursor-pointer">
+              80mm Roll
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm px-gutter-xl py-gutter-lg bg-[#F2F2F7] border-t border-[#E5E5EA]">
+        <button type="button" id="btnTestPrint" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-semibold transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px] text-[#007AFF]" aria-hidden="true">print</span>
+          <span>Print Test Receipt</span>
+        </button>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="btnCancelSettings" data-design-text-token="label-lg" class="px-3.5 py-2 rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] text-[#1D1D1F] hover:bg-[#F5F5F7] font-label text-[13px] font-semibold transition-colors cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" id="btnApplySettings" data-design-text-token="label-lg" class="px-3.5 py-2 rounded-[10px] bg-[#007AFF] text-[#FFFFFF] hover:bg-[#0062CC] font-label text-[13px] font-semibold transition-colors cursor-pointer">
+            Apply
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SLIVER_PX = 16;          // Exposed paper sliver when idle
+      const PAPER_COST_PER_COPY = 5; // 5% of thermal roll per full receipt
+      const PRINT_DURATION_MS = 2300;
+
+      const state = {
+        hwState: 'connected', // 'connected' | 'paperOut' | 'disconnected' | 'broken'
+        paperRoll: 100,       // 0..100
+        paperWidth: '80',     // '58' | '80'
+        soundEnabled: true,
+        isPrinting: false,
+        receiptCount: 0,      // Number of receipt copies currently hanging on the strip
+        hasLastReceipt: false,// True once at least one receipt has been printed
+        reprintCount: 0,      // Total reprint copies issued for current order
+        exposedPx: SLIVER_PX, // Current visible height of paper above slot lip
+        orderNum: 0,
+        printedIds: new Set(),
+        lastPosReceipt: null,
+        storeConfig: { storeName: 'POS Store', terminalId: '', registerLabel: '', branchCode: '' },
+      };
+
+      async function loadStoreConfig() {
+        try {
+          const res = await fetch('/v1/terminal/config');
+          if (!res.ok) return;
+          const cfg = await res.json();
+          if (cfg && typeof cfg === 'object') {
+            state.storeConfig = {
+              storeName: cfg.storeName || 'POS Store',
+              terminalId: cfg.terminalId || '',
+              registerLabel: cfg.registerLabel || '',
+              branchCode: cfg.branchCode || '',
+            };
+          }
+        } catch (_) {}
+      }
+
+      async function syncPrinterStateToServer() {
+        let printerOnline = true;
+        let printerStatus = 'PAPER_OK';
+        if (state.hwState === 'disconnected') {
+          printerOnline = false;
+          printerStatus = 'BLUETOOTH_TIMEOUT';
+        } else if (state.hwState === 'paperOut' || state.paperRoll <= 0) {
+          printerOnline = true;
+          printerStatus = 'PAPER_OUT';
+        } else if (state.hwState === 'broken') {
+          printerOnline = true;
+          printerStatus = 'LID_OPEN';
+        }
+        try {
+          await fetch('/__sim/controls', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ printerOnline, printerStatus }),
+          });
+        } catch (_) {}
+      }
+
+      let pendingHwState = state.hwState;
+      let pendingPaperRoll = state.paperRoll;
+      let pendingWidth = state.paperWidth;
+      let animFrameId = null;
+
+      // DOM refs
+      const printerCard = document.getElementById('printer-card');
+      const printerHardwareWrap = document.getElementById('printer-hardware-wrap');
+      const paperHeadroom = document.getElementById('paper-headroom');
+      const paperSlotPlane = document.getElementById('paper-slot-plane');
+      const paperWidthWrap = document.getElementById('paper-width-wrap');
+      const paperDragLayer = document.getElementById('paper-drag-layer');
+      const paperFeedTranslate = document.getElementById('paper-feed-translate');
+      const receiptSegmentsEl = document.getElementById('receipt-segments');
+      const slotExitShadow = document.getElementById('slot-exit-shadow');
+      const tearBarTension = document.getElementById('tear-bar-tension');
+      const modal = document.getElementById('modal-printer-settings');
+
+      const lcdSpinner = document.getElementById('lcdSpinner');
+      const lcdInterfaceText = document.getElementById('lcdInterfaceText');
+
+      const lcdConnDot = document.getElementById('lcdConnDot');
+      const lcdConnText = document.getElementById('lcdConnText');
+      const lcdMainStatus = document.getElementById('lcdMainStatus');
+      const lcdSubStatus = document.getElementById('lcdSubStatus');
+
+      const ledPowerPulse = document.getElementById('ledPowerPulse');
+      const ledPowerDot = document.getElementById('ledPowerDot');
+      const ledPowerHalo = document.getElementById('ledPowerHalo');
+      const ledErrorPulse = document.getElementById('ledErrorPulse');
+      const ledErrorDot = document.getElementById('ledErrorDot');
+      const ledErrorHalo = document.getElementById('ledErrorHalo');
+      const ledErrorLabel = document.getElementById('ledErrorLabel');
+      const reprintBtn = document.getElementById('reprint-btn');
+      const reprintIcon = document.getElementById('reprintIcon');
+      const reprintArrow = document.getElementById('reprintArrow');
+
+      function setReprintEnabled(enabled) {
+        reprintBtn.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+        reprintBtn.style.cursor = enabled ? 'pointer' : 'not-allowed';
+        reprintBtn.style.opacity = enabled ? '1' : '0.45';
+        reprintIcon.setAttribute('stroke', enabled ? '#1D1D1F' : '#8E8E93');
+        reprintArrow.setAttribute('stroke', enabled ? '#1D1D1F' : '#8E8E93');
+      }
+
+      // Subtle Web Audio synthesizer for realistic mechanical feedback
+      let audioCtx = null;
+      let motorNodes = null;
+
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function startMotorSound() {
+        stopMotorSound();
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+
+        osc.type = 'sawtooth';
+        osc.frequency.value = 148;
+        lfo.type = 'square';
+        lfo.frequency.value = 13.5; // Thermal stepper line cadence
+        lfoGain.gain.value = 0.012;
+
+        filter.type = 'bandpass';
+        filter.frequency.value = 620;
+        filter.Q.value = 2.4;
+
+        gain.gain.value = 0.018;
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(gain.gain);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start();
+        lfo.start();
+        motorNodes = { osc, lfo, gain };
+      }
+
+      function stopMotorSound() {
+        if (!motorNodes) return;
+        try {
+          motorNodes.osc.stop();
+          motorNodes.lfo.stop();
+        } catch (_) {}
+        motorNodes = null;
+      }
+
+      function playTearSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const duration = 0.16;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2200, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(950, ctx.currentTime + duration);
+        filter.Q.value = 1.2;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      }
+
+      function playErrorBeep() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        [0, 0.14].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.04, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.095);
+        });
+      }
+
+      function cancelAnimation() {
+        if (animFrameId !== null) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        stopMotorSound();
+        printerHardwareWrap.classList.remove('printer-vibrating');
+      }
+
+      function createPosReceiptSegmentEl(receipt, isReprint, copyNum, hasPerforationAbove, isLowPaper) {
+        const div = document.createElement('div');
+        div.className = `rcpt-seg ${isLowPaper ? 'low-paper-segment' : ''}`;
+        if (hasPerforationAbove) {
+          const perf = document.createElement('div');
+          perf.className = 'reprint-perforation';
+          div.appendChild(perf);
+        }
+        if (isReprint || receipt.isDuplicate) {
+          const tag = document.createElement('div');
+          tag.className = 'rcpt-reprint-tag';
+          tag.textContent = `REPRINT COPY #${copyNum}`;
+          div.appendChild(tag);
+        }
+
+        const rawLines = Array.isArray(receipt.contentLines) ? receipt.contentLines : [];
+        const lines = rawLines.filter((l) => !String(l || '').includes('DUPLICATE COPY'));
+        if (lines.length === 0) {
+          const title = document.createElement('div');
+          title.className = 'rcpt-title';
+          title.textContent = (state.storeConfig.storeName || receipt.receiptNumber || 'POS RECEIPT').toUpperCase();
+          div.appendChild(title);
+          return div;
+        }
+
+        lines.forEach((rawLine, idx) => {
+          const line = String(rawLine ?? '');
+          const trimmed = line.trim();
+          if (/^[-=_.]{4,}$/.test(trimmed)) {
+            const hr = document.createElement('div');
+            hr.className = 'receipt-divider';
+            div.appendChild(hr);
+            return;
+          }
+          if (trimmed.includes(' | ')) {
+            const [left, ...rest] = trimmed.split(' | ');
+            const right = rest.join(' | ');
+            const row = document.createElement('div');
+            if (/^Order\b/i.test(left)) row.className = 'rcpt-row rcpt-meta';
+            else if (/^TOTAL\b/i.test(left)) row.className = 'rcpt-row rcpt-total';
+            else if (/^(Subtotal|Discount|Tax)\b/i.test(left)) row.className = 'rcpt-row rcpt-sub';
+            else row.className = 'rcpt-row rcpt-item';
+            const lSpan = document.createElement('span');
+            lSpan.textContent = left;
+            const rSpan = document.createElement('span');
+            rSpan.className = 'rcpt-num';
+            rSpan.textContent = right;
+            row.append(lSpan, rSpan);
+            div.appendChild(row);
+            return;
+          }
+          const row = document.createElement('div');
+          if (idx === 0) row.className = 'rcpt-title';
+          else if (idx === 1 && trimmed.includes('•')) row.className = 'rcpt-addr';
+          else if (/^PAID:/i.test(trimmed)) row.className = 'rcpt-pay';
+          else if (/^APPROVAL CODE:/i.test(trimmed)) row.className = 'rcpt-pay-sub';
+          else if (/^Thank/i.test(trimmed)) row.className = 'rcpt-thanks';
+          else row.className = 'rcpt-item rcpt-num';
+          row.textContent = trimmed;
+          div.appendChild(row);
+        });
+        return div;
+      }
+
+      function createReceiptSegmentHtml(isReprint, copyNum, hasPerforationAbove, isLowPaper) {
+        const div = document.createElement('div');
+        div.className = `rcpt-seg ${isLowPaper ? 'low-paper-segment' : ''}`;
+        if (hasPerforationAbove) {
+          const perf = document.createElement('div');
+          perf.className = 'reprint-perforation';
+          div.appendChild(perf);
+        }
+        if (isReprint) {
+          const tag = document.createElement('div');
+          tag.className = 'rcpt-reprint-tag';
+          tag.textContent = `REPRINT COPY #${copyNum}`;
+          div.appendChild(tag);
+        }
+        const now = new Date();
+        const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        const addLine = (cls, text) => {
+          const el = document.createElement('div');
+          el.className = cls;
+          el.textContent = text;
+          div.appendChild(el);
+        };
+        const addRow = (cls, left, right) => {
+          const row = document.createElement('div');
+          row.className = `rcpt-row ${cls}`;
+          const l = document.createElement('span');
+          l.textContent = left;
+          const r = document.createElement('span');
+          r.className = 'rcpt-num';
+          r.textContent = right;
+          row.append(l, r);
+          div.appendChild(row);
+        };
+        const addHr = () => {
+          const hr = document.createElement('div');
+          hr.className = 'receipt-divider';
+          div.appendChild(hr);
+        };
+
+        addLine('rcpt-title', (state.storeConfig.storeName || 'POS STORE').toUpperCase());
+        addLine('rcpt-addr', [state.storeConfig.registerLabel, state.storeConfig.terminalId].filter(Boolean).join(' • ') || 'PRINTER SELF-TEST');
+        addHr();
+        addRow('rcpt-meta', 'SELF-TEST SLIP', ts);
+        addRow('rcpt-item', 'Paper Width', `${state.paperWidth}mm`);
+        addRow('rcpt-item', 'Paper Roll', `${Math.round(state.paperRoll)}%`);
+        addRow('rcpt-item', 'Branch', state.storeConfig.branchCode || '-');
+        addHr();
+        addLine('rcpt-thanks', 'Printer alignment OK');
+        return div;
+      }
+
+      function getFullPaperHeight() {
+        return paperFeedTranslate.offsetHeight || 22;
+      }
+
+      // Position paper strictly relative to the slot lip: exposedPx = how many px stick out above the slot
+      function setExposedPaper(exposedPx) {
+        state.exposedPx = Math.max(0, exposedPx);
+        const totalH = getFullPaperHeight();
+
+        if (state.exposedPx <= 0.5) {
+          paperSlotPlane.style.height = '0px';
+          paperHeadroom.style.height = '0px';
+          slotExitShadow.style.opacity = '0';
+          return;
+        }
+
+        const clampedExposed = Math.min(state.exposedPx, totalH);
+        state.exposedPx = clampedExposed;
+        // Paper strip is bottom-anchored at slot lip; translateY pushes the unprinted portion below the clip lip
+        const hiddenBelowSlot = Math.max(0, totalH - clampedExposed);
+        paperFeedTranslate.style.transform = `translateY(${hiddenBelowSlot.toFixed(2)}px)`;
+        paperSlotPlane.style.height = `${Math.ceil(clampedExposed + 4)}px`;
+        slotExitShadow.style.opacity = '1';
+      }
+
+      function clearPaperStrip() {
+        receiptSegmentsEl.innerHTML = '';
+        state.receiptCount = 0;
+        paperDragLayer.classList.remove('torn-away', 'spring-back', 'grabbing', 'grabbable');
+        paperDragLayer.style.transform = '';
+        paperDragLayer.style.opacity = '';
+        tearBarTension.style.opacity = '0';
+      }
+
+      function setPrintingBarVisible(visible) {
+        if (lcdSpinner) lcdSpinner.style.display = visible ? '' : 'none';
+        if (lcdInterfaceText) lcdInterfaceText.style.display = visible ? 'none' : '';
+      }
+
+      function syncPaperWidthVisuals() {
+        const btn58 = document.getElementById('btn58mm');
+        const btn80 = document.getElementById('btn80mm');
+        if (state.paperWidth === '58') {
+          btn58.className = 'rounded-full bg-[#FFFFFF] px-3 py-1 text-[12px] font-semibold text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all cursor-pointer';
+          btn80.className = 'rounded-full px-3 py-1 text-[12px] font-semibold text-[#6E6E73] transition-all cursor-pointer';
+          paperWidthWrap.style.transform = 'translateX(-50%) scaleX(0.84)';
+          slotExitShadow.style.width = '133px';
+          tearBarTension.style.width = '136px';
+        } else {
+          btn80.className = 'rounded-full bg-[#FFFFFF] px-3 py-1 text-[12px] font-semibold text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-all cursor-pointer';
+          btn58.className = 'rounded-full px-3 py-1 text-[12px] font-semibold text-[#6E6E73] transition-all cursor-pointer';
+          paperWidthWrap.style.transform = 'translateX(-50%) scaleX(1)';
+          slotExitShadow.style.width = '158px';
+          tearBarTension.style.width = '162px';
+        }
+      }
+
+      function renderPrinterState() {
+        syncPaperWidthVisuals();
+
+        ledPowerPulse.style.display = 'none';
+        ledErrorPulse.style.display = 'none';
+
+        // Allow grabbing the receipt whenever printed paper is sticking out and not currently feeding
+        const canGrab = state.receiptCount > 0 && !state.isPrinting;
+        paperDragLayer.classList.toggle('grabbable', canGrab);
+
+        const isError = state.hwState !== 'connected' || (state.paperRoll <= 0 && !state.isPrinting);
+        if (isError && !state.isPrinting) {
+          if (state.paperRoll <= 0 && state.hwState === 'connected') {
+            state.hwState = 'paperOut';
+          }
+          setPrintingBarVisible(false);
+          setReprintEnabled(false);
+
+          if (state.hwState === 'paperOut') {
+            if (state.receiptCount === 0) setExposedPaper(0);
+            lcdConnDot.setAttribute('fill', '#34C759');
+            lcdConnText.setAttribute('fill', '#1B7A34');
+            lcdConnText.textContent = 'Connected';
+            lcdMainStatus.setAttribute('fill', '#D70015');
+            lcdMainStatus.textContent = 'PAPER OUT';
+            lcdSubStatus.textContent = `Load ${state.paperWidth}mm roll`;
+
+            ledPowerDot.setAttribute('fill', '#FF9F0A');
+            ledPowerHalo.setAttribute('stroke', '#FF9F0A');
+            ledErrorPulse.style.display = '';
+            ledErrorDot.setAttribute('fill', '#FF3B30');
+            ledErrorHalo.setAttribute('stroke', '#FF3B30');
+            ledErrorLabel.setAttribute('fill', '#D70015');
+          } else if (state.hwState === 'disconnected') {
+            if (state.receiptCount === 0) setExposedPaper(state.paperRoll > 0 ? SLIVER_PX : 0);
+            lcdConnDot.setAttribute('fill', '#8E8E93');
+            lcdConnText.setAttribute('fill', '#6E6E73');
+            lcdConnText.textContent = 'Disconnected';
+            lcdMainStatus.setAttribute('fill', '#6E6E73');
+            lcdMainStatus.textContent = 'OFFLINE';
+            lcdSubStatus.textContent = 'Check USB / Bluetooth';
+
+            ledPowerDot.setAttribute('fill', '#D1D1D6');
+            ledPowerHalo.setAttribute('stroke', '#D1D1D6');
+            ledErrorDot.setAttribute('fill', '#D1D1D6');
+            ledErrorHalo.setAttribute('stroke', '#D1D1D6');
+            ledErrorLabel.setAttribute('fill', '#6E6E73');
+          } else if (state.hwState === 'broken') {
+            if (state.receiptCount === 0) setExposedPaper(state.paperRoll > 0 ? SLIVER_PX : 0);
+            lcdConnDot.setAttribute('fill', '#FF3B30');
+            lcdConnText.setAttribute('fill', '#D70015');
+            lcdConnText.textContent = 'Fault';
+            lcdMainStatus.setAttribute('fill', '#D70015');
+            lcdMainStatus.textContent = 'MACHINE BROKEN';
+            lcdSubStatus.textContent = 'Thermal head / cutter jam';
+
+            ledPowerDot.setAttribute('fill', '#FF9F0A');
+            ledPowerHalo.setAttribute('stroke', '#FF9F0A');
+            ledErrorPulse.style.display = '';
+            ledErrorDot.setAttribute('fill', '#FF3B30');
+            ledErrorHalo.setAttribute('stroke', '#FF3B30');
+            ledErrorLabel.setAttribute('fill', '#D70015');
+          }
+          return;
+        }
+
+        // Connected states
+        lcdConnDot.setAttribute('fill', '#34C759');
+        lcdConnText.setAttribute('fill', '#1B7A34');
+        lcdConnText.textContent = 'Connected';
+        ledErrorDot.setAttribute('fill', '#D1D1D6');
+        ledErrorHalo.setAttribute('stroke', '#D1D1D6');
+        ledErrorLabel.setAttribute('fill', '#6E6E73');
+
+        if (state.isPrinting) {
+          setPrintingBarVisible(true);
+          lcdMainStatus.setAttribute('fill', '#007AFF');
+          lcdMainStatus.textContent = state.reprintCount > 0 ? 'REPRINTING...' : 'PRINTING...';
+          lcdSubStatus.textContent = `Order #POS-${state.orderNum}`;
+          ledPowerPulse.style.display = '';
+          ledPowerDot.setAttribute('fill', '#007AFF');
+          ledPowerHalo.setAttribute('stroke', '#34C759');
+          setReprintEnabled(false);
+        } else if (state.receiptCount > 0) {
+          setPrintingBarVisible(false);
+          lcdMainStatus.setAttribute('fill', '#1B7A34');
+          lcdMainStatus.textContent = 'RECEIPT PRINTED';
+          lcdSubStatus.textContent = state.receiptCount > 1
+            ? `Grab to tear • ${state.receiptCount} copies`
+            : `Grab receipt to tear • #POS-${state.orderNum}`;
+          ledPowerDot.setAttribute('fill', '#34C759');
+          ledPowerHalo.setAttribute('stroke', '#34C759');
+          setReprintEnabled(state.hasLastReceipt);
+        } else {
+          setPrintingBarVisible(false);
+          setExposedPaper(SLIVER_PX);
+          lcdMainStatus.setAttribute('fill', '#1D1D1F');
+          lcdMainStatus.textContent = 'PRINTER READY';
+          lcdSubStatus.textContent = state.paperRoll <= 20
+            ? `Low paper (${Math.round(state.paperRoll)}%) • Ready`
+            : 'Waiting for POS receipt...';
+          ledPowerDot.setAttribute('fill', '#34C759');
+          ledPowerHalo.setAttribute('stroke', '#34C759');
+          setReprintEnabled(state.hasLastReceipt);
+        }
+      }
+
+      // Shared physical paper feed engine
+      function runFeedJob(isReprint, posReceipt = null) {
+        if (state.isPrinting) return;
+        if (isReprint && !state.hasLastReceipt && !posReceipt) return;
+        if (state.hwState !== 'connected' || state.paperRoll <= 0) {
+          if (state.paperRoll <= 0 && state.hwState === 'connected') {
+            state.hwState = 'paperOut';
+            syncPrinterStateToServer();
+          }
+          playErrorBeep();
+          renderPrinterState();
+          return;
+        }
+
+        cancelAnimation();
+        paperDragLayer.classList.remove('torn-away', 'spring-back', 'grabbing');
+        paperDragLayer.style.transform = '';
+        paperDragLayer.style.opacity = '';
+        tearBarTension.style.opacity = '0';
+
+        const isLowPaper = state.paperRoll <= 20;
+        const hasPerforationAbove = state.receiptCount > 0;
+        const activeReceipt = posReceipt || (isReprint ? state.lastPosReceipt : null);
+
+        if (!isReprint) {
+          if (posReceipt) {
+            state.lastPosReceipt = posReceipt;
+          } else {
+            state.lastPosReceipt = null;
+          }
+          state.orderNum += 1;
+          state.reprintCount = 0;
+          state.hasLastReceipt = true;
+        } else {
+          state.reprintCount += 1;
+        }
+
+        state.receiptCount += 1;
+        receiptSegmentsEl.appendChild(
+          activeReceipt
+            ? createPosReceiptSegmentEl(activeReceipt, isReprint, state.reprintCount + 1, hasPerforationAbove, isLowPaper)
+            : createReceiptSegmentHtml(isReprint, state.reprintCount + 1, hasPerforationAbove, isLowPaper)
+        );
+
+        const startExposed = state.exposedPx;
+        const targetExposed = getFullPaperHeight();
+        setExposedPaper(startExposed);
+        const startRoll = state.paperRoll;
+
+        // If roll will run out mid-print, compute exact stop progress
+        const maxProgressByPaper = Math.min(1, startRoll / PAPER_COST_PER_COPY);
+        const willRunOutMidPrint = maxProgressByPaper < 1;
+
+        state.isPrinting = true;
+        printerHardwareWrap.classList.add('printer-vibrating');
+        startMotorSound();
+        renderPrinterState();
+
+        const startTime = performance.now();
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          const raw = Math.min(maxProgressByPaper, elapsed / PRINT_DURATION_MS);
+
+          // Stepper-motor line-by-line cadence (16 thermal line bursts per copy)
+          const steps = 16;
+          const stepped = (Math.floor(raw * steps) + Math.pow((raw * steps) % 1, 0.68)) / steps;
+          const p = raw >= maxProgressByPaper ? maxProgressByPaper : stepped;
+
+          const liveTarget = getFullPaperHeight();
+          setExposedPaper(startExposed + (liveTarget - startExposed) * p);
+          state.paperRoll = Math.max(0, startRoll - PAPER_COST_PER_COPY * raw);
+
+          if (raw < maxProgressByPaper) {
+            animFrameId = requestAnimationFrame(tick);
+          } else {
+            animFrameId = null;
+            state.isPrinting = false;
+            stopMotorSound();
+            printerHardwareWrap.classList.remove('printer-vibrating');
+
+            if (willRunOutMidPrint || state.paperRoll <= 0) {
+              state.paperRoll = 0;
+              state.hwState = 'paperOut';
+              syncPrinterStateToServer();
+              playErrorBeep();
+            }
+            renderPrinterState();
+          }
+        }
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      // Direct physical grab-and-pull tear simulation on the receipt strip
+      let dragActive = false;
+      let dragPointerId = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let currentDx = 0;
+      let currentDy = 0;
+
+      paperDragLayer.addEventListener('pointerdown', (e) => {
+        if (state.receiptCount === 0 || state.isPrinting) return;
+        e.preventDefault();
+        dragActive = true;
+        dragPointerId = e.pointerId;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        currentDx = 0;
+        currentDy = 0;
+        paperDragLayer.classList.remove('spring-back', 'torn-away');
+        paperDragLayer.classList.add('grabbing');
+        if (paperDragLayer.setPointerCapture) {
+          paperDragLayer.setPointerCapture(e.pointerId);
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragActive || e.pointerId !== dragPointerId) return;
+        const rawDx = e.clientX - dragStartX;
+        const rawDy = e.clientY - dragStartY;
+
+        // Resists being pushed back down into the printer slot; pulls freely upward & diagonally across tear bar
+        currentDx = rawDx * 0.72;
+        currentDy = rawDy > 0 ? rawDy * 0.1 : rawDy * 0.88;
+
+        const pulledUp = -currentDy;
+        const absX = Math.abs(currentDx);
+        const tension = Math.min(1, Math.max(pulledUp / 38, absX / 52));
+        const rot = Math.max(-14, Math.min(14, currentDx * 0.14));
+
+        paperDragLayer.style.transform = `translate(${currentDx.toFixed(1)}px, ${currentDy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+        tearBarTension.style.opacity = tension > 0.35 ? ((tension - 0.35) / 0.65).toFixed(2) : '0';
+      });
+
+      function finishDrag(e) {
+        if (!dragActive || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
+        dragActive = false;
+        dragPointerId = null;
+        paperDragLayer.classList.remove('grabbing');
+        tearBarTension.style.opacity = '0';
+
+        const pulledUp = -currentDy;
+        const absX = Math.abs(currentDx);
+        const dist = Math.hypot(currentDx, currentDy);
+        const torn = pulledUp >= 38 || absX >= 52 || dist >= 56;
+
+        if (torn) {
+          playTearSound();
+          const flyX = currentDx * 1.9 + (currentDx >= 0 ? 18 : -18);
+          const flyY = Math.min(-110, currentDy - 80);
+          const flyRot = currentDx >= 0 ? 11 : -11;
+          paperDragLayer.classList.add('torn-away');
+          paperDragLayer.style.transform = `translate(${flyX.toFixed(1)}px, ${flyY.toFixed(1)}px) rotate(${flyRot}deg)`;
+
+          setTimeout(() => {
+            clearPaperStrip();
+            if (state.paperRoll <= 0) {
+              state.hwState = 'paperOut';
+            }
+            setExposedPaper(state.paperRoll > 0 ? SLIVER_PX : 0);
+            renderPrinterState();
+          }, 270);
+        } else {
+          paperDragLayer.classList.add('spring-back');
+          paperDragLayer.style.transform = 'translate(0px, 0px) rotate(0deg)';
+          setTimeout(() => {
+            paperDragLayer.classList.remove('spring-back');
+            paperDragLayer.style.transform = '';
+          }, 240);
+        }
+      }
+
+      window.addEventListener('pointerup', finishDrag);
+      window.addEventListener('pointercancel', finishDrag);
+
+      // Settings modal helpers
+      function setOptionButtonStyle(btn, active) {
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('border-[1.5px]', active);
+        btn.classList.toggle('border-[#007AFF]', active);
+        btn.classList.toggle('bg-[#EBF3FF]', active);
+        btn.classList.toggle('text-[#007AFF]', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('border', !active);
+        btn.classList.toggle('border-[#E5E5EA]', !active);
+        btn.classList.toggle('bg-[#FFFFFF]', !active);
+        btn.classList.toggle('text-[#1D1D1F]', !active);
+        btn.classList.toggle('hover:bg-[#F5F5F7]', !active);
+        btn.classList.toggle('font-medium', !active);
+      }
+
+      function syncRollUI(val) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+        pendingPaperRoll = pct;
+        const receiptsLeft = Math.floor(pct / PAPER_COST_PER_COPY);
+        document.getElementById('paper-roll-slider').value = pct;
+        document.getElementById('paper-roll-label').textContent = pct > 0 && receiptsLeft === 0
+          ? `${pct}% (<1 receipt)`
+          : `${pct}% (~${receiptsLeft} receipts)`;
+
+        const bar = document.getElementById('paper-roll-bar');
+        bar.style.width = `${pct}%`;
+        bar.classList.remove('bg-[#34C759]', 'bg-[#FF9F0A]', 'bg-[#FF3B30]');
+        if (pct === 0) {
+          bar.classList.add('bg-[#FF3B30]');
+        } else if (pct <= 20) {
+          bar.classList.add('bg-[#FF9F0A]');
+        } else {
+          bar.classList.add('bg-[#34C759]');
+        }
+
+        document.querySelectorAll('.roll-preset-chip').forEach((chip) => {
+          const active = Number(chip.dataset.rollPreset) === pct;
+          chip.classList.toggle('border-[#007AFF]', active);
+          chip.classList.toggle('bg-[#EBF3FF]', active);
+          chip.classList.toggle('text-[#007AFF]', active);
+          chip.classList.toggle('border-[#E5E5EA]', !active);
+          chip.classList.toggle('bg-[#FFFFFF]', !active);
+          chip.classList.toggle('text-[#6E6E73]', !active);
+        });
+      }
+
+      function syncSoundToggleUI() {
+        document.getElementById('soundToggleIcon').textContent = state.soundEnabled ? 'volume_up' : 'volume_off';
+        document.getElementById('soundToggleText').textContent = state.soundEnabled ? 'Sound On' : 'Muted';
+      }
+
+      function syncSettingsModal() {
+        document.querySelectorAll('.hw-state-option').forEach((btn) => {
+          setOptionButtonStyle(btn, btn.dataset.hwState === pendingHwState);
+        });
+        document.querySelectorAll('.width-option').forEach((btn) => {
+          setOptionButtonStyle(btn, btn.dataset.widthOption === pendingWidth);
+        });
+        syncRollUI(pendingPaperRoll);
+        syncSoundToggleUI();
+      }
+
+      function openSettings() {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'open-settings',
+            section: 'printer',
+            state: {
+              hwState: state.hwState,
+              paperRoll: Math.round(state.paperRoll),
+              paperWidth: state.paperWidth,
+              soundEnabled: state.soundEnabled,
+            },
+          }, '*');
+          return;
+        }
+        pendingHwState = state.hwState;
+        pendingPaperRoll = Math.round(state.paperRoll);
+        pendingWidth = state.paperWidth;
+        syncSettingsModal();
+        printerCard.classList.add('opacity-60', 'pointer-events-none', 'select-none');
+        printerCard.setAttribute('aria-hidden', 'true');
+        modal.classList.remove('hidden');
+      }
+
+      function closeSettings() {
+        modal.classList.add('hidden');
+        printerCard.classList.remove('opacity-60', 'pointer-events-none', 'select-none');
+        printerCard.removeAttribute('aria-hidden');
+      }
+
+      // Bindings
+      document.getElementById('btn58mm').addEventListener('click', () => {
+        state.paperWidth = '58';
+        renderPrinterState();
+      });
+      document.getElementById('btn80mm').addEventListener('click', () => {
+        state.paperWidth = '80';
+        renderPrinterState();
+      });
+
+      document.getElementById('btnTestPrint').addEventListener('click', () => {
+        cancelAnimation();
+        state.hwState = pendingHwState;
+        state.paperRoll = pendingPaperRoll;
+        state.paperWidth = pendingWidth;
+        state.isPrinting = false;
+        closeSettings();
+        syncPrinterStateToServer();
+        renderPrinterState();
+        runFeedJob(false);
+      });
+      reprintBtn.addEventListener('click', () => runFeedJob(true));
+      reprintBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          runFeedJob(true);
+        }
+      });
+
+      document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+      document.getElementById('btnCancelSettings').addEventListener('click', closeSettings);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeSettings();
+      });
+
+      document.getElementById('btnSoundToggle').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        if (!state.soundEnabled) stopMotorSound();
+        syncSoundToggleUI();
+      });
+
+      document.querySelectorAll('.hw-state-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pendingHwState = btn.dataset.hwState;
+          if (pendingHwState === 'paperOut') {
+            pendingPaperRoll = 0;
+          } else if (pendingHwState === 'connected' && pendingPaperRoll === 0) {
+            pendingPaperRoll = 100;
+          }
+          syncSettingsModal();
+        });
+      });
+
+      document.getElementById('paper-roll-slider').addEventListener('input', (e) => {
+        syncRollUI(e.target.value);
+        if (pendingPaperRoll === 0) {
+          pendingHwState = 'paperOut';
+        } else if (pendingHwState === 'paperOut') {
+          pendingHwState = 'connected';
+        }
+        document.querySelectorAll('.hw-state-option').forEach((btn) => {
+          setOptionButtonStyle(btn, btn.dataset.hwState === pendingHwState);
+        });
+      });
+
+      document.querySelectorAll('.roll-preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          syncRollUI(chip.dataset.rollPreset);
+          if (pendingPaperRoll === 0) {
+            pendingHwState = 'paperOut';
+          } else if (pendingHwState === 'paperOut') {
+            pendingHwState = 'connected';
+          }
+          document.querySelectorAll('.hw-state-option').forEach((btn) => {
+            setOptionButtonStyle(btn, btn.dataset.hwState === pendingHwState);
+          });
+        });
+      });
+
+      document.querySelectorAll('.width-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pendingWidth = btn.dataset.widthOption;
+          syncSettingsModal();
+        });
+      });
+
+      document.getElementById('btnApplySettings').addEventListener('click', () => {
+        cancelAnimation();
+        state.hwState = pendingHwState;
+        state.paperRoll = pendingPaperRoll;
+        state.paperWidth = pendingWidth;
+        state.isPrinting = false;
+        closeSettings();
+        syncPrinterStateToServer();
+        renderPrinterState();
+      });
+
+      function applyServerControls(controls) {
+        if (!controls) return;
+        if (!controls.printerOnline) {
+          state.hwState = 'disconnected';
+        } else if (controls.printerStatus === 'PAPER_OUT') {
+          state.hwState = 'paperOut';
+          state.paperRoll = 0;
+        } else if (controls.printerStatus === 'LID_OPEN') {
+          state.hwState = 'broken';
+        } else if (controls.printerStatus === 'PAPER_OK') {
+          state.hwState = 'connected';
+          if (state.paperRoll <= 0) state.paperRoll = 100;
+        }
+        renderPrinterState();
+      }
+
+      const simEvents = new EventSource('/__sim/events');
+      simEvents.addEventListener('snapshot', (e) => {
+        try {
+          const snap = JSON.parse(e.data);
+          applyServerControls(snap.controls);
+          for (const r of snap.printer?.receipts || []) {
+            state.printedIds.add(r.id);
+          }
+          if (snap.printer?.receipts?.[0]) {
+            state.lastPosReceipt = snap.printer.receipts[0];
+            state.hasLastReceipt = true;
+          }
+          renderPrinterState();
+        } catch (_) {}
+      });
+      simEvents.addEventListener('controls', (e) => {
+        try {
+          applyServerControls(JSON.parse(e.data));
+        } catch (_) {}
+      });
+      simEvents.addEventListener('printer', (e) => {
+        try {
+          const printer = JSON.parse(e.data);
+          const latest = printer.receipts?.[0];
+          if (latest && !state.printedIds.has(latest.id)) {
+            state.printedIds.add(latest.id);
+            runFeedJob(Boolean(latest.isDuplicate), latest);
+          }
+        } catch (_) {}
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeSettings();
+        }
+      });
+
+      window.addEventListener('message', (e) => {
+        const msg = e.data;
+        if (!msg || msg.type !== 'apply-printer-config' || !msg.config) return;
+        cancelAnimation();
+        state.hwState = msg.config.hwState || state.hwState;
+        state.paperRoll = Number(msg.config.paperRoll ?? state.paperRoll);
+        state.paperWidth = msg.config.paperWidth || state.paperWidth;
+        if (typeof msg.config.soundEnabled === 'boolean') {
+          state.soundEnabled = msg.config.soundEnabled;
+          if (!state.soundEnabled) stopMotorSound();
+        }
+        state.isPrinting = false;
+        syncPrinterStateToServer();
+        renderPrinterState();
+        if (msg.testPrint) runFeedJob(false);
+      });
+
+      loadStoreConfig();
+      setExposedPaper(SLIVER_PX);
+      renderPrinterState();
+    })();
+  </script>
+</body>
+</html>

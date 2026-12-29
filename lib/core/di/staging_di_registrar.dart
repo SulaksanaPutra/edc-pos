@@ -3,14 +3,13 @@ import 'package:drift/native.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/wal_repository_adapter.dart';
-import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
+import 'package:pos/adapters/edc/remote_http_edc_adapter.dart';
 import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
-import 'package:pos/adapters/gateway/sandbox_payment_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
-import 'package:pos/adapters/printer/simulated_esc_pos_printer_adapter.dart';
+import 'package:pos/adapters/printer/remote_http_printer_adapter.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
@@ -33,9 +32,10 @@ import 'package:sqlite3/open.dart';
 Future<GetIt> registerStagingDependencies({
   GetIt? locator,
   PosDatabase? databaseOverride,
+  Dio? bffDioOverride,
+  Dio? hardwareSimDioOverride,
   DualClock? clockOverride,
   FaultInjectionRegistry? faultRegistryOverride,
-  Duration? edcStepDelayOverride,
   bool resetExisting = false,
   bool deferInitialSync = false,
 }) async {
@@ -46,53 +46,65 @@ Future<GetIt> registerStagingDependencies({
 
   final faultRegistry = faultRegistryOverride ?? FaultInjectionRegistry();
   final clock = clockOverride ?? FakeDualClock();
-  const configuredEdcDelayMs = int.fromEnvironment('EDC_STEP_DELAY_MS', defaultValue: 900);
-  final edcStepDelay =
-      edcStepDelayOverride ??
-      const Duration(milliseconds: configuredEdcDelayMs < 0 ? 0 : configuredEdcDelayMs);
   if (databaseOverride == null) {
     open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
   }
   final database = databaseOverride ?? PosDatabase(NativeDatabase.memory());
   final walRepository = WalRepositoryImpl(database);
 
-  const bffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
-  final bffDio = bffBaseUrl.isEmpty
-      ? null
-      : (Dio(
-          BaseOptions(
-            connectTimeout: const Duration(seconds: 3),
-            receiveTimeout: const Duration(seconds: 5),
-          ),
-        )..options.baseUrl = bffBaseUrl);
+  const rawBffUrl = String.fromEnvironment('BFF_BASE_URL');
+  const rawHardwareSimUrl = String.fromEnvironment('HARDWARE_SIM_URL');
+  const defaultLocalSimUrl = 'http://localhost:3002';
+  final resolvedBffUrl = rawBffUrl.isEmpty ? defaultLocalSimUrl : rawBffUrl;
+  final resolvedHardwareUrl = rawHardwareSimUrl.isEmpty ? resolvedBffUrl : rawHardwareSimUrl;
 
-  final syncAdapter = BffSyncAdapter(dio: bffDio, database: database, clock: clock);
-  if (!deferInitialSync && bffDio != null) {
+  final bffDio =
+      bffDioOverride ??
+      (Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 3),
+          receiveTimeout: const Duration(seconds: 5),
+        ),
+      )..options.baseUrl = resolvedBffUrl);
+
+  final hardwareSimDio =
+      hardwareSimDioOverride ??
+      (Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 3),
+          receiveTimeout: const Duration(seconds: 5),
+        ),
+      )..options.baseUrl = resolvedHardwareUrl);
+
+  final syncAdapter = BffSyncAdapter(
+    dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null,
+    database: database,
+    clock: clock,
+  );
+  if (!deferInitialSync && (rawBffUrl.isNotEmpty || bffDioOverride != null)) {
     await syncAdapter.syncMasterData();
   }
   sl
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(
-      SelfCheckoutBffAdapter(walRepository: walRepository, clock: clock, dio: bffDio),
+      SelfCheckoutBffAdapter(
+        walRepository: walRepository,
+        clock: clock,
+        dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null,
+      ),
     )
-    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffDio));
+    ..registerSingleton<CouponPort>(
+      CouponBffAdapter(dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null),
+    );
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 
   sl
     ..registerSingleton<FaultInjectionRegistry>(faultRegistry)
-    ..registerSingleton<PaymentGatewayPort>(
-      bffDio != null
-          ? CloudBffGatewayAdapter(dio: bffDio, clock: clock)
-          : SandboxPaymentGatewayAdapter(faultRegistry: faultRegistry, clock: clock),
-    )
-    ..registerSingleton<EdcDriverPort>(
-      SimulatedHalEdcAdapter(faultRegistry: faultRegistry, stepDelay: edcStepDelay),
-    )
-    ..registerSingleton<ReceiptPrinterPort>(
-      SimulatedEscPosPrinterAdapter(faultRegistry: faultRegistry),
-    )
+    ..registerSingleton<PaymentGatewayPort>(CloudBffGatewayAdapter(dio: bffDio, clock: clock))
+    ..registerSingleton<EdcDriverPort>(RemoteHttpEdcAdapter(dio: hardwareSimDio))
+    ..registerSingleton<ReceiptPrinterPort>(RemoteHttpPrinterAdapter(dio: hardwareSimDio))
     ..registerSingleton<AttestationPort>(
       SimulatedAttestationAdapter(faultRegistry: faultRegistry, clock: clock),
     )
