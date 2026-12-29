@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-enum KeypadMode { pinCircular, currencyGrid }
+enum KeypadMode { pinCircular, currencyGrid, phoneGrid }
 
 class NumericKeypad extends StatelessWidget {
   const NumericKeypad({
@@ -83,6 +83,14 @@ class NumericKeypad extends StatelessWidget {
         mode: mode,
         enabled: enabled,
         onTap: () => onDigitPressed('000'),
+      ),
+      KeypadMode.phoneGrid => _DigitKey(
+        key: const ValueKey<String>('keypad-plus'),
+        label: '+',
+        semanticLabel: 'Plus',
+        mode: mode,
+        enabled: enabled,
+        onTap: () => onDigitPressed('+'),
       ),
     };
 

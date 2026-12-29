@@ -17,16 +17,10 @@ class VirtualAccountDetailsCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            const Icon(LucideIcons.landmark, size: PosIconSize.md, color: PosColors.primary),
-            const SizedBox(width: Spacing.xs),
-            Text(
-              '$bank Virtual Account',
-              key: const ValueKey<String>('va-bank-label'),
-              style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
-            ),
-          ],
+        Text(
+          '$bank Virtual Account',
+          key: const ValueKey<String>('va-bank-label'),
+          style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
         ),
         const SizedBox(height: Spacing.sm),
         Row(

@@ -52,9 +52,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.sm),
             Text(
-              isSelfCheckout
-                  ? 'Thank You! Payment $orderId Confirmed'
-                  : 'Payment $orderId Confirmed',
+              'Payment Confirmed',
               textAlign: TextAlign.center,
               style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
             ),
@@ -62,6 +60,12 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             CurrencyText(
               amountMinor: amountMinor,
               style: PosTypography.displayLg.copyWith(color: PosColors.onSuccessContainer),
+            ),
+            const SizedBox(height: Spacing.sm),
+            Text(
+              'Order #$orderId',
+              textAlign: TextAlign.center,
+              style: PosTypography.monoSm.copyWith(color: PosColors.onSuccessContainer),
             ),
           ],
         ),
@@ -106,7 +110,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
 
     final startNewSaleButton = PrimaryButton(
       key: const ValueKey<String>('receipt-start-new-sale-btn'),
-      label: isSelfCheckout ? 'Done · Start Next Order' : 'Start New Sale',
+      label: isSelfCheckout ? 'Start New Order' : 'Start New Sale',
       onPressed: onStartNewSale,
     );
 

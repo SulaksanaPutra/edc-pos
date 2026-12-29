@@ -12,6 +12,8 @@ import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/destructive_button.dart';
+import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
@@ -100,6 +102,7 @@ import 'package:pos/features/supervisor_console/presentation/widgets/transaction
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
+import 'package:pos/ports/digital_receipt_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -1641,6 +1644,38 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     }
   }
 
+  Future<void> _sendDigitalReceipt(String channelLabel) async {
+    final channel = DigitalReceiptChannel.fromLabel(channelLabel);
+    if (channel == null || !widget.locator.isRegistered<DigitalReceiptPort>()) {
+      return;
+    }
+    final orderId =
+        widget.coordinator.lastOrderId ??
+        widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
+    final totalMinor = widget.coordinator.lastPaidAmountMinor ?? 0;
+    final railLabel = widget.coordinator.lastRailLabel ?? 'Cash';
+    final port = widget.locator<DigitalReceiptPort>();
+
+    final sent = await ModalSheet.show<DigitalReceiptSent>(
+      context: context,
+      title: 'Send via ${channel.label}',
+      maxWidth: 440,
+      child: _DigitalReceiptModalContent(
+        channel: channel,
+        orderId: orderId,
+        amountMinor: totalMinor,
+        railLabel: railLabel,
+        port: port,
+      ),
+    );
+    if (sent == null || !mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Receipt sent to ${sent.destination} via ${sent.channel.label}.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1655,6 +1690,9 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
           printCount: _printCount,
           isSelfCheckout: widget.coordinator.accessMode.isSelfCheckout,
           onPrintReceipt: () => unawaited(_printReceipt()),
+          onSendDigitalReceipt: widget.locator.isRegistered<DigitalReceiptPort>()
+              ? (channel) => unawaited(_sendDigitalReceipt(channel))
+              : null,
           onStartNewSale: () {
             final session = widget.coordinator.activeSelfCheckoutSession;
             if (widget.coordinator.accessMode.isSelfCheckout &&
@@ -1859,6 +1897,176 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
           tabContent: tabContent,
         ),
       ),
+    );
+  }
+}
+
+class _DigitalReceiptModalContent extends StatefulWidget {
+  const _DigitalReceiptModalContent({
+    required this.channel,
+    required this.orderId,
+    required this.amountMinor,
+    required this.railLabel,
+    required this.port,
+  });
+
+  final DigitalReceiptChannel channel;
+  final String orderId;
+  final int amountMinor;
+  final String railLabel;
+  final DigitalReceiptPort port;
+
+  @override
+  State<_DigitalReceiptModalContent> createState() => _DigitalReceiptModalContentState();
+}
+
+class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  bool _isSending = false;
+  String? _errorMessage;
+
+  bool get _isPhoneChannel =>
+      widget.channel == DigitalReceiptChannel.whatsapp ||
+      widget.channel == DigitalReceiptChannel.sms;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_isPhoneChannel) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _focusNode.requestFocus();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _appendKey(String key) {
+    final current = _controller.text;
+    if (key == '+' && current.isNotEmpty) {
+      return;
+    }
+    if (current.length >= 16) {
+      return;
+    }
+    final next = '$current$key';
+    _controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    if (_errorMessage != null) {
+      setState(() => _errorMessage = null);
+    }
+  }
+
+  void _backspace() {
+    final current = _controller.text;
+    if (current.isEmpty) {
+      return;
+    }
+    final next = current.substring(0, current.length - 1);
+    _controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    if (_errorMessage != null) {
+      setState(() => _errorMessage = null);
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_isSending) {
+      return;
+    }
+    setState(() {
+      _isSending = true;
+      _errorMessage = null;
+    });
+    final result = await widget.port.sendReceipt(
+      orderId: widget.orderId,
+      amountMinor: widget.amountMinor,
+      channel: widget.channel,
+      destination: _controller.text,
+      railLabel: widget.railLabel,
+    );
+    if (!mounted) {
+      return;
+    }
+    switch (result) {
+      case DigitalReceiptSent():
+        Navigator.of(context).pop(result);
+      case DigitalReceiptFailure(:final message):
+        setState(() {
+          _isSending = false;
+          _errorMessage = message;
+        });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardType = switch (widget.channel) {
+      DigitalReceiptChannel.email => TextInputType.emailAddress,
+      DigitalReceiptChannel.whatsapp || DigitalReceiptChannel.sms => TextInputType.none,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        PosTextField(
+          key: const ValueKey<String>('digital-receipt-destination-input'),
+          controller: _controller,
+          focusNode: _focusNode,
+          labelText: widget.channel.recipientLabel,
+          hintText: widget.channel.recipientHint,
+          keyboardType: keyboardType,
+          readOnly: _isPhoneChannel,
+          autofocus: !_isPhoneChannel,
+          showCursor: true,
+          enabled: !_isSending,
+          textInputAction: TextInputAction.send,
+          errorText: _errorMessage,
+          onSubmitted: (_) => unawaited(_submit()),
+        ),
+        if (_isPhoneChannel) ...<Widget>[
+          const SizedBox(height: Spacing.md),
+          NumericKeypad(
+            mode: KeypadMode.phoneGrid,
+            spacing: Spacing.sm,
+            enabled: !_isSending,
+            onDigitPressed: _appendKey,
+            onBackspace: _backspace,
+          ),
+        ],
+        const SizedBox(height: Spacing.lg),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: SecondaryButton(
+                label: 'Cancel',
+                onPressed: _isSending ? null : () => Navigator.of(context).pop(),
+              ),
+            ),
+            const SizedBox(width: Spacing.md),
+            Expanded(
+              child: PrimaryButton(
+                key: const ValueKey<String>('digital-receipt-send-btn'),
+                label: _isSending ? 'Sending...' : 'Send Receipt',
+                isEnabled: !_isSending,
+                onPressed: _isSending ? null : () => unawaited(_submit()),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

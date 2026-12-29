@@ -13,6 +13,7 @@ class PosTextField extends StatelessWidget {
     this.prefixText,
     this.enabled = true,
     this.readOnly = false,
+    this.autofocus = false,
     this.showCursor,
     this.enableInteractiveSelection,
     this.isMonospace = false,
@@ -41,6 +42,7 @@ class PosTextField extends StatelessWidget {
        hintText = null,
        prefixText = 'Rp ',
        readOnly = true,
+       autofocus = false,
        showCursor = false,
        enableInteractiveSelection = false,
        isMonospace = false,
@@ -58,6 +60,7 @@ class PosTextField extends StatelessWidget {
   final String? prefixText;
   final bool enabled;
   final bool readOnly;
+  final bool autofocus;
   final bool? showCursor;
   final bool? enableInteractiveSelection;
   final bool isMonospace;
@@ -115,6 +118,7 @@ class PosTextField extends StatelessWidget {
         focusNode: focusNode,
         enabled: enabled,
         readOnly: readOnly,
+        autofocus: autofocus,
         showCursor: showCursor,
         enableInteractiveSelection: enableInteractiveSelection,
         keyboardType: keyboardType,

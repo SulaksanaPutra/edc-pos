@@ -72,7 +72,8 @@ void main() {
         expect(heroDecoration.color, PosColors.successContainer);
         final badge = tester.widget<IconBadge>(find.byType(IconBadge));
         expect(badge.tone, IconBadgeTone.successSoft);
-        expect(find.text('Payment 202612011042 Confirmed'), findsOneWidget);
+        expect(find.text('Payment Confirmed'), findsOneWidget);
+        expect(find.text('Order #202612011042'), findsOneWidget);
         expect(find.text('QRIS'), findsNothing);
 
         // Single centered vertical layout across both viewports
@@ -164,5 +165,30 @@ void main() {
     expect(find.text('Reprint Receipt'), findsOneWidget);
     expect(find.textContaining('time(s)'), findsNothing);
     expect(find.textContaining('DUPLICATE header'), findsNothing);
+  });
+
+  testWidgets('ReceiptConfirmedScreen self-checkout uses concise copy', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PosTheme.light,
+        home: Scaffold(
+          body: ReceiptConfirmedScreen(
+            orderId: '20261229003',
+            amountMinor: 195360,
+            railLabel: 'QRIS',
+            printCount: 1,
+            isSelfCheckout: true,
+            onPrintReceipt: () {},
+            onStartNewSale: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Payment Confirmed'), findsOneWidget);
+    expect(find.text('Order #20261229003'), findsOneWidget);
+    expect(find.text('Start New Order'), findsOneWidget);
+    expect(find.textContaining('Thank You!'), findsNothing);
+    expect(find.text('Done · Start Next Order'), findsNothing);
   });
 }

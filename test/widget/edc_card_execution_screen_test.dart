@@ -154,8 +154,30 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsNothing);
+    expect(find.text('Waiting for Card'), findsNothing);
+    expect(find.text('EDC Terminal Attention Required'), findsOneWidget);
     expect(find.text('EDC terminal is disconnected.'), findsOneWidget);
     expect(find.textContaining('HAL-04'), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PosTheme.light,
+        home: const Scaffold(
+          body: EdcCardExecutionScreen(
+            amountMinor: 111000,
+            phase: EdcCardPhase.waitingForCard,
+            idempotencyKey: rawKey,
+            terminalErrorMessage: 'DECLINED: INSUFFICIENT FUNDS',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsNothing);
+    expect(find.text('Waiting for Card'), findsNothing);
+    expect(find.text('Card Payment Declined'), findsOneWidget);
+    expect(find.text('Please try another card or payment method.'), findsOneWidget);
+    expect(find.textContaining('INSUFFICIENT'), findsNothing);
   });
 }

@@ -979,6 +979,74 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000019",
+      "type": "http",
+      "documentation": "Send a digital receipt via WhatsApp, SMS, or Email",
+      "method": "post",
+      "endpoint": "v1/receipts/send",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000119",
+          "body": "{\n  \"errorCode\": \"INVALID_DESTINATION\",\n  \"errorMessage\": \"Please check the recipient details and try again.\",\n  \"retryable\": false,\n  \"serverEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 400,
+          "label": "Invalid Destination",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "destination",
+              "value": "invalid",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000219",
+          "body": "{\n  \"deliveryId\": \"rcpt-{{faker 'string.alphanumeric' 10}}\",\n  \"orderId\": \"{{body 'orderId'}}\",\n  \"channel\": \"{{body 'channel'}}\",\n  \"destination\": \"{{body 'destination'}}\",\n  \"status\": \"QUEUED\",\n  \"sentAtEpochMs\": 1735000000000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Digital Receipt Sent",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -1053,6 +1121,10 @@
     {
       "type": "route",
       "uuid": "10000001-0000-4000-8000-000000000018"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000019"
     }
   ],
   "proxyMode": false,

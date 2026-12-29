@@ -172,6 +172,7 @@ function upsertIntent(patch) {
     qrPayload: null,
     vaNumber: null,
     vaBank: null,
+    expiresAt: null,
     approvalCode: null,
     rrn: null,
     updatedAt: new Date().toISOString(),
@@ -504,6 +505,7 @@ function capturePaymentIntent(method, pathname, reqJson, resJson) {
         qrPayload: resJson.qrPayload || null,
         vaNumber: resJson.vaNumber || null,
         vaBank: resJson.vaBank || null,
+        expiresAt: resJson.expiresAt || resJson.expiryAt || null,
         approvalCode: resJson.approvalCode || null,
         rrn: resJson.rrn || null,
       });
@@ -518,6 +520,7 @@ function capturePaymentIntent(method, pathname, reqJson, resJson) {
       upsertIntent({
         gatewayIntentId: intentId,
         state: resJson.state,
+        expiresAt: resJson.expiresAt || resJson.expiryAt || undefined,
         approvalCode: resJson.approvalCode || undefined,
         rrn: resJson.rrn || undefined,
       });

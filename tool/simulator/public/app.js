@@ -270,9 +270,6 @@ function connectEvents() {
       document.getElementById('badge-edc').classList.toggle('hidden', snap.edc.phase !== 'WAITING_FOR_CARD');
     }
     state.lastReceiptCount = (snap.printer?.receipts || []).length;
-    const pBadge = document.getElementById('badge-printer');
-    pBadge.textContent = String(state.lastReceiptCount);
-    pBadge.classList.toggle('hidden', state.lastReceiptCount === 0);
     state.intents.clear();
     for (const it of (snap.intents || []).slice().reverse()) {
       state.intents.set(it.gatewayIntentId, it);
@@ -299,9 +296,6 @@ function connectEvents() {
   es.addEventListener('printer', (e) => {
     const printer = JSON.parse(e.data);
     const count = (printer.receipts || []).length;
-    const pBadge = document.getElementById('badge-printer');
-    pBadge.textContent = String(count);
-    pBadge.classList.toggle('hidden', count === 0);
     if (count > state.lastReceiptCount) selectTab('tab-printer');
     state.lastReceiptCount = count;
   });

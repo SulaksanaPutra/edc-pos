@@ -11,6 +11,7 @@ import 'package:pos/adapters/edc/platform_channel_edc_adapter.dart';
 import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
+import 'package:pos/adapters/gateway/digital_receipt_bff_adapter.dart';
 import 'package:pos/adapters/gateway/platform_connectivity_adapter.dart';
 import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
@@ -21,6 +22,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
+import 'package:pos/ports/digital_receipt_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -91,7 +93,10 @@ Future<GetIt> registerProductionDependencies({
         dio: bffBaseUrl.isNotEmpty ? dio : null,
       ),
     )
-    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null));
+    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null))
+    ..registerSingleton<DigitalReceiptPort>(
+      DigitalReceiptBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null),
+    );
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

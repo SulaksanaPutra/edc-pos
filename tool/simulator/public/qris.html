@@ -150,6 +150,12 @@ globalThis.tailwind.config = {
     .animate-pin-shake {
       animation: pinShake 0.36s ease-in-out;
     }
+    .phone-screen-scale {
+      width: 356px;
+      height: 768px;
+      transform: scale(0.71348);
+      transform-origin: top left;
+    }
   </style>
 </head>
 <body class="dotted-canvas text-[#1D1D1F] font-body antialiased p-3 flex flex-col items-center justify-center h-screen relative overflow-hidden">
@@ -172,7 +178,8 @@ globalThis.tailwind.config = {
         <!-- Gray Inner Bezel -->
         <div class="phone-bezel-inner rounded-[36px] p-[7px]">
           <!-- Phone Screen (Light Mode Indonesian E-Wallet / M-Banking App) -->
-          <div class="relative bg-[#FFFFFF] rounded-[30px] border border-[#D1D1D6] overflow-hidden flex flex-col h-[550px] text-[#1D1D1F]">
+          <div class="relative bg-[#FFFFFF] rounded-[30px] border border-[#D1D1D6] overflow-hidden h-[550px] text-[#1D1D1F]">
+            <div class="phone-screen-scale absolute top-0 left-0 flex flex-col">
 
             <!-- In-Phone Realistic Progress / Loading Overlay -->
             <div id="phone-loading-overlay" class="hidden absolute inset-0 z-30 bg-[#FFFFFF]/92 backdrop-blur-sm flex-col items-center justify-center px-6 text-center">
@@ -292,7 +299,7 @@ globalThis.tailwind.config = {
 
                 <!-- Bottom Primary Button -->
                 <div class="pt-1 flex flex-col gap-3">
-                  <button type="button" id="read-qris-btn" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] disabled:bg-[#C7C7CC] disabled:cursor-not-allowed py-3.5 px-4 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer flex items-center justify-center gap-2">
+                  <button type="button" id="read-qris-btn" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] disabled:bg-[#C7C7CC] disabled:cursor-not-allowed py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer flex items-center justify-center gap-2">
                     <span id="read-qris-spinner" class="hidden w-4 h-4 rounded-full border-2 border-[#FFFFFF]/35 border-t-[#FFFFFF] spinner-ring"></span>
                     <span id="read-qris-label">Read QRIS</span>
                   </button>
@@ -364,7 +371,7 @@ globalThis.tailwind.config = {
 
                 <!-- Bottom Sticky Area -->
                 <div class="pt-2 flex flex-col gap-2.5">
-                  <button type="button" id="pay-qris-btn" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-3.5 px-4 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer tabular-nums">
+                  <button type="button" id="pay-qris-btn" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer tabular-nums">
                     Pay Rp 0
                   </button>
                   <button type="button" data-goto="qris-input" class="w-full py-1.5 text-[13px] font-medium text-[#8E8E93] hover:text-[#1D1D1F] transition-colors cursor-pointer">
@@ -479,10 +486,10 @@ globalThis.tailwind.config = {
 
                 <div class="flex flex-col gap-2.5">
                   <div class="flex flex-col gap-2">
-                    <button type="button" data-goto="qris-input" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-3 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
+                    <button type="button" data-goto="qris-input" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
                       Done
                     </button>
-                    <button type="button" id="qris-new-scan-btn" class="w-full rounded-[14px] bg-[#FFFFFF] border border-[#D1D1D6] hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2.5 text-[14px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
+                    <button type="button" id="qris-new-scan-btn" class="w-full rounded-[11px] bg-[#FFFFFF] border border-[#D1D1D6] hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2 text-[12.5px] leading-[18px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
                       New Scan
                     </button>
                   </div>
@@ -522,10 +529,10 @@ globalThis.tailwind.config = {
 
                 <div class="flex flex-col gap-2.5">
                   <div class="flex flex-col gap-1.5">
-                    <button type="button" data-open-config="qris" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-3.5 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
+                    <button type="button" data-open-config="qris" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
                       Configure Mock Wallet
                     </button>
-                    <button type="button" data-goto="qris-input" class="w-full rounded-[14px] bg-transparent hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2.5 text-[14px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
+                    <button type="button" data-goto="qris-input" class="w-full rounded-[11px] bg-transparent hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2 text-[12.5px] leading-[18px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
                       Back to QRIS Input
                     </button>
                   </div>
@@ -590,7 +597,7 @@ globalThis.tailwind.config = {
 
                 <!-- Bottom Primary Button -->
                 <div class="pt-2 flex flex-col gap-3">
-                  <button type="button" id="check-va-btn" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] disabled:bg-[#C7C7CC] disabled:cursor-not-allowed py-3.5 px-4 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer flex items-center justify-center gap-2">
+                  <button type="button" id="check-va-btn" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] disabled:bg-[#C7C7CC] disabled:cursor-not-allowed py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer flex items-center justify-center gap-2">
                     <span id="check-va-spinner" class="hidden w-4 h-4 rounded-full border-2 border-[#FFFFFF]/35 border-t-[#FFFFFF] spinner-ring"></span>
                     <span id="check-va-label">Check VA</span>
                   </button>
@@ -631,7 +638,7 @@ globalThis.tailwind.config = {
                     <div class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#F2F2F7] px-3 py-1 text-[11px] font-medium text-[#6E6E73]">
                       <span>Open VA</span>
                       <span class="text-[#C7C7CC]">•</span>
-                      <span class="tabular-nums">Valid 14:58</span>
+                      <span id="va-confirm-expiry" class="tabular-nums">Valid 15:00</span>
                     </div>
                   </div>
 
@@ -653,7 +660,7 @@ globalThis.tailwind.config = {
                 </div>
 
                 <div class="pt-2 flex flex-col gap-2.5">
-                  <button type="button" id="pay-va-btn" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-3.5 px-4 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer tabular-nums">
+                  <button type="button" id="pay-va-btn" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer tabular-nums">
                     Pay Rp 0
                   </button>
                   <button type="button" data-goto="va-input" class="w-full py-1.5 text-[13px] font-medium text-[#8E8E93] hover:text-[#1D1D1F] transition-colors cursor-pointer">
@@ -773,10 +780,10 @@ globalThis.tailwind.config = {
 
                 <div class="flex flex-col gap-2.5">
                   <div class="flex flex-col gap-2">
-                    <button type="button" data-goto="va-input" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-3 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
+                    <button type="button" data-goto="va-input" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
                       Done
                     </button>
-                    <button type="button" id="va-new-payment-btn" class="w-full rounded-[14px] bg-[#FFFFFF] border border-[#D1D1D6] hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2.5 text-[14px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
+                    <button type="button" id="va-new-payment-btn" class="w-full rounded-[11px] bg-[#FFFFFF] border border-[#D1D1D6] hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2 text-[12.5px] leading-[18px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
                       New VA Payment
                     </button>
                   </div>
@@ -816,10 +823,10 @@ globalThis.tailwind.config = {
 
                 <div class="flex flex-col gap-2.5">
                   <div class="flex flex-col gap-1.5">
-                    <button type="button" data-open-config="va" class="w-full rounded-[14px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-3.5 text-[15px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
+                    <button type="button" data-open-config="va" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer">
                       Configure Mock Bank
                     </button>
-                    <button type="button" data-goto="va-input" class="w-full rounded-[14px] bg-transparent hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2.5 text-[14px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
+                    <button type="button" data-goto="va-input" class="w-full rounded-[11px] bg-transparent hover:bg-[#F5F5F7] active:bg-[#E5E5EA] py-2 text-[12.5px] leading-[18px] font-semibold text-[#007AFF] transition-colors cursor-pointer">
                       Back to VA Input
                     </button>
                   </div>
@@ -831,6 +838,7 @@ globalThis.tailwind.config = {
               </div>
             </div>
 
+            </div>
           </div>
         </div>
       </div>
@@ -1050,7 +1058,171 @@ globalThis.tailwind.config = {
         vaPin: '',
         liveIntents: new Map(),
         activeIntentId: null,
+        usedVaNumbers: new Map(),
+        vaExpiryMap: new Map(),
+        vaCountdownTimer: null,
       };
+
+      const VA_DEFAULT_TTL_MS = 15 * 60 * 1000;
+
+      function normalizeVaDigits(raw) {
+        return String(raw || '').replace(/\D/g, '');
+      }
+
+      function findLatestVaIntent(digitsOnly) {
+        if (!digitsOnly) return null;
+        let latest = null;
+        let latestTime = -1;
+        for (const intent of state.liveIntents.values()) {
+          if (!intent || !intent.vaNumber) continue;
+          if (normalizeVaDigits(intent.vaNumber) !== digitsOnly) continue;
+          const t = Date.parse(intent.updatedAt || '') || 0;
+          if (!latest || t >= latestTime) {
+            latest = intent;
+            latestTime = t;
+          }
+        }
+        return latest;
+      }
+
+      function getVaUnavailableReason(digitsOnly, matchedIntent) {
+        if (matchedIntent) {
+          const st = String(matchedIntent.state || '').toUpperCase();
+          if (st === 'PAID') {
+            return {
+              status: 'PAID',
+              title: 'Already Paid',
+              message: 'This Virtual Account has already been paid. Generate a new VA number from the POS.',
+            };
+          }
+          if (st === 'EXPIRED') {
+            return {
+              status: 'EXPIRED',
+              title: 'Expired Virtual Account',
+              message: 'This Virtual Account has expired. Generate a new VA number from the POS.',
+            };
+          }
+          if (st === 'CANCELLED' || st === 'RELEASED' || st === 'VOIDED') {
+            return {
+              status: 'EXPIRED',
+              title: 'Inactive Virtual Account',
+              message: 'This Virtual Account is no longer active. Generate a new VA number from the POS.',
+            };
+          }
+          if (matchedIntent.expiresAt) {
+            const expMs = Date.parse(matchedIntent.expiresAt);
+            if (!Number.isNaN(expMs) && expMs <= Date.now()) {
+              return {
+                status: 'EXPIRED',
+                title: 'Expired Virtual Account',
+                message: 'This Virtual Account has expired. Generate a new VA number from the POS.',
+              };
+            }
+          }
+        }
+
+        const used = state.usedVaNumbers.get(digitsOnly);
+        if (used) {
+          if (used.status === 'PAID') {
+            return {
+              status: 'PAID',
+              title: 'Already Paid',
+              message: 'This Virtual Account has already been paid. Generate a new VA number from the POS.',
+            };
+          }
+          if (used.status === 'EXPIRED') {
+            return {
+              status: 'EXPIRED',
+              title: 'Expired Virtual Account',
+              message: 'This Virtual Account has expired. Generate a new VA number from the POS.',
+            };
+          }
+        }
+
+        const cachedExpiry = state.vaExpiryMap.get(digitsOnly);
+        if (cachedExpiry && cachedExpiry <= Date.now()) {
+          return {
+            status: 'EXPIRED',
+            title: 'Expired Virtual Account',
+            message: 'This Virtual Account has expired. Generate a new VA number from the POS.',
+          };
+        }
+
+        return null;
+      }
+
+      function markVaUsed(digitsOnly, status, intentId = null) {
+        if (digitsOnly) {
+          state.usedVaNumbers.set(digitsOnly, { status, at: Date.now() });
+        }
+        if (intentId && state.liveIntents.has(intentId)) {
+          const prev = state.liveIntents.get(intentId);
+          state.liveIntents.set(intentId, {
+            ...prev,
+            state: status,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      }
+
+      function stopVaExpiryCountdown() {
+        if (state.vaCountdownTimer) {
+          clearInterval(state.vaCountdownTimer);
+          state.vaCountdownTimer = null;
+        }
+      }
+
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function startVaExpiryCountdown(digitsOnly, matchedIntent) {
+        stopVaExpiryCountdown();
+        const expiryEl = document.getElementById('va-confirm-expiry');
+        if (!expiryEl) return;
+
+        let deadlineMs = null;
+        if (matchedIntent && matchedIntent.expiresAt) {
+          const parsed = Date.parse(matchedIntent.expiresAt);
+          if (!Number.isNaN(parsed)) deadlineMs = parsed;
+        }
+        if (deadlineMs === null) {
+          if (!state.vaExpiryMap.has(digitsOnly)) {
+            state.vaExpiryMap.set(digitsOnly, Date.now() + VA_DEFAULT_TTL_MS);
+          }
+          deadlineMs = state.vaExpiryMap.get(digitsOnly);
+        } else {
+          state.vaExpiryMap.set(digitsOnly, deadlineMs);
+        }
+
+        const tick = () => {
+          const remaining = deadlineMs - Date.now();
+          if (remaining <= 0) {
+            stopVaExpiryCountdown();
+            expiryEl.textContent = 'Expired';
+            expiryEl.classList.add('text-[#FF3B30]');
+            markVaUsed(digitsOnly, 'EXPIRED', state.activeIntentId);
+            if (state.screen === 'va-confirm' || state.screen === 'va-pin') {
+              triggerLiveIntent('EXPIRED');
+              const badgeEl = document.getElementById('va-failed-badge');
+              const msgEl = document.getElementById('va-failed-message');
+              badgeEl.textContent = 'Expired Virtual Account';
+              msgEl.textContent = 'This Virtual Account has expired. Generate a new VA number from the POS.';
+              state.activeIntentId = null;
+              showScreen('va-failed');
+            }
+            return;
+          }
+          expiryEl.textContent = `Valid ${formatCountdown(remaining)}`;
+          expiryEl.classList.toggle('text-[#FF3B30]', remaining < 60 * 1000);
+        };
+
+        tick();
+        state.vaCountdownTimer = setInterval(tick, 1000);
+      }
 
       async function triggerLiveIntent(nextState) {
         const intentId = state.activeIntentId;
@@ -1909,15 +2081,15 @@ globalThis.tailwind.config = {
 
         setVaInputError('');
         state.vaNumber = rawVa;
-        const matchedVaIntent = Array.from(state.liveIntents.values()).find(
-          (i) => i.vaNumber && String(i.vaNumber).replace(/\D/g, '') === digitsOnly,
-        );
+        const matchedVaIntent = findLatestVaIntent(digitsOnly);
         if (matchedVaIntent) {
           state.activeIntentId = matchedVaIntent.gatewayIntentId;
           if (matchedVaIntent.amountMinor > 0) {
             state.vaAmount = Number(matchedVaIntent.amountMinor);
           }
           syncDisplays();
+        } else {
+          state.activeIntentId = null;
         }
         setCheckVaLoading(true, `Checking ${state.vaBank} VA...`);
 
@@ -1932,6 +2104,15 @@ globalThis.tailwind.config = {
           ],
           onComplete: () => {
             setCheckVaLoading(false, 'Check VA');
+            const latestIntent = findLatestVaIntent(digitsOnly);
+            const unavailable = getVaUnavailableReason(digitsOnly, latestIntent);
+            if (unavailable) {
+              state.activeIntentId = null;
+              stopVaExpiryCountdown();
+              setVaInputError(unavailable.message);
+              return;
+            }
+            startVaExpiryCountdown(digitsOnly, latestIntent);
             showScreen('va-confirm');
           },
         });
@@ -1942,6 +2123,7 @@ globalThis.tailwind.config = {
       });
 
       document.getElementById('va-new-payment-btn').addEventListener('click', () => {
+        stopVaExpiryCountdown();
         vaInput.value = '';
         setVaInputError('');
         showScreen('va-input');
@@ -2079,13 +2261,28 @@ globalThis.tailwind.config = {
           networkLabel: `${state.vaBank} Virtual Account`,
           steps,
           onComplete: () => {
+            stopVaExpiryCountdown();
             const badgeEl = document.getElementById('va-failed-badge');
             const msgEl = document.getElementById('va-failed-message');
+            const digitsOnly = normalizeVaDigits(state.vaNumber);
+            const latestIntent = findLatestVaIntent(digitsOnly);
+            const unavailable = getVaUnavailableReason(digitsOnly, latestIntent);
 
+            if (unavailable) {
+              markVaUsed(digitsOnly, unavailable.status, state.activeIntentId);
+              if (unavailable.status === 'EXPIRED') triggerLiveIntent('EXPIRED');
+              badgeEl.textContent = unavailable.title;
+              msgEl.textContent = unavailable.message;
+              state.activeIntentId = null;
+              showScreen('va-failed');
+              return;
+            }
             if (state.vaScenario === 'expired') {
+              markVaUsed(digitsOnly, 'EXPIRED', state.activeIntentId);
               triggerLiveIntent('EXPIRED');
               badgeEl.textContent = 'Expired Virtual Account';
               msgEl.textContent = 'This Virtual Account has expired. Generate a new VA number from the POS.';
+              state.activeIntentId = null;
               showScreen('va-failed');
               return;
             }
@@ -2104,6 +2301,7 @@ globalThis.tailwind.config = {
             }
 
             state.vaBalance -= state.vaAmount;
+            markVaUsed(digitsOnly, 'PAID', state.activeIntentId);
             triggerLiveIntent('PAID');
             document.getElementById('va-success-amount').textContent = formatRupiah(state.vaAmount);
             document.getElementById('va-success-time').textContent = formatNowTimestamp();
@@ -2415,6 +2613,23 @@ globalThis.tailwind.config = {
       function ingestLiveIntent(intent) {
         if (!intent || !intent.gatewayIntentId) return;
         state.liveIntents.set(intent.gatewayIntentId, intent);
+        if (intent.vaNumber) {
+          const digits = normalizeVaDigits(intent.vaNumber);
+          const st = String(intent.state || '').toUpperCase();
+          if (st === 'PAID' || st === 'EXPIRED') {
+            state.usedVaNumbers.set(digits, { status: st, at: Date.now() });
+          } else if (st === 'PENDING' || st === 'HELD') {
+            const existing = state.usedVaNumbers.get(digits);
+            const intentTime = Date.parse(intent.updatedAt || '') || 0;
+            if (!existing || intentTime > existing.at) {
+              state.usedVaNumbers.delete(digits);
+              if (intent.expiresAt) {
+                const expMs = Date.parse(intent.expiresAt);
+                if (!Number.isNaN(expMs)) state.vaExpiryMap.set(digits, expMs);
+              }
+            }
+          }
+        }
       }
 
       const simEvents = new EventSource('/__sim/events');
