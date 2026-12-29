@@ -1258,8 +1258,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
     }
     _hasCommittedSettlement = true;
     final railLabel = switch (widget.coordinator.selectedTender) {
-      TenderType.ewallet => 'E-Wallet',
-      TenderType.loyaltyWallet => 'Loyalty Wallet',
+      TenderType.virtualAccount => 'Virtual Account',
       _ => 'QRIS',
     };
     await widget.coordinator.recordAndPersistPayment(
@@ -1370,8 +1369,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
             },
       ),
       TenderType.qris ||
-      TenderType.ewallet ||
-      TenderType.loyaltyWallet => _buildQrisExecution(totalMinor: totalMinor, clock: clock),
+      TenderType.virtualAccount => _buildQrisExecution(totalMinor: totalMinor, clock: clock),
       TenderType.edcCard => _buildEdcExecution(totalMinor: totalMinor, clock: clock),
     };
 
@@ -1529,10 +1527,13 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
         builder: (context, state) {
           final cubit = context.read<QrisPaymentExecutionCubit>();
           return DynamicQrisExecutionScreen(
+            tenderType: widget.coordinator.selectedTender,
             amountMinor: state.amountMinor,
             remainingTtlMs: state.remainingTtlMs,
             canCheckStatus: state.canCheckStatus,
             qrPayload: state.qrPayload,
+            vaNumber: state.vaNumber,
+            vaBank: state.vaBank,
             gatewayIntentId: state.gatewayIntentId,
             isAuthorizing: state.isAuthorizing,
             errorMessage: state.errorMessage,

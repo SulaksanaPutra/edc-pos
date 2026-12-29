@@ -30,9 +30,8 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
     return switch (type) {
       TenderType.cash => 'Cash',
       TenderType.qris => 'QRIS',
+      TenderType.virtualAccount => 'Virtual Account',
       TenderType.edcCard => 'EDC Card',
-      TenderType.loyaltyWallet => 'Loyalty Points',
-      TenderType.ewallet => 'E-Wallet',
     };
   }
 

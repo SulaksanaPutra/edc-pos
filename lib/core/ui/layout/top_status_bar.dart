@@ -766,7 +766,6 @@ class TopStatusBar extends StatelessWidget {
       ],
     );
   }
-
 }
 
 @immutable

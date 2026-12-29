@@ -150,13 +150,6 @@ globalThis.tailwind.config = {
     .animate-pin-shake {
       animation: pinShake 0.36s ease-in-out;
     }
-    @keyframes toastSlideIn {
-      from { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
-      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    }
-    .toast-enter {
-      animation: toastSlideIn 0.2s cubic-bezier(0.2, 0, 0, 1) forwards;
-    }
   </style>
 </head>
 <body class="dotted-canvas text-[#1D1D1F] font-body antialiased p-3 flex flex-col items-center justify-center h-screen relative overflow-hidden">
@@ -180,14 +173,6 @@ globalThis.tailwind.config = {
         <div class="phone-bezel-inner rounded-[36px] p-[7px]">
           <!-- Phone Screen (Light Mode Indonesian E-Wallet / M-Banking App) -->
           <div class="relative bg-[#FFFFFF] rounded-[30px] border border-[#D1D1D6] overflow-hidden flex flex-col h-[550px] text-[#1D1D1F]">
-
-            <!-- In-Phone Floating Toast Notification -->
-            <div id="phone-toast" class="hidden absolute top-11 left-1/2 -translate-x-1/2 z-40 w-[86%] pointer-events-none">
-              <div id="phone-toast-inner" class="rounded-full bg-[#1D1D1F]/92 backdrop-blur-md text-[#FFFFFF] px-3.5 py-2 shadow-lg flex items-center justify-center gap-2 text-[11.5px] font-medium text-center">
-                <span id="phone-toast-icon" class="material-symbols-outlined text-[15px] text-[#34C759]">check_circle</span>
-                <span id="phone-toast-text" class="truncate">Captured from clipboard</span>
-              </div>
-            </div>
 
             <!-- In-Phone Realistic Progress / Loading Overlay -->
             <div id="phone-loading-overlay" class="hidden absolute inset-0 z-30 bg-[#FFFFFF]/92 backdrop-blur-sm flex-col items-center justify-center px-6 text-center">
@@ -1236,32 +1221,6 @@ globalThis.tailwind.config = {
       const loadingPct = document.getElementById('loading-progress-pct');
       const loadingNetworkLabel = document.getElementById('loading-network-label');
 
-      const phoneToast = document.getElementById('phone-toast');
-      const phoneToastIcon = document.getElementById('phone-toast-icon');
-      const phoneToastText = document.getElementById('phone-toast-text');
-      let toastTimer = null;
-
-      function showToast(message, type = 'success') {
-        clearTimeout(toastTimer);
-        phoneToastText.textContent = message;
-        if (type === 'error') {
-          phoneToastIcon.textContent = 'error';
-          phoneToastIcon.className = 'material-symbols-outlined text-[15px] text-[#FF453A]';
-        } else if (type === 'info') {
-          phoneToastIcon.textContent = 'content_paste';
-          phoneToastIcon.className = 'material-symbols-outlined text-[15px] text-[#0A84FF]';
-        } else {
-          phoneToastIcon.textContent = 'check_circle';
-          phoneToastIcon.className = 'material-symbols-outlined text-[15px] text-[#34C759]';
-        }
-        phoneToast.classList.remove('hidden', 'toast-enter');
-        void phoneToast.offsetWidth;
-        phoneToast.classList.add('toast-enter');
-        toastTimer = setTimeout(() => {
-          phoneToast.classList.add('hidden');
-        }, 2600);
-      }
-
       // =====================================================================
       // REALISTIC MULTI-STEP PROGRESS ENGINE
       // =====================================================================
@@ -1592,7 +1551,6 @@ globalThis.tailwind.config = {
 
       function handleQrImageFile(file, sourceLabel = 'Uploaded image') {
         if (!file || !file.type.startsWith('image/')) {
-          showToast('Please provide a valid image file', 'error');
           return;
         }
 
@@ -1636,7 +1594,6 @@ globalThis.tailwind.config = {
               setQrisInputError('');
               qrisPreviewBadge.className = 'inline-flex items-center gap-1 rounded-full bg-[#E8F8EE] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#15803D]';
               qrisPreviewBadgeText.textContent = 'QR Decoded';
-              showToast(`QR decoded from ${sourceLabel.toLowerCase()}`, 'success');
             } else {
               // Strict validation: do NOT fall back to mock QRIS if no QR exists
               qrisPayloadInput.value = '';
@@ -1645,14 +1602,12 @@ globalThis.tailwind.config = {
               qrisPreviewBadge.className = 'inline-flex items-center gap-1 rounded-full bg-[#FFEBEA] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#D70015]';
               qrisPreviewBadgeText.textContent = 'No QR Detected';
               setQrisInputError('No readable QR code found in this image.');
-              showToast('No QR code detected in image', 'error');
             }
           }, 680);
         };
 
         qrisPreviewImg.onerror = () => {
           resetQrPreview();
-          showToast('Could not load pasted image', 'error');
         };
       }
 
@@ -1662,7 +1617,6 @@ globalThis.tailwind.config = {
         resetQrPreview();
         qrisPayloadInput.value = '';
         setQrisInputError('');
-        showToast('QR image cleared', 'info');
       });
 
       // File Picker Upload
@@ -1732,12 +1686,10 @@ globalThis.tailwind.config = {
             vaInput.value = pastedText;
             state.vaNumber = pastedText;
             setVaInputError('');
-            showToast('Captured VA number from clipboard', 'info');
           } else {
             if (state.screen !== 'qris-input') showScreen('qris-input');
             qrisPayloadInput.value = pastedText;
             setQrisInputError('');
-            showToast('Captured QRIS payload from clipboard', 'info');
           }
         }
       });
@@ -1761,7 +1713,6 @@ globalThis.tailwind.config = {
                   qrisPayloadInput.value = text;
                   setQrisInputError('');
                   qrisPayloadInput.focus();
-                  showToast('Pasted QRIS payload from clipboard', 'success');
                   return;
                 }
               }
@@ -1772,15 +1723,12 @@ globalThis.tailwind.config = {
               qrisPayloadInput.value = text;
               setQrisInputError('');
               qrisPayloadInput.focus();
-              showToast('Pasted QRIS payload from clipboard', 'success');
               return;
             }
           }
-          showToast('Clipboard is empty — copy a QR image or payload first', 'info');
         } catch (err) {
           console.info('Clipboard API permission blocked:', err.message);
           qrisPayloadInput.focus();
-          showToast('Press Ctrl+V / ⌘V directly to paste QR image or text', 'info');
         }
       });
 
@@ -1790,7 +1738,6 @@ globalThis.tailwind.config = {
           resetQrPreview();
           qrisPayloadInput.value = SAMPLE_QRIS;
           setQrisInputError('');
-          showToast('Demo QRIS payload inserted', 'info');
         });
       }
 
@@ -1803,7 +1750,6 @@ globalThis.tailwind.config = {
         // Block reading if no QRIS payload exists
         if (!rawPayload) {
           setQrisInputError('No QRIS detected. Paste/upload a QR image or enter a payload.');
-          showToast('QRIS code is required before reading', 'error');
           return;
         }
 
@@ -1832,7 +1778,6 @@ globalThis.tailwind.config = {
 
             if (!isEmvFormat) {
               setQrisInputError('Invalid QRIS code. Must be an EMVCo QRIS payload (starts with 000201).');
-              showToast('Invalid QRIS payload format', 'error');
               return;
             }
 
@@ -1852,7 +1797,6 @@ globalThis.tailwind.config = {
 
       document.getElementById('pay-qris-btn').addEventListener('click', () => {
         if (state.qrisAmount <= 0) {
-          showToast('Please enter a valid payment amount', 'error');
           qrisStaticAmountInput.focus();
           return;
         }
@@ -1928,7 +1872,6 @@ globalThis.tailwind.config = {
           vaInput.value = `${prefix} 0812 3456 7890`;
           state.vaNumber = vaInput.value;
           setVaInputError('');
-          showToast(`Demo ${state.vaBank} VA number inserted`, 'info');
         });
       }
 
@@ -1941,15 +1884,12 @@ globalThis.tailwind.config = {
               state.vaNumber = text;
               setVaInputError('');
               vaInput.focus();
-              showToast('Pasted VA number from clipboard', 'success');
               return;
             }
           }
-          showToast('Clipboard is empty — copy a VA number first', 'info');
         } catch (err) {
           console.info('VA Clipboard API unavailable:', err.message);
           vaInput.focus();
-          showToast('Press Ctrl+V / ⌘V to paste VA number', 'info');
         }
       });
 
@@ -1960,17 +1900,25 @@ globalThis.tailwind.config = {
 
         if (!rawVa) {
           setVaInputError('Please enter or paste a Virtual Account number.');
-          showToast('Virtual Account number is required', 'error');
           return;
         }
         if (digitsOnly.length < 8) {
           setVaInputError('Virtual Account number must contain at least 8 digits.');
-          showToast('Invalid Virtual Account number', 'error');
           return;
         }
 
         setVaInputError('');
         state.vaNumber = rawVa;
+        const matchedVaIntent = Array.from(state.liveIntents.values()).find(
+          (i) => i.vaNumber && String(i.vaNumber).replace(/\D/g, '') === digitsOnly,
+        );
+        if (matchedVaIntent) {
+          state.activeIntentId = matchedVaIntent.gatewayIntentId;
+          if (matchedVaIntent.amountMinor > 0) {
+            state.vaAmount = Number(matchedVaIntent.amountMinor);
+          }
+          syncDisplays();
+        }
         setCheckVaLoading(true, `Checking ${state.vaBank} VA...`);
 
         runRealisticProgress({
@@ -2415,7 +2363,6 @@ globalThis.tailwind.config = {
           if (state.screen === 'qris-pin') resetPinHint('qris');
           syncDisplays();
         }
-        showToast('Wallet & PIN configuration updated', 'success');
       });
 
       document.getElementById('apply-va-config-btn').addEventListener('click', () => {
@@ -2438,7 +2385,6 @@ globalThis.tailwind.config = {
           if (state.screen === 'va-pin') resetPinHint('va');
           syncDisplays();
         }
-        showToast('Bank & m-PIN configuration updated', 'success');
       });
 
       // Keyboard support (Escape closes modals; number keys work on PIN screens)
@@ -2466,26 +2412,9 @@ globalThis.tailwind.config = {
         }
       });
 
-      function ingestLiveIntent(intent, { announce = false } = {}) {
+      function ingestLiveIntent(intent) {
         if (!intent || !intent.gatewayIntentId) return;
-        const prev = state.liveIntents.get(intent.gatewayIntentId);
         state.liveIntents.set(intent.gatewayIntentId, intent);
-
-        if ((intent.state === 'PENDING' || intent.state === 'HELD') && (!prev || announce)) {
-          state.activeIntentId = intent.gatewayIntentId;
-          if (intent.amountMinor > 0) {
-            state.qrisAmount = Number(intent.amountMinor);
-            state.vaAmount = Number(intent.amountMinor);
-          }
-          if (intent.qrPayload && state.screen === 'qris-input') {
-            qrisPayloadInput.value = intent.qrPayload;
-            setQrisInputError('');
-          }
-          syncDisplays();
-          if (announce) {
-            showToast(`POS payment ready • ${formatRupiah(intent.amountMinor || state.qrisAmount)}`, 'info');
-          }
-        }
       }
 
       const simEvents = new EventSource('/__sim/events');
@@ -2493,13 +2422,13 @@ globalThis.tailwind.config = {
         try {
           const snap = JSON.parse(e.data);
           for (const it of (snap.intents || []).slice().reverse()) {
-            ingestLiveIntent(it, { announce: false });
+            ingestLiveIntent(it);
           }
         } catch (_) {}
       });
       simEvents.addEventListener('intent', (e) => {
         try {
-          ingestLiveIntent(JSON.parse(e.data), { announce: true });
+          ingestLiveIntent(JSON.parse(e.data));
         } catch (_) {}
       });
 
@@ -2516,7 +2445,6 @@ globalThis.tailwind.config = {
             if (state.screen === 'qris-pin') resetPinHint('qris');
             syncDisplays();
           }
-          showToast('Wallet & PIN updated', 'success');
         } else if (msg.type === 'apply-va-config') {
           state.vaBankApp = msg.config.bankApp || state.vaBankApp;
           if (msg.config.bankShort) selectBankChip(msg.config.bankShort);
@@ -2528,7 +2456,6 @@ globalThis.tailwind.config = {
             if (state.screen === 'va-pin') resetPinHint('va');
             syncDisplays();
           }
-          showToast('Bank & m-PIN updated', 'success');
         }
       });
 

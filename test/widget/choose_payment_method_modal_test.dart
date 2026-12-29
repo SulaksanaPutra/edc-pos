@@ -55,11 +55,12 @@ void main() {
       expect(find.textContaining('TOTAL DUE'), findsNothing);
       expect(find.text('ORDER #20261201102'), findsOneWidget);
       expect(find.text('PAX A920 Disconnected'), findsOneWidget);
-      expect(find.text('Unavailable while offline'), findsOneWidget);
+      expect(find.text('Unavailable while offline'), findsNWidgets(2));
       expect(find.textContaining('Cash rounding'), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-edc')));
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-qris')));
+      await tester.tap(find.byKey(const ValueKey<String>('tender-option-va')));
       await tester.pump();
       expect(selected, isEmpty);
 

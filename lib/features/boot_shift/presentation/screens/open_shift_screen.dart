@@ -89,8 +89,7 @@ class OpenShiftScreen extends StatelessWidget {
             : !state.peripherals.isPrinterReady
             ? 'Printer Fault'
             : 'System Ready';
-        final systemTone =
-            (state.preFlight.isAttestationFatal || !state.peripherals.edcConnected)
+        final systemTone = (state.preFlight.isAttestationFatal || !state.peripherals.edcConnected)
             ? StatusTone.critical
             : (state.preFlight.isClockSkewBlocked ||
                   state.preFlight.isWalDirty ||

@@ -82,7 +82,7 @@ const CatalogItem _latte = CatalogItem(
   sku: 'BEV-002',
   name: 'Oat Latte',
   categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+  categoryName: 'Beverages',
   unitPriceMinor: 42000,
   stockCount: 8,
 );

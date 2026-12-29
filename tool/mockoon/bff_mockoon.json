@@ -155,16 +155,16 @@
     {
       "uuid": "10000001-0000-4000-8000-000000000004",
       "type": "http",
-      "documentation": "Authorize idempotent payment intent (returns PENDING + dynamic EMVCo qrPayload for QRIS/E-Wallet)",
+      "documentation": "Authorize idempotent payment intent (returns PENDING + dynamic EMVCo qrPayload for QRIS, or PENDING + VA number for Virtual Account)",
       "method": "post",
       "endpoint": "v1/payments/authorize",
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000014",
-          "body": "{{#with (concat 'qris-' (faker 'string.alphanumeric' 10)) as |intentId|}}{{setGlobalVar (concat 'state_' intentId) 'PENDING'}}{\n  \"gatewayIntentId\": \"{{intentId}}\",\n  \"state\": \"PENDING\",\n  \"serverEventSeq\": 1,\n  \"qrPayload\": \"00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210{{intentId}}0303UMI52045812530336054{{body 'amountMinor'}}5802ID5903POS6008Denpasar62180114{{body 'orderId'}}6304A1B2\",\n  \"approvalCode\": null,\n  \"rrn\": null,\n  \"maskedPan\": null,\n  \"errorCode\": null,\n  \"errorMessage\": null\n}{{/with}}",
+          "body": "{{#with (concat 'qris-' (faker 'string.alphanumeric' 10)) as |intentId|}}{{setGlobalVar (concat 'state_' intentId) 'PENDING'}}{\n  \"gatewayIntentId\": \"{{intentId}}\",\n  \"state\": \"PENDING\",\n  \"serverEventSeq\": 1,\n  \"qrPayload\": \"00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210{{intentId}}0303UMI52045812530336054{{body 'amountMinor'}}5802ID5903POS6008Denpasar62180114{{body 'orderId'}}6304A1B2\",\n  \"vaNumber\": null,\n  \"vaBank\": null,\n  \"approvalCode\": null,\n  \"rrn\": null,\n  \"maskedPan\": null,\n  \"errorCode\": null,\n  \"errorMessage\": null\n}{{/with}}",
           "latency": 0,
           "statusCode": 200,
-          "label": "QRIS/E-Wallet PENDING with Dynamic QR",
+          "label": "QRIS PENDING with Dynamic QR",
           "headers": [
             {
               "key": "Content-Type",
@@ -179,7 +179,39 @@
             {
               "target": "body",
               "modifier": "tenderType",
-              "value": "^(qris|ewallet|loyalty_wallet)$",
+              "value": "qris",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000024",
+          "body": "{{#with (concat 'va-' (faker 'string.alphanumeric' 10)) as |intentId|}}{{setGlobalVar (concat 'state_' intentId) 'PENDING'}}{\n  \"gatewayIntentId\": \"{{intentId}}\",\n  \"state\": \"PENDING\",\n  \"serverEventSeq\": 1,\n  \"qrPayload\": null,\n  \"vaNumber\": \"8801 {{faker 'string.numeric' 4}} {{faker 'string.numeric' 4}} {{faker 'string.numeric' 4}}\",\n  \"vaBank\": \"BCA\",\n  \"approvalCode\": null,\n  \"rrn\": null,\n  \"maskedPan\": null,\n  \"errorCode\": null,\n  \"errorMessage\": null\n}{{/with}}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Virtual Account PENDING with VA Number",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "body",
+              "modifier": "tenderType",
+              "value": "virtualAccount",
               "invert": false,
               "operator": "equals"
             }

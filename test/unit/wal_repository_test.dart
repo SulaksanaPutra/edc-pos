@@ -51,7 +51,7 @@ void main() {
     sku: 'BEV-ESP',
     name: 'Double Espresso',
     categoryId: 'cat-bev',
-      categoryName: 'Beverages',
+    categoryName: 'Beverages',
     unitPriceMinor: 50000,
     stockCount: 100,
   );

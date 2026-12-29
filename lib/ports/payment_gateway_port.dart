@@ -28,6 +28,8 @@ class GatewayPaymentResult {
     this.rrn,
     this.maskedPan,
     this.qrPayload,
+    this.vaNumber,
+    this.vaBank,
     this.errorCode,
     this.errorMessage,
   });
@@ -39,6 +41,8 @@ class GatewayPaymentResult {
   final String? rrn;
   final String? maskedPan;
   final String? qrPayload;
+  final String? vaNumber;
+  final String? vaBank;
   final String? errorCode;
   final String? errorMessage;
 }

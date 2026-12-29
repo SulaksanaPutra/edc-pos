@@ -596,8 +596,7 @@ components:
       enum:
         - edcCard
         - qris
-        - ewallet
-        - loyaltyWallet
+        - virtualAccount
         - cash
     VoidPaymentRequest:
       type: object

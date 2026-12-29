@@ -8,6 +8,8 @@ final class QrisPaymentExecutionState extends Equatable {
     this.idempotencyKey = '',
     this.gatewayIntentId,
     this.qrPayload,
+    this.vaNumber,
+    this.vaBank,
     this.remainingTtlMs = QrisExpiryGuard.qrTtlMs,
     this.isAuthorizing = false,
     this.isPolling = false,
@@ -20,6 +22,8 @@ final class QrisPaymentExecutionState extends Equatable {
   final String idempotencyKey;
   final String? gatewayIntentId;
   final String? qrPayload;
+  final String? vaNumber;
+  final String? vaBank;
   final int remainingTtlMs;
   final bool isAuthorizing;
   final bool isPolling;
@@ -37,6 +41,10 @@ final class QrisPaymentExecutionState extends Equatable {
     bool clearGatewayIntentId = false,
     String? qrPayload,
     bool clearQrPayload = false,
+    String? vaNumber,
+    bool clearVaNumber = false,
+    String? vaBank,
+    bool clearVaBank = false,
     int? remainingTtlMs,
     bool? isAuthorizing,
     bool? isPolling,
@@ -50,6 +58,8 @@ final class QrisPaymentExecutionState extends Equatable {
       idempotencyKey: idempotencyKey ?? this.idempotencyKey,
       gatewayIntentId: clearGatewayIntentId ? null : (gatewayIntentId ?? this.gatewayIntentId),
       qrPayload: clearQrPayload ? null : (qrPayload ?? this.qrPayload),
+      vaNumber: clearVaNumber ? null : (vaNumber ?? this.vaNumber),
+      vaBank: clearVaBank ? null : (vaBank ?? this.vaBank),
       remainingTtlMs: remainingTtlMs ?? this.remainingTtlMs,
       isAuthorizing: isAuthorizing ?? this.isAuthorizing,
       isPolling: isPolling ?? this.isPolling,
@@ -65,6 +75,8 @@ final class QrisPaymentExecutionState extends Equatable {
     idempotencyKey,
     gatewayIntentId,
     qrPayload,
+    vaNumber,
+    vaBank,
     remainingTtlMs,
     isAuthorizing,
     isPolling,

@@ -283,6 +283,8 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       rrn: _readString(rawData, 'rrn'),
       maskedPan: rawPan == null || rawPan.isEmpty ? null : PanMasker.mask(rawPan),
       qrPayload: _readString(rawData, 'qrPayload'),
+      vaNumber: _readString(rawData, 'vaNumber'),
+      vaBank: _readString(rawData, 'vaBank'),
       errorCode: _readString(rawData, 'errorCode'),
       errorMessage: rawErrorMessage == null ? null : _sanitizeErrorMessage(rawErrorMessage),
     );

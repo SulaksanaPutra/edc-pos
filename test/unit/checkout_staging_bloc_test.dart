@@ -179,7 +179,7 @@ void main() {
       bloc
         ..add(const TenderLegAdded(TenderType.edcCard))
         ..add(const TenderLegAdded(TenderType.qris))
-        ..add(const TenderLegAdded(TenderType.ewallet))
+        ..add(const TenderLegAdded(TenderType.virtualAccount))
         ..add(const SplitEvenlyRequested());
       await _flush();
 
@@ -257,8 +257,7 @@ void main() {
         bloc.state.railAvailability[TenderType.qris]?.unavailableReason,
         'Requires internet connection',
       );
-      expect(bloc.state.railAvailability[TenderType.ewallet]?.isAvailable, false);
-      expect(bloc.state.railAvailability[TenderType.loyaltyWallet]?.isAvailable, false);
+      expect(bloc.state.railAvailability[TenderType.virtualAccount]?.isAvailable, false);
 
       bloc.add(const TenderLegAdded(TenderType.edcCard));
       await _flush();

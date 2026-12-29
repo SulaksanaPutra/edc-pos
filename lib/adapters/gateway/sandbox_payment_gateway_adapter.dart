@@ -236,7 +236,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     final seq = _nextSeq();
 
     if (_faultRegistry.hasConcurrentWalletSpendRace &&
-        request.tenderType == TenderType.loyaltyWallet) {
+        request.tenderType == TenderType.virtualAccount) {
       final result = GatewayPaymentResult(
         state: PaymentLegState.failed,
         serverEventSeq: seq,
@@ -662,8 +662,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
       case TenderType.edcCard:
         _cardClearingMinor += amountMinor;
       case TenderType.qris:
-      case TenderType.ewallet:
-      case TenderType.loyaltyWallet:
+      case TenderType.virtualAccount:
         _qrisWalletClearingMinor += amountMinor;
       case TenderType.cash:
         break;
@@ -675,8 +674,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
       case TenderType.edcCard:
         _cardClearingMinor -= amountMinor;
       case TenderType.qris:
-      case TenderType.ewallet:
-      case TenderType.loyaltyWallet:
+      case TenderType.virtualAccount:
         _qrisWalletClearingMinor -= amountMinor;
       case TenderType.cash:
         break;

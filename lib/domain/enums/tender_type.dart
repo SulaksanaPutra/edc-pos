@@ -1,8 +1,7 @@
 enum TenderType {
   edcCard('edcCard'),
   qris('qris'),
-  ewallet('ewallet'),
-  loyaltyWallet('loyaltyWallet'),
+  virtualAccount('virtualAccount'),
   cash('cash');
 
   const TenderType(this.wireValue);

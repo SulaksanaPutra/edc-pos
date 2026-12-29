@@ -21,8 +21,8 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
   static const List<TenderType> _supportedMethods = <TenderType>[
     TenderType.cash,
     TenderType.qris,
+    TenderType.virtualAccount,
     TenderType.edcCard,
-    TenderType.loyaltyWallet,
   ];
 
   final TextEditingController _amountController = TextEditingController();
@@ -55,9 +55,8 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
     return switch (type) {
       TenderType.cash => 'Cash',
       TenderType.qris => 'QRIS',
+      TenderType.virtualAccount => 'Virtual Account',
       TenderType.edcCard => 'EDC Card',
-      TenderType.loyaltyWallet => 'Loyalty Points',
-      TenderType.ewallet => 'E-Wallet',
     };
   }
 
@@ -67,8 +66,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
       TenderType.cash => railAvailable,
       TenderType.edcCard => railAvailable,
       TenderType.qris => state.isOnline && railAvailable,
-      TenderType.loyaltyWallet => state.isOnline && railAvailable,
-      TenderType.ewallet => state.isOnline && railAvailable,
+      TenderType.virtualAccount => state.isOnline && railAvailable,
     };
   }
 
@@ -182,7 +180,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
         if (!state.isOnline) ...<Widget>[
           const SizedBox(height: Spacing.xs),
           Text(
-            'Offline Mode: QRIS and Loyalty Points are unavailable.',
+            'Offline Mode: QRIS and Virtual Account are unavailable.',
             key: const ValueKey<String>('split-offline-caption'),
             style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
           ),
