@@ -4,7 +4,9 @@ void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
-  final rawInputRx = RegExp(r'\b(?:TextField|TextFormField)\s*\(');
+  final rawInputRx = RegExp(
+    r'\b(?:TextField|TextFormField|DropdownButton|DropdownButtonFormField|DropdownMenu)\s*(?:<[^>]+>)?\s*\(',
+  );
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
@@ -22,7 +24,7 @@ void main(List<String> args) {
             file: rel,
             line: i + 1,
             message:
-                'Raw ${m.group(0)} found outside lib/core/ui/primitives/. Use PosTextField or PosSearchField instead.',
+                'Raw ${m.group(0)} found outside lib/core/ui/primitives/. Use PosTextField, PosSearchField, or PosSelectField instead.',
           ),
         );
       }

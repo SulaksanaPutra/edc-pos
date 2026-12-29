@@ -350,9 +350,9 @@
           <!-- Ground Contact Shadow -->
           <ellipse id="ground-shadow" cx="160" cy="472" rx="116" ry="12" fill="#1D1D1F" opacity="0.08"></ellipse>
 
-          <g filter="url(#deviceShadow)">
+          <g>
             <!-- 3D Extruded Back/Bottom Chassis Shell -->
-            <rect x="34" y="60" width="248" height="402" rx="30" fill="url(#edcShellDepth)" stroke="#AEAEB2" stroke-width="1"></rect>
+            <rect x="34" y="60" width="248" height="402" rx="30" fill="url(#edcShellDepth)" stroke="#AEAEB2" stroke-width="1" filter="url(#deviceShadow)"></rect>
             <!-- Side Right 3D Bevel Edge -->
             <path d="M268 74 C276 78 282 86 282 96 L282 426 C282 442 270 456 254 460 L254 446 C264 440 270 430 270 416 L270 76 Z" fill="#C7C7CC"></path>
 
@@ -2029,22 +2029,35 @@
         }
       }
 
-      const simEvents = new EventSource('/__sim/events');
-      simEvents.addEventListener('snapshot', (e) => {
-        try {
-          const snap = JSON.parse(e.data);
-          syncFromServerEdc(snap.edc);
-        } catch (_) {}
-      });
-      simEvents.addEventListener('edc', (e) => {
-        try {
-          syncFromServerEdc(JSON.parse(e.data));
-        } catch (_) {}
-      });
+      if (window.top === window) {
+        const simEvents = new EventSource('/__sim/events');
+        simEvents.addEventListener('snapshot', (e) => {
+          try {
+            const snap = JSON.parse(e.data);
+            syncFromServerEdc(snap.edc);
+          } catch (_) {}
+        });
+        simEvents.addEventListener('edc', (e) => {
+          try {
+            syncFromServerEdc(JSON.parse(e.data));
+          } catch (_) {}
+        });
+      } else if (window.parent) {
+        window.parent.postMessage({ type: 'request-sim-snapshot' }, '*');
+      }
 
       window.addEventListener('message', (e) => {
         const msg = e.data;
-        if (!msg || msg.type !== 'apply-edc-config' || !msg.config) return;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'sim-snapshot' && msg.snapshot) {
+          syncFromServerEdc(msg.snapshot.edc);
+          return;
+        }
+        if (msg.type === 'sim-edc') {
+          syncFromServerEdc(msg.edc);
+          return;
+        }
+        if (msg.type !== 'apply-edc-config' || !msg.config) return;
         state.card.type = msg.config.type || state.card.type;
         state.card.balance = Number(msg.config.balance ?? state.card.balance);
         state.card.scenario = msg.config.scenario || state.card.scenario;
