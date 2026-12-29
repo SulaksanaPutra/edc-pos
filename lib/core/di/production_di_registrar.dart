@@ -18,6 +18,7 @@ import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -48,6 +49,7 @@ Future<GetIt> registerProductionDependencies({
   PosDatabase? databaseOverride,
   Dio? dioOverride,
   DualClock? clockOverride,
+  HardwareProfile? hardwareProfileOverride,
   String databasePath = 'pos_production.sqlite',
   bool resetExisting = false,
   bool deferInitialSync = false,
@@ -57,6 +59,7 @@ Future<GetIt> registerProductionDependencies({
     await sl.reset();
   }
 
+  final hardwareProfile = hardwareProfileOverride ?? HardwareProfile.fromEnvironment();
   final clock = clockOverride ?? SystemDualClock();
   if (databaseOverride == null) {
     open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
@@ -86,6 +89,7 @@ Future<GetIt> registerProductionDependencies({
     await syncAdapter.syncMasterData();
   }
   sl
+    ..registerSingleton<HardwareProfile>(hardwareProfile)
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(

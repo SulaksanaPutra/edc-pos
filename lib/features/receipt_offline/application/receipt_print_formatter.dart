@@ -8,12 +8,16 @@ class ReceiptPrintFormatter {
   const ReceiptPrintFormatter._();
 
   static const String duplicateHeader = '*** DUPLICATE COPY / REPRINT ***';
+  static const int width58mm = 32;
+  static const int width80mm = 48;
+  static const String _defaultSeparator = '------------------------';
 
   static List<String> formatReceiptLines({
     required String orderId,
     required int amountMinor,
     required String railLabel,
     required int printCountBeforeIncrement,
+    int? lineWidth,
   }) {
     final lines = <String>[];
     if (printCountBeforeIncrement >= 1) {
@@ -25,7 +29,7 @@ class ReceiptPrintFormatter {
       ..add('RAIL: $railLabel')
       ..add('TOTAL IDR: $amountMinor')
       ..add('STATUS: PAID');
-    return lines;
+    return _applyWidth(lines, lineWidth);
   }
 
   static List<String> formatItemizedReceiptLines({
@@ -39,7 +43,9 @@ class ReceiptPrintFormatter {
     String? maskedPan,
     String? approvalCode,
     DateTime? timestamp,
+    int? lineWidth,
   }) {
+    final separator = _separatorFor(lineWidth);
     final lines = <String>[];
     if (printCountBeforeIncrement >= 1) {
       lines.add(duplicateHeader);
@@ -62,16 +68,16 @@ class ReceiptPrintFormatter {
     final mm = time.minute.toString().padLeft(2, '0');
 
     lines
-      ..add('------------------------')
+      ..add(separator)
       ..add('Order #$orderId | $hh:$mm')
-      ..add('------------------------');
+      ..add(separator);
 
     for (final item in items) {
       lines.add('${item.quantity}x ${item.name} | ${IdrFormatter.format(item.lineTotalMinor)}');
     }
 
     if (items.isNotEmpty) {
-      lines.add('------------------------');
+      lines.add(separator);
     }
 
     if (order != null) {
@@ -86,7 +92,7 @@ class ReceiptPrintFormatter {
 
     lines
       ..add('TOTAL | ${IdrFormatter.format(totalMinor)}')
-      ..add('------------------------');
+      ..add(separator);
 
     final panSuffix = (maskedPan != null && maskedPan.trim().isNotEmpty) ? ' $maskedPan' : '';
     lines.add('PAID: ${railLabel.toUpperCase()}$panSuffix');
@@ -94,7 +100,7 @@ class ReceiptPrintFormatter {
       lines.add('APPROVAL CODE: ${approvalCode.trim()}');
     }
     lines.add('Thank you for visiting!');
-    return lines;
+    return _applyWidth(lines, lineWidth);
   }
 
   static List<String> formatBookingCheckInLines({
@@ -102,7 +108,9 @@ class ReceiptPrintFormatter {
     required int printCountBeforeIncrement,
     TerminalConfig? terminalConfig,
     DateTime? timestamp,
+    int? lineWidth,
   }) {
+    final separator = _separatorFor(lineWidth);
     final lines = <String>[];
     if (printCountBeforeIncrement >= 1) {
       lines.add(duplicateHeader);
@@ -125,9 +133,9 @@ class ReceiptPrintFormatter {
     final mm = time.minute.toString().padLeft(2, '0');
 
     lines
-      ..add('------------------------')
+      ..add(separator)
       ..add('Check-In #${booking.bookingCode} | $hh:$mm')
-      ..add('------------------------')
+      ..add(separator)
       ..add('Guest | ${booking.guestName}');
 
     final arrival = booking.scheduledTimeLabel?.trim() ?? '';
@@ -140,19 +148,56 @@ class ReceiptPrintFormatter {
       lines.add('Notes | $note');
     }
 
-    lines.add('------------------------');
+    lines.add(separator);
 
     if (booking.totalAmountMinor > 0) {
       lines
         ..add('Total | ${IdrFormatter.format(booking.totalAmountMinor)}')
         ..add('Paid | ${IdrFormatter.format(booking.paidAmountMinor)}')
         ..add('Balance Due | ${IdrFormatter.format(booking.remainingBalanceMinor)}')
-        ..add('------------------------');
+        ..add(separator);
     }
 
     lines
       ..add('STATUS: CHECKED IN')
       ..add('Thank you for visiting!');
-    return lines;
+    return _applyWidth(lines, lineWidth);
+  }
+
+  static String _separatorFor(int? lineWidth) {
+    if (lineWidth == null) {
+      return _defaultSeparator;
+    }
+    final effectiveWidth = lineWidth.clamp(16, 64);
+    return '-' * effectiveWidth;
+  }
+
+  static List<String> _applyWidth(List<String> lines, int? lineWidth) {
+    if (lineWidth == null) {
+      return lines;
+    }
+    final effectiveWidth = lineWidth.clamp(16, 64);
+    final wrapped = <String>[];
+    for (final line in lines) {
+      if (line.length <= effectiveWidth) {
+        wrapped.add(line);
+        continue;
+      }
+      var remaining = line;
+      while (remaining.length > effectiveWidth) {
+        final splitIndex = remaining.lastIndexOf(' ', effectiveWidth);
+        if (splitIndex > 0) {
+          wrapped.add(remaining.substring(0, splitIndex).trimRight());
+          remaining = remaining.substring(splitIndex + 1).trimLeft();
+        } else {
+          wrapped.add(remaining.substring(0, effectiveWidth));
+          remaining = remaining.substring(effectiveWidth);
+        }
+      }
+      if (remaining.isNotEmpty) {
+        wrapped.add(remaining);
+      }
+    }
+    return wrapped;
   }
 }
