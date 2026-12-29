@@ -39,6 +39,22 @@ final class _MockHttpClientAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+final class _StreamingHttpClientAdapter implements HttpClientAdapter {
+  _StreamingHttpClientAdapter(this._handler);
+
+  final Future<ResponseBody> Function(RequestOptions options, Future<void>? cancelFuture) _handler;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => _handler(options, cancelFuture);
+
+  @override
+  void close({bool force = false}) {}
+}
+
 ResponseBody _jsonResponse(Map<String, Object?> body, {int statusCode = 200}) {
   return ResponseBody.fromString(
     jsonEncode(body),
@@ -269,6 +285,84 @@ void main() {
 
       final missingResult = await bffAdapter.lookupBooking(code: 'NOPE-999');
       expect(missingResult, isA<BookingLookupFailure>());
+    });
+
+    test('cancels idle SSE check-in stream immediately and aborts Dio request', () async {
+      final sseController = StreamController<Uint8List>();
+      addTearDown(sseController.close);
+      final streamOpened = Completer<void>();
+      final requestCancelled = Completer<void>();
+
+      final dio = Dio(BaseOptions(baseUrl: 'https://bff.test'))
+        ..httpClientAdapter = _StreamingHttpClientAdapter((options, cancelFuture) async {
+          if (cancelFuture != null) {
+            unawaited(
+              cancelFuture.whenComplete(() {
+                if (!requestCancelled.isCompleted) {
+                  requestCancelled.complete();
+                }
+              }),
+            );
+          }
+          if (!streamOpened.isCompleted) {
+            streamOpened.complete();
+          }
+          return ResponseBody(
+            sseController.stream,
+            200,
+            headers: const <String, List<String>>{
+              Headers.contentTypeHeader: <String>['text/event-stream'],
+            },
+          );
+        });
+
+      final adapter = BookingBffAdapter(sessionDio: dio);
+      final subscription = adapter.watchCheckInSession(sessionId: 'CHK-0001-ABCDEF').listen((_) {});
+
+      await streamOpened.future.timeout(const Duration(seconds: 2));
+      await subscription.cancel().timeout(const Duration(seconds: 2));
+      await requestCancelled.future.timeout(const Duration(seconds: 2));
+    });
+
+    test('emits claimed booking from SSE check-in stream and closes', () async {
+      final sseController = StreamController<Uint8List>();
+      addTearDown(sseController.close);
+
+      final dio = Dio(BaseOptions(baseUrl: 'https://bff.test'))
+        ..httpClientAdapter = _StreamingHttpClientAdapter((options, cancelFuture) async {
+          return ResponseBody(
+            sseController.stream,
+            200,
+            headers: const <String, List<String>>{
+              Headers.contentTypeHeader: <String>['text/event-stream'],
+            },
+          );
+        });
+
+      final adapter = BookingBffAdapter(sessionDio: dio);
+      final events = <Booking>[];
+      final done = Completer<void>();
+      final subscription = adapter
+          .watchCheckInSession(sessionId: 'CHK-0002-ABCDEF')
+          .listen(events.add, onDone: done.complete);
+
+      await Future<void>.delayed(Duration.zero);
+      final payload = jsonEncode(<String, Object?>{
+        'booking': <String, Object?>{
+          'bookingCode': 'BK-7F4K-9M2P',
+          'guestName': 'Raka Pratama',
+          'totalAmountMinor': 3000000,
+          'paidAmountMinor': 1500000,
+          'remainingBalanceMinor': 1500000,
+          'status': 'deposit_paid',
+        },
+      });
+      sseController.add(Uint8List.fromList(utf8.encode('event: claimed\ndata: $payload\n\n')));
+
+      await done.future.timeout(const Duration(seconds: 2));
+      expect(events, hasLength(1));
+      expect(events.first.bookingCode, 'BK-7F4K-9M2P');
+      await subscription.cancel();
     });
   });
 
@@ -532,6 +626,81 @@ void main() {
 
       await cubit.close();
       await port.dispose();
+    });
+
+    test('refreshes QR session promptly while previous BFF SSE stream is open and idle', () async {
+      var sessionSeq = 0;
+      final sseControllers = <StreamController<Uint8List>>[];
+      addTearDown(() async {
+        for (final controller in sseControllers) {
+          await controller.close();
+        }
+      });
+      final firstStreamCancelled = Completer<void>();
+      final firstStreamOpened = Completer<void>();
+
+      final dio = Dio(BaseOptions(baseUrl: 'https://bff.test'))
+        ..httpClientAdapter = _StreamingHttpClientAdapter((options, cancelFuture) async {
+          if (options.method == 'POST' && options.path == '/v1/bookings/sessions') {
+            sessionSeq += 1;
+            final nowMs = DateTime.now().millisecondsSinceEpoch;
+            final sessionId = 'CHK-000$sessionSeq-ABCDEF';
+            return _jsonResponse(<String, Object?>{
+              'sessionId': sessionId,
+              'terminalId': 'POS-TERM-01',
+              'qrPayload': 'CHECKIN:$sessionId:POS-TERM-01:$nowMs:NONCE$sessionSeq:WM$sessionSeq',
+              'issuedAtServerMs': nowMs,
+              'expiresAtServerMs': nowMs + 60000,
+              'watermark': 'WM$sessionSeq',
+            }, statusCode: 201);
+          }
+          if (options.method == 'GET' && options.path.endsWith('/stream')) {
+            final controller = StreamController<Uint8List>();
+            sseControllers.add(controller);
+            final isFirst = sseControllers.length == 1;
+            if (isFirst) {
+              if (cancelFuture != null) {
+                unawaited(
+                  cancelFuture.whenComplete(() {
+                    if (!firstStreamCancelled.isCompleted) {
+                      firstStreamCancelled.complete();
+                    }
+                  }),
+                );
+              }
+              if (!firstStreamOpened.isCompleted) {
+                firstStreamOpened.complete();
+              }
+            }
+            return ResponseBody(
+              controller.stream,
+              200,
+              headers: const <String, List<String>>{
+                Headers.contentTypeHeader: <String>['text/event-stream'],
+              },
+            );
+          }
+          return _jsonResponse(<String, Object?>{}, statusCode: 404);
+        });
+
+      final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
+      final cubit = BookingLookupCubit(
+        bookingPort: adapter,
+        refreshInterval: const Duration(minutes: 5),
+      );
+
+      await cubit.startSession().timeout(const Duration(seconds: 2));
+      await firstStreamOpened.future.timeout(const Duration(seconds: 2));
+      final firstSession = cubit.state.session;
+      expect(firstSession?.sessionId, 'CHK-0001-ABCDEF');
+
+      await cubit.startSession().timeout(const Duration(seconds: 2));
+      await firstStreamCancelled.future.timeout(const Duration(seconds: 2));
+      final refreshedSession = cubit.state.session;
+      expect(refreshedSession?.sessionId, 'CHK-0002-ABCDEF');
+      expect(refreshedSession?.qrPayload, isNot(firstSession?.qrPayload));
+
+      await cubit.close().timeout(const Duration(seconds: 2));
     });
   });
 }
