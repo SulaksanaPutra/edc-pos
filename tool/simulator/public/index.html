@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>POS Device Simulator</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     globalThis.tailwind = globalThis.tailwind || {};
@@ -40,11 +41,8 @@
       <button type="button" role="tab" id="tab-printer" aria-selected="false" class="device-tab inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap text-[#6E6E73] hover:text-[#1D1D1F]">
         <span>Printer</span>
       </button>
-      <button type="button" role="tab" id="tab-booking" aria-selected="false" class="device-tab inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap text-[#6E6E73] hover:text-[#1D1D1F]">
-        <span>Booking Pass</span>
-      </button>
-      <button type="button" role="tab" id="tab-coupon" aria-selected="false" class="device-tab inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap text-[#6E6E73] hover:text-[#1D1D1F]">
-        <span>Coupon</span>
+      <button type="button" role="tab" id="tab-apps" aria-selected="false" class="device-tab inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-semibold transition-all cursor-pointer whitespace-nowrap text-[#6E6E73] hover:text-[#1D1D1F]">
+        <span>Apps</span>
       </button>
     </div>
 
@@ -57,8 +55,7 @@
     <iframe id="frame-edc" class="device-frame" src="/edc.html" title="EDC Payment Terminal Simulator"></iframe>
     <iframe id="frame-qris" class="device-frame" src="/qris.html" title="Mobile QRIS and Virtual Account Simulator" hidden></iframe>
     <iframe id="frame-printer" class="device-frame" src="/printer.html" title="Thermal Receipt Printer Simulator" hidden></iframe>
-    <iframe id="frame-booking" class="device-frame" src="/booking.html" title="Venue Booking and Guest Pass Simulator" hidden></iframe>
-    <iframe id="frame-coupon" class="device-frame" src="/coupon.html" title="Coupon QR Simulator" hidden></iframe>
+    <iframe id="frame-apps" class="device-frame" src="/apps.html" title="Guest Apps Simulator (Booking & Coupon)" hidden></iframe>
   </main>
 
   <!-- Unified Settings Slide-Over Drawer -->

@@ -8,6 +8,9 @@ set -euo pipefail
 #   ./run.sh staging            # Run staging app (auto-starts emulator, Mockoon & Simulator Lab)
 #   ./run.sh staging-no-chaos   # Run staging app with ENABLE_CHAOS=false
 #   ./run.sh simulator          # Start Mockoon BFF + Visual Simulator Lab web UI only
+#   ./run.sh restart-mockoon    # Restart Mockoon BFF only (keeps Flutter app & simulator running)
+#   ./run.sh restart-sim        # Restart Simulator Lab / HTML server only (alias: restart-html)
+#   ./run.sh restart-all        # Restart both Mockoon BFF & Simulator Lab
 #   ./run.sh prod               # Run production flavor
 #   ./run.sh demo               # Hands-free E2E demo (2s pause/step)
 #   ./run.sh e2e                # Full E2E test (fast, no pauses)
@@ -44,6 +47,7 @@ ENV_FILE="${POS_ENV_FILE:-}"
 STEP_MS="${POS_STEP_MS:-2000}"
 BFF_URL="${POS_BFF_URL:-}"
 ACTION=""
+DETACH_ON_EXIT=0
 
 # Use fvm only when both fvm and .fvm/ are present
 if command -v fvm >/dev/null 2>&1 && [[ -d ".fvm" ]]; then
@@ -55,6 +59,9 @@ else
 fi
 
 cleanup() {
+  if [[ "$DETACH_ON_EXIT" == "1" ]]; then
+    return 0
+  fi
   if [[ -n "${SIM_PID:-}" ]] && kill -0 "$SIM_PID" 2>/dev/null; then
     echo ""
     echo "Stopping auto-started Simulator Lab (PID ${SIM_PID})..."
@@ -108,7 +115,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,33p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -226,6 +233,51 @@ is_port_listening() {
   else
     return 1
   fi
+}
+
+stop_port_listeners() {
+  local port="$1"
+  local label="$2"
+  local pids=""
+  if command -v lsof >/dev/null 2>&1; then
+    pids="$(lsof -ti ":${port}" -sTCP:LISTEN 2>/dev/null || true)"
+  fi
+  if [[ -z "$pids" ]]; then
+    echo "No running ${label} found on port ${port}."
+    return 0
+  fi
+  echo "Stopping ${label} on port ${port} (PID: $(echo "$pids" | tr '\n' ' '))..."
+  for pid in $pids; do
+    kill "$pid" 2>/dev/null || true
+  done
+  local attempt
+  for attempt in $(seq 1 20); do
+    if ! is_port_listening "$port"; then
+      return 0
+    fi
+    sleep 0.15
+  done
+  pids="$(lsof -ti ":${port}" -sTCP:LISTEN 2>/dev/null || true)"
+  for pid in $pids; do
+    kill -9 "$pid" 2>/dev/null || true
+  done
+  sleep 0.2
+}
+
+restart_mockoon() {
+  stop_port_listeners "$MOCKOON_PORT" "Mockoon BFF"
+  MOCKOON_PID=""
+  AUTO_MOCKOON=1
+  BFF_URL=""
+  ensure_mockoon
+}
+
+restart_simulator() {
+  stop_port_listeners "$SIM_PORT" "Simulator Lab"
+  SIM_PID=""
+  AUTO_SIM=1
+  BFF_URL=""
+  ensure_simulator
 }
 
 # Outputs lines of: id|name|targetPlatform
@@ -587,6 +639,19 @@ run_action() {
       echo "Starting POS Simulator Lab at http://localhost:${SIM_PORT} (Mockoon: :${MOCKOON_PORT})"
       node "$SIM_SCRIPT" --port "$SIM_PORT" --mockoon "http://127.0.0.1:${MOCKOON_PORT}"
       ;;
+    restart-mockoon)
+      DETACH_ON_EXIT=1
+      restart_mockoon || return 1
+      ;;
+    restart-sim|restart-html)
+      DETACH_ON_EXIT=1
+      restart_simulator || return 1
+      ;;
+    restart-all)
+      DETACH_ON_EXIT=1
+      restart_mockoon || return 1
+      restart_simulator || return 1
+      ;;
     prod)
       ensure_device || return 1
       local env_path
@@ -689,10 +754,17 @@ show_menu() {
     elif [[ "$AUTO_MOCKOON" != "1" ]]; then
       mockoon_status="manual"
     fi
+    local sim_status="auto-start"
+    if is_port_listening "$SIM_PORT"; then
+      sim_status="running"
+    elif [[ "$AUTO_SIM" != "1" ]]; then
+      sim_status="manual"
+    fi
     echo ""
     echo "============================================================"
     echo "  POS Runner"
-    echo "  Device: ${DEVICE:-auto} | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Demo PIN: 123456"
+    echo "  Device: ${DEVICE:-auto} | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Sim: ${sim_status} (:${SIM_PORT})"
+    echo "  Demo PIN: 123456"
     echo "============================================================"
     echo "  RUN APP"
     echo "    1) Run Staging App (with Chaos Console & Mockoon BFF)"
@@ -715,9 +787,14 @@ show_menu() {
     echo "   12) List Flutter Devices"
     echo "   13) Flutter Pub Get"
     echo "   14) Change Device / Port / Demo Pacing"
+    echo ""
+    echo "  SERVICES (HOT RESTART)"
+    echo "   15) Restart Mockoon BFF (:${MOCKOON_PORT})"
+    echo "   16) Restart Simulator / HTML Lab (:${SIM_PORT})"
+    echo "   17) Restart Both (Mockoon + Simulator)"
     echo "    0) Exit"
     echo "============================================================"
-    read -r -p "Select an option [0-14]: " choice
+    read -r -p "Select an option [0-17]: " choice
     echo ""
 
     case "$choice" in
@@ -735,6 +812,9 @@ show_menu() {
       12) run_action devices || true ;;
       13) run_action pub-get || true ;;
       14) change_settings ;;
+      15) restart_mockoon || true ;;
+      16) restart_simulator || true ;;
+      17) restart_mockoon && restart_simulator || true ;;
       0|q|Q) echo "Bye!"; exit 0 ;;
       *) echo "Invalid selection: $choice" ;;
     esac
