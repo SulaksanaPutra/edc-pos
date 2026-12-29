@@ -71,10 +71,22 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
   }
 
   void setMode(TerminalLockMode mode) {
-    if (state.mode == mode || state.isBusy) {
+    if (state.isBusy) {
       return;
     }
-    emit(state.copyWith(mode: mode, enteredPin: '', clearErrorMessage: true));
+    if (state.mode == mode && state.isKeypadVisible) {
+      return;
+    }
+    emit(
+      state.copyWith(mode: mode, isKeypadVisible: true, enteredPin: '', clearErrorMessage: true),
+    );
+  }
+
+  void hideKeypad() {
+    if (state.isBusy || !state.isKeypadVisible) {
+      return;
+    }
+    emit(state.copyWith(isKeypadVisible: false, enteredPin: '', clearErrorMessage: true));
   }
 
   void appendDigit(String digit) {

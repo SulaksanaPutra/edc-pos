@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
+import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pin_dots.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
+import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
@@ -79,28 +81,78 @@ class TerminalLockModal extends StatelessWidget {
                         terminalId: terminalId,
                         onScanSupervisorOverrideQr: onScanSupervisorOverrideQr,
                       )
+                    : !state.isKeypadVisible
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          const SizedBox(height: Spacing.md),
+                          const Center(
+                            child: IconBadge(
+                              key: ValueKey<String>('terminal-lock-icon'),
+                              icon: LucideIcons.lock,
+                              tone: IconBadgeTone.neutralSubtle,
+                              size: IconBadgeSize.hero,
+                              shape: IconBadgeShape.circle,
+                              animate: true,
+                              loop: true,
+                              pulseRing: true,
+                            ),
+                          ),
+                          const SizedBox(height: Spacing.lg),
+                          Text(
+                            activeOwnerName,
+                            textAlign: TextAlign.center,
+                            style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                          ),
+                          const SizedBox(height: Spacing.xs),
+                          Text(
+                            'Choose how to unlock this register.',
+                            textAlign: TextAlign.center,
+                            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+                          ),
+                          const SizedBox(height: Spacing.xl),
+                          PrimaryButton(
+                            key: const ValueKey<String>('lock-mode-owner'),
+                            label: 'Owner Unlock',
+                            onPressed: () => cubit.setMode(TerminalLockMode.ownerUnlock),
+                          ),
+                          const SizedBox(height: Spacing.sm),
+                          SecondaryButton(
+                            key: const ValueKey<String>('lock-mode-supervisor'),
+                            label: 'Supervisor Takeover',
+                            leadingIcon: LucideIcons.shieldCheck,
+                            isExpanded: true,
+                            onPressed: () => cubit.setMode(TerminalLockMode.supervisorTakeover),
+                          ),
+                        ],
+                      )
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Wrap(
-                            spacing: Spacing.sm,
-                            runSpacing: Spacing.xs,
+                          Row(
                             children: <Widget>[
-                              PosFilterChip(
-                                key: const ValueKey<String>('lock-mode-owner'),
-                                label: 'Owner Unlock',
-                                selected: state.mode == TerminalLockMode.ownerUnlock,
-                                size: PosFilterChipSize.compact,
-                                onSelected: (_) => cubit.setMode(TerminalLockMode.ownerUnlock),
+                              IconButton(
+                                key: const ValueKey<String>('lock-back-button'),
+                                onPressed: state.isBusy ? null : cubit.hideKeypad,
+                                tooltip: 'Back',
+                                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                                icon: const Icon(
+                                  LucideIcons.arrowLeft,
+                                  color: PosColors.onSurfaceVariant,
+                                ),
                               ),
-                              PosFilterChip(
-                                key: const ValueKey<String>('lock-mode-supervisor'),
-                                label: 'Supervisor Takeover',
-                                selected: state.mode == TerminalLockMode.supervisorTakeover,
-                                size: PosFilterChipSize.compact,
-                                onSelected: (_) =>
-                                    cubit.setMode(TerminalLockMode.supervisorTakeover),
+                              const SizedBox(width: Spacing.xs),
+                              Expanded(
+                                child: Text(
+                                  state.mode == TerminalLockMode.ownerUnlock
+                                      ? 'Owner Unlock'
+                                      : 'Supervisor Takeover',
+                                  style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                           ),
@@ -111,8 +163,8 @@ class TerminalLockModal extends StatelessWidget {
                               tone: CalloutTone.warning,
                               title: 'Supervisor Takeover',
                               message:
-                                  'Reassigns active shift operator and writes an '
-                                  'immutable audit record to local WAL.',
+                                  'Reassigns active shift operator and records an '
+                                  'audit entry for this takeover.',
                             ),
                           ],
                           const SizedBox(height: Spacing.md),

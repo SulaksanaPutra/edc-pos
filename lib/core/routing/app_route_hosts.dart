@@ -909,7 +909,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return;
     }
     _isSessionMenuOpen = true;
-    const anchorRect = Rect.fromLTWH(20, 16, 200, 48);
+    const anchorRect = Rect.fromLTWH(20, 28, 200, 48);
     final operator = widget.coordinator.activeOperator;
     final shift = widget.coordinator.activeShift;
     final clock = widget.locator<DualClock>();

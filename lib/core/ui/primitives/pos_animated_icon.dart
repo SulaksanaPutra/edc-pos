@@ -298,6 +298,18 @@ class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProv
         controller: _controller,
       );
     }
+    if (icon == LucideIcons.lock) {
+      return LockIcon(
+        key: iconKey,
+        size: size,
+        color: resolvedColor,
+        strokeWidth: stroke,
+        interactive: false,
+        infiniteLoop: effectiveLoop,
+        animationDuration: const Duration(milliseconds: 2600),
+        controller: _controller,
+      );
+    }
     if (icon == LucideIcons.timerOff) {
       return TimerOffVectorIcon(
         key: iconKey,

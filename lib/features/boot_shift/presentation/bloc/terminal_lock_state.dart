@@ -7,6 +7,7 @@ final class TerminalLockState extends Equatable {
   const TerminalLockState({
     required this.shift,
     this.mode = TerminalLockMode.ownerUnlock,
+    this.isKeypadVisible = false,
     this.enteredPin = '',
     this.isBusy = false,
     this.isUnlocked = false,
@@ -21,6 +22,7 @@ final class TerminalLockState extends Equatable {
 
   final ShiftSession shift;
   final TerminalLockMode mode;
+  final bool isKeypadVisible;
   final String enteredPin;
   final bool isBusy;
   final bool isUnlocked;
@@ -35,6 +37,7 @@ final class TerminalLockState extends Equatable {
   TerminalLockState copyWith({
     ShiftSession? shift,
     TerminalLockMode? mode,
+    bool? isKeypadVisible,
     String? enteredPin,
     bool? isBusy,
     bool? isUnlocked,
@@ -48,6 +51,7 @@ final class TerminalLockState extends Equatable {
     return TerminalLockState(
       shift: shift ?? this.shift,
       mode: mode ?? this.mode,
+      isKeypadVisible: isKeypadVisible ?? this.isKeypadVisible,
       enteredPin: enteredPin ?? this.enteredPin,
       isBusy: isBusy ?? this.isBusy,
       isUnlocked: isUnlocked ?? this.isUnlocked,
@@ -63,6 +67,7 @@ final class TerminalLockState extends Equatable {
   List<Object?> get props => <Object?>[
     shift,
     mode,
+    isKeypadVisible,
     enteredPin,
     isBusy,
     isUnlocked,
