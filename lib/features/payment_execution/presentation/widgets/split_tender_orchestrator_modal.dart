@@ -10,6 +10,7 @@ import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
@@ -189,24 +190,29 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
           maxWidth: 820,
           title: 'Split Payment',
           onClose: onClose,
-          child: isTablet
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(flex: 5, child: paymentListSection),
-                    const SizedBox(width: Spacing.xl),
-                    Expanded(flex: 6, child: composerSection),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    composerSection,
-                    const SizedBox(height: Spacing.md),
-                    paymentListSection,
-                  ],
-                ),
+          child: SmoothStepSwitcher(
+            slide: false,
+            child: isTablet
+                ? Row(
+                    key: const ValueKey<String>('split-layout-tablet'),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(flex: 5, child: paymentListSection),
+                      const SizedBox(width: Spacing.xl),
+                      Expanded(flex: 6, child: composerSection),
+                    ],
+                  )
+                : Column(
+                    key: const ValueKey<String>('split-layout-mobile'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      composerSection,
+                      const SizedBox(height: Spacing.md),
+                      paymentListSection,
+                    ],
+                  ),
+          ),
         );
       },
     );

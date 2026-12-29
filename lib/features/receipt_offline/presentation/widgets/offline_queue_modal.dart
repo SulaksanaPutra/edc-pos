@@ -6,6 +6,7 @@ import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 
 class OfflineQueueModal extends StatefulWidget {
   const OfflineQueueModal({
@@ -126,33 +127,37 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                     ],
                   ),
                   const SizedBox(height: Spacing.md),
-                  if (showDeclined)
-                    CalloutBanner(
-                      key: const ValueKey<String>('offline-declined-summary'),
-                      tone: widget.declinedCount > 0 ? CalloutTone.warning : CalloutTone.success,
-                      title: widget.declinedCount > 0
-                          ? widget.declinedCount == 1
-                                ? '1 Declined Payment Needs Review'
-                                : '${widget.declinedCount} Declined Payments Need Review'
-                          : 'No Declined Payments',
-                      message: widget.declinedCount > 0
-                          ? 'Ask a supervisor to review declined payments.'
-                          : 'All synced payments went through.',
-                    )
-                  else
-                    InsetContainer(
-                      hasBorder: true,
-                      child: Text(
-                        widget.queuedCount > 0
-                            ? widget.queuedCount == 1
-                                  ? '1 payment waiting to sync. It expires after 4 hours.'
-                                  : '${widget.queuedCount} payments waiting to sync. '
-                                        'They expire after 4 hours.'
-                            : 'No payments waiting to sync.',
-                        key: const ValueKey<String>('offline-queued-summary'),
-                        style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
-                      ),
-                    ),
+                  SmoothStepSwitcher(
+                    child: showDeclined
+                        ? CalloutBanner(
+                            key: const ValueKey<String>('offline-declined-summary'),
+                            tone: widget.declinedCount > 0
+                                ? CalloutTone.warning
+                                : CalloutTone.success,
+                            title: widget.declinedCount > 0
+                                ? widget.declinedCount == 1
+                                      ? '1 Declined Payment Needs Review'
+                                      : '${widget.declinedCount} Declined Payments Need Review'
+                                : 'No Declined Payments',
+                            message: widget.declinedCount > 0
+                                ? 'Ask a supervisor to review declined payments.'
+                                : 'All synced payments went through.',
+                          )
+                        : InsetContainer(
+                            key: const ValueKey<String>('offline-queued-panel'),
+                            hasBorder: true,
+                            child: Text(
+                              widget.queuedCount > 0
+                                  ? widget.queuedCount == 1
+                                        ? '1 payment waiting to sync. It expires after 4 hours.'
+                                        : '${widget.queuedCount} payments waiting to sync. '
+                                              'They expire after 4 hours.'
+                                  : 'No payments waiting to sync.',
+                              key: const ValueKey<String>('offline-queued-summary'),
+                              style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
+                            ),
+                          ),
+                  ),
                 ],
               );
             },

@@ -10,6 +10,7 @@ import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
@@ -88,61 +89,69 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
           title: title,
           onClose: widget.onClose,
           fillViewport: isEmpty,
-          child: isEmpty
-              ? const EmptyState(
-                  icon: LucideIcons.circlePause,
-                  title: 'No held orders',
-                  message: 'Use Hold Order on the register to save a cart for later.',
-                )
-              : ValueListenableBuilder<String?>(
-                  valueListenable: _pendingDiscardOrderId,
-                  builder: (context, pendingDiscardId, _) {
-                    return ValueListenableBuilder<Set<String>>(
-                      valueListenable: _exitingOrderIds,
-                      builder: (context, exitingIds, _) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            for (var index = 0; index < state.heldOrders.length; index++)
-                              _AnimatedHeldOrderItem(
-                                key: ValueKey<String>(
-                                  'held-order-item-${state.heldOrders[index].id}',
+          child: SmoothStepSwitcher(
+            animateSize: false,
+            slide: false,
+            alignment: isEmpty ? Alignment.center : Alignment.topCenter,
+            child: isEmpty
+                ? const EmptyState(
+                    key: ValueKey<String>('held-orders-empty'),
+                    icon: LucideIcons.circlePause,
+                    title: 'No held orders',
+                    message: 'Use Hold Order on the register to save a cart for later.',
+                  )
+                : ValueListenableBuilder<String?>(
+                    key: const ValueKey<String>('held-orders-list'),
+                    valueListenable: _pendingDiscardOrderId,
+                    builder: (context, pendingDiscardId, _) {
+                      return ValueListenableBuilder<Set<String>>(
+                        valueListenable: _exitingOrderIds,
+                        builder: (context, exitingIds, _) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              for (var index = 0; index < state.heldOrders.length; index++)
+                                _AnimatedHeldOrderItem(
+                                  key: ValueKey<String>(
+                                    'held-order-item-${state.heldOrders[index].id}',
+                                  ),
+                                  isExiting: exitingIds.contains(state.heldOrders[index].id),
+                                  hasTopGap: index > 0,
+                                  child: _HeldOrderCard(
+                                    order: state.heldOrders[index],
+                                    items:
+                                        state.heldOrderItems[state.heldOrders[index].id] ??
+                                        const <OrderLineItem>[],
+                                    isConfirmingDiscard:
+                                        pendingDiscardId == state.heldOrders[index].id,
+                                    onResume: () {
+                                      final targetId = state.heldOrders[index].id;
+                                      _animateOutAndDispatch(
+                                        orderId: targetId,
+                                        onComplete: () => bloc.add(CartHeldOrderResumed(targetId)),
+                                      );
+                                    },
+                                    onRequestDiscard: () =>
+                                        _pendingDiscardOrderId.value = state.heldOrders[index].id,
+                                    onCancelDiscard: () => _pendingDiscardOrderId.value = null,
+                                    onConfirmDiscard: () {
+                                      final targetId = state.heldOrders[index].id;
+                                      _animateOutAndDispatch(
+                                        orderId: targetId,
+                                        onComplete: () =>
+                                            bloc.add(CartHeldOrderDiscarded(targetId)),
+                                      );
+                                    },
+                                  ),
                                 ),
-                                isExiting: exitingIds.contains(state.heldOrders[index].id),
-                                hasTopGap: index > 0,
-                                child: _HeldOrderCard(
-                                  order: state.heldOrders[index],
-                                  items:
-                                      state.heldOrderItems[state.heldOrders[index].id] ??
-                                      const <OrderLineItem>[],
-                                  isConfirmingDiscard:
-                                      pendingDiscardId == state.heldOrders[index].id,
-                                  onResume: () {
-                                    final targetId = state.heldOrders[index].id;
-                                    _animateOutAndDispatch(
-                                      orderId: targetId,
-                                      onComplete: () => bloc.add(CartHeldOrderResumed(targetId)),
-                                    );
-                                  },
-                                  onRequestDiscard: () =>
-                                      _pendingDiscardOrderId.value = state.heldOrders[index].id,
-                                  onCancelDiscard: () => _pendingDiscardOrderId.value = null,
-                                  onConfirmDiscard: () {
-                                    final targetId = state.heldOrders[index].id;
-                                    _animateOutAndDispatch(
-                                      orderId: targetId,
-                                      onComplete: () => bloc.add(CartHeldOrderDiscarded(targetId)),
-                                    );
-                                  },
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    );
-                  },
-                ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
         );
       },
     );
@@ -279,46 +288,73 @@ class _HeldOrderCard extends StatelessWidget {
             const Divider(height: 1, color: PosColors.outlineVariant),
           ],
           const SizedBox(height: Spacing.sm),
-          if (isConfirmingDiscard)
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: SecondaryButton(
-                    key: ValueKey<String>('held-order-cancel-discard-${order.id}'),
-                    label: 'Keep',
-                    onPressed: onCancelDiscard,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final animationsDisabled = MediaQuery.disableAnimationsOf(context);
+              final morphDuration = animationsDisabled ? Duration.zero : Motion.surfaceEnter;
+              final gapWidth = isConfirmingDiscard ? Spacing.xs : Spacing.sm;
+              final halfWidth = ((constraints.maxWidth - Spacing.xs) / 2).clamp(
+                108.0,
+                double.infinity,
+              );
+              final leftWidth = isConfirmingDiscard ? halfWidth : 108.0;
+
+              return Row(
+                children: <Widget>[
+                  AnimatedContainer(
+                    duration: morphDuration,
+                    curve: Motion.surfaceEnterCurve,
+                    width: leftWidth,
+                    child: Stack(
+                      children: <Widget>[
+                        SecondaryButton(
+                          isExpanded: true,
+                          label: isConfirmingDiscard ? 'Keep' : 'Discard',
+                          onPressed: isConfirmingDiscard ? onCancelDiscard : onRequestDiscard,
+                        ),
+                        Positioned.fill(
+                          child: Listener(
+                            key: ValueKey<String>(
+                              isConfirmingDiscard
+                                  ? 'held-order-cancel-discard-${order.id}'
+                                  : 'held-order-discard-${order.id}',
+                            ),
+                            behavior: HitTestBehavior.translucent,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: Spacing.xs),
-                Expanded(
-                  child: PrimaryButton(
-                    key: ValueKey<String>('held-order-confirm-discard-${order.id}'),
-                    label: 'Confirm Discard',
-                    enableTapGuard: false,
-                    onPressed: onConfirmDiscard,
+                  AnimatedContainer(
+                    duration: morphDuration,
+                    curve: Motion.surfaceEnterCurve,
+                    width: gapWidth,
                   ),
-                ),
-              ],
-            )
-          else
-            Row(
-              children: <Widget>[
-                SecondaryButton(
-                  key: ValueKey<String>('held-order-discard-${order.id}'),
-                  label: 'Discard',
-                  onPressed: onRequestDiscard,
-                ),
-                const SizedBox(width: Spacing.sm),
-                Expanded(
-                  child: PrimaryButton(
-                    key: ValueKey<String>('held-order-resume-${order.id}'),
-                    label: 'Resume Order',
-                    enableTapGuard: false,
-                    onPressed: onResume,
+                  Expanded(
+                    child: Stack(
+                      children: <Widget>[
+                        PrimaryButton(
+                          label: isConfirmingDiscard ? 'Confirm Discard' : 'Resume Order',
+                          enableTapGuard: false,
+                          onPressed: isConfirmingDiscard ? onConfirmDiscard : onResume,
+                        ),
+                        Positioned.fill(
+                          child: Listener(
+                            key: ValueKey<String>(
+                              isConfirmingDiscard
+                                  ? 'held-order-confirm-discard-${order.id}'
+                                  : 'held-order-resume-${order.id}',
+                            ),
+                            behavior: HitTestBehavior.translucent,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     );

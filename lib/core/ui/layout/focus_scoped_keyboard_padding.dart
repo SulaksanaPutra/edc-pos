@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:pos/core/theme/tokens.dart';
 
 class FocusScopedKeyboardPadding extends StatefulWidget {
   const FocusScopedKeyboardPadding({required this.child, this.enabled = true, super.key});
@@ -31,7 +32,9 @@ class _FocusScopedKeyboardPaddingState extends State<FocusScopedKeyboardPadding>
         listenable: FocusManager.instance,
         builder: (context, child) {
           final bottomInset = _scopeNode.hasFocus ? rawKeyboardInset : 0.0;
-          return Padding(
+          return AnimatedPadding(
+            duration: Motion.stateChange,
+            curve: Motion.stateChangeCurve,
             padding: EdgeInsets.only(bottom: bottomInset),
             child: child,
           );

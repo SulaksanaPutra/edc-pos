@@ -33,20 +33,51 @@ class ModalSheet extends StatelessWidget {
   final VoidCallback? onClose;
   final String closeSemanticLabel;
 
+  static const AnimationStyle _sheetAnimationStyle = AnimationStyle(
+    duration: Motion.surfaceEnter,
+    reverseDuration: Motion.surfaceExit,
+    curve: Motion.surfaceEnterCurve,
+    reverseCurve: Motion.surfaceExitCurve,
+  );
+
+  static Widget _buildDialogTransition(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Motion.surfaceEnterCurve,
+      reverseCurve: Motion.surfaceExitCurve,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
+        child: child,
+      ),
+    );
+  }
+
   static Future<T?> present<T>({
     required BuildContext context,
     required WidgetBuilder builder,
     bool isBlocking = false,
     bool barrierDismissible = false,
+    String closeSemanticLabel = 'Close',
   }) {
     final allowBarrierDismiss = !isBlocking && barrierDismissible;
     final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
     if (isTablet) {
-      return showDialog<T>(
+      return showGeneralDialog<T>(
         context: context,
         barrierDismissible: allowBarrierDismiss,
+        barrierLabel: closeSemanticLabel,
         barrierColor: PosColors.scrim,
-        builder: builder,
+        transitionDuration: Motion.surfaceEnter,
+        pageBuilder: (dialogContext, _, _) => builder(dialogContext),
+        transitionBuilder: _buildDialogTransition,
       );
     }
 
@@ -58,6 +89,7 @@ class ModalSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
       elevation: 0,
+      sheetAnimationStyle: _sheetAnimationStyle,
       builder: builder,
     );
   }
@@ -92,11 +124,14 @@ class ModalSheet extends StatelessWidget {
     );
 
     if (isTablet) {
-      return showDialog<T>(
+      return showGeneralDialog<T>(
         context: context,
         barrierDismissible: allowBarrierDismiss,
+        barrierLabel: closeSemanticLabel,
         barrierColor: PosColors.scrim,
-        builder: buildSheet,
+        transitionDuration: Motion.surfaceEnter,
+        pageBuilder: (dialogContext, _, _) => buildSheet(dialogContext),
+        transitionBuilder: _buildDialogTransition,
       );
     }
 
@@ -108,6 +143,7 @@ class ModalSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
       elevation: 0,
+      sheetAnimationStyle: _sheetAnimationStyle,
       builder: buildSheet,
     );
   }

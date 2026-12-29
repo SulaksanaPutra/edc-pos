@@ -6,6 +6,7 @@ import 'package:pos/core/ui/overlays/anchored_popover.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/features/pos_register/application/staging_chaos_tap_detector.dart';
 
@@ -176,20 +177,23 @@ class CashierSessionPopover extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Spacing.sm),
-          if (isGuestSelfCheckout && exitGuestCallback != null)
-            _SessionActionTile(
-              key: const ValueKey<String>('session-action-exit-guest'),
-              icon: LucideIcons.logOut,
-              label: 'Exit Self-Checkout (Staff Login)',
-              onTap: exitGuestCallback,
-            )
-          else
-            _SessionActionTile(
-              key: const ValueKey<String>('session-action-lock'),
-              icon: LucideIcons.lock,
-              label: 'Lock / Switch Cashier',
-              onTap: onLockTerminal,
-            ),
+          SmoothStepSwitcher(
+            animateSize: false,
+            slide: false,
+            child: (isGuestSelfCheckout && exitGuestCallback != null)
+                ? _SessionActionTile(
+                    key: const ValueKey<String>('session-action-exit-guest'),
+                    icon: LucideIcons.logOut,
+                    label: 'Exit Self-Checkout (Staff Login)',
+                    onTap: exitGuestCallback,
+                  )
+                : _SessionActionTile(
+                    key: const ValueKey<String>('session-action-lock'),
+                    icon: LucideIcons.lock,
+                    label: 'Lock / Switch Cashier',
+                    onTap: onLockTerminal,
+                  ),
+          ),
           _SessionActionTile(
             key: const ValueKey<String>('session-action-supervisor'),
             icon: LucideIcons.userCog,

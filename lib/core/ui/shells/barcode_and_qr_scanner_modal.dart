@@ -99,11 +99,26 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     );
 
     if (isTablet) {
-      return showDialog<ScannerResult>(
+      return showGeneralDialog<ScannerResult>(
         context: context,
-        barrierDismissible: false,
+        barrierLabel: 'Close',
         barrierColor: PosColors.scrim,
-        builder: buildModal,
+        transitionDuration: Motion.surfaceEnter,
+        pageBuilder: (dialogContext, _, _) => buildModal(dialogContext),
+        transitionBuilder: (_, animation, _, dialogChild) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Motion.surfaceEnterCurve,
+            reverseCurve: Motion.surfaceExitCurve,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
+              child: dialogChild,
+            ),
+          );
+        },
       );
     }
 
@@ -115,6 +130,12 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
       elevation: 0,
+      sheetAnimationStyle: const AnimationStyle(
+        duration: Motion.surfaceEnter,
+        reverseDuration: Motion.surfaceExit,
+        curve: Motion.surfaceEnterCurve,
+        reverseCurve: Motion.surfaceExitCurve,
+      ),
       builder: buildModal,
     );
   }
