@@ -21,6 +21,7 @@ class PosCatalogWorkspace extends StatefulWidget {
     required this.onProductSelected,
     super.key,
     this.onScanBarcode,
+    this.onOpenBookingLookup,
     this.inventoryTrackingEnabled = false,
     this.isSelfCheckout = false,
     this.cartQuantitiesBySku = const <String, int>{},
@@ -31,6 +32,7 @@ class PosCatalogWorkspace extends StatefulWidget {
   final ValueChanged<RegisterWorkspaceMode> onModeChanged;
   final ValueChanged<CatalogItem> onProductSelected;
   final VoidCallback? onScanBarcode;
+  final VoidCallback? onOpenBookingLookup;
   final bool inventoryTrackingEnabled;
   final bool isSelfCheckout;
   final Map<String, int> cartQuantitiesBySku;
@@ -76,6 +78,15 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                 onScanTap: widget.onScanBarcode,
               ),
             ),
+            if (!widget.isSelfCheckout && widget.onOpenBookingLookup != null) ...<Widget>[
+              const SizedBox(width: Spacing.sm),
+              SecondaryButton(
+                key: const ValueKey<String>('pos-booking-lookup-btn'),
+                label: 'Booking',
+                leadingIcon: LucideIcons.qrCode,
+                onPressed: widget.onOpenBookingLookup,
+              ),
+            ],
             if (isTablet && !widget.isSelfCheckout) ...<Widget>[
               const SizedBox(width: Spacing.md),
               SizedBox(

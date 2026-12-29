@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
+import 'package:pos/domain/entities/venue_booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/features/pos_register/application/cart_held_order_service.dart';
 import 'package:pos/features/pos_register/application/cart_order_builder.dart';
@@ -22,10 +23,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Uuid uuid = const Uuid(),
   }) : _clock = clock,
        _couponPort = couponPort,
-       _uuid = uuid,
        _builder = CartOrderBuilder(uuid: uuid, shiftId: shiftId, operatorId: operatorId),
+       _heldOrders = CartHeldOrderService(
+         repository: heldOrderDao,
+         builder: CartOrderBuilder(uuid: uuid, shiftId: shiftId, operatorId: operatorId),
+       ),
        super(const CartState()) {
-    _heldOrders = CartHeldOrderService(repository: heldOrderDao, builder: _builder);
     on<CartStarted>(_onStarted);
     on<CartItemAdded>(_onItemAdded);
     on<CartCustomItemAdded>(_onCustomItemAdded);
@@ -37,6 +40,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartCouponRemoved>(_onCouponRemoved);
     on<CartMdrBasisPointsChanged>(_onMdrBasisPointsChanged);
     on<CartCleared>(_onCleared);
+    on<CartBookingApplied>(_onBookingApplied);
     on<CartOrderParked>(_onOrderParked);
     on<CartHeldOrderResumed>(_onHeldOrderResumed);
     on<CartHeldOrderDiscarded>(_onHeldOrderDiscarded);
@@ -45,11 +49,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   final DualClock _clock;
   final CouponPort? _couponPort;
-  final Uuid _uuid;
   final CartOrderBuilder _builder;
   final String shiftId;
   final String operatorId;
-  late final CartHeldOrderService _heldOrders;
+  final CartHeldOrderService _heldOrders;
   StreamSubscription<int>? _heldCountSubscription;
 
   Future<void> _emitHeldSnapshot(
@@ -108,45 +111,36 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
   }
 
-  void _onHeldOrdersCountUpdated(CartHeldOrdersCountUpdated event, Emitter<CartState> emit) {
-    emit(
-      state.copyWith(
-        heldOrdersCount: event.count,
-        heldOrders: event.heldOrders,
-        heldOrderItems: event.heldOrderItems,
-      ),
-    );
-  }
+  void _onHeldOrdersCountUpdated(CartHeldOrdersCountUpdated event, Emitter<CartState> emit) => emit(
+    state.copyWith(
+      heldOrdersCount: event.count,
+      heldOrders: event.heldOrders,
+      heldOrderItems: event.heldOrderItems,
+    ),
+  );
 
-  void _onItemAdded(CartItemAdded event, Emitter<CartState> emit) {
-    final updated = _builder.addCatalogItem(
+  void _onItemAdded(CartItemAdded event, Emitter<CartState> emit) => _emitRecalculated(
+    emit,
+    items: _builder.addCatalogItem(
       state.items,
       event.item.sku,
       event.item.name,
       event.item.id,
       event.item.unitPriceMinor,
-    );
-    _emitRecalculated(emit, items: updated);
-  }
+    ),
+  );
 
   void _onCustomItemAdded(CartCustomItemAdded event, Emitter<CartState> emit) {
     if (event.unitPriceMinor <= 0) {
       emit(state.copyWith(errorMessage: 'Custom amount must be greater than zero.'));
       return;
     }
-    final trimmedNote = event.customNote?.trim();
-    final updated = List<CartLineItem>.of(state.items)
-      ..add(
-        CartLineItem(
-          id: _uuid.v7(),
-          sku: 'CUSTOM',
-          name: event.name.trim().isEmpty ? 'Custom Amount' : event.name.trim(),
-          unitPriceMinor: event.unitPriceMinor,
-          quantity: 1,
-          customNote: (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote,
-        ),
-      );
-    _emitRecalculated(emit, items: updated);
+    final item = _builder.buildCustomLineItem(
+      unitPriceMinor: event.unitPriceMinor,
+      name: event.name,
+      customNote: event.customNote,
+    );
+    _emitRecalculated(emit, items: <CartLineItem>[...state.items, item]);
   }
 
   void _onItemIncremented(CartItemIncremented event, Emitter<CartState> emit) {
@@ -159,16 +153,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (!identical(updated, state.items)) _emitRecalculated(emit, items: updated);
   }
 
-  void _onItemRemoved(CartItemRemoved event, Emitter<CartState> emit) {
-    final updated = state.items
-        .where((line) => line.id != event.lineItemId)
-        .toList(growable: false);
-    _emitRecalculated(emit, items: updated);
-  }
+  void _onItemRemoved(CartItemRemoved event, Emitter<CartState> emit) => _emitRecalculated(
+    emit,
+    items: state.items.where((line) => line.id != event.lineItemId).toList(growable: false),
+  );
 
-  void _onDiscountModeChanged(CartDiscountModeChanged event, Emitter<CartState> emit) {
-    _emitRecalculated(emit, discountMode: event.discountMode, clearAppliedCoupon: true);
-  }
+  void _onDiscountModeChanged(CartDiscountModeChanged event, Emitter<CartState> emit) =>
+      _emitRecalculated(emit, discountMode: event.discountMode, clearAppliedCoupon: true);
 
   Future<void> _onCouponRedeemed(CartCouponRedeemed event, Emitter<CartState> emit) async {
     final normalized = event.code.trim().toUpperCase();
@@ -196,34 +187,45 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
   }
 
-  void _onCouponRemoved(CartCouponRemoved event, Emitter<CartState> emit) {
-    emit(state.copyWith(clearCouponErrorMessage: true));
-    _emitRecalculated(emit, discountMode: DiscountMode.none, clearAppliedCoupon: true);
-  }
+  void _onCouponRemoved(CartCouponRemoved event, Emitter<CartState> emit) => _emitRecalculated(
+    emit,
+    discountMode: DiscountMode.none,
+    clearAppliedCoupon: true,
+    clearCouponErrorMessage: true,
+  );
 
-  void _onMdrBasisPointsChanged(CartMdrBasisPointsChanged event, Emitter<CartState> emit) {
-    if (event.mdrBasisPoints < 0) {
-      emit(state.copyWith(errorMessage: 'MDR basis points must be non-negative.'));
+  void _onMdrBasisPointsChanged(CartMdrBasisPointsChanged event, Emitter<CartState> emit) =>
+      event.mdrBasisPoints < 0
+      ? emit(state.copyWith(errorMessage: 'MDR basis points must be non-negative.'))
+      : _emitRecalculated(emit, mdrBasisPoints: event.mdrBasisPoints);
+
+  void _onCleared(CartCleared event, Emitter<CartState> emit) => _emitRecalculated(
+    emit,
+    items: const <CartLineItem>[],
+    discountMode: DiscountMode.none,
+    clearAppliedCoupon: true,
+    clearCouponErrorMessage: true,
+    clearActiveBooking: true,
+  );
+
+  void _onBookingApplied(CartBookingApplied event, Emitter<CartState> emit) {
+    if (!event.booking.hasBalanceDue) {
+      emit(state.copyWith(errorMessage: 'This booking has no balance due.'));
       return;
     }
-    _emitRecalculated(emit, mdrBasisPoints: event.mdrBasisPoints);
-  }
-
-  void _onCleared(CartCleared event, Emitter<CartState> emit) {
-    emit(state.copyWith(clearCouponErrorMessage: true));
     _emitRecalculated(
       emit,
-      items: const <CartLineItem>[],
+      items: <CartLineItem>[_builder.buildBookingLineItem(event.booking)],
       discountMode: DiscountMode.none,
       clearAppliedCoupon: true,
+      clearCouponErrorMessage: true,
+      activeBooking: event.booking,
     );
   }
 
   Future<void> _onOrderParked(CartOrderParked event, Emitter<CartState> emit) async {
-    if (state.items.isEmpty) {
-      emit(state.copyWith(errorMessage: 'Cannot park an empty cart.'));
-      return;
-    }
+    if (state.items.isEmpty)
+      return emit(state.copyWith(errorMessage: 'Cannot park an empty cart.'));
     final parkedId = await _heldOrders.parkOrder(
       discountMode: state.discountMode,
       pricing: state.pricing,
@@ -249,10 +251,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       nowMs: _clock.serverSyncedMs,
     );
     if (isClosed) return;
-    if (snapshot == null) {
-      emit(state.copyWith(errorMessage: 'Held order not found.'));
-      return;
-    }
+    if (snapshot == null) return emit(state.copyWith(errorMessage: 'Held order not found.'));
     await _emitHeldSnapshot(
       emit,
       items: _builder.toCartLineItems(snapshot.lineItems),
@@ -269,10 +268,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       nowMs: _clock.serverSyncedMs,
     );
     if (isClosed) return;
-    if (!discarded) {
-      emit(state.copyWith(errorMessage: 'Held order not found.'));
-      return;
-    }
+    if (!discarded) return emit(state.copyWith(errorMessage: 'Held order not found.'));
     await _emitHeldSnapshot(emit);
   }
 
@@ -282,6 +278,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     DiscountMode? discountMode,
     AppliedCoupon? appliedCoupon,
     bool clearAppliedCoupon = false,
+    bool clearCouponErrorMessage = false,
+    VenueBooking? activeBooking,
+    bool clearActiveBooking = false,
     int? mdrBasisPoints,
   }) {
     final nextItems = items ?? state.items;
@@ -294,6 +293,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         discountMode: nextMode,
         appliedCoupon: appliedCoupon,
         clearAppliedCoupon: clearAppliedCoupon,
+        clearCouponErrorMessage: clearCouponErrorMessage,
+        activeBooking: activeBooking,
+        clearActiveBooking: clearActiveBooking,
         mdrBasisPoints: nextMdrBps,
         pricing: _builder.calculatePricing(
           items: nextItems,

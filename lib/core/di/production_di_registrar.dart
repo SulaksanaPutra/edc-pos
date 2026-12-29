@@ -9,6 +9,7 @@ import 'package:pos/adapters/database/sqlcipher_key_store_adapter.dart';
 import 'package:pos/adapters/database/wal_repository_adapter.dart';
 import 'package:pos/adapters/edc/platform_channel_edc_adapter.dart';
 import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
+import 'package:pos/adapters/gateway/booking_bff_adapter.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
 import 'package:pos/adapters/gateway/digital_receipt_bff_adapter.dart';
@@ -20,6 +21,7 @@ import 'package:pos/adapters/security/platform_attestation_adapter.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
@@ -94,6 +96,7 @@ Future<GetIt> registerProductionDependencies({
       ),
     )
     ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null))
+    ..registerSingleton<BookingPort>(BookingBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null))
     ..registerSingleton<DigitalReceiptPort>(
       DigitalReceiptBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null),
     );

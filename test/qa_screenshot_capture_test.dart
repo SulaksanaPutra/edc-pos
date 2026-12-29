@@ -84,6 +84,9 @@ import 'package:pos/features/pos_register/presentation/widgets/custom_amount_key
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
+import 'package:pos/adapters/gateway/booking_bff_adapter.dart';
+import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
+import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
@@ -1736,6 +1739,50 @@ void main() {
         'screenshots/register/sku_scanner_modal_keyboard_open.png',
         keyboardHeight: _keyboardHeight,
       );
+
+      // 3i-b. Booking & Guest Pass Modal (default + found)
+      final bookingPort = BookingBffAdapter();
+      final bookingCubitDefault = BookingLookupCubit(bookingPort: bookingPort);
+      final kBookingDefault = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kBookingDefault,
+          child: Scaffold(
+            backgroundColor: PosColors.scrim,
+            body: BlocProvider<BookingLookupCubit>.value(
+              value: bookingCubitDefault,
+              child: BookingLookupModal(useMockViewfinder: true, onProceedToPayment: (_) {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      await _capture(
+        tester,
+        kBookingDefault,
+        'screenshots/register/booking_lookup_modal_default.png',
+      );
+
+      final bookingCubitFound = BookingLookupCubit(bookingPort: bookingPort);
+      await bookingCubitFound.lookupCode('VIP-101');
+      final kBookingFound = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kBookingFound,
+          child: Scaffold(
+            backgroundColor: PosColors.scrim,
+            body: BlocProvider<BookingLookupCubit>.value(
+              value: bookingCubitFound,
+              child: BookingLookupModal(useMockViewfinder: true, onProceedToPayment: (_) {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(tester, kBookingFound, 'screenshots/register/booking_lookup_modal_found.png');
+      await bookingCubitDefault.close();
+      await bookingCubitFound.close();
 
       // 3j. Cashier Session Popover
       final kSessionPop = GlobalKey();

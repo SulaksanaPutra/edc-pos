@@ -55,6 +55,8 @@ screenshots/receipt/offline_queue_modal.png
 screenshots/receipt/printer_fault_recovery.png
 screenshots/receipt/printer_switch_modal.png
 screenshots/receipt/receipt_confirmed_default.png
+screenshots/register/booking_lookup_modal_default.png
+screenshots/register/booking_lookup_modal_found.png
 screenshots/register/calculation_details_popover.png
 screenshots/register/cashier_session_popover.png
 screenshots/register/held_orders_drawer_default.png

@@ -82,6 +82,7 @@ import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
@@ -102,6 +103,7 @@ import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
@@ -1170,6 +1172,30 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 cartBloc: innerContext.read<CartBloc>(),
               ),
             ),
+            onOpenBookingLookup: widget.locator.isRegistered<BookingPort>()
+                ? () => unawaited(
+                    BookingLookupModal.show(
+                      context: innerContext,
+                      bookingPort: widget.locator<BookingPort>(),
+                      onProceedToPayment: (booking) {
+                        final cartBloc = innerContext.read<CartBloc>()
+                          ..add(CartBookingApplied(booking));
+                        unawaited(
+                          cartBloc.stream
+                              .firstWhere(
+                                (state) => state.activeBooking?.bookingCode == booking.bookingCode,
+                              )
+                              .then((updatedCartState) {
+                                if (!innerContext.mounted) {
+                                  return;
+                                }
+                                _openChoosePaymentModal(innerContext, updatedCartState);
+                              }),
+                        );
+                      },
+                    ),
+                  )
+                : null,
             onOpenHeldOrders: () => unawaited(
               HeldOrdersDrawer.show(context: innerContext, cartBloc: innerContext.read<CartBloc>()),
             ),
@@ -1198,31 +1224,33 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             },
             onCharge: () {
               final cartState = innerContext.read<CartBloc>().state;
-              final totalMinor = cartState.pricing.totalMinor;
-              unawaited(
-                ChoosePaymentMethodModal.show(
-                  context: innerContext,
-                  orderNumber: widget.coordinator.peekNextOrderId(
-                    clock: widget.locator<DualClock>(),
-                  ),
-                  totalDueMinor: totalMinor,
-                  cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
-                  dualClock: widget.locator<DualClock>(),
-                  isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
-                  onTenderSelected: (tender) {
-                    Navigator.of(innerContext).pop();
-                    widget.coordinator.setPendingCart(cartState, tender);
-                    innerContext.go(Routes.payment);
-                  },
-                  onOpenSplitPayment: () {
-                    Navigator.of(innerContext).pop();
-                    widget.coordinator.setPendingCart(cartState, TenderType.edcCard, isSplit: true);
-                    innerContext.go(Routes.payment);
-                  },
-                ),
-              );
+              _openChoosePaymentModal(innerContext, cartState);
             },
           );
+        },
+      ),
+    );
+  }
+
+  void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {
+    final totalMinor = cartState.pricing.totalMinor;
+    unawaited(
+      ChoosePaymentMethodModal.show(
+        context: innerContext,
+        orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
+        totalDueMinor: totalMinor,
+        cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
+        dualClock: widget.locator<DualClock>(),
+        isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
+        onTenderSelected: (tender) {
+          Navigator.of(innerContext).pop();
+          widget.coordinator.setPendingCart(cartState, tender);
+          innerContext.go(Routes.payment);
+        },
+        onOpenSplitPayment: () {
+          Navigator.of(innerContext).pop();
+          widget.coordinator.setPendingCart(cartState, TenderType.edcCard, isSplit: true);
+          innerContext.go(Routes.payment);
         },
       ),
     );
@@ -1262,6 +1290,15 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
     });
   }
 
+  void _confirmActiveBookingCheckIn(String? bookingCode, String? orderId) {
+    if (bookingCode == null || !widget.locator.isRegistered<BookingPort>()) {
+      return;
+    }
+    unawaited(
+      widget.locator<BookingPort>().confirmCheckIn(bookingCode: bookingCode, orderId: orderId),
+    );
+  }
+
   Future<void> _commitQrisSettlement(QrisPaymentExecutionState state) async {
     if (_hasCommittedSettlement) {
       return;
@@ -1271,6 +1308,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       return;
     }
     _hasCommittedSettlement = true;
+    final activeBookingCode = widget.coordinator.pendingCartState?.activeBooking?.bookingCode;
     final railLabel = switch (widget.coordinator.selectedTender) {
       TenderType.virtualAccount => 'Virtual Account',
       _ => 'QRIS',
@@ -1287,6 +1325,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       rrn: settlement.rrn,
       maskedPan: settlement.maskedPan,
     );
+    _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
     if (mounted) {
       context.go(Routes.receipt);
     }
@@ -1301,6 +1340,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       return;
     }
     _hasCommittedSettlement = true;
+    final activeBookingCode = widget.coordinator.pendingCartState?.activeBooking?.bookingCode;
     await widget.coordinator.recordAndPersistPayment(
       walRepository: widget.locator<WalRepositoryPort>(),
       clock: widget.locator<DualClock>(),
@@ -1313,6 +1353,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       maskedPan: approved.maskedPan,
       cardTokenHash: approved.cardTokenHash,
     );
+    _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
     if (mounted) {
       context.go(Routes.receipt);
     }
@@ -1327,11 +1368,13 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       return;
     }
     _hasCommittedSettlement = true;
+    final activeBookingCode = widget.coordinator.pendingCartState?.activeBooking?.bookingCode;
     widget.coordinator.recordCompletedSaga(
       order: order,
       legs: state.legs,
       railLabel: 'Split Tender',
     );
+    _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
     if (mounted) {
       context.go(Routes.receipt);
     }
@@ -1365,6 +1408,8 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
               required int changeDueMinor,
               required CashSettlementJournal journal,
             }) async {
+              final activeBookingCode =
+                  widget.coordinator.pendingCartState?.activeBooking?.bookingCode;
               await widget.coordinator.recordAndPersistPayment(
                 walRepository: wal,
                 clock: clock,
@@ -1372,6 +1417,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                 railLabel: 'Cash',
                 tenderType: TenderType.cash,
               );
+              _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
               if (widget.locator.isRegistered<ReceiptPrinterPort>()) {
                 unawaited(
                   widget.locator<ReceiptPrinterPort>().openCashDrawer().catchError((Object _) {}),
