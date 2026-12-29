@@ -1,8 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// SEC-05: Fails if lib/ contains TODO, FIXME, UnimplementedError, placeholder stub throws,
-/// or hardcoded domain entity fixtures inside production adapters (`lib/adapters/**`,
-/// excluding `simulated_*`, `sandbox_*`, `fake_*`, and `mock_*` files).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

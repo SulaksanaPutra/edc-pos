@@ -44,17 +44,15 @@ class AnchoredPopover extends StatelessWidget {
         barrierColor: Colors.transparent,
         transitionDuration: Motion.surfaceEnter,
         pageBuilder: (dialogContext, _, _) => builder(dialogContext),
-        transitionBuilder: (dialogContext, animation, _, dialogChild) => _PopoverDismissBarrier(
-          animation: animation,
-          closeSemanticLabel: closeSemanticLabel,
-          onDismiss: () => Navigator.of(dialogContext).maybePop(),
-          child: FadeTransition(opacity: animation, child: dialogChild),
-        ),
+        transitionBuilder: (dialogContext, animation, _, dialogChild) =>
+            FadeTransition(opacity: animation, child: dialogChild),
       );
     }
 
     return showModalBottomSheet<T>(
       context: context,
+      isDismissible: false,
+      enableDrag: false,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
@@ -221,48 +219,6 @@ class AnchoredPopover extends StatelessWidget {
           child: SafeArea(top: false, child: body),
         ),
       ),
-    );
-  }
-}
-
-class _PopoverDismissBarrier extends StatelessWidget {
-  const _PopoverDismissBarrier({
-    required this.animation,
-    required this.closeSemanticLabel,
-    required this.onDismiss,
-    required this.child,
-  });
-
-  final Animation<double> animation;
-  final String closeSemanticLabel;
-  final VoidCallback onDismiss;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) {
-            final isArmed = animation.status == AnimationStatus.completed;
-            return IgnorePointer(
-              ignoring: !isArmed,
-              child: Semantics(
-                label: closeSemanticLabel,
-                onTap: isArmed ? onDismiss : null,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onTap: isArmed ? onDismiss : null,
-                ),
-              ),
-            );
-          },
-        ),
-        child,
-      ],
     );
   }
 }

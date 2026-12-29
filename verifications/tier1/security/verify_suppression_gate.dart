@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// SEC-04: Bans // ignore: and // ignore_for_file: unless paired with an explicit `# ticket:` justification.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

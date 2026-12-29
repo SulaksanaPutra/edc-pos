@@ -1,7 +1,6 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
-/// TOK-05: theme.dart must disable Material 3 surfaceTintColor and elevation on Card/Dialog/BottomSheet.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final rel = 'lib/core/theme/theme.dart';

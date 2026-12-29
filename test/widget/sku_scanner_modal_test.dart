@@ -196,7 +196,6 @@ void main() {
         final first = items[0];
         final second = items[1];
 
-        // Scan valid SKU #1
         await tester.enterText(find.byKey(const ValueKey<String>('sku-manual-input')), first.sku);
         await tester.tap(find.byKey(const ValueKey<String>('sku-manual-add-btn')));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -206,7 +205,6 @@ void main() {
         expect(find.text('${first.name} · +1 Added'), findsOneWidget);
         expect(cartBloc.state.totalQuantity, 1);
 
-        // Scan valid SKU #2 without closing modal
         await tester.enterText(find.byKey(const ValueKey<String>('sku-manual-input')), second.sku);
         await tester.tap(find.byKey(const ValueKey<String>('sku-manual-add-btn')));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -215,7 +213,6 @@ void main() {
         expect(find.text('${second.name} · +1 Added'), findsOneWidget);
         expect(cartBloc.state.totalQuantity, 2);
 
-        // Scan unknown SKU -> amber banner, cart untouched
         await tester.enterText(
           find.byKey(const ValueKey<String>('sku-manual-input')),
           'UNKNOWN-999',

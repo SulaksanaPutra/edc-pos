@@ -1,7 +1,6 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
-/// TOK-04: Enforces CurrencyText for currency display and FontFeature.tabularFigures() on currency/timer primitives.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];

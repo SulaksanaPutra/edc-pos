@@ -22,12 +22,8 @@ import 'package:pos/main_staging.dart' as app;
 
 const String kBffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
 
-/// Enable human-paced pauses between E2E steps:
-/// `--dart-define=HUMAN_REVIEW=true`
 const bool kHumanReview = bool.fromEnvironment('HUMAN_REVIEW');
 
-/// Delay in milliseconds per step when [kHumanReview] is enabled:
-/// `--dart-define=REVIEW_STEP_MS=1500`
 const int kReviewStepMs = int.fromEnvironment('REVIEW_STEP_MS', defaultValue: 1500);
 
 Future<void> _reviewPause(String step) async {
@@ -71,7 +67,6 @@ Future<void> _enterPin(WidgetTester tester, String pin) async {
   await tester.pumpAndSettle();
 }
 
-/// On handheld widths (< 900dp), opens the bottom cart sheet so cart actions are visible.
 Future<void> _ensureCartPanelVisible(WidgetTester tester) async {
   final chargeBtn = find.byKey(const ValueKey<String>('cart-charge-btn'));
   if (chargeBtn.evaluate().isNotEmpty) {
@@ -85,7 +80,6 @@ Future<void> _ensureCartPanelVisible(WidgetTester tester) async {
   }
 }
 
-/// On handheld widths (< 900dp), closes the bottom cart sheet if it is open.
 Future<void> _closeCartSheetIfMobile(WidgetTester tester) async {
   final reviewCartBtn = find.byKey(const ValueKey<String>('pos-review-cart-btn'));
   final chargeBtn = find.byKey(const ValueKey<String>('cart-charge-btn'));
@@ -110,9 +104,6 @@ void main() {
       await app.main();
       await tester.pumpAndSettle();
 
-      // -----------------------------------------------------------------------
-      // 1. Boot, Terminal Health Diagnostics (01B) & Open Shift (01A)
-      // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(OpenShiftScreen));
       await _pumpUntilFound(tester, find.byKey(const ValueKey<String>('operator-dropdown')));
       await _reviewPause('Screen 01A: Open Shift loaded');
@@ -132,20 +123,14 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('open-shift-cta')));
 
-      // -----------------------------------------------------------------------
-      // 2. POS Register (02A): Catalog, Custom Amount Keypad (02E),
-      //    Discount + Tax Breakdown, Hold & Recall Order (02F)
-      // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await _reviewPause('Screen 02A: POS Register catalog loaded');
 
-      // Add catalog item
       await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
       await _reviewPause('Added first catalog item to cart');
 
-      // Switch to Custom Amount Keypad (02E), add preset Rp 10.000, switch back to Catalog
       await tester.tap(find.text('Keypad'));
       await tester.pumpAndSettle();
       await _pumpUntilFound(tester, find.byType(CustomAmountKeypadPane));
@@ -159,7 +144,6 @@ void main() {
       await tester.pumpAndSettle();
       await _pumpUntilFound(tester, find.byType(ProductTile));
 
-      // Apply Member 10% discount & inspect PPN 11% Calculation Details
       await _ensureCartPanelVisible(tester);
       await tester.tap(find.byKey(const ValueKey<String>('cart-discount-member')));
       await tester.pumpAndSettle();
@@ -172,7 +156,6 @@ void main() {
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
-      // Hold Order & Resume from Held Orders drawer (02F)
       await tester.tap(find.byKey(const ValueKey<String>('cart-hold-order-btn')));
       await tester.pumpAndSettle();
       await _reviewPause('Parked current order to Held Orders');
@@ -194,9 +177,6 @@ void main() {
       }
       await _reviewPause('Resumed held order back into cart');
 
-      // -----------------------------------------------------------------------
-      // 3. Sale #1 — Cash Payment (03) & Receipt Reprint (04A)
-      // -----------------------------------------------------------------------
       await _ensureCartPanelVisible(tester);
       await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
       await tester.pumpAndSettle();
@@ -221,9 +201,6 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      // -----------------------------------------------------------------------
-      // 4. Sale #2 — Dynamic QRIS / E-Wallet Payment (03B -> 04A)
-      // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
@@ -266,9 +243,6 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      // -----------------------------------------------------------------------
-      // 4b. Sale #2b — EDC Card Payment via SimulatedHalEdcAdapter (03A -> 04A)
-      // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
@@ -291,9 +265,6 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      // -----------------------------------------------------------------------
-      // 5. Sale #3 — Split Payment across Cash + EDC Card (02B -> 04A)
-      // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
@@ -324,9 +295,6 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      // -----------------------------------------------------------------------
-      // 6. Staging Chaos Fault Console (06A) — Arm Printer Jam & Verify Recovery
-      // -----------------------------------------------------------------------
       await _openCashierSessionMenu(tester);
       await _reviewPause('Opened Cashier Session menu');
 
@@ -351,7 +319,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('chaos-back-register-btn')));
       await tester.pumpAndSettle();
 
-      // Run a Cash sale with printer jammed; payment succeeds and reprint surfaces graceful fault
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
@@ -373,7 +340,6 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      // Clear Chaos faults
       await _openCashierSessionMenu(tester);
       await tester.tap(find.byKey(const ValueKey<String>('session-action-chaos')));
       await tester.pumpAndSettle();
@@ -384,9 +350,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('chaos-back-register-btn')));
       await tester.pumpAndSettle();
 
-      // -----------------------------------------------------------------------
-      // 7. Terminal Lock & Unlock (02I -> TerminalLockModal)
-      // -----------------------------------------------------------------------
       await _openCashierSessionMenu(tester);
       await tester.tap(find.byKey(const ValueKey<String>('session-action-lock')));
       await tester.pumpAndSettle();
@@ -399,9 +362,6 @@ void main() {
       await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
       await _reviewPause('Terminal unlocked cleanly');
 
-      // -----------------------------------------------------------------------
-      // 8. Supervisor Console (05): Exceptions, History & EOD Batch Settlement
-      // -----------------------------------------------------------------------
       await _closeCartSheetIfMobile(tester);
       await _openCashierSessionMenu(tester);
 
@@ -436,9 +396,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('eod-settle-batch-btn')));
       await tester.pumpAndSettle();
 
-      // -----------------------------------------------------------------------
-      // 9. Back to Open Shift after EOD settlement
-      // -----------------------------------------------------------------------
       await _pumpUntilFound(tester, find.byType(OpenShiftScreen));
       await _reviewPause('EOD settled; returned cleanly to Open Shift');
     },

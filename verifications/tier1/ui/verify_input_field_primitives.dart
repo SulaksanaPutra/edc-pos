@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-09: Bans raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/`
-/// so every text and currency input uses shared primitive widgets (`PosTextField` / `PosSearchField`).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

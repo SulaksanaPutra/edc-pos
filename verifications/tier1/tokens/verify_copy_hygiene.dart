@@ -1,13 +1,10 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-07: Zero em-dashes (—) in user-facing strings (Anti-Slop R-02) and zero USD ($) currency literals.
-/// Carefully distinguishes Dart string interpolation ($foo / ${bar}) from literal USD currency (\$12, r'$12', USD).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
 
-  // Matches literal escaped \$ followed by digit, raw string '$12, or USD/US$ currency markers
   final usdRx = RegExp(r'''\\\$\s*\d|r['"][^'"]*\$\s*\d|\bUS\$|\bUSD\b''');
 
   for (final file in files) {

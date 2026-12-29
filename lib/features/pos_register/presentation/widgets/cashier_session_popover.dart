@@ -37,7 +37,6 @@ class CashierSessionPopover extends StatelessWidget {
     this.onEdcStatusTap,
     this.onPrinterStatusTap,
     this.onExitGuestSelfCheckout,
-    this.onHardRepopulateSqlite,
     this.onOpenChaosConsole,
     this.onClose,
   });
@@ -65,7 +64,6 @@ class CashierSessionPopover extends StatelessWidget {
   final VoidCallback? onEdcStatusTap;
   final VoidCallback? onPrinterStatusTap;
   final VoidCallback? onExitGuestSelfCheckout;
-  final VoidCallback? onHardRepopulateSqlite;
   final VoidCallback? onOpenChaosConsole;
   final VoidCallback? onClose;
 
@@ -96,7 +94,6 @@ class CashierSessionPopover extends StatelessWidget {
   Widget build(BuildContext context) {
     final chaosCallback = onOpenChaosConsole;
     final exitGuestCallback = onExitGuestSelfCheckout;
-    final hardRepopulateCallback = onHardRepopulateSqlite;
     final showChaosEntry = !kReleaseMode && enableChaosEntry && chaosCallback != null;
     final roleDisplay = _formattedRole;
 
@@ -206,13 +203,6 @@ class CashierSessionPopover extends StatelessWidget {
             label: 'System Diagnostics',
             onTap: onOpenDiagnostics,
           ),
-          if (!isGuestSelfCheckout && hardRepopulateCallback != null)
-            _SessionActionTile(
-              key: const ValueKey<String>('session-action-hard-repopulate'),
-              icon: LucideIcons.database,
-              label: 'Hard Repopulate SQLite',
-              onTap: hardRepopulateCallback,
-            ),
           if (showChaosEntry) ...<Widget>[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: Spacing.xs),

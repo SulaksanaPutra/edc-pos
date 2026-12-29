@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-07: Bans pairing `TextFormField` `initialValue:` with a `ValueKey(...)` that interpolates
-/// volatile/amount values (which destroys widget state and drops focus/cursor on every keystroke).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

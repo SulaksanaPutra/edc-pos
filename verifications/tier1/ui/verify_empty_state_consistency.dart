@@ -1,12 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-14: Enforces consistent EmptyState placement and centering across `lib/features/**`:
-/// 1. Any `SlideOverDrawer(...)` containing `EmptyState(...)` must pass `fillViewport:` so the
-///    empty state centers vertically inside the drawer viewport instead of pinning to the top.
-/// 2. Any `SlideOverDrawer(...)` containing `EmptyState(...)` must not wrap it in a
-///    `Column(mainAxisSize: MainAxisSize.min, ...)` that collapses its vertical centering height.
-/// 3. Bans `EmptyState(...)` inside `SingleChildScrollView(...)` in `lib/features/**` where
-///    unbounded vertical height prevents vertical centering.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features');

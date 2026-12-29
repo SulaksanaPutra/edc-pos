@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'lib/gate_utils.dart';
 
-/// Adversarial Self-Test proving EVERY Tier 1 static verifier catches synthetic
-/// violations AND passes clean/edge-case valid code (zero silent gate rot).
 Future<void> main() async {
   final repoRoot = normalizePath(Directory.current.path);
   final tmp = Directory('$repoRoot/.tmp_self_test');
@@ -45,7 +43,6 @@ Future<void> main() async {
   }
 
   try {
-    // TOK-01: Hardcoded color vs Colors.transparent + commented hex
     await runCase(
       name: 'TOK-01 rejects hardcoded Color(0xFF0071E3) in feature screen',
       verifier: 'verifications/tier1/tokens/verify_no_hardcoded_colors.dart',
@@ -67,7 +64,6 @@ Future<void> main() async {
       expectPass: true,
     );
 
-    // TOK-03: Zero raw fontSize: outside tokens.dart
     await runCase(
       name: 'TOK-03 rejects raw fontSize: in TextStyle and copyWith outside tokens.dart',
       verifier: 'verifications/tier1/tokens/verify_typography_tokens.dart',
@@ -88,7 +84,6 @@ Future<void> main() async {
       expectPass: true,
     );
 
-    // TOK-07: Em-dash & USD vs Dart string interpolation
     await runCase(
       name: 'TOK-07 rejects em-dash and literal USD',
       verifier: 'verifications/tier1/tokens/verify_copy_hygiene.dart',
@@ -110,7 +105,6 @@ Future<void> main() async {
       expectPass: true,
     );
 
-    // FIN-01: double totalAmount vs double taxRate
     await runCase(
       name: 'FIN-01 rejects double totalAmount',
       verifier: 'verifications/tier1/financial/verify_no_float_money.dart',
@@ -128,7 +122,6 @@ Future<void> main() async {
       expectPass: true,
     );
 
-    // FIN-06: DateTime.now() in FSM
     await runCase(
       name: 'FIN-06 rejects DateTime.now() in lib/domain/fsm/',
       verifier: 'verifications/tier1/financial/verify_dual_clock_usage.dart',
@@ -136,7 +129,6 @@ Future<void> main() async {
       expectPass: false,
     );
 
-    // SEC-01: Transitive import of chaos_console from main_production.dart
     await runCase(
       name:
           'SEC-01 catches transitive chaos_console import from '
@@ -165,7 +157,6 @@ Future<void> main() async {
       expectPass: false,
     );
 
-    // SEC-04: Unjustified // ignore: vs ticketed ignore
     await runCase(
       name: 'SEC-04 rejects bare // ignore:',
       verifier: 'verifications/tier1/security/verify_suppression_gate.dart',
@@ -183,7 +174,6 @@ Future<void> main() async {
       expectPass: true,
     );
 
-    // SEC-06: Dead control callback
     await runCase(
       name: 'SEC-06 rejects empty onPressed: () {}',
       verifier: 'verifications/tier1/security/verify_control_route_coverage.dart',
@@ -195,7 +185,6 @@ Future<void> main() async {
       expectPass: false,
     );
 
-    // ARCH-01: Circular import
     await runCase(
       name: 'ARCH-01 catches circular import cycle',
       verifier: 'verifications/tier1/arch/verify_layer_boundaries.dart',
@@ -203,7 +192,6 @@ Future<void> main() async {
       expectPass: false,
     );
 
-    // ARCH-07: Domain financial service suffix enforcement
     await runCase(
       name: 'ARCH-07 rejects pos_invariants.dart in lib/domain/financial/',
       verifier: 'verifications/tier1/arch/verify_file_naming.dart',
@@ -220,7 +208,6 @@ Future<void> main() async {
       expectPass: true,
     );
 
-    // ARCH-09: Repository taxonomy, duplicate domain types, and port contracts
     await runCase(
       name: 'ARCH-09 rejects disallowed lib/app/ and root dart file',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
@@ -277,7 +264,6 @@ Future<void> main() async {
       expectPass: true,
     );
 
-    // DB-02: External I/O before WAL write
     await runCase(
       name: 'DB-02 catches EDC I/O before WAL persistence',
       verifier: 'verifications/tier1/db/verify_wal_before_io.dart',
@@ -292,7 +278,6 @@ Future<void> run() async {
       expectPass: false,
     );
 
-    // DB-06: FK-safe SQLite upserts (no INSERT OR REPLACE)
     await runCase(
       name: 'DB-06 rejects INSERT OR REPLACE in database DAOs',
       verifier: 'verifications/tier1/db/verify_no_insert_or_replace.dart',
@@ -313,7 +298,6 @@ Future<void> run() async {
       expectPass: true,
     );
 
-    // STY-02: Zero double/num in lib/domain/
     await runCase(
       name: 'STY-02 rejects any double in lib/domain/ even with generic name x',
       verifier: 'verifications/tier1/style/verify_zero_double_domain.dart',
@@ -327,7 +311,6 @@ Future<void> run() async {
       expectPass: true,
     );
 
-    // STY-03: Mutable fields vs Equatable get props & copyWith named params
     await runCase(
       name: 'STY-03 rejects mutable non-final fields in *_state.dart',
       verifier: 'verifications/tier1/style/verify_strict_immutability.dart',
@@ -368,7 +351,6 @@ class CartState {
       expectPass: true,
     );
 
-    // STY-06: Exhaustive switch (no default:)
     await runCase(
       name: 'STY-06 rejects switch default: branch',
       verifier: 'verifications/tier1/style/verify_exhaustive_switch.dart',
@@ -376,7 +358,6 @@ class CartState {
       expectPass: false,
     );
 
-    // STY-07: Zero late & bang operator (while allowing != and string "Ready!")
     await runCase(
       name: 'STY-07 rejects late and ! bang operator',
       verifier: 'verifications/tier1/style/verify_no_late_or_bang.dart',
@@ -393,7 +374,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-09: Shared input field primitive enforcement
     await runCase(
       name: 'UI-09 rejects raw TextField and TextFormField outside primitives',
       verifier: 'verifications/tier1/ui/verify_input_field_primitives.dart',
@@ -410,7 +390,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-10: Rounded outline icons (LucideIcons) enforcement
     await runCase(
       name: 'UI-10 rejects Material Icons.* and CupertinoIcons.* in lib/',
       verifier: 'verifications/tier1/ui/verify_rounded_outline_icons.dart',
@@ -430,7 +409,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-12: Shared primitive & overlay layout composition
     await runCase(
       name: 'UI-12 rejects raw showDialog/AlertDialog in lib/core/routing/',
       verifier: 'verifications/tier1/ui/verify_layout_composition.dart',
@@ -468,7 +446,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-13: Systemic screen & modal composition discipline
     await runCase(
       name:
           'UI-13 rejects breakpoint offsets, double-nested ModalSheet, and redundant SingleChildScrollView inside ModalSheet',
@@ -494,7 +471,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-14: EmptyState placement and vertical centering consistency
     await runCase(
       name:
           'UI-14 rejects EmptyState in SlideOverDrawer without fillViewport, min-height Column wrapper, or SingleChildScrollView',
@@ -519,7 +495,6 @@ class CartState {
       expectPass: true,
     );
 
-    // ARCH-09: test/ top-level taxonomy allowlist
     await runCase(
       name: 'ARCH-09 rejects unauthorized top-level directory in test/ (e.g. test/fakes/)',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
@@ -536,7 +511,6 @@ class CartState {
       expectPass: true,
     );
 
-    // ARCH-09: test/ top-level taxonomy allowlist
     await runCase(
       name: 'ARCH-09 rejects unauthorized top-level directory in test/ (e.g. test/fakes/)',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
@@ -553,7 +527,6 @@ class CartState {
       expectPass: true,
     );
 
-    // SEC-05: No hardcoded domain fixtures in production adapters
     await runCase(
       name: 'SEC-05 rejects hardcoded Booking/AppliedCoupon fixtures in production adapters',
       verifier: 'verifications/tier1/security/verify_production_stub_scan.dart',
@@ -574,7 +547,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-15: No hardcoded dynamic data in presentation layer
     await runCase(
       name:
           'UI-15 rejects hardcoded IDR prices, CatalogCategory UI maps, entity constructors, and mock fixtures in presentation widgets',
@@ -600,7 +572,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-16: Screenshot coverage & manifest drift gate
     await runCase(
       name: 'UI-16 rejects uncaptured modal, manifest drift, and missing elevation title',
       verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
@@ -641,7 +612,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-17: Explicit-only & entrance-guarded overlay dismissal (no raw barrierDismissible: true anywhere)
     await runCase(
       name:
           'UI-17 rejects barrierDismissible: true (including anchored_popover.dart), !isBlocking, and nullable ModalSheet default',
@@ -670,7 +640,6 @@ class CartState {
       expectPass: true,
     );
 
-    // UI-18: Keyboard-inset surface integrity and focus scoping
     await runCase(
       name: 'UI-18 rejects raw viewInsets in features and surface wrapped in keyboard padding',
       verifier: 'verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart',
@@ -694,7 +663,6 @@ class CartState {
       expectPass: true,
     );
 
-    // TOK-09: Standardized icon size tokens enforcement
     await runCase(
       name: 'TOK-09 rejects raw numeric Icon(size:) and iconSize:',
       verifier: 'verifications/tier1/tokens/verify_icon_size_tokens.dart',
@@ -716,7 +684,6 @@ class CartState {
       expectPass: true,
     );
 
-    // TOK-10: Typography hierarchy & container pairing rules
     await runCase(
       name:
           'TOK-10 rejects displayLg in row widget, overline outside SettingsGroup, and displayLg+headlineLg pairing',
@@ -744,7 +711,6 @@ class CartState {
       expectPass: true,
     );
 
-    // TOK-11: Spacing & gap token enforcement
     await runCase(
       name: 'TOK-11 rejects raw EdgeInsets, SizedBox gap, and Wrap spacing literals',
       verifier: 'verifications/tier1/tokens/verify_spacing_tokens.dart',
@@ -766,7 +732,6 @@ class CartState {
       expectPass: true,
     );
 
-    // TOK-12: Semantic container-to-foreground color pairing
     await runCase(
       name: 'TOK-12 rejects cross-tone colors inside tonal container and palette',
       verifier: 'verifications/tier1/tokens/verify_semantic_container_pairs.dart',

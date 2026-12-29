@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// SEC-08: Any file defining a case-insensitive UUID RegExp (`caseSensitive: false`) that
-/// tracks used keys in a Set/Map MUST normalize keys with `.toLowerCase()` to prevent dedup bypass.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

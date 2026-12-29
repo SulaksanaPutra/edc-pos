@@ -153,27 +153,23 @@ void main() {
     });
 
     test('enforces reason code, refund bounds, velocity re-auth, and role == supervisor only', () {
-      // Missing reason code
       for (final d in '654321'.split('')) {
         cubit.appendDigit(d);
       }
       expect(cubit.submit(), isNull);
       expect(cubit.state.errorMessage, contains('reason code'));
 
-      // Select reason code, test invalid refund bounds (> max)
       cubit
         ..selectReasonCode(StructuredReasonCode.defectiveProduct)
         ..setRefundAmountMinor(150000);
       expect(cubit.state.isRefundValid, isFalse);
       expect(cubit.submit(), isNull);
 
-      // Valid refund, missing velocity re-auth
       cubit.setRefundAmountMinor(50000);
       expect(cubit.state.isRefundValid, isTrue);
       expect(cubit.submit(), isNull);
       expect(cubit.state.errorMessage, contains('velocity'));
 
-      // Confirm velocity re-auth, try cashier PIN -> rejected & escalates lockout
       cubit
         ..setVelocityReauthConfirmed(confirmed: true)
         ..clearPin();
@@ -184,14 +180,12 @@ void main() {
       expect(cubit.state.errorMessage, contains('Supervisor role required'));
       expect(lockout.state.consecutiveFailures, 1);
 
-      // Try guest PIN -> rejected & escalates lockout
       for (final d in '222222'.split('')) {
         cubit.appendDigit(d);
       }
       expect(cubit.submit(), isNull);
       expect(lockout.state.consecutiveFailures, 2);
 
-      // Valid supervisor PIN -> authorized!
       for (final d in '654321'.split('')) {
         cubit.appendDigit(d);
       }

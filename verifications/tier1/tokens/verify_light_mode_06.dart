@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-08: Enforces intentional light-mode inspector on Screen 06, ← Register back nav, and horizontal scroll on 06B ledger.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features/chaos_console');

@@ -1,8 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-11: Bans overly long Text literals inside fixed-width SizedBox containers
-/// by estimating rendered width from (text length * fontSize * 0.56) against
-/// the container width and a max 2-line budget.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

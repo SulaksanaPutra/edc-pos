@@ -241,7 +241,6 @@ void main() {
       expect(find.text('Intent: qris-mock-1'), findsNothing);
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsNothing);
 
-      // Polling while PENDING must NOT force local PAID state
       await tester.tap(find.byKey(const ValueKey<String>('qris-check-status-btn')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
@@ -249,7 +248,6 @@ void main() {
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsNothing);
       expect(h.coordinator.recordedHistory, isEmpty);
 
-      // External Mockoon trigger flips intent to PAID -> auto-poll settles and routes to /receipt
       mockoon.intentStates['qris-mock-1'] = 'PAID';
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();

@@ -1,15 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-17: Enforces explicit-only or entrance-guarded dismissal across all overlays in `lib/`.
-/// Popovers (`anchored_popover.dart`) use `_PopoverDismissBarrier` instead of raw
-/// `barrierDismissible: true` so bounce taps during entrance never dismiss them.
-///
-/// Rules:
-/// 1. Bans `barrierDismissible: true`, `barrierDismissible: !isBlocking`,
-///    `isDismissible: true`, `isDismissible: !isBlocking`, `enableDrag: true`,
-///    and `enableDrag: !isBlocking` everywhere in `lib/`.
-/// 2. Requires `ModalSheet.present` / `ModalSheet.show` parameter default
-///    `bool barrierDismissible = false`.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

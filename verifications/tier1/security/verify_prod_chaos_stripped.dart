@@ -2,9 +2,6 @@ import 'dart:io';
 
 import '../lib/gate_utils.dart';
 
-/// SEC-01 (Tier 1): Transitive import graph check from lib/main_production.dart
-/// confirming zero reachability to lib/features/chaos_console/ or
-/// simulated/mock/sandbox/fake/stub adapters.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final pkg = detectPackageName(root);
@@ -15,7 +12,6 @@ void main(List<String> args) {
     finishGate('SEC-01', violations);
   }
 
-  // Build adjacency map for all Dart files under lib/
   final graph = <String, List<({String target, int line, String rawUri})>>{};
   for (final file in listDartFiles(root, 'lib')) {
     final rel = toRelativePath(root, file.path);

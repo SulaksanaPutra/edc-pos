@@ -1,12 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-10: Enforces container-size typography pairing rules from `docs/design/edc_pos_design_system.md`:
-/// 1. Bans `displayLg`, `displayLgMobile`, and `headlineLg` inside compact controls, chips, pills,
-///    buttons, table rows, and list/product row widgets.
-/// 2. Bans mixing `displayLg` / `displayLgMobile` with `headlineLg` in the same widget file.
-/// 3. Restricts `PosTypography.overline` (11px) to section-header primitives (`settings_group.dart`).
-/// 4. Bans `bodyMd` / `overline` inside button primitives (`primary_button`, `secondary_button`,
-///    `destructive_button`).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

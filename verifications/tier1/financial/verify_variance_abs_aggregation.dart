@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// FIN-08: Bans signed summation of rail variances (e.g. `sum + row.varianceMinor` without `.abs()`)
-/// so opposite-sign variances across rails cannot cancel to 0 and bypass supervisor EOD gates.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [

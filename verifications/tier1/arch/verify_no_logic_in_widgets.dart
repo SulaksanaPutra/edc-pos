@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// ARCH-05: UI screens/modals/sheets/drawers must not call Dio, Drift DAOs, SharedPreferences, or raw tax math.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features');

@@ -1,12 +1,9 @@
 import '../lib/gate_utils.dart';
 
-/// STY-03: Zero setState() in presentation layer + zero mutable non-final
-/// instance fields in domain entities, value objects, BLoC states, and events.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
 
-  // 1. Ban setState() across all lib/features/*/presentation/**/*.dart
   final setStateRx = RegExp(r'\bsetState\s*\(');
   for (final file in listDartFiles(root, 'lib/features')) {
     final rel = toRelativePath(root, file.path);
@@ -28,9 +25,6 @@ void main(List<String> args) {
     }
   }
 
-  // 2. Ban mutable instance fields in entities, value_objects, *_state.dart,
-  //    and *_event.dart. Explicitly excludes `operator` overrides, getters
-  //    (`get props => ...`), and named parameter defaults (`bool clearX = false,`).
   final mutableFieldRx = RegExp(
     r'^\s{2,4}(?!final\b|const\b|static\b|return\b|override\b|@|//)'
     r'[A-Z][a-zA-Z0-9_<>, ?]*\s+(?!operator\b|get\b|set\b)'

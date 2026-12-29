@@ -1,10 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-08: Enforces tablet UI/UX taste, keyboard inset safety, and copy hygiene:
-/// 1. `ModalSheet` must handle `viewInsets` so soft keyboards never obscure focused inputs.
-/// 2. Cashier & supervisor presentation copy (excluding `chaos_console/` and diagnostics modals)
-///    must not expose internal failure codes (`FM-0x`) or storage jargon (`WAL`).
-/// 3. `SupervisorConsoleShell` must use `SegmentedControl` for tab uniformity.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

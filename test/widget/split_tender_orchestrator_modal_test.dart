@@ -181,7 +181,6 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pumpAndSettle();
 
-        // Initially no payments added and Pay button is hidden
         expect(find.text('No payments added yet.'), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('split-lock-and-pay-btn')), findsNothing);
         expect(find.byKey(const ValueKey<String>('split-add-btn')), findsOneWidget);
@@ -190,7 +189,6 @@ void main() {
         expect(find.text('Payment Method'), findsOneWidget);
         expect(find.text('Added Payments'), findsOneWidget);
 
-        // Verify composer input has no soft keyboard / live IDR formatting
         final composerFieldFinder = find.descendant(
           of: find.byKey(const ValueKey<String>('split-composer-amount')),
           matching: find.byType(TextField),
@@ -203,7 +201,6 @@ void main() {
         expect(composerField.controller?.text, '111.000');
         expect(composerField.decoration?.prefixText, 'Rp ');
 
-        // Keypad is always open from the start: test backspace + 000 + Add
         await tester.tap(find.byKey(const ValueKey<String>('keypad-backspace')));
         await tester.pumpAndSettle();
         expect(composerField.controller?.text, '11.100');
@@ -216,7 +213,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(composerField.controller?.text, '11.100');
 
-        // Add Cash leg via Add button
         if (viewport.width < 900) {
           await tester.ensureVisible(find.byKey(const ValueKey<String>('split-add-btn')));
           await tester.pumpAndSettle();
@@ -227,7 +223,6 @@ void main() {
         expect(find.text('Payment 1 · Cash'), findsOneWidget);
         expect(find.text('Pay Rp 111.000'), findsOneWidget);
 
-        // Select EDC Card and add second leg, then Split Evenly
         bloc.add(const TenderLegAdded(TenderType.edcCard, amountMinor: 50000));
         await tester.pumpAndSettle();
         if (viewport.width < 900) {
@@ -240,7 +235,6 @@ void main() {
         expect(bloc.state.legs.length, 2);
         expect(bloc.state.remainingToAllocateMinor, 0);
 
-        // Verify simplified copy and zero jargon (#203)
         expect(find.text('Payment 1 · Cash'), findsOneWidget);
         expect(find.text('Payment 2 · EDC Card'), findsOneWidget);
         expect(find.text('Pay Rp 111.000'), findsOneWidget);
@@ -250,7 +244,6 @@ void main() {
         expect(find.textContaining('Leg Amount'), findsNothing);
         expect(find.textContaining('Lock & Pay'), findsNothing);
 
-        // Verify tablet two-column layout places list + pay on left, totals + composer on right
         if (viewport.width >= 900) {
           final payRect = tester.getRect(
             find.byKey(const ValueKey<String>('split-lock-and-pay-btn')),
@@ -261,7 +254,6 @@ void main() {
           expect(totalsRect.left, greaterThan(payRect.right));
         }
 
-        // Simulate EDC disconnect -> 02D guard appears and remove icon stays enabled
         bloc.add(const EdcConnectionStatusChanged(isConnected: false));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey<String>('split-edc-offline-guard')), findsOneWidget);

@@ -715,7 +715,6 @@ void main() {
       return cubit;
     }
 
-    // 2a. OpenShift default
     final kDefault = GlobalKey();
     final cubitDefault = await makeOpenShiftCubit(
       operators: <Operator>[_seedCashier, _seedSupervisor],
@@ -735,7 +734,6 @@ void main() {
     );
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_default.png');
 
-    // 2b. Active PIN entered
     cubitDefault
       ..selectOperator(_seedCashier)
       ..appendDigit('1')
@@ -743,7 +741,6 @@ void main() {
       ..appendDigit('3');
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_active.png');
 
-    // 2c. Invalid PIN error
     cubitDefault
       ..appendDigit('9')
       ..appendDigit('9')
@@ -752,7 +749,6 @@ void main() {
     await tester.pump();
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_error.png');
 
-    // 2d. Custom opening float modal: focused + error + keyboard open
     final floatKey = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -798,14 +794,12 @@ void main() {
       'screenshots/boot_open_shift/open_shift_float_modal_error.png',
     );
 
-    // Close dialog cleanly before moving on
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     unawaited(cubitDefault.close());
 
-    // 2e. OpenShift empty operators
     final kEmpty = GlobalKey();
     final cubitEmpty = await makeOpenShiftCubit(operators: const <Operator>[]);
     await tester.pumpWidget(
@@ -820,7 +814,6 @@ void main() {
     await _capture(tester, kEmpty, 'screenshots/boot_open_shift/open_shift_empty.png');
     await cubitEmpty.close();
 
-    // 2f. Boot recovery unresolved modal (01C)
     final walRec = _MockWalRepository();
     final gwRec = _MockPaymentGateway();
     const unresolvedLeg = PaymentLeg(
@@ -905,7 +898,6 @@ void main() {
     await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_resolved.png');
     await recCubit.close();
 
-    // 2f-bis. Operator Select Popover Menu
     final kOpMenu = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -935,7 +927,6 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
 
-    // 2f-ter. SQLite Reprovision Progress Dialog (mid-sync + completed)
     final reprovCtrl = StreamController<SyncProgressSnapshot>.broadcast();
     final kReprov = GlobalKey();
     await tester.pumpWidget(
@@ -970,7 +961,6 @@ void main() {
     await tester.pump();
     await reprovCtrl.close();
 
-    // 2g. Terminal lockout 30s cooldown & hard lockdown (01D)
     final kLockCooldown = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1022,7 +1012,6 @@ void main() {
     );
     await _capture(tester, kLockHard, 'screenshots/boot_open_shift/terminal_lockout_hard.png');
 
-    // 2h. Terminal Health Modal (01B)
     final kHealth = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1053,7 +1042,6 @@ void main() {
     );
     await _capture(tester, kHealth, 'screenshots/boot_open_shift/terminal_health_modal.png');
 
-    // 2i. Terminal Lock Modal
     final walLock = _MockWalRepository();
     when(() => walLock.saveShiftSession(any())).thenAnswer((_) async {});
     final clockLock = FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000);
@@ -1097,7 +1085,6 @@ void main() {
     await tester.pump();
     await lockCubit.close();
 
-    // 2j. Supervisor Elevation Modal (default + refund field keyboard open)
     final elevCubit = SupervisorElevationCubit(
       operators: <Operator>[_seedSupervisor],
       allowedReasonCodes: const <StructuredReasonCode>[
@@ -1321,7 +1308,6 @@ void main() {
     unawaited(lockedOutCubit.close());
     unawaited(lockoutCubit.close());
 
-    // 2k. Operator Badge Scanner modal (default + keyboard open)
     final kBadge = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1454,12 +1440,10 @@ void main() {
         });
       }
 
-      // 3a. Tablet default populated
       final kDefault = GlobalKey();
       await pumpRegister(kDefault, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
       await _capture(tester, kDefault, 'screenshots/register/register_default.png');
 
-      // 3b. Tablet empty catalog + empty cart
       final kEmpty = GlobalKey();
       await pumpRegister(
         kEmpty,
@@ -1469,7 +1453,6 @@ void main() {
       );
       await _capture(tester, kEmpty, 'screenshots/register/register_empty.png');
 
-      // 3c. Search focused
       final kSearch = GlobalKey();
       await pumpRegister(kSearch, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
       final searchField = find.byType(TextField).first;
@@ -1478,7 +1461,6 @@ void main() {
       await tester.pump();
       await _capture(tester, kSearch, 'screenshots/register/register_search_focused.png');
 
-      // 3d. Search keyboard open
       final kSearchKb = GlobalKey();
       await pumpRegister(
         kSearchKb,
@@ -1495,7 +1477,6 @@ void main() {
         keyboardHeight: _keyboardHeight,
       );
 
-      // 3e. Custom amount keypad tab
       final kKeypad = GlobalKey();
       await pumpRegister(kKeypad, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
       final keypadTab = find.text('Keypad');
@@ -1505,7 +1486,6 @@ void main() {
       }
       await _capture(tester, kKeypad, 'screenshots/register/register_keypad_tab.png');
 
-      // 3f. Custom amount keypad note keyboard open
       final kKeypadKb = GlobalKey();
       await pumpRegister(
         kKeypadKb,
@@ -1529,7 +1509,6 @@ void main() {
         keyboardHeight: _keyboardHeight,
       );
 
-      // 3g. Mobile 390x844 responsive register
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
       final kMobile = GlobalKey();
@@ -1542,10 +1521,8 @@ void main() {
       await tester.pumpAndSettle();
       await _capture(tester, kMobile, 'screenshots/register/register_mobile_cart_sheet.png');
 
-      // Reset to tablet for overlays
       _setViewport(tester, _tabletSize);
 
-      // 3h. Held Orders Drawer (populated, empty, keyboard open)
       const heldOrder = Order(
         id: 'held-1',
         receiptNumber: '20261201042',
@@ -1650,7 +1627,6 @@ void main() {
       await tester.pumpAndSettle();
       await _capture(tester, kHeldEmpty, 'screenshots/register/held_orders_drawer_empty.png');
 
-      // 3h-b. Hold Order Modal (default + keyboard open)
       final cartHoldModal =
           CartBloc(
               heldOrderDao: heldRepoEmpty,
@@ -1709,7 +1685,6 @@ void main() {
       unawaited(heldRepoPop.dispose());
       unawaited(heldRepoEmpty.dispose());
 
-      // 3i. SKU Scanner Modal (default + keyboard open)
       final walSku = _MockWalRepository();
       when(walSku.getActiveCatalogCategories).thenAnswer(
         (_) async => const <CatalogItemCategory>[
@@ -1775,7 +1750,6 @@ void main() {
         keyboardHeight: _keyboardHeight,
       );
 
-      // 3i-b. Booking & Guest Pass Modal (default + found)
       final bookingPort = _FakeBookingPort();
       final bookingCubitDefault = BookingLookupCubit(bookingPort: bookingPort);
       await bookingCubitDefault.startSession();
@@ -1843,7 +1817,6 @@ void main() {
       await _capture(tester, kCouponModal, 'screenshots/register/coupon_redeem_modal_default.png');
       await tester.runAsync(couponRedeemCubit.close);
 
-      // 3j. Cashier Session Popover
       final kSessionPop = GlobalKey();
       await tester.pumpWidget(
         _wrapScreen(
@@ -1871,7 +1844,6 @@ void main() {
       );
       await _capture(tester, kSessionPop, 'screenshots/register/cashier_session_popover.png');
 
-      // 3k. Calculation Details Popover
       cartSku.add(CartItemAdded(_seedCatalog[0]));
       await tester.pump();
       final kCalcPop = GlobalKey();
@@ -1912,7 +1884,6 @@ void main() {
   ) async {
     _setViewport(tester, _tabletSize);
 
-    // 4a. Choose payment method modal
     final kChoose = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1937,7 +1908,6 @@ void main() {
     );
     await _capture(tester, kChoose, 'screenshots/payment/choose_method_modal.png');
 
-    // 4b. Cash tender default & active input
     final kCash = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1965,7 +1935,6 @@ void main() {
     await tester.pump();
     await _capture(tester, kCash, 'screenshots/payment/cash_tender_active_input.png');
 
-    // 4c. Dynamic QRIS waiting & error
     final kQris = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2029,7 +1998,6 @@ void main() {
     );
     await _capture(tester, kQrisAuth, 'screenshots/payment/qris_execution_authorizing.png');
 
-    // 4c-2. Virtual Account waiting, error & authorizing
     final kVa = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2097,7 +2065,6 @@ void main() {
     );
     await _capture(tester, kVaAuth, 'screenshots/payment/virtual_account_authorizing.png');
 
-    // 4d. EDC Card waiting & error
     final kEdc = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2226,7 +2193,6 @@ void main() {
     );
     await _capture(tester, kEdcOffline, 'screenshots/payment/edc_card_offline_queued.png');
 
-    // 4e. Split Tender Orchestrator Modal (default + keyboard open)
     final conn = _MockConnectivity();
     final connCtrl = StreamController<ConnectivityState>.broadcast();
     when(conn.currentStatus).thenAnswer((_) async => ConnectivityState.online);
@@ -2317,7 +2283,6 @@ void main() {
     unawaited(splitBloc.close());
     unawaited(connCtrl.close());
 
-    // 4f. Split Compensation (03D active + reversed)
     final kComp = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2372,7 +2337,6 @@ void main() {
     );
     await _capture(tester, kCompFail, 'screenshots/payment/split_compensation_failed.png');
 
-    // 4g. Unknown Timeout Recovery Modal (03C)
     final kTimeout = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2556,7 +2520,6 @@ void main() {
       ),
     ];
 
-    // 6a. Exceptions populated & empty
     final kExc = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2603,7 +2566,6 @@ void main() {
     );
     await _capture(tester, kExcEmpty, 'screenshots/supervisor/supervisor_exceptions_empty.png');
 
-    // 6b. Transaction History populated, empty & keyboard open
     final kHist = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2698,7 +2660,6 @@ void main() {
       keyboardHeight: _keyboardHeight,
     );
 
-    // 6c. Transaction Detail Drawer (05C)
     final kDetail = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -2752,7 +2713,6 @@ void main() {
     );
     await _capture(tester, kDetail, 'screenshots/supervisor/transaction_detail_drawer.png');
 
-    // 6d. EOD Reconciliation (balanced & variance)
     final kEodBal = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(

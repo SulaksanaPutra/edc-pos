@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-10: Bans silent empty `catch (...) {}` blocks across `lib/**` and forbids synchronous
-/// `throw` statements inside non-`async*` `Stream<...>` methods (use `Stream.error` or `async*`).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

@@ -79,7 +79,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(polled, isTrue);
 
-        // Missing gateway payload -> waiting/error state, never a hardcoded QR
         await tester.pumpWidget(
           MaterialApp(
             theme: PosTheme.light,

@@ -107,6 +107,6 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/style/verify_no_inline_comments.dart
-    question: "Is lib/** free of all comments (//, ///, and /* ... */), allowing only SEC-04-governed ignore directives?"
+    question: "Are lib/**, test/**, packages/**, tool/**, verifications/**, web/**, and integration_test/** free of all comments (//, ///, and /* ... */), allowing only SEC-04-governed ignore directives?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/style/verify_no_inline_comments.dart"
-    anti_gaming_note: "Keeps production .dart source free of all doc and inline comments."
+    anti_gaming_note: "Keeps all Dart source across the repo free of doc and inline comments."

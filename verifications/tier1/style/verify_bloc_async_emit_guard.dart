@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-09: Requires `if (isClosed) return` (or `if (!isClosed)`) guard between an `await`
-/// expression and a subsequent `emit(` inside async methods of `*_bloc.dart` / `*_cubit.dart`.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features').where((f) {

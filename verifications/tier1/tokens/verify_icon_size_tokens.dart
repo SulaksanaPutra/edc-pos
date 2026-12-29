@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-09: Enforces standardized icon size tokens (`PosIconSize.*`) across `lib/`,
-/// banning raw numeric `size:` literals on `Icon(...)` calls and raw numeric `iconSize:` parameters.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

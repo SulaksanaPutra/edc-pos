@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// FIN-06: Zero DateTime.now() calls in lib/domain/fsm/** or TTL/expiry evaluators (must use DualClock.monotonicMs).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [

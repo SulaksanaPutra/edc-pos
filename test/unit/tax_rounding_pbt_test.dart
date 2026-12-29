@@ -43,7 +43,6 @@ void main() {
       } else {
         expect(noMdr.cashRoundingMinor, 0);
       }
-      // Internal MDR never increases customer totalMinor.
       expect(withMdr.totalMinor, noMdr.totalMinor);
     },
   );

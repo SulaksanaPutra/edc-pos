@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// TOK-03: Zero raw `fontSize:` declarations anywhere in `lib/**` outside `lib/core/theme/tokens.dart`
-/// (catches both `TextStyle(fontSize: ...)` and `.copyWith(fontSize: ...)`).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');

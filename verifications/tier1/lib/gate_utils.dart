@@ -1,6 +1,5 @@
 import 'dart:io';
 
-/// Shared zero-dependency utilities for all POS Tier 1 verification gates.
 class GateViolation {
   GateViolation({
     required this.ruleId,
@@ -18,7 +17,6 @@ class GateViolation {
   String toString() => '[$ruleId] $file:$line -> $message';
 }
 
-/// Parses `--root=<path>` from CLI args; defaults to `Directory.current.path`.
 String resolveProjectRoot(List<String> args) {
   for (final arg in args) {
     if (arg.startsWith('--root=')) {
@@ -39,7 +37,6 @@ String toRelativePath(String root, String fullPath) {
   return normFull;
 }
 
-/// Lists all `.dart` files under `root/subDir`, skipping generated `.g.dart` / `.freezed.dart`.
 List<File> listDartFiles(String root, String subDir, {bool includeGenerated = false}) {
   final dir = Directory('$root/$subDir');
   if (!dir.existsSync()) return <File>[];
@@ -57,8 +54,6 @@ List<File> listDartFiles(String root, String subDir, {bool includeGenerated = fa
   return results;
 }
 
-/// Strips `//` and `/* ... */` comments while preserving line numbers AND string literals
-/// (so URLs like `https://...` inside strings are never truncated).
 String stripDartCommentsPreservingLines(String source) {
   final out = StringBuffer();
   var i = 0;
@@ -132,7 +127,6 @@ String stripDartCommentsPreservingLines(String source) {
       continue;
     }
 
-    // Outside strings: check comments first
     if (c == '/' && next == '/') {
       while (i < n && source[i] != '\n') {
         out.write(' ');
@@ -155,7 +149,6 @@ String stripDartCommentsPreservingLines(String source) {
       continue;
     }
 
-    // Check start of raw or normal strings
     if (c == 'r' && (next == "'" || next == '"')) {
       isRaw = true;
       out.write(c);
@@ -193,7 +186,6 @@ String stripDartCommentsPreservingLines(String source) {
   return out.toString();
 }
 
-/// Strips Dart string literal interiors while preserving line numbers (prevents FPs on docs/error strings).
 String stripDartStringsPreservingLines(String source) {
   final out = StringBuffer();
   var i = 0;
@@ -261,11 +253,9 @@ String stripDartStringsPreservingLines(String source) {
   return out.toString();
 }
 
-/// Convenience helper: strips both comments AND string interiors while preserving exact line numbers.
 String stripCommentsAndStrings(String source) =>
     stripDartStringsPreservingLines(stripDartCommentsPreservingLines(source));
 
-/// Finds balanced `ConstructorName(...)` spans even when nested parentheses appear inside.
 List<({String body, int offset})> findBalancedConstructorSpans(String code, String ctorName) {
   final results = <({String body, int offset})>[];
   final startRx = RegExp('\\b$ctorName\\s*\\(');
@@ -283,7 +273,6 @@ List<({String body, int offset})> findBalancedConstructorSpans(String code, Stri
   return results;
 }
 
-/// Extracts ALL Dart import/export/part URIs including conditional `if (...) '...'` branches.
 List<({String uri, int line})> extractImportDirectives(String source) {
   final clean = stripDartCommentsPreservingLines(source);
   final stmtRx = RegExp(r'^\s*(?:import|export|part(?!\s+of\b))\s+[^;]+;', multiLine: true);
@@ -298,8 +287,6 @@ List<({String uri, int line})> extractImportDirectives(String source) {
   return results;
 }
 
-/// Resolves a Dart import URI (package:pos/... or relative) to a repo-relative `lib/...` path.
-/// Returns null for external packages or `dart:*` SDK imports.
 String? resolveLocalLibPath(String importerRelPath, String uri, {String packageName = 'pos'}) {
   if (uri.startsWith('dart:')) return null;
   if (uri.startsWith('package:$packageName/')) {
@@ -307,7 +294,6 @@ String? resolveLocalLibPath(String importerRelPath, String uri, {String packageN
   }
   if (uri.startsWith('package:')) return null;
 
-  // Relative path resolution
   final parts = normalizePath(importerRelPath).split('/');
   parts.removeLast(); // file name
   for (final seg in uri.split('/')) {
@@ -321,7 +307,6 @@ String? resolveLocalLibPath(String importerRelPath, String uri, {String packageN
   return parts.join('/');
 }
 
-/// Reads package name from pubspec.yaml if present, falling back to `pos`.
 String detectPackageName(String root) {
   final pubspec = File('$root/pubspec.yaml');
   if (!pubspec.existsSync()) return 'pos';
@@ -332,7 +317,6 @@ String detectPackageName(String root) {
   return m?.group(1) ?? 'pos';
 }
 
-/// Minimal glob matcher supporting `**` and `*` for checklist `path_triggers`.
 bool globMatch(String pattern, String path) {
   final normPattern = normalizePath(pattern);
   final normPath = normalizePath(path);
@@ -342,7 +326,6 @@ bool globMatch(String pattern, String path) {
   return RegExp('^$escaped\$').hasMatch(normPath);
 }
 
-/// Computes 1-based line number from a character offset in source text.
 int lineNumberAtOffset(String text, int offset) {
   var line = 1;
   final end = offset < text.length ? offset : text.length;
@@ -352,7 +335,6 @@ int lineNumberAtOffset(String text, int offset) {
   return line;
 }
 
-/// Prints violations and exits with code 1 if any exist, else prints PASS and exits 0.
 Never finishGate(String ruleLabel, List<GateViolation> violations) {
   if (violations.isEmpty) {
     stdout.writeln('PASS [$ruleLabel]: 0 violations.');
@@ -365,7 +347,6 @@ Never finishGate(String ruleLabel, List<GateViolation> violations) {
   exit(1);
 }
 
-/// Structured checklist entry parsed from `verifications/checklists/*.yaml`.
 class ChecklistCriterion {
   ChecklistCriterion({required this.id, required this.tier, required this.verifier});
 
@@ -382,7 +363,6 @@ class ChecklistSpec {
   final List<ChecklistCriterion> criteria;
 }
 
-/// Zero-dependency parser for the structured checklist YAML schema.
 ChecklistSpec parseChecklistYaml(String content) {
   var aspect = '';
   final triggers = <String>[];

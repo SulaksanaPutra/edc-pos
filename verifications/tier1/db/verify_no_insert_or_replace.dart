@@ -1,10 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// DB-06: Bans `INSERT OR REPLACE` in `lib/adapters/database/**`.
-/// In SQLite, `INSERT OR REPLACE` executes DELETE + INSERT when a primary key
-/// exists, which fails with `SqliteException(1811): FOREIGN KEY constraint
-/// failed` on tables referenced by `ON DELETE RESTRICT`.
-/// Always use `INSERT INTO ... ON CONFLICT(...) DO UPDATE SET ...` instead.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/adapters/database');

@@ -199,7 +199,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(cartBloc.state.totalQuantity, 1);
 
-    // Search non-matching query -> empty state + Clear Search
     await tester.enterText(find.byType(TextField), 'NO_SUCH_SKU');
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     await tester.pumpAndSettle();
@@ -209,7 +208,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Butter Croissant'), findsOneWidget);
 
-    // Toggle Keypad mode
     await tester.tap(find.text('Keypad'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey<String>('pos-keypad-slot')), findsOneWidget);

@@ -1,12 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-13: Enforces systemic screen and modal composition discipline across `lib/features/**`:
-/// 1. Bans ad-hoc arithmetic offsets on `Spacing.tabletBreakpoint` (e.g. `Spacing.tabletBreakpoint - 64`).
-///    Use `ResponsiveScaffold.isTabletWidth(width)` or `width >= Spacing.tabletBreakpoint`.
-/// 2. Bans double-nested `ModalSheet` (a file calling `ModalSheet.show(...)` while also
-///    returning `ModalSheet(...)` in `build()`).
-/// 3. Bans redundant `SingleChildScrollView` directly inside `ModalSheet.child:` because
-///    `ModalSheet` already owns scrollability.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features');

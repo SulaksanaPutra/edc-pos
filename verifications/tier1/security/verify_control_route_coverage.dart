@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// SEC-06: Blocks dead UI controls with empty or comment-only no-op callbacks (single-line and multi-line).
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features');

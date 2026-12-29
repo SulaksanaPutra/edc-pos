@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// ARCH-07: Enforces strict snake_case and mandatory role suffixes in
-/// domain/financial/, features/, ports/, and adapters/.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];

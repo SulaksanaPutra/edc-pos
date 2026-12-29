@@ -1,6 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// DB-02: Verifies CheckoutSagaCoordinator persists PaymentLeg(INITIATED) to WAL strictly before EDC/Gateway I/O.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/domain/usecases');

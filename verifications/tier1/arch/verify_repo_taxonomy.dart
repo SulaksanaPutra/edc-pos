@@ -2,8 +2,6 @@ import 'dart:io';
 
 import '../lib/gate_utils.dart';
 
-/// ARCH-09: Enforces repository taxonomy allowlists across lib/, prevents
-/// duplicate public types in lib/domain/, and validates lib/ports/ contracts.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
@@ -69,7 +67,6 @@ void main(List<String> args) {
     }
   }
 
-  // 1. Top-level lib/ allowlist
   for (final entity in sortedChildren(libDir)) {
     final name = baseName(entity);
     final rel = toRelativePath(root, entity.path);
@@ -94,7 +91,6 @@ void main(List<String> args) {
     }
   }
 
-  // 2. lib/features/<slice>/ taxonomy
   final featuresDir = Directory('$root/lib/features');
   if (featuresDir.existsSync()) {
     for (final slice in sortedChildren(featuresDir)) {
@@ -148,12 +144,10 @@ void main(List<String> args) {
     }
   }
 
-  // 3. lib/adapters/, lib/domain/, lib/core/ subfolder allowlists
   checkSubdirAllowlist('lib/adapters', allowedAdapterDirs, 'lib/adapters');
   checkSubdirAllowlist('lib/domain', allowedDomainDirs, 'lib/domain');
   checkSubdirAllowlist('lib/core', allowedCoreDirs, 'lib/core');
 
-  // 3b. Top-level test/ directory allowlist
   final testDir = Directory('$root/test');
   if (testDir.existsSync()) {
     for (final entity in sortedChildren(testDir)) {
@@ -172,7 +166,6 @@ void main(List<String> args) {
     }
   }
 
-  // 4. Duplicate public type check across lib/domain/
   final typeDeclRx = RegExp(
     r'^(?:(?:abstract|base|final|interface|sealed|mixin)\s+)*'
     r'(?:class|enum|mixin|typedef)\s+([A-Z][A-Za-z0-9_]*)\b',
@@ -198,7 +191,6 @@ void main(List<String> args) {
     }
   }
 
-  // 5. lib/ports/ contract check
   final abstractDeclRx = RegExp(
     r'\babstract\s+(?:(?:base|interface|final)\s+)?'
     r'(?:mixin\s+)?class\s+[A-Z][A-Za-z0-9_]*\b',

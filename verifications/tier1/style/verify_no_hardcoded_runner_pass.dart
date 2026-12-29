@@ -1,7 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// STY-11: Prevents chaos / verification `*_runner.dart` files from returning hardcoded
-/// `const` result lists with static `passed: true` literals instead of executing real checks.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [

@@ -1,15 +1,5 @@
 import '../lib/gate_utils.dart';
 
-/// UI-15: Bans hardcoded dynamic data in `lib/features/**/presentation/**` (excluding `chaos_console/`):
-/// 1. Bans hardcoded formatted IDR price literals (`Rp 28.000`, `Rp 108.780`, etc.) in widgets;
-///    prices must come from `CurrencyText(amountMinor: ...)` or `IdrFormatter.format(...)`.
-/// 2. Bans hardcoded `CatalogCategory` presentation maps (`CatalogCategory.values`,
-///    `CatalogCategory.*` switch branches, `_iconForCategory`, `_toneForCategory`, `_labelForCategory`)
-///    in presentation widgets.
-/// 3. Bans constructing domain entities (`CatalogItem(`, `Order(`, `OrderLineItem(`,
-///    `TransactionHistoryEntry(`) inside presentation widgets.
-/// 4. Bans `dummy`/`mock`/`fixture`/`sample` data literals or identifiers in presentation code
-///    outside `chaos_console/`.
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib/features');
