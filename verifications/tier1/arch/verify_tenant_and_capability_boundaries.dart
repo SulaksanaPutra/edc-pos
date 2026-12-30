@@ -6,6 +6,17 @@ void main(List<String> args) {
   final violations = <GateViolation>[];
   final hasCapabilityRx = RegExp(r'\bhasCapability\s*\(');
   final registerCapabilityFlagRx = RegExp(r'\b(showCouponBar|allowHoldOrders|allowCustomKeypad)\b');
+  final featureSpecificCallbackRx = RegExp(
+    r'\b(onBooking[A-Za-z0-9_]*|onCoupon[A-Za-z0-9_]*|onHold[A-Za-z0-9_]*|onOrderHeld|onScanner[A-Za-z0-9_]*)\b',
+  );
+  final splitProfileFieldRx = RegExp(
+    r'\b(enabledRegisterCapabilities|enabledPaymentRails|[a-zA-Z0-9_]+Overrides)\b',
+  );
+  final unifiedEnabledCapsRx = RegExp(r'\benabledCapabilities\b');
+  final implementsPosCapabilityRx = RegExp(r'\b(?:extends|implements)\s+PosCapability\b');
+  final featureCapabilityDirRx = RegExp('^lib/features/[^/]+/capabilities/');
+  final tenantCapabilityDirRx = RegExp('^lib/tenants/[^/]+/capabilities/');
+  final featureApplicationDirRx = RegExp('^lib/features/[^/]+/application/');
   const bannedRoutingRegisterModalImports = <String>[
     'lib/features/register/presentation/widgets/booking_lookup_modal.dart',
     'lib/features/register/presentation/widgets/coupon_redeem_modal.dart',
@@ -17,6 +28,7 @@ void main(List<String> args) {
 
   for (final file in listDartFiles(root, 'lib')) {
     final rel = toRelativePath(root, file.path);
+    final fileName = rel.split('/').last;
     final raw = file.readAsStringSync();
     final cleaned = stripDartCommentsPreservingLines(raw);
     final imports = extractImportDirectives(raw);
@@ -90,6 +102,169 @@ void main(List<String> args) {
       }
     }
 
+    if (fileName.endsWith('_capability.dart') && !rel.startsWith('lib/core/capabilities/')) {
+      final inValidCapabilityDir =
+          featureCapabilityDirRx.hasMatch(rel) || tenantCapabilityDirRx.hasMatch(rel);
+      if (!inValidCapabilityDir) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: 1,
+            message:
+                'Capability implementations (*_capability.dart) must live inside lib/features/<feature>/capabilities/ or lib/tenants/<tenant>/capabilities/.',
+          ),
+        );
+      }
+    }
+
+    if (featureCapabilityDirRx.hasMatch(rel)) {
+      if (!fileName.endsWith('_capability.dart')) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: 1,
+            message:
+                'Files in lib/features/<feature>/capabilities/ must end with _capability.dart.',
+          ),
+        );
+      }
+      final importsCoreCapability = imports.any((imp) {
+        final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+        return target != null && target.startsWith('lib/core/capabilities/');
+      });
+      if (!importsCoreCapability) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: 1,
+            message:
+                'Feature capability implementation must import and implement a contract from lib/core/capabilities/.',
+          ),
+        );
+      }
+    }
+
+    if (featureApplicationDirRx.hasMatch(rel)) {
+      for (final imp in imports) {
+        final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+        final isUiImport =
+            imp.uri == 'package:flutter/material.dart' ||
+            imp.uri == 'package:flutter/widgets.dart' ||
+            (target != null &&
+                (target.startsWith('lib/core/ui/') || target.contains('/presentation/widgets/')));
+        if (isUiImport) {
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-14',
+              file: rel,
+              line: imp.line,
+              message:
+                  'lib/features/*/application/ must stay pure business/application logic and must not import UI widgets (${imp.uri}). Move UI slot bindings to capabilities/.',
+            ),
+          );
+        }
+      }
+    }
+
+    if (rel.startsWith('lib/core/capabilities/')) {
+      for (final imp in imports) {
+        final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+        if (target != null &&
+            (target.startsWith('lib/features/') ||
+                target.startsWith('lib/adapters/') ||
+                target.startsWith('lib/tenants/') ||
+                target.startsWith('lib/ports/'))) {
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-14',
+              file: rel,
+              line: imp.line,
+              message:
+                  'Core capability contracts must remain pure UI/UX contracts and must not import features, adapters, ports, or tenants (${imp.uri}).',
+            ),
+          );
+        }
+      }
+
+      if (fileName.endsWith('_capability.dart') &&
+          fileName != 'pos_capability.dart' &&
+          !implementsPosCapabilityRx.hasMatch(cleaned)) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: 1,
+            message:
+                'Core capability interface "$fileName" must extend or implement PosCapability.',
+          ),
+        );
+      }
+
+      if (rel == 'lib/core/capabilities/register_capability_context.dart') {
+        for (final match in featureSpecificCallbackRx.allMatches(cleaned)) {
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-14',
+              file: rel,
+              line: cleaned.substring(0, match.start).split('\n').length,
+              message:
+                  'RegisterCapabilityContext must not leak feature-specific callback "${match.group(1)}". Inject feature dependencies via DI and keep slot context generic UI/UX.',
+            ),
+          );
+        }
+      }
+    }
+
+    if (rel == 'lib/tenants/pos_tenant_profile.dart') {
+      if (!unifiedEnabledCapsRx.hasMatch(cleaned)) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: 1,
+            message:
+                'PosTenantProfile must declare a single unified "enabledCapabilities" list instead of split feature/rail lists.',
+          ),
+        );
+      }
+      for (final match in splitProfileFieldRx.allMatches(cleaned)) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: cleaned.substring(0, match.start).split('\n').length,
+            message:
+                'PosTenantProfile must stay declarative (no "${match.group(1)}"). Use unified enabledCapabilities and bind overrides via PosTenantModule in DI.',
+          ),
+        );
+      }
+    }
+
+    if (rel.startsWith('lib/tenants/') && fileName.endsWith('_profile.dart')) {
+      for (final imp in imports) {
+        final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+        if (target != null &&
+            (target.startsWith('lib/core/capabilities/') ||
+                target.startsWith('lib/features/') ||
+                target.startsWith('lib/adapters/') ||
+                target.contains('/capabilities/') ||
+                target.contains('/custom/'))) {
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-14',
+              file: rel,
+              line: imp.line,
+              message:
+                  'Tenant profile (*_profile.dart) must remain pure declarative config and must not import capabilities, features, adapters, or custom widgets (${imp.uri}). Bind overrides via PosTenantModule in DI.',
+            ),
+          );
+        }
+      }
+    }
+
     if (rel.startsWith('lib/tenants/')) {
       for (final imp in imports) {
         final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
@@ -102,10 +277,30 @@ void main(List<String> args) {
               file: rel,
               line: imp.line,
               message:
-                  'Tenant layer must remain a thin manifest and must not import adapters or feature BLoCs (${imp.uri}).',
+                  'Tenant layer must not import shared adapters or feature BLoCs (${imp.uri}). Build self-contained tenant adapters/BLoCs inside lib/tenants/<tenant>/capabilities/ using injected Dio.',
             ),
           );
         }
+      }
+    }
+
+    for (final imp in imports) {
+      final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+      if (target != null &&
+          target.startsWith('lib/tenants/') &&
+          target.endsWith('_module.dart') &&
+          !rel.startsWith('lib/core/di/') &&
+          rel != 'lib/tenants/tenant_profile_resolver.dart' &&
+          rel != 'lib/tenants/tenant_module_resolver.dart') {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: imp.line,
+            message:
+                'Tenant DI modules (*_module.dart) may only be imported from lib/core/di/ or tenant resolvers (${imp.uri}).',
+          ),
+        );
       }
     }
   }

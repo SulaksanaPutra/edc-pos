@@ -118,6 +118,6 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart
-    question: "Are tenant profiles strictly isolated from core/feature layers and kept free of adapter or feature BLoC imports?"
+    question: "Are tenant profiles purely declarative, capability overrides DI-bound, capability implementations placed in capabilities/, and slot contracts pure UI/UX without flag branching?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart"
-    anti_gaming_note: "Bans lib/tenants/** imports from domain/ports/adapters/core (except core/di)/features and bans lib/adapters/** or feature BLoC imports from lib/tenants/**."
+    anti_gaming_note: "Enforces one-way tenant isolation, declarative PosTenantProfile with unified enabledCapabilities, DI-only PosTenantModule binding, capabilities/ placement, pure application/ layer, PosCapability inheritance, generic RegisterCapabilityContext, and zero hasCapability() branching."

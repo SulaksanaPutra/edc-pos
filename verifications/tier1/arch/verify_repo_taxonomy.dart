@@ -21,7 +21,7 @@ void main(List<String> args) {
     'supervisor_console',
     'chaos_console',
   };
-  const allowedSliceDirs = {'application', 'presentation'};
+  const allowedSliceDirs = {'application', 'capabilities', 'presentation'};
   const allowedPresentationDirs = {'bloc', 'screens', 'widgets'};
   const allowedAdapterDirs = {'database', 'gateway', 'edc', 'printer', 'security'};
   const allowedDomainDirs = {'entities', 'value_objects', 'enums', 'financial', 'fsm', 'ledger'};
