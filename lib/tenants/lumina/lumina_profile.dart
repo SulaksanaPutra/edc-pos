@@ -45,7 +45,7 @@ final class LuminaProfile {
       selfCheckoutWelcomeSubtitle: 'Tap a treatment or service to begin your visit',
     ),
     enabledCapabilities: const <String>[
-      'lumina_appointment_lookup',
+      'lumina_booking_lookup',
       'coupon_redeem',
       'rail_qris',
       'rail_edc_card',

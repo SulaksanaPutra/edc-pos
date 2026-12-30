@@ -1888,6 +1888,45 @@ class CartState {
       },
       expectPass: true,
     );
+    await runCase(
+      name: 'ARCH-14 rejects unmirrored tenant feature files and mismatched capability id',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/features/register/capabilities/booking_lookup_capability.dart':
+            "import 'package:pos/core/capabilities/contracts/sample_capability.dart';\nfinal class BookingLookupCapability implements SampleCapability { @override String get id => 'booking_lookup'; }\n",
+        'lib/tenants/demo/features/register/capabilities/demo_appointment_lookup_capability.dart':
+            "import 'package:pos/core/capabilities/contracts/sample_capability.dart';\nfinal class DemoAppointmentLookupCapability implements SampleCapability { @override String get id => 'demo_appointment_lookup'; }\n",
+        'lib/tenants/demo/features/register/presentation/widgets/demo_appointment_lookup_modal.dart':
+            'class DemoAppointmentLookupModal {}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-14 rejects tenant capability with id not matching filename stem',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/features/register/capabilities/booking_lookup_capability.dart':
+            "import 'package:pos/core/capabilities/contracts/sample_capability.dart';\nfinal class BookingLookupCapability implements SampleCapability { @override String get id => 'booking_lookup'; }\n",
+        'lib/tenants/demo/features/register/capabilities/demo_booking_lookup_capability.dart':
+            "import 'package:pos/core/capabilities/contracts/sample_capability.dart';\nfinal class DemoBookingLookupCapability implements SampleCapability { @override String get id => 'demo_appointment_lookup'; }\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-14 allows strictly mirrored tenant plugin files with matching capability id',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/features/register/capabilities/booking_lookup_capability.dart':
+            "import 'package:pos/core/capabilities/contracts/sample_capability.dart';\nfinal class BookingLookupCapability implements SampleCapability { @override String get id => 'booking_lookup'; }\n",
+        'lib/features/register/presentation/widgets/booking_lookup_modal.dart':
+            'class BookingLookupModal {}\n',
+        'lib/tenants/demo/features/register/capabilities/demo_booking_lookup_capability.dart':
+            "import 'package:pos/core/capabilities/contracts/sample_capability.dart';\nfinal class DemoBookingLookupCapability implements SampleCapability { @override String get id => 'demo_booking_lookup'; }\n",
+        'lib/tenants/demo/features/register/presentation/widgets/demo_booking_lookup_modal.dart':
+            'class DemoBookingLookupModal {}\n',
+      },
+      expectPass: true,
+    );
 
     await runCase(
       name: 'STY-17 rejects plain class without Equatable in *_state.dart',

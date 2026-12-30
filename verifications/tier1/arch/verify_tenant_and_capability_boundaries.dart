@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import '../lib/gate_utils.dart';
 
 void main(List<String> args) {
@@ -16,7 +18,8 @@ void main(List<String> args) {
   final implementsPosCapabilityRx = RegExp(r'\b(?:extends|implements)\s+PosCapability\b');
   final featureCapabilityDirRx = RegExp('^lib/features/[^/]+/capabilities/');
   final tenantCapabilityDirRx = RegExp('^lib/tenants/[^/]+/features/[^/]+/capabilities/');
-  final tenantScopedFileRx = RegExp('^lib/tenants/([^/]+)/');
+  final tenantScopedFileRx = RegExp('^lib/tenants/([^/]+)/(.+)\$');
+  final capabilityIdGetterRx = RegExp(r'''String\s+get\s+id\s*=>\s*['"]([a-z0-9_]+)['"]\s*;''');
   final featureApplicationDirRx = RegExp('^lib/features/[^/]+/application/');
   const bannedRoutingRegisterModalImports = <String>[
     'lib/features/register/presentation/widgets/booking_lookup_modal.dart',
@@ -119,15 +122,14 @@ void main(List<String> args) {
       }
     }
 
-    if (featureCapabilityDirRx.hasMatch(rel)) {
+    if (featureCapabilityDirRx.hasMatch(rel) || tenantCapabilityDirRx.hasMatch(rel)) {
       if (!fileName.endsWith('_capability.dart')) {
         violations.add(
           GateViolation(
             ruleId: 'ARCH-14',
             file: rel,
             line: 1,
-            message:
-                'Files in lib/features/<feature>/capabilities/ must end with _capability.dart.',
+            message: 'Files in capabilities/ must end with _capability.dart.',
           ),
         );
       }
@@ -142,7 +144,7 @@ void main(List<String> args) {
             file: rel,
             line: 1,
             message:
-                'Feature capability implementation must import and implement a contract from lib/core/capabilities/.',
+                'Capability implementation must import and implement a contract from lib/core/capabilities/.',
           ),
         );
       }
@@ -294,28 +296,82 @@ void main(List<String> args) {
     if (rel.startsWith('lib/tenants/')) {
       final tenantMatch = tenantScopedFileRx.firstMatch(rel);
       if (tenantMatch != null) {
-        final tenantId = tenantMatch.group(1)!;
-        if (rel.contains('/custom/')) {
-          violations.add(
-            GateViolation(
-              ruleId: 'ARCH-14',
-              file: rel,
-              line: 1,
-              message:
-                  'Do not use lib/tenants/$tenantId/custom/. Mirror lib/ structure under lib/tenants/$tenantId/features/<feature>/ instead.',
-            ),
-          );
-        }
-        if (!fileName.startsWith('${tenantId}_')) {
-          violations.add(
-            GateViolation(
-              ruleId: 'ARCH-14',
-              file: rel,
-              line: 1,
-              message:
-                  'Files inside lib/tenants/$tenantId/ must start with "${tenantId}_" (found "$fileName").',
-            ),
-          );
+        final tenantId = tenantMatch.group(1);
+        final tenantSubPath = tenantMatch.group(2);
+        if (tenantId != null && tenantSubPath != null) {
+          if (rel.contains('/custom/')) {
+            violations.add(
+              GateViolation(
+                ruleId: 'ARCH-14',
+                file: rel,
+                line: 1,
+                message:
+                    'Do not use lib/tenants/$tenantId/custom/. Mirror lib/ structure under lib/tenants/$tenantId/features/<feature>/ instead.',
+              ),
+            );
+          }
+          if (!fileName.startsWith('${tenantId}_')) {
+            violations.add(
+              GateViolation(
+                ruleId: 'ARCH-14',
+                file: rel,
+                line: 1,
+                message:
+                    'Files inside lib/tenants/$tenantId/ must start with "${tenantId}_" (found "$fileName").',
+              ),
+            );
+          }
+          if (tenantSubPath.startsWith('features/')) {
+            if (fileName.startsWith('${tenantId}_')) {
+              final unprefixedFileName = fileName.substring('${tenantId}_'.length);
+              final dirEnd = tenantSubPath.lastIndexOf('/');
+              final tenantFeatureDir = tenantSubPath.substring(0, dirEnd + 1);
+              final mirroredRel = 'lib/$tenantFeatureDir$unprefixedFileName';
+              if (!File('$root/$mirroredRel').existsSync()) {
+                violations.add(
+                  GateViolation(
+                    ruleId: 'ARCH-14',
+                    file: rel,
+                    line: 1,
+                    message:
+                        'Tenant feature file "$rel" must directly mirror an existing core file at "$mirroredRel" with the "${tenantId}_" filename prefix.',
+                  ),
+                );
+              }
+            }
+            if (tenantCapabilityDirRx.hasMatch(rel) && fileName.endsWith('_capability.dart')) {
+              final expectedId = fileName.substring(0, fileName.length - '_capability.dart'.length);
+              final idMatch = capabilityIdGetterRx.firstMatch(raw);
+              final actualId = idMatch?.group(1);
+              if (actualId != expectedId) {
+                violations.add(
+                  GateViolation(
+                    ruleId: 'ARCH-14',
+                    file: rel,
+                    line: idMatch == null ? 1 : lineNumberAtOffset(raw, idMatch.start),
+                    message:
+                        'Tenant capability id "$actualId" must match filename stem "$expectedId".',
+                  ),
+                );
+              }
+            }
+          } else {
+            final allowedRootFiles = <String>{
+              '${tenantId}_profile.dart',
+              '${tenantId}_module.dart',
+            };
+            if (!allowedRootFiles.contains(tenantSubPath)) {
+              violations.add(
+                GateViolation(
+                  ruleId: 'ARCH-14',
+                  file: rel,
+                  line: 1,
+                  message:
+                      'Only ${tenantId}_profile.dart, ${tenantId}_module.dart, or mirrored files under lib/tenants/$tenantId/features/ are allowed inside lib/tenants/$tenantId/.',
+                ),
+              );
+            }
+          }
         }
       }
       for (final imp in imports) {

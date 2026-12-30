@@ -63,7 +63,7 @@ void main() {
       final caps = buildActiveTenantCapabilities(tenant: LuminaModule.instance);
 
       expect(caps.searchActions, isEmpty);
-      expect(caps.headerActions.map((c) => c.id).toList(), <String>['lumina_appointment_lookup']);
+      expect(caps.headerActions.map((c) => c.id).toList(), <String>['lumina_booking_lookup']);
       expect(caps.workspaceTabs, isEmpty);
       expect(caps.cartHeaderActions, isEmpty);
       expect(caps.cartAddons.map((c) => c.id).toList(), <String>['coupon_redeem']);

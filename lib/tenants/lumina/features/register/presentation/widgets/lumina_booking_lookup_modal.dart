@@ -11,8 +11,8 @@ import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
-class LuminaAppointmentLookupModal extends StatefulWidget {
-  const LuminaAppointmentLookupModal({required this.cartGateway, super.key});
+class LuminaBookingLookupModal extends StatefulWidget {
+  const LuminaBookingLookupModal({required this.cartGateway, super.key});
 
   final RegisterCartGateway cartGateway;
 
@@ -22,12 +22,12 @@ class LuminaAppointmentLookupModal extends StatefulWidget {
   }) {
     return PosModalSheet.present<void>(
       context: context,
-      builder: (_) => LuminaAppointmentLookupModal(cartGateway: cartGateway),
+      builder: (_) => LuminaBookingLookupModal(cartGateway: cartGateway),
     );
   }
 
   @override
-  State<LuminaAppointmentLookupModal> createState() => _LuminaAppointmentLookupModalState();
+  State<LuminaBookingLookupModal> createState() => _LuminaBookingLookupModalState();
 }
 
 final class _LuminaAppointmentItem {
@@ -50,7 +50,7 @@ final class _LuminaAppointmentItem {
   final String statusLabel;
 }
 
-class _LuminaAppointmentLookupModalState extends State<LuminaAppointmentLookupModal> {
+class _LuminaBookingLookupModalState extends State<LuminaBookingLookupModal> {
   static const List<String> _stylists = <String>['All Stylists', 'Nadia', 'Rina', 'Sari'];
 
   static const List<_LuminaAppointmentItem> _appointments = <_LuminaAppointmentItem>[
