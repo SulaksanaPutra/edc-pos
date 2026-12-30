@@ -86,7 +86,8 @@ class _PinDotsState extends State<PosPinDots> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Semantics(
-          label: '${widget.semanticContext}: $clampedLength of ${PosPinDots.pinLength} digits entered',
+          label:
+              '${widget.semanticContext}: $clampedLength of ${PosPinDots.pinLength} digits entered',
           child: ExcludeSemantics(child: animatedDots),
         ),
         if (caption != null && caption.isNotEmpty) ...<Widget>[

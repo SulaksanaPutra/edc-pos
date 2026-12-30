@@ -6,7 +6,9 @@ import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_press_scale.dart';
 
 void main() {
-  testWidgets('PosCurrencyText smoothly animates amount changes when animate is true', (tester) async {
+  testWidgets('PosCurrencyText smoothly animates amount changes when animate is true', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
@@ -25,7 +27,9 @@ void main() {
     expect(find.text('Rp 75.000'), findsOneWidget);
   });
 
-  testWidgets('PosPressScale scales down on pointer down and restores on pointer up', (tester) async {
+  testWidgets('PosPressScale scales down on pointer down and restores on pointer up', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,

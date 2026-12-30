@@ -303,7 +303,9 @@ void main() {
     expect(find.byKey(const ValueKey<String>('sqlite-reprovision-dialog')), findsNothing);
   });
 
-  testWidgets('PosSlideOverDrawer respects top and bottom SafeArea insets on tablet', (tester) async {
+  testWidgets('PosSlideOverDrawer respects top and bottom SafeArea insets on tablet', (
+    tester,
+  ) async {
     const topInset = 44.0;
     const bottomInset = 34.0;
     const viewport = Size(1180, 820);

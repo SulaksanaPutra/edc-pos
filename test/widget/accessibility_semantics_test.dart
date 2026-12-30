@@ -62,7 +62,10 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
         PosSurfaceCard(
           semanticLabel: 'Order Summary Card',
           onTap: onAction,
-          child: const PosInsetContainer(hasBorder: true, child: PosCurrencyText(amountMinor: 150000)),
+          child: const PosInsetContainer(
+            hasBorder: true,
+            child: PosCurrencyText(amountMinor: 150000),
+          ),
         ),
         const SizedBox(height: Spacing.md),
         PosPrimaryButton(label: 'Charge Order', onPressed: onAction),

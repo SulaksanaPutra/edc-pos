@@ -35,7 +35,9 @@ void main() {
       expect(find.text('Static Card Content'), findsOneWidget);
     });
 
-    testWidgets('PosSurfaceCard interactive variant handles tap and button semantics', (tester) async {
+    testWidgets('PosSurfaceCard interactive variant handles tap and button semantics', (
+      tester,
+    ) async {
       var tapped = 0;
       await tester.pumpWidget(
         _wrap(
@@ -138,7 +140,9 @@ void main() {
       expect(find.byIcon(LucideIcons.lock), findsOneWidget);
     });
 
-    testWidgets('PosDestructiveButton renders all 4 variants with #FFFFFF on #FF3B30', (tester) async {
+    testWidgets('PosDestructiveButton renders all 4 variants with #FFFFFF on #FF3B30', (
+      tester,
+    ) async {
       var taps = 0;
       await tester.pumpWidget(
         _wrap(

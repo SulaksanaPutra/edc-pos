@@ -413,8 +413,7 @@ class CartState {
       verifier: 'verifications/tier1/ui/verify_rounded_outline_icons.dart',
       files: {
         'lib/features/register/presentation/widgets/a.dart': 'final i = Icon(Icons.close);',
-        'lib/features/register/presentation/widgets/b.dart':
-            'final i = Icon(CupertinoIcons.add);',
+        'lib/features/register/presentation/widgets/b.dart': 'final i = Icon(CupertinoIcons.add);',
       },
       expectPass: false,
     );
@@ -1392,9 +1391,7 @@ class CartState {
     await runCase(
       name: 'TOK-02 allows Radii tokens in feature',
       verifier: 'verifications/tier1/tokens/verify_no_hardcoded_radii.dart',
-      files: {
-        'lib/features/register/presentation/widgets/a.dart': 'final r = Radii.cardRadius;\n',
-      },
+      files: {'lib/features/register/presentation/widgets/a.dart': 'final r = Radii.cardRadius;\n'},
       expectPass: true,
     );
 
@@ -1408,7 +1405,8 @@ class CartState {
       name: 'TOK-04 allows tabularFigures primitive without raw Rp strings',
       verifier: 'verifications/tier1/tokens/verify_tabular_numerals.dart',
       files: {
-        'lib/core/ui/primitives/pos_currency_text.dart': 'const f = FontFeature.tabularFigures();\n',
+        'lib/core/ui/primitives/pos_currency_text.dart':
+            'const f = FontFeature.tabularFigures();\n',
       },
       expectPass: true,
     );
@@ -1709,7 +1707,8 @@ class CartState {
       verifier: 'verifications/tier1/ui/verify_overlay_consistency.dart',
       files: {
         'lib/core/ui/shells/a.dart': 'void f(c) { PosModalSheet.present(context: c); }\n',
-        'lib/core/ui/overlays/pos_modal_sheet.dart': 'void f(c) { showGeneralDialog(context: c); }\n',
+        'lib/core/ui/overlays/pos_modal_sheet.dart':
+            'void f(c) { showGeneralDialog(context: c); }\n',
       },
       expectPass: true,
     );

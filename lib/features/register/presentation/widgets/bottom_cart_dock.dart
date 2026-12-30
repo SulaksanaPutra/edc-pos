@@ -8,11 +8,7 @@ import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 
 class BottomCartDock extends StatelessWidget {
-  const BottomCartDock({
-    required this.onReviewCart,
-    this.buttonLabel = 'Review Cart',
-    super.key,
-  });
+  const BottomCartDock({required this.onReviewCart, this.buttonLabel = 'Review Cart', super.key});
 
   final VoidCallback onReviewCart;
   final String buttonLabel;

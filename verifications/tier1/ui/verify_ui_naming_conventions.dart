@@ -5,14 +5,8 @@ import '../lib/gate_utils.dart';
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
-  const coreUiDirs = [
-    'lib/core/ui/primitives',
-    'lib/core/ui/overlays',
-    'lib/core/ui/layout',
-  ];
-  const exemptCoreVectorFiles = {
-    'pos_animated_vectors.dart',
-  };
+  const coreUiDirs = ['lib/core/ui/primitives', 'lib/core/ui/overlays', 'lib/core/ui/layout'];
+  const exemptCoreVectorFiles = {'pos_animated_vectors.dart'};
 
   final topLevelDeclRx = RegExp(
     r'^(?:abstract\s+|final\s+|sealed\s+|base\s+|interface\s+|mixin\s+)*(?:class|enum)\s+([A-Z][A-Za-z0-9_]*)',
@@ -64,8 +58,7 @@ void main(List<String> args) {
               ruleId: 'UI-25',
               file: rel,
               line: lineNumberAtOffset(source, match.start),
-              message:
-                  'Core UI symbol $symbol must use the Pos prefix (Pos$symbol).',
+              message: 'Core UI symbol $symbol must use the Pos prefix (Pos$symbol).',
             ),
           );
         }
@@ -84,8 +77,7 @@ void main(List<String> args) {
               ruleId: 'UI-25',
               file: toRelativePath(root, entry.path),
               line: 1,
-              message:
-                  'Feature directory $dirName must not start with pos_ prefix.',
+              message: 'Feature directory $dirName must not start with pos_ prefix.',
             ),
           );
         }

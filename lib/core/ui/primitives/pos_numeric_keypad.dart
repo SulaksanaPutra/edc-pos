@@ -185,7 +185,9 @@ class _DigitKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCircular = mode == KeypadMode.pinCircular;
-    final keyHeight = isCircular ? PosNumericKeypad.pinKeyHeight : PosNumericKeypad.currencyKeyHeight;
+    final keyHeight = isCircular
+        ? PosNumericKeypad.pinKeyHeight
+        : PosNumericKeypad.currencyKeyHeight;
     final textStyle = label.length > 1
         ? PosTypography.labelLg.copyWith(fontFeatures: PosTypography.tabularFeatures)
         : PosTypography.headlineMd.copyWith(fontFeatures: PosTypography.tabularFeatures);
@@ -222,7 +224,9 @@ class _ActionKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCircular = mode == KeypadMode.pinCircular;
-    final keyHeight = isCircular ? PosNumericKeypad.pinKeyHeight : PosNumericKeypad.currencyKeyHeight;
+    final keyHeight = isCircular
+        ? PosNumericKeypad.pinKeyHeight
+        : PosNumericKeypad.currencyKeyHeight;
 
     final Widget content;
     if (icon != null) {

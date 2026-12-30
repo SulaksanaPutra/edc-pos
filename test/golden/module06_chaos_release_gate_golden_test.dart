@@ -42,7 +42,10 @@ void main() {
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
                             const SizedBox(height: Spacing.xs),
-                            const PosCurrencyText(amountMinor: 333000, style: PosTypography.displayLg),
+                            const PosCurrencyText(
+                              amountMinor: 333000,
+                              style: PosTypography.displayLg,
+                            ),
                           ],
                         ),
                       ),

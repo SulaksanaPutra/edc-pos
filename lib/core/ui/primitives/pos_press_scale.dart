@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class PosPressScale extends StatefulWidget {
-  const PosPressScale({required this.child, super.key, this.enabled = true, this.pressedScale = 0.97});
+  const PosPressScale({
+    required this.child,
+    super.key,
+    this.enabled = true,
+    this.pressedScale = 0.97,
+  });
 
   final Widget child;
   final bool enabled;

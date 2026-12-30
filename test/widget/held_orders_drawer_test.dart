@@ -147,7 +147,10 @@ void main() {
         expect(cartBloc.state.heldOrdersCount, 0);
         expect(find.text('Held Orders'), findsOneWidget);
         expect(find.text('No held orders'), findsOneWidget);
-        expect(tester.widget<PosSlideOverDrawer>(find.byType(PosSlideOverDrawer)).fillViewport, isTrue);
+        expect(
+          tester.widget<PosSlideOverDrawer>(find.byType(PosSlideOverDrawer)).fillViewport,
+          isTrue,
+        );
 
         final drawerBodyRect = tester.getRect(find.byType(SingleChildScrollView).first);
         final emptyTitleRect = tester.getRect(find.text('No held orders'));

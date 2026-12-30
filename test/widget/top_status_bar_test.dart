@@ -109,7 +109,9 @@ void main() {
         expect(pill.showDot, isFalse);
         expect(pill.isLive, isTrue);
       }
-      final excPill = tester.widget<PosStatusPill>(find.widgetWithText(PosStatusPill, '2 Exceptions'));
+      final excPill = tester.widget<PosStatusPill>(
+        find.widgetWithText(PosStatusPill, '2 Exceptions'),
+      );
       expect(excPill.tone, StatusTone.warning);
       final offlinePill = tester.widget<PosStatusPill>(
         find.widgetWithText(PosStatusPill, 'Offline · 3 Queued'),
@@ -264,7 +266,10 @@ void main() {
 
       await tester.pumpWidget(
         _wrap(
-          const PosTopStatusBar.receiptPostAuth(terminalId: 'POS-TERM-04', cashierShortName: 'Ayu P.'),
+          const PosTopStatusBar.receiptPostAuth(
+            terminalId: 'POS-TERM-04',
+            cashierShortName: 'Ayu P.',
+          ),
         ),
       );
       expect(find.text('Terminal POS-TERM-04 · Cashier: Ayu P.'), findsOneWidget);
@@ -292,7 +297,10 @@ void main() {
       expect(selectedTab, 'eod');
 
       await tester.pumpWidget(
-        _wrap(PosTopStatusBar.chaosStagingGuard(onBackToRegister: () => backToRegister++), width: 390),
+        _wrap(
+          PosTopStatusBar.chaosStagingGuard(onBackToRegister: () => backToRegister++),
+          width: 390,
+        ),
       );
       expect(find.text('staging_mock · MOCK_HAL_V2'), findsOneWidget);
       await tester.tap(find.text('Register'));
