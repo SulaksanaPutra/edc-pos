@@ -11,8 +11,8 @@ import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
-class SalonAppointmentLookupModal extends StatefulWidget {
-  const SalonAppointmentLookupModal({required this.cartGateway, super.key});
+class LuminaAppointmentLookupModal extends StatefulWidget {
+  const LuminaAppointmentLookupModal({required this.cartGateway, super.key});
 
   final RegisterCartGateway cartGateway;
 
@@ -22,16 +22,16 @@ class SalonAppointmentLookupModal extends StatefulWidget {
   }) {
     return PosModalSheet.present<void>(
       context: context,
-      builder: (_) => SalonAppointmentLookupModal(cartGateway: cartGateway),
+      builder: (_) => LuminaAppointmentLookupModal(cartGateway: cartGateway),
     );
   }
 
   @override
-  State<SalonAppointmentLookupModal> createState() => _SalonAppointmentLookupModalState();
+  State<LuminaAppointmentLookupModal> createState() => _LuminaAppointmentLookupModalState();
 }
 
-final class _SalonAppointmentItem {
-  const _SalonAppointmentItem({
+final class _LuminaAppointmentItem {
+  const _LuminaAppointmentItem({
     required this.code,
     required this.clientName,
     required this.stylistName,
@@ -50,11 +50,11 @@ final class _SalonAppointmentItem {
   final String statusLabel;
 }
 
-class _SalonAppointmentLookupModalState extends State<SalonAppointmentLookupModal> {
+class _LuminaAppointmentLookupModalState extends State<LuminaAppointmentLookupModal> {
   static const List<String> _stylists = <String>['All Stylists', 'Nadia', 'Rina', 'Sari'];
 
-  static const List<_SalonAppointmentItem> _appointments = <_SalonAppointmentItem>[
-    _SalonAppointmentItem(
+  static const List<_LuminaAppointmentItem> _appointments = <_LuminaAppointmentItem>[
+    _LuminaAppointmentItem(
       code: 'APT-104',
       clientName: 'Maya Kartika',
       stylistName: 'Nadia',
@@ -63,7 +63,7 @@ class _SalonAppointmentLookupModalState extends State<SalonAppointmentLookupModa
       priceMinor: 65000000,
       statusLabel: 'Arrived',
     ),
-    _SalonAppointmentItem(
+    _LuminaAppointmentItem(
       code: 'APT-108',
       clientName: 'Dewi Lestari',
       stylistName: 'Rina',
@@ -72,7 +72,7 @@ class _SalonAppointmentLookupModalState extends State<SalonAppointmentLookupModa
       priceMinor: 35000000,
       statusLabel: 'Confirmed',
     ),
-    _SalonAppointmentItem(
+    _LuminaAppointmentItem(
       code: 'APT-112',
       clientName: 'Clara Tan',
       stylistName: 'Sari',
@@ -85,7 +85,7 @@ class _SalonAppointmentLookupModalState extends State<SalonAppointmentLookupModa
 
   String _selectedStylist = 'All Stylists';
 
-  List<_SalonAppointmentItem> get _filteredAppointments {
+  List<_LuminaAppointmentItem> get _filteredAppointments {
     if (_selectedStylist == 'All Stylists') {
       return _appointments;
     }
@@ -94,7 +94,7 @@ class _SalonAppointmentLookupModalState extends State<SalonAppointmentLookupModa
         .toList(growable: false);
   }
 
-  void _checkIn(_SalonAppointmentItem item) {
+  void _checkIn(_LuminaAppointmentItem item) {
     widget.cartGateway.addCustomItem(
       name: '${item.serviceName} (${item.stylistName})',
       unitPriceMinor: item.priceMinor,

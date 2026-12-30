@@ -20,7 +20,7 @@
           "body": "{\n  \"terminalId\": \"Salon-001\",\n  \"storeName\": \"Lumina Salon & Spa\",\n  \"branchCode\": \"salon-001\",\n  \"registerLabel\": \"Front Desk 01\",\n  \"defaultFloatMinor\": 1000000,\n  \"inventoryTrackingEnabled\": false\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "TerminalConfig (salon_booking)",
+          "label": "TerminalConfig (lumina)",
           "headers": [
             {
               "key": "Content-Type",
@@ -35,7 +35,7 @@
             {
               "target": "header",
               "modifier": "x-tenant-id",
-              "value": "salon_booking",
+              "value": "lumina",
               "invert": false,
               "operator": "equals"
             }
@@ -124,7 +124,7 @@
           "body": "[\n  {\n    \"id\": \"srv-hair-01\",\n    \"sku\": \"HAIR-CUT\",\n    \"name\": \"Signature Haircut\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 18000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-02\",\n    \"sku\": \"HAIR-BLOW\",\n    \"name\": \"Blowout & Styling\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 12000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-03\",\n    \"sku\": \"HAIR-COL\",\n    \"name\": \"Balayage Color\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 65000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-01\",\n    \"sku\": \"SPA-MANI\",\n    \"name\": \"Gel Manicure\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 22000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-02\",\n    \"sku\": \"SPA-HEAD\",\n    \"name\": \"Japanese Head Spa\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 35000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"prd-care-01\",\n    \"sku\": \"CARE-SER\",\n    \"name\": \"Argan Hair Serum 50ml\",\n    \"category_id\": \"cat-care\",\n    \"category_name\": \"Retail Care\",\n    \"unitPriceMinor\": 29000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 40,\n    \"isActive\": true\n  }\n]",
           "latency": 0,
           "statusCode": 200,
-          "label": "Catalog Items (salon_booking)",
+          "label": "Catalog Items (lumina)",
           "headers": [
             {
               "key": "Content-Type",
@@ -139,7 +139,7 @@
             {
               "target": "header",
               "modifier": "x-tenant-id",
-              "value": "salon_booking",
+              "value": "lumina",
               "invert": false,
               "operator": "equals"
             }
@@ -192,7 +192,7 @@
           "body": "[\n  {\n    \"id\": \"cat-hair\",\n    \"name\": \"Hair Services\"\n  },\n  {\n    \"id\": \"cat-spa\",\n    \"name\": \"Nail & Spa\"\n  },\n  {\n    \"id\": \"cat-care\",\n    \"name\": \"Retail Care\"\n  }\n]",
           "latency": 0,
           "statusCode": 200,
-          "label": "Catalog Categories (salon_booking)",
+          "label": "Catalog Categories (lumina)",
           "headers": [
             {
               "key": "Content-Type",
@@ -207,7 +207,7 @@
             {
               "target": "header",
               "modifier": "x-tenant-id",
-              "value": "salon_booking",
+              "value": "lumina",
               "invert": false,
               "operator": "equals"
             }
@@ -856,7 +856,7 @@
           "body": "[\n  {\n    \"code\": \"GLOW15\",\n    \"label\": \"Glow Promo 15% off\",\n    \"discountType\": \"PERCENTAGE\",\n    \"basisPoints\": 1500,\n    \"minSubtotalMinor\": 0\n  },\n  {\n    \"code\": \"FIRSTVISIT10\",\n    \"label\": \"First Visit 10% off\",\n    \"discountType\": \"PERCENTAGE\",\n    \"basisPoints\": 1000,\n    \"minSubtotalMinor\": 0\n  },\n  {\n    \"code\": \"SPA20K\",\n    \"label\": \"Rp 20.000 off Spa\",\n    \"discountType\": \"FIXED\",\n    \"fixedAmountMinor\": 20000,\n    \"minSubtotalMinor\": 100000\n  }\n]",
           "latency": 0,
           "statusCode": 200,
-          "label": "Active Coupons (salon_booking)",
+          "label": "Active Coupons (lumina)",
           "headers": [
             {
               "key": "Content-Type",
@@ -871,7 +871,7 @@
             {
               "target": "header",
               "modifier": "x-tenant-id",
-              "value": "salon_booking",
+              "value": "lumina",
               "invert": false,
               "operator": "equals"
             }
@@ -924,7 +924,7 @@
           "body": "{\n  \"valid\": true,\n  \"code\": \"SPA20K\",\n  \"label\": \"Rp 20.000 off Spa\",\n  \"discountType\": \"FIXED\",\n  \"fixedAmountMinor\": 20000,\n  \"minSubtotalMinor\": 100000\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Coupon SPA20K (salon_booking)",
+          "label": "Coupon SPA20K (lumina)",
           "headers": [
             {
               "key": "Content-Type",
@@ -939,7 +939,7 @@
             {
               "target": "header",
               "modifier": "x-tenant-id",
-              "value": "salon_booking",
+              "value": "lumina",
               "invert": false,
               "operator": "equals"
             },
@@ -963,7 +963,7 @@
           "body": "{\n  \"valid\": true,\n  \"code\": \"FIRSTVISIT10\",\n  \"label\": \"First Visit 10% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1000,\n  \"minSubtotalMinor\": 0\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Coupon FIRSTVISIT10 (salon_booking)",
+          "label": "Coupon FIRSTVISIT10 (lumina)",
           "headers": [
             {
               "key": "Content-Type",
@@ -978,7 +978,7 @@
             {
               "target": "header",
               "modifier": "x-tenant-id",
-              "value": "salon_booking",
+              "value": "lumina",
               "invert": false,
               "operator": "equals"
             },
@@ -1002,7 +1002,7 @@
           "body": "{\n  \"valid\": true,\n  \"code\": \"GLOW15\",\n  \"label\": \"Glow Promo 15% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1500,\n  \"minSubtotalMinor\": 0\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Coupon GLOW15 (salon_booking)",
+          "label": "Coupon GLOW15 (lumina)",
           "headers": [
             {
               "key": "Content-Type",
@@ -1017,7 +1017,7 @@
             {
               "target": "header",
               "modifier": "x-tenant-id",
-              "value": "salon_booking",
+              "value": "lumina",
               "invert": false,
               "operator": "equals"
             },

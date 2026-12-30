@@ -2,6 +2,7 @@ import 'package:pos/core/capabilities/cart_addon_capability.dart';
 import 'package:pos/core/capabilities/cart_footer_action_capability.dart';
 import 'package:pos/core/capabilities/cart_header_action_capability.dart';
 import 'package:pos/core/capabilities/payment_rail_capability.dart';
+import 'package:pos/core/capabilities/pos_capability.dart';
 import 'package:pos/core/capabilities/register_header_action_capability.dart';
 import 'package:pos/core/capabilities/register_search_action_capability.dart';
 import 'package:pos/core/capabilities/register_workspace_tab_capability.dart';
@@ -16,6 +17,50 @@ final class CapabilityRegistry {
     this.cartFooterActions = const <String, CartFooterActionCapability>{},
     this.paymentRails = const <String, PaymentRailCapability>{},
   });
+
+  factory CapabilityRegistry.fromCapabilities(Iterable<PosCapability> capabilities) {
+    final searchActions = <String, RegisterSearchActionCapability>{};
+    final headerActions = <String, RegisterHeaderActionCapability>{};
+    final workspaceTabs = <String, RegisterWorkspaceTabCapability>{};
+    final cartHeaderActions = <String, CartHeaderActionCapability>{};
+    final cartAddons = <String, CartAddonCapability>{};
+    final cartFooterActions = <String, CartFooterActionCapability>{};
+    final paymentRails = <String, PaymentRailCapability>{};
+
+    for (final capability in capabilities) {
+      if (capability case final RegisterSearchActionCapability c) {
+        searchActions[c.id] = c;
+      }
+      if (capability case final RegisterHeaderActionCapability c) {
+        headerActions[c.id] = c;
+      }
+      if (capability case final RegisterWorkspaceTabCapability c) {
+        workspaceTabs[c.id] = c;
+      }
+      if (capability case final CartHeaderActionCapability c) {
+        cartHeaderActions[c.id] = c;
+      }
+      if (capability case final CartAddonCapability c) {
+        cartAddons[c.id] = c;
+      }
+      if (capability case final CartFooterActionCapability c) {
+        cartFooterActions[c.id] = c;
+      }
+      if (capability case final PaymentRailCapability c) {
+        paymentRails[c.id] = c;
+      }
+    }
+
+    return CapabilityRegistry(
+      registerSearchActions: searchActions,
+      registerHeaderActions: headerActions,
+      registerWorkspaceTabs: workspaceTabs,
+      cartHeaderActions: cartHeaderActions,
+      cartAddons: cartAddons,
+      cartFooterActions: cartFooterActions,
+      paymentRails: paymentRails,
+    );
+  }
 
   final Map<String, RegisterSearchActionCapability> registerSearchActions;
   final Map<String, RegisterHeaderActionCapability> registerHeaderActions;

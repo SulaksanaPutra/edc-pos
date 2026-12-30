@@ -33,7 +33,7 @@ import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
-import 'package:pos/tenants/tenant_profile_resolver.dart';
+import 'package:pos/tenants/tenant_resolver.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
 
@@ -74,7 +74,8 @@ Future<GetIt> registerProductionDependencies({
       );
   final walRepository = WalDao(database);
   const bffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
-  final tenantProfile = TenantProfileResolver.resolve();
+  final tenant = TenantResolver.resolve();
+  final tenantProfile = tenant.profile;
   final dio =
       dioOverride ??
       (Dio(
@@ -90,10 +91,16 @@ Future<GetIt> registerProductionDependencies({
   }
   final couponAdapter = CouponBffAdapter(dio: dio);
   final bookingAdapter = BookingBffAdapter(dio: dio);
+  final printerAdapter = EscPosPrinterAdapter();
   final activeCapabilities = buildActiveTenantCapabilities(
-    tenantProfile: tenantProfile,
+    tenant: tenant,
+    locator: sl,
+    bffDio: dio,
     bookingPort: bookingAdapter,
     couponPort: couponAdapter,
+    receiptPrinterPort: printerAdapter,
+    walRepository: walRepository,
+    hardwareProfile: hardwareProfile,
   );
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
@@ -110,7 +117,7 @@ Future<GetIt> registerProductionDependencies({
   sl
     ..registerSingleton<PaymentGatewayPort>(CloudBffGatewayAdapter(dio: dio, clock: clock))
     ..registerSingleton<EdcDriverPort>(PlatformChannelEdcAdapter())
-    ..registerSingleton<ReceiptPrinterPort>(EscPosPrinterAdapter())
+    ..registerSingleton<ReceiptPrinterPort>(printerAdapter)
     ..registerSingleton<AttestationPort>(PlatformAttestationAdapter())
     ..registerSingleton<ConnectivityPort>(PlatformConnectivityAdapter())
     ..registerSingleton<ProcessLifecyclePort>(const ProductionProcessLifecycleAdapter());

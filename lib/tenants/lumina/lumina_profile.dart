@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:pos/core/capabilities/register_header_action_capability.dart';
+import 'package:pos/core/capabilities/pos_tenant_profile.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/theme/pos_palette.dart';
-import 'package:pos/tenants/pos_tenant_profile.dart';
-import 'package:pos/tenants/salon_booking/custom/salon_appointment_lookup_capability.dart';
 
-final class SalonBookingProfile {
-  const SalonBookingProfile._();
+final class LuminaProfile {
+  const LuminaProfile._();
 
   static final PosPalette _palette = PosPalette.defaults.copyWith(
     primary: const Color(0xFF0F766E),
@@ -16,7 +14,7 @@ final class SalonBookingProfile {
   );
 
   static final PosTenantProfile profile = PosTenantProfile(
-    id: 'salon_booking',
+    id: 'lumina',
     appTitle: 'Salon Desk',
     palette: _palette,
     copy: const PosCopy(
@@ -46,11 +44,12 @@ final class SalonBookingProfile {
       paymentModalTitle: 'Settle Service Ticket',
       selfCheckoutWelcomeSubtitle: 'Tap a treatment or service to begin your visit',
     ),
-    enabledRegisterCapabilities: const <String>['salon_appointment_lookup', 'coupon_redeem'],
-    registerHeaderActionOverrides: const <String, RegisterHeaderActionCapability>{
-      'salon_appointment_lookup': SalonAppointmentLookupCapability(),
-    },
-    enabledPaymentRails: const <String>['rail_qris', 'rail_edc_card'],
+    enabledCapabilities: const <String>[
+      'lumina_appointment_lookup',
+      'coupon_redeem',
+      'rail_qris',
+      'rail_edc_card',
+    ],
     allowSplitPayment: false,
   );
 }

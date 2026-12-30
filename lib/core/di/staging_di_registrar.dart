@@ -32,7 +32,7 @@ import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
-import 'package:pos/tenants/tenant_profile_resolver.dart';
+import 'package:pos/tenants/tenant_resolver.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
 
@@ -64,7 +64,8 @@ Future<GetIt> registerStagingDependencies({
   const rawBffUrl = String.fromEnvironment('BFF_BASE_URL');
   const rawHardwareSimUrl = String.fromEnvironment('HARDWARE_SIM_URL');
   const defaultLocalSimUrl = 'http://localhost:3002';
-  final tenantProfile = TenantProfileResolver.resolve();
+  final tenant = TenantResolver.resolve();
+  final tenantProfile = tenant.profile;
   final resolvedBffUrl = rawBffUrl.isEmpty ? defaultLocalSimUrl : rawBffUrl;
   final resolvedHardwareUrl = rawHardwareSimUrl.isEmpty ? resolvedBffUrl : rawHardwareSimUrl;
 
@@ -93,10 +94,16 @@ Future<GetIt> registerStagingDependencies({
   }
   final couponAdapter = CouponBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
   final bookingAdapter = BookingBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
+  final printerAdapter = RemoteHttpPrinterAdapter(dio: hardwareSimDio);
   final activeCapabilities = buildActiveTenantCapabilities(
-    tenantProfile: tenantProfile,
+    tenant: tenant,
+    locator: sl,
+    bffDio: bffDio,
     bookingPort: bookingAdapter,
     couponPort: couponAdapter,
+    receiptPrinterPort: printerAdapter,
+    walRepository: walRepository,
+    hardwareProfile: hardwareProfile,
   );
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
@@ -114,7 +121,7 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<FaultInjectionRegistry>(faultRegistry)
     ..registerSingleton<PaymentGatewayPort>(CloudBffGatewayAdapter(dio: bffDio, clock: clock))
     ..registerSingleton<EdcDriverPort>(RemoteHttpEdcAdapter(dio: hardwareSimDio))
-    ..registerSingleton<ReceiptPrinterPort>(RemoteHttpPrinterAdapter(dio: hardwareSimDio))
+    ..registerSingleton<ReceiptPrinterPort>(printerAdapter)
     ..registerSingleton<AttestationPort>(
       SimulatedAttestationAdapter(faultRegistry: faultRegistry, clock: clock),
     )

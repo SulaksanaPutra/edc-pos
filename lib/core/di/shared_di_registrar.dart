@@ -1,80 +1,97 @@
+import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/held_order_dao.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
-import 'package:pos/core/capabilities/cart_addon_capability.dart';
-import 'package:pos/core/capabilities/cart_footer_action_capability.dart';
-import 'package:pos/core/capabilities/cart_header_action_capability.dart';
-import 'package:pos/core/capabilities/payment_rail_capability.dart';
-import 'package:pos/core/capabilities/register_header_action_capability.dart';
-import 'package:pos/core/capabilities/register_search_action_capability.dart';
-import 'package:pos/core/capabilities/register_workspace_tab_capability.dart';
+import 'package:pos/core/capabilities/pos_capability.dart';
+import 'package:pos/core/capabilities/pos_tenant_module.dart';
+import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/fsm/idempotency_guard.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
-import 'package:pos/features/payment_execution/application/cash_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/edc_card_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/qris_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/virtual_account_rail_capability.dart';
-import 'package:pos/features/register/application/booking_lookup_capability.dart';
-import 'package:pos/features/register/application/coupon_redeem_capability.dart';
-import 'package:pos/features/register/application/custom_keypad_capability.dart';
-import 'package:pos/features/register/application/held_orders_capability.dart';
-import 'package:pos/features/register/application/sku_scanner_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/virtual_account_rail_capability.dart';
+import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
+import 'package:pos/features/register/capabilities/booking_lookup_capability.dart';
+import 'package:pos/features/register/capabilities/coupon_redeem_capability.dart';
+import 'package:pos/features/register/capabilities/custom_keypad_capability.dart';
+import 'package:pos/features/register/capabilities/held_orders_capability.dart';
+import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/coupon_port.dart';
+import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
-import 'package:pos/tenants/pos_tenant_profile.dart';
 
 ActiveTenantCapabilities buildActiveTenantCapabilities({
-  required PosTenantProfile tenantProfile,
+  required PosTenantModule tenant,
+  GetIt? locator,
+  Dio? bffDio,
   BookingPort? bookingPort,
   CouponPort? couponPort,
+  ReceiptPrinterPort? receiptPrinterPort,
+  WalRepositoryPort? walRepository,
+  HardwareProfile? hardwareProfile,
 }) {
-  const heldOrders = HeldOrdersCapability();
-  final registry = CapabilityRegistry(
-    registerSearchActions: <String, RegisterSearchActionCapability>{
-      'sku_scanner': const SkuScannerCapability(),
-      ...tenantProfile.registerSearchActionOverrides,
-    },
-    registerHeaderActions: <String, RegisterHeaderActionCapability>{
-      'booking_lookup': BookingLookupCapability(bookingPort: bookingPort),
-      ...tenantProfile.registerHeaderActionOverrides,
-    },
-    registerWorkspaceTabs: <String, RegisterWorkspaceTabCapability>{
-      'custom_keypad': const CustomKeypadCapability(),
-      ...tenantProfile.registerWorkspaceTabOverrides,
-    },
-    cartHeaderActions: <String, CartHeaderActionCapability>{
-      'held_orders': heldOrders,
-      ...tenantProfile.cartHeaderActionOverrides,
-    },
-    cartAddons: <String, CartAddonCapability>{
-      'coupon_redeem': CouponRedeemCapability(couponPort: couponPort),
-      ...tenantProfile.cartAddonOverrides,
-    },
-    cartFooterActions: <String, CartFooterActionCapability>{
-      'held_orders': heldOrders,
-      ...tenantProfile.cartFooterActionOverrides,
-    },
-    paymentRails: <String, PaymentRailCapability>{
-      'rail_edc_card': const EdcCardRailCapability(),
-      'rail_qris': const QrisRailCapability(),
-      'rail_virtual_account': const VirtualAccountRailCapability(),
-      'rail_cash': const CashRailCapability(),
-      ...tenantProfile.paymentRailOverrides,
-    },
+  final tenantProfile = tenant.profile;
+  Future<void> printBookingCheckInReceipt(Booking booking) async {
+    if (receiptPrinterPort == null) {
+      return;
+    }
+    final config = walRepository != null ? await walRepository.getTerminalConfig() : null;
+    final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
+      booking: booking,
+      printCountBeforeIncrement: 0,
+      terminalConfig: config,
+      lineWidth: hardwareProfile?.receiptWidthChars,
+    );
+    await receiptPrinterPort.printReceipt(
+      ReceiptPrintRequest(
+        orderId: booking.bookingCode,
+        receiptNumber: '#${booking.bookingCode}',
+        contentLines: lines,
+        printCount: 0,
+      ),
+    );
+  }
+
+  final defaultCapabilities = <PosCapability>[
+    const SkuScannerCapability(),
+    BookingLookupCapability(
+      bookingPort: bookingPort,
+      onCheckInCompleted: receiptPrinterPort != null ? printBookingCheckInReceipt : null,
+    ),
+    const CustomKeypadCapability(),
+    const HeldOrdersCapability(),
+    CouponRedeemCapability(couponPort: couponPort),
+    const EdcCardRailCapability(),
+    const QrisRailCapability(),
+    const VirtualAccountRailCapability(),
+    const CashRailCapability(),
+  ];
+
+  final tenantCapabilities = tenant.registerCapabilities(
+    locator: locator ?? GetIt.instance,
+    bffDio: bffDio,
   );
+
+  final registry = CapabilityRegistry.fromCapabilities(<PosCapability>[
+    ...defaultCapabilities,
+    ...tenantCapabilities,
+  ]);
+
   return ActiveTenantCapabilities(
-    searchActions: registry.resolveSearchActions(tenantProfile.enabledRegisterCapabilities),
-    headerActions: registry.resolveHeaderActions(tenantProfile.enabledRegisterCapabilities),
-    workspaceTabs: registry.resolveWorkspaceTabs(tenantProfile.enabledRegisterCapabilities),
-    cartHeaderActions: registry.resolveCartHeaderActions(tenantProfile.enabledRegisterCapabilities),
-    cartAddons: registry.resolveCartAddons(tenantProfile.enabledRegisterCapabilities),
-    cartFooterActions: registry.resolveCartFooterActions(tenantProfile.enabledRegisterCapabilities),
-    enabledPaymentRails: registry.resolvePaymentRails(tenantProfile.enabledPaymentRails),
+    searchActions: registry.resolveSearchActions(tenantProfile.enabledCapabilities),
+    headerActions: registry.resolveHeaderActions(tenantProfile.enabledCapabilities),
+    workspaceTabs: registry.resolveWorkspaceTabs(tenantProfile.enabledCapabilities),
+    cartHeaderActions: registry.resolveCartHeaderActions(tenantProfile.enabledCapabilities),
+    cartAddons: registry.resolveCartAddons(tenantProfile.enabledCapabilities),
+    cartFooterActions: registry.resolveCartFooterActions(tenantProfile.enabledCapabilities),
+    enabledPaymentRails: registry.resolvePaymentRails(tenantProfile.enabledCapabilities),
     allowSplitPayment: tenantProfile.allowSplitPayment,
   );
 }

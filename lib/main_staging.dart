@@ -18,7 +18,7 @@ import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_
 import 'package:pos/features/chaos_console/presentation/bloc/staging_chaos_cockpit_bloc.dart';
 import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
-import 'package:pos/tenants/tenant_profile_resolver.dart';
+import 'package:pos/tenants/tenant_resolver.dart';
 
 const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS', defaultValue: true);
 
@@ -41,7 +41,7 @@ Future<void> main() async {
           )
         : null,
   );
-  final tenantProfile = TenantProfileResolver.resolve();
+  final tenantProfile = TenantResolver.resolve().profile;
   runApp(
     PosApp(
       router: router,

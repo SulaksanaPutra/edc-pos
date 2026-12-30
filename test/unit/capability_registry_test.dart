@@ -2,13 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/payment_rail_capability.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
-import 'package:pos/features/payment_execution/application/cash_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/edc_card_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/qris_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/virtual_account_rail_capability.dart';
-import 'package:pos/tenants/retail_default/retail_default_profile.dart';
-import 'package:pos/tenants/salon_booking/salon_booking_profile.dart';
-import 'package:pos/tenants/tenant_profile_resolver.dart';
+import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/virtual_account_rail_capability.dart';
+import 'package:pos/tenants/default/default_module.dart';
+import 'package:pos/tenants/default/default_profile.dart';
+import 'package:pos/tenants/lumina/lumina_module.dart';
+import 'package:pos/tenants/lumina/lumina_profile.dart';
+import 'package:pos/tenants/tenant_resolver.dart';
 
 void main() {
   const registry = CapabilityRegistry(
@@ -20,26 +22,22 @@ void main() {
     },
   );
 
-  test('TenantProfileResolver returns retail_default for unknown IDs', () {
-    final resolved = TenantProfileResolver.resolve(tenantId: 'unknown_tenant');
-    expect(resolved.id, RetailDefaultProfile.profile.id);
+  test('TenantResolver returns default for unknown IDs', () {
+    final resolved = TenantResolver.resolve(tenantId: 'unknown_tenant');
+    expect(resolved.profile.id, DefaultProfile.profile.id);
   });
 
   test('CapabilityRegistry resolves enabled payment rails in declared order', () {
-    final retailRails = registry.resolvePaymentRails(
-      RetailDefaultProfile.profile.enabledPaymentRails,
-    );
-    expect(retailRails.map((r) => r.id).toList(), <String>[
+    final defaultRails = registry.resolvePaymentRails(DefaultProfile.profile.enabledCapabilities);
+    expect(defaultRails.map((r) => r.id).toList(), <String>[
       'rail_edc_card',
       'rail_qris',
       'rail_virtual_account',
       'rail_cash',
     ]);
 
-    final salonRails = registry.resolvePaymentRails(
-      SalonBookingProfile.profile.enabledPaymentRails,
-    );
-    expect(salonRails.map((r) => r.id).toList(), <String>['rail_qris', 'rail_edc_card']);
+    final luminaRails = registry.resolvePaymentRails(LuminaProfile.profile.enabledCapabilities);
+    expect(luminaRails.map((r) => r.id).toList(), <String>['rail_qris', 'rail_edc_card']);
   });
 
   test('CapabilityRegistry silently ignores unknown rail IDs', () {
@@ -47,8 +45,8 @@ void main() {
     expect(rails.map((r) => r.id).toList(), <String>['rail_qris']);
   });
 
-  test('buildActiveTenantCapabilities resolves all register slots for retail_default', () {
-    final caps = buildActiveTenantCapabilities(tenantProfile: RetailDefaultProfile.profile);
+  test('buildActiveTenantCapabilities resolves all register slots for default', () {
+    final caps = buildActiveTenantCapabilities(tenant: DefaultModule.instance);
 
     expect(caps.searchActions.map((c) => c.id).toList(), <String>['sku_scanner']);
     expect(caps.headerActions.map((c) => c.id).toList(), <String>['booking_lookup']);
@@ -60,12 +58,12 @@ void main() {
   });
 
   test(
-    'buildActiveTenantCapabilities resolves custom overrides and omits disabled slots for salon_booking',
+    'buildActiveTenantCapabilities resolves custom overrides and omits disabled slots for lumina',
     () {
-      final caps = buildActiveTenantCapabilities(tenantProfile: SalonBookingProfile.profile);
+      final caps = buildActiveTenantCapabilities(tenant: LuminaModule.instance);
 
       expect(caps.searchActions, isEmpty);
-      expect(caps.headerActions.map((c) => c.id).toList(), <String>['salon_appointment_lookup']);
+      expect(caps.headerActions.map((c) => c.id).toList(), <String>['lumina_appointment_lookup']);
       expect(caps.workspaceTabs, isEmpty);
       expect(caps.cartHeaderActions, isEmpty);
       expect(caps.cartAddons.map((c) => c.id).toList(), <String>['coupon_redeem']);

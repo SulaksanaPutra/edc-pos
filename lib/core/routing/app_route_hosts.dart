@@ -91,7 +91,6 @@ import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/application/bloc_register_cart_gateway.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
-import 'package:pos/features/register/application/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
@@ -101,6 +100,7 @@ import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_blo
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
@@ -1147,35 +1147,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     }
   }
 
-  Future<void> _printBookingCheckInReceipt(Booking booking) async {
-    if (!widget.locator.isRegistered<ReceiptPrinterPort>()) {
-      return;
-    }
-    final printer = widget.locator<ReceiptPrinterPort>();
-    final config =
-        widget.coordinator.terminalConfig ??
-        (widget.locator.isRegistered<WalRepositoryPort>()
-            ? await widget.locator<WalRepositoryPort>().getTerminalConfig()
-            : null);
-    final lineWidth = widget.locator.isRegistered<HardwareProfile>()
-        ? widget.locator<HardwareProfile>().receiptWidthChars
-        : null;
-    final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
-      booking: booking,
-      printCountBeforeIncrement: 0,
-      terminalConfig: config,
-      lineWidth: lineWidth,
-    );
-    await printer.printReceipt(
-      ReceiptPrintRequest(
-        orderId: booking.bookingCode,
-        receiptNumber: '#${booking.bookingCode}',
-        contentLines: lines,
-        printCount: 0,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -1211,26 +1182,11 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             isOnline: true,
             terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
             orderNumber: nextOrderNumber,
-            onBookingCheckInCompleted: (booking) => unawaited(_printBookingCheckInReceipt(booking)),
-            onBookingProceedToPayment: (booking) {
-              final cartBloc = innerContext.read<CartBloc>();
-              if (cartBloc.state.activeBooking?.bookingCode == booking.bookingCode) {
-                _openChoosePaymentModal(innerContext, cartBloc.state);
-                return;
-              }
-              cartBloc.add(CartBookingApplied(booking));
-              unawaited(
-                cartBloc.stream
-                    .firstWhere((state) => state.activeBooking?.bookingCode == booking.bookingCode)
-                    .then((updatedCartState) {
-                      if (!innerContext.mounted) {
-                        return;
-                      }
-                      _openChoosePaymentModal(innerContext, updatedCartState);
-                    }),
-              );
+            onCheckoutRequested: () {
+              final cartState = innerContext.read<CartBloc>().state;
+              _openChoosePaymentModal(innerContext, cartState);
             },
-            onOrderHeld: () {
+            onOrderNumberConsumed: () {
               widget.coordinator.orderCounter += 1;
             },
           );

@@ -15,7 +15,8 @@ void main(List<String> args) {
   final unifiedEnabledCapsRx = RegExp(r'\benabledCapabilities\b');
   final implementsPosCapabilityRx = RegExp(r'\b(?:extends|implements)\s+PosCapability\b');
   final featureCapabilityDirRx = RegExp('^lib/features/[^/]+/capabilities/');
-  final tenantCapabilityDirRx = RegExp('^lib/tenants/[^/]+/capabilities/');
+  final tenantCapabilityDirRx = RegExp('^lib/tenants/[^/]+/features/[^/]+/capabilities/');
+  final tenantScopedFileRx = RegExp('^lib/tenants/([^/]+)/');
   final featureApplicationDirRx = RegExp('^lib/features/[^/]+/application/');
   const bannedRoutingRegisterModalImports = <String>[
     'lib/features/register/presentation/widgets/booking_lookup_modal.dart',
@@ -112,7 +113,7 @@ void main(List<String> args) {
             file: rel,
             line: 1,
             message:
-                'Capability implementations (*_capability.dart) must live inside lib/features/<feature>/capabilities/ or lib/tenants/<tenant>/capabilities/.',
+                'Capability implementations (*_capability.dart) must live inside lib/features/<feature>/capabilities/ or lib/tenants/<tenant>/features/<feature>/capabilities/.',
           ),
         );
       }
@@ -218,7 +219,7 @@ void main(List<String> args) {
       }
     }
 
-    if (rel == 'lib/tenants/pos_tenant_profile.dart') {
+    if (rel == 'lib/core/capabilities/pos_tenant_profile.dart') {
       if (!unifiedEnabledCapsRx.hasMatch(cleaned)) {
         violations.add(
           GateViolation(
@@ -247,11 +248,12 @@ void main(List<String> args) {
       for (final imp in imports) {
         final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
         if (target != null &&
-            (target.startsWith('lib/core/capabilities/') ||
+            ((target.startsWith('lib/core/capabilities/') &&
+                    target != 'lib/core/capabilities/pos_tenant_profile.dart') ||
                 target.startsWith('lib/features/') ||
                 target.startsWith('lib/adapters/') ||
-                target.contains('/capabilities/') ||
-                target.contains('/custom/'))) {
+                (target.startsWith('lib/tenants/') &&
+                    (target.contains('/capabilities/') || target.contains('/custom/'))))) {
           violations.add(
             GateViolation(
               ruleId: 'ARCH-14',
@@ -266,6 +268,32 @@ void main(List<String> args) {
     }
 
     if (rel.startsWith('lib/tenants/')) {
+      final tenantMatch = tenantScopedFileRx.firstMatch(rel);
+      if (tenantMatch != null) {
+        final tenantId = tenantMatch.group(1)!;
+        if (rel.contains('/custom/')) {
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-14',
+              file: rel,
+              line: 1,
+              message:
+                  'Do not use lib/tenants/$tenantId/custom/. Mirror lib/ structure under lib/tenants/$tenantId/features/<feature>/ instead.',
+            ),
+          );
+        }
+        if (!fileName.startsWith('${tenantId}_')) {
+          violations.add(
+            GateViolation(
+              ruleId: 'ARCH-14',
+              file: rel,
+              line: 1,
+              message:
+                  'Files inside lib/tenants/$tenantId/ must start with "${tenantId}_" (found "$fileName").',
+            ),
+          );
+        }
+      }
       for (final imp in imports) {
         final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
         if (target != null &&
@@ -290,8 +318,7 @@ void main(List<String> args) {
           target.startsWith('lib/tenants/') &&
           target.endsWith('_module.dart') &&
           !rel.startsWith('lib/core/di/') &&
-          rel != 'lib/tenants/tenant_profile_resolver.dart' &&
-          rel != 'lib/tenants/tenant_module_resolver.dart') {
+          rel != 'lib/tenants/tenant_resolver.dart') {
         violations.add(
           GateViolation(
             ruleId: 'ARCH-14',

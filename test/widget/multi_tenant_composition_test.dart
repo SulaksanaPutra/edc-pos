@@ -4,27 +4,24 @@ import 'package:pos/core/capabilities/payment_rail_capability.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
-import 'package:pos/features/payment_execution/application/cash_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/edc_card_rail_capability.dart';
 import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
-import 'package:pos/features/payment_execution/application/qris_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
+import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
-import 'package:pos/tenants/retail_default/retail_default_profile.dart';
-import 'package:pos/tenants/salon_booking/salon_booking_profile.dart';
+import 'package:pos/tenants/default/default_profile.dart';
+import 'package:pos/tenants/lumina/lumina_profile.dart';
 
 void main() {
   testWidgets('PosPrimaryButton renders tenant PosPalette.primary color', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.fromPalette(
-          SalonBookingProfile.profile.palette,
-          copy: SalonBookingProfile.profile.copy,
+          LuminaProfile.profile.palette,
+          copy: LuminaProfile.profile.copy,
         ),
         home: Scaffold(
-          body: PosPrimaryButton(
-            label: SalonBookingProfile.profile.copy.chargeLabel,
-            onPressed: () {},
-          ),
+          body: PosPrimaryButton(label: LuminaProfile.profile.copy.chargeLabel, onPressed: () {}),
         ),
       ),
     );
@@ -32,8 +29,8 @@ void main() {
     final material = tester.widget<Material>(
       find.descendant(of: find.byType(PosPrimaryButton), matching: find.byType(Material)),
     );
-    expect(material.color, SalonBookingProfile.profile.palette.primary);
-    expect(material.color, isNot(RetailDefaultProfile.profile.palette.primary));
+    expect(material.color, LuminaProfile.profile.palette.primary);
+    expect(material.color, isNot(DefaultProfile.profile.palette.primary));
     expect(find.text('Settle Ticket'), findsOneWidget);
   });
 
@@ -44,8 +41,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.fromPalette(
-          SalonBookingProfile.profile.palette,
-          copy: SalonBookingProfile.profile.copy,
+          LuminaProfile.profile.palette,
+          copy: LuminaProfile.profile.copy,
         ),
         home: Scaffold(
           body: ChoosePaymentMethodModal(

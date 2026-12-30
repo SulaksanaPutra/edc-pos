@@ -65,7 +65,7 @@ final class HeldOrdersCapability implements CartHeaderActionCapability, CartFoot
                     context: context,
                     cartBloc: context.read<CartBloc>(),
                     orderNumber: capabilityContext.orderNumber,
-                    onConfirmed: capabilityContext.onOrderHeld,
+                    onConfirmed: capabilityContext.onOrderNumberConsumed,
                   ),
                 )
               : null,

@@ -11,11 +11,11 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/features/register/application/register_workspace_mode.dart';
-import 'package:pos/features/register/application/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
 import 'package:pos/features/register/presentation/widgets/product_tile.dart';
+import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
 
 class CatalogWorkspace extends StatefulWidget {
   const CatalogWorkspace({

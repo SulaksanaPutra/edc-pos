@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:pos/core/capabilities/register_cart_gateway.dart';
 import 'package:pos/core/copy/pos_copy.dart';
-import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 
 final class RegisterCapabilityContext {
@@ -12,9 +11,8 @@ final class RegisterCapabilityContext {
     required this.isOnline,
     this.terminalId = 'POS-TERM-01',
     this.orderNumber = '',
-    this.onBookingCheckInCompleted,
-    this.onBookingProceedToPayment,
-    this.onOrderHeld,
+    this.onCheckoutRequested,
+    this.onOrderNumberConsumed,
   });
 
   final AccessMode accessMode;
@@ -23,7 +21,6 @@ final class RegisterCapabilityContext {
   final bool isOnline;
   final String terminalId;
   final String orderNumber;
-  final void Function(Booking booking)? onBookingCheckInCompleted;
-  final void Function(Booking booking)? onBookingProceedToPayment;
-  final VoidCallback? onOrderHeld;
+  final VoidCallback? onCheckoutRequested;
+  final VoidCallback? onOrderNumberConsumed;
 }

@@ -755,7 +755,7 @@ resolve_env_tenant() {
       return
     fi
   fi
-  echo "retail_default"
+  echo "default"
 }
 
 list_tenants() {

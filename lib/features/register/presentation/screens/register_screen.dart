@@ -12,13 +12,13 @@ import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/application/register_mode_policy.dart';
 import 'package:pos/features/register/application/register_workspace_mode.dart';
-import 'package:pos/features/register/application/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/register/presentation/widgets/bottom_cart_dock.dart';
 import 'package:pos/features/register/presentation/widgets/cart_panel.dart';
 import 'package:pos/features/register/presentation/widgets/catalog_workspace.dart';
+import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
