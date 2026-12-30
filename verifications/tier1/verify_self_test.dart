@@ -1638,6 +1638,30 @@ class CartState {
       },
       expectPass: true,
     );
+    await runCase(
+      name: 'STY-16 rejects Random(), stray Random.secure(), and counter padLeft IDs in prod',
+      verifier: 'verifications/tier1/style/verify_id_generation_policy.dart',
+      files: {
+        'lib/domain/entities/order.dart': 'final rng = Random();',
+        'lib/adapters/gateway/order_adapter.dart': 'final rng = Random.secure();',
+        'lib/adapters/gateway/receipt_adapter.dart':
+            'String nextId(int n) => n.toString().padLeft(6, "0");',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-16 allows Uuid, key-store Random.secure(), and sandbox/simulated counters',
+      verifier: 'verifications/tier1/style/verify_id_generation_policy.dart',
+      files: {
+        'lib/domain/fsm/idempotency_guard.dart': 'final id = Uuid().v7();',
+        'lib/adapters/database/sqlcipher_key_store_adapter.dart': 'final rng = Random.secure();',
+        'lib/adapters/gateway/sandbox_payment_gateway_adapter.dart':
+            'String nextId(int n) => n.toString().padLeft(4, "0");',
+        'lib/adapters/edc/simulated_hal_edc_adapter.dart':
+            'String nextStan(int n) => n.toString().padLeft(6, "0");',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

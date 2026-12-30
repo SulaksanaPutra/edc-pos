@@ -124,6 +124,11 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   define `toJson()`, use top-level `T _req<T>()`, avoid static
   `_require*`/`_optional*` JSON helpers, and use `camelCase` JSON keys
   (mapping any `snake_case` wire keys in the adapter layer).
+- **STY-16** (`verifications/tier1/style/verify_id_generation_policy.dart`):
+  Bans insecure `Random()` and counter `.toString().padLeft()` ID templates in
+  production `lib/domain/**` and `lib/adapters/**`, reserves `Random.secure()`
+  for cryptographic key stores (`sqlcipher_key_store_adapter.dart`), and allows
+  deterministic counters only in `sandbox_*.dart` and `simulated_*.dart`.
 - **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans
   raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all
   inputs use `PosTextField` / `PosSearchField`.
