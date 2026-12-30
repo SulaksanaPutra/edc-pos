@@ -1,0 +1,702 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
+import 'package:pos/core/capabilities/context/register_capability_context.dart';
+import 'package:pos/core/capabilities/contracts/cart_addon_capability.dart';
+import 'package:pos/core/capabilities/contracts/cart_footer_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/cart_header_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/register_header_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/register_search_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/register_workspace_tab_capability.dart';
+import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_toast.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/result.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
+import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
+import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
+import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
+import 'package:pos/features/register/application/bloc_register_cart_gateway.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_bloc.dart';
+import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
+import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
+import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
+import 'package:pos/ports/coupon_port.dart';
+import 'package:pos/ports/held_order_repository_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/ports/self_checkout_session_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
+
+class RegisterRouteHost extends StatefulWidget {
+  const RegisterRouteHost({
+    required this.locator,
+    required this.coordinator,
+    required this.chaosEnabled,
+    super.key,
+  });
+
+  final GetIt locator;
+  final AppRouteCoordinator coordinator;
+  final bool chaosEnabled;
+
+  @override
+  State<RegisterRouteHost> createState() => _RegisterRouteHostState();
+}
+
+class _RegisterRouteHostState extends State<RegisterRouteHost> {
+  int _exceptionCount = 0;
+  int _offlineCount = 0;
+  bool _isSessionMenuOpen = false;
+  String _storeName = '';
+  String _registerLabel = '';
+  String _terminalId = '';
+  late final CatalogBloc _catalogBloc;
+  StreamSubscription<SyncResult>? _syncSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogBloc = CatalogBloc(walRepository: widget.locator<WalRepositoryPort>())
+      ..add(const CatalogLoadRequested());
+    final cachedConfig = widget.coordinator.terminalConfig;
+    if (cachedConfig != null) {
+      _storeName = cachedConfig.storeName;
+      _registerLabel = cachedConfig.registerLabel;
+      _terminalId = cachedConfig.terminalId;
+    }
+    unawaited(_refreshCounters());
+    if (widget.coordinator.accessMode.isSelfCheckout) {
+      unawaited(_ensureSelfCheckoutSession());
+    }
+    if (widget.locator.isRegistered<MasterDataSyncPort>()) {
+      _syncSubscription = widget.locator<MasterDataSyncPort>().dataChangedStream.listen((_) {
+        if (!mounted) {
+          return;
+        }
+        if (!_catalogBloc.isClosed) {
+          _catalogBloc.add(const CatalogLoadRequested());
+        }
+        unawaited(_refreshCounters());
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_syncSubscription?.cancel());
+    unawaited(_catalogBloc.close());
+    super.dispose();
+  }
+
+  Future<void> _refreshCounters() async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final config = await wal.getTerminalConfig();
+    final exceptions = await wal.getOpenExceptions();
+    final offline = await wal.getOfflineQueue();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (config != null) {
+        widget.coordinator.terminalConfig = config;
+        _storeName = config.storeName;
+        _registerLabel = config.registerLabel;
+        _terminalId = config.terminalId;
+      }
+      _exceptionCount = exceptions.length;
+      _offlineCount = offline.length;
+    });
+  }
+
+  String _formatUptime(int elapsedMs) {
+    final totalSeconds = (elapsedMs < 0 ? 0 : elapsedMs) ~/ 1000;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    if (hours > 0) {
+      return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
+    }
+    if (minutes > 0) {
+      return '${minutes}m ${seconds.toString().padLeft(2, '0')}s';
+    }
+    return '${seconds}s';
+  }
+
+  Future<void> _ensureSelfCheckoutSession() async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final masterDataSync = widget.locator.isRegistered<MasterDataSyncPort>()
+        ? widget.locator<MasterDataSyncPort>()
+        : null;
+
+    if (widget.coordinator.activeShift == null) {
+      final config = masterDataSync != null
+          ? await masterDataSync.ensureGuestSelfCheckoutReady()
+          : await wal.getTerminalConfig();
+      final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
+      if (config == null || guestOperator == null) {
+        if (mounted) {
+          PosToast.show(
+            context,
+            message: 'Terminal is not provisioned for self-checkout yet.',
+            tone: PosToastTone.warning,
+          );
+        }
+        return;
+      }
+      final existingShift = await wal.getActiveShift();
+      final ShiftSession shift;
+      if (existingShift != null && existingShift.status != ShiftStatus.closed) {
+        shift = existingShift;
+      } else {
+        shift = ShiftSession(
+          id: 'guest-shift-${clock.monotonicMs}',
+          terminalId: config.terminalId,
+          batchNumber: widget.coordinator.nextBatchNumber,
+          batchStatus: BatchStatus.open,
+          ownerOperatorId: guestOperator.id,
+          activeOperatorId: guestOperator.id,
+          openingFloatMinor: Money.zero,
+          status: ShiftStatus.open,
+          openedAtServerMs: clock.serverSyncedMs,
+          openedAtMonotonicMs: clock.monotonicMs,
+        );
+        await wal.saveShiftSession(shift);
+      }
+      widget.coordinator
+        ..activeShift = shift
+        ..activeOperator = guestOperator
+        ..terminalConfig = config;
+    }
+
+    if (widget.coordinator.activeSelfCheckoutSession == null &&
+        widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
+      final terminalId = widget.coordinator.terminalConfig?.terminalId ?? 'KIOSK-SCO-01';
+      final result = await widget.locator<SelfCheckoutSessionPort>().startSession(
+        terminalId: terminalId,
+      );
+      if (result case Ok(:final value)) {
+        widget.coordinator.activeSelfCheckoutSession = value;
+      }
+    }
+    if (mounted) {
+      setState(() {
+        final cfg = widget.coordinator.terminalConfig;
+        if (cfg != null) {
+          _storeName = cfg.storeName;
+          _registerLabel = cfg.registerLabel;
+          _terminalId = cfg.terminalId;
+        }
+      });
+    }
+  }
+
+  Future<void> _openAssistanceModal(BuildContext context) async {
+    final sessionPort = widget.locator.isRegistered<SelfCheckoutSessionPort>()
+        ? widget.locator<SelfCheckoutSessionPort>()
+        : null;
+    final session = widget.coordinator.activeSelfCheckoutSession;
+
+    await PosModalSheet.present<void>(
+      context: context,
+      builder: (dialogContext) => SelfCheckoutAssistanceModal(
+        initialRequested: session?.assistanceRequested ?? false,
+        onRequestHelp: (reason) {
+          if (sessionPort != null && session != null) {
+            unawaited(
+              sessionPort.requestAssistance(sessionId: session.sessionId, reason: reason).then((r) {
+                if (r case Ok(:final value)) {
+                  widget.coordinator.activeSelfCheckoutSession = value;
+                }
+              }),
+            );
+          }
+        },
+        onAttendantUnlock: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(_openStaffOverrideUnlock(context));
+        },
+        onCancel: () => Navigator.of(dialogContext).pop(),
+      ),
+    );
+  }
+
+  Future<void> _openStaffOverrideUnlock(BuildContext context) async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final operators = await wal.getActiveOperators();
+    final lockoutBloc = PinLockoutBloc(
+      dualClock: clock,
+      walRepository: wal,
+      terminalId: _terminalId,
+      overrideSigningSecret: 'staging-override-secret',
+    );
+    final elevationBloc = SupervisorElevationBloc(
+      operators: operators,
+      allowedReasonCodes: const <StructuredReasonCode>[],
+      lockoutBloc: lockoutBloc,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    );
+
+    if (!context.mounted) {
+      await elevationBloc.close();
+      await lockoutBloc.close();
+      return;
+    }
+
+    final authorized = await PosModalSheet.present<bool>(
+      context: context,
+      builder: (dialogContext) => MultiBlocProvider(
+        providers: <BlocProvider<dynamic>>[
+          BlocProvider<SupervisorElevationBloc>.value(value: elevationBloc),
+          BlocProvider<PinLockoutBloc>.value(value: lockoutBloc),
+        ],
+        child: SupervisorElevationModal(
+          title: 'Attendant Assistance Needed',
+          actionSummary: 'Enter a Supervisor PIN to unlock staff controls.',
+          terminalId: _terminalId,
+          onScanSupervisorOverrideQr: () {},
+          onAuthorized: () => Navigator.of(dialogContext).pop(true),
+        ),
+      ),
+    );
+
+    await elevationBloc.close();
+    await lockoutBloc.close();
+
+    if ((authorized ?? false) && context.mounted) {
+      final session = widget.coordinator.activeSelfCheckoutSession;
+      if (session != null && widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
+        await widget.locator<SelfCheckoutSessionPort>().resolveAssistance(
+          sessionId: session.sessionId,
+          supervisorId: 'supervisor-override',
+        );
+      }
+      widget.coordinator.clearSession();
+      if (context.mounted) {
+        context.go(Routes.boot);
+      }
+    }
+  }
+
+  Future<void> _openSessionMenu(BuildContext context) async {
+    if (_isSessionMenuOpen) {
+      return;
+    }
+    _isSessionMenuOpen = true;
+    const anchorRect = Rect.fromLTWH(20, 28, 200, 48);
+    final operator = widget.coordinator.activeOperator;
+    final shift = widget.coordinator.activeShift;
+    final clock = widget.locator<DualClock>();
+    final openedMs = shift?.openedAtMonotonicMs ?? clock.monotonicMs;
+    final uptime = _formatUptime(clock.monotonicMs - openedMs);
+
+    try {
+      await PosAnchoredPopover.present<void>(
+        context: context,
+        closeSemanticLabel: 'Close session menu',
+        builder: (dialogContext) => CashierSessionPopover(
+          anchorRect: anchorRect,
+          operatorName: operator?.displayName ?? '-',
+          operatorRole: operator?.role.name.toUpperCase() ?? '-',
+          shiftLabel: '#${shift?.batchNumber ?? 1}',
+          shiftStartedTimeLabel: 'Boot',
+          uptimeLabel: uptime,
+          openingFloatMinor: shift?.openingFloatMinor.minor ?? 1500000,
+          exceptionCount: _exceptionCount,
+          enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
+          onClose: () => Navigator.of(dialogContext).pop(),
+          onExitGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout
+              ? () {
+                  Navigator.of(dialogContext).pop();
+                  unawaited(_exitGuestSelfCheckout(context));
+                }
+              : null,
+          onLockTerminal: () {
+            Navigator.of(dialogContext).pop();
+            unawaited(_openTerminalLock(context));
+          },
+          onOpenDiagnostics: () {
+            Navigator.of(dialogContext).pop();
+            unawaited(showTerminalHealthSheet(context, widget.locator, widget.coordinator));
+          },
+          onOpenSupervisorConsole: () {
+            Navigator.of(dialogContext).pop();
+            unawaited(_openSupervisorWithRbac(context));
+          },
+          onOpenChaosConsole: widget.chaosEnabled
+              ? () {
+                  Navigator.of(dialogContext).pop();
+                  context.go(Routes.chaos);
+                }
+              : null,
+        ),
+      );
+    } finally {
+      _isSessionMenuOpen = false;
+    }
+  }
+
+  Future<void> _exitGuestSelfCheckout(BuildContext context) async {
+    final shift = widget.coordinator.activeShift;
+    if (shift != null &&
+        shift.id.startsWith('guest-shift-') &&
+        shift.status != ShiftStatus.closed) {
+      final wal = widget.locator<WalRepositoryPort>();
+      final clock = widget.locator<DualClock>();
+      await wal.saveShiftSession(
+        shift.copyWith(status: ShiftStatus.closed, closedAtServerMs: clock.serverSyncedMs),
+      );
+    }
+    widget.coordinator.clearSession();
+    if (context.mounted) {
+      context.go(Routes.boot);
+    }
+  }
+
+  Future<void> _openTerminalLock(BuildContext context) async {
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final operators = await wal.getActiveOperators();
+    final shift =
+        widget.coordinator.activeShift ??
+        await wal.getActiveShift() ??
+        ShiftSession(
+          id: widget.coordinator.shiftId,
+          terminalId: _terminalId,
+          batchNumber: 1,
+          batchStatus: BatchStatus.open,
+          ownerOperatorId: widget.coordinator.operatorId,
+          activeOperatorId: widget.coordinator.operatorId,
+          openingFloatMinor: const Money(1500000),
+          status: ShiftStatus.open,
+          openedAtServerMs: clock.serverSyncedMs,
+          openedAtMonotonicMs: clock.monotonicMs,
+        );
+
+    final lockoutBloc = PinLockoutBloc(
+      dualClock: clock,
+      walRepository: wal,
+      terminalId: shift.terminalId,
+      overrideSigningSecret: 'staging-override-secret',
+    );
+    final lockBloc = TerminalLockBloc(
+      initialShift: shift,
+      operators: operators,
+      walRepository: wal,
+      sessionContext: widget.coordinator.sessionContext,
+      lockoutBloc: lockoutBloc,
+      clock: clock,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    )..add(const TerminalLockShiftRequested());
+
+    if (!context.mounted) {
+      await lockBloc.close();
+      await lockoutBloc.close();
+      return;
+    }
+
+    await TerminalLockModal.show(
+      context: context,
+      lockBloc: lockBloc,
+      lockoutBloc: lockoutBloc,
+      activeOwnerName: widget.coordinator.activeOperator?.displayName ?? '-',
+      terminalId: shift.terminalId,
+      onScanSupervisorOverrideQr: () {},
+      onUnlocked: () {
+        widget.coordinator.activeShift = lockBloc.state.shift;
+        Navigator.of(context, rootNavigator: true).pop();
+      },
+    );
+
+    await lockBloc.close();
+    await lockoutBloc.close();
+  }
+
+  Future<void> _openSupervisorWithRbac(BuildContext context) async {
+    if (widget.coordinator.activeOperator?.role == OperatorRole.supervisor) {
+      context.go(Routes.supervisor);
+      return;
+    }
+
+    final wal = widget.locator<WalRepositoryPort>();
+    final clock = widget.locator<DualClock>();
+    final operators = await wal.getActiveOperators();
+    final lockoutBloc = PinLockoutBloc(
+      dualClock: clock,
+      walRepository: wal,
+      terminalId: _terminalId,
+      overrideSigningSecret: 'staging-override-secret',
+    );
+    final elevationBloc = SupervisorElevationBloc(
+      operators: operators,
+      allowedReasonCodes: const <StructuredReasonCode>[],
+      lockoutBloc: lockoutBloc,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    );
+
+    if (!context.mounted) {
+      await elevationBloc.close();
+      await lockoutBloc.close();
+      return;
+    }
+
+    final authorized = await PosModalSheet.present<bool>(
+      context: context,
+      builder: (dialogContext) => MultiBlocProvider(
+        providers: <BlocProvider<dynamic>>[
+          BlocProvider<SupervisorElevationBloc>.value(value: elevationBloc),
+          BlocProvider<PinLockoutBloc>.value(value: lockoutBloc),
+        ],
+        child: SupervisorElevationModal(
+          title: 'Supervisor Elevation Required',
+          actionSummary: 'Enter a Supervisor PIN to access Supervisor Console & EOD.',
+          terminalId: _terminalId,
+          onScanSupervisorOverrideQr: () {},
+          onAuthorized: () => Navigator.of(dialogContext).pop(true),
+        ),
+      ),
+    );
+
+    await elevationBloc.close();
+    await lockoutBloc.close();
+
+    if ((authorized ?? false) && context.mounted) {
+      context.go(Routes.supervisor);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<CatalogBloc>.value(value: _catalogBloc),
+        BlocProvider<CartBloc>(
+          create: (_) => CartBloc(
+            heldOrderDao: widget.locator<HeldOrderRepositoryPort>(),
+            clock: widget.locator<DualClock>(),
+            couponPort: widget.locator.isRegistered<CouponPort>()
+                ? widget.locator<CouponPort>()
+                : null,
+            shiftId: widget.coordinator.shiftId,
+            operatorId: widget.coordinator.operatorId,
+          )..add(const CartStarted()),
+        ),
+        BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
+      ],
+      child: Builder(
+        builder: (innerContext) {
+          final isGuest = widget.coordinator.isGuestSelfCheckout;
+          final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
+              ? widget.locator<ActiveTenantCapabilities>()
+              : null;
+          final nextOrderNumber = widget.coordinator.peekNextOrderId(
+            clock: widget.locator<DualClock>(),
+          );
+          final capabilityContext = RegisterCapabilityContext(
+            accessMode: widget.coordinator.accessMode,
+            copy: innerContext.posCopy,
+            cartGateway: BlocRegisterCartGateway(innerContext.read<CartBloc>()),
+            isOnline: true,
+            terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
+            orderNumber: nextOrderNumber,
+            onCheckoutRequested: () {
+              final cartState = innerContext.read<CartBloc>().state;
+              _openChoosePaymentModal(innerContext, cartState);
+            },
+            onOrderNumberConsumed: () {
+              widget.coordinator.orderCounter += 1;
+            },
+          );
+          RegisterSearchActionCapability? activeSearchAction;
+          for (final action
+              in tenantCaps?.searchActions ?? const <RegisterSearchActionCapability>[]) {
+            if (action.isVisible(capabilityContext)) {
+              activeSearchAction = action;
+              break;
+            }
+          }
+          final headerActions = <Widget>[
+            for (final action
+                in tenantCaps?.headerActions ?? const <RegisterHeaderActionCapability>[])
+              if (action.isVisible(capabilityContext))
+                PosSecondaryButton(
+                  key: action.buttonKey,
+                  label: action.label(capabilityContext),
+                  leadingIcon: action.icon,
+                  onPressed: () => action.onTrigger(innerContext, capabilityContext),
+                ),
+          ];
+          final workspaceTabs = <RegisterWorkspaceTabItem>[
+            for (final tab in tenantCaps?.workspaceTabs ?? const <RegisterWorkspaceTabCapability>[])
+              if (tab.isVisible(capabilityContext))
+                RegisterWorkspaceTabItem(
+                  id: tab.id,
+                  label: tab.label(capabilityContext),
+                  child: tab.buildWorkspace(innerContext, capabilityContext),
+                ),
+          ];
+          final cartHeaderActions = <Widget>[
+            for (final action
+                in tenantCaps?.cartHeaderActions ?? const <CartHeaderActionCapability>[])
+              if (action.isVisible(capabilityContext))
+                action.buildTrigger(innerContext, capabilityContext),
+          ];
+          final cartAddons = <Widget>[
+            for (final addon in tenantCaps?.cartAddons ?? const <CartAddonCapability>[])
+              if (addon.isVisible(capabilityContext))
+                addon.buildAddon(innerContext, capabilityContext),
+          ];
+          final cartFooterActions = <Widget>[
+            for (final action
+                in tenantCaps?.cartFooterActions ?? const <CartFooterActionCapability>[])
+              if (action.isVisible(capabilityContext))
+                action.buildAction(innerContext, capabilityContext),
+          ];
+          return RegisterScreen(
+            accessMode: widget.coordinator.accessMode,
+            storeName: _storeName,
+            registerLabel: isGuest ? 'Self-Checkout' : _registerLabel,
+            cashierShortName: isGuest
+                ? 'Guest'
+                : (widget.coordinator.activeOperator?.shortName ?? '-'),
+            orderNumber: nextOrderNumber,
+            exceptionCount: _exceptionCount,
+            offlineQueuedCount: _offlineCount,
+            headerActionWidgets: headerActions,
+            extraWorkspaceTabs: workspaceTabs,
+            cartHeaderActionWidgets: cartHeaderActions,
+            cartAddonWidgets: cartAddons,
+            cartFooterActionWidgets: cartFooterActions,
+            allowSplitPayment: tenantCaps?.allowSplitPayment,
+            onRequestAssistance: () => unawaited(_openAssistanceModal(innerContext)),
+            onStaffLogin: () => unawaited(_openStaffOverrideUnlock(innerContext)),
+            onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
+            onTitleTap: widget.chaosEnabled && !isGuest
+                ? () => innerContext.go(Routes.chaos)
+                : null,
+            onExceptionTap: () => unawaited(_openSupervisorWithRbac(innerContext)),
+            onOfflineQueueTap: () => unawaited(
+              PosModalSheet.present<void>(
+                context: innerContext,
+                builder: (dialogContext) => OfflineQueueModal(
+                  queuedCount: _offlineCount,
+                  aggregateExposureMinor: 0,
+                  declinedCount: 0,
+                  isOnline: true,
+                  onSyncNow: () => Navigator.of(dialogContext).pop(),
+                  onClose: () => Navigator.of(dialogContext).pop(),
+                ),
+              ),
+            ),
+            onSystemStatusTap: () => unawaited(
+              showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
+            ),
+            onEdcStatusTap: () => unawaited(
+              showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
+            ),
+            onPrinterStatusTap: () => unawaited(
+              showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
+            ),
+            onScanBarcode: activeSearchAction != null
+                ? () => activeSearchAction!.onTrigger(innerContext, capabilityContext)
+                : null,
+            onTaxInfoPressed: () => unawaited(
+              CalculationDetailsPopover.show(
+                context: innerContext,
+                anchorRect: Rect.fromLTWH(size.width - 340, size.height - 220, 40, 40),
+                cartBloc: innerContext.read<CartBloc>(),
+              ),
+            ),
+            onSplitPayment: () {
+              final cartState = innerContext.read<CartBloc>().state;
+              widget.coordinator.setPendingCart(cartState, TenderType.edcCard, isSplit: true);
+              innerContext.go(Routes.payment);
+            },
+            onCharge: () {
+              final cartState = innerContext.read<CartBloc>().state;
+              _openChoosePaymentModal(innerContext, cartState);
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {
+    final totalMinor = cartState.pricing.totalMinor.minor;
+    final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
+        ? widget.locator<ActiveTenantCapabilities>()
+        : null;
+    final basePolicy = PaymentMethodPolicy.fromAccessMode(widget.coordinator.accessMode);
+    final effectivePolicy = tenantCaps == null
+        ? basePolicy
+        : PaymentMethodPolicy(
+            allowCash: basePolicy.allowCash,
+            allowSplitPayment: basePolicy.allowSplitPayment && tenantCaps.allowSplitPayment,
+            showOrderNumberCaption: basePolicy.showOrderNumberCaption,
+            modalTitle: basePolicy.modalTitle,
+            edcCardTitle: basePolicy.edcCardTitle,
+            qrisTitle: basePolicy.qrisTitle,
+          );
+    unawaited(
+      ChoosePaymentMethodModal.show(
+        context: innerContext,
+        orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
+        totalDueMinor: totalMinor,
+        cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
+        dualClock: widget.locator<DualClock>(),
+        policy: effectivePolicy,
+        paymentRails: tenantCaps?.enabledPaymentRails,
+        accessMode: widget.coordinator.accessMode,
+        onTenderSelected: (tender) {
+          Navigator.of(innerContext).pop();
+          widget.coordinator.setPendingCart(cartState, tender);
+          innerContext.go(Routes.payment);
+        },
+        onOpenSplitPayment: () {
+          Navigator.of(innerContext).pop();
+          widget.coordinator.setPendingCart(cartState, TenderType.edcCard, isSplit: true);
+          innerContext.go(Routes.payment);
+        },
+      ),
+    );
+  }
+}

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/routes.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 
-class RouteShellScreen extends StatelessWidget {
-  const RouteShellScreen({
+class RouteFallbackScreen extends StatelessWidget {
+  const RouteFallbackScreen({
     required this.routePath,
     required this.title,
     required this.subtitle,
@@ -21,7 +21,7 @@ class RouteShellScreen extends StatelessWidget {
   final String subtitle;
   final String environmentLabel;
   final bool chaosEnabled;
-  final SingleFlightNavGuard navGuard;
+  final PaymentNavGuard navGuard;
 
   @override
   Widget build(BuildContext context) {

@@ -9,7 +9,6 @@ void main(List<String> args) {
   const scriptRel = 'tools/screenshots.sh';
   const manifestRel = 'tools/screenshot_manifest.txt';
   const testRel = 'test/qa_screenshot_capture_test.dart';
-  const hostsRel = 'lib/core/routing/app_route_hosts.dart';
 
   final scriptFile = File('$root/$scriptRel');
   final manifestFile = File('$root/$manifestRel');
@@ -174,10 +173,10 @@ void main(List<String> args) {
     }
   }
 
-  final hostsFile = File('$root/$hostsRel');
-  if (hostsFile.existsSync()) {
+  final titleRx = RegExp(r"""title\s*:\s*['"]([^'"]+)['"]""");
+  for (final hostsFile in listDartFiles(root, 'lib/core/routing')) {
+    final hostsRel = toRelativePath(root, hostsFile.path);
     final hostsSource = hostsFile.readAsStringSync();
-    final titleRx = RegExp(r"""title\s*:\s*['"]([^'"]+)['"]""");
     for (final span in findBalancedConstructorSpans(hostsSource, 'SupervisorElevationModal')) {
       final titleMatch = titleRx.firstMatch(span.body);
       if (titleMatch == null) {

@@ -5,9 +5,9 @@ import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
@@ -57,7 +57,7 @@ void main() {
     await registerStagingDependencies(locator: sl, databaseOverride: db);
 
     final router = createPosRouter(
-      navGuard: sl<SingleFlightNavGuard>(),
+      navGuard: sl<PaymentNavGuard>(),
       environmentLabel: 'STAGING',
       chaosEnabled: true,
       initialLocation: Routes.register,
@@ -118,7 +118,7 @@ void main() {
     expect(ops.any((Operator o) => o.role == OperatorRole.supervisor), isTrue);
 
     final router = createPosRouter(
-      navGuard: sl<SingleFlightNavGuard>(),
+      navGuard: sl<PaymentNavGuard>(),
       environmentLabel: 'STAGING',
       chaosEnabled: true,
       initialLocation: Routes.register,

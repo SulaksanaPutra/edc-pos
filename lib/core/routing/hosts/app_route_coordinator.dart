@@ -1,0 +1,306 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/self_checkout_session.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/register/application/cart_order_builder.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/ports/wal_repository_port.dart';
+
+class AppRouteCoordinator extends ChangeNotifier {
+  AppRouteCoordinator({
+    AccessMode initialAccessMode = AccessMode.cashierAdmin,
+    SessionContext? sessionContext,
+  }) : _accessMode = initialAccessMode,
+       sessionContext = sessionContext ?? SessionContext() {
+    this.sessionContext.addListener(notifyListeners);
+  }
+
+  final SessionContext sessionContext;
+  AccessMode _accessMode;
+  SelfCheckoutSession? _activeSelfCheckoutSession;
+  CartState? pendingCartState;
+  TenderType selectedTender = TenderType.cash;
+  bool isSplitCheckout = false;
+  String? lastOrderId;
+  int? lastPaidAmountMinor;
+  int lastDepositPaidMinor = 0;
+  Booking? lastBooking;
+  String? lastRailLabel;
+  Order? lastOrder;
+  List<OrderLineItem> lastOrderItems = const <OrderLineItem>[];
+  String? lastApprovalCode;
+  String? lastMaskedPan;
+  int orderCounter = 1;
+  int totalSalesMinor = 0;
+  int nextBatchNumber = 1;
+  final List<TransactionHistoryEntry> recordedHistory = <TransactionHistoryEntry>[];
+
+  ShiftSession? get activeShift => sessionContext.activeShift;
+  set activeShift(ShiftSession? value) => sessionContext.setActiveShift(value);
+
+  Operator? get activeOperator => sessionContext.activeOperator;
+  set activeOperator(Operator? value) => sessionContext.setActiveOperator(value);
+
+  TerminalConfig? get terminalConfig => sessionContext.terminalConfig;
+  set terminalConfig(TerminalConfig? value) => sessionContext.setTerminalConfig(value);
+
+  AccessMode get accessMode => _accessMode;
+  set accessMode(AccessMode value) {
+    if (_accessMode == value) {
+      return;
+    }
+    _accessMode = value;
+    notifyListeners();
+  }
+
+  SelfCheckoutSession? get activeSelfCheckoutSession => _activeSelfCheckoutSession;
+  set activeSelfCheckoutSession(SelfCheckoutSession? value) {
+    if (_activeSelfCheckoutSession == value) {
+      return;
+    }
+    _activeSelfCheckoutSession = value;
+    notifyListeners();
+  }
+
+  bool get isGuestSelfCheckout => _accessMode.isSelfCheckout;
+  set isGuestSelfCheckout(bool value) {
+    accessMode = value ? AccessMode.selfCheckout : AccessMode.cashierAdmin;
+  }
+
+  String get shiftId => activeShift?.id ?? '';
+  String get operatorId => activeOperator?.id ?? activeShift?.activeOperatorId ?? '';
+
+  void clearSession() {
+    _accessMode = AccessMode.cashierAdmin;
+    _activeSelfCheckoutSession = null;
+    pendingCartState = null;
+    sessionContext.clearActiveSession();
+  }
+
+  void setPendingCart(CartState cartState, TenderType tender, {bool isSplit = false}) {
+    pendingCartState = cartState;
+    selectedTender = tender;
+    isSplitCheckout = isSplit;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    sessionContext.removeListener(notifyListeners);
+    super.dispose();
+  }
+
+  String peekNextOrderId({DualClock? clock}) {
+    final epochMs = clock?.serverSyncedMs ?? DateTime.now().millisecondsSinceEpoch;
+    return CartOrderBuilder.formatHeldOrderId(epochMs: epochMs, sequence: orderCounter);
+  }
+
+  Future<void> recordAndPersistPayment({
+    required WalRepositoryPort walRepository,
+    required DualClock clock,
+    required int amountMinor,
+    required String railLabel,
+    required TenderType tenderType,
+    String? idempotencyKey,
+    String? gatewayIntentId,
+    String? approvalCode,
+    String? rrn,
+    String? maskedPan,
+    String? cardTokenHash,
+  }) async {
+    final wallMs = clock.serverSyncedMs;
+    final orderId = CartOrderBuilder.formatHeldOrderId(epochMs: wallMs, sequence: orderCounter);
+    orderCounter += 1;
+    lastOrderId = orderId;
+    lastPaidAmountMinor = amountMinor;
+    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
+    lastBooking = pendingCartState?.activeBooking;
+    lastRailLabel = railLabel;
+    totalSalesMinor += amountMinor;
+
+    final nowMs = clock.monotonicMs;
+    final pricing = pendingCartState?.pricing;
+
+    final order = Order(
+      id: orderId,
+      receiptNumber: '#$orderId',
+      shiftId: shiftId,
+      operatorId: operatorId,
+      subtotalMinor: pricing?.subtotalMinor ?? Money(amountMinor),
+      discountMode: pricing?.discountMode ?? DiscountMode.none,
+      discountMinor: pricing?.discountMinor ?? Money.zero,
+      netTaxableMinor: pricing?.netTaxableMinor ?? Money(amountMinor),
+      taxMinor: pricing?.taxMinor ?? Money.zero,
+      cashRoundingMinor: pricing?.cashRoundingMinor ?? Money.zero,
+      mdrMinor: pricing?.mdrMinor ?? Money.zero,
+      totalMinor: Money(amountMinor),
+      refundableRemainingMinor: Money(amountMinor),
+      status: OrderStatus.paid,
+      version: 1,
+      createdAtServerMs: wallMs,
+      updatedAtServerMs: wallMs,
+    );
+
+    final leg = PaymentLeg(
+      id: 'leg-$orderId-1',
+      orderId: orderId,
+      legIndex: 1,
+      idempotencyKey: idempotencyKey ?? 'idem-$orderId-$nowMs',
+      tenderType: tenderType,
+      amountMinor: Money(amountMinor),
+      fsmState: PaymentLegState.paid,
+      fsmRank: PaymentLegState.paid.rank,
+      serverEventSeq: 1,
+      gatewayIntentId: gatewayIntentId,
+      approvalCode: approvalCode,
+      maskedPan: maskedPan,
+      cardTokenHash: cardTokenHash,
+      createdAtServerMs: wallMs,
+      updatedAtServerMs: wallMs,
+    );
+
+    final cartItems = pendingCartState?.items ?? const <CartLineItem>[];
+    final items = <OrderLineItem>[
+      for (var index = 0; index < cartItems.length; index++)
+        OrderLineItem(
+          id: '$orderId-line-${index + 1}',
+          orderId: orderId,
+          catalogItemId: cartItems[index].catalogItemId,
+          sku: cartItems[index].sku,
+          name: cartItems[index].name,
+          unitPriceMinor: Money(cartItems[index].unitPriceMinor),
+          quantity: cartItems[index].quantity,
+          lineTotalMinor: Money(cartItems[index].lineTotalMinor),
+          customNote: cartItems[index].customNote,
+        ),
+    ];
+
+    await walRepository.commitOrderAndLegs(order: order, lineItems: items, legs: <PaymentLeg>[leg]);
+    lastOrder = order;
+    lastOrderItems = List<OrderLineItem>.unmodifiable(items);
+    lastApprovalCode = approvalCode;
+    lastMaskedPan = maskedPan;
+    await walRepository.appendLedgerBatch(<LedgerEntry>[
+      LedgerEntry(
+        id: 'led-$orderId-1',
+        journalBatchId: 'batch-$orderId',
+        orderId: orderId,
+        paymentLegId: leg.id,
+        accountCode: tenderType == TenderType.cash
+            ? AccountCode.cash
+            : AccountCode.merchantClearing,
+        debitMinor: Money(amountMinor),
+        creditMinor: Money.zero,
+        entryType: LedgerEntryType.capture,
+        entryHash: 'hash-$orderId-1',
+        createdAtServerMs: wallMs,
+      ),
+      LedgerEntry(
+        id: 'led-$orderId-2',
+        journalBatchId: 'batch-$orderId',
+        orderId: orderId,
+        paymentLegId: leg.id,
+        accountCode: AccountCode.grossSales,
+        debitMinor: Money.zero,
+        creditMinor: Money(amountMinor),
+        entryType: LedgerEntryType.capture,
+        entryHash: 'hash-$orderId-2',
+        createdAtServerMs: wallMs,
+      ),
+    ]);
+
+    recordedHistory.insert(
+      0,
+      TransactionHistoryEntry(
+        orderId: orderId,
+        rrn: rrn ?? gatewayIntentId ?? '-',
+        authCode: approvalCode ?? '-',
+        maskedPan: maskedPan ?? '-',
+        railLabel: railLabel,
+        statusLabel: 'Settled',
+        amountMinor: amountMinor,
+        timestampLabel: 'Just now',
+      ),
+    );
+    pendingCartState = null;
+    notifyListeners();
+  }
+
+  void recordCompletedSaga({
+    required Order order,
+    required List<PaymentLeg> legs,
+    required String railLabel,
+  }) {
+    final displayOrderId = peekNextOrderId();
+    orderCounter += 1;
+    lastOrderId = displayOrderId;
+    lastPaidAmountMinor = order.totalMinor.minor;
+    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
+    lastBooking = pendingCartState?.activeBooking;
+    lastRailLabel = railLabel;
+    totalSalesMinor += order.totalMinor.minor;
+
+    String? firstApproval;
+    String? firstPan;
+    String? firstIntent;
+    for (final leg in legs) {
+      firstApproval ??= leg.approvalCode;
+      firstPan ??= leg.maskedPan;
+      firstIntent ??= leg.gatewayIntentId;
+    }
+
+    final cartItems = pendingCartState?.items ?? const <CartLineItem>[];
+    lastOrder = order;
+    lastOrderItems = List<OrderLineItem>.unmodifiable(<OrderLineItem>[
+      for (var index = 0; index < cartItems.length; index++)
+        OrderLineItem(
+          id: '$displayOrderId-line-${index + 1}',
+          orderId: displayOrderId,
+          catalogItemId: cartItems[index].catalogItemId,
+          sku: cartItems[index].sku,
+          name: cartItems[index].name,
+          unitPriceMinor: Money(cartItems[index].unitPriceMinor),
+          quantity: cartItems[index].quantity,
+          lineTotalMinor: Money(cartItems[index].lineTotalMinor),
+          customNote: cartItems[index].customNote,
+        ),
+    ]);
+    lastApprovalCode = firstApproval;
+    lastMaskedPan = firstPan;
+
+    recordedHistory.insert(
+      0,
+      TransactionHistoryEntry(
+        orderId: displayOrderId,
+        rrn: firstIntent ?? '-',
+        authCode: firstApproval ?? '-',
+        maskedPan: firstPan ?? '-',
+        railLabel: railLabel,
+        statusLabel: 'Settled',
+        amountMinor: order.totalMinor.minor,
+        timestampLabel: 'Just now',
+      ),
+    );
+    pendingCartState = null;
+    notifyListeners();
+  }
+}

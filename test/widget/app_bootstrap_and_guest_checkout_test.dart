@@ -8,8 +8,8 @@ import 'package:get_it/get_it.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
@@ -217,7 +217,7 @@ void main() {
     await registerStagingDependencies(locator: sl, databaseOverride: db);
 
     final router = createPosRouter(
-      navGuard: sl<SingleFlightNavGuard>(),
+      navGuard: sl<PaymentNavGuard>(),
       environmentLabel: 'STAGING',
       chaosEnabled: true,
       locator: sl,

@@ -6,7 +6,7 @@ import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/contracts/pos_capability.dart';
 import 'package:pos/core/di/hardware_profile.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -109,5 +109,5 @@ void registerSharedDependencies(
     ..registerSingleton<HeldOrderRepositoryPort>(HeldOrderDao(database))
     ..registerSingleton<IdempotencyGuard>(IdempotencyGuard(clock: clock))
     ..registerSingleton<LedgerJournalEngine>(const LedgerJournalEngine())
-    ..registerSingleton<SingleFlightNavGuard>(SingleFlightNavGuard());
+    ..registerSingleton<PaymentNavGuard>(PaymentNavGuard());
 }

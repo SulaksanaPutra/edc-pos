@@ -191,7 +191,7 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   deterministic screenshot coverage and manifest bijection across
   `tools/screenshots.sh`, `tools/screenshot_manifest.txt`,
   `test/qa_screenshot_capture_test.dart`, all presentation surface files, and
-  every `SupervisorElevationModal` call-site title in `app_route_hosts.dart`.
+  every `SupervisorElevationModal` call-site title in `lib/core/routing/`.
 - **UI-17** (`verifications/tier1/ui/verify_modal_barrier_dismissible.dart`):
   Bans `barrierDismissible: true`/`!isBlocking`,
   `isDismissible: true`/`!isBlocking`, `enableDrag: true`/`!isBlocking`, and

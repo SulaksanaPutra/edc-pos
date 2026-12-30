@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
@@ -25,7 +25,7 @@ const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS', 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final sl = await registerStagingDependencies(deferInitialSync: true);
-  final navGuard = sl<SingleFlightNavGuard>();
+  final navGuard = sl<PaymentNavGuard>();
   final masterDataSync = sl<MasterDataSyncPort>();
   final router = createPosRouter(
     navGuard: navGuard,

@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/di/production_di_registrar.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
@@ -21,7 +21,7 @@ Future<void> main() async {
   final sl = await registerProductionDependencies(deferInitialSync: true);
   final masterDataSync = sl<MasterDataSyncPort>();
   final router = createPosRouter(
-    navGuard: sl<SingleFlightNavGuard>(),
+    navGuard: sl<PaymentNavGuard>(),
     environmentLabel: 'PRODUCTION',
     chaosEnabled: false,
     initialLocation: Routes.register,

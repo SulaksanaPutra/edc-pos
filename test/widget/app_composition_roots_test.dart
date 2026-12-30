@@ -15,10 +15,10 @@ import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:pos/core/di/production_di_registrar.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
-import 'package:pos/core/routing/route_shell_screen.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
+import 'package:pos/core/routing/route_fallback_screen.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
@@ -70,12 +70,12 @@ void main() {
           final db = PosDatabase(NativeDatabase.memory());
           addTearDown(db.close);
           await registerStagingDependencies(locator: sl, databaseOverride: db);
-          final navGuard = sl<SingleFlightNavGuard>();
+          final navGuard = sl<PaymentNavGuard>();
           final router = createPosRouter(
             navGuard: navGuard,
             environmentLabel: 'STAGING',
             chaosEnabled: true,
-            chaosRouteBuilder: (context) => RouteShellScreen(
+            chaosRouteBuilder: (context) => RouteFallbackScreen(
               routePath: Routes.chaos,
               title: 'Chaos Console',
               subtitle: 'Staging-only fault injection and telemetry route slot.',
@@ -154,7 +154,7 @@ void main() {
           addTearDown(db.close);
           await registerProductionDependencies(locator: sl, databaseOverride: db);
           final router = createPosRouter(
-            navGuard: sl<SingleFlightNavGuard>(),
+            navGuard: sl<PaymentNavGuard>(),
             environmentLabel: 'PRODUCTION',
             chaosEnabled: false,
           );

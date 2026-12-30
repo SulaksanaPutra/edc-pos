@@ -26,8 +26,8 @@ enum ActivePaymentPhase {
   };
 }
 
-class SingleFlightNavGuard extends ChangeNotifier {
-  SingleFlightNavGuard({ActivePaymentPhase initialPhase = ActivePaymentPhase.idle})
+class PaymentNavGuard extends ChangeNotifier {
+  PaymentNavGuard({ActivePaymentPhase initialPhase = ActivePaymentPhase.idle})
     : _phase = initialPhase;
 
   ActivePaymentPhase _phase;

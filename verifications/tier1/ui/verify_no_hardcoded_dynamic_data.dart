@@ -106,7 +106,8 @@ void main(List<String> args) {
         );
       }
 
-      if (rel != 'lib/core/routing/app_route_hosts.dart') {
+      if (rel != 'lib/core/routing/app_route_hosts.dart' &&
+          !rel.startsWith('lib/core/routing/hosts/')) {
         for (final m in domainEntityCtorRx.allMatches(clean)) {
           violations.add(
             GateViolation(

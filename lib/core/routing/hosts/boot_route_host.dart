@@ -1,0 +1,175 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/ui/overlays/pos_toast.dart';
+import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
+import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
+
+class BootRouteHost extends StatefulWidget {
+  const BootRouteHost({required this.locator, required this.coordinator, super.key});
+
+  final GetIt locator;
+  final AppRouteCoordinator coordinator;
+
+  @override
+  State<BootRouteHost> createState() => _BootRouteHostState();
+}
+
+class _BootRouteHostState extends State<BootRouteHost> {
+  late final OpenShiftBloc _openShiftBloc;
+  StreamSubscription<SyncResult>? _syncSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _openShiftBloc = OpenShiftBloc(
+      walRepository: widget.locator<WalRepositoryPort>(),
+      attestationPort: widget.locator<AttestationPort>(),
+      dualClock: widget.locator<DualClock>(),
+      initialIdentity: const OpenShiftTerminalIdentity(
+        storeName: '',
+        branchCode: '',
+        terminalId: '',
+      ),
+      nextBatchNumber: widget.coordinator.nextBatchNumber,
+      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
+          ? widget.locator<PinHashVerifier>()
+          : null,
+    );
+    _openShiftBloc.add(const OpenShiftInitialized());
+    if (widget.locator.isRegistered<MasterDataSyncPort>()) {
+      _syncSubscription = widget.locator<MasterDataSyncPort>().dataChangedStream.listen((_) {
+        if (mounted && !_openShiftBloc.isClosed) {
+          _openShiftBloc.add(const OpenShiftInitialized());
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_syncSubscription?.cancel());
+    unawaited(_openShiftBloc.close());
+    super.dispose();
+  }
+
+  Future<void> _enterGuestSelfCheckout(BuildContext context) async {
+    try {
+      final wal = widget.locator<WalRepositoryPort>();
+      final clock = widget.locator<DualClock>();
+      final masterDataSync = widget.locator.isRegistered<MasterDataSyncPort>()
+          ? widget.locator<MasterDataSyncPort>()
+          : null;
+
+      final config = masterDataSync != null
+          ? await masterDataSync.ensureGuestSelfCheckoutReady()
+          : await wal.getTerminalConfig();
+      final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
+      if (config == null || guestOperator == null) {
+        if (context.mounted) {
+          PosToast.show(
+            context,
+            message: 'Terminal is not provisioned for self-checkout yet.',
+            tone: PosToastTone.warning,
+          );
+        }
+        return;
+      }
+
+      final existingShift = await wal.getActiveShift();
+      final ShiftSession shift;
+      if (existingShift != null && existingShift.status != ShiftStatus.closed) {
+        shift = existingShift;
+      } else {
+        final nowWallMs = clock.serverSyncedMs;
+        final nowMonoMs = clock.monotonicMs;
+        shift = ShiftSession(
+          id: 'guest-shift-$nowMonoMs',
+          terminalId: config.terminalId,
+          batchNumber: widget.coordinator.nextBatchNumber,
+          batchStatus: BatchStatus.open,
+          ownerOperatorId: guestOperator.id,
+          activeOperatorId: guestOperator.id,
+          openingFloatMinor: Money.zero,
+          status: ShiftStatus.open,
+          openedAtServerMs: nowWallMs,
+          openedAtMonotonicMs: nowMonoMs,
+        );
+        await wal.saveShiftSession(shift);
+      }
+
+      widget.coordinator
+        ..isGuestSelfCheckout = true
+        ..activeShift = shift
+        ..activeOperator = guestOperator
+        ..terminalConfig = config;
+
+      if (context.mounted) {
+        context.go(Routes.register);
+      }
+    } on Object {
+      if (context.mounted) {
+        PosToast.show(
+          context,
+          message: 'Could not open self-checkout. Please try again.',
+          tone: PosToastTone.warning,
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<OpenShiftBloc>.value(
+      value: _openShiftBloc,
+      child: OpenShiftScreen(
+        onOpenTerminalHealth: () =>
+            unawaited(showTerminalHealthSheet(context, widget.locator, widget.coordinator)),
+        onGuestSelfCheckout: () => unawaited(_enterGuestSelfCheckout(context)),
+        onScanOperatorBadge: (scanContext) async {
+          final operators = await widget.locator<WalRepositoryPort>().getActiveOperators();
+          if (!scanContext.mounted) {
+            return null;
+          }
+          final result = await BarcodeAndQrScannerModal.show(
+            context: scanContext,
+            mode: ScannerMode.operatorBadgeScan,
+            operators: operators,
+            onScanResult: (res) => Navigator.of(scanContext).pop(res),
+            onClose: () => Navigator.of(scanContext).pop(),
+          );
+          return result?.rawPayload;
+        },
+        onAuthenticated: (shift) async {
+          widget.coordinator
+            ..isGuestSelfCheckout = false
+            ..activeShift = shift;
+          final wal = widget.locator<WalRepositoryPort>();
+          widget.coordinator.terminalConfig = await wal.getTerminalConfig();
+          final operators = await wal.getActiveOperators();
+          widget.coordinator.activeOperator = operators
+              .where((op) => op.id == shift.activeOperatorId)
+              .firstOrNull;
+          if (context.mounted) {
+            context.go(Routes.register);
+          }
+        },
+      ),
+    );
+  }
+}

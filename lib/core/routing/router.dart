@@ -1,16 +1,21 @@
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pos/core/routing/app_route_hosts.dart';
-import 'package:pos/core/routing/route_shell_screen.dart';
+import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/boot_route_host.dart';
+import 'package:pos/core/routing/hosts/payment_route_host.dart';
+import 'package:pos/core/routing/hosts/receipt_route_host.dart';
+import 'package:pos/core/routing/hosts/register_route_host.dart';
+import 'package:pos/core/routing/hosts/supervisor_route_host.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
+import 'package:pos/core/routing/route_fallback_screen.dart';
 import 'package:pos/core/routing/routes.dart';
-import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 GoRouter createPosRouter({
-  required SingleFlightNavGuard navGuard,
+  required PaymentNavGuard navGuard,
   required String environmentLabel,
   required bool chaosEnabled,
   String initialLocation = Routes.boot,
@@ -33,7 +38,7 @@ GoRouter createPosRouter({
       path: Routes.boot,
       builder: (context, state) => locator != null
           ? BootRouteHost(locator: locator, coordinator: coordinator)
-          : RouteShellScreen(
+          : RouteFallbackScreen(
               routePath: Routes.boot,
               title: 'Pre-Flight Boot',
               subtitle: 'Terminal integrity, dual clock, and WAL recovery bootstrap.',
@@ -50,7 +55,7 @@ GoRouter createPosRouter({
               coordinator: coordinator,
               chaosEnabled: chaosEnabled,
             )
-          : RouteShellScreen(
+          : RouteFallbackScreen(
               routePath: Routes.register,
               title: 'Register',
               subtitle: 'Catalog selection, cart management, and checkout launcher.',
@@ -63,7 +68,7 @@ GoRouter createPosRouter({
       path: Routes.payment,
       builder: (context, state) => locator != null
           ? PaymentRouteHost(locator: locator, coordinator: coordinator)
-          : RouteShellScreen(
+          : RouteFallbackScreen(
               routePath: Routes.payment,
               title: 'Payment',
               subtitle: 'Single-flight guarded payment leg orchestration.',
@@ -76,7 +81,7 @@ GoRouter createPosRouter({
       path: Routes.receipt,
       builder: (context, state) => locator != null
           ? ReceiptRouteHost(locator: locator, coordinator: coordinator)
-          : RouteShellScreen(
+          : RouteFallbackScreen(
               routePath: Routes.receipt,
               title: 'Receipt',
               subtitle: 'Verified receipt summary, reprint, and offline queue status.',
@@ -89,7 +94,7 @@ GoRouter createPosRouter({
       path: Routes.supervisor,
       builder: (context, state) => locator != null
           ? SupervisorRouteHost(locator: locator, coordinator: coordinator)
-          : RouteShellScreen(
+          : RouteFallbackScreen(
               routePath: Routes.supervisor,
               title: 'Supervisor Console',
               subtitle: 'Shift sessions, exceptions, and end-of-day reconciliation.',
@@ -111,7 +116,7 @@ GoRouter createPosRouter({
     refreshListenable: navGuard,
     redirect: navGuard.redirect,
     routes: routes,
-    errorBuilder: (context, state) => RouteShellScreen(
+    errorBuilder: (context, state) => RouteFallbackScreen(
       routePath: state.uri.toString(),
       title: 'Route Not Available',
       subtitle: 'The requested route is not registered in this build flavor.',
