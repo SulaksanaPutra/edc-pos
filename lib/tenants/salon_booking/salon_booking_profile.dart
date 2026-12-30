@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/capabilities/register_header_action_capability.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/tenants/pos_tenant_profile.dart';
+import 'package:pos/tenants/salon_booking/custom/salon_appointment_lookup_capability.dart';
 
 final class SalonBookingProfile {
   const SalonBookingProfile._();
@@ -44,7 +46,10 @@ final class SalonBookingProfile {
       paymentModalTitle: 'Settle Service Ticket',
       selfCheckoutWelcomeSubtitle: 'Tap a treatment or service to begin your visit',
     ),
-    enabledRegisterCapabilities: const <String>['booking_lookup', 'coupon_redeem'],
+    enabledRegisterCapabilities: const <String>['salon_appointment_lookup', 'coupon_redeem'],
+    registerHeaderActionOverrides: const <String, RegisterHeaderActionCapability>{
+      'salon_appointment_lookup': SalonAppointmentLookupCapability(),
+    },
     enabledPaymentRails: const <String>['rail_qris', 'rail_edc_card'],
     allowSplitPayment: false,
   );

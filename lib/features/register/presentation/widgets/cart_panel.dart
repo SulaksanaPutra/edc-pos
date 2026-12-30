@@ -21,19 +21,19 @@ import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.d
 
 class CartPanel extends StatelessWidget {
   const CartPanel({
-    required this.onHoldOrder,
     required this.onSplitPayment,
     required this.onCharge,
     super.key,
     this.accessMode = AccessMode.cashierAdmin,
     this.policy,
     this.orderNumber = '',
+    this.onHoldOrder,
     this.onOpenHeldOrders,
     this.onOpenCouponModal,
     this.onTaxInfoPressed,
     this.cartHeaderActionWidgets,
     this.cartAddonWidgets,
-    this.showCouponBar = true,
+    this.cartFooterActionWidgets,
     this.allowSplitPayment,
   });
 
@@ -45,9 +45,9 @@ class CartPanel extends StatelessWidget {
   final VoidCallback? onTaxInfoPressed;
   final List<Widget>? cartHeaderActionWidgets;
   final List<Widget>? cartAddonWidgets;
-  final bool showCouponBar;
+  final List<Widget>? cartFooterActionWidgets;
   final bool? allowSplitPayment;
-  final VoidCallback onHoldOrder;
+  final VoidCallback? onHoldOrder;
   final VoidCallback onSplitPayment;
   final VoidCallback onCharge;
 
@@ -113,7 +113,7 @@ class CartPanel extends StatelessWidget {
                   isCompact: isCompact,
                   policy: resolvedPolicy,
                   cartAddonWidgets: cartAddonWidgets,
-                  showCouponBar: showCouponBar,
+                  cartFooterActionWidgets: cartFooterActionWidgets,
                   allowSplitPayment: allowSplitPayment,
                   onOpenCouponModal:
                       onOpenCouponModal ??

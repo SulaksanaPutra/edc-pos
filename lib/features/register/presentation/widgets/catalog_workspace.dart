@@ -11,6 +11,7 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/features/register/application/register_workspace_mode.dart';
+import 'package:pos/features/register/application/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
@@ -23,8 +24,8 @@ class CatalogWorkspace extends StatefulWidget {
     required this.onProductSelected,
     super.key,
     this.onScanBarcode,
-    this.onOpenBookingLookup,
     this.headerActionWidgets = const <Widget>[],
+    this.extraWorkspaceTabs,
     this.canUseCustomKeypad = true,
     this.searchHint = 'Search items or SKU',
     this.cartQuantitiesBySku = const <String, int>{},
@@ -35,8 +36,8 @@ class CatalogWorkspace extends StatefulWidget {
   final ValueChanged<RegisterWorkspaceMode> onModeChanged;
   final ValueChanged<CatalogItem> onProductSelected;
   final VoidCallback? onScanBarcode;
-  final VoidCallback? onOpenBookingLookup;
   final List<Widget> headerActionWidgets;
+  final List<RegisterWorkspaceTabItem>? extraWorkspaceTabs;
   final bool canUseCustomKeypad;
   final String searchHint;
   final Map<String, int> cartQuantitiesBySku;
@@ -47,11 +48,15 @@ class CatalogWorkspace extends StatefulWidget {
 }
 
 class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
+  static const String _catalogTabId = '__catalog__';
+
   final TextEditingController _searchController = TextEditingController();
+  final ValueNotifier<String> _selectedTabIdNotifier = ValueNotifier<String>(_catalogTabId);
 
   @override
   void dispose() {
     _searchController.dispose();
+    _selectedTabIdNotifier.dispose();
     super.dispose();
   }
 
@@ -60,175 +65,195 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
     bloc.add(const CatalogSearchChanged(''));
   }
 
+  RegisterWorkspaceTabItem? _findActiveTab(
+    List<RegisterWorkspaceTabItem>? extraTabs,
+    String selectedId,
+  ) {
+    if (extraTabs == null) {
+      return null;
+    }
+    for (final tab in extraTabs) {
+      if (tab.id == selectedId) {
+        return tab;
+      }
+    }
+    return null;
+  }
+
+  Widget _buildTabSwitcher(
+    PosCopy copy,
+    List<RegisterWorkspaceTabItem>? extraTabs,
+    String activeTabId,
+  ) {
+    if (extraTabs != null) {
+      return PosSegmentedControl<String>(
+        key: const ValueKey<String>('pos-workspace-mode-switch'),
+        selectedValue: activeTabId,
+        size: SegmentedSize.cashier,
+        options: <SegmentOption<String>>[
+          SegmentOption<String>(value: _catalogTabId, label: copy.catalogTabLabel),
+          for (final tab in extraTabs) SegmentOption<String>(value: tab.id, label: tab.label),
+        ],
+        onChanged: (next) => _selectedTabIdNotifier.value = next,
+      );
+    }
+
+    return PosSegmentedControl<RegisterWorkspaceMode>(
+      key: const ValueKey<String>('pos-workspace-mode-switch'),
+      selectedValue: widget.mode,
+      size: SegmentedSize.cashier,
+      options: <SegmentOption<RegisterWorkspaceMode>>[
+        SegmentOption<RegisterWorkspaceMode>(
+          value: RegisterWorkspaceMode.catalog,
+          label: copy.catalogTabLabel,
+        ),
+        SegmentOption<RegisterWorkspaceMode>(
+          value: RegisterWorkspaceMode.keypad,
+          label: copy.keypadTabLabel,
+        ),
+      ],
+      onChanged: widget.onModeChanged,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final copy = context.posCopy;
     final catalogBloc = context.read<CatalogBloc>();
+    final extraTabs = widget.extraWorkspaceTabs;
+    final showTabSwitcher = extraTabs != null ? extraTabs.isNotEmpty : widget.canUseCustomKeypad;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
+    return ValueListenableBuilder<String>(
+      valueListenable: _selectedTabIdNotifier,
+      builder: (context, selectedTabId, _) {
+        final activeExtraTab = _findActiveTab(extraTabs, selectedTabId);
+        final activeTabId = activeExtraTab?.id ?? _catalogTabId;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Expanded(
-              child: PosSearchField(
-                key: const ValueKey<String>('pos-catalog-search'),
-                controller: _searchController,
-                hintText: widget.searchHint,
-                onChanged: (value) => catalogBloc.add(CatalogSearchChanged(value)),
-                onClear: () => _clearSearch(catalogBloc),
-                onScanTap: widget.onScanBarcode,
-              ),
-            ),
-            if (widget.headerActionWidgets.isNotEmpty)
-              for (final action in widget.headerActionWidgets) ...<Widget>[
-                const SizedBox(width: Spacing.sm),
-                action,
-              ]
-            else if (widget.onOpenBookingLookup != null) ...<Widget>[
-              const SizedBox(width: Spacing.sm),
-              PosSecondaryButton(
-                key: const ValueKey<String>('pos-booking-lookup-btn'),
-                label: copy.bookingNoun,
-                leadingIcon: LucideIcons.qrCode,
-                onPressed: widget.onOpenBookingLookup,
-              ),
-            ],
-            if (isTablet && widget.canUseCustomKeypad) ...<Widget>[
-              const SizedBox(width: Spacing.md),
-              SizedBox(
-                width: 240,
-                child: PosSegmentedControl<RegisterWorkspaceMode>(
-                  key: const ValueKey<String>('pos-workspace-mode-switch'),
-                  selectedValue: widget.mode,
-                  size: SegmentedSize.cashier,
-                  options: <SegmentOption<RegisterWorkspaceMode>>[
-                    SegmentOption<RegisterWorkspaceMode>(
-                      value: RegisterWorkspaceMode.catalog,
-                      label: copy.catalogTabLabel,
-                    ),
-                    SegmentOption<RegisterWorkspaceMode>(
-                      value: RegisterWorkspaceMode.keypad,
-                      label: copy.keypadTabLabel,
-                    ),
-                  ],
-                  onChanged: widget.onModeChanged,
-                ),
-              ),
-            ],
-          ],
-        ),
-        if (!isTablet && widget.canUseCustomKeypad) ...<Widget>[
-          const SizedBox(height: Spacing.sm),
-          PosSegmentedControl<RegisterWorkspaceMode>(
-            key: const ValueKey<String>('pos-workspace-mode-switch'),
-            selectedValue: widget.mode,
-            size: SegmentedSize.cashier,
-            options: <SegmentOption<RegisterWorkspaceMode>>[
-              SegmentOption<RegisterWorkspaceMode>(
-                value: RegisterWorkspaceMode.catalog,
-                label: copy.catalogTabLabel,
-              ),
-              SegmentOption<RegisterWorkspaceMode>(
-                value: RegisterWorkspaceMode.keypad,
-                label: copy.keypadTabLabel,
-              ),
-            ],
-            onChanged: widget.onModeChanged,
-          ),
-        ],
-        const SizedBox(height: Spacing.sm),
-        if (widget.mode == RegisterWorkspaceMode.keypad)
-          Expanded(
-            child:
-                widget.keypadChild ??
-                const Center(
-                  child: Text(
-                    'Custom Amount Keypad',
-                    key: ValueKey<String>('pos-keypad-slot'),
-                    style: PosTypography.titleMd,
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: PosSearchField(
+                    key: const ValueKey<String>('pos-catalog-search'),
+                    controller: _searchController,
+                    hintText: widget.searchHint,
+                    onChanged: (value) => catalogBloc.add(CatalogSearchChanged(value)),
+                    onClear: () => _clearSearch(catalogBloc),
+                    onScanTap: widget.onScanBarcode,
                   ),
                 ),
-          )
-        else
-          Expanded(
-            child: BlocBuilder<CatalogBloc, CatalogState>(
-              builder: (context, state) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    if (state.categories.isNotEmpty) ...<Widget>[
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: <Widget>[
-                            PosFilterChip(
-                              key: const ValueKey<String>('pos-category-all'),
-                              label: copy.allCategoriesLabel,
-                              selected: state.selectedCategoryId == null,
-                              onSelected: (_) =>
-                                  catalogBloc.add(const CatalogCategorySelected(null)),
-                            ),
-                            for (final category in state.categories) ...<Widget>[
-                              const SizedBox(width: Spacing.xs),
-                              PosFilterChip(
-                                key: ValueKey<String>('pos-category-${category.id}'),
-                                label: category.name,
-                                selected: state.selectedCategoryId == category.id,
-                                onSelected: (_) =>
-                                    catalogBloc.add(CatalogCategorySelected(category.id)),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Spacing.md),
-                    ],
-                    Expanded(
-                      child: state.filteredItems.isEmpty
-                          ? PosEmptyState(
-                              icon: LucideIcons.searchX,
-                              title: state.searchQuery.trim().isNotEmpty
-                                  ? 'No matching items found'
-                                  : 'No catalog items available',
-                              message: state.searchQuery.trim().isNotEmpty
-                                  ? 'Try another name or SKU, or clear the search filter.'
-                                  : 'Check catalog synchronization in System Diagnostics.',
-                              action: state.searchQuery.trim().isNotEmpty
-                                  ? PosSecondaryButton(
-                                      key: const ValueKey<String>('pos-clear-search-btn'),
-                                      label: 'Clear Search',
-                                      onPressed: () => _clearSearch(catalogBloc),
-                                    )
-                                  : null,
-                            )
-                          : GridView.builder(
-                              key: const ValueKey<String>('pos-catalog-grid'),
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: isTablet ? 3 : 2,
-                                mainAxisSpacing: Spacing.md,
-                                crossAxisSpacing: Spacing.md,
-                                mainAxisExtent: 236,
-                              ),
-                              itemCount: state.filteredItems.length,
-                              itemBuilder: (context, index) {
-                                final item = state.filteredItems[index];
-                                return ProductTile(
-                                  key: ValueKey<String>('pos-product-tile-${item.sku}'),
-                                  item: item,
-                                  inCartQuantity: widget.cartQuantitiesBySku[item.sku] ?? 0,
-                                  onTap: widget.onProductSelected,
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                );
-              },
+                for (final action in widget.headerActionWidgets) ...<Widget>[
+                  const SizedBox(width: Spacing.sm),
+                  action,
+                ],
+                if (isTablet && showTabSwitcher) ...<Widget>[
+                  const SizedBox(width: Spacing.md),
+                  SizedBox(width: 240, child: _buildTabSwitcher(copy, extraTabs, activeTabId)),
+                ],
+              ],
             ),
-          ),
-      ],
+            if (!isTablet && showTabSwitcher) ...<Widget>[
+              const SizedBox(height: Spacing.sm),
+              _buildTabSwitcher(copy, extraTabs, activeTabId),
+            ],
+            const SizedBox(height: Spacing.sm),
+            if (activeExtraTab != null)
+              Expanded(child: activeExtraTab.child)
+            else if (extraTabs == null && widget.mode == RegisterWorkspaceMode.keypad)
+              Expanded(
+                child:
+                    widget.keypadChild ??
+                    const Center(
+                      child: Text(
+                        'Custom Amount Keypad',
+                        key: ValueKey<String>('pos-keypad-slot'),
+                        style: PosTypography.titleMd,
+                      ),
+                    ),
+              )
+            else
+              Expanded(
+                child: BlocBuilder<CatalogBloc, CatalogState>(
+                  builder: (context, state) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (state.categories.isNotEmpty) ...<Widget>[
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: <Widget>[
+                                PosFilterChip(
+                                  key: const ValueKey<String>('pos-category-all'),
+                                  label: copy.allCategoriesLabel,
+                                  selected: state.selectedCategoryId == null,
+                                  onSelected: (_) =>
+                                      catalogBloc.add(const CatalogCategorySelected(null)),
+                                ),
+                                for (final category in state.categories) ...<Widget>[
+                                  const SizedBox(width: Spacing.xs),
+                                  PosFilterChip(
+                                    key: ValueKey<String>('pos-category-${category.id}'),
+                                    label: category.name,
+                                    selected: state.selectedCategoryId == category.id,
+                                    onSelected: (_) =>
+                                        catalogBloc.add(CatalogCategorySelected(category.id)),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: Spacing.md),
+                        ],
+                        Expanded(
+                          child: state.filteredItems.isEmpty
+                              ? PosEmptyState(
+                                  icon: LucideIcons.searchX,
+                                  title: state.searchQuery.trim().isNotEmpty
+                                      ? 'No matching items found'
+                                      : 'No catalog items available',
+                                  message: state.searchQuery.trim().isNotEmpty
+                                      ? 'Try another name or SKU, or clear the search filter.'
+                                      : 'Check catalog synchronization in System Diagnostics.',
+                                  action: state.searchQuery.trim().isNotEmpty
+                                      ? PosSecondaryButton(
+                                          key: const ValueKey<String>('pos-clear-search-btn'),
+                                          label: 'Clear Search',
+                                          onPressed: () => _clearSearch(catalogBloc),
+                                        )
+                                      : null,
+                                )
+                              : GridView.builder(
+                                  key: const ValueKey<String>('pos-catalog-grid'),
+                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: isTablet ? 3 : 2,
+                                    mainAxisSpacing: Spacing.md,
+                                    crossAxisSpacing: Spacing.md,
+                                    mainAxisExtent: 236,
+                                  ),
+                                  itemCount: state.filteredItems.length,
+                                  itemBuilder: (context, index) {
+                                    final item = state.filteredItems[index];
+                                    return ProductTile(
+                                      key: ValueKey<String>('pos-product-tile-${item.sku}'),
+                                      item: item,
+                                      inCartQuantity: widget.cartQuantitiesBySku[item.sku] ?? 0,
+                                      onTap: widget.onProductSelected,
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

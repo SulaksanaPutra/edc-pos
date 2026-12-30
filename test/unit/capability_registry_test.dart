@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/payment_rail_capability.dart';
+import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/features/payment_execution/application/cash_rail_capability.dart';
 import 'package:pos/features/payment_execution/application/edc_card_rail_capability.dart';
 import 'package:pos/features/payment_execution/application/qris_rail_capability.dart';
@@ -45,4 +46,31 @@ void main() {
     final rails = registry.resolvePaymentRails(const <String>['missing_rail', 'rail_qris']);
     expect(rails.map((r) => r.id).toList(), <String>['rail_qris']);
   });
+
+  test('buildActiveTenantCapabilities resolves all register slots for retail_default', () {
+    final caps = buildActiveTenantCapabilities(tenantProfile: RetailDefaultProfile.profile);
+
+    expect(caps.searchActions.map((c) => c.id).toList(), <String>['sku_scanner']);
+    expect(caps.headerActions.map((c) => c.id).toList(), <String>['booking_lookup']);
+    expect(caps.workspaceTabs.map((c) => c.id).toList(), <String>['custom_keypad']);
+    expect(caps.cartHeaderActions.map((c) => c.id).toList(), <String>['held_orders']);
+    expect(caps.cartAddons.map((c) => c.id).toList(), <String>['coupon_redeem']);
+    expect(caps.cartFooterActions.map((c) => c.id).toList(), <String>['held_orders']);
+    expect(caps.allowSplitPayment, isTrue);
+  });
+
+  test(
+    'buildActiveTenantCapabilities resolves custom overrides and omits disabled slots for salon_booking',
+    () {
+      final caps = buildActiveTenantCapabilities(tenantProfile: SalonBookingProfile.profile);
+
+      expect(caps.searchActions, isEmpty);
+      expect(caps.headerActions.map((c) => c.id).toList(), <String>['salon_appointment_lookup']);
+      expect(caps.workspaceTabs, isEmpty);
+      expect(caps.cartHeaderActions, isEmpty);
+      expect(caps.cartAddons.map((c) => c.id).toList(), <String>['coupon_redeem']);
+      expect(caps.cartFooterActions, isEmpty);
+      expect(caps.allowSplitPayment, isFalse);
+    },
+  );
 }

@@ -575,6 +575,15 @@ class CartState {
       expectPass: false,
     );
     await runCase(
+      name: 'UI-15 rejects hardcoded dynamic const list with priceMinor in tenant custom plugins',
+      verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
+      files: {
+        'lib/tenants/demo/custom/demo_modal.dart':
+            'const List<dynamic> items = <dynamic>[Item(priceMinor: 1000)];\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
       name: 'UI-15 allows dynamic state rendering and PosCurrencyText in presentation widgets',
       verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
       files: {
@@ -1789,6 +1798,18 @@ class CartState {
             "import 'package:pos/core/theme/pos_palette.dart';\nimport 'package:pos/core/copy/pos_copy.dart';\n",
       },
       expectPass: true,
+    );
+    await runCase(
+      name: 'ARCH-14 rejects hasCapability branching and direct optional modal imports in routing',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/core/routing/app_route_hosts.dart':
+            "import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';\n"
+            "bool f(dynamic c) => c.hasCapability('sku_scanner');\n",
+        'lib/features/register/presentation/screens/register_screen.dart':
+            'class RegisterScreen { const RegisterScreen({this.showCouponBar = true}); final bool showCouponBar; }\n',
+      },
+      expectPass: false,
     );
 
     await runCase(

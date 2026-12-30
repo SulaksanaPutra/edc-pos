@@ -6,6 +6,14 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
+import 'package:pos/core/capabilities/cart_addon_capability.dart';
+import 'package:pos/core/capabilities/cart_footer_action_capability.dart';
+import 'package:pos/core/capabilities/cart_header_action_capability.dart';
+import 'package:pos/core/capabilities/register_capability_context.dart';
+import 'package:pos/core/capabilities/register_header_action_capability.dart';
+import 'package:pos/core/capabilities/register_search_action_capability.dart';
+import 'package:pos/core/capabilities/register_workspace_tab_capability.dart';
+import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -81,7 +89,9 @@ import 'package:pos/features/receipt_offline/application/receipt_print_formatter
 import 'package:pos/features/receipt_offline/presentation/bloc/receipt_host_bloc.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/register/application/bloc_register_cart_gateway.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
+import 'package:pos/features/register/application/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
@@ -89,15 +99,9 @@ import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_bloc.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
-import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
-import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.dart';
-import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
-import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
-import 'package:pos/features/register/presentation/widgets/hold_order_modal.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
-import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
@@ -1197,12 +1201,84 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
               ? widget.locator<ActiveTenantCapabilities>()
               : null;
-          final canScanSku = tenantCaps?.hasCapability('sku_scanner') ?? true;
-          final canLookupBooking = tenantCaps?.hasCapability('booking_lookup') ?? true;
-          final canHoldOrders = tenantCaps?.hasCapability('held_orders') ?? true;
-          final canUseCoupon = tenantCaps?.hasCapability('coupon_redeem') ?? true;
-          final canUseCustomKeypad = tenantCaps?.hasCapability('custom_keypad') ?? true;
-          final allowSplitPayment = tenantCaps?.allowSplitPayment;
+          final nextOrderNumber = widget.coordinator.peekNextOrderId(
+            clock: widget.locator<DualClock>(),
+          );
+          final capabilityContext = RegisterCapabilityContext(
+            accessMode: widget.coordinator.accessMode,
+            copy: innerContext.posCopy,
+            cartGateway: BlocRegisterCartGateway(innerContext.read<CartBloc>()),
+            isOnline: true,
+            terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
+            orderNumber: nextOrderNumber,
+            onBookingCheckInCompleted: (booking) => unawaited(_printBookingCheckInReceipt(booking)),
+            onBookingProceedToPayment: (booking) {
+              final cartBloc = innerContext.read<CartBloc>();
+              if (cartBloc.state.activeBooking?.bookingCode == booking.bookingCode) {
+                _openChoosePaymentModal(innerContext, cartBloc.state);
+                return;
+              }
+              cartBloc.add(CartBookingApplied(booking));
+              unawaited(
+                cartBloc.stream
+                    .firstWhere((state) => state.activeBooking?.bookingCode == booking.bookingCode)
+                    .then((updatedCartState) {
+                      if (!innerContext.mounted) {
+                        return;
+                      }
+                      _openChoosePaymentModal(innerContext, updatedCartState);
+                    }),
+              );
+            },
+            onOrderHeld: () {
+              widget.coordinator.orderCounter += 1;
+            },
+          );
+          RegisterSearchActionCapability? activeSearchAction;
+          for (final action
+              in tenantCaps?.searchActions ?? const <RegisterSearchActionCapability>[]) {
+            if (action.isVisible(capabilityContext)) {
+              activeSearchAction = action;
+              break;
+            }
+          }
+          final headerActions = <Widget>[
+            for (final action
+                in tenantCaps?.headerActions ?? const <RegisterHeaderActionCapability>[])
+              if (action.isVisible(capabilityContext))
+                PosSecondaryButton(
+                  key: action.buttonKey,
+                  label: action.label(capabilityContext),
+                  leadingIcon: action.icon,
+                  onPressed: () => action.onTrigger(innerContext, capabilityContext),
+                ),
+          ];
+          final workspaceTabs = <RegisterWorkspaceTabItem>[
+            for (final tab in tenantCaps?.workspaceTabs ?? const <RegisterWorkspaceTabCapability>[])
+              if (tab.isVisible(capabilityContext))
+                RegisterWorkspaceTabItem(
+                  id: tab.id,
+                  label: tab.label(capabilityContext),
+                  child: tab.buildWorkspace(innerContext, capabilityContext),
+                ),
+          ];
+          final cartHeaderActions = <Widget>[
+            for (final action
+                in tenantCaps?.cartHeaderActions ?? const <CartHeaderActionCapability>[])
+              if (action.isVisible(capabilityContext))
+                action.buildTrigger(innerContext, capabilityContext),
+          ];
+          final cartAddons = <Widget>[
+            for (final addon in tenantCaps?.cartAddons ?? const <CartAddonCapability>[])
+              if (addon.isVisible(capabilityContext))
+                addon.buildAddon(innerContext, capabilityContext),
+          ];
+          final cartFooterActions = <Widget>[
+            for (final action
+                in tenantCaps?.cartFooterActions ?? const <CartFooterActionCapability>[])
+              if (action.isVisible(capabilityContext))
+                action.buildAction(innerContext, capabilityContext),
+          ];
           return RegisterScreen(
             accessMode: widget.coordinator.accessMode,
             storeName: _storeName,
@@ -1210,13 +1286,15 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             cashierShortName: isGuest
                 ? 'Guest'
                 : (widget.coordinator.activeOperator?.shortName ?? '-'),
-            orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
+            orderNumber: nextOrderNumber,
             exceptionCount: _exceptionCount,
             offlineQueuedCount: _offlineCount,
-            showCouponBar: canUseCoupon,
-            allowHoldOrders: canHoldOrders,
-            allowCustomKeypad: canUseCustomKeypad,
-            allowSplitPayment: allowSplitPayment,
+            headerActionWidgets: headerActions,
+            extraWorkspaceTabs: workspaceTabs,
+            cartHeaderActionWidgets: cartHeaderActions,
+            cartAddonWidgets: cartAddons,
+            cartFooterActionWidgets: cartFooterActions,
+            allowSplitPayment: tenantCaps?.allowSplitPayment,
             onRequestAssistance: () => unawaited(_openAssistanceModal(innerContext)),
             onStaffLogin: () => unawaited(_openStaffOverrideUnlock(innerContext)),
             onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
@@ -1246,63 +1324,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             onPrinterStatusTap: () => unawaited(
               _showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
             ),
-            onScanBarcode: canScanSku
-                ? () => unawaited(
-                    SkuScannerModal.show(
-                      context: innerContext,
-                      catalogBloc: innerContext.read<CatalogBloc>(),
-                      cartBloc: innerContext.read<CartBloc>(),
-                    ),
-                  )
+            onScanBarcode: activeSearchAction != null
+                ? () => activeSearchAction!.onTrigger(innerContext, capabilityContext)
                 : null,
-            onOpenBookingLookup: canLookupBooking && widget.locator.isRegistered<BookingPort>()
-                ? () {
-                    final bookingPort = widget.locator<BookingPort>();
-                    unawaited(
-                      BookingLookupModal.show(
-                        context: innerContext,
-                        bookingPort: bookingPort,
-                        terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
-                        onCheckInCompleted: (booking) =>
-                            unawaited(_printBookingCheckInReceipt(booking)),
-                        onProceedToPayment: (booking) {
-                          final cartBloc = innerContext.read<CartBloc>();
-                          if (cartBloc.state.activeBooking?.bookingCode == booking.bookingCode) {
-                            _openChoosePaymentModal(innerContext, cartBloc.state);
-                            return;
-                          }
-                          cartBloc.add(CartBookingApplied(booking));
-                          unawaited(
-                            cartBloc.stream
-                                .firstWhere(
-                                  (state) =>
-                                      state.activeBooking?.bookingCode == booking.bookingCode,
-                                )
-                                .then((updatedCartState) {
-                                  if (!innerContext.mounted) {
-                                    return;
-                                  }
-                                  _openChoosePaymentModal(innerContext, updatedCartState);
-                                }),
-                          );
-                        },
-                      ),
-                    );
-                  }
-                : null,
-            onOpenHeldOrders: () => unawaited(
-              HeldOrdersDrawer.show(context: innerContext, cartBloc: innerContext.read<CartBloc>()),
-            ),
-            onOpenCouponModal: () => unawaited(
-              CouponRedeemModal.show(
-                context: innerContext,
-                cartBloc: innerContext.read<CartBloc>(),
-                couponPort: widget.locator.isRegistered<CouponPort>()
-                    ? widget.locator<CouponPort>()
-                    : null,
-                terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
-              ),
-            ),
             onTaxInfoPressed: () => unawaited(
               CalculationDetailsPopover.show(
                 context: innerContext,
@@ -1310,17 +1334,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 cartBloc: innerContext.read<CartBloc>(),
               ),
             ),
-            onHoldOrder: () => unawaited(
-              HoldOrderModal.show(
-                context: innerContext,
-                cartBloc: innerContext.read<CartBloc>(),
-                orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
-                onConfirmed: () {
-                  widget.coordinator.orderCounter += 1;
-                },
-              ),
-            ),
-            keypadChild: const CustomAmountKeypadPane(),
             onSplitPayment: () {
               final cartState = innerContext.read<CartBloc>().state;
               widget.coordinator.setPendingCart(cartState, TenderType.edcCard, isSplit: true);

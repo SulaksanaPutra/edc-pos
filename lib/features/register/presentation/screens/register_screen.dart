@@ -12,6 +12,7 @@ import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/application/register_mode_policy.dart';
 import 'package:pos/features/register/application/register_workspace_mode.dart';
+import 'package:pos/features/register/application/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
@@ -24,7 +25,6 @@ class RegisterScreen extends StatefulWidget {
     required this.storeName,
     required this.registerLabel,
     required this.cashierShortName,
-    required this.onHoldOrder,
     required this.onSplitPayment,
     required this.onCharge,
     super.key,
@@ -49,18 +49,17 @@ class RegisterScreen extends StatefulWidget {
     this.onEdcStatusTap,
     this.onPrinterStatusTap,
     this.onScanBarcode,
-    this.onOpenBookingLookup,
+    this.onHoldOrder,
     this.onOpenHeldOrders,
     this.onOpenCouponModal,
     this.onTaxInfoPressed,
     this.keypadChild,
     this.headerActionWidgets = const <Widget>[],
+    this.extraWorkspaceTabs,
     this.cartHeaderActionWidgets,
     this.cartAddonWidgets,
-    this.showCouponBar = true,
+    this.cartFooterActionWidgets,
     this.allowSplitPayment,
-    this.allowCustomKeypad = true,
-    this.allowHoldOrders = true,
   });
 
   final String storeName;
@@ -87,21 +86,19 @@ class RegisterScreen extends StatefulWidget {
   final VoidCallback? onEdcStatusTap;
   final VoidCallback? onPrinterStatusTap;
   final VoidCallback? onScanBarcode;
-  final VoidCallback? onOpenBookingLookup;
+  final VoidCallback? onHoldOrder;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback? onOpenCouponModal;
   final VoidCallback? onTaxInfoPressed;
-  final VoidCallback onHoldOrder;
   final VoidCallback onSplitPayment;
   final VoidCallback onCharge;
   final Widget? keypadChild;
   final List<Widget> headerActionWidgets;
+  final List<RegisterWorkspaceTabItem>? extraWorkspaceTabs;
   final List<Widget>? cartHeaderActionWidgets;
   final List<Widget>? cartAddonWidgets;
-  final bool showCouponBar;
+  final List<Widget>? cartFooterActionWidgets;
   final bool? allowSplitPayment;
-  final bool allowCustomKeypad;
-  final bool allowHoldOrders;
 
   @override
   State<RegisterScreen> createState() => _PosRegisterScreenState();
@@ -122,9 +119,9 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
     final base = RegisterModePolicy.fromAccessMode(widget.accessMode, copy: context.posCopy);
     return RegisterModePolicy(
       showOrderNumber: base.showOrderNumber,
-      canHoldOrders: base.canHoldOrders && widget.allowHoldOrders,
+      canHoldOrders: base.canHoldOrders,
       canSplitPayment: widget.allowSplitPayment ?? base.canSplitPayment,
-      canUseCustomKeypad: base.canUseCustomKeypad && widget.allowCustomKeypad,
+      canUseCustomKeypad: base.canUseCustomKeypad,
       canViewTaxBreakdown: base.canViewTaxBreakdown,
       cartTitle: base.cartTitle,
       clearCartLabel: base.clearCartLabel,
@@ -151,7 +148,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
             orderNumber: widget.orderNumber,
             cartHeaderActionWidgets: widget.cartHeaderActionWidgets,
             cartAddonWidgets: widget.cartAddonWidgets,
-            showCouponBar: widget.showCouponBar,
+            cartFooterActionWidgets: widget.cartFooterActionWidgets,
             allowSplitPayment: widget.allowSplitPayment,
             onOpenHeldOrders: widget.onOpenHeldOrders,
             onOpenCouponModal: widget.onOpenCouponModal,
@@ -214,8 +211,8 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
               onModeChanged: (next) => _modeNotifier.value = next,
               onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
               onScanBarcode: widget.onScanBarcode,
-              onOpenBookingLookup: widget.onOpenBookingLookup,
               headerActionWidgets: widget.headerActionWidgets,
+              extraWorkspaceTabs: widget.extraWorkspaceTabs,
               canUseCustomKeypad: policy.canUseCustomKeypad,
               searchHint: policy.searchHint,
               cartQuantitiesBySku: cartQuantities,
@@ -229,7 +226,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
         orderNumber: widget.orderNumber,
         cartHeaderActionWidgets: widget.cartHeaderActionWidgets,
         cartAddonWidgets: widget.cartAddonWidgets,
-        showCouponBar: widget.showCouponBar,
+        cartFooterActionWidgets: widget.cartFooterActionWidgets,
         allowSplitPayment: widget.allowSplitPayment,
         onOpenHeldOrders: widget.onOpenHeldOrders,
         onOpenCouponModal: widget.onOpenCouponModal,

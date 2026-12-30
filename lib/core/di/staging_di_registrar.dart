@@ -16,17 +16,11 @@ import 'package:pos/adapters/printer/remote_http_printer_adapter.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
-import 'package:pos/core/capabilities/capability_registry.dart';
-import 'package:pos/core/capabilities/payment_rail_capability.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
-import 'package:pos/features/payment_execution/application/cash_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/edc_card_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/qris_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/virtual_account_rail_capability.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
@@ -97,18 +91,12 @@ Future<GetIt> registerStagingDependencies({
   if (!deferInitialSync && (rawBffUrl.isNotEmpty || bffDioOverride != null)) {
     await syncAdapter.syncMasterData();
   }
-  const capabilityRegistry = CapabilityRegistry(
-    paymentRails: <String, PaymentRailCapability>{
-      'rail_edc_card': EdcCardRailCapability(),
-      'rail_qris': QrisRailCapability(),
-      'rail_virtual_account': VirtualAccountRailCapability(),
-      'rail_cash': CashRailCapability(),
-    },
-  );
-  final activeCapabilities = ActiveTenantCapabilities(
-    enabledRegisterCapabilities: tenantProfile.enabledRegisterCapabilities.toSet(),
-    enabledPaymentRails: capabilityRegistry.resolvePaymentRails(tenantProfile.enabledPaymentRails),
-    allowSplitPayment: tenantProfile.allowSplitPayment,
+  final couponAdapter = CouponBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
+  final bookingAdapter = BookingBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
+  final activeCapabilities = buildActiveTenantCapabilities(
+    tenantProfile: tenantProfile,
+    bookingPort: bookingAdapter,
+    couponPort: couponAdapter,
   );
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
@@ -116,8 +104,8 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: bffDio))
-    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffDio, sessionDio: hardwareSimDio))
-    ..registerSingleton<BookingPort>(BookingBffAdapter(dio: bffDio, sessionDio: hardwareSimDio))
+    ..registerSingleton<CouponPort>(couponAdapter)
+    ..registerSingleton<BookingPort>(bookingAdapter)
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: bffDio));
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);

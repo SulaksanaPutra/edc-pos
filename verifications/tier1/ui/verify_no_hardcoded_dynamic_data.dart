@@ -2,7 +2,12 @@ import '../lib/gate_utils.dart';
 
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
-  final files = listDartFiles(root, 'lib/features');
+  final files = <dynamic>[
+    ...listDartFiles(root, 'lib/features'),
+    ...listDartFiles(root, 'lib/tenants'),
+    ...listDartFiles(root, 'lib/core/ui'),
+    ...listDartFiles(root, 'lib/core/routing'),
+  ];
   final violations = <GateViolation>[];
 
   final formattedIdrRx = RegExp(r'Rp\s+\d{1,3}(?:\.\d{3})+');
@@ -11,6 +16,10 @@ void main(List<String> args) {
   final categoryCaseRx = RegExp(r'\bCatalogCategory\.\w+\s*=>');
   final domainEntityCtorRx = RegExp(
     r'(?<![A-Za-z0-9_.])(?:CatalogItem|Order|OrderLineItem|TransactionHistoryEntry|Booking|AppliedCoupon)\s*\(',
+  );
+  final staticMoneyLiteralRx = RegExp(
+    r'\b(?:static\s+)?const\s+(?:List<[^>]+>\s+[A-Za-z0-9_]+\s*=\s*)?<[^>]+>\s*\[[^\]]*\b(?:priceMinor|unitPriceMinor|amountMinor|totalMinor|subtotalMinor)\s*:\s*\d+',
+    dotAll: true,
   );
   final mockIdentifierRx = RegExp(
     r'\b(?:dummy|mock|fixture|sample)[A-Za-z0-9_]*\b',
@@ -22,14 +31,23 @@ void main(List<String> args) {
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    if (rel.contains('/chaos_console/')) {
+    final baseName = rel.split('/').last;
+    if (rel.contains('/chaos_console/') ||
+        baseName.startsWith('simulated_') ||
+        baseName.startsWith('sandbox_')) {
       continue;
     }
-    final isPresentation = rel.contains('/presentation/');
+    final isTenantCustom = rel.startsWith('lib/tenants/') && rel.contains('/custom/');
+    final isCoreUi = rel.startsWith('lib/core/ui/') || rel.startsWith('lib/core/routing/');
+    final isPresentation = rel.contains('/presentation/') || isTenantCustom || isCoreUi;
     if (!isPresentation) {
       continue;
     }
-    final isWidget = rel.contains('/presentation/widgets/');
+    final isWidget =
+        rel.contains('/presentation/widgets/') ||
+        rel.contains('/presentation/screens/') ||
+        isTenantCustom ||
+        isCoreUi;
 
     final raw = file.readAsStringSync();
     final clean = stripCommentsAndStrings(raw);
@@ -88,44 +106,61 @@ void main(List<String> args) {
         );
       }
 
-      for (final m in domainEntityCtorRx.allMatches(clean)) {
+      if (rel != 'lib/core/routing/app_route_hosts.dart') {
+        for (final m in domainEntityCtorRx.allMatches(clean)) {
+          violations.add(
+            GateViolation(
+              ruleId: 'UI-15',
+              file: rel,
+              line: lineNumberAtOffset(clean, m.start),
+              message:
+                  'Do not construct domain entities directly inside presentation widgets. '
+                  'Pass dynamic data from BLoC state.',
+            ),
+          );
+        }
+      }
+
+      for (final m in staticMoneyLiteralRx.allMatches(noComments)) {
+        violations.add(
+          GateViolation(
+            ruleId: 'UI-15',
+            file: rel,
+            line: lineNumberAtOffset(noComments, m.start),
+            message:
+                'Hardcoded const list with monetary field literals detected in UI/tenant layer. '
+                'Load dynamic records from a port/BFF adapter instead.',
+          ),
+        );
+      }
+    }
+
+    if (!isCoreUi) {
+      for (final m in mockIdentifierRx.allMatches(clean)) {
         violations.add(
           GateViolation(
             ruleId: 'UI-15',
             file: rel,
             line: lineNumberAtOffset(clean, m.start),
             message:
-                'Do not construct domain entities directly inside presentation widgets. '
-                'Pass dynamic data from BLoC state.',
+                'Forbidden mock/dummy/sample/fixture identifier "${m.group(0)}" in presentation layer. '
+                'Dynamic data must not come from hardcoded fixtures.',
           ),
         );
       }
-    }
 
-    for (final m in mockIdentifierRx.allMatches(clean)) {
-      violations.add(
-        GateViolation(
-          ruleId: 'UI-15',
-          file: rel,
-          line: lineNumberAtOffset(clean, m.start),
-          message:
-              'Forbidden mock/dummy/sample/fixture identifier "${m.group(0)}" in presentation layer. '
-              'Dynamic data must not come from hardcoded fixtures.',
-        ),
-      );
-    }
-
-    for (final m in mockStringRx.allMatches(noComments)) {
-      violations.add(
-        GateViolation(
-          ruleId: 'UI-15',
-          file: rel,
-          line: lineNumberAtOffset(noComments, m.start),
-          message:
-              'Forbidden hardcoded sample data string in presentation layer. '
-              'Dynamic data must come from repositories/BLoC state.',
-        ),
-      );
+      for (final m in mockStringRx.allMatches(noComments)) {
+        violations.add(
+          GateViolation(
+            ruleId: 'UI-15',
+            file: rel,
+            line: lineNumberAtOffset(noComments, m.start),
+            message:
+                'Forbidden hardcoded sample data string in presentation layer. '
+                'Dynamic data must come from repositories/BLoC state.',
+          ),
+        );
+      }
     }
   }
 

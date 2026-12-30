@@ -19,15 +19,9 @@ import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
-import 'package:pos/core/capabilities/capability_registry.dart';
-import 'package:pos/core/capabilities/payment_rail_capability.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/features/payment_execution/application/cash_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/edc_card_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/qris_rail_capability.dart';
-import 'package:pos/features/payment_execution/application/virtual_account_rail_capability.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
@@ -94,18 +88,12 @@ Future<GetIt> registerProductionDependencies({
   if (!deferInitialSync && bffBaseUrl.isNotEmpty) {
     await syncAdapter.syncMasterData();
   }
-  const capabilityRegistry = CapabilityRegistry(
-    paymentRails: <String, PaymentRailCapability>{
-      'rail_edc_card': EdcCardRailCapability(),
-      'rail_qris': QrisRailCapability(),
-      'rail_virtual_account': VirtualAccountRailCapability(),
-      'rail_cash': CashRailCapability(),
-    },
-  );
-  final activeCapabilities = ActiveTenantCapabilities(
-    enabledRegisterCapabilities: tenantProfile.enabledRegisterCapabilities.toSet(),
-    enabledPaymentRails: capabilityRegistry.resolvePaymentRails(tenantProfile.enabledPaymentRails),
-    allowSplitPayment: tenantProfile.allowSplitPayment,
+  final couponAdapter = CouponBffAdapter(dio: dio);
+  final bookingAdapter = BookingBffAdapter(dio: dio);
+  final activeCapabilities = buildActiveTenantCapabilities(
+    tenantProfile: tenantProfile,
+    bookingPort: bookingAdapter,
+    couponPort: couponAdapter,
   );
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
@@ -113,8 +101,8 @@ Future<GetIt> registerProductionDependencies({
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: dio))
-    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: dio))
-    ..registerSingleton<BookingPort>(BookingBffAdapter(dio: dio))
+    ..registerSingleton<CouponPort>(couponAdapter)
+    ..registerSingleton<BookingPort>(bookingAdapter)
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: dio));
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
