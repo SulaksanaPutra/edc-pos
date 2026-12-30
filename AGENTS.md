@@ -213,6 +213,9 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   capability policy (e.g. `RegisterModePolicy`), and bans `IconButton` with
   `BoxConstraints()` without `MaterialTapTargetSize.shrinkWrap` to prevent
   row-height drift.
+- **UI-21** (`verifications/tier1/ui/verify_toast_feedback.dart`): Bans
+  `ScaffoldMessenger` and `SnackBar` across `lib/` so all transient feedback
+  uses `PosToast.show(...)`.
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.

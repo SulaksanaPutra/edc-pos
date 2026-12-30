@@ -11,6 +11,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/anchored_popover.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/destructive_button.dart';
@@ -454,14 +455,12 @@ Future<void> _confirmAndHardRepopulateSqlite(
     return;
   }
 
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        result.succeeded
-            ? 'SQLite hard repopulated (${result.catalogItemCount} items, ${result.operatorCount} operators).'
-            : (result.errorMessage ?? 'Hard repopulate failed.'),
-      ),
-    ),
+  PosToast.show(
+    context,
+    message: result.succeeded
+        ? 'SQLite hard repopulated (${result.catalogItemCount} items, ${result.operatorCount} operators).'
+        : (result.errorMessage ?? 'Hard repopulate failed.'),
+    tone: result.succeeded ? PosToastTone.success : PosToastTone.warning,
   );
 
   if (result.succeeded && coordinator.activeShift != null) {
@@ -606,8 +605,10 @@ class _BootRouteHostState extends State<BootRouteHost> {
       final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
       if (config == null || guestOperator == null) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Terminal is not provisioned for self-checkout yet.')),
+          PosToast.show(
+            context,
+            message: 'Terminal is not provisioned for self-checkout yet.',
+            tone: PosToastTone.warning,
           );
         }
         return;
@@ -646,8 +647,10 @@ class _BootRouteHostState extends State<BootRouteHost> {
       }
     } on Object {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open self-checkout. Please try again.')),
+        PosToast.show(
+          context,
+          message: 'Could not open self-checkout. Please try again.',
+          tone: PosToastTone.warning,
         );
       }
     }
@@ -803,8 +806,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       final guestOperator = masterDataSync?.guestSelfCheckoutOperator;
       if (config == null || guestOperator == null) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Terminal is not provisioned for self-checkout yet.')),
+          PosToast.show(
+            context,
+            message: 'Terminal is not provisioned for self-checkout yet.',
+            tone: PosToastTone.warning,
           );
         }
         return;
@@ -1802,9 +1807,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     }
     _receiptBloc.add(ReceiptPrintFaulted(status));
     if (!silentOnError) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Printer fault: ${status.name}')));
+      PosToast.show(context, message: 'Printer fault: ${status.name}', tone: PosToastTone.warning);
     }
   }
 
@@ -1835,8 +1838,9 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     if (sent == null || !mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Receipt sent to ${sent.destination} via ${sent.channel.label}.')),
+    PosToast.show(
+      context,
+      message: 'Receipt sent to ${sent.destination} via ${sent.channel.label}.',
     );
   }
 

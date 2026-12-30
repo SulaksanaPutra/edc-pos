@@ -1662,6 +1662,22 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'UI-21 rejects ScaffoldMessenger and SnackBar in lib/',
+      verifier: 'verifications/tier1/ui/verify_toast_feedback.dart',
+      files: {
+        'lib/core/routing/a.dart':
+            "void f(c) => ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content: Text('hi')));\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-21 allows PosToast.show in lib/',
+      verifier: 'verifications/tier1/ui/verify_toast_feedback.dart',
+      files: {'lib/core/routing/a.dart': "void f(c) => PosToast.show(c, message: 'hi');\n"},
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }
