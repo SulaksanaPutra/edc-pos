@@ -38,7 +38,7 @@ void main() {
 
       final run1 = Process.runSync(dartBin, <String>[
         'run',
-        'tool/docs/generate_erd.dart',
+        'tools/docs/generate_erd.dart',
         '--root=${Directory.current.path}',
         '--snapshot-out=$snap',
         '--erd-out=$erd',
@@ -49,7 +49,7 @@ void main() {
 
       final run2 = Process.runSync(dartBin, <String>[
         'run',
-        'tool/docs/generate_erd.dart',
+        'tools/docs/generate_erd.dart',
         '--root=${Directory.current.path}',
         '--snapshot-out=$snap',
         '--erd-out=$erd',
@@ -93,7 +93,7 @@ void main() {
       final out = '${tmp.path}/docs/generated/module-map.md';
       final run1 = Process.runSync(dartBin, <String>[
         'run',
-        'tool/docs/generate_module_map.dart',
+        'tools/docs/generate_module_map.dart',
         '--root=${tmp.path}',
         '--out=$out',
       ]);
@@ -102,7 +102,7 @@ void main() {
 
       final run2 = Process.runSync(dartBin, <String>[
         'run',
-        'tool/docs/generate_module_map.dart',
+        'tools/docs/generate_module_map.dart',
         '--root=${tmp.path}',
         '--out=$out',
       ]);
@@ -115,7 +115,7 @@ void main() {
 
       final strict = Process.runSync(dartBin, <String>[
         'run',
-        'tool/docs/generate_module_map.dart',
+        'tools/docs/generate_module_map.dart',
         '--root=${tmp.path}',
         '--out=$out',
         '--strict',

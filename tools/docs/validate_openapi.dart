@@ -19,7 +19,7 @@ void main(List<String> args) {
       filePath = arg.substring('--file='.length);
     } else if (arg == '--help' || arg == '-h') {
       stdout.writeln(
-        'Usage: dart run tool/docs/validate_openapi.dart '
+        'Usage: dart run tools/docs/validate_openapi.dart '
         '[--generate] [--file=docs/generated/bff-openapi.yaml]',
       );
       return;

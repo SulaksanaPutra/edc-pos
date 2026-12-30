@@ -113,9 +113,9 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   Requires single `idempotencyKey` resolution per gateway request so header and
   body never diverge.
 - **STY-13** (`verifications/tier1/style/verify_no_inline_comments.dart`): Bans
-  all comments (`//`, `///`, `/* ... */`) in `lib/**`, `test/**`,
-  `packages/**`, `tool/**`, `verifications/**`, `web/**`, and
-  `integration_test/**` (allows only `SEC-04`-governed ignore directives).
+  all comments (`//`, `///`, `/* ... */`) across every Dart file in the
+  repository outside excluded hidden (`.*`) and `build/` directories (allows
+  only `SEC-04`-governed ignore directives).
 - **STY-14** (`verifications/tier1/style/verify_glados_pbt.dart`): Requires all
   `*_pbt_test.dart` files to use `package:glados/glados.dart` and bans
   `flutter_test` imports and manual `Random()` loops.
@@ -189,7 +189,7 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   `dummy`/`mock`/`fixture`/`sample` data).
 - **UI-16** (`verifications/tier1/ui/verify_screenshot_coverage.dart`): Enforces
   deterministic screenshot coverage and manifest bijection across
-  `tool/screenshots.sh`, `tool/screenshot_manifest.txt`,
+  `tools/screenshots.sh`, `tools/screenshot_manifest.txt`,
   `test/qa_screenshot_capture_test.dart`, all presentation surface files, and
   every `SupervisorElevationModal` call-site title in `app_route_hosts.dart`.
 - **UI-17** (`verifications/tier1/ui/verify_modal_barrier_dismissible.dart`):

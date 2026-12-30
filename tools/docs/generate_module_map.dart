@@ -99,7 +99,7 @@ String _renderMarkdown(_Report r) {
   final out = StringBuffer()
     ..writeln('# Module Import Map (Generated)')
     ..writeln()
-    ..writeln('> Generated deterministically by `tool/docs/generate_module_map.dart` (ADR-0005).')
+    ..writeln('> Generated deterministically by `tools/docs/generate_module_map.dart` (ADR-0005).')
     ..writeln()
     ..writeln('- **Source files scanned:** `${r.fileCount}`')
     ..writeln('- **Hexagonal layer violations:** `${r.violations.length}`')

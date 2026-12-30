@@ -33,7 +33,7 @@ void main(List<String> args) {
       outputPath = arg.substring('--output='.length);
     } else if (arg == '--help' || arg == '-h') {
       stdout.writeln(
-        'Usage: dart run tool/docs/generate_port_contracts.dart '
+        'Usage: dart run tools/docs/generate_port_contracts.dart '
         '[--ports-dir=lib/ports] [--output=docs/generated/port-contracts.md]',
       );
       return;
@@ -76,7 +76,7 @@ String generatePortContractsMarkdown(String portsDirPath) {
   final buffer = StringBuffer()
     ..writeln('# Hexagonal Port Contracts')
     ..writeln()
-    ..writeln('> Generated deterministically by `tool/docs/generate_port_contracts.dart`.')
+    ..writeln('> Generated deterministically by `tools/docs/generate_port_contracts.dart`.')
     ..writeln(
       '> Do not edit manually. Contains zero timestamps so repeated runs produce zero-byte diffs.',
     )

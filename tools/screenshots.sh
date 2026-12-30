@@ -6,20 +6,20 @@ set -euo pipefail
 # for both landscape tablet (1180x820) and portrait Smart EDC (390x844).
 #
 # Usage:
-#   ./tool/screenshots.sh [--clean] [--filter <pattern>] [--orientation <both|landscape|portrait>] [--help]
+#   ./tools/screenshots.sh [--clean] [--filter <pattern>] [--orientation <both|landscape|portrait>] [--help]
 #
 # Options:
-#   --clean                     Remove existing screenshots/ directory before capturing.
+#   --clean                     Remove existing tools/screenshots/ directory before capturing.
 #   --filter <pattern>          Run only matching test group(s) (passed to --plain-name).
 #   --orientation <mode>        Target orientation: both (default), landscape, or portrait.
 #   -h, --help                  Show this help message.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEST_FILE="test/qa_screenshot_capture_test.dart"
-MANIFEST_FILE="tool/screenshot_manifest.txt"
-OUT_DIR="screenshots"
-LANDSCAPE_OUT_DIR="screenshots/landscape"
-PORTRAIT_OUT_DIR="screenshots/portrait"
+MANIFEST_FILE="tools/screenshot_manifest.txt"
+OUT_DIR="tools/screenshots"
+LANDSCAPE_OUT_DIR="tools/screenshots/landscape"
+PORTRAIT_OUT_DIR="tools/screenshots/portrait"
 CLEAN=false
 FILTER=""
 ORIENTATION="both"
@@ -149,10 +149,7 @@ verify_manifest() {
   while IFS= read -r rel_path || [[ -n "$rel_path" ]]; do
     [[ -z "$rel_path" || "$rel_path" == \#* ]] && continue
     expected=$((expected + 1))
-    local check_path="$rel_path"
-    if [[ "$target_dir" != "$OUT_DIR" ]]; then
-      check_path="${rel_path/#$OUT_DIR\//$target_dir/}"
-    fi
+    local check_path="${rel_path/#screenshots\//$target_dir/}"
     if [[ ! -s "$check_path" ]]; then
       echo "ERROR: Missing or empty $label screenshot: $check_path" >&2
       missing=$((missing + 1))

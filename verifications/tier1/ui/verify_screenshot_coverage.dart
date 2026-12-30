@@ -6,8 +6,8 @@ void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
 
-  const scriptRel = 'tool/screenshots.sh';
-  const manifestRel = 'tool/screenshot_manifest.txt';
+  const scriptRel = 'tools/screenshots.sh';
+  const manifestRel = 'tools/screenshot_manifest.txt';
   const testRel = 'test/qa_screenshot_capture_test.dart';
   const hostsRel = 'lib/core/routing/app_route_hosts.dart';
 
@@ -61,14 +61,14 @@ void main(List<String> args) {
       ),
     );
   }
-  if (!scriptSource.contains('tool/screenshot_manifest.txt') || !scriptSource.contains('! -s ')) {
+  if (!scriptSource.contains('tools/screenshot_manifest.txt') || !scriptSource.contains('! -s ')) {
     violations.add(
       GateViolation(
         ruleId: 'UI-16',
         file: scriptRel,
         line: 1,
         message:
-            '$scriptRel must verify every entry in tool/screenshot_manifest.txt exists and is '
+            '$scriptRel must verify every entry in tools/screenshot_manifest.txt exists and is '
             'non-empty (using -s check).',
       ),
     );

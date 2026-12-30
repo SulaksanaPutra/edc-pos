@@ -16,7 +16,7 @@ void main() {
       final outPath = '${tempDir.path}/port-contracts.md';
       final result = await Process.run('dart', <String>[
         'run',
-        'tool/docs/generate_port_contracts.dart',
+        'tools/docs/generate_port_contracts.dart',
         '--ports-dir=lib/ports',
         '--output=$outPath',
       ]);
@@ -42,12 +42,12 @@ void main() {
       final p2 = '${tempDir.path}/ports_run2.md';
       final r1 = await Process.run('dart', <String>[
         'run',
-        'tool/docs/generate_port_contracts.dart',
+        'tools/docs/generate_port_contracts.dart',
         '--output=$p1',
       ]);
       final r2 = await Process.run('dart', <String>[
         'run',
-        'tool/docs/generate_port_contracts.dart',
+        'tools/docs/generate_port_contracts.dart',
         '--output=$p2',
       ]);
       expect(r1.exitCode, 0, reason: '${r1.stderr}');
@@ -62,13 +62,13 @@ void main() {
       final p2 = '${tempDir.path}/openapi_run2.yaml';
       final r1 = await Process.run('dart', <String>[
         'run',
-        'tool/docs/validate_openapi.dart',
+        'tools/docs/validate_openapi.dart',
         '--generate',
         '--file=$p1',
       ]);
       final r2 = await Process.run('dart', <String>[
         'run',
-        'tool/docs/validate_openapi.dart',
+        'tools/docs/validate_openapi.dart',
         '--generate',
         '--file=$p2',
       ]);
@@ -92,7 +92,7 @@ void main() {
       File(path).writeAsStringSync(broken);
       final result = await Process.run('dart', <String>[
         'run',
-        'tool/docs/validate_openapi.dart',
+        'tools/docs/validate_openapi.dart',
         '--file=$path',
       ]);
       expect(result.exitCode, isNonZero);
@@ -107,7 +107,7 @@ void main() {
       File(path).writeAsStringSync(broken);
       final result = await Process.run('dart', <String>[
         'run',
-        'tool/docs/validate_openapi.dart',
+        'tools/docs/validate_openapi.dart',
         '--file=$path',
       ]);
       expect(result.exitCode, isNonZero);
@@ -123,7 +123,7 @@ void main() {
       File(path).writeAsStringSync(broken);
       final result = await Process.run('dart', <String>[
         'run',
-        'tool/docs/validate_openapi.dart',
+        'tools/docs/validate_openapi.dart',
         '--file=$path',
       ]);
       expect(result.exitCode, isNonZero);

@@ -37,6 +37,40 @@ String toRelativePath(String root, String fullPath) {
   return normFull;
 }
 
+const Set<String> repoExcludedDirNames = <String>{'build'};
+
+List<File> listAllRepoDartFiles(
+  String root, {
+  bool includeGenerated = false,
+  Set<String> excludedTopDirs = repoExcludedDirNames,
+}) {
+  final rootDir = Directory(root);
+  if (!rootDir.existsSync()) return <File>[];
+  final results = <File>[];
+
+  void walk(Directory dir, {required bool isRoot}) {
+    for (final entity in dir.listSync(followLinks: false)) {
+      final p = normalizePath(entity.path);
+      final name = p.split('/').last;
+      if (entity is Directory) {
+        if (name.startsWith('.')) continue;
+        if (isRoot && excludedTopDirs.contains(name)) continue;
+        walk(entity, isRoot: false);
+      } else if (entity is File) {
+        if (!p.endsWith('.dart')) continue;
+        if (!includeGenerated && (p.endsWith('.g.dart') || p.endsWith('.freezed.dart'))) {
+          continue;
+        }
+        results.add(entity);
+      }
+    }
+  }
+
+  walk(rootDir, isRoot: true);
+  results.sort((a, b) => normalizePath(a.path).compareTo(normalizePath(b.path)));
+  return results;
+}
+
 List<File> listDartFiles(String root, String subDir, {bool includeGenerated = false}) {
   final dir = Directory('$root/$subDir');
   if (!dir.existsSync()) return <File>[];

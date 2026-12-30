@@ -513,6 +513,15 @@ class CartState {
     );
 
     await runCase(
+      name: 'ARCH-09 rejects disallowed top-level repository directory',
+      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
+      files: {
+        'lib/main.dart': 'void main() {}',
+        'packages/pos_lints/lib/pos_lints.dart': 'void main() {}',
+      },
+      expectPass: false,
+    );
+    await runCase(
       name: 'ARCH-09 rejects non-canonical top-level directories and loose Dart files in test/',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
       files: {
@@ -597,10 +606,10 @@ class CartState {
       name: 'UI-16 rejects uncaptured modal, manifest drift, and missing elevation title',
       verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
       files: {
-        'tool/screenshots.sh':
+        'tools/screenshots.sh':
             '#!/usr/bin/env bash\n'
             'echo "missing check"\n',
-        'tool/screenshot_manifest.txt': 'screenshots/boot/a.png\nscreenshots/boot/stale.png\n',
+        'tools/screenshot_manifest.txt': 'screenshots/boot/a.png\nscreenshots/boot/stale.png\n',
         'test/qa_screenshot_capture_test.dart':
             "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
             "final p = 'screenshots/boot/a.png';\n"
@@ -616,12 +625,12 @@ class CartState {
       name: 'UI-16 passes when script, manifest, test, surfaces, and titles align',
       verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
       files: {
-        'tool/screenshots.sh':
+        'tools/screenshots.sh':
             '#!/usr/bin/env bash\n'
             'TEST_FILE="test/qa_screenshot_capture_test.dart"\n'
-            'MANIFEST_FILE="tool/screenshot_manifest.txt"\n'
+            'MANIFEST_FILE="tools/screenshot_manifest.txt"\n'
             'if [[ ! -s "\$rel_path" ]]; then exit 1; fi\n',
-        'tool/screenshot_manifest.txt': 'screenshots/boot/a.png\n',
+        'tools/screenshot_manifest.txt': 'screenshots/boot/a.png\n',
         'test/qa_screenshot_capture_test.dart':
             "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
             "final title = 'Unlock Staff Controls';\n"
@@ -1324,6 +1333,21 @@ class CartState {
       verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
       files: {'lib/sample.dart': '// forbidden\nfinal int x = 1;\n'},
       expectPass: false,
+    );
+    await runCase(
+      name: 'STY-13 rejects inline comments in arbitrary new top-level folder',
+      verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
+      files: {'scratch_pkg/sample.dart': '// forbidden\nfinal int x = 1;\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-13 ignores excluded build/ and hidden directories',
+      verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
+      files: {
+        'build/generated.dart': '// generated comment\nfinal int x = 1;\n',
+        '.dart_tool/internal.dart': '// tool comment\nfinal int y = 2;\n',
+      },
+      expectPass: true,
     );
     await runCase(
       name: 'STY-13 allows ignore directives without comments',

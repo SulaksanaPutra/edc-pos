@@ -316,9 +316,9 @@ String renderMermaidErd({required int schemaVersion, required List<ErdTable> tab
   final out = StringBuffer()
     ..writeln('# Database Entity-Relationship Diagram (Generated)')
     ..writeln()
-    ..writeln('> Generated deterministically by `tool/docs/generate_erd.dart` (ADR-0005).')
+    ..writeln('> Generated deterministically by `tools/docs/generate_erd.dart` (ADR-0005).')
     ..writeln(
-      '> Do not edit manually; re-run `dart run tool/docs/generate_erd.dart` after schema changes.',
+      '> Do not edit manually; re-run `dart run tools/docs/generate_erd.dart` after schema changes.',
     )
     ..writeln()
     ..writeln('- **Schema version:** `$schemaVersion`')

@@ -11,6 +11,19 @@ void main(List<String> args) {
     finishGate('ARCH-09', violations);
   }
 
+  const allowedRootDirs = {
+    'android',
+    'assets',
+    'build',
+    'docs',
+    'ios',
+    'lib',
+    'test',
+    'test_e2e',
+    'tools',
+    'verifications',
+    'web',
+  };
   const allowedTopDirs = {'features', 'domain', 'ports', 'adapters', 'core', 'tenants'};
   const allowedTopFiles = {'main.dart', 'main_staging.dart', 'main_production.dart'};
   const allowedSlices = {
@@ -67,6 +80,23 @@ void main(List<String> args) {
           1,
           'Disallowed directory "$name" in $label/ '
           '(allowed: ${allowedDirs.join(', ')})',
+        );
+      }
+    }
+  }
+
+  final rootDir = Directory(root);
+  if (rootDir.existsSync()) {
+    for (final entity in sortedChildren(rootDir)) {
+      if (entity is! Directory) continue;
+      final name = baseName(entity);
+      if (name.startsWith('.')) continue;
+      if (!allowedRootDirs.contains(name)) {
+        addViolation(
+          toRelativePath(root, entity.path),
+          1,
+          'Disallowed top-level repository directory "$name" '
+          '(allowed: ${allowedRootDirs.join(', ')})',
         );
       }
     }

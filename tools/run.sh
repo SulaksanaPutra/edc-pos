@@ -36,11 +36,11 @@ DEVICE="${POS_DEVICE:-}"
 DEVICE_EXPLICIT=false
 [[ -n "$DEVICE" ]] && DEVICE_EXPLICIT=true
 MOCKOON_PORT="${POS_MOCKOON_PORT:-3001}"
-MOCKOON_DATA="tool/mockoon/bff_mockoon.json"
+MOCKOON_DATA="tools/mockoon/bff_mockoon.json"
 AUTO_MOCKOON="${POS_AUTO_MOCKOON:-1}"
 MOCKOON_PID=""
 SIM_PORT="${POS_SIM_PORT:-3002}"
-SIM_SCRIPT="tool/simulator/server.mjs"
+SIM_SCRIPT="tools/simulator/server.mjs"
 AUTO_SIM="${POS_AUTO_SIM:-1}"
 SIM_PID=""
 ENV_FILE="${POS_ENV_FILE:-}"
@@ -677,7 +677,7 @@ run_action() {
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       echo "Running Hands-Free E2E Demo on ${DEVICE} (tenant: $(resolve_env_tenant "$env_path"), BFF: ${url}, Pause: ${STEP_MS}ms)"
-      "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
+      "${FLUTTER_CMD[@]}" test test_e2e -d "$DEVICE" \
         "${define_args[@]}" \
         --dart-define="BFF_BASE_URL=${url}" \
         --dart-define=HUMAN_REVIEW=true \
@@ -692,7 +692,7 @@ run_action() {
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       echo "Running Fast E2E Test on ${DEVICE} (tenant: $(resolve_env_tenant "$env_path"), BFF: ${url})"
-      "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
+      "${FLUTTER_CMD[@]}" test test_e2e -d "$DEVICE" \
         "${define_args[@]}" \
         --dart-define="BFF_BASE_URL=${url}"
       ;;

@@ -222,7 +222,7 @@ const String _screenshotOrientation = String.fromEnvironment(
 );
 const String _screenshotOutDir = String.fromEnvironment(
   'SCREENSHOT_OUT_DIR',
-  defaultValue: 'screenshots',
+  defaultValue: 'tools/screenshots',
 );
 const bool _isPortrait = _screenshotOrientation == 'portrait';
 const Size _tabletSize = Size(1180, 820);
@@ -281,9 +281,7 @@ Future<void> _capture(
   String relativePath, {
   double keyboardHeight = 0,
 }) async {
-  final resolvedPath = _screenshotOutDir == 'screenshots'
-      ? relativePath
-      : relativePath.replaceFirst('screenshots/', '$_screenshotOutDir/');
+  final resolvedPath = relativePath.replaceFirst('screenshots/', '$_screenshotOutDir/');
   final file = File(resolvedPath);
   file.parent.createSync(recursive: true);
 
