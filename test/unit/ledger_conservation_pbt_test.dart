@@ -1,6 +1,4 @@
-import 'dart:math';
-
-import 'package:flutter_test/flutter_test.dart';
+import 'package:glados/glados.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -24,104 +22,112 @@ void main() {
   group('LedgerJournalEngine conservation & hash-chain PBT', () {
     const engine = LedgerJournalEngine();
 
-    test('maintains zero-sum conservation and valid SHA-256 chain over 500 random operations', () {
-      final rng = Random(42);
-      final ledger = <LedgerEntry>[];
-      var lastHash = LedgerJournalEngine.genesisHash;
-      var serverMs = 1735000000000;
+    final config = ExploreConfig(numRuns: 200);
 
-      for (var i = 0; i < 500; i++) {
-        serverMs += 1000;
-        final batchId = 'batch-$i';
-        final orderId = 'ord-$i';
-        final legId = 'leg-$i';
-        final tender = TenderType.values[rng.nextInt(TenderType.values.length)];
-        final amount = 1000 + rng.nextInt(2500000);
-        final tax = (amount * 11) ~/ 111;
-        final mdr = tender == TenderType.cash ? 0 : (amount * 7) ~/ 1000;
-        final rounding = tender == TenderType.cash ? rng.nextInt(51) - 25 : 0;
+    Glados<List<int>>(any.list(any.intInRange(1000, 2500000)), config).test(
+      'maintains zero-sum conservation and valid SHA-256 chain across generated operation sequences',
+      (List<int> amounts) {
+        final ledger = <LedgerEntry>[];
+        var lastHash = LedgerJournalEngine.genesisHash;
+        var serverMs = 1735000000000;
 
-        final sale = engine.buildCompleteSaleBatch(
-          journalBatchId: batchId,
-          orderId: orderId,
-          paymentLegId: legId,
-          tenderType: tender,
-          captureAmountMinor: amount,
-          taxMinor: tax,
-          mdrMinor: mdr,
-          cashRoundingMinor: rounding,
-          previousHash: lastHash,
-          createdAtServerMs: serverMs,
-        );
-        expect(sale.isBalanced, isTrue);
-        ledger.addAll(sale.entries);
-        lastHash = sale.lastHash;
+        for (var i = 0; i < amounts.length; i++) {
+          serverMs += 1000;
+          final rawAmount = amounts[i];
+          final batchId = 'batch-$i';
+          final orderId = 'ord-$i';
+          final legId = 'leg-$i';
+          final tender = TenderType.values[rawAmount % TenderType.values.length];
+          final amount = rawAmount;
+          final tax = (amount * 11) ~/ 111;
+          final mdr = tender == TenderType.cash ? 0 : (amount * 7) ~/ 1000;
+          final rounding = tender == TenderType.cash ? (rawAmount % 51) - 25 : 0;
 
-        if (i % 7 == 0) {
-          final voidBatch = engine.buildVoidMirrorBatch(
-            journalBatchId: '$batchId-void',
-            originalEntries: sale.entries,
-            previousHash: lastHash,
-            createdAtServerMs: serverMs + 100,
-          );
-          expect(voidBatch.isBalanced, isTrue);
-          ledger.addAll(voidBatch.entries);
-          lastHash = voidBatch.lastHash;
-        } else if (i % 11 == 0) {
-          final refundAmount = max(1, amount ~/ 2);
-          final taxAdj = min(refundAmount, tax ~/ 2);
-          final refundBatch = engine.buildRefundBatch(
-            journalBatchId: '$batchId-refund',
+          final sale = engine.buildCompleteSaleBatch(
+            journalBatchId: batchId,
             orderId: orderId,
             paymentLegId: legId,
             tenderType: tender,
-            refundAmountMinor: refundAmount,
-            taxAdjustmentMinor: taxAdj,
+            captureAmountMinor: amount,
+            taxMinor: tax,
+            mdrMinor: mdr,
+            cashRoundingMinor: rounding,
             previousHash: lastHash,
-            createdAtServerMs: serverMs + 200,
+            createdAtServerMs: serverMs,
           );
-          expect(refundBatch.isBalanced, isTrue);
-          ledger.addAll(refundBatch.entries);
-          lastHash = refundBatch.lastHash;
-        } else if (i % 13 == 0) {
-          final hold = engine.buildHoldBatch(
-            journalBatchId: '$batchId-hold',
-            orderId: orderId,
-            paymentLegId: '$legId-h',
-            amountMinor: amount,
-            previousHash: lastHash,
-            createdAtServerMs: serverMs + 300,
-          );
-          ledger.addAll(hold.entries);
-          lastHash = hold.lastHash;
+          expect(sale.isBalanced, isTrue);
+          ledger.addAll(sale.entries);
+          lastHash = sale.lastHash;
 
-          final commitOrRelease = i.isEven
-              ? engine.buildHoldCommitBatch(
-                  journalBatchId: '$batchId-commit',
-                  orderId: orderId,
-                  paymentLegId: '$legId-h',
-                  amountMinor: amount,
-                  previousHash: lastHash,
-                  createdAtServerMs: serverMs + 400,
-                )
-              : engine.buildReleaseHoldBatch(
-                  journalBatchId: '$batchId-release',
-                  orderId: orderId,
-                  paymentLegId: '$legId-h',
-                  amountMinor: amount,
-                  previousHash: lastHash,
-                  createdAtServerMs: serverMs + 400,
-                );
-          ledger.addAll(commitOrRelease.entries);
-          lastHash = commitOrRelease.lastHash;
+          final op = rawAmount % 10;
+          if (op == 0) {
+            final voidBatch = engine.buildVoidMirrorBatch(
+              journalBatchId: '$batchId-void',
+              originalEntries: sale.entries,
+              previousHash: lastHash,
+              createdAtServerMs: serverMs + 100,
+            );
+            expect(voidBatch.isBalanced, isTrue);
+            ledger.addAll(voidBatch.entries);
+            lastHash = voidBatch.lastHash;
+          } else if (op == 1) {
+            final halfAmount = amount ~/ 2;
+            final refundAmount = halfAmount < 1 ? 1 : halfAmount;
+            final halfTax = tax ~/ 2;
+            final taxAdj = halfTax > refundAmount ? refundAmount : halfTax;
+            final refundBatch = engine.buildRefundBatch(
+              journalBatchId: '$batchId-refund',
+              orderId: orderId,
+              paymentLegId: legId,
+              tenderType: tender,
+              refundAmountMinor: refundAmount,
+              taxAdjustmentMinor: taxAdj,
+              previousHash: lastHash,
+              createdAtServerMs: serverMs + 200,
+            );
+            expect(refundBatch.isBalanced, isTrue);
+            ledger.addAll(refundBatch.entries);
+            lastHash = refundBatch.lastHash;
+          } else if (op == 2) {
+            final hold = engine.buildHoldBatch(
+              journalBatchId: '$batchId-hold',
+              orderId: orderId,
+              paymentLegId: '$legId-h',
+              amountMinor: amount,
+              previousHash: lastHash,
+              createdAtServerMs: serverMs + 300,
+            );
+            ledger.addAll(hold.entries);
+            lastHash = hold.lastHash;
+
+            final commitOrRelease = i.isEven
+                ? engine.buildHoldCommitBatch(
+                    journalBatchId: '$batchId-commit',
+                    orderId: orderId,
+                    paymentLegId: '$legId-h',
+                    amountMinor: amount,
+                    previousHash: lastHash,
+                    createdAtServerMs: serverMs + 400,
+                  )
+                : engine.buildReleaseHoldBatch(
+                    journalBatchId: '$batchId-release',
+                    orderId: orderId,
+                    paymentLegId: '$legId-h',
+                    amountMinor: amount,
+                    previousHash: lastHash,
+                    createdAtServerMs: serverMs + 400,
+                  );
+            ledger.addAll(commitOrRelease.entries);
+            lastHash = commitOrRelease.lastHash;
+          }
         }
-      }
 
-      final verification = LedgerJournalEngine.verifyLedger(ledger);
-      expect(verification.isValid, isTrue, reason: verification.errors.join('; '));
-      expect(verification.netDeltaMinor, 0);
-      expect(verification.entryCount, ledger.length);
-    });
+        final verification = LedgerJournalEngine.verifyLedger(ledger);
+        expect(verification.isValid, isTrue, reason: verification.errors.join('; '));
+        expect(verification.netDeltaMinor, 0);
+        expect(verification.entryCount, ledger.length);
+      },
+    );
 
     test('detects single-byte tamper in entry amount or hash chain', () {
       final batch = engine.buildCaptureBatch(

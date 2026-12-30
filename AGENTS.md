@@ -110,6 +110,9 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   all comments (`//`, `///`, `/* ... */`) in `lib/**`, `test/**`,
   `packages/**`, `tool/**`, `verifications/**`, `web/**`, and
   `integration_test/**` (allows only `SEC-04`-governed ignore directives).
+- **STY-14** (`verifications/tier1/style/verify_glados_pbt.dart`): Requires all
+  `*_pbt_test.dart` files to use `package:glados/glados.dart` and bans
+  `flutter_test` imports and manual `Random()` loops.
 - **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans
   raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all
   inputs use `PosTextField` / `PosSearchField`.

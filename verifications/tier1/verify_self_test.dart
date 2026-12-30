@@ -1242,6 +1242,28 @@ class CartState {
     );
 
     await runCase(
+      name: 'STY-14 rejects manual Random() and flutter_test in *_pbt_test.dart',
+      verifier: 'verifications/tier1/style/verify_glados_pbt.dart',
+      files: {
+        'test/unit/bad_pbt_test.dart':
+            "import 'dart:math';\n"
+            "import 'package:flutter_test/flutter_test.dart';\n"
+            'void main() { final r = Random(42); expect(r.nextInt(1), 0); }',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-14 allows glados-based *_pbt_test.dart',
+      verifier: 'verifications/tier1/style/verify_glados_pbt.dart',
+      files: {
+        'test/unit/good_pbt_test.dart':
+            "import 'package:glados/glados.dart';\n"
+            "void main() { Glados<int>().test('ok', (int x) => expect(x, x)); }",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'STY-13 rejects inline comments',
       verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
       files: {'lib/sample.dart': '// forbidden\nfinal int x = 1;\n'},
