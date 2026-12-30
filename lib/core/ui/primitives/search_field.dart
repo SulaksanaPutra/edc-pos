@@ -38,7 +38,7 @@ class SearchField extends StatefulWidget {
 
 class _SearchFieldState extends State<SearchField> {
   TextEditingController? _internalController;
-  bool _hasText = false;
+  final ValueNotifier<bool> _hasText = ValueNotifier<bool>(false);
 
   TextEditingController get _effectiveController {
     final external = widget.controller;
@@ -58,7 +58,7 @@ class _SearchFieldState extends State<SearchField> {
   void initState() {
     super.initState();
     final controller = _effectiveController;
-    _hasText = controller.text.isNotEmpty;
+    _hasText.value = controller.text.isNotEmpty;
     controller.addListener(_handleTextChanged);
   }
 
@@ -69,7 +69,7 @@ class _SearchFieldState extends State<SearchField> {
       final oldController = oldWidget.controller ?? _internalController;
       oldController?.removeListener(_handleTextChanged);
       final newController = _effectiveController;
-      _hasText = newController.text.isNotEmpty;
+      _hasText.value = newController.text.isNotEmpty;
       newController.addListener(_handleTextChanged);
     }
   }
@@ -78,15 +78,14 @@ class _SearchFieldState extends State<SearchField> {
   void dispose() {
     _effectiveController.removeListener(_handleTextChanged);
     _internalController?.dispose();
+    _hasText.dispose();
     super.dispose();
   }
 
   void _handleTextChanged() {
     final hasTextNow = _effectiveController.text.isNotEmpty;
-    if (hasTextNow != _hasText) {
-      setState(() {
-        _hasText = hasTextNow;
-      });
+    if (hasTextNow != _hasText.value) {
+      _hasText.value = hasTextNow;
     }
   }
 
@@ -143,23 +142,29 @@ class _SearchFieldState extends State<SearchField> {
                   size: PosIconSize.lg,
                   color: PosColors.onSurfaceVariant,
                 ),
-                suffixIcon: _hasText
-                    ? Semantics(
-                        button: true,
-                        label: 'Clear search',
-                        excludeSemantics: true,
-                        child: IconButton(
-                          key: const ValueKey<String>('pos-search-field-clear'),
-                          onPressed: widget.enabled ? _handleClear : null,
-                          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                          icon: const Icon(
-                            LucideIcons.x,
-                            size: PosIconSize.md,
-                            color: PosColors.onSurfaceVariant,
-                          ),
+                suffixIcon: ValueListenableBuilder<bool>(
+                  valueListenable: _hasText,
+                  builder: (context, hasText, _) {
+                    if (!hasText) {
+                      return const SizedBox.shrink();
+                    }
+                    return Semantics(
+                      button: true,
+                      label: 'Clear search',
+                      excludeSemantics: true,
+                      child: IconButton(
+                        key: const ValueKey<String>('pos-search-field-clear'),
+                        onPressed: widget.enabled ? _handleClear : null,
+                        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                        icon: const Icon(
+                          LucideIcons.x,
+                          size: PosIconSize.md,
+                          color: PosColors.onSurfaceVariant,
                         ),
-                      )
-                    : null,
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
