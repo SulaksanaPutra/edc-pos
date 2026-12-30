@@ -21,7 +21,7 @@ void main(List<String> args) {
         final lineNum = cleaned.substring(0, m.start + insMatch.start).split('\n').length;
         violations.add(
           GateViolation(
-            ruleId: 'DB-05',
+            ruleId: 'DB-07',
             file: rel,
             line: lineNum,
             message:
@@ -32,5 +32,5 @@ void main(List<String> args) {
     }
   }
 
-  finishGate('DB-05', violations);
+  finishGate('DB-07', violations);
 }

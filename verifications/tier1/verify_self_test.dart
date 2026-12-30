@@ -878,6 +878,548 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'ARCH-08 rejects missing AGENTS.md rule IDs and verifier paths',
+      verifier: 'verifications/tier1/arch/verify_agents_md_drift.dart',
+      files: {
+        'AGENTS.md': 'Rule ARCH-99 at verifications/tier1/arch/missing.dart',
+        'verifications/checklists/arch.yaml':
+            'aspect: arch\ncriteria:\n'
+            '  - id: ARCH-01\n'
+            '    tier: 1\n'
+            '    verifier: verifications/tier1/arch/missing.dart\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-08 allows matching AGENTS.md and checklist rules',
+      verifier: 'verifications/tier1/arch/verify_agents_md_drift.dart',
+      files: {
+        'AGENTS.md': 'Rule ARCH-01 at verifications/tier1/arch/gate.dart',
+        'verifications/tier1/arch/gate.dart': 'void main() {}',
+        'verifications/checklists/arch.yaml':
+            'aspect: arch\ncriteria:\n'
+            '  - id: ARCH-01\n'
+            '    tier: 1\n'
+            '    verifier: verifications/tier1/arch/gate.dart\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'ARCH-04 rejects cross-feature import',
+      verifier: 'verifications/tier1/arch/verify_cross_feature_isolation.dart',
+      files: {
+        'pubspec.yaml': 'name: pos\n',
+        'lib/features/auth/presentation/a.dart':
+            "import 'package:pos/features/pos_register/presentation/b.dart';\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-04 allows same-feature import',
+      verifier: 'verifications/tier1/arch/verify_cross_feature_isolation.dart',
+      files: {
+        'pubspec.yaml': 'name: pos\n',
+        'lib/features/auth/presentation/a.dart':
+            "import 'package:pos/features/auth/domain/b.dart';\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'ARCH-02 rejects flutter import in domain',
+      verifier: 'verifications/tier1/arch/verify_domain_purity.dart',
+      files: {
+        'pubspec.yaml': 'name: pos\n',
+        'lib/domain/entities/order.dart': "import 'package:flutter/material.dart';\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-02 allows pure dart domain import',
+      verifier: 'verifications/tier1/arch/verify_domain_purity.dart',
+      files: {
+        'pubspec.yaml': 'name: pos\n',
+        'lib/domain/entities/order.dart': "import 'dart:async';\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'ARCH-05 rejects Dio instantiation and inline tax math in widget',
+      verifier: 'verifications/tier1/arch/verify_no_logic_in_widgets.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/cart.dart':
+            'final d = Dio();\nfinal tax = subtotal * 0.11;\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-05 allows pure presentation widget',
+      verifier: 'verifications/tier1/arch/verify_no_logic_in_widgets.dart',
+      files: {'lib/features/pos_register/presentation/widgets/cart.dart': 'class CartWidget {}\n'},
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'ARCH-03 rejects flutter_bloc import in core UI primitive',
+      verifier: 'verifications/tier1/arch/verify_primitive_isolation.dart',
+      files: {
+        'pubspec.yaml': 'name: pos\n',
+        'lib/core/ui/primitives/btn.dart': "import 'package:flutter_bloc/flutter_bloc.dart';\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-03 allows pure primitive import',
+      verifier: 'verifications/tier1/arch/verify_primitive_isolation.dart',
+      files: {
+        'pubspec.yaml': 'name: pos\n',
+        'lib/core/ui/primitives/btn.dart': "import 'package:flutter/material.dart';\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'DB-04 rejects customSelect outside DAOs',
+      verifier: 'verifications/tier1/db/verify_no_raw_sql_outside_dao.dart',
+      files: {
+        'lib/features/pos_register/application/svc.dart':
+            "Future<void> f(db) async { await db.customSelect('SELECT 1'); }\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-04 allows customSelect inside DAOs',
+      verifier: 'verifications/tier1/db/verify_no_raw_sql_outside_dao.dart',
+      files: {
+        'lib/adapters/database/daos/order_dao.dart':
+            "Future<void> f(db) async { await db.customSelect('SELECT 1'); }\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'DB-07 rejects insert before row null-check in resume transaction',
+      verifier: 'verifications/tier1/db/verify_read_before_write_tx.dart',
+      files: {
+        'lib/adapters/database/daos/held_order_dao.dart':
+            'Future<void> resumeHeldOrder() async {\n'
+            '  await _insertHeldOrder();\n'
+            '  if (row == null) return;\n'
+            '}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-07 allows row null-check before insert in resume transaction',
+      verifier: 'verifications/tier1/db/verify_read_before_write_tx.dart',
+      files: {
+        'lib/adapters/database/daos/held_order_dao.dart':
+            'Future<void> resumeHeldOrder() async {\n'
+            '  if (row == null) return;\n'
+            '  await _insertHeldOrder();\n'
+            '}\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'FIN-09 rejects monetary entrypoint without non-positive guard',
+      verifier: 'verifications/tier1/financial/verify_positive_monetary_guards.dart',
+      files: {
+        'lib/features/receipt_offline/application/refund_service.dart':
+            'void executeRefund(int amountMinor) {\n  process(amountMinor);\n}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-09 allows monetary entrypoint with <= 0 guard',
+      verifier: 'verifications/tier1/financial/verify_positive_monetary_guards.dart',
+      files: {
+        'lib/features/receipt_offline/application/refund_service.dart':
+            'void executeRefund(int amountMinor) {\n'
+            '  if (amountMinor <= 0) return;\n'
+            '  process(amountMinor);\n'
+            '}\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'FIN-08 rejects signed varianceMinor fold without abs()',
+      verifier: 'verifications/tier1/financial/verify_variance_abs_aggregation.dart',
+      files: {
+        'lib/domain/usecases/eod.dart':
+            'final total = rows.fold(0, (s, r) => s + r.varianceMinor);\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-08 allows varianceMinor.abs() fold',
+      verifier: 'verifications/tier1/financial/verify_variance_abs_aggregation.dart',
+      files: {
+        'lib/domain/usecases/eod.dart':
+            'final total = rows.fold(0, (s, r) => s + r.varianceMinor.abs());\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'SEC-07 rejects ENABLE_CHAOS without !kReleaseMode',
+      verifier: 'verifications/tier1/security/verify_chaos_release_lock.dart',
+      files: {'lib/main_staging.dart': "const chaos = bool.fromEnvironment('ENABLE_CHAOS');\n"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-07 allows ENABLE_CHAOS paired with !kReleaseMode',
+      verifier: 'verifications/tier1/security/verify_chaos_release_lock.dart',
+      files: {
+        'lib/main_staging.dart':
+            "const chaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'SEC-03 rejects hardcoded secret key',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/adapters/gateway/client.dart': "const key = 'xnd_production_1234567890abcdef';\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-03 allows env-loaded key reference',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/adapters/gateway/client.dart': "const key = String.fromEnvironment('GATEWAY_KEY');\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'SEC-02 rejects unmasked pan logging',
+      verifier: 'verifications/tier1/security/verify_no_raw_pan_logs.dart',
+      files: {
+        'lib/adapters/edc/driver.dart':
+            r"void f(String pan) { debugPrint('pan=$pan'); }"
+            '\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-02 allows PanMasker.sanitize logging',
+      verifier: 'verifications/tier1/security/verify_no_raw_pan_logs.dart',
+      files: {
+        'lib/adapters/edc/driver.dart':
+            "void f(String pan) { debugPrint(PanMasker.sanitize(pan)); }\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'SEC-08 rejects case-insensitive UUID dedup without toLowerCase()',
+      verifier: 'verifications/tier1/security/verify_uuid_case_normalization.dart',
+      files: {
+        'lib/adapters/gateway/dedup.dart':
+            'final r = RegExp(p, caseSensitive: false);\n'
+            'bool seen(String k) => _usedKeys.contains(k);\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-08 allows UUID dedup with toLowerCase()',
+      verifier: 'verifications/tier1/security/verify_uuid_case_normalization.dart',
+      files: {
+        'lib/adapters/gateway/dedup.dart':
+            'final r = RegExp(p, caseSensitive: false);\n'
+            'bool seen(String k) => _usedKeys.contains(k.toLowerCase());\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-09 rejects emit() after await without isClosed guard',
+      verifier: 'verifications/tier1/style/verify_bloc_async_emit_guard.dart',
+      files: {
+        'lib/features/auth/presentation/bloc/auth_bloc.dart':
+            'Future<void> _onTap() async {\n'
+            '  await fetch();\n'
+            '  emit(1);\n'
+            '}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-09 allows emit() after await guarded by isClosed',
+      verifier: 'verifications/tier1/style/verify_bloc_async_emit_guard.dart',
+      files: {
+        'lib/features/auth/presentation/bloc/auth_bloc.dart':
+            'Future<void> _onTap() async {\n'
+            '  await fetch();\n'
+            '  if (isClosed) return;\n'
+            '  emit(1);\n'
+            '}\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-10 rejects empty catch block and sync throw in Stream method',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/adapters/edc/driver.dart':
+            'void a() { try { b(); } catch (e) {} }\n'
+            'Stream<int> watch() {\n  throw StateError(\'bad\');\n}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-10 allows non-empty catch and async* Stream throw',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/adapters/edc/driver.dart':
+            'void a() { try { b(); } catch (e) { report(e); } }\n'
+            'Stream<int> watch() async* {\n  throw StateError(\'bad\');\n}\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-01 rejects dynamic type in domain',
+      verifier: 'verifications/tier1/style/verify_explicit_types.dart',
+      files: {'lib/domain/entities/order.dart': 'final dynamic x = 1;\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-01 allows explicit static type in domain',
+      verifier: 'verifications/tier1/style/verify_explicit_types.dart',
+      files: {'lib/domain/entities/order.dart': 'final int x = 1;\n'},
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-04 rejects multiple public types in one file',
+      verifier: 'verifications/tier1/style/verify_file_modularity.dart',
+      files: {'lib/domain/entities/pair.dart': 'class Alpha {}\nclass Beta {}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-04 allows single public type per file',
+      verifier: 'verifications/tier1/style/verify_file_modularity.dart',
+      files: {'lib/domain/entities/alpha.dart': 'class Alpha {}\n'},
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-05 rejects positional bool parameter',
+      verifier: 'verifications/tier1/style/verify_named_params.dart',
+      files: {'lib/domain/entities/order.dart': 'void setFlag(bool enabled) {}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-05 allows named bool parameter',
+      verifier: 'verifications/tier1/style/verify_named_params.dart',
+      files: {'lib/domain/entities/order.dart': 'void setFlag({required bool enabled}) {}\n'},
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-11 rejects hardcoded const passed: true list in runner',
+      verifier: 'verifications/tier1/style/verify_no_hardcoded_runner_pass.dart',
+      files: {
+        'lib/features/chaos_console/application/demo_runner.dart':
+            'List<Object> run() {\n  return const [Result(passed: true)];\n}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-11 allows dynamic runner results',
+      verifier: 'verifications/tier1/style/verify_no_hardcoded_runner_pass.dart',
+      files: {
+        'lib/features/chaos_console/application/demo_runner.dart':
+            'List<Object> run(bool ok) {\n  return [Result(passed: ok)];\n}\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-13 rejects inline comments',
+      verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
+      files: {'lib/sample.dart': '// forbidden\nfinal int x = 1;\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-13 allows ignore directives without comments',
+      verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
+      files: {'lib/sample.dart': '// ignore: avoid_print\nfinal int x = 1;\n'},
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-12 rejects re-resolving idempotencyKey in request body',
+      verifier: 'verifications/tier1/style/verify_single_idempotency_resolution.dart',
+      files: {
+        'lib/adapters/gateway/client.dart':
+            "final body = {'idempotencyKey': _resolveIdempotencyKey(a)};\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-12 allows reusing pre-resolved idempotencyKey variable',
+      verifier: 'verifications/tier1/style/verify_single_idempotency_resolution.dart',
+      files: {
+        'lib/adapters/gateway/client.dart':
+            "final key = _resolveIdempotencyKey(a);\nfinal body = {'idempotencyKey': key};\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'TOK-08 rejects dark background and missing back nav in chaos console',
+      verifier: 'verifications/tier1/tokens/verify_light_mode_06.dart',
+      files: {
+        'lib/features/chaos_console/presentation/screens/chaos.dart':
+            'final c = Color(0xFF101010);\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-08 allows light-mode chaos console with back nav and horizontal scroll',
+      verifier: 'verifications/tier1/tokens/verify_light_mode_06.dart',
+      files: {
+        'lib/features/chaos_console/presentation/screens/chaos.dart':
+            "const back = '← Register';\nconst dir = Axis.horizontal;\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'TOK-05 rejects missing surfaceTintColor and elevation in theme.dart',
+      verifier: 'verifications/tier1/tokens/verify_m3_surface_tint.dart',
+      files: {'lib/core/theme/theme.dart': 'final theme = ThemeData();\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-05 allows flattened Card, Dialog, and BottomSheet themes',
+      verifier: 'verifications/tier1/tokens/verify_m3_surface_tint.dart',
+      files: {
+        'lib/core/theme/theme.dart':
+            'final c = CardThemeData(elevation: 0, surfaceTintColor: Colors.transparent);\n'
+            'final d = DialogThemeData(surfaceTintColor: Colors.transparent);\n'
+            'final b = BottomSheetThemeData(surfaceTintColor: Colors.transparent);\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'TOK-02 rejects raw BorderRadius.circular in feature',
+      verifier: 'verifications/tier1/tokens/verify_no_hardcoded_radii.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final r = BorderRadius.circular(12);\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-02 allows Radii tokens in feature',
+      verifier: 'verifications/tier1/tokens/verify_no_hardcoded_radii.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart': 'final r = Radii.cardRadius;\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'TOK-04 rejects raw Rp currency string in feature',
+      verifier: 'verifications/tier1/tokens/verify_tabular_numerals.dart',
+      files: {'lib/features/pos_register/presentation/widgets/a.dart': "const s = 'Rp 15.000';\n"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-04 allows tabularFigures primitive without raw Rp strings',
+      verifier: 'verifications/tier1/tokens/verify_tabular_numerals.dart',
+      files: {
+        'lib/core/ui/primitives/currency_text.dart': 'const f = FontFeature.tabularFigures();\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'TOK-06 rejects touch target height below 48dp',
+      verifier: 'verifications/tier1/tokens/verify_touch_targets.dart',
+      files: {'lib/core/ui/primitives/primary_button.dart': 'const double minHeight = 36;\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-06 allows touch target height >= 48dp',
+      verifier: 'verifications/tier1/tokens/verify_touch_targets.dart',
+      files: {'lib/core/ui/primitives/primary_button.dart': 'const double minHeight = 48;\n'},
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'UI-11 rejects overly long text inside narrow SizedBox',
+      verifier: 'verifications/tier1/ui/verify_container_text_length.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            "final w = SizedBox(width: 80, child: Text('This label is far too long for width'));\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-11 allows short text inside SizedBox',
+      verifier: 'verifications/tier1/ui/verify_container_text_length.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            "final w = SizedBox(width: 160, child: Text('Total'));\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'UI-07 rejects volatile ValueKey paired with initialValue on TextFormField',
+      verifier: 'verifications/tier1/ui/verify_form_field_key_stability.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final w = TextFormField(key: ValueKey(amountMinor), initialValue: s);\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-07 allows stable TextFormField without volatile ValueKey',
+      verifier: 'verifications/tier1/ui/verify_form_field_key_stability.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'final w = TextFormField(key: ValueKey(id), controller: c);\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'UI-08 rejects WAL jargon in user-facing UI and missing viewInsetsOf in ModalSheet',
+      verifier: 'verifications/tier1/ui/verify_tablet_taste_and_copy.dart',
+      files: {
+        'lib/core/ui/overlays/modal_sheet.dart': 'class ModalSheet {}\n',
+        'lib/features/payment_execution/presentation/widgets/a.dart':
+            "const msg = 'Saved to WAL';\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-08 allows plain copy and viewInsetsOf in ModalSheet',
+      verifier: 'verifications/tier1/ui/verify_tablet_taste_and_copy.dart',
+      files: {
+        'lib/core/ui/overlays/modal_sheet.dart':
+            'class ModalSheet { double b(c) => MediaQuery.viewInsetsOf(c).bottom; }\n',
+        'lib/features/payment_execution/presentation/widgets/a.dart':
+            "const msg = 'Saved locally';\n",
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

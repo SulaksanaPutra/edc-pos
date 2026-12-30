@@ -3,7 +3,7 @@
 This file is the machine-checked operational contract for AI coding agents and
 human engineers working on POS (Flutter 3.35.x / Dart >=3.9.2). Every path,
 command, and rule ID below is verified by `ARCH-08`
-(`verifications/tier1/arch/check_agents_md_drift.dart`).
+(`verifications/tier1/arch/verify_agents_md_drift.dart`).
 
 ## Mandatory Verification Commands
 
@@ -128,6 +128,9 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **DB-06** (`verifications/tier1/db/verify_no_insert_or_replace.dart`): Bans
   `INSERT OR REPLACE` in `lib/adapters/database/**` so all SQLite upserts use
   FK-safe `INSERT INTO ... ON CONFLICT(...) DO UPDATE SET ...`.
+- **DB-07** (`verifications/tier1/db/verify_read_before_write_tx.dart`):
+  Requires DAO `resume*` transactions to verify `if (row == null)` before
+  inserting companion rows.
 - **UI-13** (`verifications/tier1/ui/verify_screen_composition_rules.dart`):
   Enforces systemic screen and modal layout discipline in `lib/features/**`
   (bans ad-hoc `Spacing.tabletBreakpoint` arithmetic offsets, double-nested

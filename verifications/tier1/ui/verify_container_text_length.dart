@@ -45,7 +45,10 @@ void main(List<String> args) {
       final usableWidth = containerWidth - horizontalInsetEstimate;
       if (usableWidth <= 0) continue;
 
-      final rawSlice = raw.substring(span.offset, span.offset + span.body.length);
+      final openParen = raw.indexOf('(', span.offset);
+      final sliceStart = openParen >= 0 ? openParen + 1 : span.offset;
+      final sliceEnd = (sliceStart + span.body.length).clamp(0, raw.length);
+      final rawSlice = raw.substring(sliceStart, sliceEnd);
       for (final tm in textLiteralRx.allMatches(rawSlice)) {
         final text = tm.group(2) ?? '';
         if (text.isEmpty || text.contains(r'$')) continue;
