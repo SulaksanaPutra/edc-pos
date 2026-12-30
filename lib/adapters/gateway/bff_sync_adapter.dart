@@ -14,7 +14,7 @@ import 'package:pos/ports/master_data_sync_port.dart';
 final class BffSyncAdapter implements MasterDataSyncPort {
   BffSyncAdapter({
     required PosDatabase database,
-    Dio? dio,
+    required Dio dio,
     DualClock? clock,
     String sseEndpointPath = '/v1/sync/events',
   }) : _dio = dio,
@@ -23,7 +23,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
        _clock = clock,
        _sseEndpointPath = sseEndpointPath;
 
-  final Dio? _dio;
+  final Dio _dio;
   final PosDatabase _db;
   final MasterDataDao _dao;
   final DualClock? _clock;
@@ -60,7 +60,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
   RealtimeSyncStatus get currentRealtimeStatus => _realtimeStatus;
 
   @override
-  bool get isRemoteConfigured => _dio != null;
+  bool get isRemoteConfigured => true;
 
   @override
   Operator get guestSelfCheckoutOperator => MasterDataDao.guestOperator;
@@ -101,39 +101,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     );
     await _db.readPragmaSnapshot();
 
-    final dio = _dio;
-    if (dio == null) {
-      final counts = await _dao.readMasterDataCounts();
-      final result = SyncResult(
-        succeeded: true,
-        usedOfflineCache: true,
-        operatorCount: counts.operatorCount,
-        catalogItemCount: counts.catalogItemCount,
-        syncedAtMs: _nowMs,
-      );
-      _emitProgress(
-        SyncProgressSnapshot(
-          stage: SyncStage.completed,
-          message: 'Local SQLite database provisioned (offline sandbox).',
-          completedSteps: _totalProvisionSteps,
-          totalSteps: _totalProvisionSteps,
-          operatorCount: counts.operatorCount,
-          catalogItemCount: counts.catalogItemCount,
-        ),
-      );
-      _updateRealtimeStatus(
-        _realtimeStatus.copyWith(
-          transport: RealtimeSyncTransport.offline,
-          isSyncing: false,
-          lastSyncedAtMs: result.syncedAtMs,
-          clearLastError: true,
-        ),
-      );
-      _emitDataChanged(result);
-      return result;
-    }
-
-    return _runSyncInternal(dio: dio, hardRepopulate: false, emitDetailedProgress: true);
+    return _runSyncInternal(dio: _dio, hardRepopulate: false, emitDetailedProgress: true);
   }
 
   @override
@@ -142,18 +110,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     if (existing != null) {
       return existing;
     }
-    final dio = _dio;
-    if (dio == null) {
-      final counts = await _dao.readMasterDataCounts();
-      return SyncResult(
-        succeeded: true,
-        usedOfflineCache: true,
-        operatorCount: counts.operatorCount,
-        catalogItemCount: counts.catalogItemCount,
-        syncedAtMs: _nowMs,
-      );
-    }
-    final future = _runSyncInternal(dio: dio, hardRepopulate: false, emitDetailedProgress: false);
+    final future = _runSyncInternal(dio: _dio, hardRepopulate: false, emitDetailedProgress: false);
     _inFlightSync = future;
     try {
       return await future;
@@ -165,30 +122,6 @@ final class BffSyncAdapter implements MasterDataSyncPort {
   @override
   Future<SyncResult> hardRepopulateDatabase() async {
     final dio = _dio;
-    if (dio == null) {
-      final counts = await _dao.readMasterDataCounts();
-      const message = 'BFF API URL is not configured; cannot hard repopulate from remote API.';
-      _emitProgress(
-        SyncProgressSnapshot(
-          stage: SyncStage.failed,
-          message: message,
-          completedSteps: 0,
-          totalSteps: _totalProvisionSteps,
-          operatorCount: counts.operatorCount,
-          catalogItemCount: counts.catalogItemCount,
-          errorMessage: message,
-        ),
-      );
-      return SyncResult(
-        succeeded: false,
-        usedOfflineCache: true,
-        operatorCount: counts.operatorCount,
-        catalogItemCount: counts.catalogItemCount,
-        syncedAtMs: _nowMs,
-        wasHardRepopulate: true,
-        errorMessage: message,
-      );
-    }
 
     final existing = _inFlightSync;
     if (existing != null) {
@@ -415,15 +348,6 @@ final class BffSyncAdapter implements MasterDataSyncPort {
       return;
     }
     _pollInterval = pollInterval;
-    if (_dio == null) {
-      _updateRealtimeStatus(
-        _realtimeStatus.copyWith(
-          transport: RealtimeSyncTransport.offline,
-          pollIntervalSeconds: pollInterval.inSeconds,
-        ),
-      );
-      return;
-    }
     if (_realtimeRunning) {
       return;
     }
@@ -432,8 +356,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
   }
 
   Future<void> _connectSseOrFallbackToPolling() async {
-    final dio = _dio;
-    if (dio == null || !_realtimeRunning || _disposed) {
+    if (!_realtimeRunning || _disposed) {
       return;
     }
     _cancelSseConnection();
@@ -441,7 +364,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     _sseCancelToken = cancelToken;
 
     try {
-      final response = await dio.get<ResponseBody>(
+      final response = await _dio.get<ResponseBody>(
         _sseEndpointPath,
         cancelToken: cancelToken,
         options: Options(

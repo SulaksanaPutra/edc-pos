@@ -59,4 +59,7 @@ class PlatformConnectivityAdapter implements ConnectivityPort {
     }
     return ConnectivityState.offline;
   }
+
+  @override
+  Future<void> dispose() async {}
 }

@@ -201,6 +201,8 @@ final class _FakeEdc implements EdcDriverPort {
   Future<bool> checkConnection() async => true;
   @override
   Future<EdcBatchTotals> queryBatchTotals() => throw UnimplementedError();
+  @override
+  Future<void> dispose() async {}
 }
 
 void main() {

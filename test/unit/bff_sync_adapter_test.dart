@@ -304,7 +304,7 @@ void main() {
         final db = PosDatabase(NativeDatabase.memory());
         addTearDown(db.close);
         final wal = WalRepositoryImpl(db);
-        final adapter = BffSyncAdapter(database: db, clock: FakeDualClock());
+        final adapter = BffSyncAdapter(database: db, dio: Dio(), clock: FakeDualClock());
         addTearDown(adapter.dispose);
 
         final config = await adapter.ensureGuestSelfCheckoutReady();

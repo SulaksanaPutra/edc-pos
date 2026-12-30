@@ -244,4 +244,7 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
     }
     return HalException(code: HalErrorCode.unknown, message: error.toString());
   }
+
+  @override
+  Future<void> dispose() async {}
 }

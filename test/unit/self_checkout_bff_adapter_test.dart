@@ -1,33 +1,150 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
-import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
-import 'package:pos/ports/wal_repository_port.dart';
 
-class _MockWalRepository extends Mock implements WalRepositoryPort {}
+class _StubHttpClientAdapter implements HttpClientAdapter {
+  _StubHttpClientAdapter(this._handler);
+
+  final Future<ResponseBody> Function(RequestOptions options) _handler;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => _handler(options);
+}
+
+ResponseBody _jsonResponse(Map<String, Object?> body, {int statusCode = 200}) {
+  return ResponseBody.fromString(
+    jsonEncode(body),
+    statusCode,
+    headers: const <String, List<String>>{
+      Headers.contentTypeHeader: <String>['application/json'],
+    },
+  );
+}
 
 void main() {
-  const sampleItem = CatalogItem(
-    id: 'cat-1',
-    sku: 'BEV-ESP',
-    name: 'Double Espresso',
-    categoryId: 'cat-bev',
-    categoryName: 'Beverages',
-    unitPriceMinor: 32000,
-  );
-
-  group('SelfCheckoutBffAdapter (local sandbox pipeline)', () {
-    late _MockWalRepository wal;
+  group('SelfCheckoutBffAdapter', () {
     late FakeDualClock clock;
     late SelfCheckoutBffAdapter adapter;
+    late Map<String, String> sessionStatus;
+    var counter = 0;
 
     setUp(() {
-      wal = _MockWalRepository();
       clock = FakeDualClock(initialMonotonicMs: 5000);
-      when(wal.getActiveCatalogItems).thenAnswer((_) async => const <CatalogItem>[sampleItem]);
-      adapter = SelfCheckoutBffAdapter(walRepository: wal, clock: clock);
+      sessionStatus = <String, String>{};
+      counter = 0;
+      final dio = Dio(BaseOptions(baseUrl: 'https://bff.test'))
+        ..httpClientAdapter = _StubHttpClientAdapter((options) async {
+          if (options.path == '/v1/self-checkout/sessions') {
+            counter += 1;
+            final sessionId = 'sco-KIOSK-01-$counter';
+            sessionStatus[sessionId] = 'ACTIVE';
+            return _jsonResponse(<String, Object?>{
+              'sessionId': sessionId,
+              'terminalId': 'KIOSK-01',
+              'status': 'ACTIVE',
+              'createdAtServerMs': clock.serverSyncedMs,
+              'ttlMs': 900000,
+              'assistanceRequested': false,
+            });
+          }
+          if (options.path.endsWith('/scan')) {
+            final data = options.data! as Map<String, Object?>;
+            final barcode = data['barcode'] as String?;
+            if (barcode == 'BEV-ESP') {
+              return _jsonResponse(<String, Object?>{
+                'item': <String, Object?>{
+                  'id': 'cat-1',
+                  'sku': 'BEV-ESP',
+                  'name': 'Double Espresso',
+                  'category_id': 'cat-bev',
+                  'category_name': 'Beverages',
+                  'unitPriceMinor': 32000,
+                },
+              });
+            }
+            throw DioException(
+              requestOptions: options,
+              response: Response<Map<String, Object?>>(
+                requestOptions: options,
+                statusCode: 404,
+                data: <String, Object?>{
+                  'errorCode': 'ITEM_NOT_FOUND',
+                  'errorMessage': 'We could not find that item.',
+                  'retryable': true,
+                  'serverEpochMs': 1735000000000,
+                },
+              ),
+            );
+          }
+          if (options.path.endsWith('/assistance')) {
+            final data = options.data! as Map<String, Object?>;
+            final action = data['action'] as String?;
+            final sessionId = options.path.split('/')[4];
+            if (action == 'REQUEST') {
+              sessionStatus[sessionId] = 'ASSISTANCE_PENDING';
+              return _jsonResponse(<String, Object?>{
+                'sessionId': sessionId,
+                'terminalId': 'KIOSK-01',
+                'status': 'ASSISTANCE_PENDING',
+                'createdAtServerMs': clock.serverSyncedMs,
+                'ttlMs': 900000,
+                'assistanceRequested': true,
+                'assistanceReason': data['reason'],
+              });
+            }
+            sessionStatus[sessionId] = 'ACTIVE';
+            return _jsonResponse(<String, Object?>{
+              'sessionId': sessionId,
+              'terminalId': 'KIOSK-01',
+              'status': 'ACTIVE',
+              'createdAtServerMs': clock.serverSyncedMs,
+              'ttlMs': 900000,
+              'assistanceRequested': false,
+              'resolvedBySupervisorId': data['supervisorId'],
+            });
+          }
+          if (options.path.endsWith('/complete')) {
+            final sessionId = options.path.split('/')[4];
+            if (sessionStatus[sessionId] == 'COMPLETED') {
+              throw DioException(
+                requestOptions: options,
+                response: Response<Map<String, Object?>>(
+                  requestOptions: options,
+                  statusCode: 409,
+                  data: <String, Object?>{
+                    'errorCode': 'SESSION_NOT_ACTIVE',
+                    'errorMessage': 'Session is already closed.',
+                    'retryable': false,
+                    'serverEpochMs': 1735000000000,
+                  },
+                ),
+              );
+            }
+            sessionStatus[sessionId] = 'COMPLETED';
+            return _jsonResponse(<String, Object?>{
+              'sessionId': sessionId,
+              'terminalId': 'KIOSK-01',
+              'status': 'COMPLETED',
+              'createdAtServerMs': clock.serverSyncedMs,
+              'ttlMs': 900000,
+              'assistanceRequested': false,
+            });
+          }
+          return _jsonResponse(<String, Object?>{}, statusCode: 404);
+        });
+      adapter = SelfCheckoutBffAdapter(clock: clock, dio: dio);
     });
 
     test('starts session, scans valid item, and returns structured error on unknown SKU', () async {

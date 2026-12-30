@@ -102,7 +102,7 @@ void main() {
       final env = await setUpEnv();
       addTearDown(() async {
         await env.bloc.close();
-        await env.heldDao.close();
+        await env.heldDao.dispose();
         await env.db.close();
       });
 
@@ -152,7 +152,7 @@ void main() {
       final env = await setUpEnv();
       addTearDown(() async {
         await env.bloc.close();
-        await env.heldDao.close();
+        await env.heldDao.dispose();
         await env.db.close();
       });
 
@@ -184,7 +184,7 @@ void main() {
     test('parks, swaps on resume across terminal lock, and discards Held Orders', () async {
       final env = await setUpEnv();
       addTearDown(() async {
-        await env.heldDao.close();
+        await env.heldDao.dispose();
         await env.db.close();
       });
 

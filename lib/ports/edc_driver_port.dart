@@ -47,4 +47,5 @@ abstract interface class EdcDriverPort {
   Future<void> cancelActiveSale();
   Future<EdcBatchTotals> queryBatchTotals();
   Future<bool> checkConnection();
+  Future<void> dispose();
 }

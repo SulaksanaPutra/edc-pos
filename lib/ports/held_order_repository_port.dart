@@ -29,4 +29,6 @@ abstract interface class HeldOrderRepositoryPort {
   });
 
   Future<bool> discardHeldOrder({required String orderId, required int nowServerMs});
+
+  Future<void> dispose();
 }

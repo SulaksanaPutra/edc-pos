@@ -83,11 +83,7 @@ Future<GetIt> registerStagingDependencies({
         ),
       )..options.baseUrl = resolvedHardwareUrl);
 
-  final syncAdapter = BffSyncAdapter(
-    dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null,
-    database: database,
-    clock: clock,
-  );
+  final syncAdapter = BffSyncAdapter(dio: bffDio, database: database, clock: clock);
   if (!deferInitialSync && (rawBffUrl.isNotEmpty || bffDioOverride != null)) {
     await syncAdapter.syncMasterData();
   }
@@ -95,28 +91,10 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<HardwareProfile>(hardwareProfile)
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
-    ..registerSingleton<SelfCheckoutSessionPort>(
-      SelfCheckoutBffAdapter(
-        walRepository: walRepository,
-        clock: clock,
-        dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null,
-      ),
-    )
-    ..registerSingleton<CouponPort>(
-      CouponBffAdapter(
-        dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null,
-        sessionDio: hardwareSimDio,
-      ),
-    )
-    ..registerSingleton<BookingPort>(
-      BookingBffAdapter(
-        dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null,
-        sessionDio: hardwareSimDio,
-      ),
-    )
-    ..registerSingleton<DigitalReceiptPort>(
-      DigitalReceiptBffAdapter(dio: rawBffUrl.isNotEmpty || bffDioOverride != null ? bffDio : null),
-    );
+    ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: bffDio))
+    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffDio, sessionDio: hardwareSimDio))
+    ..registerSingleton<BookingPort>(BookingBffAdapter(dio: bffDio, sessionDio: hardwareSimDio))
+    ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: bffDio));
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 

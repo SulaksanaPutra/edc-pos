@@ -2,9 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 
 final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
-  DigitalReceiptBffAdapter({Dio? dio}) : _dio = dio;
+  DigitalReceiptBffAdapter({required Dio dio}) : _dio = dio;
 
-  final Dio? _dio;
+  final Dio _dio;
 
   @override
   Future<DigitalReceiptResult> sendReceipt({
@@ -20,17 +20,8 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
       return DigitalReceiptFailure(validationError);
     }
 
-    final dio = _dio;
-    if (dio == null) {
-      return DigitalReceiptSent(
-        channel: channel,
-        destination: trimmed,
-        deliveryId: 'rcpt-offline-$orderId-${channel.apiValue.toLowerCase()}',
-      );
-    }
-
     try {
-      final response = await dio.post<Map<String, Object?>>(
+      final response = await _dio.post<Map<String, Object?>>(
         '/v1/receipts/send',
         data: <String, Object?>{
           'orderId': orderId,

@@ -125,8 +125,12 @@ void main() {
     );
   });
 
-  test('returns offline DigitalReceiptSent when dio is null', () async {
-    final adapter = DigitalReceiptBffAdapter();
+  test('returns DigitalReceiptFailure when API connection fails', () async {
+    final dio = Dio()
+      ..httpClientAdapter = _StubHttpAdapter((options) {
+        throw DioException(requestOptions: options, type: DioExceptionType.connectionError);
+      });
+    final adapter = DigitalReceiptBffAdapter(dio: dio);
     final result = await adapter.sendReceipt(
       orderId: '20261229003',
       amountMinor: 195360,
@@ -134,8 +138,6 @@ void main() {
       destination: '+628123456789',
       railLabel: 'QRIS',
     );
-    expect(result, isA<DigitalReceiptSent>());
-    final sent = result as DigitalReceiptSent;
-    expect(sent.deliveryId, 'rcpt-offline-20261229003-whatsapp');
+    expect(result, isA<DigitalReceiptFailure>());
   });
 }

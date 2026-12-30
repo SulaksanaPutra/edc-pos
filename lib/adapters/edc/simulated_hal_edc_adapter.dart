@@ -241,4 +241,9 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
       await Future<void>.delayed(stepDelay);
     }
   }
+
+  @override
+  Future<void> dispose() async {
+    _cancelled = true;
+  }
 }

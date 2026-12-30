@@ -86,8 +86,12 @@ void main() {
   });
 
   group('CouponBffAdapter', () {
-    test('returns unavailable failure and empty active list when Dio is null', () async {
-      final adapter = CouponBffAdapter();
+    test('returns unavailable failure and empty active list when API request fails', () async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://bff.test'))
+        ..httpClientAdapter = _MockHttpClientAdapter((options) async {
+          throw DioException(requestOptions: options, type: DioExceptionType.connectionError);
+        });
+      final adapter = CouponBffAdapter(dio: dio);
       final result = await adapter.validateCoupon(code: 'MEMBER10', subtotalMinor: 28000);
       expect(result, isA<CouponValidationFailure>());
       expect(await adapter.getActiveCoupons(), isEmpty);

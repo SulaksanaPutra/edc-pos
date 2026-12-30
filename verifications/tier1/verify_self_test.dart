@@ -1437,6 +1437,35 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name:
+          'DB-08 rejects nullable Dio, fake offline fallback, port missing dispose, and adapter close()',
+      verifier: 'verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart',
+      files: {
+        'lib/adapters/gateway/sample_bff_adapter.dart':
+            'class SampleBffAdapter { SampleBffAdapter({Dio? dio}); final Dio? _dio = null; }\n',
+        'lib/ports/sample_port.dart':
+            'abstract interface class SamplePort { Stream<int> get events; }\n',
+        'lib/adapters/database/sample_dao.dart':
+            'class SampleDao { final StreamController<int> _c = StreamController<int>(); Future<void> close() => _c.close(); }\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'DB-08 allows required non-null Dio, dispose() on stream ports, and broadcast field controllers',
+      verifier: 'verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart',
+      files: {
+        'lib/adapters/gateway/sample_bff_adapter.dart':
+            'class SampleBffAdapter { SampleBffAdapter({required Dio dio}) : _dio = dio; final Dio _dio; }\n',
+        'lib/ports/sample_port.dart':
+            'abstract interface class SamplePort { Stream<int> get events; Future<void> dispose(); }\n',
+        'lib/adapters/database/sample_dao.dart':
+            'class SampleDao { final StreamController<int> _c = StreamController<int>.broadcast(); Future<void> dispose() => _c.close(); }\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

@@ -53,6 +53,9 @@ final class _FakeCouponPort implements CouponPort {
 
   @override
   Stream<String> watchCouponSession({required String sessionId}) => const Stream<String>.empty();
+
+  @override
+  Future<void> dispose() async {}
 }
 
 final class _FakeClock implements DualClock {

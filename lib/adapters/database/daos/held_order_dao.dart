@@ -15,7 +15,8 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
   final DatabaseConnectionUser _db;
   final StreamController<String> _changes = StreamController<String>.broadcast();
 
-  Future<void> close() => _changes.close();
+  @override
+  Future<void> dispose() => _changes.close();
 
   @override
   Future<void> parkHeldOrder({required Order order, required List<OrderLineItem> lineItems}) async {

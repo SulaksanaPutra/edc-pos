@@ -147,4 +147,7 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
       errorCode: decoded['errorCode'] is String ? decoded['errorCode']! as String : null,
     );
   }
+
+  @override
+  Future<void> dispose() => cancelActiveSale();
 }

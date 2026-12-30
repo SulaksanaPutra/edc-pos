@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -8,12 +7,12 @@ import 'package:pos/domain/entities/booking_check_in_session.dart';
 import 'package:pos/ports/booking_port.dart';
 
 final class BookingBffAdapter implements BookingPort {
-  BookingBffAdapter({Dio? dio, Dio? sessionDio}) : _dio = dio, _sessionDio = sessionDio ?? dio;
+  BookingBffAdapter({required Dio dio, Dio? sessionDio})
+    : _dio = dio,
+      _sessionDio = sessionDio ?? dio;
 
-  final Dio? _dio;
-  final Dio? _sessionDio;
-  final Random _random = Random.secure();
-  int _offlineSessionCounter = 0;
+  final Dio _dio;
+  final Dio _sessionDio;
 
   static String normalizeCode(String rawInput) {
     final trimmed = rawInput.trim();
@@ -40,72 +39,19 @@ final class BookingBffAdapter implements BookingPort {
   @override
   Future<BookingCheckInSession> createCheckInSession({required String terminalId}) async {
     final resolvedTerminal = terminalId.trim().isEmpty ? 'POS-TERM-01' : terminalId.trim();
-    final sessionDio = _sessionDio;
-    if (sessionDio != null) {
-      try {
-        final response = await sessionDio.post<Map<String, Object?>>(
-          '/v1/bookings/sessions',
-          data: <String, Object?>{'terminalId': resolvedTerminal},
-        );
-        final data = response.data;
-        if (data != null) {
-          return BookingCheckInSession.fromJson(data);
-        }
-      } on DioException {
-        return _createOfflineSession(resolvedTerminal);
-      } on FormatException {
-        return _createOfflineSession(resolvedTerminal);
-      }
-    }
-    return _createOfflineSession(resolvedTerminal);
-  }
-
-  BookingCheckInSession _createOfflineSession(String terminalId) {
-    _offlineSessionCounter += 1;
-    final suffix = _offlineSessionCounter.toString().padLeft(4, '0');
-    final idSalt = _randomHex(6);
-    final sessionId = 'CHK-$suffix-$idSalt';
-    final issuedAtServerMs = DateTime.now().millisecondsSinceEpoch;
-    final expiresAtServerMs = issuedAtServerMs + 60000;
-    final nonce = _randomHex(12);
-    final watermark = _computeOfflineWatermark('$sessionId|$terminalId|$issuedAtServerMs|$nonce');
-    return BookingCheckInSession(
-      sessionId: sessionId,
-      terminalId: terminalId,
-      qrPayload: 'CHECKIN:$sessionId:$terminalId:$issuedAtServerMs:$nonce:$watermark',
-      issuedAtServerMs: issuedAtServerMs,
-      expiresAtServerMs: expiresAtServerMs,
-      watermark: watermark,
+    final response = await _sessionDio.post<Map<String, Object?>>(
+      '/v1/bookings/sessions',
+      data: <String, Object?>{'terminalId': resolvedTerminal},
     );
-  }
-
-  String _randomHex(int length) {
-    const hexChars = '0123456789ABCDEF';
-    final buffer = StringBuffer();
-    for (var i = 0; i < length; i += 1) {
-      buffer.write(hexChars[_random.nextInt(16)]);
+    final data = response.data;
+    if (data == null) {
+      throw const FormatException('Empty booking check-in session response.');
     }
-    return buffer.toString();
-  }
-
-  String _computeOfflineWatermark(String input) {
-    var hashA = 0x811C9DC5;
-    var hashB = 0x9E3779B9;
-    for (final unit in utf8.encode(input)) {
-      hashA = ((hashA ^ unit) * 0x01000193) & 0xFFFFFFFF;
-      hashB = ((hashB ^ (unit * 31)) * 0x85EBCA6B) & 0xFFFFFFFF;
-    }
-    return '${hashA.toRadixString(16).padLeft(8, '0')}${hashB.toRadixString(16).padLeft(8, '0')}'
-        .toUpperCase();
+    return BookingCheckInSession.fromJson(data);
   }
 
   @override
   Stream<Booking> watchCheckInSession({required String sessionId}) {
-    final sessionDio = _sessionDio;
-    if (sessionDio == null) {
-      return const Stream<Booking>.empty();
-    }
-
     final cancelToken = CancelToken();
     StreamSubscription<String>? lineSubscription;
     late final StreamController<Booking> controller;
@@ -128,7 +74,7 @@ final class BookingBffAdapter implements BookingPort {
       onListen: () {
         unawaited(() async {
           try {
-            final response = await sessionDio.get<ResponseBody>(
+            final response = await _sessionDio.get<ResponseBody>(
               '/v1/bookings/sessions/${Uri.encodeComponent(sessionId)}/stream',
               cancelToken: cancelToken,
               options: Options(
@@ -215,15 +161,8 @@ final class BookingBffAdapter implements BookingPort {
       return const BookingLookupFailure('Enter a booking code to look up your reservation.');
     }
 
-    final dio = _dio;
-    if (dio == null) {
-      return const BookingLookupFailure(
-        'Booking service is unavailable. Please connect to the server.',
-      );
-    }
-
     try {
-      final response = await dio.get<Map<String, Object?>>(
+      final response = await _dio.get<Map<String, Object?>>(
         '/v1/bookings/${Uri.encodeComponent(normalized)}',
       );
       final data = response.data;
@@ -261,15 +200,8 @@ final class BookingBffAdapter implements BookingPort {
       return const BookingCheckInFailure('Missing booking code.');
     }
 
-    final dio = _dio;
-    if (dio == null) {
-      return const BookingCheckInFailure(
-        'Booking service is unavailable. Please connect to the server.',
-      );
-    }
-
     try {
-      final response = await dio.post<Map<String, Object?>>(
+      final response = await _dio.post<Map<String, Object?>>(
         '/v1/bookings/${Uri.encodeComponent(normalized)}/check-in',
         data: <String, Object?>{if (orderId != null) 'orderId': orderId},
       );
@@ -297,4 +229,7 @@ final class BookingBffAdapter implements BookingPort {
       return const BookingCheckInFailure('Check-in response could not be read. Please try again.');
     }
   }
+
+  @override
+  Future<void> dispose() async {}
 }

@@ -150,6 +150,9 @@ final class _FakeBookingPort implements BookingPort {
     required String bookingCode,
     String? orderId,
   }) async => const BookingCheckInFailure('Unused in screenshot test');
+
+  @override
+  Future<void> dispose() async {}
 }
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}

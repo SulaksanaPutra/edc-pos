@@ -35,4 +35,6 @@ abstract interface class CouponPort {
   Future<CouponScanSession> createCouponSession({required String terminalId});
 
   Stream<String> watchCouponSession({required String sessionId});
+
+  Future<void> dispose();
 }

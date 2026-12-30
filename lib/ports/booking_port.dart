@@ -60,4 +60,6 @@ abstract interface class BookingPort {
   Future<BookingLookupResult> lookupBooking({required String code});
 
   Future<BookingCheckInResult> confirmCheckIn({required String bookingCode, String? orderId});
+
+  Future<void> dispose();
 }

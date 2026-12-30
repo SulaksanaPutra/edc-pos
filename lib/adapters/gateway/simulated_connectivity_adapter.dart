@@ -33,6 +33,7 @@ class SimulatedConnectivityAdapter implements ConnectivityPort {
     setConnectivity(next);
   }
 
+  @override
   Future<void> dispose() async {
     await _controller.close();
   }

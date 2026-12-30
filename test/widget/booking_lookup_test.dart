@@ -67,7 +67,7 @@ ResponseBody _jsonResponse(Map<String, Object?> body, {int statusCode = 200}) {
 }
 
 final class _FakeBookingPort implements BookingPort {
-  final BookingBffAdapter _sessionGenerator = BookingBffAdapter();
+  int _sessionCounter = 0;
   final StreamController<Booking> _claimController = StreamController<Booking>.broadcast();
   final Map<String, Booking> _bookings = <String, Booking>{
     'BK-7F4K-9M2P': const Booking(
@@ -113,11 +113,26 @@ final class _FakeBookingPort implements BookingPort {
     _claimController.add(booking);
   }
 
+  @override
   Future<void> dispose() => _claimController.close();
 
   @override
-  Future<BookingCheckInSession> createCheckInSession({required String terminalId}) =>
-      _sessionGenerator.createCheckInSession(terminalId: terminalId);
+  Future<BookingCheckInSession> createCheckInSession({required String terminalId}) async {
+    _sessionCounter += 1;
+    final suffix = _sessionCounter.toString().padLeft(4, '0');
+    final sessionId = 'CHK-$suffix-ABCDEF';
+    const issuedAt = 1735000000000;
+    const expiresAt = issuedAt + 60000;
+    const watermark = '0123456789ABCDEF';
+    return BookingCheckInSession(
+      sessionId: sessionId,
+      terminalId: terminalId,
+      qrPayload: 'CHECKIN:$sessionId:$terminalId:$issuedAt:NONCE:$watermark',
+      issuedAtServerMs: issuedAt,
+      expiresAtServerMs: expiresAt,
+      watermark: watermark,
+    );
+  }
 
   @override
   Stream<Booking> watchCheckInSession({required String sessionId}) => _claimController.stream;
@@ -184,6 +199,9 @@ class _InMemoryHeldOrderRepository implements HeldOrderRepositoryPort {
 
   @override
   Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async => false;
+
+  @override
+  Future<void> dispose() async {}
 }
 
 void main() {
@@ -198,35 +216,26 @@ void main() {
       );
     });
 
-    test('creates one-time offline check-in sessions and resolves demo bookings', () async {
-      final adapter = BookingBffAdapter();
-
-      final session = await adapter.createCheckInSession(terminalId: 'POS-DOOR-01');
-      expect(session.sessionId, matches(RegExp(r'^CHK-0001-[0-9A-F]{6}$')));
-      expect(session.terminalId, 'POS-DOOR-01');
-      expect(session.issuedAtServerMs, greaterThan(0));
-      expect(session.expiresAtServerMs, greaterThan(session.issuedAtServerMs));
-      expect(session.watermark, matches(RegExp(r'^[0-9A-F]{16}$')));
-      expect(
-        session.qrPayload,
-        'CHECKIN:${session.sessionId}:POS-DOOR-01:${session.issuedAtServerMs}:'
-        '${session.qrPayload.split(':')[4]}:${session.watermark}',
-      );
-
-      final refreshed = await adapter.createCheckInSession(terminalId: 'POS-DOOR-01');
-      expect(refreshed.sessionId, matches(RegExp(r'^CHK-0002-[0-9A-F]{6}$')));
-      expect(refreshed.qrPayload, isNot(session.qrPayload));
-      expect(refreshed.watermark, isNot(session.watermark));
-
-      final unavailableLookup = await adapter.lookupBooking(code: 'BK-7F4K-9M2P');
-      expect(unavailableLookup, isA<BookingLookupFailure>());
-
-      final unavailableCheckIn = await adapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
-      expect(unavailableCheckIn, isA<BookingCheckInFailure>());
-
+    test('creates check-in sessions and resolves bookings via BFF', () async {
+      var sessionCount = 0;
       var checkedIn = false;
       final dio = Dio(BaseOptions(baseUrl: 'https://bff.test'))
         ..httpClientAdapter = _MockHttpClientAdapter((options) async {
+          if (options.path == '/v1/bookings/sessions') {
+            sessionCount += 1;
+            final suffix = sessionCount.toString().padLeft(4, '0');
+            final sessionId = 'CHK-$suffix-ABCDEF';
+            const issuedAt = 1735000000000;
+            final watermark = sessionCount == 1 ? '0123456789ABCDEF' : 'FEDCBA9876543210';
+            return _jsonResponse(<String, Object?>{
+              'sessionId': sessionId,
+              'terminalId': 'POS-DOOR-01',
+              'qrPayload': 'CHECKIN:$sessionId:POS-DOOR-01:$issuedAt:NONCE$sessionCount:$watermark',
+              'issuedAtServerMs': issuedAt,
+              'expiresAtServerMs': issuedAt + 60000,
+              'watermark': watermark,
+            });
+          }
           if (options.path == '/v1/bookings/BK-7F4K-9M2P') {
             return _jsonResponse(<String, Object?>{
               'bookingCode': 'BK-7F4K-9M2P',
@@ -265,6 +274,18 @@ void main() {
         });
 
       final bffAdapter = BookingBffAdapter(dio: dio);
+      final session = await bffAdapter.createCheckInSession(terminalId: 'POS-DOOR-01');
+      expect(session.sessionId, 'CHK-0001-ABCDEF');
+      expect(session.terminalId, 'POS-DOOR-01');
+      expect(session.issuedAtServerMs, greaterThan(0));
+      expect(session.expiresAtServerMs, greaterThan(session.issuedAtServerMs));
+      expect(session.watermark, '0123456789ABCDEF');
+
+      final refreshed = await bffAdapter.createCheckInSession(terminalId: 'POS-DOOR-01');
+      expect(refreshed.sessionId, 'CHK-0002-ABCDEF');
+      expect(refreshed.qrPayload, isNot(session.qrPayload));
+      expect(refreshed.watermark, isNot(session.watermark));
+
       final depositResult = await bffAdapter.lookupBooking(code: 'BK-7F4K-9M2P');
       expect(depositResult, isA<BookingLookupSuccess>());
       final vip = (depositResult as BookingLookupSuccess).booking;
@@ -317,7 +338,7 @@ void main() {
           );
         });
 
-      final adapter = BookingBffAdapter(sessionDio: dio);
+      final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
       final subscription = adapter.watchCheckInSession(sessionId: 'CHK-0001-ABCDEF').listen((_) {});
 
       await streamOpened.future.timeout(const Duration(seconds: 2));
@@ -340,7 +361,7 @@ void main() {
           );
         });
 
-      final adapter = BookingBffAdapter(sessionDio: dio);
+      final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
       final events = <Booking>[];
       final done = Completer<void>();
       final subscription = adapter

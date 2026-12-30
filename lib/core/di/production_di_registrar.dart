@@ -80,11 +80,7 @@ Future<GetIt> registerProductionDependencies({
           receiveTimeout: const Duration(seconds: 5),
         ),
       )..options.baseUrl = bffBaseUrl);
-  final syncAdapter = BffSyncAdapter(
-    dio: bffBaseUrl.isNotEmpty ? dio : null,
-    database: database,
-    clock: clock,
-  );
+  final syncAdapter = BffSyncAdapter(dio: dio, database: database, clock: clock);
   if (!deferInitialSync && bffBaseUrl.isNotEmpty) {
     await syncAdapter.syncMasterData();
   }
@@ -92,18 +88,10 @@ Future<GetIt> registerProductionDependencies({
     ..registerSingleton<HardwareProfile>(hardwareProfile)
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
-    ..registerSingleton<SelfCheckoutSessionPort>(
-      SelfCheckoutBffAdapter(
-        walRepository: walRepository,
-        clock: clock,
-        dio: bffBaseUrl.isNotEmpty ? dio : null,
-      ),
-    )
-    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null))
-    ..registerSingleton<BookingPort>(BookingBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null))
-    ..registerSingleton<DigitalReceiptPort>(
-      DigitalReceiptBffAdapter(dio: bffBaseUrl.isNotEmpty ? dio : null),
-    );
+    ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: dio))
+    ..registerSingleton<CouponPort>(CouponBffAdapter(dio: dio))
+    ..registerSingleton<BookingPort>(BookingBffAdapter(dio: dio))
+    ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: dio));
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
 
