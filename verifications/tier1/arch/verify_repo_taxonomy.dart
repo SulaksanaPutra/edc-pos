@@ -27,13 +27,14 @@ void main(List<String> args) {
   const allowedDomainDirs = {'entities', 'value_objects', 'enums', 'financial', 'fsm', 'ledger'};
   const allowedCoreDirs = {'ui', 'theme', 'utils', 'constants', 'time', 'errors', 'di', 'routing'};
   const allowedTestDirs = {
-    'core',
-    'features',
     'golden',
-    'goldens',
     'integration',
     'unit',
     'widget',
+  };
+  const allowedTestFiles = {
+    'flutter_test_config.dart',
+    'qa_screenshot_capture_test.dart',
   };
 
   void addViolation(String file, int line, String message) {
@@ -151,17 +152,27 @@ void main(List<String> args) {
   final testDir = Directory('$root/test');
   if (testDir.existsSync()) {
     for (final entity in sortedChildren(testDir)) {
-      if (entity is! Directory) continue;
       final name = baseName(entity);
       if (name.startsWith('.')) continue;
-      if (!allowedTestDirs.contains(name)) {
-        final rel = toRelativePath(root, entity.path);
-        addViolation(
-          rel,
-          1,
-          'Disallowed top-level directory "$name" in test/ '
-          '(allowed: ${allowedTestDirs.join(', ')})',
-        );
+      final rel = toRelativePath(root, entity.path);
+      if (entity is Directory) {
+        if (!allowedTestDirs.contains(name)) {
+          addViolation(
+            rel,
+            1,
+            'Disallowed top-level directory "$name" in test/ '
+            '(allowed: ${allowedTestDirs.join(', ')})',
+          );
+        }
+      } else if (entity is File) {
+        if (name.endsWith('.dart') && !allowedTestFiles.contains(name)) {
+          addViolation(
+            rel,
+            1,
+            'Disallowed top-level Dart file "$name" in test/ '
+            '(allowed: ${allowedTestFiles.join(', ')})',
+          );
+        }
       }
     }
   }

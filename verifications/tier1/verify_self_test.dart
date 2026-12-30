@@ -496,34 +496,29 @@ class CartState {
     );
 
     await runCase(
-      name: 'ARCH-09 rejects unauthorized top-level directory in test/ (e.g. test/fakes/)',
+      name: 'ARCH-09 rejects non-canonical top-level directories and loose Dart files in test/',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
       files: {
         'lib/main.dart': 'void main() {}',
         'test/fakes/fake_booking_port.dart': 'class FakeBookingPort {}',
+        'test/features/boot_shift/open_shift_test.dart': 'void main() {}',
+        'test/goldens/sample_golden_test.dart': 'void main() {}',
+        'test/widget_test.dart': 'void main() {}',
       },
       expectPass: false,
     );
     await runCase(
-      name: 'ARCH-09 allows standard test/ directories (unit, widget, features)',
-      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
-      files: {'lib/main.dart': 'void main() {}', 'test/unit/sample_test.dart': 'void main() {}'},
-      expectPass: true,
-    );
-
-    await runCase(
-      name: 'ARCH-09 rejects unauthorized top-level directory in test/ (e.g. test/fakes/)',
+      name: 'ARCH-09 allows canonical test/ directories and root harness allowlist',
       verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
       files: {
         'lib/main.dart': 'void main() {}',
-        'test/fakes/fake_booking_port.dart': 'class FakeBookingPort {}',
+        'test/unit/sample_test.dart': 'void main() {}',
+        'test/widget/sample_test.dart': 'void main() {}',
+        'test/golden/sample_golden_test.dart': 'void main() {}',
+        'test/integration/sample_test.dart': 'void main() {}',
+        'test/flutter_test_config.dart': 'Future<void> testExecutable(f) async {}',
+        'test/qa_screenshot_capture_test.dart': 'void main() {}',
       },
-      expectPass: false,
-    );
-    await runCase(
-      name: 'ARCH-09 allows standard test/ directories (unit, widget, features)',
-      verifier: 'verifications/tier1/arch/verify_repo_taxonomy.dart',
-      files: {'lib/main.dart': 'void main() {}', 'test/unit/sample_test.dart': 'void main() {}'},
       expectPass: true,
     );
 

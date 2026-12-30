@@ -6,7 +6,7 @@ path_triggers:
   - "lib/core/ui/**"
   - "lib/core/routing/**"
   - "test/widget/**"
-  - "test/goldens/**"
+  - "test/golden/**"
   - "test/qa_screenshot_capture_test.dart"
   - "test/flutter_test_config.dart"
   - "tool/screenshots.sh"

@@ -48,6 +48,10 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
    copy must use plain language (e.g., "first payment" / "second payment", never
    `Leg 1`/`Leg 2`, `WAL`, `FM-0x`, raw error codes, or
    `webhook`/`settlement`/`intent`/`gateway`).
+7. **Canonical Test Taxonomy (`ARCH-09`)**: `test/` contains only
+   `test/unit/`, `test/widget/`, `test/golden/`, and `test/integration/`, plus
+   root harness files `test/flutter_test_config.dart` and
+   `test/qa_screenshot_capture_test.dart`.
 
 ## Enforced Rule Registry (50 Rules)
 
