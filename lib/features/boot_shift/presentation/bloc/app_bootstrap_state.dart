@@ -1,8 +1,9 @@
+import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 @immutable
-class AppBootstrapState {
+final class AppBootstrapState extends Equatable {
   const AppBootstrapState({
     this.stage = SyncStage.openingDatabase,
     this.message = 'Initializing terminal database...',
@@ -53,4 +54,17 @@ class AppBootstrapState {
       errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
+
+  @override
+  List<Object?> get props => <Object?>[
+    stage,
+    message,
+    completedSteps,
+    totalSteps,
+    operatorCount,
+    catalogItemCount,
+    isReady,
+    usedOfflineCache,
+    errorMessage,
+  ];
 }

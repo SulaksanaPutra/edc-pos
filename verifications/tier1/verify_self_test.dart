@@ -1751,6 +1751,22 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'STY-17 rejects plain class without Equatable in *_state.dart',
+      verifier: 'verifications/tier1/style/verify_state_class_conventions.dart',
+      files: {'lib/features/boot_shift/presentation/bloc/a_state.dart': 'class AState {}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-17 allows final class extending Equatable in *_state.dart',
+      verifier: 'verifications/tier1/style/verify_state_class_conventions.dart',
+      files: {
+        'lib/features/boot_shift/presentation/bloc/a_state.dart':
+            'final class AState extends Equatable {}\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

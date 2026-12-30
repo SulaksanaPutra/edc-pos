@@ -3,7 +3,7 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 
-class OpenShiftTerminalIdentity extends Equatable {
+final class OpenShiftTerminalIdentity extends Equatable {
   const OpenShiftTerminalIdentity({
     required this.storeName,
     required this.branchCode,
@@ -18,7 +18,7 @@ class OpenShiftTerminalIdentity extends Equatable {
   List<Object?> get props => <Object?>[storeName, branchCode, terminalId];
 }
 
-class OpenShiftPreFlightSnapshot extends Equatable {
+final class OpenShiftPreFlightSnapshot extends Equatable {
   const OpenShiftPreFlightSnapshot({
     this.isChecking = false,
     this.deviceTrusted = true,
@@ -78,7 +78,7 @@ class OpenShiftPreFlightSnapshot extends Equatable {
   ];
 }
 
-class OpenShiftPeripheralSnapshot extends Equatable {
+final class OpenShiftPeripheralSnapshot extends Equatable {
   const OpenShiftPeripheralSnapshot({
     this.edcConnected = true,
     this.edcLabel = 'PAX A920 (Connected)',
@@ -97,7 +97,7 @@ class OpenShiftPeripheralSnapshot extends Equatable {
   List<Object?> get props => <Object?>[edcConnected, edcLabel, printerStatus, printerLabel];
 }
 
-class OpenShiftState extends Equatable {
+final class OpenShiftState extends Equatable {
   const OpenShiftState({
     required this.identity,
     this.preFlight = const OpenShiftPreFlightSnapshot(),

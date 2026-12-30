@@ -129,6 +129,9 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   production `lib/domain/**` and `lib/adapters/**`, reserves `Random.secure()`
   for cryptographic key stores (`sqlcipher_key_store_adapter.dart`), and allows
   deterministic counters only in `sandbox_*.dart` and `simulated_*.dart`.
+- **STY-17** (`verifications/tier1/style/verify_state_class_conventions.dart`):
+  Requires all classes in `*_state.dart` to be `final class` (or
+  `sealed class`) extending `Equatable`.
 - **UI-09** (`verifications/tier1/ui/verify_input_field_primitives.dart`): Bans
   raw `TextField(` and `TextFormField(` outside `lib/core/ui/primitives/` so all
   inputs use `PosTextField` / `PosSearchField`.

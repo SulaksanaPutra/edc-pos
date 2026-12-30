@@ -5,7 +5,7 @@ import 'package:pos/ports/receipt_printer_port.dart';
 enum EdcConnectionState { unknown, ready, reconnecting, disconnected }
 
 @immutable
-class PeripheralHealthState extends Equatable {
+final class PeripheralHealthState extends Equatable {
   const PeripheralHealthState({
     this.edcState = EdcConnectionState.unknown,
     this.edcMessage = 'Pending check',
@@ -39,13 +39,16 @@ class PeripheralHealthState extends Equatable {
     PrinterStatus? printerStatus,
     bool? isChecking,
     bool? lastQuickCheckPassed,
+    bool clearLastQuickCheckPassed = false,
   }) {
     return PeripheralHealthState(
       edcState: edcState ?? this.edcState,
       edcMessage: edcMessage ?? this.edcMessage,
       printerStatus: printerStatus ?? this.printerStatus,
       isChecking: isChecking ?? this.isChecking,
-      lastQuickCheckPassed: lastQuickCheckPassed ?? this.lastQuickCheckPassed,
+      lastQuickCheckPassed: clearLastQuickCheckPassed
+          ? null
+          : (lastQuickCheckPassed ?? this.lastQuickCheckPassed),
     );
   }
 

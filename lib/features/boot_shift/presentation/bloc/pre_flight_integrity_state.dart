@@ -15,7 +15,7 @@ enum PreFlightOverallStatus {
 }
 
 @immutable
-class IntegrityCheckResult extends Equatable {
+final class IntegrityCheckResult extends Equatable {
   const IntegrityCheckResult({
     required this.id,
     required this.status,
@@ -33,7 +33,7 @@ class IntegrityCheckResult extends Equatable {
 }
 
 @immutable
-class PreFlightIntegrityState extends Equatable {
+final class PreFlightIntegrityState extends Equatable {
   const PreFlightIntegrityState({
     required this.overallStatus,
     required this.checks,
