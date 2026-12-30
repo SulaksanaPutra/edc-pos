@@ -118,15 +118,18 @@ import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
-class AppRouteCoordinator {
-  AppRouteCoordinator({AccessMode initialAccessMode = AccessMode.cashierAdmin})
-    : accessMode = initialAccessMode;
+class AppRouteCoordinator extends ChangeNotifier {
+  AppRouteCoordinator({
+    AccessMode initialAccessMode = AccessMode.cashierAdmin,
+    SessionContext? sessionContext,
+  }) : _accessMode = initialAccessMode,
+       sessionContext = sessionContext ?? SessionContext() {
+    this.sessionContext.addListener(notifyListeners);
+  }
 
-  ShiftSession? activeShift;
-  Operator? activeOperator;
-  TerminalConfig? terminalConfig;
-  AccessMode accessMode;
-  SelfCheckoutSession? activeSelfCheckoutSession;
+  final SessionContext sessionContext;
+  AccessMode _accessMode;
+  SelfCheckoutSession? _activeSelfCheckoutSession;
   CartState? pendingCartState;
   TenderType selectedTender = TenderType.cash;
   bool isSplitCheckout = false;
@@ -144,7 +147,34 @@ class AppRouteCoordinator {
   int nextBatchNumber = 1;
   final List<TransactionHistoryEntry> recordedHistory = <TransactionHistoryEntry>[];
 
-  bool get isGuestSelfCheckout => accessMode.isSelfCheckout;
+  ShiftSession? get activeShift => sessionContext.activeShift;
+  set activeShift(ShiftSession? value) => sessionContext.setActiveShift(value);
+
+  Operator? get activeOperator => sessionContext.activeOperator;
+  set activeOperator(Operator? value) => sessionContext.setActiveOperator(value);
+
+  TerminalConfig? get terminalConfig => sessionContext.terminalConfig;
+  set terminalConfig(TerminalConfig? value) => sessionContext.setTerminalConfig(value);
+
+  AccessMode get accessMode => _accessMode;
+  set accessMode(AccessMode value) {
+    if (_accessMode == value) {
+      return;
+    }
+    _accessMode = value;
+    notifyListeners();
+  }
+
+  SelfCheckoutSession? get activeSelfCheckoutSession => _activeSelfCheckoutSession;
+  set activeSelfCheckoutSession(SelfCheckoutSession? value) {
+    if (_activeSelfCheckoutSession == value) {
+      return;
+    }
+    _activeSelfCheckoutSession = value;
+    notifyListeners();
+  }
+
+  bool get isGuestSelfCheckout => _accessMode.isSelfCheckout;
   set isGuestSelfCheckout(bool value) {
     accessMode = value ? AccessMode.selfCheckout : AccessMode.cashierAdmin;
   }
@@ -153,17 +183,23 @@ class AppRouteCoordinator {
   String get operatorId => activeOperator?.id ?? activeShift?.activeOperatorId ?? '';
 
   void clearSession() {
-    activeShift = null;
-    activeOperator = null;
-    accessMode = AccessMode.cashierAdmin;
-    activeSelfCheckoutSession = null;
+    _accessMode = AccessMode.cashierAdmin;
+    _activeSelfCheckoutSession = null;
     pendingCartState = null;
+    sessionContext.clearActiveSession();
   }
 
   void setPendingCart(CartState cartState, TenderType tender, {bool isSplit = false}) {
     pendingCartState = cartState;
     selectedTender = tender;
     isSplitCheckout = isSplit;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    sessionContext.removeListener(notifyListeners);
+    super.dispose();
   }
 
   String peekNextOrderId({DualClock? clock}) {
@@ -299,6 +335,7 @@ class AppRouteCoordinator {
       ),
     );
     pendingCartState = null;
+    notifyListeners();
   }
 
   void recordCompletedSaga({
@@ -357,6 +394,7 @@ class AppRouteCoordinator {
       ),
     );
     pendingCartState = null;
+    notifyListeners();
   }
 }
 
@@ -1016,7 +1054,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       initialShift: shift,
       operators: operators,
       walRepository: wal,
-      sessionContext: SessionContext(walRepository: wal),
+      sessionContext: widget.coordinator.sessionContext,
       lockoutBloc: lockoutBloc,
       clock: clock,
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()

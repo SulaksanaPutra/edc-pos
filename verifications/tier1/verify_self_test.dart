@@ -1591,6 +1591,35 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name:
+          'ARCH-12 rejects plain mutable AppRouteCoordinator and duplicated SessionContext fields',
+      verifier: 'verifications/tier1/arch/verify_app_wide_change_notifier.dart',
+      files: {
+        'lib/core/routing/app_route_hosts.dart':
+            'class AppRouteCoordinator {\n'
+            '  ShiftSession? activeShift;\n'
+            '  Operator? activeOperator;\n'
+            '}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-12 allows ChangeNotifier coordinator delegating session fields to SessionContext',
+      verifier: 'verifications/tier1/arch/verify_app_wide_change_notifier.dart',
+      files: {
+        'lib/core/routing/app_route_hosts.dart':
+            'class AppRouteCoordinator extends ChangeNotifier {\n'
+            '  final SessionContext sessionContext;\n'
+            '  ShiftSession? get activeShift => sessionContext.activeShift;\n'
+            '}\n',
+        'lib/core/utils/session_context.dart': 'class SessionContext extends ChangeNotifier {}\n',
+        'lib/core/routing/single_flight_nav_guard.dart':
+            'class SingleFlightNavGuard extends ChangeNotifier {}\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

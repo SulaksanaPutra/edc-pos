@@ -59,9 +59,9 @@ class SessionSnapshot extends Equatable {
 }
 
 class SessionContext extends ChangeNotifier {
-  SessionContext({required WalRepositoryPort walRepository}) : _walRepository = walRepository;
+  SessionContext({WalRepositoryPort? walRepository}) : _walRepository = walRepository;
 
-  final WalRepositoryPort _walRepository;
+  final WalRepositoryPort? _walRepository;
   SessionSnapshot _snapshot = const SessionSnapshot();
   int _generation = 0;
 
@@ -73,16 +73,20 @@ class SessionContext extends ChangeNotifier {
   bool get isZeroized => _snapshot.isZeroized;
 
   Future<SessionSnapshot> hydrate() async {
+    final walRepository = _walRepository;
+    if (walRepository == null) {
+      return _snapshot;
+    }
     final startGeneration = _generation;
-    final config = await _walRepository.getTerminalConfig();
+    final config = await walRepository.getTerminalConfig();
     if (_generation != startGeneration) {
       return _snapshot;
     }
-    final shift = await _walRepository.getActiveShift();
+    final shift = await walRepository.getActiveShift();
     if (_generation != startGeneration) {
       return _snapshot;
     }
-    final operators = await _walRepository.getActiveOperators();
+    final operators = await walRepository.getActiveOperators();
     if (_generation != startGeneration) {
       return _snapshot;
     }
@@ -107,6 +111,15 @@ class SessionContext extends ChangeNotifier {
     return _snapshot;
   }
 
+  void setTerminalConfig(TerminalConfig? config) {
+    _snapshot = _snapshot.copyWith(
+      terminalConfig: config,
+      clearTerminal: config == null,
+      isZeroized: false,
+    );
+    notifyListeners();
+  }
+
   void setActiveShift(ShiftSession? shift) {
     _snapshot = _snapshot.copyWith(
       activeShift: shift,
@@ -122,6 +135,11 @@ class SessionContext extends ChangeNotifier {
       clearOperator: operator == null,
       isZeroized: false,
     );
+    notifyListeners();
+  }
+
+  void clearActiveSession() {
+    _snapshot = _snapshot.copyWith(clearShift: true, clearOperator: true);
     notifyListeners();
   }
 

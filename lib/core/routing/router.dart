@@ -5,7 +5,9 @@ import 'package:pos/core/routing/app_route_hosts.dart';
 import 'package:pos/core/routing/route_shell_screen.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/routing/single_flight_nav_guard.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 GoRouter createPosRouter({
   required SingleFlightNavGuard navGuard,
@@ -16,7 +18,16 @@ GoRouter createPosRouter({
   WidgetBuilder? chaosRouteBuilder,
   GetIt? locator,
 }) {
-  final coordinator = AppRouteCoordinator(initialAccessMode: initialAccessMode);
+  final wal = locator != null && locator.isRegistered<WalRepositoryPort>()
+      ? locator<WalRepositoryPort>()
+      : null;
+  final sessionContext = locator != null && locator.isRegistered<SessionContext>()
+      ? locator<SessionContext>()
+      : SessionContext(walRepository: wal);
+  final coordinator = AppRouteCoordinator(
+    initialAccessMode: initialAccessMode,
+    sessionContext: sessionContext,
+  );
   final routes = <RouteBase>[
     GoRoute(
       path: Routes.boot,
