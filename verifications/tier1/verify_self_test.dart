@@ -1794,7 +1794,7 @@ class CartState {
       name: 'ARCH-14 allows thin tenant manifest importing core theme and copy',
       verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
       files: {
-        'lib/core/capabilities/pos_tenant_profile.dart':
+        'lib/core/tenants/pos_tenant_profile.dart':
             'final class PosTenantProfile { const PosTenantProfile({required this.enabledCapabilities}); final List<String> enabledCapabilities; }\n',
         'lib/tenants/demo/demo_profile.dart':
             "import 'package:pos/core/theme/pos_palette.dart';\nimport 'package:pos/core/copy/pos_copy.dart';\n",
@@ -1820,11 +1820,11 @@ class CartState {
       files: {
         'lib/features/register/application/foo_capability.dart':
             "import 'package:flutter/widgets.dart';\nclass FooCapability {}\n",
-        'lib/core/capabilities/pos_tenant_profile.dart':
+        'lib/core/tenants/pos_tenant_profile.dart':
             'final class PosTenantProfile { const PosTenantProfile({required this.enabledPaymentRails, this.headerOverrides = const {}}); final List<String> enabledPaymentRails; final Map<String, Object> headerOverrides; }\n',
         'lib/tenants/demo/demo_profile.dart':
-            "import 'package:pos/core/capabilities/pos_capability.dart';\n",
-        'lib/core/capabilities/register_capability_context.dart':
+            "import 'package:pos/core/capabilities/contracts/pos_capability.dart';\n",
+        'lib/core/capabilities/context/register_capability_context.dart':
             'final class RegisterCapabilityContext { const RegisterCapabilityContext({this.onBookingCheckInCompleted}); final void Function()? onBookingCheckInCompleted; }\n',
         'lib/core/capabilities/sample_capability.dart':
             'abstract interface class SampleCapability {}\n',
@@ -1836,15 +1836,15 @@ class CartState {
           'ARCH-14 allows capability in capabilities/, PosCapability contract, and DI-bound tenant module',
       verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
       files: {
-        'lib/core/capabilities/pos_capability.dart':
+        'lib/core/capabilities/contracts/pos_capability.dart':
             'abstract interface class PosCapability { String get id; }\n',
-        'lib/core/capabilities/sample_capability.dart':
-            "import 'package:pos/core/capabilities/pos_capability.dart';\nabstract interface class SampleCapability implements PosCapability {}\n",
-        'lib/core/capabilities/register_capability_context.dart':
+        'lib/core/capabilities/contracts/sample_capability.dart':
+            "import 'package:pos/core/capabilities/contracts/pos_capability.dart';\nabstract interface class SampleCapability implements PosCapability {}\n",
+        'lib/core/capabilities/context/register_capability_context.dart':
             'final class RegisterCapabilityContext { const RegisterCapabilityContext({this.onCheckoutRequested}); final void Function()? onCheckoutRequested; }\n',
         'lib/features/register/capabilities/sample_slot_capability.dart':
-            "import 'package:pos/core/capabilities/sample_capability.dart';\nfinal class SampleSlotCapability implements SampleCapability { @override String get id => 'sample'; }\n",
-        'lib/core/capabilities/pos_tenant_profile.dart':
+            "import 'package:pos/core/capabilities/contracts/sample_capability.dart';\nfinal class SampleSlotCapability implements SampleCapability { @override String get id => 'sample'; }\n",
+        'lib/core/tenants/pos_tenant_profile.dart':
             'final class PosTenantProfile { const PosTenantProfile({required this.enabledCapabilities}); final List<String> enabledCapabilities; }\n',
         'lib/tenants/demo/demo_module.dart':
             "import 'package:pos/core/capabilities/capability_registry.dart';\n",

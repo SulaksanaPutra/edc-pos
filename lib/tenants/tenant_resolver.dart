@@ -1,4 +1,4 @@
-import 'package:pos/core/capabilities/pos_tenant_module.dart';
+import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/tenants/default/default_module.dart';
 import 'package:pos/tenants/lumina/lumina_module.dart';
 

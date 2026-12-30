@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
-import 'package:pos/core/capabilities/payment_rail_capability.dart';
+import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';

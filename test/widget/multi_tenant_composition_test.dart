@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pos/core/capabilities/payment_rail_capability.dart';
+import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';

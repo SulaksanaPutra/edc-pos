@@ -1,4 +1,4 @@
-import 'package:pos/core/capabilities/register_cart_snapshot.dart';
+import 'package:pos/core/capabilities/context/register_cart_snapshot.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 

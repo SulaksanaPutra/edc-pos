@@ -36,6 +36,7 @@ void main(List<String> args) {
     'routing',
     'copy',
     'capabilities',
+    'tenants',
   };
   const allowedTestDirs = {'golden', 'integration', 'unit', 'widget'};
   const allowedTestFiles = {'flutter_test_config.dart', 'qa_screenshot_capture_test.dart'};

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:pos/core/capabilities/register_cart_gateway.dart';
+import 'package:pos/core/capabilities/context/register_cart_gateway.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 

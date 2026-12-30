@@ -190,6 +190,31 @@ void main(List<String> args) {
         }
       }
 
+      if (rel.startsWith('lib/core/capabilities/contracts/') &&
+          !fileName.endsWith('_capability.dart')) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: 1,
+            message: 'Files in lib/core/capabilities/contracts/ must end with _capability.dart.',
+          ),
+        );
+      }
+
+      if (fileName.endsWith('_capability.dart') &&
+          !rel.startsWith('lib/core/capabilities/contracts/')) {
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-14',
+            file: rel,
+            line: 1,
+            message:
+                'Core capability contracts (*_capability.dart) must live inside lib/core/capabilities/contracts/.',
+          ),
+        );
+      }
+
       if (fileName.endsWith('_capability.dart') &&
           fileName != 'pos_capability.dart' &&
           !implementsPosCapabilityRx.hasMatch(cleaned)) {
@@ -204,7 +229,7 @@ void main(List<String> args) {
         );
       }
 
-      if (rel == 'lib/core/capabilities/register_capability_context.dart') {
+      if (rel == 'lib/core/capabilities/context/register_capability_context.dart') {
         for (final match in featureSpecificCallbackRx.allMatches(cleaned)) {
           violations.add(
             GateViolation(
@@ -219,7 +244,7 @@ void main(List<String> args) {
       }
     }
 
-    if (rel == 'lib/core/capabilities/pos_tenant_profile.dart') {
+    if (rel == 'lib/core/tenants/pos_tenant_profile.dart') {
       if (!unifiedEnabledCapsRx.hasMatch(cleaned)) {
         violations.add(
           GateViolation(
@@ -248,8 +273,7 @@ void main(List<String> args) {
       for (final imp in imports) {
         final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
         if (target != null &&
-            ((target.startsWith('lib/core/capabilities/') &&
-                    target != 'lib/core/capabilities/pos_tenant_profile.dart') ||
+            (target.startsWith('lib/core/capabilities/') ||
                 target.startsWith('lib/features/') ||
                 target.startsWith('lib/adapters/') ||
                 (target.startsWith('lib/tenants/') &&

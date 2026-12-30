@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:pos/core/capabilities/register_cart_gateway.dart';
+import 'package:pos/core/capabilities/context/register_cart_gateway.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';

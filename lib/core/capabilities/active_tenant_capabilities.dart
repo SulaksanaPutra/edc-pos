@@ -1,10 +1,10 @@
-import 'package:pos/core/capabilities/cart_addon_capability.dart';
-import 'package:pos/core/capabilities/cart_footer_action_capability.dart';
-import 'package:pos/core/capabilities/cart_header_action_capability.dart';
-import 'package:pos/core/capabilities/payment_rail_capability.dart';
-import 'package:pos/core/capabilities/register_header_action_capability.dart';
-import 'package:pos/core/capabilities/register_search_action_capability.dart';
-import 'package:pos/core/capabilities/register_workspace_tab_capability.dart';
+import 'package:pos/core/capabilities/contracts/cart_addon_capability.dart';
+import 'package:pos/core/capabilities/contracts/cart_footer_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/cart_header_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
+import 'package:pos/core/capabilities/contracts/register_header_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/register_search_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/register_workspace_tab_capability.dart';
 
 final class ActiveTenantCapabilities {
   const ActiveTenantCapabilities({
