@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/entities/operator.dart';
@@ -69,15 +70,13 @@ class OpenShiftOperatorPane extends StatelessWidget {
               SizedBox(
                 width: 48,
                 height: 48,
-                child: IconButton(
+                child: PosIconButton(
                   key: const ValueKey<String>('operator-badge-scan-btn'),
                   tooltip: 'Scan staff badge QR',
-                  style: IconButton.styleFrom(
-                    backgroundColor: PosColors.primaryContainer,
-                    foregroundColor: PosColors.onPrimaryContainer,
-                    shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
-                  ),
-                  icon: const Icon(LucideIcons.scanQrCode),
+                  backgroundColor: PosColors.primaryContainer,
+                  foregroundColor: PosColors.onPrimaryContainer,
+                  borderRadius: Radii.controlRadius,
+                  icon: LucideIcons.scanQrCode,
                   onPressed: onScanBadge,
                 ),
               ),

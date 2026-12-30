@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';

@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/press_scale.dart';
+
+class PosPressable extends StatelessWidget {
+  const PosPressable({
+    required this.child,
+    super.key,
+    this.onTap,
+    this.onLongPress,
+    this.borderRadius = Radii.controlRadius,
+    this.semanticLabel,
+    this.enableScale = true,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final BorderRadius borderRadius;
+  final String? semanticLabel;
+  final bool enableScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnabled = onTap != null || onLongPress != null;
+    final Widget interactive = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        borderRadius: borderRadius,
+        child: child,
+      ),
+    );
+    final content = enableScale
+        ? PressScale(enabled: isEnabled, child: interactive)
+        : interactive;
+    if (semanticLabel != null) {
+      return Semantics(button: true, label: semanticLabel, child: content);
+    }
+    return content;
+  }
+}

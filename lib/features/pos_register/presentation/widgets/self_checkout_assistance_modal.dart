@@ -7,6 +7,7 @@ import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 
@@ -194,14 +195,11 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
           ),
           if (widget.onCancel != null) ...<Widget>[
             const SizedBox(height: Spacing.sm),
-            TextButton(
+            PosTextButton(
               key: const ValueKey<String>('assistance-cancel-btn'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: PosColors.onSurfaceVariant,
-              ),
+              foregroundColor: PosColors.onSurfaceVariant,
               onPressed: widget.onCancel,
-              child: const Text('Return to Basket'),
+              label: 'Return to Basket',
             ),
           ],
         ],

@@ -6,6 +6,7 @@ import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
@@ -62,32 +63,25 @@ class OpeningFloatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Spacing.sm),
-          Semantics(
-            button: true,
-            label: 'Edit opening cash float amount',
-            child: InkWell(
-              key: const ValueKey<String>('opening-float-edit-tap'),
-              borderRadius: Radii.smRadius,
-              onTap: () => _openCustomFloatSheet(context),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: CurrencyText(
-                          amountMinor: openingFloatMinor,
-                          style: PosTypography.headlineLg,
-                        ),
+          PosPressable(
+            key: const ValueKey<String>('opening-float-edit-tap'),
+            semanticLabel: 'Edit opening cash float amount',
+            borderRadius: Radii.smRadius,
+            onTap: () => _openCustomFloatSheet(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: CurrencyText(
+                        amountMinor: openingFloatMinor,
+                        style: PosTypography.headlineLg,
                       ),
-                      const Icon(
-                        LucideIcons.pencil,
-                        size: PosIconSize.md,
-                        color: PosColors.primary,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const Icon(LucideIcons.pencil, size: PosIconSize.md, color: PosColors.primary),
+                  ],
                 ),
               ),
             ),

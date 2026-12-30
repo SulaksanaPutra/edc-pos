@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/docked_footer.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -74,22 +75,19 @@ class CartSummaryFooter extends StatelessWidget {
               ),
               if (onTaxInfoPressed != null) ...<Widget>[
                 const SizedBox(width: Spacing.xs),
-                Semantics(
-                  button: true,
-                  label: 'PPN 11% tax breakdown info',
-                  child: Tooltip(
-                    message: 'PPN 11% tax breakdown',
-                    child: InkWell(
-                      key: const ValueKey<String>('cart-tax-info-trigger'),
-                      onTap: onTaxInfoPressed,
-                      borderRadius: Radii.pillRadius,
-                      child: const Padding(
-                        padding: EdgeInsets.all(Spacing.xxs),
-                        child: Icon(
-                          LucideIcons.info,
-                          size: PosIconSize.sm,
-                          color: PosColors.onSurfaceVariant,
-                        ),
+                Tooltip(
+                  message: 'PPN 11% tax breakdown',
+                  child: PosPressable(
+                    key: const ValueKey<String>('cart-tax-info-trigger'),
+                    semanticLabel: 'PPN 11% tax breakdown info',
+                    onTap: onTaxInfoPressed,
+                    borderRadius: Radii.pillRadius,
+                    child: const Padding(
+                      padding: EdgeInsets.all(Spacing.xxs),
+                      child: Icon(
+                        LucideIcons.info,
+                        size: PosIconSize.sm,
+                        color: PosColors.onSurfaceVariant,
                       ),
                     ),
                   ),

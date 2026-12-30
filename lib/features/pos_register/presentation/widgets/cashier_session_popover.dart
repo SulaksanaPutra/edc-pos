@@ -6,6 +6,7 @@ import 'package:pos/core/ui/overlays/anchored_popover.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/features/pos_register/application/staging_chaos_tap_detector.dart';

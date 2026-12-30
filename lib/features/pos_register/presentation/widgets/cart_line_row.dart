@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 import 'package:pos/core/ui/primitives/qty_stepper.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 
@@ -100,12 +101,12 @@ class _CartLineRowState extends State<CartLineRow> {
             Semantics(
               button: true,
               label: 'Remove Item ${lineItem.name}',
-              child: IconButton(
+              child: PosIconButton(
                 key: ValueKey<String>('cart-remove-item-${lineItem.id}'),
                 tooltip: 'Remove Item',
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: widget.onRemove,
-                icon: const Icon(LucideIcons.trash2, color: PosColors.onErrorContainer),
+                icon: LucideIcons.trash2,
+                color: PosColors.onErrorContainer,
               ),
             ),
           ],

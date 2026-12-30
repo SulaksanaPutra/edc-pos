@@ -7,6 +7,8 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/focus_scoped_keyboard_padding.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
+import 'package:pos/core/ui/primitives/pos_pressable.dart';
+import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/pos_register/application/register_mode_policy.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
@@ -161,20 +163,17 @@ class _CartPanelHeader extends StatelessWidget {
             ),
           ),
           if (policy.canHoldOrders && onOpenHeldOrders != null)
-            Semantics(
-              button: true,
-              label: 'Open held orders, $heldOrdersCount held',
-              child: InkWell(
-                key: const ValueKey<String>('cart-held-badge-trigger'),
-                onTap: onOpenHeldOrders,
-                borderRadius: Radii.pillRadius,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  child: Center(
-                    child: CountBadge(
-                      label: 'Held ($heldOrdersCount)',
-                      tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
-                    ),
+            PosPressable(
+              key: const ValueKey<String>('cart-held-badge-trigger'),
+              semanticLabel: 'Open held orders, $heldOrdersCount held',
+              onTap: onOpenHeldOrders,
+              borderRadius: Radii.pillRadius,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                child: Center(
+                  child: CountBadge(
+                    label: 'Held ($heldOrdersCount)',
+                    tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
                   ),
                 ),
               ),
@@ -185,15 +184,11 @@ class _CartPanelHeader extends StatelessWidget {
               tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
             ),
           const SizedBox(width: Spacing.xs),
-          TextButton(
+          PosTextButton(
             key: const ValueKey<String>('cart-clear-btn'),
             onPressed: hasItems ? onClearCart : null,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              foregroundColor: PosColors.onErrorContainer,
-              disabledForegroundColor: PosColors.onSurfaceVariant,
-            ),
-            child: Text(policy.clearCartLabel),
+            foregroundColor: PosColors.onErrorContainer,
+            label: policy.clearCartLabel,
           ),
         ],
       ),

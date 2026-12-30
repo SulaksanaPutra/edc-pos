@@ -16,7 +16,7 @@ class _SessionActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PosPressable(
       onTap: onTap,
       borderRadius: Radii.controlRadius,
       child: ConstrainedBox(

@@ -6,6 +6,8 @@ import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_pressable.dart';
+import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
 
@@ -167,22 +169,15 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
           ],
           if (policy.allowSplitPayment) ...<Widget>[
             const SizedBox(height: Spacing.md),
-            TextButton(
+            PosTextButton(
               key: const ValueKey<String>('payment-method-split-btn'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: PosColors.primary,
-              ),
               onPressed: () {
                 if (_acquireSingleFlight()) {
                   widget.onOpenSplitPayment();
                 }
               },
-              child: const Text(
-                'Split Payment',
-                style: PosTypography.labelLg,
-                textAlign: TextAlign.center,
-              ),
+              label: 'Split Payment',
+              textAlign: TextAlign.center,
             ),
           ],
         ],
@@ -221,7 +216,7 @@ class _TenderOptionCard extends StatelessWidget {
           side: BorderSide(color: PosColors.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: PosPressable(
           onTap: enabled ? onTap : null,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 68),

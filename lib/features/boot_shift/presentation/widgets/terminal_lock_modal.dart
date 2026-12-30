@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
@@ -134,17 +135,14 @@ class TerminalLockModal extends StatelessWidget {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            IconButton(
+                            PosIconButton(
                               key: const ValueKey<String>('lock-back-button'),
                               onPressed: state.isBusy
                                   ? null
                                   : () => bloc.add(const TerminalLockKeypadHidden()),
                               tooltip: 'Back',
-                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                              icon: const Icon(
-                                LucideIcons.arrowLeft,
-                                color: PosColors.onSurfaceVariant,
-                              ),
+                              icon: LucideIcons.arrowLeft,
+                              color: PosColors.onSurfaceVariant,
                             ),
                             const SizedBox(width: Spacing.xs),
                             Expanded(

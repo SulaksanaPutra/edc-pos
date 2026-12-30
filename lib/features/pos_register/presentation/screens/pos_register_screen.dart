@@ -5,6 +5,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/top_status_bar.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -226,10 +227,10 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: GestureDetector(
+            child: PosPressable(
               key: const ValueKey<String>('self-checkout-staff-longpress'),
               onLongPress: onStaffLogin,
-              behavior: HitTestBehavior.opaque,
+              enableScale: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,

@@ -216,6 +216,10 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **UI-21** (`verifications/tier1/ui/verify_toast_feedback.dart`): Bans
   `ScaffoldMessenger` and `SnackBar` across `lib/` so all transient feedback
   uses `PosToast.show(...)`.
+- **UI-22** (`verifications/tier1/ui/verify_tap_target_primitives.dart`): Bans
+  raw `TextButton`, `IconButton`, `GestureDetector`, and `InkWell` in
+  `lib/features/**` in favor of `PosTextButton`, `PosIconButton`, and
+  `PosPressable`.
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.

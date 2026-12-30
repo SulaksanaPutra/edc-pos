@@ -6,6 +6,7 @@ import 'package:pos/core/ui/overlays/anchored_popover.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/ledger_table.dart';
+import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
@@ -133,19 +134,13 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      TextButton.icon(
+                      PosTextButton(
                         key: const ValueKey<String>('calc-details-coa-toggle'),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                          alignment: Alignment.centerLeft,
-                          foregroundColor: PosColors.primary,
-                        ),
+                        alignment: Alignment.centerLeft,
+                        foregroundColor: PosColors.primary,
                         onPressed: () => _showCoaNotifier.value = !expanded,
-                        icon: Icon(
-                          expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                          size: PosIconSize.lg,
-                        ),
-                        label: const Text('Account Details', style: PosTypography.labelLg),
+                        leadingIcon: expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                        label: 'Account Details',
                       ),
                       if (expanded) ...<Widget>[
                         const SizedBox(height: Spacing.xs),

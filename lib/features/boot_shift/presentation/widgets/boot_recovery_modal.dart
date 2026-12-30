@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
@@ -140,13 +141,9 @@ class BootRecoveryModal extends StatelessWidget {
                 onPressed: state.canAcknowledge ? onAcknowledgeAndContinue : null,
               ),
               const SizedBox(height: Spacing.xs),
-              TextButton(
+              PosTextButton(
                 key: const ValueKey<String>('boot-recovery-bypass-btn'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  foregroundColor: PosColors.onWarningContainer,
-                  disabledForegroundColor: PosColors.onSurfaceVariant,
-                ),
+                foregroundColor: PosColors.onWarningContainer,
                 onPressed: state.canBypass
                     ? () async {
                         final result = await onRequestSupervisorBypass(context);
@@ -155,12 +152,9 @@ class BootRecoveryModal extends StatelessWidget {
                         }
                       }
                     : null,
-                child: Text(
-                  state.canBypass
-                      ? 'Supervisor Exception Bypass'
-                      : 'Supervisor Exception Bypass (${state.bypassRemainingSeconds}s)',
-                  style: PosTypography.labelLg,
-                ),
+                label: state.canBypass
+                    ? 'Supervisor Exception Bypass'
+                    : 'Supervisor Exception Bypass (${state.bypassRemainingSeconds}s)',
               ),
             ],
           ),

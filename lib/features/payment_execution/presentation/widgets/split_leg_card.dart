@@ -44,12 +44,12 @@ class _SplitLegCard extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
+          PosIconButton(
             key: ValueKey<String>('remove-leg-${leg.id}'),
             tooltip: 'Remove $title',
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: onRemove,
-            icon: const Icon(LucideIcons.trash2, color: PosColors.onSurface),
+            icon: LucideIcons.trash2,
+            color: PosColors.onSurface,
           ),
         ],
       ),

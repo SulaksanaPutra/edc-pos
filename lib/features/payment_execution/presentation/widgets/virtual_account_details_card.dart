@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_toast.dart';
+import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 
 class VirtualAccountDetailsCard extends StatelessWidget {
   const VirtualAccountDetailsCard({required this.bank, required this.vaNumber, super.key});
@@ -36,10 +37,12 @@ class VirtualAccountDetailsCard extends StatelessWidget {
                 ),
               ),
             ),
-            IconButton(
+            PosIconButton(
               key: const ValueKey<String>('va-copy-btn'),
               tooltip: 'Copy VA Number',
-              icon: const Icon(LucideIcons.copy, size: PosIconSize.md, color: PosColors.primary),
+              icon: LucideIcons.copy,
+              iconSize: PosIconSize.md,
+              color: PosColors.primary,
               onPressed: () {
                 unawaited(Clipboard.setData(ClipboardData(text: vaNumber)));
                 PosToast.show(context, message: 'Virtual Account number copied.');

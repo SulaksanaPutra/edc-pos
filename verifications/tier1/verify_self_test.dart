@@ -1678,6 +1678,25 @@ class CartState {
       files: {'lib/core/routing/a.dart': "void f(c) => PosToast.show(c, message: 'hi');\n"},
       expectPass: true,
     );
+
+    await runCase(
+      name: 'UI-22 rejects raw TextButton/IconButton/GestureDetector/InkWell in features',
+      verifier: 'verifications/tier1/ui/verify_tap_target_primitives.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'Widget w() => TextButton(onPressed: null, child: Text("x"));\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-22 allows PosTextButton/PosIconButton/PosPressable in features',
+      verifier: 'verifications/tier1/ui/verify_tap_target_primitives.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'Widget w() => PosTextButton(label: "x", onPressed: null);\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }
