@@ -14,17 +14,20 @@ final class BookingLineItem extends Equatable {
   });
 
   factory BookingLineItem.fromJson(Map<String, Object?> json) {
-    final sku = _optionalString(json, 'sku') ?? 'BOOKING-ITEM';
-    final name = _requireString(json, 'name');
-    final unitPriceMinor = _requireInt(json, 'unitPriceMinor');
-    final quantity = _optionalInt(json, 'quantity') ?? 1;
+    final sku = _optNonEmptyString(json, 'sku') ?? 'BOOKING-ITEM';
+    final name = _req<String>(json, 'name').trim();
+    if (name.isEmpty) {
+      throw const FormatException('Missing or invalid name');
+    }
+    final unitPriceMinor = _req<int>(json, 'unitPriceMinor');
+    final quantity = json['quantity'] as int? ?? 1;
     return BookingLineItem(
       sku: sku,
       name: name,
       unitPriceMinor: Money(unitPriceMinor >= 0 ? unitPriceMinor : 0),
       quantity: quantity > 0 ? quantity : 1,
-      catalogItemId: _optionalString(json, 'catalogItemId'),
-      customNote: _optionalString(json, 'customNote'),
+      catalogItemId: _optNonEmptyString(json, 'catalogItemId'),
+      customNote: _optNonEmptyString(json, 'customNote'),
     );
   }
 
@@ -37,37 +40,14 @@ final class BookingLineItem extends Equatable {
 
   Money get lineTotalMinor => unitPriceMinor * quantity;
 
-  static String _requireString(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is String && value.trim().isNotEmpty) {
-      return value.trim();
-    }
-    throw FormatException('Missing or invalid $key');
-  }
-
-  static String? _optionalString(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is String && value.trim().isNotEmpty) {
-      return value.trim();
-    }
-    return null;
-  }
-
-  static int _requireInt(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is int) {
-      return value;
-    }
-    throw FormatException('Missing or invalid $key');
-  }
-
-  static int? _optionalInt(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is int) {
-      return value;
-    }
-    return null;
-  }
+  Map<String, Object?> toJson() => <String, Object?>{
+    'catalogItemId': catalogItemId,
+    'sku': sku,
+    'name': name,
+    'unitPriceMinor': unitPriceMinor.minor,
+    'quantity': quantity,
+    'customNote': customNote,
+  };
 
   @override
   List<Object?> get props => <Object?>[
@@ -78,4 +58,20 @@ final class BookingLineItem extends Equatable {
     quantity,
     customNote,
   ];
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
+}
+
+String? _optNonEmptyString(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is String && value.trim().isNotEmpty) {
+    return value.trim();
+  }
+  return null;
 }

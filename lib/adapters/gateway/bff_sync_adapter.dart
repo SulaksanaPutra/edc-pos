@@ -336,7 +336,13 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     final result = <CatalogItem>[];
     for (final raw in catData) {
       if (raw is Map<String, Object?>) {
-        result.add(CatalogItem.fromJson(raw));
+        final normalized = <String, Object?>{
+          ...raw,
+          'categoryId': raw['categoryId'] ?? raw['category_id'],
+          'categoryName': raw['categoryName'] ?? raw['category_name'],
+          'thumbnailUrl': raw['thumbnailUrl'] ?? raw['thumbnail_url'],
+        };
+        result.add(CatalogItem.fromJson(normalized));
       }
     }
     return result;

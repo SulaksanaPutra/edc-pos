@@ -19,14 +19,23 @@ final class Booking extends Equatable {
   });
 
   factory Booking.fromJson(Map<String, Object?> json) {
-    final bookingCode = _requireString(json, 'bookingCode').toUpperCase();
-    final guestName = _requireString(json, 'guestName');
-    final totalAmountMinor = _requireInt(json, 'totalAmountMinor');
-    final paidAmountMinor = _optionalInt(json, 'paidAmountMinor') ?? 0;
-    final remainingRaw = _optionalInt(json, 'remainingBalanceMinor');
+    final bookingCode = _req<String>(json, 'bookingCode').trim().toUpperCase();
+    final guestName = _req<String>(json, 'guestName').trim();
+    if (bookingCode.isEmpty) {
+      throw const FormatException('Missing or invalid bookingCode');
+    }
+    if (guestName.isEmpty) {
+      throw const FormatException('Missing or invalid guestName');
+    }
+    final totalAmountMinor = _req<int>(json, 'totalAmountMinor');
+    final paidAmountMinor = json['paidAmountMinor'] as int? ?? 0;
+    final remainingRaw = json['remainingBalanceMinor'] as int?;
     final computedRemaining = totalAmountMinor - paidAmountMinor;
     final remainingBalanceMinor = remainingRaw ?? (computedRemaining > 0 ? computedRemaining : 0);
-    final statusRaw = _requireString(json, 'status');
+    final statusRaw = _req<String>(json, 'status').trim();
+    if (statusRaw.isEmpty) {
+      throw const FormatException('Missing or invalid status');
+    }
     final rawItems = json['items'];
     final items = rawItems is List<Object?>
         ? rawItems
@@ -47,8 +56,8 @@ final class Booking extends Equatable {
       remainingBalanceMinor: Money(remainingBalanceMinor >= 0 ? remainingBalanceMinor : 0),
       status: BookingStatus.fromWireValue(statusRaw),
       items: items,
-      scheduledTimeLabel: _optionalString(json, 'scheduledTimeLabel'),
-      notes: _optionalString(json, 'notes'),
+      scheduledTimeLabel: _optNonEmptyString(json, 'scheduledTimeLabel'),
+      notes: _optNonEmptyString(json, 'notes'),
     );
   }
 
@@ -84,37 +93,17 @@ final class Booking extends Equatable {
     );
   }
 
-  static String _requireString(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is String && value.trim().isNotEmpty) {
-      return value.trim();
-    }
-    throw FormatException('Missing or invalid $key');
-  }
-
-  static String? _optionalString(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is String && value.trim().isNotEmpty) {
-      return value.trim();
-    }
-    return null;
-  }
-
-  static int _requireInt(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is int) {
-      return value;
-    }
-    throw FormatException('Missing or invalid $key');
-  }
-
-  static int? _optionalInt(Map<String, Object?> json, String key) {
-    final value = json[key];
-    if (value is int) {
-      return value;
-    }
-    return null;
-  }
+  Map<String, Object?> toJson() => <String, Object?>{
+    'bookingCode': bookingCode,
+    'guestName': guestName,
+    'totalAmountMinor': totalAmountMinor.minor,
+    'paidAmountMinor': paidAmountMinor.minor,
+    'remainingBalanceMinor': remainingBalanceMinor.minor,
+    'status': status.wireValue,
+    'items': items.map((item) => item.toJson()).toList(growable: false),
+    'scheduledTimeLabel': scheduledTimeLabel,
+    'notes': notes,
+  };
 
   @override
   List<Object?> get props => <Object?>[
@@ -128,4 +117,20 @@ final class Booking extends Equatable {
     scheduledTimeLabel,
     notes,
   ];
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
+}
+
+String? _optNonEmptyString(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is String && value.trim().isNotEmpty) {
+    return value.trim();
+  }
+  return null;
 }

@@ -13,7 +13,7 @@ final class AppliedCoupon extends Equatable {
   });
 
   factory AppliedCoupon.fromJson(Map<String, Object?> json) {
-    final code = (json['code'] as String? ?? '').trim().toUpperCase();
+    final code = _req<String>(json, 'code').trim().toUpperCase();
     final label = (json['label'] as String? ?? '').trim();
     final typeRaw = json['discountType'] as String? ?? 'PERCENTAGE';
     final discountType = CouponDiscountType.fromWireValue(typeRaw);
@@ -60,4 +60,12 @@ final class AppliedCoupon extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[code, label, discountType, discountValue, minSubtotalMinor];
+}
+
+T _req<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  throw FormatException('Missing or invalid $key (expected $T)');
 }

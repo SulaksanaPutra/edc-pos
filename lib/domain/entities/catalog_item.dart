@@ -18,10 +18,10 @@ class CatalogItem extends Equatable {
       id: _req<String>(json, 'id'),
       sku: _req<String>(json, 'sku'),
       name: _req<String>(json, 'name'),
-      categoryId: _req<String>(json, 'category_id'),
-      categoryName: _req<String>(json, 'category_name'),
+      categoryId: _req<String>(json, 'categoryId'),
+      categoryName: _req<String>(json, 'categoryName'),
       unitPriceMinor: Money(_req<int>(json, 'unitPriceMinor')),
-      thumbnailUrl: json['thumbnail_url'] as String?,
+      thumbnailUrl: json['thumbnailUrl'] as String?,
       isActive: (json['isActive'] as bool?) ?? true,
     );
   }
@@ -63,10 +63,10 @@ class CatalogItem extends Equatable {
       'id': id,
       'sku': sku,
       'name': name,
-      'category_id': categoryId,
-      'category_name': categoryName,
+      'categoryId': categoryId,
+      'categoryName': categoryName,
       'unitPriceMinor': unitPriceMinor.minor,
-      'thumbnail_url': thumbnailUrl,
+      'thumbnailUrl': thumbnailUrl,
       'isActive': isActive,
     };
   }

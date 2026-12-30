@@ -1549,6 +1549,48 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name:
+          'STY-15 rejects missing toJson, static _require* helpers, missing _req<T>, and snake_case JSON keys',
+      verifier: 'verifications/tier1/style/verify_entity_json_consistency.dart',
+      files: {
+        'lib/domain/entities/sample.dart':
+            "class Sample {\n"
+            "  const Sample({required this.itemId});\n"
+            "  factory Sample.fromJson(Map<String, Object?> json) {\n"
+            "    return Sample(itemId: _requireString(json, 'item_id'));\n"
+            "  }\n"
+            "  final String itemId;\n"
+            "  static String _requireString(Map<String, Object?> json, String key) => json[key] as String;\n"
+            "}\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'STY-15 allows fromJson+toJson with top-level T _req<T> and camelCase keys, and pure in-memory entities',
+      verifier: 'verifications/tier1/style/verify_entity_json_consistency.dart',
+      files: {
+        'lib/domain/entities/sample.dart':
+            "class Sample {\n"
+            "  const Sample({required this.itemId});\n"
+            "  factory Sample.fromJson(Map<String, Object?> json) {\n"
+            "    return Sample(itemId: _req<String>(json, 'itemId'));\n"
+            "  }\n"
+            "  final String itemId;\n"
+            "  Map<String, Object?> toJson() => <String, Object?>{'itemId': itemId};\n"
+            "}\n"
+            "T _req<T>(Map<String, Object?> json, String key) {\n"
+            "  final value = json[key];\n"
+            "  if (value is T) return value;\n"
+            "  throw FormatException('Missing or invalid \$key');\n"
+            "}\n",
+        'lib/domain/entities/in_memory.dart':
+            "class InMemory {\n  const InMemory({required this.count});\n  final int count;\n}\n",
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }
