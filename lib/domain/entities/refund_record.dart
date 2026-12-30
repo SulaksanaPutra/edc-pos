@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class RefundRecord extends Equatable {
+final class RefundRecord extends Equatable {
   const RefundRecord({
     required this.id,
     required this.orderId,

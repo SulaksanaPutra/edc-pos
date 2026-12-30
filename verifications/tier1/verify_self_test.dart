@@ -1767,6 +1767,19 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'STY-18 rejects non-final entity without Equatable',
+      verifier: 'verifications/tier1/style/verify_entity_conventions.dart',
+      files: {'lib/domain/entities/a.dart': 'class A {}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-18 allows final class extending Equatable in entities',
+      verifier: 'verifications/tier1/style/verify_entity_conventions.dart',
+      files: {'lib/domain/entities/a.dart': 'final class A extends Equatable {}\n'},
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

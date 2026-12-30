@@ -3,7 +3,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class ShiftSession extends Equatable {
+final class ShiftSession extends Equatable {
   const ShiftSession({
     required this.id,
     required this.terminalId,

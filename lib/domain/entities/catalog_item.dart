@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class CatalogItem extends Equatable {
+final class CatalogItem extends Equatable {
   const CatalogItem({
     required this.id,
     required this.sku,

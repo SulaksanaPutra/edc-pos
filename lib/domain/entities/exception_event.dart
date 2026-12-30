@@ -4,7 +4,7 @@ import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class ExceptionEvent extends Equatable {
+final class ExceptionEvent extends Equatable {
   const ExceptionEvent({
     required this.id,
     required this.type,

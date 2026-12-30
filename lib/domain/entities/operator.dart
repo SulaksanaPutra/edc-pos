@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 
-class Operator extends Equatable {
+final class Operator extends Equatable {
   const Operator({
     required this.id,
     required this.displayName,

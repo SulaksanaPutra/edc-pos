@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/offline_replay_status.dart';
 
-class OfflineQueueItem extends Equatable {
+final class OfflineQueueItem extends Equatable {
   const OfflineQueueItem({
     required this.id,
     required this.paymentLegId,

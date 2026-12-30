@@ -3,7 +3,7 @@ import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class LedgerEntry extends Equatable {
+final class LedgerEntry extends Equatable {
   const LedgerEntry({
     required this.id,
     required this.journalBatchId,

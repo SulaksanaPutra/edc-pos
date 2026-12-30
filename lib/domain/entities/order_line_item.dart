@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class OrderLineItem extends Equatable {
+final class OrderLineItem extends Equatable {
   const OrderLineItem({
     required this.id,
     required this.orderId,

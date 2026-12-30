@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class EodReconciliation extends Equatable {
+final class EodReconciliation extends Equatable {
   const EodReconciliation({
     required this.id,
     required this.shiftId,

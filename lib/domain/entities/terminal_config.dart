@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class TerminalConfig extends Equatable {
+final class TerminalConfig extends Equatable {
   const TerminalConfig({
     required this.terminalId,
     required this.storeName,

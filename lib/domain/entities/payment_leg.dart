@@ -3,7 +3,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class PaymentLeg extends Equatable {
+final class PaymentLeg extends Equatable {
   const PaymentLeg({
     required this.id,
     required this.orderId,

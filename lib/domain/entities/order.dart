@@ -3,7 +3,7 @@ import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class Order extends Equatable {
+final class Order extends Equatable {
   const Order({
     required this.id,
     required this.receiptNumber,

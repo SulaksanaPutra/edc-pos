@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-class CatalogItemCategory extends Equatable {
+final class CatalogItemCategory extends Equatable {
   const CatalogItemCategory({required this.id, required this.name});
 
   factory CatalogItemCategory.fromJson(Map<String, Object?> json) {
