@@ -31,6 +31,10 @@ class CartPanel extends StatelessWidget {
     this.onOpenHeldOrders,
     this.onOpenCouponModal,
     this.onTaxInfoPressed,
+    this.cartHeaderActionWidgets,
+    this.cartAddonWidgets,
+    this.showCouponBar = true,
+    this.allowSplitPayment,
   });
 
   final AccessMode accessMode;
@@ -39,6 +43,10 @@ class CartPanel extends StatelessWidget {
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback? onOpenCouponModal;
   final VoidCallback? onTaxInfoPressed;
+  final List<Widget>? cartHeaderActionWidgets;
+  final List<Widget>? cartAddonWidgets;
+  final bool showCouponBar;
+  final bool? allowSplitPayment;
   final VoidCallback onHoldOrder;
   final VoidCallback onSplitPayment;
   final VoidCallback onCharge;
@@ -68,6 +76,7 @@ class CartPanel extends StatelessWidget {
                   orderNumber: orderNumber,
                   heldOrdersCount: state.heldOrdersCount,
                   hasItems: hasItems,
+                  headerActionWidgets: cartHeaderActionWidgets,
                   onOpenHeldOrders: resolvedPolicy.canHoldOrders ? onOpenHeldOrders : null,
                   onClearCart: () => bloc.add(const CartCleared()),
                 ),
@@ -103,6 +112,9 @@ class CartPanel extends StatelessWidget {
                   state: state,
                   isCompact: isCompact,
                   policy: resolvedPolicy,
+                  cartAddonWidgets: cartAddonWidgets,
+                  showCouponBar: showCouponBar,
+                  allowSplitPayment: allowSplitPayment,
                   onOpenCouponModal:
                       onOpenCouponModal ??
                       () => unawaited(CouponRedeemModal.show(context: context, cartBloc: bloc)),
@@ -128,6 +140,7 @@ class _CartPanelHeader extends StatelessWidget {
     required this.heldOrdersCount,
     required this.hasItems,
     required this.onClearCart,
+    this.headerActionWidgets,
     this.onOpenHeldOrders,
   });
 
@@ -135,6 +148,7 @@ class _CartPanelHeader extends StatelessWidget {
   final String orderNumber;
   final int heldOrdersCount;
   final bool hasItems;
+  final List<Widget>? headerActionWidgets;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback onClearCart;
 
@@ -163,7 +177,9 @@ class _CartPanelHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (policy.canHoldOrders && onOpenHeldOrders != null)
+          if (headerActionWidgets case final actions?)
+            for (final action in actions) action
+          else if (policy.canHoldOrders && onOpenHeldOrders != null)
             PosPressable(
               key: const ValueKey<String>('cart-held-badge-trigger'),
               semanticLabel: 'Open held orders, $heldOrdersCount held',

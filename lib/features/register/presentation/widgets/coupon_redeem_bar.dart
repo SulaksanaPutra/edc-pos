@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
@@ -36,7 +38,7 @@ class CouponRedeemBar extends StatelessWidget {
               children: <Widget>[
                 Flexible(
                   child: Text(
-                    'Coupon (${coupon.code})',
+                    '${context.posCopy.couponLabel} (${coupon.code})',
                     style: PosTypography.bodyMd.copyWith(color: toneColor),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -79,11 +81,14 @@ class CouponRedeemBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Spacing.xxs),
         child: Row(
           children: <Widget>[
-            Text('Coupon', style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
+            Text(
+              context.posCopy.couponLabel,
+              style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+            ),
             const Spacer(),
-            Text('Add', style: PosTypography.labelMd.copyWith(color: PosColors.primary)),
+            Text('Add', style: PosTypography.labelMd.copyWith(color: context.posColors.primary)),
             const SizedBox(width: Spacing.xxs),
-            const Icon(LucideIcons.plus, size: PosIconSize.sm, color: PosColors.primary),
+            Icon(LucideIcons.plus, size: PosIconSize.sm, color: context.posColors.primary),
           ],
         ),
       ),

@@ -1,0 +1,37 @@
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/capabilities/payment_rail_availability.dart';
+import 'package:pos/core/capabilities/payment_rail_capability.dart';
+import 'package:pos/core/capabilities/payment_rail_context.dart';
+import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+
+final class EdcCardRailCapability implements PaymentRailCapability {
+  const EdcCardRailCapability();
+
+  @override
+  String get id => 'rail_edc_card';
+
+  @override
+  TenderType get tenderType => TenderType.edcCard;
+
+  @override
+  IconData get icon => LucideIcons.creditCard;
+
+  @override
+  String title(PaymentRailContext context) => switch (context.accessMode) {
+    AccessMode.cashierAdmin => 'EDC Card (Chip or Tap)',
+    AccessMode.selfCheckout => 'Card',
+  };
+
+  @override
+  PaymentRailAvailability evaluateAvailability(PaymentRailContext context) {
+    final enabled = context.isEdcConnected && (context.isOnline || !context.isOfflineCapReached);
+    final subtitle = !context.isEdcConnected
+        ? 'PAX A920 Disconnected'
+        : (!context.isOnline && context.isOfflineCapReached
+              ? 'Offline Mode · Offline Cap Reached'
+              : null);
+    return PaymentRailAvailability(visible: true, enabled: enabled, subtitle: subtitle);
+  }
+}

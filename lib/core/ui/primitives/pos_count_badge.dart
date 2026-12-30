@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 enum CountBadgeTone {
@@ -36,49 +37,49 @@ class PosCountBadge extends StatelessWidget {
   final CountBadgeTone tone;
   final String? semanticLabel;
 
-  _CountBadgePalette _paletteForTone(CountBadgeTone value) {
+  _CountBadgePalette _paletteForTone(CountBadgeTone value, PosPalette posColors) {
     return switch (value) {
-      CountBadgeTone.primarySoft => const _CountBadgePalette(
-        background: PosColors.primaryContainer,
-        border: PosColors.primary,
-        foreground: PosColors.onPrimaryContainer,
+      CountBadgeTone.primarySoft => _CountBadgePalette(
+        background: posColors.primaryContainer,
+        border: posColors.primary,
+        foreground: posColors.onPrimaryContainer,
       ),
-      CountBadgeTone.neutral => const _CountBadgePalette(
-        background: PosColors.surfaceSubtle,
-        border: PosColors.outlineVariant,
-        foreground: PosColors.onSurface,
+      CountBadgeTone.neutral => _CountBadgePalette(
+        background: posColors.surfaceSubtle,
+        border: posColors.outlineVariant,
+        foreground: posColors.onSurface,
       ),
-      CountBadgeTone.warning => const _CountBadgePalette(
-        background: PosColors.warningContainer,
-        border: PosColors.warning,
-        foreground: PosColors.onWarningContainer,
+      CountBadgeTone.warning => _CountBadgePalette(
+        background: posColors.warningContainer,
+        border: posColors.warning,
+        foreground: posColors.onWarningContainer,
       ),
-      CountBadgeTone.successSoft => const _CountBadgePalette(
-        background: PosColors.successContainer,
-        border: PosColors.success,
-        foreground: PosColors.onSuccessContainer,
+      CountBadgeTone.successSoft => _CountBadgePalette(
+        background: posColors.successContainer,
+        border: posColors.success,
+        foreground: posColors.onSuccessContainer,
       ),
-      CountBadgeTone.primarySolid => const _CountBadgePalette(
-        background: PosColors.primary,
-        border: PosColors.primary,
-        foreground: PosColors.onPrimary,
+      CountBadgeTone.primarySolid => _CountBadgePalette(
+        background: posColors.primary,
+        border: posColors.primary,
+        foreground: posColors.onPrimary,
       ),
-      CountBadgeTone.warningSolid => const _CountBadgePalette(
-        background: PosColors.warning,
-        border: PosColors.warning,
-        foreground: PosColors.onWarning,
+      CountBadgeTone.warningSolid => _CountBadgePalette(
+        background: posColors.warning,
+        border: posColors.warning,
+        foreground: posColors.onWarning,
       ),
-      CountBadgeTone.criticalSolid => const _CountBadgePalette(
-        background: PosColors.onErrorContainer,
-        border: PosColors.onErrorContainer,
-        foreground: PosColors.onPrimary,
+      CountBadgeTone.criticalSolid => _CountBadgePalette(
+        background: posColors.onErrorContainer,
+        border: posColors.onErrorContainer,
+        foreground: posColors.onPrimary,
       ),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final palette = _paletteForTone(tone);
+    final palette = _paletteForTone(tone, context.posColors);
 
     return Semantics(
       label: semanticLabel ?? label,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class PosTextButton extends StatelessWidget {
@@ -6,8 +7,8 @@ class PosTextButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     super.key,
-    this.foregroundColor = PosColors.primary,
-    this.disabledForegroundColor = PosColors.onSurfaceVariant,
+    this.foregroundColor,
+    this.disabledForegroundColor,
     this.leadingIcon,
     this.alignment,
     this.textAlign,
@@ -16,8 +17,8 @@ class PosTextButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
-  final Color foregroundColor;
-  final Color disabledForegroundColor;
+  final Color? foregroundColor;
+  final Color? disabledForegroundColor;
   final IconData? leadingIcon;
   final AlignmentGeometry? alignment;
   final TextAlign? textAlign;
@@ -25,11 +26,12 @@ class PosTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.posColors;
     final effectiveMinHeight = minHeight < 48 ? 48.0 : minHeight;
     final style = TextButton.styleFrom(
       minimumSize: Size(48, effectiveMinHeight),
-      foregroundColor: foregroundColor,
-      disabledForegroundColor: disabledForegroundColor,
+      foregroundColor: foregroundColor ?? palette.primary,
+      disabledForegroundColor: disabledForegroundColor ?? palette.onSurfaceVariant,
       alignment: alignment,
     );
     final labelWidget = Text(

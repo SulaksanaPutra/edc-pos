@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -1193,6 +1194,15 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       child: Builder(
         builder: (innerContext) {
           final isGuest = widget.coordinator.isGuestSelfCheckout;
+          final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
+              ? widget.locator<ActiveTenantCapabilities>()
+              : null;
+          final canScanSku = tenantCaps?.hasCapability('sku_scanner') ?? true;
+          final canLookupBooking = tenantCaps?.hasCapability('booking_lookup') ?? true;
+          final canHoldOrders = tenantCaps?.hasCapability('held_orders') ?? true;
+          final canUseCoupon = tenantCaps?.hasCapability('coupon_redeem') ?? true;
+          final canUseCustomKeypad = tenantCaps?.hasCapability('custom_keypad') ?? true;
+          final allowSplitPayment = tenantCaps?.allowSplitPayment;
           return RegisterScreen(
             accessMode: widget.coordinator.accessMode,
             storeName: _storeName,
@@ -1203,6 +1213,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
             exceptionCount: _exceptionCount,
             offlineQueuedCount: _offlineCount,
+            showCouponBar: canUseCoupon,
+            allowHoldOrders: canHoldOrders,
+            allowCustomKeypad: canUseCustomKeypad,
+            allowSplitPayment: allowSplitPayment,
             onRequestAssistance: () => unawaited(_openAssistanceModal(innerContext)),
             onStaffLogin: () => unawaited(_openStaffOverrideUnlock(innerContext)),
             onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
@@ -1232,14 +1246,16 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             onPrinterStatusTap: () => unawaited(
               _showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
             ),
-            onScanBarcode: () => unawaited(
-              SkuScannerModal.show(
-                context: innerContext,
-                catalogBloc: innerContext.read<CatalogBloc>(),
-                cartBloc: innerContext.read<CartBloc>(),
-              ),
-            ),
-            onOpenBookingLookup: widget.locator.isRegistered<BookingPort>()
+            onScanBarcode: canScanSku
+                ? () => unawaited(
+                    SkuScannerModal.show(
+                      context: innerContext,
+                      catalogBloc: innerContext.read<CatalogBloc>(),
+                      cartBloc: innerContext.read<CartBloc>(),
+                    ),
+                  )
+                : null,
+            onOpenBookingLookup: canLookupBooking && widget.locator.isRegistered<BookingPort>()
                 ? () {
                     final bookingPort = widget.locator<BookingPort>();
                     unawaited(
@@ -1322,6 +1338,20 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
   void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {
     final totalMinor = cartState.pricing.totalMinor.minor;
+    final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
+        ? widget.locator<ActiveTenantCapabilities>()
+        : null;
+    final basePolicy = PaymentMethodPolicy.fromAccessMode(widget.coordinator.accessMode);
+    final effectivePolicy = tenantCaps == null
+        ? basePolicy
+        : PaymentMethodPolicy(
+            allowCash: basePolicy.allowCash,
+            allowSplitPayment: basePolicy.allowSplitPayment && tenantCaps.allowSplitPayment,
+            showOrderNumberCaption: basePolicy.showOrderNumberCaption,
+            modalTitle: basePolicy.modalTitle,
+            edcCardTitle: basePolicy.edcCardTitle,
+            qrisTitle: basePolicy.qrisTitle,
+          );
     unawaited(
       ChoosePaymentMethodModal.show(
         context: innerContext,
@@ -1329,7 +1359,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         totalDueMinor: totalMinor,
         cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
         dualClock: widget.locator<DualClock>(),
-        policy: PaymentMethodPolicy.fromAccessMode(widget.coordinator.accessMode),
+        policy: effectivePolicy,
+        paymentRails: tenantCaps?.enabledPaymentRails,
+        accessMode: widget.coordinator.accessMode,
         onTenderSelected: (tender) {
           Navigator.of(innerContext).pop();
           widget.coordinator.setPendingCart(cartState, tender);

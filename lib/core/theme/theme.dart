@@ -1,31 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 final class PosTheme {
   const PosTheme._();
-
-  static final ColorScheme _lightColorScheme = ColorScheme.fromSeed(seedColor: PosColors.primary)
-      .copyWith(
-        primary: PosColors.primary,
-        onPrimary: PosColors.onPrimary,
-        primaryContainer: PosColors.primaryContainer,
-        onPrimaryContainer: PosColors.onPrimaryContainer,
-        surface: PosColors.surface,
-        onSurface: PosColors.onSurface,
-        onSurfaceVariant: PosColors.onSurfaceVariant,
-        surfaceContainerLowest: PosColors.surfaceContainer,
-        surfaceContainerLow: PosColors.surface,
-        surfaceContainer: PosColors.surfaceContainer,
-        surfaceContainerHigh: PosColors.surfaceSubtle,
-        surfaceContainerHighest: PosColors.surfaceSubtle,
-        outline: PosColors.outline,
-        outlineVariant: PosColors.outlineVariant,
-        error: PosColors.error,
-        onError: PosColors.onError,
-        errorContainer: PosColors.errorContainer,
-        onErrorContainer: PosColors.onErrorContainer,
-        scrim: PosColors.scrim,
-      );
 
   static const TextTheme _textTheme = TextTheme(
     displayLarge: PosTypography.displayLg,
@@ -39,76 +18,103 @@ final class PosTheme {
     labelSmall: PosTypography.labelSm,
   );
 
-  static ThemeData get light => ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.light,
-    colorScheme: _lightColorScheme,
-    scaffoldBackgroundColor: PosColors.surface,
-    canvasColor: PosColors.surface,
-    fontFamily: PosTypography.sansFontFamily,
-    fontFamilyFallback: PosTypography.sansFontFallback,
-    textTheme: _textTheme,
-    appBarTheme: const AppBarTheme(
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      surfaceTintColor: Colors.transparent,
-      backgroundColor: PosColors.surface,
-      foregroundColor: PosColors.onSurface,
-      centerTitle: false,
-      titleTextStyle: PosTypography.titleMd,
-    ),
-    cardTheme: const CardThemeData(
-      elevation: 0,
-      surfaceTintColor: Colors.transparent,
-      color: PosColors.surfaceContainer,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: Radii.cardRadius,
-        side: BorderSide(color: PosColors.outlineVariant),
+  static ThemeData get light => fromPalette(PosPalette.defaults);
+
+  static ThemeData fromPalette(PosPalette palette, {PosCopy copy = PosCopy.defaults}) {
+    final colorScheme = ColorScheme.fromSeed(seedColor: palette.primary).copyWith(
+      primary: palette.primary,
+      onPrimary: palette.onPrimary,
+      primaryContainer: palette.primaryContainer,
+      onPrimaryContainer: palette.onPrimaryContainer,
+      surface: palette.surface,
+      onSurface: palette.onSurface,
+      onSurfaceVariant: palette.onSurfaceVariant,
+      surfaceContainerLowest: palette.surfaceContainer,
+      surfaceContainerLow: palette.surface,
+      surfaceContainer: palette.surfaceContainer,
+      surfaceContainerHigh: palette.surfaceSubtle,
+      surfaceContainerHighest: palette.surfaceSubtle,
+      outline: palette.outline,
+      outlineVariant: palette.outlineVariant,
+      error: palette.error,
+      onError: palette.onError,
+      errorContainer: palette.errorContainer,
+      onErrorContainer: palette.onErrorContainer,
+      scrim: palette.scrim,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: palette.surface,
+      canvasColor: palette.surface,
+      fontFamily: PosTypography.sansFontFamily,
+      fontFamilyFallback: PosTypography.sansFontFallback,
+      textTheme: _textTheme,
+      extensions: <ThemeExtension<dynamic>>[palette, copy],
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: palette.surface,
+        foregroundColor: palette.onSurface,
+        centerTitle: false,
+        titleTextStyle: PosTypography.titleMd,
       ),
-    ),
-    dialogTheme: const DialogThemeData(
-      elevation: 0,
-      surfaceTintColor: Colors.transparent,
-      backgroundColor: PosColors.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: Radii.sheetRadius,
-        side: BorderSide(color: PosColors.outlineVariant),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        color: palette.surfaceContainer,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: Radii.cardRadius,
+          side: BorderSide(color: palette.outlineVariant),
+        ),
       ),
-      titleTextStyle: PosTypography.headlineMd,
-      contentTextStyle: PosTypography.bodyMd,
-    ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      elevation: 0,
-      modalElevation: 0,
-      surfaceTintColor: Colors.transparent,
-      backgroundColor: PosColors.surfaceContainer,
-      modalBackgroundColor: PosColors.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
+      dialogTheme: DialogThemeData(
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: palette.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: Radii.sheetRadius,
+          side: BorderSide(color: palette.outlineVariant),
+        ),
+        titleTextStyle: PosTypography.headlineMd,
+        contentTextStyle: PosTypography.bodyMd,
       ),
-    ),
-    dividerTheme: const DividerThemeData(color: PosColors.outlineVariant, thickness: 1, space: 1),
-    inputDecorationTheme: const InputDecorationTheme(
-      filled: true,
-      fillColor: PosColors.surfaceContainer,
-      contentPadding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
-      border: OutlineInputBorder(
-        borderRadius: Radii.controlRadius,
-        borderSide: BorderSide(color: PosColors.outlineVariant),
+      bottomSheetTheme: BottomSheetThemeData(
+        elevation: 0,
+        modalElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: palette.surfaceContainer,
+        modalBackgroundColor: palette.surfaceContainer,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
+        ),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: Radii.controlRadius,
-        borderSide: BorderSide(color: PosColors.outlineVariant),
+      dividerTheme: DividerThemeData(color: palette.outlineVariant, thickness: 1, space: 1),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: palette.surfaceContainer,
+        contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+        border: OutlineInputBorder(
+          borderRadius: Radii.controlRadius,
+          borderSide: BorderSide(color: palette.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: Radii.controlRadius,
+          borderSide: BorderSide(color: palette.outlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: Radii.controlRadius,
+          borderSide: BorderSide(color: palette.primary, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: Radii.controlRadius,
+          borderSide: BorderSide(color: palette.error),
+        ),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: Radii.controlRadius,
-        borderSide: BorderSide(color: PosColors.primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: Radii.controlRadius,
-        borderSide: BorderSide(color: PosColors.error),
-      ),
-    ),
-  );
+    );
+  }
 }

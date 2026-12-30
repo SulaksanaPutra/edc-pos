@@ -18,9 +18,16 @@ import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
+import 'package:pos/core/capabilities/capability_registry.dart';
+import 'package:pos/core/capabilities/payment_rail_capability.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/features/payment_execution/application/cash_rail_capability.dart';
+import 'package:pos/features/payment_execution/application/edc_card_rail_capability.dart';
+import 'package:pos/features/payment_execution/application/qris_rail_capability.dart';
+import 'package:pos/features/payment_execution/application/virtual_account_rail_capability.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
@@ -32,6 +39,7 @@ import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
+import 'package:pos/tenants/tenant_profile_resolver.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
 
@@ -72,20 +80,36 @@ Future<GetIt> registerProductionDependencies({
       );
   final walRepository = WalDao(database);
   const bffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
+  final tenantProfile = TenantProfileResolver.resolve();
   final dio =
       dioOverride ??
       (Dio(
         BaseOptions(
           connectTimeout: const Duration(seconds: 3),
           receiveTimeout: const Duration(seconds: 5),
+          headers: <String, dynamic>{'X-Tenant-Id': tenantProfile.id},
         ),
       )..options.baseUrl = bffBaseUrl);
   final syncAdapter = BffSyncAdapter(dio: dio, database: database, clock: clock);
   if (!deferInitialSync && bffBaseUrl.isNotEmpty) {
     await syncAdapter.syncMasterData();
   }
+  const capabilityRegistry = CapabilityRegistry(
+    paymentRails: <String, PaymentRailCapability>{
+      'rail_edc_card': EdcCardRailCapability(),
+      'rail_qris': QrisRailCapability(),
+      'rail_virtual_account': VirtualAccountRailCapability(),
+      'rail_cash': CashRailCapability(),
+    },
+  );
+  final activeCapabilities = ActiveTenantCapabilities(
+    enabledRegisterCapabilities: tenantProfile.enabledRegisterCapabilities.toSet(),
+    enabledPaymentRails: capabilityRegistry.resolvePaymentRails(tenantProfile.enabledPaymentRails),
+    allowSplitPayment: tenantProfile.allowSplitPayment,
+  );
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
+    ..registerSingleton<ActiveTenantCapabilities>(activeCapabilities)
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: dio))

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
@@ -53,6 +54,13 @@ class RegisterScreen extends StatefulWidget {
     this.onOpenCouponModal,
     this.onTaxInfoPressed,
     this.keypadChild,
+    this.headerActionWidgets = const <Widget>[],
+    this.cartHeaderActionWidgets,
+    this.cartAddonWidgets,
+    this.showCouponBar = true,
+    this.allowSplitPayment,
+    this.allowCustomKeypad = true,
+    this.allowHoldOrders = true,
   });
 
   final String storeName;
@@ -87,6 +95,13 @@ class RegisterScreen extends StatefulWidget {
   final VoidCallback onSplitPayment;
   final VoidCallback onCharge;
   final Widget? keypadChild;
+  final List<Widget> headerActionWidgets;
+  final List<Widget>? cartHeaderActionWidgets;
+  final List<Widget>? cartAddonWidgets;
+  final bool showCouponBar;
+  final bool? allowSplitPayment;
+  final bool allowCustomKeypad;
+  final bool allowHoldOrders;
 
   @override
   State<RegisterScreen> createState() => _PosRegisterScreenState();
@@ -103,8 +118,27 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  RegisterModePolicy _effectivePolicy(BuildContext context) {
+    final base = RegisterModePolicy.fromAccessMode(widget.accessMode, copy: context.posCopy);
+    return RegisterModePolicy(
+      showOrderNumber: base.showOrderNumber,
+      canHoldOrders: base.canHoldOrders && widget.allowHoldOrders,
+      canSplitPayment: widget.allowSplitPayment ?? base.canSplitPayment,
+      canUseCustomKeypad: base.canUseCustomKeypad && widget.allowCustomKeypad,
+      canViewTaxBreakdown: base.canViewTaxBreakdown,
+      cartTitle: base.cartTitle,
+      clearCartLabel: base.clearCartLabel,
+      primaryCheckoutLabel: base.primaryCheckoutLabel,
+      mobileDockLabel: base.mobileDockLabel,
+      emptyCartTitle: base.emptyCartTitle,
+      emptyCartMessage: base.emptyCartMessage,
+      searchHint: base.searchHint,
+    );
+  }
+
   Future<void> _openMobileCartSheet(BuildContext context) async {
     final cartBloc = context.read<CartBloc>();
+    final policy = _effectivePolicy(context);
     await PosModalSheet.show<void>(
       context: context,
       padding: EdgeInsets.zero,
@@ -113,8 +147,12 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
         child: BlocProvider<CartBloc>.value(
           value: cartBloc,
           child: CartPanel(
-            policy: RegisterModePolicy.fromAccessMode(widget.accessMode),
+            policy: policy,
             orderNumber: widget.orderNumber,
+            cartHeaderActionWidgets: widget.cartHeaderActionWidgets,
+            cartAddonWidgets: widget.cartAddonWidgets,
+            showCouponBar: widget.showCouponBar,
+            allowSplitPayment: widget.allowSplitPayment,
             onOpenHeldOrders: widget.onOpenHeldOrders,
             onOpenCouponModal: widget.onOpenCouponModal,
             onTaxInfoPressed: widget.onTaxInfoPressed,
@@ -131,7 +169,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final cartBloc = context.read<CartBloc>();
     final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
-    final policy = RegisterModePolicy.fromAccessMode(widget.accessMode);
+    final policy = _effectivePolicy(context);
 
     final topBar = widget.accessMode.isSelfCheckout
         ? _SelfCheckoutWelcomeBar(
@@ -177,6 +215,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
               onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
               onScanBarcode: widget.onScanBarcode,
               onOpenBookingLookup: widget.onOpenBookingLookup,
+              headerActionWidgets: widget.headerActionWidgets,
               canUseCustomKeypad: policy.canUseCustomKeypad,
               searchHint: policy.searchHint,
               cartQuantitiesBySku: cartQuantities,
@@ -188,6 +227,10 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
       secondaryPane: CartPanel(
         policy: policy,
         orderNumber: widget.orderNumber,
+        cartHeaderActionWidgets: widget.cartHeaderActionWidgets,
+        cartAddonWidgets: widget.cartAddonWidgets,
+        showCouponBar: widget.showCouponBar,
+        allowSplitPayment: widget.allowSplitPayment,
         onOpenHeldOrders: widget.onOpenHeldOrders,
         onOpenCouponModal: widget.onOpenCouponModal,
         onTaxInfoPressed: widget.onTaxInfoPressed,
@@ -242,7 +285,7 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    'Scan or tap your first item to begin',
+                    context.posCopy.selfCheckoutWelcomeSubtitle,
                     style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

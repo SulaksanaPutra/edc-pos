@@ -1,3 +1,4 @@
+import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 
 final class RegisterModePolicy {
@@ -16,10 +17,42 @@ final class RegisterModePolicy {
     required this.searchHint,
   });
 
-  factory RegisterModePolicy.fromAccessMode(AccessMode mode) {
+  factory RegisterModePolicy.fromAccessMode(AccessMode mode, {PosCopy? copy}) {
+    if (copy == null) {
+      return switch (mode) {
+        AccessMode.cashierAdmin => cashierAdmin,
+        AccessMode.selfCheckout => selfCheckout,
+      };
+    }
     return switch (mode) {
-      AccessMode.cashierAdmin => cashierAdmin,
-      AccessMode.selfCheckout => selfCheckout,
+      AccessMode.cashierAdmin => RegisterModePolicy(
+        showOrderNumber: true,
+        canHoldOrders: true,
+        canSplitPayment: true,
+        canUseCustomKeypad: true,
+        canViewTaxBreakdown: true,
+        cartTitle: copy.cartTitle,
+        clearCartLabel: copy.clearCartLabel,
+        primaryCheckoutLabel: copy.chargeLabel,
+        mobileDockLabel: copy.mobileDockLabel,
+        emptyCartTitle: copy.emptyCartTitle,
+        emptyCartMessage: copy.emptyCartMessage,
+        searchHint: copy.searchHint,
+      ),
+      AccessMode.selfCheckout => RegisterModePolicy(
+        showOrderNumber: false,
+        canHoldOrders: false,
+        canSplitPayment: false,
+        canUseCustomKeypad: false,
+        canViewTaxBreakdown: false,
+        cartTitle: copy.selfCheckoutCartTitle,
+        clearCartLabel: copy.selfCheckoutClearCartLabel,
+        primaryCheckoutLabel: copy.selfCheckoutChargeLabel,
+        mobileDockLabel: copy.selfCheckoutMobileDockLabel,
+        emptyCartTitle: copy.selfCheckoutEmptyCartTitle,
+        emptyCartMessage: copy.selfCheckoutEmptyCartMessage,
+        searchHint: copy.selfCheckoutSearchHint,
+      ),
     };
   }
 

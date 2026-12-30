@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 enum SwitchTone { primary, warning }
@@ -17,15 +18,16 @@ class PosIosSwitch extends StatelessWidget {
   final String semanticLabel;
   final SwitchTone tone;
 
-  Color get _activeTrackColor => switch (tone) {
-    SwitchTone.primary => PosColors.primary,
-    SwitchTone.warning => PosColors.warning,
+  Color _activeTrackColor(PosPalette palette) => switch (tone) {
+    SwitchTone.primary => palette.primary,
+    SwitchTone.warning => palette.warning,
   };
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.posColors;
     final enabled = onChanged != null;
-    final trackColor = value ? _activeTrackColor : PosColors.outlineVariant;
+    final trackColor = value ? _activeTrackColor(palette) : palette.outlineVariant;
 
     return Semantics(
       toggled: value,

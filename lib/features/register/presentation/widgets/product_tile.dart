@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 import 'package:pos/core/ui/primitives/pos_count_badge.dart';
@@ -79,7 +80,7 @@ class ProductTile extends StatelessWidget {
                       const SizedBox(height: Spacing.xs),
                       PosCurrencyText(
                         amountMinor: item.unitPriceMinor.minor,
-                        style: PosTypography.titleMd.copyWith(color: PosColors.primary),
+                        style: PosTypography.titleMd.copyWith(color: context.posColors.primary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

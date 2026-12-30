@@ -115,7 +115,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      sed -n '3,33p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -603,6 +603,8 @@ run_action() {
       ensure_simulator || return 1
       local env_path
       env_path="$(resolve_env_file local)"
+      local env_tenant
+      env_tenant="$(resolve_env_tenant "$env_path")"
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       if [[ -n "$BFF_URL" || "$DEVICE" == emulator-* ]]; then
@@ -612,7 +614,7 @@ run_action() {
         define_args+=(--dart-define="BFF_BASE_URL=${url}")
         [[ -n "$hal_url" ]] && define_args+=(--dart-define="HARDWARE_SIM_URL=${hal_url}")
       fi
-      echo "Running Staging App on ${DEVICE} (env: ${env_path:-none}, Demo PIN: 123456)"
+      echo "Running Staging App on ${DEVICE} (tenant: ${env_tenant}, env: ${env_path:-none}, Demo PIN: 123456)"
       "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     staging-no-chaos)
@@ -621,6 +623,8 @@ run_action() {
       ensure_simulator || return 1
       local env_path
       env_path="$(resolve_env_file local)"
+      local env_tenant
+      env_tenant="$(resolve_env_tenant "$env_path")"
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       if [[ -n "$BFF_URL" || "$DEVICE" == emulator-* ]]; then
@@ -631,7 +635,7 @@ run_action() {
         [[ -n "$hal_url" ]] && define_args+=(--dart-define="HARDWARE_SIM_URL=${hal_url}")
       fi
       define_args+=(--dart-define=ENABLE_CHAOS=false)
-      echo "Running Staging App (No Chaos) on ${DEVICE} (env: ${env_path:-none})"
+      echo "Running Staging App (No Chaos) on ${DEVICE} (tenant: ${env_tenant}, env: ${env_path:-none})"
       "${FLUTTER_CMD[@]}" run -t lib/main_staging.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     simulator)
@@ -656,18 +660,25 @@ run_action() {
       ensure_device || return 1
       local env_path
       env_path="$(resolve_env_file prod)"
+      local env_tenant
+      env_tenant="$(resolve_env_tenant "$env_path")"
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       define_args+=(--dart-define=ENABLE_CHAOS=false)
-      echo "Running Production App on ${DEVICE} (env: ${env_path:-none})"
+      echo "Running Production App on ${DEVICE} (tenant: ${env_tenant}, env: ${env_path:-none})"
       "${FLUTTER_CMD[@]}" run -t lib/main_production.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     demo)
       ensure_device || return 1
       ensure_mockoon || return 1
       url="$(resolve_bff_url)"
-      echo "Running Hands-Free E2E Demo on ${DEVICE} (BFF: ${url}, Pause: ${STEP_MS}ms)"
+      local env_path
+      env_path="$(resolve_env_file local)"
+      local define_args=()
+      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
+      echo "Running Hands-Free E2E Demo on ${DEVICE} (tenant: $(resolve_env_tenant "$env_path"), BFF: ${url}, Pause: ${STEP_MS}ms)"
       "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
+        "${define_args[@]}" \
         --dart-define="BFF_BASE_URL=${url}" \
         --dart-define=HUMAN_REVIEW=true \
         --dart-define="REVIEW_STEP_MS=${STEP_MS}"
@@ -676,8 +687,13 @@ run_action() {
       ensure_device || return 1
       ensure_mockoon || return 1
       url="$(resolve_bff_url)"
-      echo "Running Fast E2E Test on ${DEVICE} (BFF: ${url})"
+      local env_path
+      env_path="$(resolve_env_file local)"
+      local define_args=()
+      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
+      echo "Running Fast E2E Test on ${DEVICE} (tenant: $(resolve_env_tenant "$env_path"), BFF: ${url})"
       "${FLUTTER_CMD[@]}" test integration_test/app_e2e_test.dart -d "$DEVICE" \
+        "${define_args[@]}" \
         --dart-define="BFF_BASE_URL=${url}"
       ;;
     test)
@@ -702,11 +718,19 @@ run_action() {
       "${DART_CMD[@]}" run verifications/tier2/golden_audit_runner.dart
       ;;
     build-apk)
-      echo "Building Production Release APK + Chaos-Strip Audit"
+      local env_path
+      env_path="$(resolve_env_file prod)"
+      local define_args=()
+      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
+      echo "Building Production Release APK + Chaos-Strip Audit (tenant: $(resolve_env_tenant "$env_path"), env: ${env_path:-none})"
       "${FLUTTER_CMD[@]}" build apk --release -t lib/main_production.dart \
+        "${define_args[@]}" \
         --dart-define=ENABLE_CHAOS=false
       "${DART_CMD[@]}" run verifications/tier2/verify_prod_chaos_stripped.dart \
         --apk=build/app/outputs/flutter-apk/app-release.apk
+      ;;
+    tenants)
+      list_tenants
       ;;
     devices)
       "${FLUTTER_CMD[@]}" devices
@@ -721,12 +745,53 @@ run_action() {
   esac
 }
 
+resolve_env_tenant() {
+  local file="$1"
+  if [[ -n "$file" && -f "$file" ]]; then
+    local val
+    val="$(grep -E '^TENANT_ID=' "$file" | tail -n 1 | cut -d'=' -f2- | tr -d '[:space:]')"
+    if [[ -n "$val" ]]; then
+      echo "$val"
+      return
+    fi
+  fi
+  echo "retail_default"
+}
+
+list_tenants() {
+  local active
+  active="$(resolve_env_tenant "$(resolve_env_file local)")"
+  echo "Available tenants:"
+  local found=0
+  local file dir_name
+  for file in lib/tenants/*/*_profile.dart; do
+    [[ -f "$file" ]] || continue
+    dir_name="$(basename "$(dirname "$file")")"
+    if [[ "$dir_name" == "$active" ]]; then
+      echo "  * ${dir_name} (active in env)"
+    else
+      echo "    ${dir_name}"
+    fi
+    found=1
+  done
+  if [[ "$found" == "0" ]]; then
+    echo "  (none found under lib/tenants/*/*_profile.dart)"
+  fi
+}
+
 change_settings() {
+  local env_path
+  env_path="$(resolve_env_file local)"
+  local env_tenant
+  env_tenant="$(resolve_env_tenant "$env_path")"
   echo ""
   echo "Current settings:"
   echo "  Device:       ${DEVICE:-auto}"
+  echo "  Env file:     ${env_path:-none} (TENANT_ID=${env_tenant})"
   echo "  Mockoon port: ${MOCKOON_PORT}"
   echo "  Demo pause:   ${STEP_MS}ms"
+  echo ""
+  list_tenants
   echo ""
   "${FLUTTER_CMD[@]}" devices || true
   echo ""
@@ -738,6 +803,8 @@ change_settings() {
     DEVICE="$input_device"
     DEVICE_EXPLICIT=true
   fi
+  read -r -p "Env file [${env_path:-.env.local}]: " input_env
+  [[ -n "$input_env" ]] && ENV_FILE="$input_env"
   read -r -p "Mockoon port [${MOCKOON_PORT}]: " input_port
   [[ -n "$input_port" ]] && MOCKOON_PORT="$input_port"
   read -r -p "Demo pause ms [${STEP_MS}]: " input_step
@@ -763,7 +830,7 @@ show_menu() {
     echo ""
     echo "============================================================"
     echo "  POS Runner"
-    echo "  Device: ${DEVICE:-auto} | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Sim: ${sim_status} (:${SIM_PORT})"
+    echo "  Device: ${DEVICE:-auto} | Env: $(resolve_env_file local) (TENANT_ID=$(resolve_env_tenant "$(resolve_env_file local)")) | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Sim: ${sim_status} (:${SIM_PORT})"
     echo "  Demo PIN: 123456"
     echo "============================================================"
     echo "  RUN APP"
@@ -786,7 +853,7 @@ show_menu() {
     echo "   11) Build Production Release APK + Chaos-Strip Audit"
     echo "   12) List Flutter Devices"
     echo "   13) Flutter Pub Get"
-    echo "   14) Change Device / Port / Demo Pacing"
+    echo "   14) Change Device / Env File / Port / Demo Pacing"
     echo ""
     echo "  SERVICES (HOT RESTART)"
     echo "   15) Restart Mockoon BFF (:${MOCKOON_PORT})"

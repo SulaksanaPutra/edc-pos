@@ -16,6 +16,38 @@
       "endpoint": "v1/terminal/config",
       "responses": [
         {
+          "uuid": "375fb452-a6a5-470c-aa38-992682e48fd3",
+          "body": "{\n  \"terminalId\": \"Salon-001\",\n  \"storeName\": \"Lumina Salon & Spa\",\n  \"branchCode\": \"salon-001\",\n  \"registerLabel\": \"Front Desk 01\",\n  \"defaultFloatMinor\": 1000000,\n  \"inventoryTrackingEnabled\": false\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "TerminalConfig (salon_booking)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "salon_booking",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "20000001-0000-4000-8000-000000000001",
           "body": "{\n  \"terminalId\": \"Test-001\",\n  \"storeName\": \"Dummy Store\",\n  \"branchCode\": \"test-001\",\n  \"registerLabel\": \"Register 01\",\n  \"defaultFloatMinor\": 1500000,\n  \"inventoryTrackingEnabled\": true\n}",
           "latency": 0,
@@ -88,6 +120,38 @@
       "endpoint": "v1/catalog/items",
       "responses": [
         {
+          "uuid": "5e3de19c-0d4a-4233-858f-cf0812751ad0",
+          "body": "[\n  {\n    \"id\": \"srv-hair-01\",\n    \"sku\": \"HAIR-CUT\",\n    \"name\": \"Signature Haircut\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 18000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-02\",\n    \"sku\": \"HAIR-BLOW\",\n    \"name\": \"Blowout & Styling\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 12000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-03\",\n    \"sku\": \"HAIR-COL\",\n    \"name\": \"Balayage Color\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 65000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-01\",\n    \"sku\": \"SPA-MANI\",\n    \"name\": \"Gel Manicure\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 22000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-02\",\n    \"sku\": \"SPA-HEAD\",\n    \"name\": \"Japanese Head Spa\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 35000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"prd-care-01\",\n    \"sku\": \"CARE-SER\",\n    \"name\": \"Argan Hair Serum 50ml\",\n    \"category_id\": \"cat-care\",\n    \"category_name\": \"Retail Care\",\n    \"unitPriceMinor\": 29000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 40,\n    \"isActive\": true\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Catalog Items (salon_booking)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "salon_booking",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "20000001-0000-4000-8000-000000000003",
           "body": "[\n  { \"id\": \"cat-bev-01\", \"sku\": \"BEV-ESP\", \"name\": \"Double Espresso\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 6000000, \"thumbnail_url\": null, \"stockCount\": 120, \"isActive\": true },\n  { \"id\": \"cat-bev-02\", \"sku\": \"BEV-LAT\", \"name\": \"Oat Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 7500000, \"thumbnail_url\": null, \"stockCount\": 85, \"isActive\": true },\n  { \"id\": \"cat-bev-03\", \"sku\": \"BEV-V60\", \"name\": \"Kintamani V60 Pour Over\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 8200000, \"thumbnail_url\": null, \"stockCount\": 40, \"isActive\": true },\n  { \"id\": \"cat-bev-04\", \"sku\": \"BEV-CBR\", \"name\": \"Cold Brew Tonic\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 7200000, \"thumbnail_url\": null, \"stockCount\": 60, \"isActive\": true },\n  { \"id\": \"cat-bev-05\", \"sku\": \"BEV-MTC\", \"name\": \"Uji Matcha Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 8000000, \"thumbnail_url\": null, \"stockCount\": 55, \"isActive\": true },\n  { \"id\": \"cat-bev-06\", \"sku\": \"BEV-CHC\", \"name\": \"Single-Origin Bali Cacao\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 7000000, \"thumbnail_url\": null, \"stockCount\": 45, \"isActive\": true },\n  { \"id\": \"cat-pst-01\", \"sku\": \"PST-CRS\", \"name\": \"Butter Croissant\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 6500000, \"thumbnail_url\": null, \"stockCount\": 32, \"isActive\": true },\n  { \"id\": \"cat-pst-02\", \"sku\": \"PST-KGL\", \"name\": \"Kouign-Amann\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 6800000, \"thumbnail_url\": null, \"stockCount\": 24, \"isActive\": true },\n  { \"id\": \"cat-mrc-01\", \"sku\": \"MRC-BNS\", \"name\": \"Kintamani Natural 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 12000000, \"thumbnail_url\": null, \"stockCount\": 18, \"isActive\": true },\n  { \"id\": \"cat-mrc-02\", \"sku\": \"MRC-FLR\", \"name\": \"Flores Bajawa Washed 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 10500000, \"thumbnail_url\": null, \"stockCount\": 15, \"isActive\": true }\n]",
           "latency": 0,
@@ -123,6 +187,38 @@
       "method": "get",
       "endpoint": "v1/catalog/categories",
       "responses": [
+        {
+          "uuid": "897cafe8-63f2-419b-9046-579e56d55063",
+          "body": "[\n  {\n    \"id\": \"cat-hair\",\n    \"name\": \"Hair Services\"\n  },\n  {\n    \"id\": \"cat-spa\",\n    \"name\": \"Nail & Spa\"\n  },\n  {\n    \"id\": \"cat-care\",\n    \"name\": \"Retail Care\"\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Catalog Categories (salon_booking)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "salon_booking",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
         {
           "uuid": "20000001-0000-4000-8000-000000000099",
           "body": "[\n  { \"id\": \"cat-bev\", \"name\": \"Beverages\" },\n  { \"id\": \"cat-pst\", \"name\": \"Pastries\" },\n  { \"id\": \"cat-mrc\", \"name\": \"Beans & Merch\" }\n]",
@@ -756,6 +852,38 @@
       "endpoint": "v1/coupons",
       "responses": [
         {
+          "uuid": "c5e3aadd-8c4e-47f3-9f43-cc87c607444e",
+          "body": "[\n  {\n    \"code\": \"GLOW15\",\n    \"label\": \"Glow Promo 15% off\",\n    \"discountType\": \"PERCENTAGE\",\n    \"basisPoints\": 1500,\n    \"minSubtotalMinor\": 0\n  },\n  {\n    \"code\": \"FIRSTVISIT10\",\n    \"label\": \"First Visit 10% off\",\n    \"discountType\": \"PERCENTAGE\",\n    \"basisPoints\": 1000,\n    \"minSubtotalMinor\": 0\n  },\n  {\n    \"code\": \"SPA20K\",\n    \"label\": \"Rp 20.000 off Spa\",\n    \"discountType\": \"FIXED\",\n    \"fixedAmountMinor\": 20000,\n    \"minSubtotalMinor\": 100000\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Active Coupons (salon_booking)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "salon_booking",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "20000001-0000-4000-8000-000000000017",
           "body": "[\n  { \"code\": \"MEMBER10\", \"label\": \"Member 10% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1000, \"minSubtotalMinor\": 0 },\n  { \"code\": \"WELCOME15\", \"label\": \"Welcome 15% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1500, \"minSubtotalMinor\": 50000 },\n  { \"code\": \"HEMAT10K\", \"label\": \"Rp 10.000 off\", \"discountType\": \"FIXED\", \"fixedAmountMinor\": 10000, \"minSubtotalMinor\": 50000 },\n  { \"code\": \"KOPI20\", \"label\": \"Coffee Promo 20% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 2000, \"minSubtotalMinor\": 0 }\n]",
           "latency": 0,
@@ -791,6 +919,123 @@
       "method": "post",
       "endpoint": "v1/coupons/redeem",
       "responses": [
+        {
+          "uuid": "4f71b1a6-c37b-4afb-9fd9-1ecf3d6dec2f",
+          "body": "{\n  \"valid\": true,\n  \"code\": \"SPA20K\",\n  \"label\": \"Rp 20.000 off Spa\",\n  \"discountType\": \"FIXED\",\n  \"fixedAmountMinor\": 20000,\n  \"minSubtotalMinor\": 100000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon SPA20K (salon_booking)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "salon_booking",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "SPA20K",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "ad3be4ed-e53a-4feb-ad3f-0e2999b786fa",
+          "body": "{\n  \"valid\": true,\n  \"code\": \"FIRSTVISIT10\",\n  \"label\": \"First Visit 10% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1000,\n  \"minSubtotalMinor\": 0\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon FIRSTVISIT10 (salon_booking)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "salon_booking",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "FIRSTVISIT10",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "646f4edc-214c-4698-8b9c-39b4ce380987",
+          "body": "{\n  \"valid\": true,\n  \"code\": \"GLOW15\",\n  \"label\": \"Glow Promo 15% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1500,\n  \"minSubtotalMinor\": 0\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon GLOW15 (salon_booking)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "salon_booking",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "GLOW15",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
         {
           "uuid": "20000001-0000-4000-8000-000000000118",
           "body": "{\n  \"code\": \"MEMBER10\",\n  \"label\": \"Member 10% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1000,\n  \"minSubtotalMinor\": 0\n}",

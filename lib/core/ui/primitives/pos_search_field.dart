@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class PosSearchField extends StatefulWidget {
@@ -100,13 +101,14 @@ class _SearchFieldState extends State<PosSearchField> {
     final onScanTap = widget.onScanTap;
     final effectiveHeight = math.max<double>(48, widget.height);
 
+    final palette = context.posColors;
     const fieldBorder = OutlineInputBorder(
       borderRadius: Radii.controlRadius,
       borderSide: BorderSide(color: PosColors.outlineVariant),
     );
-    const focusedBorder = OutlineInputBorder(
+    final focusedBorder = OutlineInputBorder(
       borderRadius: Radii.controlRadius,
-      borderSide: BorderSide(color: PosColors.primary, width: 1.5),
+      borderSide: BorderSide(color: palette.primary, width: 1.5),
     );
 
     return Row(
@@ -177,21 +179,21 @@ class _SearchFieldState extends State<PosSearchField> {
             label: widget.scanSemanticLabel,
             excludeSemantics: true,
             child: Material(
-              color: widget.enabled ? PosColors.primary : PosColors.primary.withValues(alpha: 0.4),
+              color: widget.enabled ? palette.primary : palette.primary.withValues(alpha: 0.4),
               borderRadius: Radii.controlRadius,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 key: widget.scanButtonKey,
                 onTap: widget.enabled ? onScanTap : null,
                 borderRadius: Radii.controlRadius,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 48,
                   height: 48,
                   child: Center(
                     child: Icon(
                       LucideIcons.scanQrCode,
                       size: PosIconSize.xl,
-                      color: PosColors.onPrimary,
+                      color: palette.onPrimary,
                     ),
                   ),
                 ),

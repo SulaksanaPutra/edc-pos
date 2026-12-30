@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_docked_footer.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -25,6 +26,9 @@ class CartSummaryFooter extends StatelessWidget {
     this.accessMode = AccessMode.cashierAdmin,
     this.policy,
     this.onTaxInfoPressed,
+    this.cartAddonWidgets,
+    this.showCouponBar = true,
+    this.allowSplitPayment,
   });
 
   final CartState state;
@@ -34,6 +38,9 @@ class CartSummaryFooter extends StatelessWidget {
   final VoidCallback onOpenCouponModal;
   final VoidCallback onRemoveCoupon;
   final VoidCallback? onTaxInfoPressed;
+  final List<Widget>? cartAddonWidgets;
+  final bool showCouponBar;
+  final bool? allowSplitPayment;
   final VoidCallback onHoldOrder;
   final VoidCallback onSplitPayment;
   final VoidCallback onCharge;
@@ -41,7 +48,9 @@ class CartSummaryFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasItems = !state.isEmpty;
+    final copy = context.posCopy;
     final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
+    final showSplit = allowSplitPayment ?? resolvedPolicy.canSplitPayment;
     final totalStyle = isCompact ? PosTypography.displayLgMobile : PosTypography.displayLg;
 
     return PosDockedFooter(
@@ -49,15 +58,19 @@ class CartSummaryFooter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _SummaryRow(label: 'Subtotal', amountMinor: state.subtotalMinor),
-          const SizedBox(height: Spacing.xs),
-          CouponRedeemBar(
-            appliedCoupon: state.appliedCoupon,
-            subtotalMinor: state.subtotalMinor,
-            discountMinor: state.discountMinor,
-            onOpenModal: onOpenCouponModal,
-            onRemove: onRemoveCoupon,
-          ),
+          _SummaryRow(label: copy.subtotalLabel, amountMinor: state.subtotalMinor),
+          if (cartAddonWidgets case final addons?)
+            for (final addon in addons) ...<Widget>[const SizedBox(height: Spacing.xs), addon]
+          else if (showCouponBar) ...<Widget>[
+            const SizedBox(height: Spacing.xs),
+            CouponRedeemBar(
+              appliedCoupon: state.appliedCoupon,
+              subtotalMinor: state.subtotalMinor,
+              discountMinor: state.discountMinor,
+              onOpenModal: onOpenCouponModal,
+              onRemove: onRemoveCoupon,
+            ),
+          ],
           if (state.appliedCoupon == null && state.discountMinor > 0) ...<Widget>[
             const SizedBox(height: Spacing.xs),
             _SummaryRow(
@@ -105,7 +118,7 @@ class CartSummaryFooter extends StatelessWidget {
           Row(
             children: <Widget>[
               Text(
-                state.depositPaidMinor > 0 ? 'Balance Due' : 'Total',
+                state.depositPaidMinor > 0 ? 'Balance Due' : copy.totalLabel,
                 style: PosTypography.titleMd,
                 softWrap: false,
               ),
@@ -131,26 +144,25 @@ class CartSummaryFooter extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Spacing.md),
-          if (resolvedPolicy.canHoldOrders || resolvedPolicy.canSplitPayment) ...<Widget>[
+          if (resolvedPolicy.canHoldOrders || showSplit) ...<Widget>[
             Row(
               children: <Widget>[
                 if (resolvedPolicy.canHoldOrders)
                   Expanded(
                     child: PosSecondaryButton(
                       key: const ValueKey<String>('cart-hold-order-btn'),
-                      label: 'Hold Order',
+                      label: copy.holdOrderLabel,
                       isEnabled: hasItems,
                       isExpanded: true,
                       onPressed: hasItems ? onHoldOrder : null,
                     ),
                   ),
-                if (resolvedPolicy.canHoldOrders && resolvedPolicy.canSplitPayment)
-                  const SizedBox(width: Spacing.sm),
-                if (resolvedPolicy.canSplitPayment)
+                if (resolvedPolicy.canHoldOrders && showSplit) const SizedBox(width: Spacing.sm),
+                if (showSplit)
                   Expanded(
                     child: PosSecondaryButton(
                       key: const ValueKey<String>('cart-split-payment-btn'),
-                      label: 'Split Payment',
+                      label: copy.splitPaymentLabel,
                       isEnabled: hasItems,
                       isExpanded: true,
                       onPressed: hasItems ? onSplitPayment : null,

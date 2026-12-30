@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
@@ -41,28 +42,28 @@ class PosFilterChip extends StatelessWidget {
   final IconData? leadingIcon;
   final String? semanticLabel;
 
-  _FilterChipPalette _paletteForState() {
+  _FilterChipPalette _paletteForState(PosPalette posColors) {
     if (!selected) {
-      return const _FilterChipPalette(
-        background: PosColors.surfaceContainer,
-        border: PosColors.outlineVariant,
+      return _FilterChipPalette(
+        background: posColors.surfaceContainer,
+        border: posColors.outlineVariant,
         borderWidth: 1,
-        foreground: PosColors.onSurface,
+        foreground: posColors.onSurface,
       );
     }
 
     return switch (style) {
-      PosFilterChipStyle.primarySoft => const _FilterChipPalette(
-        background: PosColors.primaryContainer,
-        border: PosColors.primary,
+      PosFilterChipStyle.primarySoft => _FilterChipPalette(
+        background: posColors.primaryContainer,
+        border: posColors.primary,
         borderWidth: 1.5,
-        foreground: PosColors.onPrimaryContainer,
+        foreground: posColors.onPrimaryContainer,
       ),
-      PosFilterChipStyle.highContrastInk => const _FilterChipPalette(
-        background: PosColors.onSurface,
-        border: PosColors.onSurface,
+      PosFilterChipStyle.highContrastInk => _FilterChipPalette(
+        background: posColors.onSurface,
+        border: posColors.onSurface,
         borderWidth: 1,
-        foreground: PosColors.surfaceContainer,
+        foreground: posColors.surfaceContainer,
       ),
     };
   }
@@ -76,7 +77,7 @@ class PosFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _paletteForState();
+    final palette = _paletteForState(context.posColors);
     final visualHeight = _visualHeightForSize(size);
     final callback = onSelected;
     final resolvedIcon = leadingIcon;

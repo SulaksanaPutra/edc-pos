@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
@@ -84,7 +85,8 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
         ? PosPrimaryButton.defaultMinHeight
         : widget.minHeight;
 
-    final textStyle = PosTypography.labelLg.copyWith(color: PosColors.onPrimary);
+    final palette = context.posColors;
+    final textStyle = PosTypography.labelLg.copyWith(color: palette.onPrimary);
 
     final Widget content;
     if (widget.isLoading) {
@@ -92,12 +94,12 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(
+          SizedBox(
             width: 18,
             height: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(PosColors.onPrimary),
+              valueColor: AlwaysStoppedAnimation<Color>(palette.onPrimary),
             ),
           ),
           const SizedBox(width: Spacing.sm),
@@ -116,7 +118,7 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(LucideIcons.lock, size: PosIconSize.md, color: PosColors.onPrimary),
+          Icon(LucideIcons.lock, size: PosIconSize.md, color: palette.onPrimary),
           const SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(
@@ -133,7 +135,7 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(widget.leadingIcon, size: PosIconSize.md, color: PosColors.onPrimary),
+          Icon(widget.leadingIcon, size: PosIconSize.md, color: palette.onPrimary),
           const SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(
@@ -171,7 +173,7 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
       child: Opacity(
         opacity: isVisuallyMuted && !widget.isLoading ? 0.4 : 1,
         child: Material(
-          color: PosColors.primary,
+          color: palette.primary,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(borderRadius: widget.borderRadius),
           clipBehavior: Clip.antiAlias,

@@ -12,6 +12,7 @@ import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/tenants/tenant_profile_resolver.dart';
 
 const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
 
@@ -27,11 +28,15 @@ Future<void> main() async {
     initialAccessMode: AccessMode.selfCheckout,
     locator: sl,
   );
+  final tenantProfile = TenantProfileResolver.resolve();
   runApp(
     PosApp(
       router: router,
       environmentLabel: 'PRODUCTION',
       chaosEnabled: false,
+      title: tenantProfile.appTitle,
+      palette: tenantProfile.palette,
+      copy: tenantProfile.copy,
       bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapBloc>(
         create: (_) =>
             AppBootstrapBloc(masterDataSync: masterDataSync)..add(const AppBootstrapStarted()),

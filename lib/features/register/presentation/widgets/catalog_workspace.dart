@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_empty_state.dart';
@@ -23,6 +24,7 @@ class CatalogWorkspace extends StatefulWidget {
     super.key,
     this.onScanBarcode,
     this.onOpenBookingLookup,
+    this.headerActionWidgets = const <Widget>[],
     this.canUseCustomKeypad = true,
     this.searchHint = 'Search items or SKU',
     this.cartQuantitiesBySku = const <String, int>{},
@@ -34,6 +36,7 @@ class CatalogWorkspace extends StatefulWidget {
   final ValueChanged<CatalogItem> onProductSelected;
   final VoidCallback? onScanBarcode;
   final VoidCallback? onOpenBookingLookup;
+  final List<Widget> headerActionWidgets;
   final bool canUseCustomKeypad;
   final String searchHint;
   final Map<String, int> cartQuantitiesBySku;
@@ -60,6 +63,7 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
   @override
   Widget build(BuildContext context) {
     final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final copy = context.posCopy;
     final catalogBloc = context.read<CatalogBloc>();
 
     return Column(
@@ -77,11 +81,16 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                 onScanTap: widget.onScanBarcode,
               ),
             ),
-            if (widget.onOpenBookingLookup != null) ...<Widget>[
+            if (widget.headerActionWidgets.isNotEmpty)
+              for (final action in widget.headerActionWidgets) ...<Widget>[
+                const SizedBox(width: Spacing.sm),
+                action,
+              ]
+            else if (widget.onOpenBookingLookup != null) ...<Widget>[
               const SizedBox(width: Spacing.sm),
               PosSecondaryButton(
                 key: const ValueKey<String>('pos-booking-lookup-btn'),
-                label: 'Booking',
+                label: copy.bookingNoun,
                 leadingIcon: LucideIcons.qrCode,
                 onPressed: widget.onOpenBookingLookup,
               ),
@@ -94,14 +103,14 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                   key: const ValueKey<String>('pos-workspace-mode-switch'),
                   selectedValue: widget.mode,
                   size: SegmentedSize.cashier,
-                  options: const <SegmentOption<RegisterWorkspaceMode>>[
+                  options: <SegmentOption<RegisterWorkspaceMode>>[
                     SegmentOption<RegisterWorkspaceMode>(
                       value: RegisterWorkspaceMode.catalog,
-                      label: 'Catalog',
+                      label: copy.catalogTabLabel,
                     ),
                     SegmentOption<RegisterWorkspaceMode>(
                       value: RegisterWorkspaceMode.keypad,
-                      label: 'Keypad',
+                      label: copy.keypadTabLabel,
                     ),
                   ],
                   onChanged: widget.onModeChanged,
@@ -116,14 +125,14 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
             key: const ValueKey<String>('pos-workspace-mode-switch'),
             selectedValue: widget.mode,
             size: SegmentedSize.cashier,
-            options: const <SegmentOption<RegisterWorkspaceMode>>[
+            options: <SegmentOption<RegisterWorkspaceMode>>[
               SegmentOption<RegisterWorkspaceMode>(
                 value: RegisterWorkspaceMode.catalog,
-                label: 'Catalog',
+                label: copy.catalogTabLabel,
               ),
               SegmentOption<RegisterWorkspaceMode>(
                 value: RegisterWorkspaceMode.keypad,
-                label: 'Keypad',
+                label: copy.keypadTabLabel,
               ),
             ],
             onChanged: widget.onModeChanged,
@@ -156,7 +165,7 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                           children: <Widget>[
                             PosFilterChip(
                               key: const ValueKey<String>('pos-category-all'),
-                              label: 'All Items',
+                              label: copy.allCategoriesLabel,
                               selected: state.selectedCategoryId == null,
                               onSelected: (_) =>
                                   catalogBloc.add(const CatalogCategorySelected(null)),

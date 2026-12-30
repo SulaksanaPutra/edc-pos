@@ -11,7 +11,7 @@ void main(List<String> args) {
     finishGate('ARCH-09', violations);
   }
 
-  const allowedTopDirs = {'features', 'domain', 'ports', 'adapters', 'core'};
+  const allowedTopDirs = {'features', 'domain', 'ports', 'adapters', 'core', 'tenants'};
   const allowedTopFiles = {'main.dart', 'main_staging.dart', 'main_production.dart'};
   const allowedSlices = {
     'boot_shift',
@@ -25,7 +25,18 @@ void main(List<String> args) {
   const allowedPresentationDirs = {'bloc', 'screens', 'widgets'};
   const allowedAdapterDirs = {'database', 'gateway', 'edc', 'printer', 'security'};
   const allowedDomainDirs = {'entities', 'value_objects', 'enums', 'financial', 'fsm', 'ledger'};
-  const allowedCoreDirs = {'ui', 'theme', 'utils', 'constants', 'time', 'errors', 'di', 'routing'};
+  const allowedCoreDirs = {
+    'ui',
+    'theme',
+    'utils',
+    'constants',
+    'time',
+    'errors',
+    'di',
+    'routing',
+    'copy',
+    'capabilities',
+  };
   const allowedTestDirs = {'golden', 'integration', 'unit', 'widget'};
   const allowedTestFiles = {'flutter_test_config.dart', 'qa_screenshot_capture_test.dart'};
 

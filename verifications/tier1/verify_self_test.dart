@@ -1771,6 +1771,27 @@ class CartState {
     );
 
     await runCase(
+      name: 'ARCH-14 rejects tenant import in core/feature and adapter import in tenants',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/features/register/presentation/widgets/a.dart':
+            "import 'package:pos/tenants/pos_tenant_profile.dart';\n",
+        'lib/tenants/demo/demo_profile.dart':
+            "import 'package:pos/adapters/database/app_database.dart';\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-14 allows thin tenant manifest importing core theme and copy',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/tenants/demo/demo_profile.dart':
+            "import 'package:pos/core/theme/pos_palette.dart';\nimport 'package:pos/core/copy/pos_copy.dart';\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'STY-17 rejects plain class without Equatable in *_state.dart',
       verifier: 'verifications/tier1/style/verify_state_class_conventions.dart',
       files: {'lib/features/boot_shift/presentation/bloc/a_state.dart': 'class AState {}\n'},

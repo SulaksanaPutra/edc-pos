@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/capabilities/payment_rail_capability.dart';
+import 'package:pos/core/capabilities/payment_rail_context.dart';
+import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
@@ -8,6 +11,7 @@ import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
 
@@ -24,6 +28,8 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     this.isEdcConnected = true,
     this.isOfflineCapReached = false,
     this.policy = PaymentMethodPolicy.cashierAdmin,
+    this.paymentRails,
+    this.accessMode = AccessMode.cashierAdmin,
   });
 
   static const int singleFlightWindowMs = 750;
@@ -36,6 +42,8 @@ class ChoosePaymentMethodModal extends StatefulWidget {
   final bool isEdcConnected;
   final bool isOfflineCapReached;
   final PaymentMethodPolicy policy;
+  final List<PaymentRailCapability>? paymentRails;
+  final AccessMode accessMode;
   final ValueChanged<TenderType> onTenderSelected;
   final VoidCallback onOpenSplitPayment;
 
@@ -51,6 +59,8 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     bool isEdcConnected = true,
     bool isOfflineCapReached = false,
     PaymentMethodPolicy policy = PaymentMethodPolicy.cashierAdmin,
+    List<PaymentRailCapability>? paymentRails,
+    AccessMode accessMode = AccessMode.cashierAdmin,
   }) {
     return PosModalSheet.present<void>(
       context: context,
@@ -63,6 +73,8 @@ class ChoosePaymentMethodModal extends StatefulWidget {
         isEdcConnected: isEdcConnected,
         isOfflineCapReached: isOfflineCapReached,
         policy: policy,
+        paymentRails: paymentRails,
+        accessMode: accessMode,
         onTenderSelected: onTenderSelected,
         onOpenSplitPayment: onOpenSplitPayment,
       ),
@@ -131,41 +143,45 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             ),
           ),
           const SizedBox(height: Spacing.md),
-          _TenderOptionCard(
-            key: const ValueKey<String>('tender-option-edc'),
-            icon: LucideIcons.creditCard,
-            title: policy.edcCardTitle,
-            subtitle: edcSubtitle,
-            enabled: edcEnabled,
-            onTap: () => _handleSelect(TenderType.edcCard),
-          ),
-          const SizedBox(height: Spacing.sm),
-          _TenderOptionCard(
-            key: const ValueKey<String>('tender-option-qris'),
-            icon: LucideIcons.qrCode,
-            title: policy.qrisTitle,
-            subtitle: qrisSubtitle,
-            enabled: qrisEnabled,
-            onTap: () => _handleSelect(TenderType.qris),
-          ),
-          const SizedBox(height: Spacing.sm),
-          _TenderOptionCard(
-            key: const ValueKey<String>('tender-option-va'),
-            icon: LucideIcons.landmark,
-            title: 'Virtual Account',
-            subtitle: qrisSubtitle,
-            enabled: qrisEnabled,
-            onTap: () => _handleSelect(TenderType.virtualAccount),
-          ),
-          if (policy.allowCash) ...<Widget>[
+          if (widget.paymentRails case final rails?)
+            ..._buildConfiguredRails(context, rails)
+          else ...<Widget>[
+            _TenderOptionCard(
+              key: const ValueKey<String>('tender-option-edc'),
+              icon: LucideIcons.creditCard,
+              title: policy.edcCardTitle,
+              subtitle: edcSubtitle,
+              enabled: edcEnabled,
+              onTap: () => _handleSelect(TenderType.edcCard),
+            ),
             const SizedBox(height: Spacing.sm),
             _TenderOptionCard(
-              key: const ValueKey<String>('tender-option-cash'),
-              icon: LucideIcons.banknote,
-              title: 'Cash',
-              enabled: true,
-              onTap: () => _handleSelect(TenderType.cash),
+              key: const ValueKey<String>('tender-option-qris'),
+              icon: LucideIcons.qrCode,
+              title: policy.qrisTitle,
+              subtitle: qrisSubtitle,
+              enabled: qrisEnabled,
+              onTap: () => _handleSelect(TenderType.qris),
             ),
+            const SizedBox(height: Spacing.sm),
+            _TenderOptionCard(
+              key: const ValueKey<String>('tender-option-va'),
+              icon: LucideIcons.landmark,
+              title: 'Virtual Account',
+              subtitle: qrisSubtitle,
+              enabled: qrisEnabled,
+              onTap: () => _handleSelect(TenderType.virtualAccount),
+            ),
+            if (policy.allowCash) ...<Widget>[
+              const SizedBox(height: Spacing.sm),
+              _TenderOptionCard(
+                key: const ValueKey<String>('tender-option-cash'),
+                icon: LucideIcons.banknote,
+                title: 'Cash',
+                enabled: true,
+                onTap: () => _handleSelect(TenderType.cash),
+              ),
+            ],
           ],
           if (policy.allowSplitPayment) ...<Widget>[
             const SizedBox(height: Spacing.md),
@@ -176,13 +192,44 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                   widget.onOpenSplitPayment();
                 }
               },
-              label: 'Split Payment',
+              label: context.posCopy.splitPaymentLabel,
               textAlign: TextAlign.center,
             ),
           ],
         ],
       ),
     );
+  }
+
+  List<Widget> _buildConfiguredRails(BuildContext context, List<PaymentRailCapability> rails) {
+    final railContext = PaymentRailContext(
+      accessMode: widget.accessMode,
+      copy: context.posCopy,
+      isOnline: widget.isOnline,
+      isEdcConnected: widget.isEdcConnected,
+      isOfflineCapReached: widget.isOfflineCapReached,
+    );
+    final widgets = <Widget>[];
+    for (final rail in rails) {
+      final availability = rail.evaluateAvailability(railContext);
+      if (!availability.visible) {
+        continue;
+      }
+      if (widgets.isNotEmpty) {
+        widgets.add(const SizedBox(height: Spacing.sm));
+      }
+      widgets.add(
+        _TenderOptionCard(
+          key: ValueKey<String>('tender-option-${rail.id}'),
+          icon: rail.icon,
+          title: rail.title(railContext),
+          subtitle: availability.subtitle,
+          enabled: availability.enabled,
+          onTap: () => _handleSelect(rail.tenderType),
+        ),
+      );
+    }
+    return widgets;
   }
 }
 
