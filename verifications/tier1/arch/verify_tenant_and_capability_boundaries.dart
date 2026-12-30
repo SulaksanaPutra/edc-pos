@@ -321,12 +321,14 @@ void main(List<String> args) {
               ),
             );
           }
-          if (tenantSubPath.startsWith('features/')) {
+          const mirroredRoots = <String>['features/', 'ports/', 'adapters/', 'domain/'];
+          final isMirroredSection = mirroredRoots.any(tenantSubPath.startsWith);
+          if (isMirroredSection) {
             if (fileName.startsWith('${tenantId}_')) {
               final unprefixedFileName = fileName.substring('${tenantId}_'.length);
               final dirEnd = tenantSubPath.lastIndexOf('/');
-              final tenantFeatureDir = tenantSubPath.substring(0, dirEnd + 1);
-              final mirroredRel = 'lib/$tenantFeatureDir$unprefixedFileName';
+              final tenantSectionDir = tenantSubPath.substring(0, dirEnd + 1);
+              final mirroredRel = 'lib/$tenantSectionDir$unprefixedFileName';
               if (!File('$root/$mirroredRel').existsSync()) {
                 violations.add(
                   GateViolation(
@@ -334,7 +336,7 @@ void main(List<String> args) {
                     file: rel,
                     line: 1,
                     message:
-                        'Tenant feature file "$rel" must directly mirror an existing core file at "$mirroredRel" with the "${tenantId}_" filename prefix.',
+                        'Tenant file "$rel" must directly mirror an existing core file at "$mirroredRel" with the "${tenantId}_" filename prefix.',
                   ),
                 );
               }
@@ -367,7 +369,7 @@ void main(List<String> args) {
                   file: rel,
                   line: 1,
                   message:
-                      'Only ${tenantId}_profile.dart, ${tenantId}_module.dart, or mirrored files under lib/tenants/$tenantId/features/ are allowed inside lib/tenants/$tenantId/.',
+                      'Only ${tenantId}_profile.dart, ${tenantId}_module.dart, or mirrored files under features/, ports/, adapters/, or domain/ are allowed inside lib/tenants/$tenantId/.',
                 ),
               );
             }

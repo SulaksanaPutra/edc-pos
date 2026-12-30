@@ -1292,6 +1292,78 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000020",
+      "type": "http",
+      "documentation": "Fetch today's bookings for Lumina Salon & Spa",
+      "method": "get",
+      "endpoint": "v1/tenants/lumina/bookings",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000020",
+          "body": "[\n  {\n    \"code\": \"APT-104\",\n    \"clientName\": \"Maya Kartika\",\n    \"stylistName\": \"Nadia\",\n    \"serviceName\": \"Balayage Color\",\n    \"timeSlot\": \"10:30 AM\",\n    \"priceMinor\": 65000000,\n    \"statusLabel\": \"Arrived\"\n  },\n  {\n    \"code\": \"APT-108\",\n    \"clientName\": \"Dewi Lestari\",\n    \"stylistName\": \"Rina\",\n    \"serviceName\": \"Japanese Head Spa\",\n    \"timeSlot\": \"11:00 AM\",\n    \"priceMinor\": 35000000,\n    \"statusLabel\": \"Confirmed\"\n  },\n  {\n    \"code\": \"APT-112\",\n    \"clientName\": \"Clara Tan\",\n    \"stylistName\": \"Sari\",\n    \"serviceName\": \"Gel Manicure\",\n    \"timeSlot\": \"11:45 AM\",\n    \"priceMinor\": 22000000,\n    \"statusLabel\": \"Confirmed\"\n  },\n  {\n    \"code\": \"APT-119\",\n    \"clientName\": \"Nadia Putri\",\n    \"stylistName\": \"Nadia\",\n    \"serviceName\": \"Keratin Silk Treatment\",\n    \"timeSlot\": \"01:15 PM\",\n    \"priceMinor\": 48000000,\n    \"statusLabel\": \"Confirmed\"\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Today's Bookings (lumina)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000021",
+      "type": "http",
+      "documentation": "Check in a Lumina Salon & Spa booking",
+      "method": "post",
+      "endpoint": "v1/tenants/lumina/bookings/:code/check-in",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000021",
+          "body": "{\n  \"code\": \"{{urlParam 'code'}}\",\n  \"statusLabel\": \"Checked In\"\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Check-in Confirmed (lumina)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -1370,6 +1442,14 @@
     {
       "type": "route",
       "uuid": "10000001-0000-4000-8000-000000000019"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000020"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000021"
     }
   ],
   "proxyMode": false,
