@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 
-class AnchoredPopover extends StatelessWidget {
-  const AnchoredPopover({
+class PosAnchoredPopover extends StatelessWidget {
+  const PosAnchoredPopover({
     required this.anchorRect,
     required this.child,
     super.key,
@@ -40,7 +40,7 @@ class AnchoredPopover extends StatelessWidget {
     Alignment scaleAlignment = Alignment.topCenter,
     double beginScale = 0.96,
   }) {
-    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     if (forceDialog || isTablet) {
       return showGeneralDialog<T>(
         context: context,
@@ -97,7 +97,7 @@ class AnchoredPopover extends StatelessWidget {
     return present<T>(
       context: context,
       closeSemanticLabel: closeSemanticLabel,
-      builder: (popoverContext) => AnchoredPopover(
+      builder: (popoverContext) => PosAnchoredPopover(
         anchorRect: anchorRect,
         title: title,
         width: width,
@@ -112,7 +112,7 @@ class AnchoredPopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
-    final isTablet = ResponsiveScaffold.isTabletWidth(viewport.width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(viewport.width);
     final handleClose = onClose ?? () => Navigator.of(context).maybePop();
 
     final body = Column(

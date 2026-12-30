@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 
 class SplitCompensationScreen extends StatelessWidget {
@@ -74,7 +74,7 @@ class SplitCompensationScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
-          child: SurfaceCard(
+          child: PosSurfaceCard(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,7 +90,7 @@ class SplitCompensationScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      StatusPill(
+                      PosStatusPill(
                         key: const ValueKey<String>('comp-state-badge'),
                         label: _stateLabel,
                         tone: _isRollbackCommitted ? StatusTone.ready : StatusTone.warning,
@@ -99,7 +99,7 @@ class SplitCompensationScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: Spacing.md),
-                  CalloutBanner(
+                  PosCalloutBanner(
                     key: const ValueKey<String>('comp-decline-banner'),
                     tone: CalloutTone.warning,
                     title: 'Second Payment Declined',
@@ -107,7 +107,7 @@ class SplitCompensationScreen extends StatelessWidget {
                     isLiveRegion: true,
                   ),
                   const SizedBox(height: Spacing.md),
-                  InsetContainer(
+                  PosInsetContainer(
                     hasBorder: true,
                     child: Row(
                       children: <Widget>[
@@ -130,7 +130,7 @@ class SplitCompensationScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: Spacing.sm),
-                        CurrencyText(
+                        PosCurrencyText(
                           key: const ValueKey<String>('comp-leg1-amount'),
                           amountMinor: leg1AmountMinor,
                           style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
@@ -139,7 +139,7 @@ class SplitCompensationScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: Spacing.md),
-                  PrimaryButton(
+                  PosPrimaryButton(
                     key: const ValueKey<String>('comp-return-to-cart-btn'),
                     label: _isRollbackCommitted ? 'Return to Cart' : 'Releasing Payment...',
                     onPressed: _isRollbackCommitted ? onReturnToCart : null,

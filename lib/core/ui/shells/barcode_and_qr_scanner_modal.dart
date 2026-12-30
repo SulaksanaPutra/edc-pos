@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/domain/entities/operator.dart';
 
 enum ScannerMode { operatorBadgeScan, supervisorOverrideQr, skuScan, receiptLookupScan }
@@ -82,7 +82,7 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     VoidCallback? onClose,
     VoidCallback? onDone,
   }) {
-    return ModalSheet.present<ScannerResult>(
+    return PosModalSheet.present<ScannerResult>(
       context: context,
       isBlocking: isBlocking,
       closeSemanticLabel: 'Close',
@@ -365,10 +365,10 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
   Widget build(BuildContext context) {
     final feedback = _feedback;
 
-    return ModalSheet(
+    return PosModalSheet(
       isBlocking: widget.isBlocking,
       showCloseButton: false,
-      maxWidth: ModalSheet.minDialogWidth,
+      maxWidth: PosModalSheet.minDialogWidth,
       padding: EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -385,7 +385,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                 _buildViewfinder(),
                 if (feedback != null) ...<Widget>[
                   const SizedBox(height: Spacing.md),
-                  CalloutBanner(
+                  PosCalloutBanner(
                     tone: feedback.tone,
                     title: feedback.title,
                     message: feedback.message,
@@ -395,7 +395,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                 const SizedBox(height: Spacing.md),
                 _buildManualInputRow(),
                 const SizedBox(height: Spacing.lg),
-                PrimaryButton(label: 'Done Scanning', onPressed: _handleDone),
+                PosPrimaryButton(label: 'Done Scanning', onPressed: _handleDone),
               ],
             ),
           ),
@@ -584,7 +584,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
           ),
         ),
         const SizedBox(width: Spacing.sm),
-        SecondaryButton(label: _submitLabel, onPressed: _submitManualInput),
+        PosSecondaryButton(label: _submitLabel, onPressed: _submitManualInput),
       ],
     );
   }

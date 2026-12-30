@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 
 class EdcCardExecutionScreen extends StatelessWidget {
@@ -138,7 +138,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 540),
-          child: SurfaceCard(
+          child: PosSurfaceCard(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,7 +154,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      StatusPill(
+                      PosStatusPill(
                         key: const ValueKey<String>('edc-phase-badge'),
                         label: _isHardLocked ? 'Locked' : 'EMV / NFC',
                         tone: _isFaultState ? StatusTone.warning : StatusTone.neutral,
@@ -163,19 +163,19 @@ class EdcCardExecutionScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: Spacing.xs),
-                  CurrencyText(
+                  PosCurrencyText(
                     key: const ValueKey<String>('edc-amount-text'),
                     amountMinor: amountMinor,
                     style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                   ),
                   const SizedBox(height: Spacing.md),
-                  InsetContainer(
+                  PosInsetContainer(
                     hasBorder: true,
                     tone: _isFaultState ? InsetContainerTone.warning : InsetContainerTone.neutral,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        IconBadge(
+                        PosIconBadge(
                           icon: _icon,
                           tone: _isFaultState
                               ? IconBadgeTone.warningSoft
@@ -225,7 +225,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                   ),
                   if (isVelocityLocked) ...<Widget>[
                     const SizedBox(height: Spacing.md),
-                    const CalloutBanner(
+                    const PosCalloutBanner(
                       key: ValueKey<String>('edc-velocity-guard-banner'),
                       tone: CalloutTone.warning,
                       title: 'Card Attempt Limit Reached',
@@ -235,7 +235,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: Spacing.md),
                   if (_isFaultState)
-                    PrimaryButton(
+                    PosPrimaryButton(
                       key: const ValueKey<String>('edc-idempotent-retry-btn'),
                       label: 'Retry Card Read',
                       onPressed: isVelocityLocked || onRetryWithIdempotencyKey == null
@@ -243,7 +243,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                           : () => onRetryWithIdempotencyKey?.call(idempotencyKey),
                     ),
                   if (_isFaultState) const SizedBox(height: Spacing.sm),
-                  SecondaryButton(
+                  PosSecondaryButton(
                     key: const ValueKey<String>('edc-cancel-btn'),
                     label: 'Cancel Transaction',
                     onPressed: _isHardLocked ? null : onCancel,

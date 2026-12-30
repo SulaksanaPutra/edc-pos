@@ -179,7 +179,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
           labelText: 'Amount',
         ),
         const SizedBox(height: Spacing.sm),
-        NumericKeypad(
+        PosNumericKeypad(
           mode: KeypadMode.currencyGrid,
           spacing: Spacing.sm,
           onDigitPressed: _appendDigits,
@@ -191,7 +191,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
           builder: (context, _) {
             final canAdd =
                 _enteredAmount.value > 0 && _isMethodAvailable(state, _selectedTender.value);
-            return SecondaryButton(
+            return PosSecondaryButton(
               key: const ValueKey<String>('split-add-btn'),
               label: 'Add',
               isEnabled: canAdd,

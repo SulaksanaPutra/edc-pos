@@ -7,7 +7,7 @@ void main(List<String> args) {
 
   for (final file in listDartFiles(root, 'lib')) {
     final rel = toRelativePath(root, file.path);
-    if (rel == 'lib/core/ui/layout/responsive_scaffold.dart' ||
+    if (rel == 'lib/core/ui/layout/pos_responsive_scaffold.dart' ||
         rel == 'lib/core/theme/tokens.dart') {
       continue;
     }
@@ -19,7 +19,7 @@ void main(List<String> args) {
           file: rel,
           line: lineNumberAtOffset(source, m.start),
           message:
-              'Use ResponsiveScaffold.isTabletWidth(width) instead of inline Spacing.tabletBreakpoint comparisons.',
+              'Use PosResponsiveScaffold.isTabletWidth(width) instead of inline Spacing.tabletBreakpoint comparisons.',
         ),
       );
     }

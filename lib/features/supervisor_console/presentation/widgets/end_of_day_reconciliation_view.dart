@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
 class EndOfDayReconciliationView extends StatelessWidget {
   const EndOfDayReconciliationView({
@@ -53,7 +53,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final isTablet =
-                  ResponsiveScaffold.isTabletWidth(constraints.maxWidth) ||
+                  PosResponsiveScaffold.isTabletWidth(constraints.maxWidth) ||
                   constraints.maxWidth >= 600;
               final kpiCards = <Widget>[
                 _SourceSummaryCard(label: 'Register Total', amountMinor: localWalTotalMinor),
@@ -61,7 +61,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
                 _SourceSummaryCard(label: 'Bank Settlement Total', amountMinor: acquirerTotalMinor),
               ];
 
-              final matchBanner = CalloutBanner(
+              final matchBanner = PosCalloutBanner(
                 key: const ValueKey<String>('eod-reconciliation-banner'),
                 tone: cleanMatch ? CalloutTone.success : CalloutTone.warning,
                 title: cleanMatch ? 'Totals Match' : 'Totals Do Not Match',
@@ -70,14 +70,14 @@ class EndOfDayReconciliationView extends StatelessWidget {
                     : 'Missing references: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
               );
 
-              final settleButton = PrimaryButton(
+              final settleButton = PosPrimaryButton(
                 key: const ValueKey<String>('eod-settle-batch-btn'),
                 label: 'Close Batch #$batchNumber & End Shift',
                 isExpanded: !isTablet,
                 onPressed: canSettleBatch ? onSettleBatch : null,
               );
 
-              final cashDrawerCard = SurfaceCard(
+              final cashDrawerCard = PosSurfaceCard(
                 padding: const EdgeInsets.all(Spacing.xl),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,7 +91,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
                     const Divider(color: PosColors.outlineVariant, height: Spacing.section),
                     _CashDrawerRow(label: 'Counted Cash', amountMinor: countedCashMinor),
                     const SizedBox(height: Spacing.md),
-                    InsetContainer(
+                    PosInsetContainer(
                       tone: differenceTone,
                       padding: const EdgeInsets.symmetric(
                         horizontal: Spacing.lg,
@@ -104,7 +104,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
                             'Difference',
                             style: PosTypography.labelLg.copyWith(color: differenceColor),
                           ),
-                          CurrencyText(
+                          PosCurrencyText(
                             amountMinor: cashDeltaMinor,
                             style: PosTypography.labelLg.copyWith(color: differenceColor),
                           ),
@@ -170,7 +170,7 @@ class _CashDrawerRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Text(label, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
-        CurrencyText(
+        PosCurrencyText(
           amountMinor: amountMinor,
           style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
         ),
@@ -187,13 +187,13 @@ class _SourceSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SurfaceCard(
+    return PosSurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
           const SizedBox(height: Spacing.xs),
-          CurrencyText(
+          PosCurrencyText(
             amountMinor: amountMinor,
             style: PosTypography.headlineMd.copyWith(color: PosColors.onSurface),
           ),

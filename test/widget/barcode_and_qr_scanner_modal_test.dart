@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/theme.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/operator_role.dart';
@@ -188,7 +188,7 @@ void main() {
       }
     });
 
-    testWidgets('show() renders a single ModalSheet without nested card', (tester) async {
+    testWidgets('show() renders a single PosModalSheet without nested card', (tester) async {
       tester.view.physicalSize = const Size(1180, 820);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -218,7 +218,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(ModalSheet), findsOneWidget);
+      expect(find.byType(PosModalSheet), findsOneWidget);
       final closeFinder = find.byTooltip('Close scanner');
       expect(closeFinder, findsOneWidget);
       final closeSize = tester.getSize(closeFinder);

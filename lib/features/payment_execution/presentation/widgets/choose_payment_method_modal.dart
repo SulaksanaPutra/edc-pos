@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -52,7 +52,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     bool isOfflineCapReached = false,
     PaymentMethodPolicy policy = PaymentMethodPolicy.cashierAdmin,
   }) {
-    return ModalSheet.present<void>(
+    return PosModalSheet.present<void>(
       context: context,
       builder: (_) => ChoosePaymentMethodModal(
         orderNumber: orderNumber,
@@ -105,14 +105,14 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
     final qrisSubtitle = widget.isOnline ? null : 'Unavailable while offline';
     final policy = widget.policy;
 
-    return ModalSheet(
+    return PosModalSheet(
       maxWidth: 480,
       title: policy.modalTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          InsetContainer(
+          PosInsetContainer(
             hasBorder: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,7 +122,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                 ),
                 const SizedBox(height: Spacing.xs),
-                CurrencyText(
+                PosCurrencyText(
                   key: const ValueKey<String>('payment-method-total-due'),
                   amountMinor: widget.totalDueMinor,
                   style: PosTypography.displayLg,
@@ -224,7 +224,7 @@ class _TenderOptionCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
               child: Row(
                 children: <Widget>[
-                  IconBadge(
+                  PosIconBadge(
                     icon: icon,
                     tone: enabled ? IconBadgeTone.primarySoft : IconBadgeTone.neutralSubtle,
                   ),

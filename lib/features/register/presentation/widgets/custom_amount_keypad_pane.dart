@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_bloc.dart';
 
 class CustomAmountKeypadPane extends StatefulWidget {
   const CustomAmountKeypadPane({super.key, this.onItemAdded});
@@ -74,12 +74,12 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
             padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 540),
-              child: SurfaceCard(
+              child: PosSurfaceCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    InsetContainer(
+                    PosInsetContainer(
                       hasBorder: true,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -89,7 +89,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                             child: Text('Custom Item Amount (IDR)', style: PosTypography.labelMd),
                           ),
                           const SizedBox(height: Spacing.xs),
-                          CurrencyText(
+                          PosCurrencyText(
                             key: const ValueKey<String>('custom-keypad-amount'),
                             amountMinor: state.amountMinor,
                             style: PosTypography.displayLg,
@@ -136,7 +136,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       ),
                     ),
                     const SizedBox(height: Spacing.md),
-                    NumericKeypad(
+                    PosNumericKeypad(
                       mode: KeypadMode.currencyGrid,
                       onDigitPressed: (token) => bloc.add(CustomAmountDigitAppended(token)),
                       onBackspace: () => bloc.add(const CustomAmountBackspacePressed()),
@@ -144,14 +144,14 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                     const SizedBox(height: Spacing.md),
                     Row(
                       children: <Widget>[
-                        SecondaryButton(
+                        PosSecondaryButton(
                           key: const ValueKey<String>('custom-keypad-clear-btn'),
                           label: 'Clear',
                           onPressed: () => _handleClear(bloc),
                         ),
                         const SizedBox(width: Spacing.sm),
                         Expanded(
-                          child: PrimaryButton(
+                          child: PosPrimaryButton(
                             key: const ValueKey<String>('custom-keypad-add-btn'),
                             label: addLabel,
                             isEnabled: state.canSubmit,

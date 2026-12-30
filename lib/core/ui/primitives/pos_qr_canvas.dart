@@ -5,8 +5,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 enum QrSizeVariant { qris, receipt }
 
-class QrCanvas extends StatelessWidget {
-  const QrCanvas({
+class PosQrCanvas extends StatelessWidget {
+  const PosQrCanvas({
     required this.data,
     super.key,
     this.sizeVariant = QrSizeVariant.qris,

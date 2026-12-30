@@ -336,9 +336,9 @@ void main(List<String> args) {
 
     if (rel.startsWith('lib/features/')) {
       for (final overlayName in const <String>[
-        'ModalSheet',
-        'SlideOverDrawer',
-        'AnchoredPopover',
+        'PosModalSheet',
+        'PosSlideOverDrawer',
+        'PosAnchoredPopover',
       ]) {
         for (final span in _findCallSpans(clean, overlayName)) {
           final childExpr = _extractTopLevelNamedArg(span.body, 'child');
@@ -346,7 +346,7 @@ void main(List<String> args) {
             continue;
           }
           final wrapped =
-              childExpr.startsWith('SmoothStepSwitcher') ||
+              childExpr.startsWith('PosSmoothStepSwitcher') ||
               childExpr.startsWith('AnimatedSwitcher') ||
               childExpr.startsWith('AnimatedCrossFade') ||
               childExpr.startsWith('AnimatedSize');
@@ -401,7 +401,7 @@ void main(List<String> args) {
                 line: i + 1,
                 message:
                     'Collection if/else swaps widgets abruptly inside an interactive overlay/screen. '
-                    'Wrap state-driven widget swaps in SmoothStepSwitcher or AnimatedSwitcher '
+                    'Wrap state-driven widget swaps in PosSmoothStepSwitcher or AnimatedSwitcher '
                     'with distinct ValueKeys.',
               ),
             );

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class DockedFooter extends StatelessWidget {
-  const DockedFooter({
+class PosDockedFooter extends StatelessWidget {
+  const PosDockedFooter({
     required this.child,
     this.padding = const EdgeInsets.all(Spacing.md),
     this.constraints,

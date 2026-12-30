@@ -5,21 +5,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
 
 class SkuScannerModal extends StatefulWidget {
   const SkuScannerModal({
@@ -40,7 +40,7 @@ class SkuScannerModal extends StatefulWidget {
     bool useMockViewfinder = false,
     Stream<String>? simulatedScanStream,
   }) {
-    return ModalSheet.present<void>(
+    return PosModalSheet.present<void>(
       context: context,
       builder: (dialogContext) => MultiBlocProvider(
         providers: [
@@ -149,7 +149,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalSheet(
+    return PosModalSheet(
       maxWidth: 480,
       title: 'Scan Product Barcode',
       onClose: widget.onDone,
@@ -157,7 +157,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          InsetContainer(
+          PosInsetContainer(
             hasBorder: true,
             child: _scannerController != null
                 ? ClipRRect(
@@ -181,7 +181,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        IconBadge(
+                        PosIconBadge(
                           icon: LucideIcons.scanQrCode,
                           size: IconBadgeSize.xl,
                           shape: IconBadgeShape.circle,
@@ -213,12 +213,12 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
               }
               return Padding(
                 padding: const EdgeInsets.only(bottom: Spacing.sm),
-                child: CalloutBanner(
+                child: PosCalloutBanner(
                   key: const ValueKey<String>('sku-scan-match-banner'),
                   tone: CalloutTone.success,
                   title: '${matched.name} · +1 Added',
                   message: 'SKU: ${matched.sku}',
-                  trailing: CurrencyText(
+                  trailing: PosCurrencyText(
                     amountMinor: matched.unitPriceMinor.minor,
                     style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
                   ),
@@ -235,7 +235,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
               }
               return Padding(
                 padding: const EdgeInsets.only(bottom: Spacing.sm),
-                child: CalloutBanner(
+                child: PosCalloutBanner(
                   key: const ValueKey<String>('sku-scan-unknown-banner'),
                   tone: CalloutTone.warning,
                   title: 'SKU not found: $missingSku',
@@ -274,7 +274,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                 const SizedBox(width: Spacing.sm),
                 SizedBox(
                   width: 96,
-                  child: PrimaryButton(
+                  child: PosPrimaryButton(
                     key: const ValueKey<String>('sku-manual-add-btn'),
                     label: 'Add',
                     enableTapGuard: false,
@@ -288,7 +288,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
           ValueListenableBuilder<int>(
             valueListenable: _sessionAddedCount,
             builder: (context, addedCount, _) {
-              return SecondaryButton(
+              return PosSecondaryButton(
                 key: const ValueKey<String>('sku-done-scanning-btn'),
                 label: addedCount > 0 ? 'Done Scanning ($addedCount added)' : 'Done Scanning',
                 onPressed: widget.onDone ?? () => Navigator.of(context).maybePop(),

@@ -23,8 +23,8 @@ final class _IconBadgePalette {
   final Color foreground;
 }
 
-class IconBadge extends StatelessWidget {
-  const IconBadge({
+class PosIconBadge extends StatelessWidget {
+  const PosIconBadge({
     super.key,
     this.icon,
     this.initials,

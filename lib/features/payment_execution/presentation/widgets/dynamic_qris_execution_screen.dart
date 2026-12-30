@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/qr_canvas.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/virtual_account_details_card.dart';
@@ -86,7 +86,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
-        child: SurfaceCard(
+        child: PosSurfaceCard(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,7 +102,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    StatusPill(
+                    PosStatusPill(
                       key: const ValueKey<String>('qris-ttl-badge'),
                       label: _isExpired ? 'Expired 00:00' : 'Expires $countdown',
                       tone: _isExpired ? StatusTone.warning : StatusTone.neutral,
@@ -111,13 +111,13 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: Spacing.xs),
-                CurrencyText(
+                PosCurrencyText(
                   key: const ValueKey<String>('qris-amount-text'),
                   amountMinor: amountMinor,
                   style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                 ),
                 const SizedBox(height: Spacing.md),
-                InsetContainer(
+                PosInsetContainer(
                   key: ValueKey<String>(_isVirtualAccount ? 'va-details-box' : 'qris-canvas-box'),
                   hasBorder: true,
                   tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
@@ -130,7 +130,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                 ),
                 if (!_isExpired && activeError != null && activeError.isNotEmpty) ...<Widget>[
                   const SizedBox(height: Spacing.md),
-                  CalloutBanner(
+                  PosCalloutBanner(
                     key: const ValueKey<String>('qris-gateway-error-banner'),
                     tone: CalloutTone.warning,
                     title: 'Payment Temporarily Unavailable',
@@ -139,19 +139,19 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: Spacing.md),
-                SmoothStepSwitcher(
+                PosSmoothStepSwitcher(
                   animateSize: false,
                   slide: false,
                   crossfade: true,
                   child: (_isExpired || (!_hasActiveCredential && !isAuthorizing))
-                      ? PrimaryButton(
+                      ? PosPrimaryButton(
                           key: const ValueKey<String>('qris-regenerate-btn'),
                           label: _isExpired
                               ? (_isVirtualAccount ? 'Generate New VA' : 'Generate New QRIS')
                               : 'Try Again',
                           onPressed: onGenerateNewQr,
                         )
-                      : PrimaryButton(
+                      : PosPrimaryButton(
                           key: const ValueKey<String>('qris-check-status-btn'),
                           label: isAuthorizing
                               ? (_isVirtualAccount
@@ -166,7 +166,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                         ),
                 ),
                 const SizedBox(height: Spacing.sm),
-                SecondaryButton(
+                PosSecondaryButton(
                   key: const ValueKey<String>('qris-cancel-btn'),
                   label: 'Cancel Payment',
                   onPressed: onCancel,
@@ -279,7 +279,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
     }
 
     return Center(
-      child: QrCanvas(
+      child: PosQrCanvas(
         key: const ValueKey<String>('qris-dynamic-qr-canvas'),
         data: payload ?? '',
         qrSize: 184,

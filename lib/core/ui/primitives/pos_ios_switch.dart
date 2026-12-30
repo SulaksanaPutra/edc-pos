@@ -3,8 +3,8 @@ import 'package:pos/core/theme/tokens.dart';
 
 enum SwitchTone { primary, warning }
 
-class IosSwitch extends StatelessWidget {
-  const IosSwitch({
+class PosIosSwitch extends StatelessWidget {
+  const PosIosSwitch({
     required this.value,
     required this.onChanged,
     required this.semanticLabel,

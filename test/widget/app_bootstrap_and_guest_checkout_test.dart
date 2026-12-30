@@ -12,7 +12,7 @@ import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/app.dart';
-import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
+import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
@@ -20,7 +20,7 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
-import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 class _ControlledMasterDataSync implements MasterDataSyncPort {
@@ -240,7 +240,7 @@ void main() {
     await tester.tap(guestButton);
     await tester.pumpAndSettle();
 
-    expect(find.byType(PosRegisterScreen), findsOneWidget);
+    expect(find.byType(RegisterScreen), findsOneWidget);
     expect(find.textContaining('Self-Checkout'), findsWidgets);
     expect(find.text('Your Basket'), findsOneWidget);
   });
@@ -303,7 +303,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('sqlite-reprovision-dialog')), findsNothing);
   });
 
-  testWidgets('SlideOverDrawer respects top and bottom SafeArea insets on tablet', (tester) async {
+  testWidgets('PosSlideOverDrawer respects top and bottom SafeArea insets on tablet', (tester) async {
     const topInset = 44.0;
     const bottomInset = 34.0;
     const viewport = Size(1180, 820);
@@ -316,14 +316,14 @@ void main() {
             size: viewport,
             padding: EdgeInsets.only(top: topInset, bottom: bottomInset),
           ),
-          child: SlideOverDrawer(title: 'Held Orders', child: Text('Drawer Body')),
+          child: PosSlideOverDrawer(title: 'Held Orders', child: Text('Drawer Body')),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     final materialRect = tester.getRect(
-      find.descendant(of: find.byType(SlideOverDrawer), matching: find.byType(Material)).first,
+      find.descendant(of: find.byType(PosSlideOverDrawer), matching: find.byType(Material)).first,
     );
     expect(materialRect.top, greaterThanOrEqualTo(topInset));
     expect(materialRect.bottom, lessThanOrEqualTo(viewport.height - bottomInset));

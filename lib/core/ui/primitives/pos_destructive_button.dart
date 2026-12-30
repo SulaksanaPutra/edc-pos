@@ -3,8 +3,8 @@ import 'package:pos/core/theme/tokens.dart';
 
 enum DestructiveVariant { solid, outlined, tonal, textOnly }
 
-class DestructiveButton extends StatelessWidget {
-  const DestructiveButton({
+class PosDestructiveButton extends StatelessWidget {
+  const PosDestructiveButton({
     required this.label,
     required this.onPressed,
     super.key,

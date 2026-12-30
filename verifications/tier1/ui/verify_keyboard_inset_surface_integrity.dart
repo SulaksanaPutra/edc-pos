@@ -28,7 +28,7 @@ void main(List<String> args) {
             line: lineNumberAtOffset(clean, m.start),
             message:
                 'Direct `viewInsets`/`viewInsetsOf` read in feature code is forbidden. '
-                'Use `FocusScopedKeyboardPadding` inside the panel surface instead.',
+                'Use `PosFocusScopedKeyboardPadding` inside the panel surface instead.',
           ),
         );
       }
@@ -42,7 +42,7 @@ void main(List<String> args) {
           line: lineNumberAtOffset(clean, m.start),
           message:
               'Do not wrap a panel surface (DecoratedBox/Container/Material) inside '
-              '`FocusScopedKeyboardPadding`; place the surface outside and the keyboard padding inside.',
+              '`PosFocusScopedKeyboardPadding`; place the surface outside and the keyboard padding inside.',
         ),
       );
     }

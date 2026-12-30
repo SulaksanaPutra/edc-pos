@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 
-class CurrencyText extends StatelessWidget {
-  const CurrencyText({
+class PosCurrencyText extends StatelessWidget {
+  const PosCurrencyText({
     required this.amountMinor,
     super.key,
     this.style,

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({
+class PosSettingsGroup extends StatelessWidget {
+  const PosSettingsGroup({
     required this.children,
     this.header,
     this.footer,

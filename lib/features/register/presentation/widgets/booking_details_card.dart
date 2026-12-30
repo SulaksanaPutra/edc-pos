@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/domain/entities/booking.dart';
 
 class BookingDetailsCard extends StatelessWidget {
@@ -11,7 +11,7 @@ class BookingDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InsetContainer(
+    return PosInsetContainer(
       key: const ValueKey<String>('booking-details-card'),
       hasBorder: true,
       child: Column(
@@ -104,7 +104,7 @@ class _AmountRow extends StatelessWidget {
               : PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
         ),
         const Spacer(),
-        CurrencyText(
+        PosCurrencyText(
           amountMinor: amountMinor,
           style: emphasize
               ? PosTypography.titleMd.copyWith(color: PosColors.primary)

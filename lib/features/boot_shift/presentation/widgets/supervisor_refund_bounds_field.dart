@@ -19,7 +19,7 @@ class _PinStepSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InsetContainer(
+    return PosInsetContainer(
       key: const ValueKey<String>('supervisor-pin-summary'),
       hasBorder: true,
       padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
@@ -35,7 +35,7 @@ class _PinStepSummary extends StatelessWidget {
               style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
             ),
           if (refundMinor case final amount?)
-            CurrencyText(
+            PosCurrencyText(
               amountMinor: amount,
               style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
             ),

@@ -14,9 +14,9 @@ import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
-import 'package:pos/features/pos_register/application/cart_order_builder.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/application/cart_order_builder.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 
 void main() {
   group('CartBloc pricing & Held Order persistence', () {

@@ -15,7 +15,7 @@ void main(List<String> args) {
   const allowedTopFiles = {'main.dart', 'main_staging.dart', 'main_production.dart'};
   const allowedSlices = {
     'boot_shift',
-    'pos_register',
+    'register',
     'payment_execution',
     'receipt_offline',
     'supervisor_console',

@@ -8,7 +8,7 @@ import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
 import 'package:pos/domain/value_objects/money.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:uuid/uuid.dart';
 
 final class CartOrderBuilder {

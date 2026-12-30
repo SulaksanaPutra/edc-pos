@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/primitives/count_badge.dart';
-import 'package:pos/core/ui/primitives/segmented_control.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 
 enum TopStatusBarVariant {
   preShift,
@@ -15,8 +15,8 @@ enum TopStatusBarVariant {
   chaosStagingGuard,
 }
 
-class TopStatusBar extends StatelessWidget {
-  const TopStatusBar.preShift({
+class PosTopStatusBar extends StatelessWidget {
+  const PosTopStatusBar.preShift({
     required this.storeName,
     required this.branchCode,
     required this.terminalId,
@@ -54,7 +54,7 @@ class TopStatusBar extends StatelessWidget {
        onBackToRegister = null,
        onTabChanged = null;
 
-  const TopStatusBar.activeRegister({
+  const PosTopStatusBar.activeRegister({
     required this.storeName,
     required this.registerLabel,
     required this.cashierShortName,
@@ -92,7 +92,7 @@ class TopStatusBar extends StatelessWidget {
        onBackToRegister = null,
        onTabChanged = null;
 
-  const TopStatusBar.paymentExecution({
+  const PosTopStatusBar.paymentExecution({
     required this.title,
     required this.currentStep,
     required this.totalSteps,
@@ -130,7 +130,7 @@ class TopStatusBar extends StatelessWidget {
        onBackToRegister = null,
        onTabChanged = null;
 
-  const TopStatusBar.receiptPostAuth({
+  const PosTopStatusBar.receiptPostAuth({
     required this.terminalId,
     required this.cashierShortName,
     super.key,
@@ -168,7 +168,7 @@ class TopStatusBar extends StatelessWidget {
        onBackToRegister = null,
        onTabChanged = null;
 
-  const TopStatusBar.supervisorConsole({
+  const PosTopStatusBar.supervisorConsole({
     required this.title,
     required this.batchNumber,
     required this.isBatchOpen,
@@ -206,7 +206,7 @@ class TopStatusBar extends StatelessWidget {
        onPrinterStatusTap = null,
        onBack = null;
 
-  const TopStatusBar.chaosStagingGuard({
+  const PosTopStatusBar.chaosStagingGuard({
     required this.onBackToRegister,
     super.key,
     this.warningMessage = 'STAGING: Fault Injection Active · Mock HAL',
@@ -289,7 +289,7 @@ class TopStatusBar extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact = !ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
+        final isCompact = !PosResponsiveScaffold.isTabletWidth(constraints.maxWidth);
         final horizontalPadding = isCompact ? Spacing.pageMarginMobile : Spacing.pageMargin;
 
         final content = switch (variant) {
@@ -333,7 +333,7 @@ class TopStatusBar extends StatelessWidget {
 
     final mergedTone = _highestHealthAlertTone() ?? systemStatusTone;
     final mergedTap = onSystemStatusTap ?? onEdcStatusTap ?? onPrinterStatusTap;
-    final statusPill = StatusPill(
+    final statusPill = PosStatusPill(
       label: systemStatusLabel,
       tone: mergedTone,
       showDot: false,
@@ -516,7 +516,7 @@ class TopStatusBar extends StatelessWidget {
 
     final statusPills = <Widget>[
       for (final entry in statusEntries)
-        StatusPill(
+        PosStatusPill(
           label: entry.label,
           tone: entry.tone,
           showDot: false,
@@ -568,7 +568,7 @@ class TopStatusBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Spacing.sm),
-        CountBadge(
+        PosCountBadge(
           label: 'Step $currentStep of $totalSteps',
           tone: CountBadgeTone.neutral,
           semanticLabel: 'Step $currentStep of $totalSteps',
@@ -586,14 +586,14 @@ class TopStatusBar extends StatelessWidget {
     );
 
     final connectivityPill = isOffline || offlineQueuedCount > 0
-        ? StatusPill(
+        ? PosStatusPill(
             label: 'Offline · $offlineQueuedCount Queued',
             tone: StatusTone.offline,
             isLive: true,
             showChevron: onOfflineQueueTap != null,
             onTap: onOfflineQueueTap,
           )
-        : StatusPill(
+        : PosStatusPill(
             label: 'Online',
             tone: StatusTone.ready,
             isLive: true,
@@ -654,7 +654,7 @@ class TopStatusBar extends StatelessWidget {
     final tabChanged = onTabChanged;
     final tabControl = tabChanged == null || tabs.isEmpty
         ? const SizedBox.shrink()
-        : SegmentedControl<String>(
+        : PosSegmentedControl<String>(
             options: tabs,
             selectedValue: selectedTabValue,
             onChanged: tabChanged,
@@ -874,7 +874,7 @@ class _StatusDropdownButton extends StatelessWidget {
           for (var i = 0; i < entries.length; i++)
             PopupMenuItem<int>(
               value: i,
-              child: StatusPill(
+              child: PosStatusPill(
                 label: entries[i].label,
                 tone: entries[i].tone,
                 showDot: false,

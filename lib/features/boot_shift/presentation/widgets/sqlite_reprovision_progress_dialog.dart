@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
@@ -25,7 +25,7 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
   }) async {
     final navigator = Navigator.of(context, rootNavigator: true);
     unawaited(
-      ModalSheet.present<void>(
+      PosModalSheet.present<void>(
         context: context,
         isBlocking: true,
         builder: (_) => SqliteReprovisionProgressDialog(
@@ -52,7 +52,7 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
       totalSteps: 5,
     );
 
-    return ModalSheet(
+    return PosModalSheet(
       key: const ValueKey<String>('sqlite-reprovision-dialog'),
       isBlocking: true,
       showCloseButton: false,

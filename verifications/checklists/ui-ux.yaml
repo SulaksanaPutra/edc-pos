@@ -105,25 +105,25 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/ui/verify_layout_composition.dart
-    question: "Do all feature screens and modals follow standardized POS composition patterns (ResponsiveScaffold, ModalSheet/SlideOverDrawer, shared buttons/cards/rows/pills)?"
+    question: "Do all feature screens and modals follow standardized POS composition patterns (PosResponsiveScaffold, PosModalSheet/PosSlideOverDrawer, shared buttons/cards/rows/pills)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_layout_composition.dart"
-    anti_gaming_note: "Bans floating IconBadge stacked above CalloutBanner, raw Dialog/AlertDialog/SimpleDialog/showDialog/showModalBottomSheet, raw ElevatedButton/FilledButton/OutlinedButton, raw Card/ListTile/Scaffold, and hand-rolled BoxDecoration Radii.pillRadius badges in lib/features/**."
+    anti_gaming_note: "Bans floating PosIconBadge stacked above PosCalloutBanner, raw Dialog/AlertDialog/SimpleDialog/showDialog/showModalBottomSheet, raw ElevatedButton/FilledButton/OutlinedButton, raw Card/ListTile/Scaffold, and hand-rolled BoxDecoration Radii.pillRadius badges in lib/features/**."
 
   - id: UI-13
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/ui/verify_screen_composition_rules.dart
-    question: "Do all feature screens and modals obey systemic breakpoint, single-shell ModalSheet, and scroll-ownership discipline?"
+    question: "Do all feature screens and modals obey systemic breakpoint, single-shell PosModalSheet, and scroll-ownership discipline?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_screen_composition_rules.dart"
-    anti_gaming_note: "Bans ad-hoc arithmetic offsets on Spacing.tabletBreakpoint, double-nested ModalSheet (ModalSheet.show + ModalSheet), and redundant SingleChildScrollView inside ModalSheet.child in lib/features/**."
+    anti_gaming_note: "Bans ad-hoc arithmetic offsets on Spacing.tabletBreakpoint, double-nested PosModalSheet (PosModalSheet.show + PosModalSheet), and redundant SingleChildScrollView inside PosModalSheet.child in lib/features/**."
 
   - id: UI-14
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/ui/verify_empty_state_consistency.dart
-    question: "Do all EmptyState widgets inside drawers and scrollable areas receive bounded viewport height so they center vertically?"
+    question: "Do all PosEmptyState widgets inside drawers and scrollable areas receive bounded viewport height so they center vertically?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_empty_state_consistency.dart"
-    anti_gaming_note: "Requires fillViewport: on SlideOverDrawer containing EmptyState, bans wrapping EmptyState in Column(mainAxisSize: MainAxisSize.min) inside SlideOverDrawer, and bans EmptyState inside SingleChildScrollView in lib/features/**."
+    anti_gaming_note: "Requires fillViewport: on PosSlideOverDrawer containing PosEmptyState, bans wrapping PosEmptyState in Column(mainAxisSize: MainAxisSize.min) inside PosSlideOverDrawer, and bans PosEmptyState inside SingleChildScrollView in lib/features/**."
 
   - id: UI-15
     constraint: must_have
@@ -145,7 +145,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/ui/verify_modal_barrier_dismissible.dart
-    question: "Do all overlays across lib/ avoid raw barrierDismissible: true / isDismissible: true / enableDrag: true and default ModalSheet to barrierDismissible: false?"
+    question: "Do all overlays across lib/ avoid raw barrierDismissible: true / isDismissible: true / enableDrag: true and default PosModalSheet to barrierDismissible: false?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_modal_barrier_dismissible.dart"
     anti_gaming_note: "Bans barrierDismissible: true/!isBlocking, isDismissible: true/!isBlocking, enableDrag: true/!isBlocking, and nullable/true barrierDismissible parameter defaults everywhere in lib/ (including anchored_popover.dart, which must use entrance-guarded dismissal)."
 
@@ -153,9 +153,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart
-    question: "Do feature panes scope soft-keyboard insets via FocusScopedKeyboardPadding and keep panel surfaces (DecoratedBox/Container/Material) outside keyboard padding?"
+    question: "Do feature panes scope soft-keyboard insets via PosFocusScopedKeyboardPadding and keep panel surfaces (DecoratedBox/Container/Material) outside keyboard padding?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart"
-    anti_gaming_note: "Bans direct viewInsets/viewInsetsOf reads in lib/features/** and bans wrapping DecoratedBox/Container/Material inside FocusScopedKeyboardPadding or keyboard-inset Padding/AnimatedPadding anywhere in lib/**."
+    anti_gaming_note: "Bans direct viewInsets/viewInsetsOf reads in lib/features/** and bans wrapping DecoratedBox/Container/Material inside PosFocusScopedKeyboardPadding or keyboard-inset Padding/AnimatedPadding anywhere in lib/**."
 
   - id: UI-19
     constraint: must_have
@@ -195,12 +195,20 @@ criteria:
     verifier: verifications/tier1/ui/verify_overlay_consistency.dart
     question: "Are showGeneralDialog and showModalBottomSheet strictly confined to lib/core/ui/overlays/ with a single presentation path per overlay?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_overlay_consistency.dart"
-    anti_gaming_note: "Prevents core UI shells/primitives from bypassing ModalSheet/AnchoredPopover and prevents duplicated dialog setup inside .show()."
+    anti_gaming_note: "Prevents core UI shells/primitives from bypassing PosModalSheet/PosAnchoredPopover and prevents duplicated dialog setup inside .show()."
 
   - id: UI-24
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/ui/verify_responsive_breakpoint_helper.dart
-    question: "Do all responsive breakpoint checks use ResponsiveScaffold.isTabletWidth(...) instead of inline Spacing.tabletBreakpoint comparisons?"
+    question: "Do all responsive breakpoint checks use PosResponsiveScaffold.isTabletWidth(...) instead of inline Spacing.tabletBreakpoint comparisons?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_responsive_breakpoint_helper.dart"
-    anti_gaming_note: "Prevents inverted (< vs >=) or drifted breakpoint comparisons outside ResponsiveScaffold."
+    anti_gaming_note: "Prevents inverted (< vs >=) or drifted breakpoint comparisons outside PosResponsiveScaffold."
+
+  - id: UI-25
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/ui/verify_ui_naming_conventions.dart
+    question: "Do all core UI files in primitives/overlays/layout use the pos_/Pos prefix while lib/features/** omits it?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_ui_naming_conventions.dart"
+    anti_gaming_note: "Enforces pos_* filenames and Pos* declarations in lib/core/ui/{primitives,overlays,layout}/ and bans pos_* dirs, files, and Pos* declarations in lib/features/**."

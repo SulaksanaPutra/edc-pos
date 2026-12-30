@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 
@@ -68,7 +68,7 @@ void main() {
         );
         final heroDecoration = heroBox.decoration as BoxDecoration;
         expect(heroDecoration.color, PosColors.successContainer);
-        final badge = tester.widget<IconBadge>(find.byType(IconBadge));
+        final badge = tester.widget<PosIconBadge>(find.byType(PosIconBadge));
         expect(badge.tone, IconBadgeTone.successSoft);
         expect(find.text('Payment Confirmed'), findsOneWidget);
         expect(find.text('Order #202612011042'), findsOneWidget);

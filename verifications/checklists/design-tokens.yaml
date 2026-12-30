@@ -36,7 +36,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_tabular_numerals.dart
-    question: "Do all currency displays use CurrencyText and do timers/counters declare FontFeature.tabularFigures()?"
+    question: "Do all currency displays use PosCurrencyText and do timers/counters declare FontFeature.tabularFigures()?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_tabular_numerals.dart"
     anti_gaming_note: "Blocks raw 'Rp ' string formatting inside lib/features/** and verifies tabularFigures() in countdown/currency primitives."
 
@@ -54,7 +54,7 @@ criteria:
     verifier: verifications/tier1/tokens/verify_touch_targets.dart
     question: "Do primary cashier primitives enforce minimum touch target height >= 48.0dp?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_touch_targets.dart"
-    anti_gaming_note: "Inspects PrimaryButton, ProductTile, and NumericKeypad for explicit >= 48.0 constraints."
+    anti_gaming_note: "Inspects PosPrimaryButton, ProductTile, and PosNumericKeypad for explicit >= 48.0 constraints."
 
   - id: TOK-07
     constraint: must_have
@@ -84,7 +84,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_typography_pairings.dart
-    question: "Do components obey typography hierarchy and container-size pairing rules (no display/headlineLg in compact controls or rows, no displayLg+headlineLg mixing, overline restricted to SettingsGroup)?"
+    question: "Do components obey typography hierarchy and container-size pairing rules (no display/headlineLg in compact controls or rows, no displayLg+headlineLg mixing, overline restricted to PosSettingsGroup)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_typography_pairings.dart"
     anti_gaming_note: "Enforces docs/design/edc_pos_design_system.md typography hierarchy across primitives and feature row widgets."
 

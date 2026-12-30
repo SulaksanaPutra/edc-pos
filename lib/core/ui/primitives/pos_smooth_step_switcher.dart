@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class SmoothStepSwitcher extends StatelessWidget {
-  const SmoothStepSwitcher({
+class PosSmoothStepSwitcher extends StatelessWidget {
+  const PosSmoothStepSwitcher({
     required this.child,
     super.key,
     this.animateSize = true,

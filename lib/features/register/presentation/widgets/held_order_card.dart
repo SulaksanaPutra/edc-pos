@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/features/pos_register/presentation/widgets/order_line_summary_row.dart';
+import 'package:pos/features/register/presentation/widgets/order_line_summary_row.dart';
 
 class HeldOrderCard extends StatelessWidget {
   const HeldOrderCard({
@@ -43,7 +43,7 @@ class HeldOrderCard extends StatelessWidget {
         ? order.receiptNumber.substring(1)
         : order.receiptNumber;
 
-    return InsetContainer(
+    return PosInsetContainer(
       hasBorder: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,7 +74,7 @@ class HeldOrderCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Spacing.sm),
-              CurrencyText(amountMinor: order.totalMinor.minor, style: PosTypography.titleMd),
+              PosCurrencyText(amountMinor: order.totalMinor.minor, style: PosTypography.titleMd),
             ],
           ),
           if (hasCustomNote) ...<Widget>[
@@ -116,7 +116,7 @@ class HeldOrderCard extends StatelessWidget {
                     width: leftWidth,
                     child: Stack(
                       children: <Widget>[
-                        SecondaryButton(
+                        PosSecondaryButton(
                           isExpanded: true,
                           label: isConfirmingDiscard ? 'Keep' : 'Discard',
                           onPressed: isConfirmingDiscard ? onCancelDiscard : onRequestDiscard,
@@ -142,7 +142,7 @@ class HeldOrderCard extends StatelessWidget {
                   Expanded(
                     child: Stack(
                       children: <Widget>[
-                        PrimaryButton(
+                        PosPrimaryButton(
                           label: isConfirmingDiscard ? 'Confirm Discard' : 'Resume Order',
                           enableTapGuard: false,
                           onPressed: isConfirmingDiscard ? onConfirmDiscard : onResume,

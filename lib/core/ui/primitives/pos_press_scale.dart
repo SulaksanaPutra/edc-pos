@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class PressScale extends StatefulWidget {
-  const PressScale({required this.child, super.key, this.enabled = true, this.pressedScale = 0.97});
+class PosPressScale extends StatefulWidget {
+  const PosPressScale({required this.child, super.key, this.enabled = true, this.pressedScale = 0.97});
 
   final Widget child;
   final bool enabled;
   final double pressedScale;
 
   @override
-  State<PressScale> createState() => _PressScaleState();
+  State<PosPressScale> createState() => _PressScaleState();
 }
 
-class _PressScaleState extends State<PressScale> {
+class _PressScaleState extends State<PosPressScale> {
   bool _pressed = false;
 
   void _setPressed({required bool pressed}) {

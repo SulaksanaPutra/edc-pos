@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
 
 class PrinterFaultRecoveryCard extends StatelessWidget {
@@ -38,12 +38,12 @@ class PrinterFaultRecoveryCard extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 640),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(Spacing.md),
-          child: SurfaceCard(
+          child: PosSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                CalloutBanner(
+                PosCalloutBanner(
                   key: const ValueKey<String>('printer-fault-banner'),
                   tone: CalloutTone.warning,
                   title: _faultTitle,
@@ -51,25 +51,25 @@ class PrinterFaultRecoveryCard extends StatelessWidget {
                   isLiveRegion: true,
                 ),
                 const SizedBox(height: Spacing.md),
-                SecondaryButton(
+                PosSecondaryButton(
                   key: const ValueKey<String>('printer-retry-btn'),
                   label: 'Retry Print (Duplicate Copy)',
                   onPressed: onRetryPrint,
                 ),
                 const SizedBox(height: Spacing.sm),
-                SecondaryButton(
+                PosSecondaryButton(
                   key: const ValueKey<String>('printer-switch-btn'),
                   label: 'Switch Printer',
                   onPressed: onSwitchPrinter,
                 ),
                 const SizedBox(height: Spacing.sm),
-                SecondaryButton(
+                PosSecondaryButton(
                   key: const ValueKey<String>('printer-queue-later-btn'),
                   label: 'Queue for Later',
                   onPressed: onQueueForLater,
                 ),
                 const SizedBox(height: Spacing.md),
-                PrimaryButton(
+                PosPrimaryButton(
                   key: const ValueKey<String>('printer-fault-start-new-sale-btn'),
                   label: 'Start New Sale',
                   onPressed: onStartNewSale,

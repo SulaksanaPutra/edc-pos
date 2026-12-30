@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 
 void main() {
@@ -47,7 +47,7 @@ void main() {
         );
         expect(kpiCountText.style?.fontSize, PosTypography.headlineMd.fontSize);
 
-        final kpiExposureText = tester.widget<CurrencyText>(
+        final kpiExposureText = tester.widget<PosCurrencyText>(
           find.byKey(const ValueKey<String>('offline-kpi-exposure')),
         );
         expect(kpiExposureText.style?.fontSize, PosTypography.headlineMd.fontSize);

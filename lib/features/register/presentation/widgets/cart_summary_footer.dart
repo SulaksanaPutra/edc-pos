@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/docked_footer.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/layout/pos_docked_footer.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/features/pos_register/application/register_mode_policy.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_bar.dart';
+import 'package:pos/features/register/application/register_mode_policy.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/widgets/coupon_redeem_bar.dart';
 
 class CartSummaryFooter extends StatelessWidget {
   const CartSummaryFooter({
@@ -44,7 +44,7 @@ class CartSummaryFooter extends StatelessWidget {
     final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
     final totalStyle = isCompact ? PosTypography.displayLgMobile : PosTypography.displayLg;
 
-    return DockedFooter(
+    return PosDockedFooter(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,7 +94,7 @@ class CartSummaryFooter extends StatelessWidget {
                 ),
               ],
               const Spacer(),
-              CurrencyText(amountMinor: state.taxMinor, style: PosTypography.bodyMd),
+              PosCurrencyText(amountMinor: state.taxMinor, style: PosTypography.bodyMd),
             ],
           ),
           if (state.depositPaidMinor > 0) ...<Widget>[
@@ -116,7 +116,7 @@ class CartSummaryFooter extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
-                    child: CurrencyText(
+                    child: PosCurrencyText(
                       key: const ValueKey<String>('cart-total-amount'),
                       amountMinor: state.totalMinor,
                       style: totalStyle,
@@ -136,7 +136,7 @@ class CartSummaryFooter extends StatelessWidget {
               children: <Widget>[
                 if (resolvedPolicy.canHoldOrders)
                   Expanded(
-                    child: SecondaryButton(
+                    child: PosSecondaryButton(
                       key: const ValueKey<String>('cart-hold-order-btn'),
                       label: 'Hold Order',
                       isEnabled: hasItems,
@@ -148,7 +148,7 @@ class CartSummaryFooter extends StatelessWidget {
                   const SizedBox(width: Spacing.sm),
                 if (resolvedPolicy.canSplitPayment)
                   Expanded(
-                    child: SecondaryButton(
+                    child: PosSecondaryButton(
                       key: const ValueKey<String>('cart-split-payment-btn'),
                       label: 'Split Payment',
                       isEnabled: hasItems,
@@ -160,7 +160,7 @@ class CartSummaryFooter extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.sm),
           ],
-          PrimaryButton(
+          PosPrimaryButton(
             key: const ValueKey<String>('cart-charge-btn'),
             label: resolvedPolicy.primaryCheckoutLabel,
             isEnabled: hasItems,
@@ -208,7 +208,7 @@ class _DepositPaidRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Spacing.sm),
-        CurrencyText(
+        PosCurrencyText(
           amountMinor: -amountMinor,
           style: PosTypography.bodyMd.copyWith(color: PosColors.onSuccessContainer),
         ),
@@ -230,7 +230,7 @@ class _SummaryRow extends StatelessWidget {
       children: <Widget>[
         Text(label, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
         const Spacer(),
-        CurrencyText(
+        PosCurrencyText(
           amountMinor: amountMinor,
           style: PosTypography.bodyMd.copyWith(color: valueColor ?? PosColors.onSurface),
         ),

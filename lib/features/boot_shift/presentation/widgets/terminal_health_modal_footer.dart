@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 
 class TerminalHealthModalFooter extends StatelessWidget {
   const TerminalHealthModalFooter({
@@ -18,14 +18,14 @@ class TerminalHealthModalFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quickCheckButton = SecondaryButton(
+    final quickCheckButton = PosSecondaryButton(
       label: 'Run Quick Check',
       leadingIcon: LucideIcons.refreshCw,
       isLoading: isBusy,
       isExpanded: true,
       onPressed: onRunQuickCheck,
     );
-    final doneButton = PrimaryButton(label: 'Done', onPressed: onDone);
+    final doneButton = PosPrimaryButton(label: 'Done', onPressed: onDone);
 
     return LayoutBuilder(
       builder: (context, constraints) {

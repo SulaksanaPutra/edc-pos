@@ -4,20 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/layout/focus_scoped_keyboard_padding.dart';
-import 'package:pos/core/ui/primitives/count_badge.dart';
-import 'package:pos/core/ui/primitives/empty_state.dart';
+import 'package:pos/core/ui/layout/pos_focus_scoped_keyboard_padding.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_empty_state.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/features/pos_register/application/register_mode_policy.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cart_line_row.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cart_summary_footer.dart';
-import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
+import 'package:pos/features/register/application/register_mode_policy.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/widgets/cart_line_row.dart';
+import 'package:pos/features/register/presentation/widgets/cart_summary_footer.dart';
+import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.dart';
 
 class CartPanel extends StatelessWidget {
   const CartPanel({
@@ -45,7 +45,7 @@ class CartPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact = !ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isCompact = !PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
 
     return BlocBuilder<CartBloc, CartState>(
@@ -58,7 +58,7 @@ class CartPanel extends StatelessWidget {
             color: PosColors.surfaceContainer,
             border: Border(left: BorderSide(color: PosColors.outlineVariant)),
           ),
-          child: FocusScopedKeyboardPadding(
+          child: PosFocusScopedKeyboardPadding(
             enabled: !isCompact,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,7 +92,7 @@ class CartPanel extends StatelessWidget {
                             );
                           },
                         )
-                      : EmptyState(
+                      : PosEmptyState(
                           icon: LucideIcons.shoppingCart,
                           title: resolvedPolicy.emptyCartTitle,
                           message: resolvedPolicy.emptyCartMessage,
@@ -172,7 +172,7 @@ class _CartPanelHeader extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 child: Center(
-                  child: CountBadge(
+                  child: PosCountBadge(
                     label: 'Held ($heldOrdersCount)',
                     tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
                   ),
@@ -180,7 +180,7 @@ class _CartPanelHeader extends StatelessWidget {
               ),
             )
           else if (policy.canHoldOrders)
-            CountBadge(
+            PosCountBadge(
               label: 'Held ($heldOrdersCount)',
               tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
             ),

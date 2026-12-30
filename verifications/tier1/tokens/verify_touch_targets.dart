@@ -5,8 +5,8 @@ void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
   final targets = [
-    'lib/core/ui/primitives/primary_button.dart',
-    'lib/core/ui/primitives/numeric_keypad.dart',
+    'lib/core/ui/primitives/pos_primary_button.dart',
+    'lib/core/ui/primitives/pos_numeric_keypad.dart',
   ];
   final heightRx = RegExp(r'(?:minHeight|height)\s*[:=]\s*(\d+(?:\.\d+)?)');
 

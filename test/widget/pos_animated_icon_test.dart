@@ -4,8 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:not_static_icons/not_static_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 
 void main() {
   testWidgets(
@@ -90,7 +90,7 @@ void main() {
     expect(loader.infiniteLoop, isFalse);
   });
 
-  testWidgets('IconBadge uses PosAnimatedIcon when animate is true and static Icon when false', (
+  testWidgets('PosIconBadge uses PosAnimatedIcon when animate is true and static Icon when false', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -99,8 +99,8 @@ void main() {
         home: Scaffold(
           body: Column(
             children: <Widget>[
-              IconBadge(icon: LucideIcons.circleCheck, animate: true),
-              IconBadge(icon: LucideIcons.creditCard),
+              PosIconBadge(icon: LucideIcons.circleCheck, animate: true),
+              PosIconBadge(icon: LucideIcons.creditCard),
             ],
           ),
         ),

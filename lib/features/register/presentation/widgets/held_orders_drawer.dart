@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
-import 'package:pos/core/ui/primitives/empty_state.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
+import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
+import 'package:pos/core/ui/primitives/pos_empty_state.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/widgets/held_order_card.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/widgets/held_order_card.dart';
 
 class HeldOrdersDrawer extends StatefulWidget {
   const HeldOrdersDrawer({super.key, this.onClose});
@@ -19,7 +19,7 @@ class HeldOrdersDrawer extends StatefulWidget {
   final VoidCallback? onClose;
 
   static Future<void> show({required BuildContext context, required CartBloc cartBloc}) {
-    return SlideOverDrawer.present<void>(
+    return PosSlideOverDrawer.present<void>(
       context: context,
       closeSemanticLabel: 'Close Held Orders',
       builder: (routeContext) => BlocProvider<CartBloc>.value(
@@ -80,16 +80,16 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
 
         final isEmpty = state.heldOrders.isEmpty;
 
-        return SlideOverDrawer(
+        return PosSlideOverDrawer(
           title: title,
           onClose: widget.onClose,
           fillViewport: isEmpty,
-          child: SmoothStepSwitcher(
+          child: PosSmoothStepSwitcher(
             animateSize: false,
             slide: false,
             alignment: isEmpty ? Alignment.center : Alignment.topCenter,
             child: isEmpty
-                ? const EmptyState(
+                ? const PosEmptyState(
                     key: ValueKey<String>('held-orders-empty'),
                     icon: LucideIcons.circlePause,
                     title: 'No held orders',

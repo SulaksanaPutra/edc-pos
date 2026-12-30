@@ -5,7 +5,7 @@ void main(List<String> args) {
   final files = listDartFiles(root, 'lib/features');
   final violations = <GateViolation>[];
 
-  final emptyStateRx = RegExp(r'(?<![A-Za-z0-9_.])EmptyState\s*\(');
+  final emptyStateRx = RegExp(r'(?<![A-Za-z0-9_.])PosEmptyState\s*\(');
   final fillViewportRx = RegExp(r'\bfillViewport\s*:');
   final minMainAxisColumnRx = RegExp(r'\bmainAxisSize\s*:\s*MainAxisSize\.min\b');
 
@@ -13,7 +13,7 @@ void main(List<String> args) {
     final rel = toRelativePath(root, file.path);
     final clean = stripCommentsAndStrings(file.readAsStringSync());
 
-    for (final span in findBalancedConstructorSpans(clean, 'SlideOverDrawer')) {
+    for (final span in findBalancedConstructorSpans(clean, 'PosSlideOverDrawer')) {
       final emptyMatch = emptyStateRx.firstMatch(span.body);
       if (emptyMatch == null) {
         continue;
@@ -26,7 +26,7 @@ void main(List<String> args) {
             file: rel,
             line: lineNumberAtOffset(clean, span.offset + emptyMatch.start),
             message:
-                'SlideOverDrawer containing EmptyState must pass fillViewport: so the empty state '
+                'PosSlideOverDrawer containing PosEmptyState must pass fillViewport: so the empty state '
                 'centers vertically inside the drawer viewport.',
           ),
         );
@@ -40,8 +40,8 @@ void main(List<String> args) {
               file: rel,
               line: lineNumberAtOffset(clean, span.offset + colSpan.offset),
               message:
-                  'Do not wrap EmptyState in Column(mainAxisSize: MainAxisSize.min) inside '
-                  'SlideOverDrawer; return EmptyState directly so it centers vertically.',
+                  'Do not wrap PosEmptyState in Column(mainAxisSize: MainAxisSize.min) inside '
+                  'PosSlideOverDrawer; return PosEmptyState directly so it centers vertically.',
             ),
           );
         }
@@ -57,8 +57,8 @@ void main(List<String> args) {
             file: rel,
             line: lineNumberAtOffset(clean, span.offset + emptyMatch.start),
             message:
-                'EmptyState inside SingleChildScrollView has unbounded vertical height and will '
-                'pin to the top. Place EmptyState inside Expanded or SlideOverDrawer(fillViewport: true).',
+                'PosEmptyState inside SingleChildScrollView has unbounded vertical height and will '
+                'pin to the top. Place PosEmptyState inside Expanded or PosSlideOverDrawer(fillViewport: true).',
           ),
         );
       }

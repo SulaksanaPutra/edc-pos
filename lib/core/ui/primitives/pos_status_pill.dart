@@ -19,8 +19,8 @@ final class _StatusPalette {
   final Color foreground;
 }
 
-class StatusPill extends StatelessWidget {
-  const StatusPill({
+class PosStatusPill extends StatelessWidget {
+  const PosStatusPill({
     required this.label,
     super.key,
     this.tone = StatusTone.neutral,

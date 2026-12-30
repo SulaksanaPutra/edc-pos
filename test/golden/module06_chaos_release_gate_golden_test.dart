@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
 const bool _compareGoldens = bool.fromEnvironment('POS_GOLDEN_COMPARE');
 
@@ -33,7 +33,7 @@ void main() {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      SurfaceCard(
+                      PosSurfaceCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
@@ -42,19 +42,19 @@ void main() {
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
                             const SizedBox(height: Spacing.xs),
-                            const CurrencyText(amountMinor: 333000, style: PosTypography.displayLg),
+                            const PosCurrencyText(amountMinor: 333000, style: PosTypography.displayLg),
                           ],
                         ),
                       ),
                       const SizedBox(height: Spacing.sm),
-                      const CalloutBanner(
+                      const PosCalloutBanner(
                         tone: CalloutTone.success,
                         title: 'Light Mode TOK-08 & Release Verification Passed',
                         message:
                             'Covers 06A Chaos Cockpit, 06B Double-Entry Ledger IDR zero-delta, and Prod Chaos-Strip gate.',
                       ),
                       const SizedBox(height: Spacing.sm),
-                      InsetContainer(
+                      PosInsetContainer(
                         hasBorder: true,
                         child: Text(
                           'Viewport $tag · Native Flutter Golden Harness (Light Mode)',
@@ -62,7 +62,7 @@ void main() {
                         ),
                       ),
                       const SizedBox(height: Spacing.md),
-                      PrimaryButton(
+                      PosPrimaryButton(
                         key: const ValueKey<String>('module06_chaos_release_gate-primary-cta'),
                         label: 'Certify Release Gate',
                         onPressed: () {},

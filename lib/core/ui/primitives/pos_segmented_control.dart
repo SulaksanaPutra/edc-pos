@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
 
 enum SegmentedSize { cashier, tab }
 
@@ -40,8 +40,8 @@ final class SegmentOption<T> {
   int get hashCode => Object.hash(value, label, itemKey, icon, badgeText, semanticLabel);
 }
 
-class SegmentedControl<T> extends StatelessWidget {
-  const SegmentedControl({
+class PosSegmentedControl<T> extends StatelessWidget {
+  const PosSegmentedControl({
     required this.options,
     required this.selectedValue,
     required this.onChanged,
@@ -144,7 +144,7 @@ class SegmentedControl<T> extends StatelessWidget {
                                     ),
                                     if (optionBadge != null) ...<Widget>[
                                       const SizedBox(width: Spacing.xs),
-                                      CountBadge(
+                                      PosCountBadge(
                                         label: optionBadge,
                                         tone: isSelected
                                             ? CountBadgeTone.primarySoft

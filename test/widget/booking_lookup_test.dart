@@ -17,12 +17,12 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cart_summary_footer.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
+import 'package:pos/features/register/presentation/bloc/booking_lookup_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
+import 'package:pos/features/register/presentation/widgets/cart_summary_footer.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 

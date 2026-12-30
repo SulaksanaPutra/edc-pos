@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class ResponsiveScaffold extends StatelessWidget {
-  const ResponsiveScaffold({
+class PosResponsiveScaffold extends StatelessWidget {
+  const PosResponsiveScaffold({
     super.key,
     this.topBar,
     this.primaryPane,

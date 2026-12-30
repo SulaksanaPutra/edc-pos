@@ -3,8 +3,8 @@ import 'package:pos/core/theme/tokens.dart';
 
 enum InsetContainerTone { neutral, primary, success, warning, error }
 
-class InsetContainer extends StatelessWidget {
-  const InsetContainer({
+class PosInsetContainer extends StatelessWidget {
+  const PosInsetContainer({
     required this.child,
     super.key,
     this.padding = const EdgeInsets.all(Spacing.md),

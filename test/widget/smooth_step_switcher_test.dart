@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 
 void main() {
-  testWidgets('SmoothStepSwitcher exits previous step completely before entering next step', (
+  testWidgets('PosSmoothStepSwitcher exits previous step completely before entering next step', (
     tester,
   ) async {
     var showSecond = false;
@@ -17,7 +17,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) {
               setHostState = setState;
-              return SmoothStepSwitcher(
+              return PosSmoothStepSwitcher(
                 child: showSecond
                     ? const SizedBox(key: ValueKey<String>('step-b'), width: 240, height: 300)
                     : const SizedBox(key: ValueKey<String>('step-a'), width: 240, height: 100),
@@ -28,7 +28,7 @@ void main() {
       ),
     );
 
-    expect(tester.getSize(find.byType(SmoothStepSwitcher)).height, 100);
+    expect(tester.getSize(find.byType(PosSmoothStepSwitcher)).height, 100);
 
     setHostState?.call(() => showSecond = true);
     await tester.pump();
@@ -59,6 +59,6 @@ void main() {
     }
 
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(SmoothStepSwitcher)).height, 300);
+    expect(tester.getSize(find.byType(PosSmoothStepSwitcher)).height, 300);
   });
 }

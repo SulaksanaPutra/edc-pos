@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
@@ -183,7 +183,7 @@ void main() {
       expect(find.byKey(const ValueKey<String>('velocity-reauth-banner')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('supervisor-refund-input')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')), findsOneWidget);
-      expect(find.byType(PinDots), findsNothing);
+      expect(find.byType(PosPinDots), findsNothing);
 
       final field = tester.widget<TextField>(
         find.byKey(const ValueKey<String>('supervisor-refund-input')),
@@ -262,7 +262,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
         await tester.pump();
-        expect(find.byType(PinDots), findsNothing);
+        expect(find.byType(PosPinDots), findsNothing);
 
         await tester.tap(find.byKey(const ValueKey<String>('reason-chip-DEFECTIVE_PRODUCT')));
         await tester.tap(find.byKey(const ValueKey<String>('velocity-reauth-checkbox')));
@@ -274,7 +274,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
         await tester.pumpAndSettle();
-        expect(find.byType(PinDots), findsOneWidget);
+        expect(find.byType(PosPinDots), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('supervisor-refund-input')), findsNothing);
         expect(find.byKey(const ValueKey<String>('supervisor-pin-summary')), findsOneWidget);
         expect(find.text('Defective Product'), findsOneWidget);
@@ -334,7 +334,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')));
       await tester.pumpAndSettle();
-      expect(find.byType(PinDots), findsOneWidget);
+      expect(find.byType(PosPinDots), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('supervisor-back-btn')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('supervisor-authorize-btn')), findsOneWidget);
 

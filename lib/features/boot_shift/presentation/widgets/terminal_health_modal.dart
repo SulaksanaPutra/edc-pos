@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
-import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/core/ui/primitives/pos_settings_group.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal_footer.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
@@ -55,7 +55,7 @@ class TerminalHealthModal extends StatelessWidget {
       );
     }
 
-    return ModalSheet.present<void>(context: context, builder: buildLiveSheet);
+    return PosModalSheet.present<void>(context: context, builder: buildLiveSheet);
   }
 
   @override
@@ -63,7 +63,7 @@ class TerminalHealthModal extends StatelessWidget {
     final isBusy = integrity.isChecking || peripherals.isPinging;
     final handleDone = onDone ?? () => Navigator.of(context).maybePop();
 
-    return ModalSheet(
+    return PosModalSheet(
       title: 'Terminal Health',
       maxWidth: targetDialogWidth,
       onClose: handleDone,
@@ -76,7 +76,7 @@ class TerminalHealthModal extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SettingsGroup(
+          PosSettingsGroup(
             header: 'Core Integrity Checks',
             useSubtleSurface: true,
             children: <Widget>[
@@ -115,7 +115,7 @@ class TerminalHealthModal extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Spacing.lg),
-          SettingsGroup(
+          PosSettingsGroup(
             header: 'Hardware Peripherals',
             useSubtleSurface: true,
             children: <Widget>[

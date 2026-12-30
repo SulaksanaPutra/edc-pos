@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 
 class OrderLineSummaryRow extends StatelessWidget {
   const OrderLineSummaryRow({
@@ -35,7 +35,7 @@ class OrderLineSummaryRow extends StatelessWidget {
                   style: PosTypography.labelLg,
                 ),
                 const SizedBox(height: Spacing.xs),
-                CurrencyText(
+                PosCurrencyText(
                   amountMinor: unitPriceMinor,
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                   maxLines: 1,
@@ -60,7 +60,7 @@ class OrderLineSummaryRow extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: CurrencyText(
+                child: PosCurrencyText(
                   amountMinor: lineTotalMinor,
                   textAlign: TextAlign.end,
                   style: PosTypography.labelLg,

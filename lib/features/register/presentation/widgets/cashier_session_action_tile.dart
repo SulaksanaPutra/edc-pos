@@ -37,7 +37,7 @@ class _SessionActionTile extends StatelessWidget {
               ),
               if (badgeCount > 0) ...<Widget>[
                 const SizedBox(width: Spacing.xs),
-                CountBadge(
+                PosCountBadge(
                   key: const ValueKey<String>('supervisor-exception-badge'),
                   label: '$badgeCount open',
                   tone: CountBadgeTone.criticalSolid,

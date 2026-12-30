@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:pos/core/ui/layout/top_status_bar.dart';
-import 'package:pos/core/ui/primitives/segmented_control.dart';
+import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
+import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 
 class SupervisorConsoleShell extends StatelessWidget {
@@ -36,7 +36,7 @@ class SupervisorConsoleShell extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        TopStatusBar.supervisorConsole(
+        PosTopStatusBar.supervisorConsole(
           title: 'Supervisor Console',
           batchNumber: batchNumber,
           isBatchOpen: !batchSettled,

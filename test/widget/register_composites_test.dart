@@ -14,10 +14,10 @@ import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cart_panel.dart';
-import 'package:pos/features/pos_register/presentation/widgets/product_tile.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/widgets/cart_panel.dart';
+import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 

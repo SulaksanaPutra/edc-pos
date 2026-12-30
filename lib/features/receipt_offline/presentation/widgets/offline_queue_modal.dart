@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 
 class OfflineQueueModal extends StatefulWidget {
   const OfflineQueueModal({
@@ -41,7 +41,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalSheet(
+    return PosModalSheet(
       maxWidth: 580,
       title: 'Offline Payment Queue',
       onClose: widget.onClose,
@@ -52,7 +52,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
           Row(
             children: <Widget>[
               Expanded(
-                child: InsetContainer(
+                child: PosInsetContainer(
                   hasBorder: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +75,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
               ),
               const SizedBox(width: Spacing.sm),
               Expanded(
-                child: InsetContainer(
+                child: PosInsetContainer(
                   hasBorder: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +87,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: Spacing.xs),
-                      CurrencyText(
+                      PosCurrencyText(
                         key: const ValueKey<String>('offline-kpi-exposure'),
                         amountMinor: widget.aggregateExposureMinor,
                         maxLines: 1,
@@ -110,7 +110,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                   Row(
                     children: <Widget>[
                       Expanded(
-                        child: SecondaryButton(
+                        child: PosSecondaryButton(
                           key: const ValueKey<String>('offline-tab-all-queued'),
                           label: 'Queued (${widget.queuedCount})',
                           onPressed: () => _showDeclinedTab.value = false,
@@ -118,7 +118,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                       ),
                       const SizedBox(width: Spacing.sm),
                       Expanded(
-                        child: SecondaryButton(
+                        child: PosSecondaryButton(
                           key: const ValueKey<String>('offline-tab-declined'),
                           label: 'Declined (${widget.declinedCount})',
                           onPressed: () => _showDeclinedTab.value = true,
@@ -127,9 +127,9 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                     ],
                   ),
                   const SizedBox(height: Spacing.md),
-                  SmoothStepSwitcher(
+                  PosSmoothStepSwitcher(
                     child: showDeclined
-                        ? CalloutBanner(
+                        ? PosCalloutBanner(
                             key: const ValueKey<String>('offline-declined-summary'),
                             tone: widget.declinedCount > 0
                                 ? CalloutTone.warning
@@ -143,7 +143,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                                 ? 'Ask a supervisor to review declined payments.'
                                 : 'All synced payments went through.',
                           )
-                        : InsetContainer(
+                        : PosInsetContainer(
                             key: const ValueKey<String>('offline-queued-panel'),
                             hasBorder: true,
                             child: Text(
@@ -163,7 +163,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
             },
           ),
           const SizedBox(height: Spacing.md),
-          PrimaryButton(
+          PosPrimaryButton(
             key: const ValueKey<String>('offline-sync-now-btn'),
             label: widget.isOnline ? 'Sync Now' : 'Offline',
             onPressed: widget.isOnline && widget.queuedCount > 0 ? widget.onSyncNow : null,

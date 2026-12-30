@@ -6,19 +6,19 @@ void main(List<String> args) {
   final violations = <GateViolation>[];
 
   final compactFiles = <String>{
-    'lib/core/ui/primitives/filter_chip.dart',
-    'lib/core/ui/primitives/status_pill.dart',
-    'lib/core/ui/primitives/segmented_control.dart',
-    'lib/core/ui/primitives/primary_button.dart',
-    'lib/core/ui/primitives/secondary_button.dart',
-    'lib/core/ui/primitives/destructive_button.dart',
-    'lib/core/ui/primitives/ledger_table.dart',
-    'lib/features/pos_register/presentation/widgets/product_tile.dart',
+    'lib/core/ui/primitives/pos_filter_chip.dart',
+    'lib/core/ui/primitives/pos_status_pill.dart',
+    'lib/core/ui/primitives/pos_segmented_control.dart',
+    'lib/core/ui/primitives/pos_primary_button.dart',
+    'lib/core/ui/primitives/pos_secondary_button.dart',
+    'lib/core/ui/primitives/pos_destructive_button.dart',
+    'lib/core/ui/primitives/pos_ledger_table.dart',
+    'lib/features/register/presentation/widgets/product_tile.dart',
   };
   final buttonFiles = <String>{
-    'lib/core/ui/primitives/primary_button.dart',
-    'lib/core/ui/primitives/secondary_button.dart',
-    'lib/core/ui/primitives/destructive_button.dart',
+    'lib/core/ui/primitives/pos_primary_button.dart',
+    'lib/core/ui/primitives/pos_secondary_button.dart',
+    'lib/core/ui/primitives/pos_destructive_button.dart',
   };
 
   final displayRx = RegExp(r'\bPosTypography\.(displayLg|displayLgMobile)\b');
@@ -65,7 +65,7 @@ void main(List<String> args) {
       }
     }
 
-    if (rel != 'lib/core/ui/primitives/settings_group.dart') {
+    if (rel != 'lib/core/ui/primitives/pos_settings_group.dart') {
       for (final m in overlineRx.allMatches(clean)) {
         violations.add(
           GateViolation(
@@ -73,7 +73,7 @@ void main(List<String> args) {
             file: rel,
             line: lineNumberAtOffset(clean, m.start),
             message:
-                'PosTypography.overline (11px) is restricted to SettingsGroup section headers.',
+                'PosTypography.overline (11px) is restricted to PosSettingsGroup section headers.',
           ),
         );
       }

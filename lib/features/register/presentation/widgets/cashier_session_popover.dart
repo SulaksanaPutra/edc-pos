@@ -2,14 +2,14 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/anchored_popover.dart';
-import 'package:pos/core/ui/primitives/count_badge.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/features/pos_register/application/staging_chaos_tap_detector.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/features/register/application/staging_chaos_tap_detector.dart';
 
 part 'cashier_session_action_tile.dart';
 
@@ -97,7 +97,7 @@ class CashierSessionPopover extends StatelessWidget {
     final showChaosEntry = !kReleaseMode && enableChaosEntry && chaosCallback != null;
     final roleDisplay = _formattedRole;
 
-    return AnchoredPopover(
+    return PosAnchoredPopover(
       anchorRect: anchorRect,
       title: 'Cashier Session',
       onClose: onClose,
@@ -105,7 +105,7 @@ class CashierSessionPopover extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          InsetContainer(
+          PosInsetContainer(
             hasBorder: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,7 +165,7 @@ class CashierSessionPopover extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: Spacing.xs),
-                    CurrencyText(
+                    PosCurrencyText(
                       key: const ValueKey<String>('cashier-opening-float'),
                       amountMinor: openingFloatMinor,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
@@ -176,7 +176,7 @@ class CashierSessionPopover extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Spacing.sm),
-          SmoothStepSwitcher(
+          PosSmoothStepSwitcher(
             animateSize: false,
             slide: false,
             child: exitGuestCallback != null

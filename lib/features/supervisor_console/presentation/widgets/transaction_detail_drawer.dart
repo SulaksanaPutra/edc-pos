@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 
 class TransactionDetailDrawer extends StatelessWidget {
@@ -111,7 +111,7 @@ class TransactionDetailDrawer extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Spacing.sm),
-        StatusPill(label: statusLabel, tone: _statusTone, showDot: false),
+        PosStatusPill(label: statusLabel, tone: _statusTone, showDot: false),
       ],
     );
 
@@ -121,10 +121,10 @@ class TransactionDetailDrawer extends StatelessWidget {
         if (isEmbeddedInDrawer)
           summaryHeader
         else
-          SurfaceCard(padding: const EdgeInsets.all(Spacing.xl), child: summaryHeader),
+          PosSurfaceCard(padding: const EdgeInsets.all(Spacing.xl), child: summaryHeader),
         if (hasRefundActivity) ...<Widget>[
           const SizedBox(height: Spacing.md),
-          InsetContainer(
+          PosInsetContainer(
             tone: InsetContainerTone.warning,
             padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
             child: Row(
@@ -150,7 +150,7 @@ class TransactionDetailDrawer extends StatelessWidget {
           ),
         ],
         const SizedBox(height: Spacing.lg),
-        InsetContainer(
+        PosInsetContainer(
           hasBorder: true,
           padding: const EdgeInsets.all(Spacing.lg),
           child: Column(
@@ -164,7 +164,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                     style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                   ),
                   const SizedBox(width: Spacing.md),
-                  CurrencyText(
+                  PosCurrencyText(
                     amountMinor: originalMinor,
                     style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
                   ),
@@ -182,7 +182,7 @@ class TransactionDetailDrawer extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Spacing.md),
-        SurfaceCard(
+        PosSurfaceCard(
           padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
           child: ExpansionTile(
             key: const ValueKey<String>('drawer-coa-disclosure'),
@@ -207,7 +207,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: Spacing.sm),
-                      CurrencyText(
+                      PosCurrencyText(
                         amountMinor: line.debitMinor > 0 ? line.debitMinor : line.creditMinor,
                         style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                       ),
@@ -218,7 +218,7 @@ class TransactionDetailDrawer extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Spacing.lg),
-        PrimaryButton(
+        PosPrimaryButton(
           key: const ValueKey<String>('drawer-reversal-cta'),
           label: batchOpen ? 'Void Transaction' : 'Issue Refund',
           onPressed: availableMinor > 0 ? onTriggerReversal : null,
@@ -290,7 +290,7 @@ class _RefundMetric extends StatelessWidget {
       children: <Widget>[
         Text(label, style: PosTypography.labelSm.copyWith(color: foregroundColor)),
         const SizedBox(height: Spacing.xxs),
-        CurrencyText(
+        PosCurrencyText(
           amountMinor: amountMinor,
           style: PosTypography.labelLg.copyWith(color: foregroundColor),
         ),

@@ -44,7 +44,7 @@ void main(List<String> args) {
             line: lineNumberAtOffset(noComments, m.start),
             message:
                 'Hardcoded formatted price literal "${m.group(0)}" found in widget. '
-                'Render dynamic prices via CurrencyText(amountMinor: ...) or IdrFormatter.format(...).',
+                'Render dynamic prices via PosCurrencyText(amountMinor: ...) or IdrFormatter.format(...).',
           ),
         );
       }

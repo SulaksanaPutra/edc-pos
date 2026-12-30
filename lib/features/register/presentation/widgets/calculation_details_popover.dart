@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/anchored_popover.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/ledger_table.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_ledger_table.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/enums/account_code.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 
 class CalculationDetailsPopover extends StatefulWidget {
   const CalculationDetailsPopover({super.key});
@@ -19,7 +19,7 @@ class CalculationDetailsPopover extends StatefulWidget {
     required Rect anchorRect,
     required CartBloc cartBloc,
   }) {
-    return AnchoredPopover.show<void>(
+    return PosAnchoredPopover.show<void>(
       context: context,
       anchorRect: anchorRect,
       title: 'Calculation Details',
@@ -115,7 +115,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              InsetContainer(
+              PosInsetContainer(
                 hasBorder: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,7 +144,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                       ),
                       if (expanded) ...<Widget>[
                         const SizedBox(height: Spacing.xs),
-                        DoubleEntryLedgerTable(
+                        PosDoubleEntryLedgerTable(
                           key: const ValueKey<String>('calc-details-coa-table'),
                           entries: previewRows,
                         ),
@@ -185,7 +185,7 @@ class _CalcRow extends StatelessWidget {
           child: Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurface)),
         ),
         const SizedBox(width: Spacing.sm),
-        CurrencyText(
+        PosCurrencyText(
           amountMinor: signedAmount,
           showPlusSign: showSign,
           style: PosTypography.monoSm.copyWith(color: PosColors.onSurface),

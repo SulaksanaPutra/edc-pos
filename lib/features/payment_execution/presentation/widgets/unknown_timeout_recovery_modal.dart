@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 
 class UnknownTimeoutRecoveryModal extends StatelessWidget {
   const UnknownTimeoutRecoveryModal({
@@ -39,7 +39,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
 
     return PopScope(
       canPop: false,
-      child: ModalSheet(
+      child: PosModalSheet(
         maxWidth: 480,
         isBlocking: true,
         title: 'Payment Status Unknown',
@@ -50,13 +50,13 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
             Semantics(
               key: const ValueKey<String>('timeout-do-not-recharge-callout'),
               liveRegion: true,
-              child: InsetContainer(
+              child: PosInsetContainer(
                 hasBorder: true,
                 tone: InsetContainerTone.warning,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const IconBadge(
+                    const PosIconBadge(
                       icon: LucideIcons.hourglass,
                       tone: IconBadgeTone.warningSoft,
                       size: IconBadgeSize.xl,
@@ -94,7 +94,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
               style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
             ),
             const SizedBox(height: Spacing.md),
-            InsetContainer(
+            PosInsetContainer(
               hasBorder: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,7 +115,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: Spacing.xs),
-                      CurrencyText(
+                      PosCurrencyText(
                         amountMinor: amountMinor,
                         style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                       ),
@@ -125,7 +125,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Spacing.md),
-            SecondaryButton(
+            PosSecondaryButton(
               key: const ValueKey<String>('timeout-force-reversal-btn'),
               label: 'Cancel & Check Reversal',
               onPressed: canForceReversalInquiry ? onForceReversalInquiry : null,

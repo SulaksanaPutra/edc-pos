@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_icon_button.dart';
-import 'package:pos/core/ui/primitives/qty_stepper.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
+import 'package:pos/core/ui/primitives/pos_qty_stepper.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 
 class CartLineRow extends StatefulWidget {
   const CartLineRow({
@@ -61,7 +61,7 @@ class _CartLineRowState extends State<CartLineRow> {
                   style: PosTypography.labelLg,
                 ),
                 const SizedBox(height: Spacing.xs),
-                CurrencyText(
+                PosCurrencyText(
                   amountMinor: lineItem.unitPriceMinor,
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                   maxLines: 1,
@@ -71,7 +71,7 @@ class _CartLineRowState extends State<CartLineRow> {
             ),
           ),
           const SizedBox(width: Spacing.sm),
-          QtyStepper(
+          PosQtyStepper(
             key: ValueKey<String>('cart-qty-stepper-${lineItem.id}'),
             quantity: lineItem.quantity,
             itemName: lineItem.name,
@@ -86,7 +86,7 @@ class _CartLineRowState extends State<CartLineRow> {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: CurrencyText(
+                child: PosCurrencyText(
                   amountMinor: lineItem.lineTotalMinor,
                   textAlign: TextAlign.end,
                   style: PosTypography.labelLg,

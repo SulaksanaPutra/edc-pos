@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/core/ui/overlays/anchored_popover.dart';
-import 'package:pos/features/pos_register/application/staging_chaos_tap_detector.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
+import 'package:pos/features/register/application/staging_chaos_tap_detector.dart';
+import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
 
 final class _SteppableClock implements DualClock {
   int _mono = 1000;
@@ -191,7 +191,7 @@ void main() {
                   padding: const EdgeInsets.all(16),
                   child: TextButton(
                     onPressed: () {
-                      AnchoredPopover.present<void>(
+                      PosAnchoredPopover.present<void>(
                         context: context,
                         closeSemanticLabel: 'Close session menu',
                         builder: (dialogContext) => CashierSessionPopover(

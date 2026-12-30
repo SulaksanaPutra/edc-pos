@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/ios_switch.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_ios_switch.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
 class StagingChaosCockpit extends StatelessWidget {
   const StagingChaosCockpit({
@@ -73,7 +73,7 @@ class StagingChaosCockpit extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const CalloutBanner(
+          const PosCalloutBanner(
             key: ValueKey<String>('chaos-staging-guard-banner'),
             tone: CalloutTone.warning,
             title: 'STAGING / CHAOS MODE ONLY · DISABLED IN PRODUCTION',
@@ -84,18 +84,18 @@ class StagingChaosCockpit extends StatelessWidget {
             spacing: Spacing.sm,
             runSpacing: Spacing.sm,
             children: <Widget>[
-              SecondaryButton(
+              PosSecondaryButton(
                 key: const ValueKey<String>('chaos-back-register-btn'),
                 label: 'Register',
                 leadingIcon: LucideIcons.arrowLeft,
                 onPressed: onBackToRegister,
               ),
-              SecondaryButton(
+              PosSecondaryButton(
                 key: const ValueKey<String>('chaos-clear-all-btn'),
                 label: 'Clear All Faults',
                 onPressed: onClearAllFaults,
               ),
-              SecondaryButton(
+              PosSecondaryButton(
                 key: const ValueKey<String>('chaos-reset-db-btn'),
                 label: 'Reset Sandbox DB',
                 onPressed: onResetSandboxDb,
@@ -103,7 +103,7 @@ class StagingChaosCockpit extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Spacing.md),
-          SurfaceCard(
+          PosSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -139,7 +139,7 @@ class StagingChaosCockpit extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: Spacing.sm),
-                        IosSwitch(
+                        PosIosSwitch(
                           key: ValueKey<String>('chaos-toggle-$fault'),
                           value: armedFaults.contains(fault),
                           tone: SwitchTone.warning,
@@ -153,7 +153,7 @@ class StagingChaosCockpit extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Spacing.md),
-          InsetContainer(
+          PosInsetContainer(
             hasBorder: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

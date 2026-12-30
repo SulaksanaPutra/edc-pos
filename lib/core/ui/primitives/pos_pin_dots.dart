@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
-class PinDots extends StatefulWidget {
-  const PinDots({
+class PosPinDots extends StatefulWidget {
+  const PosPinDots({
     required this.enteredLength,
     this.hasError = false,
     this.errorMessage,
@@ -30,10 +30,10 @@ class PinDots extends StatefulWidget {
   final String semanticContext;
 
   @override
-  State<PinDots> createState() => _PinDotsState();
+  State<PosPinDots> createState() => _PinDotsState();
 }
 
-class _PinDotsState extends State<PinDots> {
+class _PinDotsState extends State<PosPinDots> {
   @override
   void initState() {
     super.initState();
@@ -43,7 +43,7 @@ class _PinDotsState extends State<PinDots> {
   }
 
   @override
-  void didUpdateWidget(covariant PinDots oldWidget) {
+  void didUpdateWidget(covariant PosPinDots oldWidget) {
     super.didUpdateWidget(oldWidget);
     final triggeredError =
         widget.hasError && (!oldWidget.hasError || oldWidget.shakeKey != widget.shakeKey);
@@ -54,7 +54,7 @@ class _PinDotsState extends State<PinDots> {
 
   @override
   Widget build(BuildContext context) {
-    final clampedLength = widget.enteredLength.clamp(0, PinDots.pinLength);
+    final clampedLength = widget.enteredLength.clamp(0, PosPinDots.pinLength);
     final caption = widget.errorMessage;
     final hasError = widget.hasError;
 
@@ -62,7 +62,7 @@ class _PinDotsState extends State<PinDots> {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        for (var i = 0; i < PinDots.pinLength; i++) ...<Widget>[
+        for (var i = 0; i < PosPinDots.pinLength; i++) ...<Widget>[
           if (i > 0) const SizedBox(width: Spacing.lg),
           _PinDot(isFilled: i < clampedLength, hasError: hasError),
         ],
@@ -72,10 +72,10 @@ class _PinDotsState extends State<PinDots> {
     final animatedDots = TweenAnimationBuilder<double>(
       key: ValueKey<int>(hasError ? widget.shakeKey : -1),
       tween: Tween<double>(begin: 0, end: hasError ? 1 : 0),
-      duration: hasError ? PinDots._shakeDuration : Duration.zero,
+      duration: hasError ? PosPinDots._shakeDuration : Duration.zero,
       builder: (BuildContext context, double value, Widget? child) {
         final offsetX = hasError
-            ? math.sin(value * math.pi * 6) * PinDots._shakeAmplitude * (1 - value)
+            ? math.sin(value * math.pi * 6) * PosPinDots._shakeAmplitude * (1 - value)
             : 0.0;
         return Transform.translate(offset: Offset(offsetX, 0), child: child);
       },
@@ -86,7 +86,7 @@ class _PinDotsState extends State<PinDots> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Semantics(
-          label: '${widget.semanticContext}: $clampedLength of ${PinDots.pinLength} digits entered',
+          label: '${widget.semanticContext}: $clampedLength of ${PosPinDots.pinLength} digits entered',
           child: ExcludeSemantics(child: animatedDots),
         ),
         if (caption != null && caption.isNotEmpty) ...<Widget>[
@@ -119,14 +119,14 @@ class _PinDot extends StatelessWidget {
     return AnimatedContainer(
       duration: Motion.stateChange,
       curve: Motion.stateChangeCurve,
-      width: PinDots._dotSize,
-      height: PinDots._dotSize,
+      width: PosPinDots._dotSize,
+      height: PosPinDots._dotSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: isFilled ? activeColor : Colors.transparent,
         border: Border.all(
           color: isFilled ? activeColor : hollowBorderColor,
-          width: PinDots._dotBorderWidth,
+          width: PosPinDots._dotBorderWidth,
         ),
       ),
     );

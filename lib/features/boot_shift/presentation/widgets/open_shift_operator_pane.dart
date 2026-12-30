@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_icon_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
@@ -35,7 +35,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
     final selected = state.selectedOperator;
     final errorText = state.errorMessage;
 
-    return SurfaceCard(
+    return PosSurfaceCard(
       padding: const EdgeInsets.all(Spacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,13 +93,13 @@ class OpenShiftOperatorPane extends StatelessWidget {
           ),
           if (errorText != null) ...<Widget>[
             const SizedBox(height: Spacing.lg),
-            CalloutBanner(tone: CalloutTone.critical, title: errorText, isLiveRegion: true),
+            PosCalloutBanner(tone: CalloutTone.critical, title: errorText, isLiveRegion: true),
           ],
           if (onGuestSelfCheckout case final VoidCallback onGuest) ...<Widget>[
             const SizedBox(height: Spacing.lg),
             const Divider(height: 1, color: PosColors.outlineVariant),
             const SizedBox(height: Spacing.md),
-            SecondaryButton(
+            PosSecondaryButton(
               key: const ValueKey<String>('guest-self-checkout-cta'),
               label: 'Continue as Guest',
               isExpanded: true,

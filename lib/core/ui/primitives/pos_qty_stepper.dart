@@ -3,8 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
-class QtyStepper extends StatelessWidget {
-  const QtyStepper({
+class PosQtyStepper extends StatelessWidget {
+  const PosQtyStepper({
     required this.quantity,
     required this.itemName,
     super.key,

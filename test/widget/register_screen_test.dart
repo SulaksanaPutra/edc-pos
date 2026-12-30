@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
@@ -20,10 +20,10 @@ import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/value_objects/money.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -180,7 +180,7 @@ void main() {
           value: catalogBloc,
           child: BlocProvider<CartBloc>.value(
             value: cartBloc,
-            child: PosRegisterScreen(
+            child: RegisterScreen(
               storeName: 'POS Coffee',
               registerLabel: 'Reg 01',
               cashierShortName: 'Ayu',
@@ -195,7 +195,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pumpAndSettle();
 
-    final headerPills = tester.widgetList<StatusPill>(find.byType(StatusPill)).toList();
+    final headerPills = tester.widgetList<PosStatusPill>(find.byType(PosStatusPill)).toList();
     expect(headerPills, isEmpty);
 
     expect(find.text('Single Origin Espresso'), findsOneWidget);
@@ -255,7 +255,7 @@ void main() {
           value: catalogBloc,
           child: BlocProvider<CartBloc>.value(
             value: cartBloc,
-            child: PosRegisterScreen(
+            child: RegisterScreen(
               storeName: 'POS Coffee',
               registerLabel: 'Reg 01',
               cashierShortName: 'Ayu',

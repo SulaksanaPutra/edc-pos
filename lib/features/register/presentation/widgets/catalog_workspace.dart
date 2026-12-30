@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/primitives/empty_state.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/search_field.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/segmented_control.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/primitives/pos_empty_state.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_search_field.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/features/pos_register/application/register_workspace_mode.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
-import 'package:pos/features/pos_register/presentation/widgets/product_tile.dart';
+import 'package:pos/features/register/application/register_workspace_mode.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
+import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 
-class PosCatalogWorkspace extends StatefulWidget {
-  const PosCatalogWorkspace({
+class CatalogWorkspace extends StatefulWidget {
+  const CatalogWorkspace({
     required this.mode,
     required this.onModeChanged,
     required this.onProductSelected,
@@ -40,10 +40,10 @@ class PosCatalogWorkspace extends StatefulWidget {
   final Widget? keypadChild;
 
   @override
-  State<PosCatalogWorkspace> createState() => _PosCatalogWorkspaceState();
+  State<CatalogWorkspace> createState() => _PosCatalogWorkspaceState();
 }
 
-class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
+class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -59,7 +59,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final catalogBloc = context.read<CatalogBloc>();
 
     return Column(
@@ -68,7 +68,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
         Row(
           children: <Widget>[
             Expanded(
-              child: SearchField(
+              child: PosSearchField(
                 key: const ValueKey<String>('pos-catalog-search'),
                 controller: _searchController,
                 hintText: widget.searchHint,
@@ -79,7 +79,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
             ),
             if (widget.onOpenBookingLookup != null) ...<Widget>[
               const SizedBox(width: Spacing.sm),
-              SecondaryButton(
+              PosSecondaryButton(
                 key: const ValueKey<String>('pos-booking-lookup-btn'),
                 label: 'Booking',
                 leadingIcon: LucideIcons.qrCode,
@@ -90,7 +90,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
               const SizedBox(width: Spacing.md),
               SizedBox(
                 width: 240,
-                child: SegmentedControl<RegisterWorkspaceMode>(
+                child: PosSegmentedControl<RegisterWorkspaceMode>(
                   key: const ValueKey<String>('pos-workspace-mode-switch'),
                   selectedValue: widget.mode,
                   size: SegmentedSize.cashier,
@@ -112,7 +112,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
         ),
         if (!isTablet && widget.canUseCustomKeypad) ...<Widget>[
           const SizedBox(height: Spacing.sm),
-          SegmentedControl<RegisterWorkspaceMode>(
+          PosSegmentedControl<RegisterWorkspaceMode>(
             key: const ValueKey<String>('pos-workspace-mode-switch'),
             selectedValue: widget.mode,
             size: SegmentedSize.cashier,
@@ -178,7 +178,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                     ],
                     Expanded(
                       child: state.filteredItems.isEmpty
-                          ? EmptyState(
+                          ? PosEmptyState(
                               icon: LucideIcons.searchX,
                               title: state.searchQuery.trim().isNotEmpty
                                   ? 'No matching items found'
@@ -187,7 +187,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                                   ? 'Try another name or SKU, or clear the search filter.'
                                   : 'Check catalog synchronization in System Diagnostics.',
                               action: state.searchQuery.trim().isNotEmpty
-                                  ? SecondaryButton(
+                                  ? PosSecondaryButton(
                                       key: const ValueKey<String>('pos-clear-search-btn'),
                                       label: 'Clear Search',
                                       onPressed: () => _clearSearch(catalogBloc),

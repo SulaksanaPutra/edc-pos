@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/press_scale.dart';
+import 'package:pos/core/ui/primitives/pos_press_scale.dart';
 
 class PosPressable extends StatelessWidget {
   const PosPressable({
@@ -33,7 +33,7 @@ class PosPressable extends StatelessWidget {
       ),
     );
     final content = enableScale
-        ? PressScale(enabled: isEnabled, child: interactive)
+        ? PosPressScale(enabled: isEnabled, child: interactive)
         : interactive;
     if (semanticLabel != null) {
       return Semantics(button: true, label: semanticLabel, child: content);

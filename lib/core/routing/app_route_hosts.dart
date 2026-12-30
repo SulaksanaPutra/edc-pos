@@ -9,18 +9,18 @@ import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/core/ui/overlays/anchored_popover.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 import 'package:pos/core/ui/overlays/pos_toast.dart';
-import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/destructive_button.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_destructive_button.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -76,27 +76,27 @@ import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris
 import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/saga_stepper.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
-import 'package:pos/features/pos_register/application/cart_order_builder.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
-import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
-import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
-import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
-import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
-import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/receipt_offline/presentation/bloc/receipt_host_bloc.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/register/application/cart_order_builder.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_bloc.dart';
+import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
+import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
+import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.dart';
+import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/register/presentation/widgets/hold_order_modal.dart';
+import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
+import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
@@ -407,7 +407,7 @@ Future<void> _confirmAndHardRepopulateSqlite(
   if (!locator.isRegistered<MasterDataSyncPort>()) {
     return;
   }
-  final confirmed = await ModalSheet.show<bool>(
+  final confirmed = await PosModalSheet.show<bool>(
     context: context,
     title: 'Hard Repopulate SQLite',
     maxWidth: 460,
@@ -424,14 +424,14 @@ Future<void> _confirmAndHardRepopulateSqlite(
         Row(
           children: <Widget>[
             Expanded(
-              child: SecondaryButton(
+              child: PosSecondaryButton(
                 label: 'Cancel',
                 onPressed: () => Navigator.of(context).pop(false),
               ),
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: DestructiveButton(
+              child: PosDestructiveButton(
                 label: 'Hard Repopulate',
                 onPressed: () => Navigator.of(context).pop(true),
               ),
@@ -867,7 +867,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         : null;
     final session = widget.coordinator.activeSelfCheckoutSession;
 
-    await ModalSheet.present<void>(
+    await PosModalSheet.present<void>(
       context: context,
       builder: (dialogContext) => SelfCheckoutAssistanceModal(
         initialRequested: session?.assistanceRequested ?? false,
@@ -916,7 +916,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return;
     }
 
-    final authorized = await ModalSheet.present<bool>(
+    final authorized = await PosModalSheet.present<bool>(
       context: context,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
@@ -964,7 +964,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final uptime = _formatUptime(clock.monotonicMs - openedMs);
 
     try {
-      await AnchoredPopover.present<void>(
+      await PosAnchoredPopover.present<void>(
         context: context,
         closeSemanticLabel: 'Close session menu',
         builder: (dialogContext) => CashierSessionPopover(
@@ -1117,7 +1117,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return;
     }
 
-    final authorized = await ModalSheet.present<bool>(
+    final authorized = await PosModalSheet.present<bool>(
       context: context,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
@@ -1193,7 +1193,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       child: Builder(
         builder: (innerContext) {
           final isGuest = widget.coordinator.isGuestSelfCheckout;
-          return PosRegisterScreen(
+          return RegisterScreen(
             accessMode: widget.coordinator.accessMode,
             storeName: _storeName,
             registerLabel: isGuest ? 'Self-Checkout' : _registerLabel,
@@ -1211,7 +1211,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 : null,
             onExceptionTap: () => unawaited(_openSupervisorWithRbac(innerContext)),
             onOfflineQueueTap: () => unawaited(
-              ModalSheet.present<void>(
+              PosModalSheet.present<void>(
                 context: innerContext,
                 builder: (dialogContext) => OfflineQueueModal(
                   queuedCount: _offlineCount,
@@ -1614,7 +1614,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
               return Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 540),
-                  child: SurfaceCard(
+                  child: PosSurfaceCard(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1634,7 +1634,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                             ),
                           )
                         else ...<Widget>[
-                          CalloutBanner(
+                          PosCalloutBanner(
                             key: const ValueKey<String>('split-saga-error-banner'),
                             tone: CalloutTone.warning,
                             title: 'Split Payment Leg Failed',
@@ -1642,14 +1642,14 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                             isLiveRegion: true,
                           ),
                           const SizedBox(height: Spacing.md),
-                          PrimaryButton(
+                          PosPrimaryButton(
                             key: const ValueKey<String>('split-saga-retry-btn'),
                             label: 'Retry Split Execution',
                             onPressed: () =>
                                 context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
                           ),
                           const SizedBox(height: Spacing.sm),
-                          SecondaryButton(
+                          PosSecondaryButton(
                             key: const ValueKey<String>('split-saga-cancel-btn'),
                             label: 'Back to Register',
                             onPressed: () => context.go(Routes.register),
@@ -1823,7 +1823,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     final railLabel = widget.coordinator.lastRailLabel ?? 'Cash';
     final port = widget.locator<DigitalReceiptPort>();
 
-    final sent = await ModalSheet.show<DigitalReceiptSent>(
+    final sent = await PosModalSheet.show<DigitalReceiptSent>(
       context: context,
       title: 'Send via ${channel.label}',
       maxWidth: 440,
@@ -1943,7 +1943,7 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
     final refundedMinor = isVoided ? entry.amountMinor : 0;
     final availableMinor = entry.amountMinor - refundedMinor;
 
-    await SlideOverDrawer.show<void>(
+    await PosSlideOverDrawer.show<void>(
       context: context,
       title: 'Transaction Details',
       child: TransactionDetailDrawer(
@@ -2205,7 +2205,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
         ),
         if (_isPhoneChannel) ...<Widget>[
           const SizedBox(height: Spacing.md),
-          NumericKeypad(
+          PosNumericKeypad(
             mode: KeypadMode.phoneGrid,
             spacing: Spacing.sm,
             enabled: !_isSending,
@@ -2217,14 +2217,14 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
         Row(
           children: <Widget>[
             Expanded(
-              child: SecondaryButton(
+              child: PosSecondaryButton(
                 label: 'Cancel',
                 onPressed: _isSending ? null : () => Navigator.of(context).pop(),
               ),
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
-              child: PrimaryButton(
+              child: PosPrimaryButton(
                 key: const ValueKey<String>('digital-receipt-send-btn'),
                 label: _isSending ? 'Sending...' : 'Send Receipt',
                 isEnabled: !_isSending,

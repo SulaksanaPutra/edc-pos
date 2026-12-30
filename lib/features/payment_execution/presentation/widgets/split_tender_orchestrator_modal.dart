@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_icon_button.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
@@ -58,9 +58,9 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               !(state.railAvailability[TenderType.edcCard]?.isAvailable ?? true),
         );
         final canLockSplit = state.legs.length >= 2 && state.canLock;
-        final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+        final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
 
-        final totalsSummary = InsetContainer(
+        final totalsSummary = PosInsetContainer(
           hasBorder: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,7 +70,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               const SizedBox(height: Spacing.xs),
-              CurrencyText(
+              PosCurrencyText(
                 key: const ValueKey<String>('split-remaining-amount'),
                 amountMinor: state.remainingToAllocateMinor,
                 style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
@@ -87,7 +87,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: Spacing.xs),
-                  CurrencyText(
+                  PosCurrencyText(
                     amountMinor: state.orderTotalMinor,
                     style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                   ),
@@ -106,7 +106,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: Spacing.xs),
-                    CurrencyText(
+                    PosCurrencyText(
                       amountMinor: state.cashRoundingMinor,
                       showPlusSign: true,
                       style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
@@ -119,7 +119,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
         );
 
         final edcOfflineBanner = hasUnavailableEdcLeg
-            ? const CalloutBanner(
+            ? const PosCalloutBanner(
                 key: ValueKey<String>('split-edc-offline-guard'),
                 tone: CalloutTone.warning,
                 title: 'EDC Terminal Disconnected',
@@ -145,7 +145,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.xs),
             if (state.legs.isEmpty)
-              InsetContainer(
+              PosInsetContainer(
                 hasBorder: true,
                 child: Text(
                   'No payments added yet.',
@@ -169,14 +169,14 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               ],
               if (state.legs.length >= 2) ...<Widget>[
                 const SizedBox(height: Spacing.sm),
-                SecondaryButton(
+                PosSecondaryButton(
                   key: const ValueKey<String>('split-evenly-btn'),
                   label: 'Split Evenly',
                   onPressed: () => bloc.add(const SplitEvenlyRequested()),
                 ),
               ],
               const SizedBox(height: Spacing.md),
-              PrimaryButton(
+              PosPrimaryButton(
                 key: const ValueKey<String>('split-lock-and-pay-btn'),
                 label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
                 isEnabled: canLockSplit,
@@ -189,11 +189,11 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
           ],
         );
 
-        return ModalSheet(
+        return PosModalSheet(
           maxWidth: 820,
           title: 'Split Payment',
           onClose: onClose,
-          child: SmoothStepSwitcher(
+          child: PosSmoothStepSwitcher(
             slide: false,
             child: isTablet
                 ? Row(

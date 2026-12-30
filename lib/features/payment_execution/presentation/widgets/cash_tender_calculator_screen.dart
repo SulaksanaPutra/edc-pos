@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
@@ -92,7 +92,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
+        final isTablet = PosResponsiveScaffold.isTabletWidth(constraints.maxWidth);
 
         return Center(
           child: ConstrainedBox(
@@ -119,7 +119,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                             ),
                           ),
                           if (_roundingDeltaMinor != 0)
-                            StatusPill(
+                            PosStatusPill(
                               key: const ValueKey<String>('cash-rounding-delta-pill'),
                               label: _roundingDeltaMinor > 0
                                   ? 'Rounding +$_roundingDeltaMinor'
@@ -129,7 +129,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                         ],
                       ),
                       const SizedBox(height: Spacing.xs),
-                      CurrencyText(
+                      PosCurrencyText(
                         key: const ValueKey<String>('cash-payable-amount'),
                         amountMinor: _payableMinor,
                         style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
@@ -152,13 +152,13 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                     ],
                   );
 
-                  final keypad = NumericKeypad(
+                  final keypad = PosNumericKeypad(
                     mode: KeypadMode.currencyGrid,
                     spacing: Spacing.sm,
                     onDigitPressed: _appendDigits,
                     onBackspace: _backspace,
                   );
-                  final readout = InsetContainer(
+                  final readout = PosInsetContainer(
                     hasBorder: true,
                     child: Column(
                       children: <Widget>[
@@ -172,7 +172,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            CurrencyText(
+                            PosCurrencyText(
                               key: const ValueKey<String>('cash-tendered-amount'),
                               amountMinor: tendered,
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
@@ -190,7 +190,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            CurrencyText(
+                            PosCurrencyText(
                               key: const ValueKey<String>('cash-change-due-amount'),
                               amountMinor: change > 0 ? change : 0,
                               style: PosTypography.titleMd.copyWith(
@@ -203,7 +203,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                     ),
                   );
 
-                  final completeBtn = PrimaryButton(
+                  final completeBtn = PosPrimaryButton(
                     key: const ValueKey<String>('cash-complete-btn'),
                     label: 'Complete Cash Payment',
                     onPressed: canPay ? _submit : null,
@@ -211,7 +211,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
 
                   final backBtn = widget.onBack == null
                       ? null
-                      : SecondaryButton(
+                      : PosSecondaryButton(
                           key: const ValueKey<String>('cash-back-btn'),
                           label: 'Back',
                           onPressed: widget.onBack,
@@ -223,7 +223,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                       children: <Widget>[
                         Expanded(
                           flex: 5,
-                          child: SurfaceCard(
+                          child: PosSurfaceCard(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisSize: MainAxisSize.min,
@@ -242,7 +242,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                         const SizedBox(width: Spacing.lg),
                         Expanded(
                           flex: 5,
-                          child: SurfaceCard(
+                          child: PosSurfaceCard(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisSize: MainAxisSize.min,
@@ -258,7 +258,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                     );
                   }
 
-                  return SurfaceCard(
+                  return PosSurfaceCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,

@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
-import 'package:pos/core/ui/primitives/press_scale.dart';
+import 'package:pos/core/ui/primitives/pos_press_scale.dart';
 
 enum KeypadMode { pinCircular, currencyGrid, phoneGrid }
 
-class NumericKeypad extends StatelessWidget {
-  const NumericKeypad({
+class PosNumericKeypad extends StatelessWidget {
+  const PosNumericKeypad({
     required this.onDigitPressed,
     required this.onBackspace,
     this.mode = KeypadMode.pinCircular,
@@ -185,7 +185,7 @@ class _DigitKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCircular = mode == KeypadMode.pinCircular;
-    final keyHeight = isCircular ? NumericKeypad.pinKeyHeight : NumericKeypad.currencyKeyHeight;
+    final keyHeight = isCircular ? PosNumericKeypad.pinKeyHeight : PosNumericKeypad.currencyKeyHeight;
     final textStyle = label.length > 1
         ? PosTypography.labelLg.copyWith(fontFeatures: PosTypography.tabularFeatures)
         : PosTypography.headlineMd.copyWith(fontFeatures: PosTypography.tabularFeatures);
@@ -222,7 +222,7 @@ class _ActionKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCircular = mode == KeypadMode.pinCircular;
-    final keyHeight = isCircular ? NumericKeypad.pinKeyHeight : NumericKeypad.currencyKeyHeight;
+    final keyHeight = isCircular ? PosNumericKeypad.pinKeyHeight : PosNumericKeypad.currencyKeyHeight;
 
     final Widget content;
     if (icon != null) {
@@ -291,7 +291,7 @@ class _KeypadKeyShell extends StatelessWidget {
           child: SizedBox(
             width: isCircular ? height : double.infinity,
             height: height,
-            child: PressScale(
+            child: PosPressScale(
               enabled: enabled && onTap != null,
               child: Material(
                 color: backgroundColor,

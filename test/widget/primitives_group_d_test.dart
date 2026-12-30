@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/pin_dots.dart';
-import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_settings_group.dart';
 
 void main() {
   Widget wrap(Widget child) {
@@ -19,14 +19,14 @@ void main() {
     );
   }
 
-  group('NumericKeypad', () {
+  group('PosNumericKeypad', () {
     test('buildDigitOrder is deterministic and shuffles with seed', () {
-      final standard = NumericKeypad.buildDigitOrder();
+      final standard = PosNumericKeypad.buildDigitOrder();
       expect(standard, <String>['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
 
-      final firstRun = NumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
-      final secondRun = NumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
-      final otherSeed = NumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 99);
+      final firstRun = PosNumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
+      final secondRun = PosNumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 42);
+      final otherSeed = PosNumericKeypad.buildDigitOrder(randomizeDigits: true, shuffleSeed: 99);
 
       expect(firstRun, equals(secondRun));
       expect(firstRun.toSet().length, 10);
@@ -43,7 +43,7 @@ void main() {
 
       await tester.pumpWidget(
         wrap(
-          NumericKeypad(
+          PosNumericKeypad(
             onDigitPressed: tapped.add,
             onClear: () => cleared++,
             onBackspace: () => backspaced++,
@@ -68,7 +68,7 @@ void main() {
       final tapped = <String>[];
       await tester.pumpWidget(
         wrap(
-          NumericKeypad(
+          PosNumericKeypad(
             mode: KeypadMode.currencyGrid,
             onDigitPressed: tapped.add,
             onBackspace: () {},
@@ -85,13 +85,13 @@ void main() {
     });
   });
 
-  group('PinDots, SettingsGroup, CalloutBanner', () {
-    testWidgets('PinDots announces count only and shows error caption', (
+  group('PosPinDots, PosSettingsGroup, PosCalloutBanner', () {
+    testWidgets('PosPinDots announces count only and shows error caption', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
         wrap(
-          const PinDots(
+          const PosPinDots(
             enteredLength: 4,
             hasError: true,
             errorMessage: 'Incorrect supervisor PIN',
@@ -105,11 +105,11 @@ void main() {
       expect(find.text('Incorrect supervisor PIN'), findsOneWidget);
     });
 
-    testWidgets('SettingsGroup renders header, rows, and footer', (WidgetTester tester) async {
+    testWidgets('PosSettingsGroup renders header, rows, and footer', (WidgetTester tester) async {
       var tapped = 0;
       await tester.pumpWidget(
         wrap(
-          SettingsGroup(
+          PosSettingsGroup(
             header: 'Terminal Hardware',
             footer: 'Managed via local HAL',
             children: <Widget>[
@@ -132,7 +132,7 @@ void main() {
       expect(tapped, 1);
     });
 
-    testWidgets('CalloutBanner renders all 4 semantic tones', (WidgetTester tester) async {
+    testWidgets('PosCalloutBanner renders all 4 semantic tones', (WidgetTester tester) async {
       await tester.pumpWidget(
         wrap(
           Column(
@@ -140,7 +140,7 @@ void main() {
               for (final tone in CalloutTone.values)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Spacing.sm),
-                  child: CalloutBanner(
+                  child: PosCalloutBanner(
                     tone: tone,
                     title: 'Alert ${tone.name}',
                     message: 'Details for ${tone.name}',

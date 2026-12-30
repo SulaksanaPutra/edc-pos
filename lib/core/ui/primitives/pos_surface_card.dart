@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class SurfaceCard extends StatelessWidget {
-  const SurfaceCard({
+class PosSurfaceCard extends StatelessWidget {
+  const PosSurfaceCard({
     required this.child,
     super.key,
     this.padding = const EdgeInsets.all(Spacing.lg),

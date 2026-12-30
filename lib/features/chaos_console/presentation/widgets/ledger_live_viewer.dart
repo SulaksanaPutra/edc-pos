@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
 
@@ -38,7 +38,7 @@ class LedgerLiveViewer extends StatelessWidget {
             spacing: Spacing.sm,
             runSpacing: Spacing.sm,
             children: <Widget>[
-              SecondaryButton(
+              PosSecondaryButton(
                 key: const ValueKey<String>('ledger-back-register-btn'),
                 label: 'Register',
                 leadingIcon: LucideIcons.arrowLeft,
@@ -51,7 +51,7 @@ class LedgerLiveViewer extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Spacing.md),
-          SurfaceCard(
+          PosSurfaceCard(
             child: rows.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(
@@ -81,8 +81,8 @@ class LedgerLiveViewer extends StatelessWidget {
                             cells: <DataCell>[
                               DataCell(Text('#${row.sequence}')),
                               DataCell(Text('${row.accountCode}-${row.accountName}')),
-                              DataCell(CurrencyText(amountMinor: row.debitMinor)),
-                              DataCell(CurrencyText(amountMinor: row.creditMinor)),
+                              DataCell(PosCurrencyText(amountMinor: row.debitMinor)),
+                              DataCell(PosCurrencyText(amountMinor: row.creditMinor)),
                               DataCell(Text(row.entryHashPrefix)),
                             ],
                           ),
@@ -91,7 +91,7 @@ class LedgerLiveViewer extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: Spacing.md),
-          CalloutBanner(
+          PosCalloutBanner(
             key: const ValueKey<String>('ledger-conservation-banner'),
             tone: balanced ? CalloutTone.success : CalloutTone.warning,
             title: balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',

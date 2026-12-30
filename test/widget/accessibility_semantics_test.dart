@@ -3,32 +3,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/layout/top_status_bar.dart';
-import 'package:pos/core/ui/overlays/anchored_popover.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/count_badge.dart';
-import 'package:pos/core/ui/primitives/countdown_badge.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/destructive_button.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/ios_switch.dart';
-import 'package:pos/core/ui/primitives/ledger_table.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/pin_dots.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/qr_canvas.dart';
-import 'package:pos/core/ui/primitives/qty_stepper.dart';
-import 'package:pos/core/ui/primitives/search_field.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/segmented_control.dart';
-import 'package:pos/core/ui/primitives/settings_group.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_countdown_badge.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_destructive_button.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_ios_switch.dart';
+import 'package:pos/core/ui/primitives/pos_ledger_table.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
+import 'package:pos/core/ui/primitives/pos_qty_stepper.dart';
+import 'package:pos/core/ui/primitives/pos_search_field.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
+import 'package:pos/core/ui/primitives/pos_settings_group.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
 const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
@@ -59,26 +59,26 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SurfaceCard(
+        PosSurfaceCard(
           semanticLabel: 'Order Summary Card',
           onTap: onAction,
-          child: const InsetContainer(hasBorder: true, child: CurrencyText(amountMinor: 150000)),
+          child: const PosInsetContainer(hasBorder: true, child: PosCurrencyText(amountMinor: 150000)),
         ),
         const SizedBox(height: Spacing.md),
-        PrimaryButton(label: 'Charge Order', onPressed: onAction),
+        PosPrimaryButton(label: 'Charge Order', onPressed: onAction),
         const SizedBox(height: Spacing.sm),
-        SecondaryButton(label: 'Hold Order', isExpanded: true, onPressed: onAction),
+        PosSecondaryButton(label: 'Hold Order', isExpanded: true, onPressed: onAction),
         const SizedBox(height: Spacing.sm),
-        DestructiveButton(label: 'Void Sale', isExpanded: true, onPressed: onAction),
+        PosDestructiveButton(label: 'Void Sale', isExpanded: true, onPressed: onAction),
         const SizedBox(height: Spacing.md),
         Wrap(
           spacing: Spacing.sm,
           runSpacing: Spacing.sm,
           children: [
-            const CountBadge(label: '3'),
-            const IconBadge(icon: LucideIcons.store, semanticLabel: 'POS Terminal'),
+            const PosCountBadge(label: '3'),
+            const PosIconBadge(icon: LucideIcons.store, semanticLabel: 'POS Terminal'),
             PosFilterChip(label: 'Coffee', selected: true, onSelected: (_) => onAction()),
-            StatusPill(
+            PosStatusPill(
               label: 'System Ready',
               tone: StatusTone.ready,
               showChevron: true,
@@ -87,7 +87,7 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
           ],
         ),
         const SizedBox(height: Spacing.md),
-        SegmentedControl<String>(
+        PosSegmentedControl<String>(
           size: SegmentedSize.cashier,
           selectedValue: 'none',
           onChanged: (_) => onAction(),
@@ -97,41 +97,41 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
           ],
         ),
         const SizedBox(height: Spacing.md),
-        IosSwitch(
+        PosIosSwitch(
           value: true,
           semanticLabel: 'Enable Printer Backup',
           onChanged: (_) => onAction(),
         ),
         const SizedBox(height: Spacing.md),
-        QtyStepper(quantity: 2, itemName: 'Latte', onDecrement: onAction, onIncrement: onAction),
+        PosQtyStepper(quantity: 2, itemName: 'Latte', onDecrement: onAction, onIncrement: onAction),
         const SizedBox(height: Spacing.md),
-        SearchField(onScanTap: onAction, onClear: onAction),
+        PosSearchField(onScanTap: onAction, onClear: onAction),
         const SizedBox(height: Spacing.md),
-        const CalloutBanner(
+        const PosCalloutBanner(
           tone: CalloutTone.warning,
           title: 'Printer Paper Low',
           message: 'Switch to backup printer before next shift.',
         ),
         const SizedBox(height: Spacing.md),
-        const PinDots(enteredLength: 3),
+        const PosPinDots(enteredLength: 3),
         const SizedBox(height: Spacing.md),
-        NumericKeypad(onDigitPressed: (_) => onAction(), onBackspace: onAction),
+        PosNumericKeypad(onDigitPressed: (_) => onAction(), onBackspace: onAction),
         const SizedBox(height: Spacing.md),
-        const SettingsGroup(
+        const PosSettingsGroup(
           header: 'CHECKS',
           children: [
             Padding(padding: EdgeInsets.all(Spacing.md), child: Text('Device Integrity: Verified')),
           ],
         ),
         const SizedBox(height: Spacing.md),
-        const CountdownBadge(remainingMs: 90000, prefix: 'Expires in'),
+        const PosCountdownBadge(remainingMs: 90000, prefix: 'Expires in'),
         const SizedBox(height: Spacing.md),
-        const QrCanvas(
+        const PosQrCanvas(
           data: '00020101021226680016ID.CO.QRIS.WWW',
           semanticLabel: 'QRIS Payment Code',
         ),
         const SizedBox(height: Spacing.md),
-        const DoubleEntryLedgerTable(
+        const PosDoubleEntryLedgerTable(
           entries: [
             LedgerEntryRow(
               sequence: 1,
@@ -149,20 +149,20 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
 }
 
 void main() {
-  group('ResponsiveScaffold', () {
+  group('PosResponsiveScaffold', () {
     test('computes deterministic breakpoint and margins at 900dp', () {
-      expect(ResponsiveScaffold.isTabletWidth(900), isTrue);
-      expect(ResponsiveScaffold.isTabletWidth(899.9), isFalse);
-      expect(ResponsiveScaffold.pageMarginForWidth(1180), Spacing.pageMargin);
-      expect(ResponsiveScaffold.pageMarginForWidth(390), Spacing.pageMarginMobile);
+      expect(PosResponsiveScaffold.isTabletWidth(900), isTrue);
+      expect(PosResponsiveScaffold.isTabletWidth(899.9), isFalse);
+      expect(PosResponsiveScaffold.pageMarginForWidth(1180), Spacing.pageMargin);
+      expect(PosResponsiveScaffold.pageMarginForWidth(390), Spacing.pageMarginMobile);
     });
 
     testWidgets('renders split-pane tablet layout with 20dp margins at 1180x820', (tester) async {
       await _setViewport(tester, _tabletSize);
       await tester.pumpWidget(
         _harness(
-          const ResponsiveScaffold(
-            topBar: TopStatusBar.preShift(
+          const PosResponsiveScaffold(
+            topBar: PosTopStatusBar.preShift(
               storeName: 'Dummy Store',
               branchCode: '#104',
               terminalId: 'AGT-9942',
@@ -191,8 +191,8 @@ void main() {
       await _setViewport(tester, _mobileSize);
       await tester.pumpWidget(
         _harness(
-          const ResponsiveScaffold(
-            topBar: TopStatusBar.preShift(
+          const PosResponsiveScaffold(
+            topBar: PosTopStatusBar.preShift(
               storeName: 'Dummy Store',
               branchCode: '#104',
               terminalId: 'AGT-9942',
@@ -227,8 +227,8 @@ void main() {
           var taps = 0;
           await tester.pumpWidget(
             _harness(
-              ResponsiveScaffold(
-                topBar: TopStatusBar.activeRegister(
+              PosResponsiveScaffold(
+                topBar: PosTopStatusBar.activeRegister(
                   storeName: 'Dummy Store',
                   registerLabel: 'Reg 01',
                   cashierShortName: 'Rina S.',
@@ -240,10 +240,10 @@ void main() {
                   onPrinterStatusTap: () => taps++,
                 ),
                 primaryPane: _buildAllPrimitivesShowcase(onAction: () => taps++),
-                secondaryPane: const SurfaceCard(child: Text('Cart Panel')),
+                secondaryPane: const PosSurfaceCard(child: Text('Cart Panel')),
                 bottomDock: Padding(
                   padding: const EdgeInsets.all(Spacing.md),
-                  child: PrimaryButton(label: 'Review Cart', onPressed: () => taps++),
+                  child: PosPrimaryButton(label: 'Review Cart', onPressed: () => taps++),
                 ),
               ),
             ),
@@ -262,15 +262,15 @@ void main() {
         try {
           await tester.pumpWidget(
             _harness(
-              ResponsiveScaffold(
+              PosResponsiveScaffold(
                 body: Builder(
                   builder: (context) => Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      PrimaryButton(
+                      PosPrimaryButton(
                         label: 'Open Modal',
                         onPressed: () async {
-                          await ModalSheet.show<void>(
+                          await PosModalSheet.show<void>(
                             context: context,
                             title: 'Terminal Health',
                             child: const Text('All checks passed.'),
@@ -278,11 +278,11 @@ void main() {
                         },
                       ),
                       const SizedBox(height: Spacing.sm),
-                      SecondaryButton(
+                      PosSecondaryButton(
                         label: 'Open Drawer',
                         isExpanded: true,
                         onPressed: () async {
-                          await SlideOverDrawer.show<void>(
+                          await PosSlideOverDrawer.show<void>(
                             context: context,
                             title: 'Held Orders',
                             child: const Text('No held orders.'),
@@ -290,11 +290,11 @@ void main() {
                         },
                       ),
                       const SizedBox(height: Spacing.sm),
-                      SecondaryButton(
+                      PosSecondaryButton(
                         label: 'Open Popover',
                         isExpanded: true,
                         onPressed: () async {
-                          await AnchoredPopover.show<void>(
+                          await PosAnchoredPopover.show<void>(
                             context: context,
                             anchorRect: const Rect.fromLTWH(100, 120, 120, 48),
                             title: 'Calculation Details',

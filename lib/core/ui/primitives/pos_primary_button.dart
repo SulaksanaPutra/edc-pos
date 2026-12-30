@@ -5,8 +5,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
-class PrimaryButton extends StatefulWidget {
-  const PrimaryButton({
+class PosPrimaryButton extends StatefulWidget {
+  const PosPrimaryButton({
     required this.label,
     required this.onPressed,
     super.key,
@@ -39,10 +39,10 @@ class PrimaryButton extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<PrimaryButton> createState() => _PrimaryButtonState();
+  State<PosPrimaryButton> createState() => _PrimaryButtonState();
 }
 
-class _PrimaryButtonState extends State<PrimaryButton> {
+class _PrimaryButtonState extends State<PosPrimaryButton> {
   Timer? _guardTimer;
   bool _isGuarded = false;
 
@@ -80,8 +80,8 @@ class _PrimaryButtonState extends State<PrimaryButton> {
     final canInteract =
         widget.isEnabled && !widget.isLoading && !widget.isLocked && widget.onPressed != null;
 
-    final effectiveMinHeight = widget.minHeight < PrimaryButton.defaultMinHeight
-        ? PrimaryButton.defaultMinHeight
+    final effectiveMinHeight = widget.minHeight < PosPrimaryButton.defaultMinHeight
+        ? PosPrimaryButton.defaultMinHeight
         : widget.minHeight;
 
     final textStyle = PosTypography.labelLg.copyWith(color: PosColors.onPrimary);

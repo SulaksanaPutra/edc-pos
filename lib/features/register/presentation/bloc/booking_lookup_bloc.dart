@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/value_objects/result.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
+import 'package:pos/features/register/presentation/bloc/booking_lookup_event.dart';
+import 'package:pos/features/register/presentation/bloc/booking_lookup_state.dart';
 import 'package:pos/ports/booking_port.dart';
 
-export 'package:pos/features/pos_register/presentation/bloc/booking_lookup_event.dart';
-export 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
+export 'package:pos/features/register/presentation/bloc/booking_lookup_event.dart';
+export 'package:pos/features/register/presentation/bloc/booking_lookup_state.dart';
 
 class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
   BookingLookupBloc({

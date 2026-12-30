@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 
 class PrinterSwitchModal extends StatelessWidget {
@@ -31,11 +31,11 @@ class PrinterSwitchModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedError = errorMessage;
-    return ModalSheet(
+    return PosModalSheet(
       maxWidth: 480,
       title: 'Switch Thermal Printer',
       onClose: onClose,
-      child: SmoothStepSwitcher(
+      child: PosSmoothStepSwitcher(
         child: isLoading
             ? const Padding(
                 key: ValueKey<String>('printer-switch-loading'),
@@ -60,7 +60,7 @@ class PrinterSwitchModal extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  CalloutBanner(
+                  PosCalloutBanner(
                     key: const ValueKey<String>('printer-switch-error'),
                     tone: CalloutTone.warning,
                     title: 'Unable to load printers',
@@ -69,7 +69,7 @@ class PrinterSwitchModal extends StatelessWidget {
                   ),
                   if (onRetry != null) ...<Widget>[
                     const SizedBox(height: Spacing.md),
-                    PrimaryButton(
+                    PosPrimaryButton(
                       key: const ValueKey<String>('printer-switch-retry-btn'),
                       label: 'Retry',
                       onPressed: onRetry,
@@ -78,7 +78,7 @@ class PrinterSwitchModal extends StatelessWidget {
                 ],
               )
             : printers.isEmpty
-            ? InsetContainer(
+            ? PosInsetContainer(
                 key: const ValueKey<String>('printer-switch-empty'),
                 hasBorder: true,
                 child: Text(
@@ -93,7 +93,7 @@ class PrinterSwitchModal extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   for (final printer in printers) ...<Widget>[
-                    InsetContainer(
+                    PosInsetContainer(
                       key: ValueKey<String>('printer-row-${printer.id}'),
                       hasBorder: true,
                       padding: const EdgeInsets.symmetric(
@@ -111,19 +111,19 @@ class PrinterSwitchModal extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: Spacing.sm),
-                          SmoothStepSwitcher(
+                          PosSmoothStepSwitcher(
                             animateSize: false,
                             slide: false,
                             crossfade: true,
                             child: printer.isConnected && printer.hasPaper
-                                ? PrimaryButton(
+                                ? PosPrimaryButton(
                                     key: ValueKey<String>('printer-select-${printer.id}'),
                                     isExpanded: false,
                                     minHeight: 48,
                                     label: printer.isActive ? 'Reprint' : 'Switch & Reprint',
                                     onPressed: () => onSelectAndReprint(printer.id),
                                   )
-                                : SecondaryButton(
+                                : PosSecondaryButton(
                                     key: ValueKey<String>('printer-select-${printer.id}'),
                                     label: !printer.isConnected ? 'Offline' : 'Paper Out',
                                     isEnabled: false,

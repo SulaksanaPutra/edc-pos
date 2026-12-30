@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class SearchField extends StatefulWidget {
-  const SearchField({
+class PosSearchField extends StatefulWidget {
+  const PosSearchField({
     super.key,
     this.controller,
     this.focusNode,
@@ -33,10 +33,10 @@ class SearchField extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<SearchField> createState() => _SearchFieldState();
+  State<PosSearchField> createState() => _SearchFieldState();
 }
 
-class _SearchFieldState extends State<SearchField> {
+class _SearchFieldState extends State<PosSearchField> {
   TextEditingController? _internalController;
   final ValueNotifier<bool> _hasText = ValueNotifier<bool>(false);
 
@@ -63,7 +63,7 @@ class _SearchFieldState extends State<SearchField> {
   }
 
   @override
-  void didUpdateWidget(covariant SearchField oldWidget) {
+  void didUpdateWidget(covariant PosSearchField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       final oldController = oldWidget.controller ?? _internalController;

@@ -1,17 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class FocusScopedKeyboardPadding extends StatefulWidget {
-  const FocusScopedKeyboardPadding({required this.child, this.enabled = true, super.key});
+class PosFocusScopedKeyboardPadding extends StatefulWidget {
+  const PosFocusScopedKeyboardPadding({required this.child, this.enabled = true, super.key});
 
   final Widget child;
   final bool enabled;
 
   @override
-  State<FocusScopedKeyboardPadding> createState() => _FocusScopedKeyboardPaddingState();
+  State<PosFocusScopedKeyboardPadding> createState() => _FocusScopedKeyboardPaddingState();
 }
 
-class _FocusScopedKeyboardPaddingState extends State<FocusScopedKeyboardPadding> {
+class _FocusScopedKeyboardPaddingState extends State<PosFocusScopedKeyboardPadding> {
   final FocusNode _scopeNode = FocusNode(canRequestFocus: false, skipTraversal: true);
 
   @override

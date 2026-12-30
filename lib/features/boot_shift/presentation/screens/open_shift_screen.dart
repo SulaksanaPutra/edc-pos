@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/docked_footer.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/layout/top_status_bar.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/settings_group.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/layout/pos_docked_footer.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_settings_group.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_operator_pane.dart';
@@ -40,7 +40,7 @@ class OpenShiftScreen extends StatelessWidget {
       return;
     }
     unawaited(
-      ModalSheet.show<void>(
+      PosModalSheet.show<void>(
         context: context,
         title: 'Terminal Health',
         maxWidth: 460,
@@ -80,7 +80,7 @@ class OpenShiftScreen extends StatelessWidget {
       },
       builder: (context, state) {
         final bloc = context.read<OpenShiftBloc>();
-        final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+        final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
 
         final systemLabel = state.preFlight.isAttestationFatal
             ? 'Integrity Alert'
@@ -101,7 +101,7 @@ class OpenShiftScreen extends StatelessWidget {
             ? StatusTone.warning
             : StatusTone.neutral;
 
-        final topBar = TopStatusBar.preShift(
+        final topBar = PosTopStatusBar.preShift(
           storeName: state.identity.storeName,
           branchCode: state.identity.branchCode,
           terminalId: state.identity.terminalId,
@@ -120,7 +120,7 @@ class OpenShiftScreen extends StatelessWidget {
           onGuestSelfCheckout: onGuestSelfCheckout,
         );
 
-        final openShiftCta = PrimaryButton(
+        final openShiftCta = PosPrimaryButton(
           key: const ValueKey<String>('open-shift-cta'),
           label: 'Open Shift',
           isEnabled: state.canOpenShift,
@@ -139,7 +139,7 @@ class OpenShiftScreen extends StatelessWidget {
           onResyncClock: () => bloc.add(const OpenShiftClockResyncRequested()),
         );
 
-        return ResponsiveScaffold(
+        return PosResponsiveScaffold(
           topBar: topBar,
           primaryFlex: 42,
           secondaryFlex: 58,
@@ -166,9 +166,9 @@ class OpenShiftScreen extends StatelessWidget {
           ),
           bottomDock: isTablet
               ? null
-              : DockedFooter(
+              : PosDockedFooter(
                   padding: const EdgeInsets.all(Spacing.lg),
-                  child: PrimaryButton(
+                  child: PosPrimaryButton(
                     key: const ValueKey<String>('open-shift-login-cta'),
                     label: 'Login',
                     isEnabled: state.canProceedToPin,
@@ -194,7 +194,7 @@ class _FallbackHealthSummary extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SettingsGroup(
+        PosSettingsGroup(
           header: 'CORE INTEGRITY CHECKS',
           children: <Widget>[
             KeyValueRow(
@@ -216,7 +216,7 @@ class _FallbackHealthSummary extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Spacing.lg),
-        SettingsGroup(
+        PosSettingsGroup(
           header: 'HARDWARE PERIPHERALS',
           children: <Widget>[
             KeyValueRow(label: 'EDC Terminal', value: state.peripherals.edcLabel),

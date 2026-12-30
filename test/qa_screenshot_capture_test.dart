@@ -11,7 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
-import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
+import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -74,29 +74,29 @@ import 'package:pos/features/payment_execution/presentation/widgets/edc_card_exe
 import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
-import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
-import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
-import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
-import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
-import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/register/presentation/bloc/booking_lookup_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/bloc/coupon_redeem_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_bloc.dart';
+import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
+import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
+import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.dart';
+import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/register/presentation/widgets/hold_order_modal.dart';
+import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
+import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
@@ -1437,7 +1437,7 @@ void main() {
                 BlocProvider<CartBloc>.value(value: cartBloc),
                 BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
               ],
-              child: PosRegisterScreen(
+              child: RegisterScreen(
                 storeName: 'Dummy Store',
                 registerLabel: 'Reg 01',
                 cashierShortName: 'Ayu P.',
@@ -2695,7 +2695,7 @@ void main() {
         boundaryKey: kDetail,
         child: Scaffold(
           backgroundColor: PosColors.scrim,
-          body: SlideOverDrawer(
+          body: PosSlideOverDrawer(
             title: 'Transaction Details',
             onClose: () {},
             child: TransactionDetailDrawer(
@@ -2924,7 +2924,7 @@ void main() {
             BlocProvider<CartBloc>.value(value: cartBloc),
             BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
           ],
-          child: PosRegisterScreen(
+          child: RegisterScreen(
             storeName: 'Dummy Store',
             registerLabel: 'Kiosk 01',
             cashierShortName: 'Self-Checkout',

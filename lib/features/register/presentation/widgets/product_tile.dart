@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
-import 'package:pos/core/ui/primitives/count_badge.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/press_scale.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_press_scale.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 
 class ProductTile extends StatelessWidget {
@@ -21,8 +21,8 @@ class ProductTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: minTileHeight),
-      child: PressScale(
-        child: SurfaceCard(
+      child: PosPressScale(
+        child: PosSurfaceCard(
           padding: EdgeInsets.zero,
           onTap: () {
             PosHaptics.tap();
@@ -45,7 +45,7 @@ class ProductTile extends StatelessWidget {
                         Positioned(
                           top: Spacing.xs,
                           left: Spacing.xs,
-                          child: CountBadge(
+                          child: PosCountBadge(
                             key: ValueKey<String>('product-in-cart-badge-${item.sku}'),
                             label: '×$inCartQuantity',
                             tone: CountBadgeTone.primarySolid,
@@ -77,7 +77,7 @@ class ProductTile extends StatelessWidget {
                         style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                       ),
                       const SizedBox(height: Spacing.xs),
-                      CurrencyText(
+                      PosCurrencyText(
                         amountMinor: item.unitPriceMinor.minor,
                         style: PosTypography.titleMd.copyWith(color: PosColors.primary),
                         maxLines: 1,

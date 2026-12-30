@@ -16,7 +16,7 @@ void main(List<String> args) {
   final rawListTileRx = RegExp(r'(?<![A-Za-z0-9_])ListTile\s*\(');
   final rawScaffoldRx = RegExp(r'(?<![A-Za-z0-9_])Scaffold\s*\(');
   final iconBadgeBeforeCalloutRx = RegExp(
-    r'IconBadge\s*\([\s\S]{0,400}?\)\s*(?:,\s*)?(?:\)\s*,\s*)?(?:(?:const\s+)?SizedBox\s*\([^)]*\)\s*,\s*)*(?:const\s+)?CalloutBanner\s*\(',
+    r'PosIconBadge\s*\([\s\S]{0,400}?\)\s*(?:,\s*)?(?:\)\s*,\s*)?(?:(?:const\s+)?SizedBox\s*\([^)]*\)\s*,\s*)*(?:const\s+)?PosCalloutBanner\s*\(',
   );
 
   for (final file in files) {
@@ -30,7 +30,7 @@ void main(List<String> args) {
           ruleId: 'UI-12',
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
-          message: 'Use shared ModalSheet instead of raw ${m.group(1)}.',
+          message: 'Use shared PosModalSheet instead of raw ${m.group(1)}.',
         ),
       );
     }
@@ -42,7 +42,7 @@ void main(List<String> args) {
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
           message:
-              'Use ModalSheet.show/present, SlideOverDrawer.show, or AnchoredPopover.show/present '
+              'Use PosModalSheet.show/present, PosSlideOverDrawer.show, or PosAnchoredPopover.show/present '
               'instead of raw ${m.group(1)}.',
         ),
       );
@@ -59,9 +59,9 @@ void main(List<String> args) {
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
           message:
-              'Avoid stacking a floating IconBadge directly above CalloutBanner. '
-              'Unify status icon, headline, and subtitle inside a toned InsetContainer, '
-              'or place IconBadge in ModalSheet.leading.',
+              'Avoid stacking a floating PosIconBadge directly above PosCalloutBanner. '
+              'Unify status icon, headline, and subtitle inside a toned PosInsetContainer, '
+              'or place PosIconBadge in PosModalSheet.leading.',
         ),
       );
     }
@@ -72,7 +72,7 @@ void main(List<String> args) {
           ruleId: 'UI-12',
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
-          message: 'Use PrimaryButton / DestructiveButton instead of raw ${m.group(1)}.',
+          message: 'Use PosPrimaryButton / PosDestructiveButton instead of raw ${m.group(1)}.',
         ),
       );
     }
@@ -83,7 +83,7 @@ void main(List<String> args) {
           ruleId: 'UI-12',
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
-          message: 'Use SecondaryButton instead of raw OutlinedButton.',
+          message: 'Use PosSecondaryButton instead of raw OutlinedButton.',
         ),
       );
     }
@@ -94,7 +94,7 @@ void main(List<String> args) {
           ruleId: 'UI-12',
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
-          message: 'Use SurfaceCard or InsetContainer instead of raw Card.',
+          message: 'Use PosSurfaceCard or PosInsetContainer instead of raw Card.',
         ),
       );
     }
@@ -116,7 +116,7 @@ void main(List<String> args) {
           ruleId: 'UI-12',
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
-          message: 'Use ResponsiveScaffold instead of raw Scaffold in feature views.',
+          message: 'Use PosResponsiveScaffold instead of raw Scaffold in feature views.',
         ),
       );
     }
@@ -129,7 +129,7 @@ void main(List<String> args) {
             file: rel,
             line: lineNumberAtOffset(clean, span.offset),
             message:
-                'Use shared StatusPill or CountBadge instead of hand-rolled BoxDecoration with Radii.pillRadius.',
+                'Use shared PosStatusPill or PosCountBadge instead of hand-rolled BoxDecoration with Radii.pillRadius.',
           ),
         );
       }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -53,7 +53,7 @@ class SagaStepper extends StatelessWidget {
     if (legs.isEmpty) {
       return const SizedBox.shrink();
     }
-    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
 
     Widget buildCapsule(int index) {
       final leg = legs[index];
@@ -77,7 +77,7 @@ class SagaStepper extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Spacing.xs),
-            CurrencyText(
+            PosCurrencyText(
               amountMinor: leg.amountMinor.minor,
               style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
             ),

@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/count_badge.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/segmented_control.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -22,7 +22,7 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
-  group('StatusPill & CountBadge', () {
+  group('PosStatusPill & PosCountBadge', () {
     testWidgets('renders all status tones and expands tap target >= 48dp', (tester) async {
       var tapped = 0;
       await tester.pumpWidget(
@@ -32,7 +32,7 @@ void main() {
             runSpacing: Spacing.sm,
             children: <Widget>[
               for (final tone in StatusTone.values)
-                StatusPill(
+                PosStatusPill(
                   label: tone.name,
                   tone: tone,
                   showChevron: tone == StatusTone.ready,
@@ -43,7 +43,7 @@ void main() {
         ),
       );
 
-      final tappablePill = find.byType(StatusPill).first;
+      final tappablePill = find.byType(PosStatusPill).first;
       final size = tester.getSize(tappablePill);
       expect(size.height, greaterThanOrEqualTo(48));
 
@@ -52,14 +52,14 @@ void main() {
       expect(tapped, 1);
     });
 
-    testWidgets('CountBadge enforces tabular figures across tones', (tester) async {
+    testWidgets('PosCountBadge enforces tabular figures across tones', (tester) async {
       await tester.pumpWidget(
         _wrap(
           const Row(
             children: <Widget>[
-              CountBadge(label: '12'),
+              PosCountBadge(label: '12'),
               SizedBox(width: Spacing.sm),
-              CountBadge(label: '3', tone: CountBadgeTone.warning),
+              PosCountBadge(label: '3', tone: CountBadgeTone.warning),
             ],
           ),
         ),
@@ -70,15 +70,15 @@ void main() {
     });
   });
 
-  group('IconBadge, SegmentedControl, PosFilterChip', () {
-    testWidgets('IconBadge renders icon and initials at exact sizes', (tester) async {
+  group('PosIconBadge, PosSegmentedControl, PosFilterChip', () {
+    testWidgets('PosIconBadge renders icon and initials at exact sizes', (tester) async {
       await tester.pumpWidget(
         _wrap(
           const Row(
             children: <Widget>[
-              IconBadge(icon: LucideIcons.store, size: IconBadgeSize.lg),
+              PosIconBadge(icon: LucideIcons.store, size: IconBadgeSize.lg),
               SizedBox(width: Spacing.sm),
-              IconBadge(
+              PosIconBadge(
                 initials: 'SP',
                 shape: IconBadgeShape.circle,
                 size: IconBadgeSize.xl,
@@ -89,18 +89,18 @@ void main() {
         ),
       );
 
-      expect(tester.getSize(find.byType(IconBadge).first), const Size(48, 48));
-      expect(tester.getSize(find.byType(IconBadge).last), const Size(64, 64));
+      expect(tester.getSize(find.byType(PosIconBadge).first), const Size(48, 48));
+      expect(tester.getSize(find.byType(PosIconBadge).last), const Size(64, 64));
       expect(find.text('SP'), findsOneWidget);
     });
 
-    testWidgets('SegmentedControl switches selected option on tap', (tester) async {
+    testWidgets('PosSegmentedControl switches selected option on tap', (tester) async {
       var selected = 'catalog';
       await tester.pumpWidget(
         _wrap(
           StatefulBuilder(
             builder: (context, setState) {
-              return SegmentedControl<String>(
+              return PosSegmentedControl<String>(
                 selectedValue: selected,
                 size: SegmentedSize.cashier,
                 options: const <SegmentOption<String>>[

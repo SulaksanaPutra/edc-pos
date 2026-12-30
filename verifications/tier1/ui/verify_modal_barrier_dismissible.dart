@@ -39,7 +39,7 @@ void main(List<String> args) {
       );
     }
 
-    if (rel == 'lib/core/ui/overlays/modal_sheet.dart') {
+    if (rel == 'lib/core/ui/overlays/pos_modal_sheet.dart') {
       for (final m in nullableBarrierDefaultRx.allMatches(clean)) {
         violations.add(
           GateViolation(
@@ -47,7 +47,7 @@ void main(List<String> args) {
             file: rel,
             line: lineNumberAtOffset(clean, m.start),
             message:
-                'ModalSheet must declare `bool barrierDismissible = false`, not nullable `bool?`.',
+                'PosModalSheet must declare `bool barrierDismissible = false`, not nullable `bool?`.',
           ),
         );
       }

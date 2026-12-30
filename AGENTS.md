@@ -95,7 +95,7 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **UI-08** (`verifications/tier1/ui/verify_tablet_taste_and_copy.dart`):
   Enforces modal soft-keyboard `viewInsets` handling, bans internal
   `WAL`/`FM-0x` jargon in cashier/supervisor UI copy, and enforces
-  `SegmentedControl` tab uniformity.
+  `PosSegmentedControl` tab uniformity.
 - **FIN-09**
   (`verifications/tier1/financial/verify_positive_monetary_guards.dart`):
   Requires `<= 0` guards on monetary entrypoints (`evaluateEligibility`,
@@ -145,15 +145,15 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   overly long `Text` literals inside fixed-width `SizedBox` containers based on
   font size, text length, and container width.
 - **UI-12** (`verifications/tier1/ui/verify_layout_composition.dart`): Enforces
-  standardized UI/UX composition in `lib/features/**` (bans floating `IconBadge`
-  stacked directly above `CalloutBanner`, raw
+  standardized UI/UX composition in `lib/features/**` (bans floating `PosIconBadge`
+  stacked directly above `PosCalloutBanner`, raw
   `Dialog`/`AlertDialog`/`SimpleDialog`/`showDialog`/`showModalBottomSheet`, raw
   `ElevatedButton`/`FilledButton`/`OutlinedButton`, raw
   `Card`/`ListTile`/`Scaffold`, and hand-rolled `BoxDecoration`
   `Radii.pillRadius` badges) and bans raw
   `Dialog`/`AlertDialog`/`SimpleDialog`/`showDialog`/`showModalBottomSheet` in
-  `lib/core/routing/**` (use `ModalSheet.show/present`, `SlideOverDrawer.show`,
-  or `AnchoredPopover.show/present`).
+  `lib/core/routing/**` (use `PosModalSheet.show/present`, `PosSlideOverDrawer.show`,
+  or `PosAnchoredPopover.show/present`).
 - **DB-06** (`verifications/tier1/db/verify_no_insert_or_replace.dart`): Bans
   `INSERT OR REPLACE` in `lib/adapters/database/**` so all SQLite upserts use
   FK-safe `INSERT INTO ... ON CONFLICT(...) DO UPDATE SET ...`.
@@ -175,13 +175,13 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **UI-13** (`verifications/tier1/ui/verify_screen_composition_rules.dart`):
   Enforces systemic screen and modal layout discipline in `lib/features/**`
   (bans ad-hoc `Spacing.tabletBreakpoint` arithmetic offsets, double-nested
-  `ModalSheet`, and redundant `SingleChildScrollView` inside
-  `ModalSheet.child`).
+  `PosModalSheet`, and redundant `SingleChildScrollView` inside
+  `PosModalSheet.child`).
 - **UI-14** (`verifications/tier1/ui/verify_empty_state_consistency.dart`):
-  Enforces consistent `EmptyState` vertical centering in `lib/features/**`
-  (requires `fillViewport:` on `SlideOverDrawer` containing `EmptyState`, bans
-  wrapping `EmptyState` in `Column(mainAxisSize: MainAxisSize.min)` inside
-  `SlideOverDrawer`, and bans `EmptyState` inside `SingleChildScrollView`).
+  Enforces consistent `PosEmptyState` vertical centering in `lib/features/**`
+  (requires `fillViewport:` on `PosSlideOverDrawer` containing `PosEmptyState`, bans
+  wrapping `PosEmptyState` in `Column(mainAxisSize: MainAxisSize.min)` inside
+  `PosSlideOverDrawer`, and bans `PosEmptyState` inside `SingleChildScrollView`).
 - **UI-15** (`verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart`):
   Bans hardcoded dynamic data in `lib/features/**/presentation/**` outside
   `chaos_console/` (bans formatted `Rp` price literals, `CatalogCategory` UI
@@ -201,7 +201,7 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
 - **UI-18**
   (`verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart`): Bans
   raw `viewInsets`/`viewInsetsOf` in `lib/features/**` (use
-  `FocusScopedKeyboardPadding`) and bans wrapping panel surfaces
+  `PosFocusScopedKeyboardPadding`) and bans wrapping panel surfaces
   (`DecoratedBox`/`Container`/`Material`) inside keyboard-inset padding anywhere
   in `lib/**`.
 - **UI-19**
@@ -232,15 +232,19 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   overlay class (`.show()` delegates to `.present()`).
 - **UI-24** (`verifications/tier1/ui/verify_responsive_breakpoint_helper.dart`):
   Bans inline `Spacing.tabletBreakpoint` comparisons outside
-  `responsive_scaffold.dart` so all responsive checks use
-  `ResponsiveScaffold.isTabletWidth(...)`.
+  `pos_responsive_scaffold.dart` so all responsive checks use
+  `PosResponsiveScaffold.isTabletWidth(...)`.
+- **UI-25** (`verifications/tier1/ui/verify_ui_naming_conventions.dart`):
+  Enforces `pos_*` filenames and `Pos*` declarations across
+  `lib/core/ui/{primitives,overlays,layout}/` and bans `pos_*` feature
+  directories, filenames, and `Pos*` declarations in `lib/features/**`.
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.
 - **TOK-10** (`verifications/tier1/tokens/verify_typography_pairings.dart`):
   Enforces container-size typography pairing rules (bans `display*`/`headlineLg`
   in compact controls/rows, bans `display*`+`headlineLg` mixing in one file,
-  restricts `overline` to `SettingsGroup`, bans `bodyMd`/`overline` in buttons).
+  restricts `overline` to `PosSettingsGroup`, bans `bodyMd`/`overline` in buttons).
 - **TOK-11** (`verifications/tier1/tokens/verify_spacing_tokens.dart`): Enforces
   `Spacing.*` tokens for all visual gaps, `EdgeInsets.*`, and
   `spacing`/`runSpacing` literals in `lib/**` (excludes `scrollPadding` keyboard

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
@@ -57,7 +57,7 @@ void main() {
 
         expect(find.byKey(const ValueKey<String>('cash-rounding-delta-pill')), findsOneWidget);
 
-        final keypad = tester.widget<NumericKeypad>(find.byType(NumericKeypad));
+        final keypad = tester.widget<PosNumericKeypad>(find.byType(PosNumericKeypad));
         expect(keypad.mode, KeypadMode.currencyGrid);
 
         final chip1Finder = find.byKey(const ValueKey<String>('cash-quick-chip-1'));
@@ -89,7 +89,7 @@ void main() {
     );
   }
 
-  testWidgets('shared NumericKeypad updates tendered amount and change due', (tester) async {
+  testWidgets('shared PosNumericKeypad updates tendered amount and change due', (tester) async {
     int? committedTendered;
     int? committedChange;
 

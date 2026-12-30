@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -152,13 +152,13 @@ void main() {
     expect(find.textContaining('104'), findsNothing);
     expect(find.text('AGT-9942'), findsNothing);
 
-    final pills = tester.widgetList<StatusPill>(find.byType(StatusPill)).toList();
+    final pills = tester.widgetList<PosStatusPill>(find.byType(PosStatusPill)).toList();
     expect(pills, hasLength(1));
     expect(pills.single.showDot, isFalse);
     expect(pills.single.tone, StatusTone.neutral);
 
     final pinCardFinder = find
-        .ancestor(of: find.text('Enter 6-Digit Passcode'), matching: find.byType(SurfaceCard))
+        .ancestor(of: find.text('Enter 6-Digit Passcode'), matching: find.byType(PosSurfaceCard))
         .first;
     expect(tester.getSize(pinCardFinder).height, greaterThanOrEqualTo(700));
     expect(tester.takeException(), isNull);
@@ -174,8 +174,8 @@ void main() {
     await pumpScreen(tester, viewport: const Size(1180, 820), deviceTrusted: false);
     expect(find.byKey(const ValueKey<String>('fatal-attestation-banner')), findsOneWidget);
     expect(find.text('Enter 6-Digit Passcode'), findsNothing);
-    final integrityPill = tester.widget<StatusPill>(
-      find.widgetWithText(StatusPill, 'Integrity Alert'),
+    final integrityPill = tester.widget<PosStatusPill>(
+      find.widgetWithText(PosStatusPill, 'Integrity Alert'),
     );
     expect(integrityPill.tone, StatusTone.critical);
   });
@@ -184,7 +184,7 @@ void main() {
     await pumpScreen(tester, viewport: const Size(1180, 820), driftMs: 3200);
     expect(find.byKey(const ValueKey<String>('clock-skew-banner')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('resync-clock-btn')), findsOneWidget);
-    final skewPill = tester.widget<StatusPill>(find.widgetWithText(StatusPill, 'Clock Skew'));
+    final skewPill = tester.widget<PosStatusPill>(find.widgetWithText(PosStatusPill, 'Clock Skew'));
     expect(skewPill.tone, StatusTone.warning);
   });
 }

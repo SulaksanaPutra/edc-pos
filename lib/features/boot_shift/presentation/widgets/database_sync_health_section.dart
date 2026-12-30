@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/destructive_button.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/settings_group.dart';
+import 'package:pos/core/ui/primitives/pos_destructive_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_settings_group.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 class DatabaseSyncHealthSection extends StatelessWidget {
@@ -54,7 +54,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            SettingsGroup(
+            PosSettingsGroup(
               header: 'Database & Realtime Sync',
               useSubtleSurface: true,
               children: <Widget>[
@@ -99,7 +99,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: SecondaryButton(
+                  child: PosSecondaryButton(
                     key: const ValueKey<String>('health-sync-now-button'),
                     label: 'Sync Now',
                     leadingIcon: LucideIcons.refreshCw,
@@ -110,7 +110,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                 ),
                 const SizedBox(width: Spacing.sm),
                 Expanded(
-                  child: DestructiveButton(
+                  child: PosDestructiveButton(
                     key: const ValueKey<String>('health-hard-repopulate-button'),
                     label: 'Hard Repopulate',
                     variant: DestructiveVariant.outlined,

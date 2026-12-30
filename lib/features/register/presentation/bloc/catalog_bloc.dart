@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {

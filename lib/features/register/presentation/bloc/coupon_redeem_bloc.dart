@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_state.dart';
+import 'package:pos/features/register/presentation/bloc/coupon_redeem_event.dart';
+import 'package:pos/features/register/presentation/bloc/coupon_redeem_state.dart';
 import 'package:pos/ports/coupon_port.dart';
 
-export 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_event.dart';
-export 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_state.dart';
+export 'package:pos/features/register/presentation/bloc/coupon_redeem_event.dart';
+export 'package:pos/features/register/presentation/bloc/coupon_redeem_state.dart';
 
 class CouponRedeemBloc extends Bloc<CouponRedeemEvent, CouponRedeemState> {
   CouponRedeemBloc({

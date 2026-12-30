@@ -17,7 +17,7 @@ void main(List<String> args) {
             file: rel,
             line: i + 1,
             message:
-                'Raw "Rp " currency formatting forbidden in features (use CurrencyText with int minor units)',
+                'Raw "Rp " currency formatting forbidden in features (use PosCurrencyText with int minor units)',
           ),
         );
       }
@@ -25,8 +25,8 @@ void main(List<String> args) {
   }
 
   for (final rel in [
-    'lib/core/ui/primitives/currency_text.dart',
-    'lib/core/ui/primitives/countdown_badge.dart',
+    'lib/core/ui/primitives/pos_currency_text.dart',
+    'lib/core/ui/primitives/pos_countdown_badge.dart',
   ]) {
     final f = File('$root/$rel');
     if (f.existsSync()) {

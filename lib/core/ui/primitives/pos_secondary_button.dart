@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-class SecondaryButton extends StatelessWidget {
-  const SecondaryButton({
+class PosSecondaryButton extends StatelessWidget {
+  const PosSecondaryButton({
     required this.label,
     required this.onPressed,
     super.key,

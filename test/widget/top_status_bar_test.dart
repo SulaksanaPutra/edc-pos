@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/top_status_bar.dart';
-import 'package:pos/core/ui/primitives/segmented_control.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
+import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 
 Widget _wrap(Widget bar, {double width = 1180}) {
   return MaterialApp(
@@ -21,12 +21,12 @@ Widget _wrap(Widget bar, {double width = 1180}) {
 }
 
 void main() {
-  group('TopStatusBar', () {
+  group('PosTopStatusBar', () {
     testWidgets('preShift shows storeName and a single merged flush-right status pill', (
       tester,
     ) async {
       var sysTaps = 0;
-      final widget = TopStatusBar.preShift(
+      final widget = PosTopStatusBar.preShift(
         storeName: 'Dummy Store',
         branchCode: 'BALI-01',
         terminalId: 'POS-TERM-04',
@@ -41,7 +41,7 @@ void main() {
       expect(find.text('Dummy Store · BALI-01'), findsNothing);
       expect(find.text('POS-TERM-04'), findsNothing);
 
-      final pills = tester.widgetList<StatusPill>(find.byType(StatusPill)).toList();
+      final pills = tester.widgetList<PosStatusPill>(find.byType(PosStatusPill)).toList();
       expect(pills, hasLength(1));
       final pill = pills.single;
       expect(pill.showDot, isFalse);
@@ -49,7 +49,7 @@ void main() {
       expect(pill.isLive, isTrue);
       expect(pill.showChevron, isTrue);
 
-      final pillRight = tester.getRect(find.widgetWithText(StatusPill, 'System Ready')).right;
+      final pillRight = tester.getRect(find.widgetWithText(PosStatusPill, 'System Ready')).right;
       expect(pillRight, closeTo(1180 - Spacing.pageMargin, 1.0));
 
       await tester.tap(find.text('System Ready'));
@@ -60,7 +60,7 @@ void main() {
       await tester.pumpWidget(_wrap(widget, width: 390));
       expect(find.text('Dummy Store'), findsOneWidget);
       expect(find.text('POS-TERM-04'), findsNothing);
-      expect(find.byType(StatusPill), findsOneWidget);
+      expect(find.byType(PosStatusPill), findsOneWidget);
       expect(find.text('System Ready'), findsOneWidget);
       expect(find.text('EDC'), findsNothing);
       expect(find.text('Printer'), findsNothing);
@@ -82,7 +82,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _wrap(
-          TopStatusBar.activeRegister(
+          PosTopStatusBar.activeRegister(
             storeName: 'Dummy Store',
             registerLabel: 'Register 01',
             cashierShortName: 'Ayu P.',
@@ -103,21 +103,21 @@ void main() {
       expect(find.text('Printer'), findsNothing);
       expect(find.byKey(const ValueKey<String>('session-health-alert-indicator')), findsNothing);
 
-      final pills = tester.widgetList<StatusPill>(find.byType(StatusPill)).toList();
+      final pills = tester.widgetList<PosStatusPill>(find.byType(PosStatusPill)).toList();
       expect(pills, hasLength(2));
       for (final pill in pills) {
         expect(pill.showDot, isFalse);
         expect(pill.isLive, isTrue);
       }
-      final excPill = tester.widget<StatusPill>(find.widgetWithText(StatusPill, '2 Exceptions'));
+      final excPill = tester.widget<PosStatusPill>(find.widgetWithText(PosStatusPill, '2 Exceptions'));
       expect(excPill.tone, StatusTone.warning);
-      final offlinePill = tester.widget<StatusPill>(
-        find.widgetWithText(StatusPill, 'Offline · 3 Queued'),
+      final offlinePill = tester.widget<PosStatusPill>(
+        find.widgetWithText(PosStatusPill, 'Offline · 3 Queued'),
       );
       expect(offlinePill.tone, StatusTone.neutral);
 
-      final barRect = tester.getRect(find.byType(TopStatusBar));
-      final offlineRect = tester.getRect(find.widgetWithText(StatusPill, 'Offline · 3 Queued'));
+      final barRect = tester.getRect(find.byType(PosTopStatusBar));
+      final offlineRect = tester.getRect(find.widgetWithText(PosStatusPill, 'Offline · 3 Queued'));
       expect(barRect.right - offlineRect.right, lessThanOrEqualTo(48));
 
       await tester.tap(find.text('Dummy Store'));
@@ -141,7 +141,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _wrap(
-          TopStatusBar.activeRegister(
+          PosTopStatusBar.activeRegister(
             storeName: 'Dummy Store',
             registerLabel: 'Register 01',
             cashierShortName: 'Ayu P.',
@@ -162,7 +162,7 @@ void main() {
       expect(find.text('System Ready'), findsNothing);
       expect(find.text('EDC'), findsNothing);
       expect(find.text('Printer'), findsNothing);
-      expect(find.byType(StatusPill), findsNothing);
+      expect(find.byType(PosStatusPill), findsNothing);
 
       final triggerRect = tester.getRect(trigger);
       expect(triggerRect.width, greaterThanOrEqualTo(48));
@@ -195,7 +195,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _wrap(
-          const TopStatusBar.activeRegister(
+          const PosTopStatusBar.activeRegister(
             storeName: 'Dummy Store',
             registerLabel: 'Register 01',
             cashierShortName: 'Ayu P.',
@@ -203,13 +203,13 @@ void main() {
           width: 390,
         ),
       );
-      expect(find.byType(StatusPill), findsNothing);
+      expect(find.byType(PosStatusPill), findsNothing);
       expect(find.byKey(const ValueKey<String>('session-health-alert-indicator')), findsNothing);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(
         _wrap(
-          const TopStatusBar.activeRegister(
+          const PosTopStatusBar.activeRegister(
             storeName: 'Dummy Store',
             registerLabel: 'Register 01',
             cashierShortName: 'Ayu P.',
@@ -222,7 +222,7 @@ void main() {
 
       await tester.pumpWidget(
         _wrap(
-          const TopStatusBar.activeRegister(
+          const PosTopStatusBar.activeRegister(
             storeName: 'Dummy Store',
             registerLabel: 'Register 01',
             cashierShortName: 'Ayu P.',
@@ -239,7 +239,7 @@ void main() {
 
       await tester.pumpWidget(
         _wrap(
-          TopStatusBar.paymentExecution(
+          PosTopStatusBar.paymentExecution(
             title: 'Card Tap · EDC',
             currentStep: 2,
             totalSteps: 3,
@@ -264,7 +264,7 @@ void main() {
 
       await tester.pumpWidget(
         _wrap(
-          const TopStatusBar.receiptPostAuth(terminalId: 'POS-TERM-04', cashierShortName: 'Ayu P.'),
+          const PosTopStatusBar.receiptPostAuth(terminalId: 'POS-TERM-04', cashierShortName: 'Ayu P.'),
         ),
       );
       expect(find.text('Terminal POS-TERM-04 · Cashier: Ayu P.'), findsOneWidget);
@@ -272,7 +272,7 @@ void main() {
 
       await tester.pumpWidget(
         _wrap(
-          TopStatusBar.supervisorConsole(
+          PosTopStatusBar.supervisorConsole(
             title: 'Supervisor Console',
             batchNumber: 42,
             isBatchOpen: true,
@@ -292,7 +292,7 @@ void main() {
       expect(selectedTab, 'eod');
 
       await tester.pumpWidget(
-        _wrap(TopStatusBar.chaosStagingGuard(onBackToRegister: () => backToRegister++), width: 390),
+        _wrap(PosTopStatusBar.chaosStagingGuard(onBackToRegister: () => backToRegister++), width: 390),
       );
       expect(find.text('staging_mock · MOCK_HAL_V2'), findsOneWidget);
       await tester.tap(find.text('Register'));

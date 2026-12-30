@@ -9,7 +9,7 @@ void main(List<String> args) {
     r'(?:Spacing\.tabletBreakpoint\s*[+\-*/]|[+\-*/]\s*Spacing\.tabletBreakpoint)',
   );
   final modalShowRx = RegExp(r'\bModalSheet\.show\s*(?:<[^>]+>)?\s*\(');
-  final modalCtorRx = RegExp(r'(?<![A-Za-z0-9_.])ModalSheet\s*\(');
+  final modalCtorRx = RegExp(r'(?<![A-Za-z0-9_.])PosModalSheet\s*\(');
   final redundantScrollChildRx = RegExp(r'\bchild\s*:\s*(?:const\s+)?SingleChildScrollView\s*\(');
 
   for (final file in files) {
@@ -24,7 +24,7 @@ void main(List<String> args) {
           line: lineNumberAtOffset(clean, m.start),
           message:
               'Do not offset Spacing.tabletBreakpoint with ad-hoc arithmetic. '
-              'Use ResponsiveScaffold.isTabletWidth(width) or width >= Spacing.tabletBreakpoint.',
+              'Use PosResponsiveScaffold.isTabletWidth(width) or width >= Spacing.tabletBreakpoint.',
         ),
       );
     }
@@ -38,13 +38,13 @@ void main(List<String> args) {
           file: rel,
           line: lineNumberAtOffset(clean, ctorMatch.start),
           message:
-              'Avoid double-nesting ModalSheet: a widget presented via ModalSheet.show(...) '
-              'must not return another ModalSheet(...) in build().',
+              'Avoid double-nesting PosModalSheet: a widget presented via PosModalSheet.show(...) '
+              'must not return another PosModalSheet(...) in build().',
         ),
       );
     }
 
-    for (final span in findBalancedConstructorSpans(clean, 'ModalSheet')) {
+    for (final span in findBalancedConstructorSpans(clean, 'PosModalSheet')) {
       final scrollMatch = redundantScrollChildRx.firstMatch(span.body);
       if (scrollMatch != null) {
         violations.add(
@@ -53,7 +53,7 @@ void main(List<String> args) {
             file: rel,
             line: lineNumberAtOffset(clean, span.offset + scrollMatch.start),
             message:
-                'ModalSheet already wraps its child in SingleChildScrollView; '
+                'PosModalSheet already wraps its child in SingleChildScrollView; '
                 'remove the redundant inner SingleChildScrollView.',
           ),
         );

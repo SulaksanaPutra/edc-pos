@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 
 class OpeningFloatCard extends StatelessWidget {
@@ -31,7 +31,7 @@ class OpeningFloatCard extends StatelessWidget {
   final ValueChanged<int> onCustomFloatChanged;
 
   Future<void> _openCustomFloatSheet(BuildContext context) async {
-    final updated = await ModalSheet.show<int>(
+    final updated = await PosModalSheet.show<int>(
       context: context,
       title: 'Edit Opening Cash Float',
       maxWidth: 480,
@@ -49,7 +49,7 @@ class OpeningFloatCard extends StatelessWidget {
     final isPriorDropSelected =
         hasPriorDrop && !isDefaultSelected && openingFloatMinor == priorDropMinor;
 
-    return InsetContainer(
+    return PosInsetContainer(
       hasBorder: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +75,7 @@ class OpeningFloatCard extends StatelessWidget {
                 child: Row(
                   children: <Widget>[
                     Expanded(
-                      child: CurrencyText(
+                      child: PosCurrencyText(
                         amountMinor: openingFloatMinor,
                         style: PosTypography.headlineLg,
                       ),
@@ -216,7 +216,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: Spacing.md),
-            NumericKeypad(
+            PosNumericKeypad(
               mode: KeypadMode.currencyGrid,
               spacing: Spacing.sm,
               onDigitPressed: _appendDigits,
@@ -226,14 +226,14 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: SecondaryButton(
+                  child: PosSecondaryButton(
                     label: 'Cancel',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
                 const SizedBox(width: Spacing.md),
                 Expanded(
-                  child: PrimaryButton(
+                  child: PosPrimaryButton(
                     key: const ValueKey<String>('custom-float-apply'),
                     label: 'Apply Float',
                     enableTapGuard: false,

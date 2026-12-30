@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/ios_switch.dart';
-import 'package:pos/core/ui/primitives/qty_stepper.dart';
-import 'package:pos/core/ui/primitives/search_field.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_ios_switch.dart';
+import 'package:pos/core/ui/primitives/pos_qty_stepper.dart';
+import 'package:pos/core/ui/primitives/pos_search_field.dart';
 
 void main() {
   Widget wrap(Widget child) {
@@ -24,16 +24,16 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
   }
 
-  group('CurrencyText', () {
+  group('PosCurrencyText', () {
     testWidgets('formats positive, negative, and zero IDR with tabular figures', (tester) async {
       await tester.pumpWidget(
         wrap(
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              CurrencyText(amountMinor: 163836),
-              CurrencyText(amountMinor: -16400),
-              CurrencyText(amountMinor: 0, showPlusSign: true),
+              PosCurrencyText(amountMinor: 163836),
+              PosCurrencyText(amountMinor: -16400),
+              PosCurrencyText(amountMinor: 0, showPlusSign: true),
             ],
           ),
         ),
@@ -48,14 +48,14 @@ void main() {
     });
   });
 
-  group('QtyStepper', () {
+  group('PosQtyStepper', () {
     testWidgets('enforces 48dp hit zones, semantics, and callbacks', (tester) async {
       var qty = 2;
       await tester.pumpWidget(
         wrap(
           StatefulBuilder(
             builder: (context, setState) {
-              return QtyStepper(
+              return PosQtyStepper(
                 quantity: qty,
                 itemName: 'Kopi Susu',
                 onDecrement: () => setState(() => qty--),
@@ -86,13 +86,13 @@ void main() {
     });
   });
 
-  group('SearchField', () {
+  group('PosSearchField', () {
     testWidgets('shows clear button when non-empty and fires scan callback', (tester) async {
       var lastValue = '';
       var scanTaps = 0;
 
       await tester.pumpWidget(
-        wrap(SearchField(onChanged: (value) => lastValue = value, onScanTap: () => scanTaps++)),
+        wrap(PosSearchField(onChanged: (value) => lastValue = value, onScanTap: () => scanTaps++)),
       );
 
       expect(find.byKey(const ValueKey<String>('pos-search-field-clear')), findsNothing);
@@ -116,7 +116,7 @@ void main() {
     });
   });
 
-  group('IosSwitch', () {
+  group('PosIosSwitch', () {
     testWidgets('toggles value with primary and warning tones and >= 48dp target', (tester) async {
       var primaryOn = false;
       var warningOn = true;
@@ -127,12 +127,12 @@ void main() {
             builder: (context, setState) {
               return Column(
                 children: <Widget>[
-                  IosSwitch(
+                  PosIosSwitch(
                     value: primaryOn,
                     semanticLabel: 'Randomize PIN keypad',
                     onChanged: (value) => setState(() => primaryOn = value),
                   ),
-                  IosSwitch(
+                  PosIosSwitch(
                     value: warningOn,
                     tone: SwitchTone.warning,
                     semanticLabel: 'Inject timeout fault',
@@ -172,18 +172,18 @@ void main() {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const CurrencyText(amountMinor: 163836),
+                const PosCurrencyText(amountMinor: 163836),
                 const SizedBox(height: Spacing.md),
-                QtyStepper(
+                PosQtyStepper(
                   quantity: 2,
                   itemName: 'Kopi Susu',
                   onDecrement: () {},
                   onIncrement: () {},
                 ),
                 const SizedBox(height: Spacing.md),
-                SearchField(onChanged: (_) {}, onScanTap: () {}),
+                PosSearchField(onChanged: (_) {}, onScanTap: () {}),
                 const SizedBox(height: Spacing.md),
-                IosSwitch(
+                PosIosSwitch(
                   value: true,
                   tone: SwitchTone.warning,
                   semanticLabel: 'Enable chaos fault',

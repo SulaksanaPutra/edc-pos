@@ -12,9 +12,9 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 

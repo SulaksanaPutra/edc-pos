@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
 
 class OperationalExceptionDesk extends StatelessWidget {
@@ -54,7 +54,7 @@ class OperationalExceptionDesk extends StatelessWidget {
   }
 
   Widget _buildExceptionCard(ExceptionDeskItem item, {required bool stretchActionToBottom}) {
-    return SurfaceCard(
+    return PosSurfaceCard(
       key: ValueKey<String>('exception-card-${item.exceptionId}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,7 +79,7 @@ class OperationalExceptionDesk extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Spacing.md),
-              CurrencyText(
+              PosCurrencyText(
                 amountMinor: item.amountMinor,
                 style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
               ),
@@ -92,7 +92,7 @@ class OperationalExceptionDesk extends StatelessWidget {
           ),
           if (item.exceptionType == 'lateQris' && item.targetOrderAlreadyPaid) ...<Widget>[
             const SizedBox(height: Spacing.md),
-            const CalloutBanner(
+            const PosCalloutBanner(
               tone: CalloutTone.warning,
               title: 'Double-Payment Guard Active',
               message: 'Order is already paid. Use Auto-Refund with Supervisor PIN.',
@@ -100,7 +100,7 @@ class OperationalExceptionDesk extends StatelessWidget {
           ],
           if (stretchActionToBottom) const Spacer(),
           const SizedBox(height: Spacing.lg),
-          PrimaryButton(
+          PosPrimaryButton(
             key: ValueKey<String>('exception-cta-${item.exceptionId}'),
             label: item.primaryActionLabel,
             onPressed: () => onRequestSupervisorAction(item),
@@ -120,7 +120,7 @@ class OperationalExceptionDesk extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (items.isEmpty) {
-                return const CalloutBanner(
+                return const PosCalloutBanner(
                   tone: CalloutTone.success,
                   title: 'All Exceptions Resolved',
                   message: 'No open anomalies remain for this shift.',

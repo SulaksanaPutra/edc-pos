@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/overlays/pos_toast.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/press_scale.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_press_scale.dart';
 
 void main() {
-  testWidgets('CurrencyText smoothly animates amount changes when animate is true', (tester) async {
+  testWidgets('PosCurrencyText smoothly animates amount changes when animate is true', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
-        home: const Scaffold(body: CurrencyText(amountMinor: 25000, animate: true)),
+        home: const Scaffold(body: PosCurrencyText(amountMinor: 25000, animate: true)),
       ),
     );
     expect(find.text('Rp 25.000'), findsOneWidget);
@@ -18,20 +18,20 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
-        home: const Scaffold(body: CurrencyText(amountMinor: 75000, animate: true)),
+        home: const Scaffold(body: PosCurrencyText(amountMinor: 75000, animate: true)),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Rp 75.000'), findsOneWidget);
   });
 
-  testWidgets('PressScale scales down on pointer down and restores on pointer up', (tester) async {
+  testWidgets('PosPressScale scales down on pointer down and restores on pointer up', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
         home: const Scaffold(
           body: Center(
-            child: PressScale(child: SizedBox(width: 100, height: 60, child: Text('Tap me'))),
+            child: PosPressScale(child: SizedBox(width: 100, height: 60, child: Text('Tap me'))),
           ),
         ),
       ),

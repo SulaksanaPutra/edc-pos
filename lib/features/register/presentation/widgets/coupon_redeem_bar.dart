@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 
@@ -62,7 +62,7 @@ class CouponRedeemBar extends StatelessWidget {
               style: PosTypography.labelMd.copyWith(color: toneColor),
             )
           else
-            CurrencyText(
+            PosCurrencyText(
               amountMinor: -discountMinor,
               style: PosTypography.bodyMd.copyWith(color: toneColor),
             ),

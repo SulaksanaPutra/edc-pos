@@ -19,8 +19,8 @@ final class _CalloutToneTokens {
   final IconData defaultIcon;
 }
 
-class CalloutBanner extends StatelessWidget {
-  const CalloutBanner({
+class PosCalloutBanner extends StatelessWidget {
+  const PosCalloutBanner({
     required this.tone,
     required this.title,
     this.message,

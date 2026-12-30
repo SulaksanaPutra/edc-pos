@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
-import 'package:pos/core/ui/layout/top_status_bar.dart';
+import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 
@@ -36,7 +36,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(TopStatusBar), findsOneWidget);
+        expect(find.byType(PosTopStatusBar), findsOneWidget);
         expect(find.text('Exceptions (3)'), findsOneWidget);
         expect(find.text('Batch #12 · Open'), findsOneWidget);
         expect(find.text('Batch #12 · Open · 3 Exceptions'), findsNothing);

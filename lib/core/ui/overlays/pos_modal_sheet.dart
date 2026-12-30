@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 
-class ModalSheet extends StatelessWidget {
-  const ModalSheet({
+class PosModalSheet extends StatelessWidget {
+  const PosModalSheet({
     required this.child,
     super.key,
     this.title,
@@ -69,7 +69,7 @@ class ModalSheet extends StatelessWidget {
     String closeSemanticLabel = 'Close',
   }) {
     final allowBarrierDismiss = !isBlocking && barrierDismissible;
-    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     if (isTablet) {
       return showGeneralDialog<T>(
         context: context,
@@ -114,7 +114,7 @@ class ModalSheet extends StatelessWidget {
       isBlocking: isBlocking,
       barrierDismissible: barrierDismissible,
       closeSemanticLabel: closeSemanticLabel,
-      builder: (sheetContext) => ModalSheet(
+      builder: (sheetContext) => PosModalSheet(
         title: title,
         leading: leading,
         footer: footer,
@@ -134,7 +134,7 @@ class ModalSheet extends StatelessWidget {
     final viewport = MediaQuery.sizeOf(context);
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final availableHeight = (viewport.height - keyboardInset).clamp(240.0, viewport.height);
-    final isTablet = ResponsiveScaffold.isTabletWidth(viewport.width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(viewport.width);
     final canShowClose = showCloseButton && !isBlocking;
     final hasHeader = title != null || leading != null || canShowClose;
     final footerWidget = footer;

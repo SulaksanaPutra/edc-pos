@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/empty_state.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/search_field.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_empty_state.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_search_field.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 
 class TransactionHistoryView extends StatefulWidget {
@@ -98,7 +98,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              SearchField(
+              PosSearchField(
                 key: const ValueKey<String>('history-search-field'),
                 controller: _searchController,
                 hintText: 'Search Order ID, ref, or card last 4',
@@ -124,7 +124,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
               const SizedBox(height: Spacing.lg),
               Expanded(
                 child: filtered.isEmpty
-                    ? const EmptyState(
+                    ? const PosEmptyState(
                         icon: LucideIcons.searchX,
                         title: 'No matching transactions',
                         message: 'Try a different order number, search term, or status filter.',
@@ -134,7 +134,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                         separatorBuilder: (context, index) => const SizedBox(height: Spacing.sm),
                         itemBuilder: (context, index) {
                           final entry = filtered[index];
-                          return SurfaceCard(
+                          return PosSurfaceCard(
                             key: ValueKey<String>('history-row-${entry.orderId}'),
                             padding: const EdgeInsets.symmetric(
                               horizontal: Spacing.lg,
@@ -164,7 +164,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                                   ),
                                 ),
                                 const SizedBox(width: Spacing.md),
-                                CurrencyText(
+                                PosCurrencyText(
                                   amountMinor: entry.amountMinor,
                                   style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                                 ),

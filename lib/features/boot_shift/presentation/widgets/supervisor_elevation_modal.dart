@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
@@ -156,7 +156,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
             errorText: !state.isRefundValid ? state.errorMessage : null,
           ),
           const SizedBox(height: Spacing.sm),
-          NumericKeypad(
+          PosNumericKeypad(
             mode: KeypadMode.currencyGrid,
             spacing: Spacing.sm,
             onDigitPressed: (d) => _appendRefundDigits(bloc, d),
@@ -165,7 +165,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
         ],
         if (state.requiresVelocityReauth) ...<Widget>[
           const SizedBox(height: Spacing.md),
-          const CalloutBanner(
+          const PosCalloutBanner(
             key: ValueKey<String>('velocity-reauth-banner'),
             tone: CalloutTone.warning,
             title: 'Velocity Suspicion Re-Authentication',
@@ -187,7 +187,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           ),
         ],
         const SizedBox(height: Spacing.md),
-        PrimaryButton(
+        PosPrimaryButton(
           key: const ValueKey<String>('supervisor-continue-pin-btn'),
           label: 'Continue to PIN',
           isEnabled: canContinue,
@@ -216,7 +216,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
         const Center(child: Text('Enter Supervisor PIN', style: PosTypography.labelLg)),
         const SizedBox(height: Spacing.lg),
         Center(
-          child: PinDots(
+          child: PosPinDots(
             enteredLength: state.enteredPin.length,
             hasError: state.errorMessage != null || lockoutState.inlineWarning != null,
             errorMessage: state.errorMessage ?? lockoutState.inlineWarning,
@@ -225,14 +225,14 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
         ),
         const SizedBox(height: Spacing.md),
         Center(
-          child: NumericKeypad(
+          child: PosNumericKeypad(
             onDigitPressed: (digit) => bloc.add(SupervisorElevationPinDigitPressed(digit)),
             onBackspace: () => bloc.add(const SupervisorElevationPinBackspacePressed()),
             onClear: () => bloc.add(const SupervisorElevationPinCleared()),
           ),
         ),
         const SizedBox(height: Spacing.md),
-        SmoothStepSwitcher(
+        PosSmoothStepSwitcher(
           animateSize: false,
           slide: false,
           child: _hasDetailsStep
@@ -240,7 +240,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                   key: const ValueKey<String>('supervisor-pin-actions-with-back'),
                   children: <Widget>[
                     Expanded(
-                      child: SecondaryButton(
+                      child: PosSecondaryButton(
                         key: const ValueKey<String>('supervisor-back-btn'),
                         label: 'Back',
                         onPressed: () => _step.value = _ElevationStep.details,
@@ -249,7 +249,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                     const SizedBox(width: Spacing.md),
                     Expanded(
                       flex: 2,
-                      child: PrimaryButton(
+                      child: PosPrimaryButton(
                         key: const ValueKey<String>('supervisor-authorize-btn'),
                         label: 'Authorize Action',
                         isEnabled: state.canSubmit,
@@ -258,7 +258,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                     ),
                   ],
                 )
-              : PrimaryButton(
+              : PosPrimaryButton(
                   key: const ValueKey<String>('supervisor-authorize-btn'),
                   label: 'Authorize Action',
                   isEnabled: state.canSubmit,
@@ -282,7 +282,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           builder: (context, state) {
             final bloc = context.read<SupervisorElevationBloc>();
 
-            return ModalSheet(
+            return PosModalSheet(
               title: widget.title,
               maxWidth: 520,
               child: ValueListenableBuilder<_ElevationStep>(
@@ -305,7 +305,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                           child: _buildPinStep(bloc, lockoutState, state),
                         );
 
-                  return SmoothStepSwitcher(child: stepChild);
+                  return PosSmoothStepSwitcher(child: stepChild);
                 },
               ),
             );

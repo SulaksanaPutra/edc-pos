@@ -17,7 +17,7 @@ import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
-import 'package:pos/core/ui/primitives/qr_canvas.dart';
+import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -28,7 +28,7 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -220,7 +220,7 @@ void main() {
   }
 
   testWidgets(
-    'QRIS PaymentRouteHost renders QrCanvas from Mockoon and only settles after trigger flips PENDING -> PAID',
+    'QRIS PaymentRouteHost renders PosQrCanvas from Mockoon and only settles after trigger flips PENDING -> PAID',
     (tester) async {
       final mockoon = _StatefulMockoonHttpAdapter();
       final dio = Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon;
@@ -238,7 +238,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(mockoon.authorizeCalls, 1);
-      expect(find.byType(QrCanvas), findsOneWidget);
+      expect(find.byType(PosQrCanvas), findsOneWidget);
       expect(find.text('Intent: qris-mock-1'), findsNothing);
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsNothing);
 
@@ -278,7 +278,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.byType(QrCanvas), findsNothing);
+      expect(find.byType(PosQrCanvas), findsNothing);
       expect(find.byKey(const ValueKey<String>('qris-awaiting-gateway')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('qris-gateway-error-banner')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsNothing);

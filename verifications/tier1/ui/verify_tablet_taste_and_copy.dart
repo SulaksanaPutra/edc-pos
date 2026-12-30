@@ -11,28 +11,28 @@ void main(List<String> args) {
     final rel = toRelativePath(root, file.path);
     final cleaned = stripDartCommentsPreservingLines(file.readAsStringSync());
 
-    if (rel == 'lib/core/ui/overlays/modal_sheet.dart' && !cleaned.contains('viewInsetsOf')) {
+    if (rel == 'lib/core/ui/overlays/pos_modal_sheet.dart' && !cleaned.contains('viewInsetsOf')) {
       violations.add(
         GateViolation(
           ruleId: 'UI-08',
           file: rel,
           line: 1,
           message:
-              'ModalSheet must read MediaQuery.viewInsetsOf(context).bottom to prevent soft keyboards from obscuring focused inputs.',
+              'PosModalSheet must read MediaQuery.viewInsetsOf(context).bottom to prevent soft keyboards from obscuring focused inputs.',
         ),
       );
     }
 
     if (rel ==
             'lib/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart' &&
-        !cleaned.contains('SegmentedControl') &&
-        !cleaned.contains('TopStatusBar.supervisorConsole')) {
+        !cleaned.contains('PosSegmentedControl') &&
+        !cleaned.contains('PosTopStatusBar.supervisorConsole')) {
       violations.add(
         GateViolation(
           ruleId: 'UI-08',
           file: rel,
           line: 1,
-          message: 'SupervisorConsoleShell must use SegmentedControl for tab uniformity.',
+          message: 'SupervisorConsoleShell must use PosSegmentedControl for tab uniformity.',
         ),
       );
     }

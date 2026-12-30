@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/pin_dots.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 
 class OpenShiftPinPane extends StatelessWidget {
@@ -34,18 +34,18 @@ class OpenShiftPinPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.preFlight.isAttestationFatal) {
-      return SurfaceCard(
+      return PosSurfaceCard(
         padding: const EdgeInsets.all(Spacing.xl),
         child: Semantics(
           key: const ValueKey<String>('fatal-attestation-banner'),
           liveRegion: true,
-          child: InsetContainer(
+          child: PosInsetContainer(
             hasBorder: true,
             tone: InsetContainerTone.error,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const IconBadge(
+                const PosIconBadge(
                   icon: LucideIcons.shieldAlert,
                   tone: IconBadgeTone.criticalSoft,
                   size: IconBadgeSize.xl,
@@ -74,7 +74,7 @@ class OpenShiftPinPane extends StatelessWidget {
     }
 
     if (state.preFlight.isClockSkewBlocked) {
-      return SurfaceCard(
+      return PosSurfaceCard(
         padding: const EdgeInsets.all(Spacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -83,13 +83,13 @@ class OpenShiftPinPane extends StatelessWidget {
             Semantics(
               key: const ValueKey<String>('clock-skew-banner'),
               liveRegion: true,
-              child: InsetContainer(
+              child: PosInsetContainer(
                 hasBorder: true,
                 tone: InsetContainerTone.error,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const IconBadge(
+                    const PosIconBadge(
                       icon: LucideIcons.clock,
                       tone: IconBadgeTone.criticalSoft,
                       size: IconBadgeSize.xl,
@@ -115,7 +115,7 @@ class OpenShiftPinPane extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Spacing.md),
-            SecondaryButton(
+            PosSecondaryButton(
               key: const ValueKey<String>('resync-clock-btn'),
               label: 'Resync Server Clock',
               onPressed: onResyncClock,
@@ -128,7 +128,7 @@ class OpenShiftPinPane extends StatelessWidget {
     final header = Row(
       children: <Widget>[
         const Expanded(child: Text('Enter 6-Digit Passcode', style: PosTypography.titleMd)),
-        SecondaryButton(
+        PosSecondaryButton(
           key: const ValueKey<String>('keypad-shuffle-toggle'),
           label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
           leadingIcon: LucideIcons.shuffle,
@@ -141,7 +141,7 @@ class OpenShiftPinPane extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Center(
-          child: PinDots(
+          child: PosPinDots(
             enteredLength: state.enteredPin.length,
             hasError: state.pinError != null,
             errorMessage: state.pinError,
@@ -150,7 +150,7 @@ class OpenShiftPinPane extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.xl),
         Center(
-          child: NumericKeypad(
+          child: PosNumericKeypad(
             randomizeDigits: state.randomizeDigits,
             shuffleSeed: state.shuffleSeed,
             onDigitPressed: onDigitPressed,
@@ -161,7 +161,7 @@ class OpenShiftPinPane extends StatelessWidget {
       ],
     );
 
-    return SurfaceCard(
+    return PosSurfaceCard(
       padding: const EdgeInsets.all(Spacing.xl),
       child: showCtaInsideCard
           ? Column(

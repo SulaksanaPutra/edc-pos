@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/empty_state.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_empty_state.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/widgets/order_line_summary_row.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/widgets/order_line_summary_row.dart';
 
 class HoldOrderModal extends StatefulWidget {
   const HoldOrderModal({required this.orderNumber, super.key, this.onConfirmed, this.onClose});
@@ -27,7 +27,7 @@ class HoldOrderModal extends StatefulWidget {
     required String orderNumber,
     VoidCallback? onConfirmed,
   }) {
-    return ModalSheet.present<void>(
+    return PosModalSheet.present<void>(
       context: context,
       builder: (dialogContext) => BlocProvider<CartBloc>.value(
         value: cartBloc,
@@ -79,20 +79,20 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
         final itemCount = state.totalQuantity;
         final itemCountLabel = itemCount == 1 ? '1 item' : '$itemCount items';
 
-        return ModalSheet(
+        return PosModalSheet(
           maxWidth: 480,
           title: 'Hold Order',
           onClose: widget.onClose,
           footer: Row(
             children: <Widget>[
-              SecondaryButton(
+              PosSecondaryButton(
                 key: const ValueKey<String>('hold-order-cancel-btn'),
                 label: 'Cancel',
                 onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
               ),
               const SizedBox(width: Spacing.sm),
               Expanded(
-                child: PrimaryButton(
+                child: PosPrimaryButton(
                   key: const ValueKey<String>('hold-order-confirm-btn'),
                   label: 'Hold Order',
                   isEnabled: hasItems,
@@ -107,13 +107,13 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (!hasItems)
-                const EmptyState(
+                const PosEmptyState(
                   icon: LucideIcons.shoppingBag,
                   title: 'Cart is empty',
                   message: 'Add items to the current order before placing it on hold.',
                 )
               else ...<Widget>[
-                InsetContainer(
+                PosInsetContainer(
                   hasBorder: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +161,7 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                             'Total',
                             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                           ),
-                          CurrencyText(
+                          PosCurrencyText(
                             amountMinor: state.totalMinor,
                             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                           ),

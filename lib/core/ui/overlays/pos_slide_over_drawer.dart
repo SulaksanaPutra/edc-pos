@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 
-class SlideOverDrawer extends StatelessWidget {
-  const SlideOverDrawer({
+class PosSlideOverDrawer extends StatelessWidget {
+  const PosSlideOverDrawer({
     required this.child,
     super.key,
     this.title,
@@ -59,7 +59,7 @@ class SlideOverDrawer extends StatelessWidget {
     String closeSemanticLabel = 'Close',
     bool useRootNavigator = true,
   }) {
-    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     if (isTablet) {
       return showGeneralDialog<T>(
         context: context,
@@ -99,7 +99,7 @@ class SlideOverDrawer extends StatelessWidget {
     return present<T>(
       context: context,
       closeSemanticLabel: closeSemanticLabel,
-      builder: (drawerContext) => SlideOverDrawer(
+      builder: (drawerContext) => PosSlideOverDrawer(
         title: title,
         trailing: trailing,
         footer: footer,
@@ -116,7 +116,7 @@ class SlideOverDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final handleClose = onClose ?? () => Navigator.of(context).maybePop();
     final trailingWidget = trailing;
     final footerWidget = footer;

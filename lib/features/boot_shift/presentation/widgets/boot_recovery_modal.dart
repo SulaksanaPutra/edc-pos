@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
@@ -32,7 +32,7 @@ class BootRecoveryModal extends StatelessWidget {
     required Future<SupervisorElevationResult?> Function(BuildContext context)
     onRequestSupervisorBypass,
   }) {
-    return ModalSheet.present<void>(
+    return PosModalSheet.present<void>(
       context: context,
       isBlocking: true,
       builder: (_) => BlocProvider<BootRecoveryBloc>.value(
@@ -53,11 +53,11 @@ class BootRecoveryModal extends StatelessWidget {
         final leg = state.activeLeg;
         final isInquiring = state.phase == BootRecoveryPhase.inquiring;
 
-        return ModalSheet(
+        return PosModalSheet(
           isBlocking: true,
           showCloseButton: false,
           title: 'Unresolved Payment Found',
-          leading: const IconBadge(
+          leading: const PosIconBadge(
             icon: LucideIcons.triangleAlert,
             tone: IconBadgeTone.warningSoft,
             animate: true,
@@ -71,7 +71,7 @@ class BootRecoveryModal extends StatelessWidget {
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               const SizedBox(height: Spacing.md),
-              InsetContainer(
+              PosInsetContainer(
                 hasBorder: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,7 +79,7 @@ class BootRecoveryModal extends StatelessWidget {
                     _MetadataRow(
                       label: 'Transaction Amount',
                       valueWidget: leg != null
-                          ? CurrencyText(
+                          ? PosCurrencyText(
                               key: const ValueKey<String>('boot-recovery-amount'),
                               amountMinor: leg.amountMinor.minor,
                               style: PosTypography.labelLg,
@@ -114,14 +114,14 @@ class BootRecoveryModal extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: Spacing.md),
-              CalloutBanner(
+              PosCalloutBanner(
                 title: state.errorMessage != null ? 'Inquiry Delayed' : 'Recovery Status',
                 tone: state.errorMessage != null ? CalloutTone.warning : CalloutTone.info,
                 message: state.errorMessage ?? state.statusMessage,
               ),
               const SizedBox(height: Spacing.md),
               if (!state.canAcknowledge) ...<Widget>[
-                SecondaryButton(
+                PosSecondaryButton(
                   key: const ValueKey<String>('boot-recovery-retry-btn'),
                   label: isInquiring ? 'Checking Gateway Status...' : 'Reconcile Payment Status',
                   isExpanded: true,
@@ -133,7 +133,7 @@ class BootRecoveryModal extends StatelessWidget {
                 ),
                 const SizedBox(height: Spacing.sm),
               ],
-              PrimaryButton(
+              PosPrimaryButton(
                 key: const ValueKey<String>('boot-recovery-acknowledge-btn'),
                 label: 'Acknowledge & Continue',
                 isEnabled: state.canAcknowledge,

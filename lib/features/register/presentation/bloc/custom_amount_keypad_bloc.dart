@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
+import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_event.dart';
+import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_state.dart';
 
-export 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_event.dart';
-export 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
+export 'package:pos/features/register/presentation/bloc/custom_amount_keypad_event.dart';
+export 'package:pos/features/register/presentation/bloc/custom_amount_keypad_state.dart';
 
 class CustomAmountKeypadBloc extends Bloc<CustomAmountKeypadEvent, CustomAmountKeypadState> {
   CustomAmountKeypadBloc() : super(const CustomAmountKeypadState()) {

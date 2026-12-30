@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/filter_chip.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
 
 class SelfCheckoutAssistanceModal extends StatefulWidget {
   const SelfCheckoutAssistanceModal({
@@ -93,7 +93,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
 
   @override
   Widget build(BuildContext context) {
-    return ModalSheet(
+    return PosModalSheet(
       title: 'Attendant Assistance Needed',
       maxWidth: 500,
       onClose: widget.onCancel,
@@ -102,7 +102,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           const Center(
-            child: IconBadge(
+            child: PosIconBadge(
               icon: LucideIcons.headset,
               size: IconBadgeSize.xl,
               shape: IconBadgeShape.circle,
@@ -119,7 +119,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const CalloutBanner(
+                    const PosCalloutBanner(
                       key: ValueKey<String>('assistance-notified-banner'),
                       tone: CalloutTone.success,
                       title: 'Help Is on the Way',
@@ -131,7 +131,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                       valueListenable: _remainingSeconds,
                       builder: (context, remaining, _) {
                         final canRecall = remaining <= 0;
-                        return PrimaryButton(
+                        return PosPrimaryButton(
                           key: const ValueKey<String>('assistance-recall-btn'),
                           label: canRecall
                               ? 'Call Store Attendant Again'
@@ -175,7 +175,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                     },
                   ),
                   const SizedBox(height: Spacing.lg),
-                  PrimaryButton(
+                  PosPrimaryButton(
                     key: const ValueKey<String>('assistance-notify-btn'),
                     label: 'Call Store Attendant',
                     onPressed: _sendRequest,
@@ -187,7 +187,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
           const SizedBox(height: Spacing.md),
           const Divider(height: 1, color: PosColors.outlineVariant),
           const SizedBox(height: Spacing.md),
-          SecondaryButton(
+          PosSecondaryButton(
             key: const ValueKey<String>('assistance-attendant-unlock-btn'),
             label: 'Staff Login',
             leadingIcon: LucideIcons.lockOpen,

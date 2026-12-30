@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/destructive_button.dart';
-import 'package:pos/core/ui/primitives/inset_container.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_destructive_button.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -22,12 +22,12 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
-  group('SurfaceCard & InsetContainer', () {
-    testWidgets('SurfaceCard renders flat white card with zero tint/elevation', (tester) async {
-      await tester.pumpWidget(_wrap(const SurfaceCard(child: Text('Static Card Content'))));
+  group('PosSurfaceCard & PosInsetContainer', () {
+    testWidgets('PosSurfaceCard renders flat white card with zero tint/elevation', (tester) async {
+      await tester.pumpWidget(_wrap(const PosSurfaceCard(child: Text('Static Card Content'))));
 
       final material = tester.widget<Material>(
-        find.descendant(of: find.byType(SurfaceCard), matching: find.byType(Material)),
+        find.descendant(of: find.byType(PosSurfaceCard), matching: find.byType(Material)),
       );
       expect(material.color, PosColors.surfaceContainer);
       expect(material.surfaceTintColor, Colors.transparent);
@@ -35,11 +35,11 @@ void main() {
       expect(find.text('Static Card Content'), findsOneWidget);
     });
 
-    testWidgets('SurfaceCard interactive variant handles tap and button semantics', (tester) async {
+    testWidgets('PosSurfaceCard interactive variant handles tap and button semantics', (tester) async {
       var tapped = 0;
       await tester.pumpWidget(
         _wrap(
-          SurfaceCard(
+          PosSurfaceCard(
             semanticLabel: 'Open order',
             onTap: () => tapped++,
             child: const Text('Tap Card'),
@@ -54,9 +54,9 @@ void main() {
       expect(find.bySemanticsLabel('Open order'), findsOneWidget);
     });
 
-    testWidgets('InsetContainer renders surfaceSubtle with optional border', (tester) async {
+    testWidgets('PosInsetContainer renders surfaceSubtle with optional border', (tester) async {
       await tester.pumpWidget(
-        _wrap(const InsetContainer(hasBorder: true, child: Text('Float Summary'))),
+        _wrap(const PosInsetContainer(hasBorder: true, child: Text('Float Summary'))),
       );
 
       final container = tester.widget<Container>(find.byType(Container).first);
@@ -67,14 +67,14 @@ void main() {
     });
   });
 
-  group('PrimaryButton', () {
+  group('PosPrimaryButton', () {
     testWidgets('enforces minHeight >= 52dp and coalesces rapid taps for 750ms', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        _wrap(PrimaryButton(label: 'Charge Rp 50.000', onPressed: () => taps++)),
+        _wrap(PosPrimaryButton(label: 'Charge Rp 50.000', onPressed: () => taps++)),
       );
 
-      final size = tester.getSize(find.byType(PrimaryButton));
+      final size = tester.getSize(find.byType(PosPrimaryButton));
       expect(size.height, greaterThanOrEqualTo(52.0));
 
       await tester.tap(find.text('Charge Rp 50.000'));
@@ -95,11 +95,11 @@ void main() {
         _wrap(
           Column(
             children: [
-              PrimaryButton(label: 'Disabled', isEnabled: false, onPressed: () => taps++),
+              PosPrimaryButton(label: 'Disabled', isEnabled: false, onPressed: () => taps++),
               const SizedBox(height: Spacing.sm),
-              PrimaryButton(label: 'Loading', isLoading: true, onPressed: () => taps++),
+              PosPrimaryButton(label: 'Loading', isLoading: true, onPressed: () => taps++),
               const SizedBox(height: Spacing.sm),
-              PrimaryButton(label: 'Locked', isLocked: true, onPressed: () => taps++),
+              PosPrimaryButton(label: 'Locked', isLocked: true, onPressed: () => taps++),
             ],
           ),
         ),
@@ -116,16 +116,16 @@ void main() {
     });
   });
 
-  group('SecondaryButton & DestructiveButton', () {
-    testWidgets('SecondaryButton supports enabled and locked states', (tester) async {
+  group('PosSecondaryButton & PosDestructiveButton', () {
+    testWidgets('PosSecondaryButton supports enabled and locked states', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         _wrap(
           Column(
             children: [
-              SecondaryButton(label: 'Hold Order', onPressed: () => taps++),
+              PosSecondaryButton(label: 'Hold Order', onPressed: () => taps++),
               const SizedBox(height: Spacing.sm),
-              SecondaryButton(label: 'Void Locked', isLocked: true, onPressed: () => taps++),
+              PosSecondaryButton(label: 'Void Locked', isLocked: true, onPressed: () => taps++),
             ],
           ),
         ),
@@ -138,27 +138,27 @@ void main() {
       expect(find.byIcon(LucideIcons.lock), findsOneWidget);
     });
 
-    testWidgets('DestructiveButton renders all 4 variants with #FFFFFF on #FF3B30', (tester) async {
+    testWidgets('PosDestructiveButton renders all 4 variants with #FFFFFF on #FF3B30', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         _wrap(
           Column(
             children: [
-              DestructiveButton(label: 'Void Solid', onPressed: () => taps++),
+              PosDestructiveButton(label: 'Void Solid', onPressed: () => taps++),
               const SizedBox(height: Spacing.sm),
-              DestructiveButton(
+              PosDestructiveButton(
                 label: 'Void Outlined',
                 variant: DestructiveVariant.outlined,
                 onPressed: () => taps++,
               ),
               const SizedBox(height: Spacing.sm),
-              DestructiveButton(
+              PosDestructiveButton(
                 label: 'Void Tonal',
                 variant: DestructiveVariant.tonal,
                 onPressed: () => taps++,
               ),
               const SizedBox(height: Spacing.sm),
-              DestructiveButton(
+              PosDestructiveButton(
                 label: 'Void Text',
                 variant: DestructiveVariant.textOnly,
                 onPressed: () => taps++,

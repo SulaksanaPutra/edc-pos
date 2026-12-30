@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:pos/core/ui/primitives/qr_canvas.dart';
+import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
@@ -11,12 +11,12 @@ import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_
 import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
-import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
-import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
-import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
-import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
-import 'package:pos/features/pos_register/presentation/widgets/product_tile.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
+import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
+import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 import 'package:pos/main_staging.dart' as app;
 
@@ -90,7 +90,7 @@ Future<void> _closeCartSheetIfMobile(WidgetTester tester) async {
 }
 
 Future<void> _openCashierSessionMenu(WidgetTester tester) async {
-  await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+  await _pumpUntilFound(tester, find.byType(RegisterScreen));
   await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
   await tester.pumpAndSettle();
 }
@@ -123,7 +123,7 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('open-shift-cta')));
 
-      await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+      await _pumpUntilFound(tester, find.byType(RegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await _reviewPause('Screen 02A: POS Register catalog loaded');
 
@@ -201,7 +201,7 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+      await _pumpUntilFound(tester, find.byType(RegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
@@ -215,7 +215,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await _pumpUntilFound(tester, find.byType(DynamicQrisExecutionScreen));
-      await _pumpUntilFound(tester, find.byType(QrCanvas));
+      await _pumpUntilFound(tester, find.byType(PosQrCanvas));
       await _reviewPause('Screen 03B: Dynamic QRIS / E-Wallet Canvas rendered from gateway');
 
       if (kBffBaseUrl.isNotEmpty) {
@@ -243,7 +243,7 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+      await _pumpUntilFound(tester, find.byType(RegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
@@ -265,7 +265,7 @@ void main() {
 
       await _tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
-      await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+      await _pumpUntilFound(tester, find.byType(RegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
@@ -319,7 +319,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('chaos-back-register-btn')));
       await tester.pumpAndSettle();
 
-      await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+      await _pumpUntilFound(tester, find.byType(RegisterScreen));
       await _pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
       await tester.pumpAndSettle();
@@ -359,7 +359,7 @@ void main() {
 
       await _enterPin(tester, '123456');
       await _tapVisible(tester, find.byKey(const ValueKey<String>('terminal-unlock-submit')));
-      await _pumpUntilFound(tester, find.byType(PosRegisterScreen));
+      await _pumpUntilFound(tester, find.byType(RegisterScreen));
       await _reviewPause('Terminal unlocked cleanly');
 
       await _closeCartSheetIfMobile(tester);

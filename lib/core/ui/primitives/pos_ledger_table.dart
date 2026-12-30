@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 
 @immutable
 final class LedgerEntryRow {
@@ -43,8 +43,8 @@ final class LedgerEntryRow {
       Object.hash(sequence, debitAccount, creditAccount, amountMinor, status, cryptographicHash);
 }
 
-class DoubleEntryLedgerTable extends StatelessWidget {
-  const DoubleEntryLedgerTable({
+class PosDoubleEntryLedgerTable extends StatelessWidget {
+  const PosDoubleEntryLedgerTable({
     required this.entries,
     super.key,
     this.netDeltaMinor = 0,
@@ -148,7 +148,7 @@ class DoubleEntryLedgerTable extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: Spacing.md),
-                    CurrencyText(
+                    PosCurrencyText(
                       amountMinor: netDeltaMinor,
                       showPlusSign: !isBalanced,
                       color: footerFg,
@@ -182,23 +182,23 @@ class _LedgerHeaderRow extends StatelessWidget {
       child: Row(
         children: <Widget>[
           _LedgerCell(
-            width: DoubleEntryLedgerTable.seqColumnWidth,
+            width: PosDoubleEntryLedgerTable.seqColumnWidth,
             child: Text('Seq', style: headerStyle),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.accountColumnWidth,
+            width: PosDoubleEntryLedgerTable.accountColumnWidth,
             child: Text('Account (DR -> CR)', style: headerStyle),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.valueColumnWidth,
+            width: PosDoubleEntryLedgerTable.valueColumnWidth,
             child: Text('Amount (IDR)', style: headerStyle, textAlign: TextAlign.end),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.statusColumnWidth,
+            width: PosDoubleEntryLedgerTable.statusColumnWidth,
             child: Text('Status', style: headerStyle),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.hashColumnWidth,
+            width: PosDoubleEntryLedgerTable.hashColumnWidth,
             child: Text('Cryptographic Hash', style: headerStyle),
           ),
         ],
@@ -224,11 +224,11 @@ class _LedgerDataRow extends StatelessWidget {
       child: Row(
         children: <Widget>[
           _LedgerCell(
-            width: DoubleEntryLedgerTable.seqColumnWidth,
+            width: PosDoubleEntryLedgerTable.seqColumnWidth,
             child: Text(entry.sequence.toString(), style: PosTypography.monoSm, softWrap: false),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.accountColumnWidth,
+            width: PosDoubleEntryLedgerTable.accountColumnWidth,
             child: Text(
               '${entry.debitAccount} -> ${entry.creditAccount}',
               style: PosTypography.monoSm,
@@ -236,8 +236,8 @@ class _LedgerDataRow extends StatelessWidget {
             ),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.valueColumnWidth,
-            child: CurrencyText(
+            width: PosDoubleEntryLedgerTable.valueColumnWidth,
+            child: PosCurrencyText(
               amountMinor: entry.amountMinor,
               style: PosTypography.monoSm,
               textAlign: TextAlign.end,
@@ -245,7 +245,7 @@ class _LedgerDataRow extends StatelessWidget {
             ),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.statusColumnWidth,
+            width: PosDoubleEntryLedgerTable.statusColumnWidth,
             child: Text(
               entry.status,
               style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
@@ -253,7 +253,7 @@ class _LedgerDataRow extends StatelessWidget {
             ),
           ),
           _LedgerCell(
-            width: DoubleEntryLedgerTable.hashColumnWidth,
+            width: PosDoubleEntryLedgerTable.hashColumnWidth,
             child: Text(
               entry.cryptographicHash,
               style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),

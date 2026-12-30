@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/anchored_popover.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 
 class PosSelectOption<T> {
   const PosSelectOption({
@@ -84,7 +84,7 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
     final openAbove = spaceBelow < 160 && spaceAbove > spaceBelow;
 
     setState(() => _isOpen = true);
-    final picked = await AnchoredPopover.present<T>(
+    final picked = await PosAnchoredPopover.present<T>(
       context: context,
       forceDialog: true,
       closeSemanticLabel: widget.closeSemanticLabel,

@@ -4,9 +4,9 @@ import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/value_objects/money.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
 
 void main() {
   const testCatalog = <CatalogItem>[

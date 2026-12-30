@@ -5,14 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
+import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/value_objects/money.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
 final class _FakeClock implements DualClock {
@@ -126,7 +126,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pumpAndSettle();
 
-        final drawer = tester.widget<SlideOverDrawer>(find.byType(SlideOverDrawer));
+        final drawer = tester.widget<PosSlideOverDrawer>(find.byType(PosSlideOverDrawer));
         expect(drawer.footer, isNull);
         expect(find.text('Hold Current Order'), findsNothing);
         expect(find.textContaining('Active Register:'), findsNothing);
@@ -147,7 +147,7 @@ void main() {
         expect(cartBloc.state.heldOrdersCount, 0);
         expect(find.text('Held Orders'), findsOneWidget);
         expect(find.text('No held orders'), findsOneWidget);
-        expect(tester.widget<SlideOverDrawer>(find.byType(SlideOverDrawer)).fillViewport, isTrue);
+        expect(tester.widget<PosSlideOverDrawer>(find.byType(PosSlideOverDrawer)).fillViewport, isTrue);
 
         final drawerBodyRect = tester.getRect(find.byType(SingleChildScrollView).first);
         final emptyTitleRect = tester.getRect(find.text('No held orders'));

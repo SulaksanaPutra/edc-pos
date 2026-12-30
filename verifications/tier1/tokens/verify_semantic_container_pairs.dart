@@ -204,9 +204,9 @@ void main(List<String> args) {
       r'\bIconBadgeTone\.(warningSoft|warning|errorSoft|error|successSoft|success)\b',
     );
     final insetToneArgRx = RegExp(r'\btone\s*:');
-    for (final span in findBalancedConstructorSpans(clean, 'InsetContainer')) {
+    for (final span in findBalancedConstructorSpans(clean, 'PosInsetContainer')) {
       if (insetToneArgRx.hasMatch(span.body)) continue;
-      for (final bSpan in findBalancedConstructorSpans(span.body, 'IconBadge')) {
+      for (final bSpan in findBalancedConstructorSpans(span.body, 'PosIconBadge')) {
         final bm = semanticBadgeToneRx.firstMatch(bSpan.body);
         if (bm != null) {
           violations.add(
@@ -215,7 +215,7 @@ void main(List<String> args) {
               file: rel,
               line: lineNumberAtOffset(clean, span.offset + bSpan.offset + bm.start),
               message:
-                  'Neutral InsetContainer wraps semantic IconBadgeTone.${bm.group(1)}; pass a matching tone: to InsetContainer.',
+                  'Neutral PosInsetContainer wraps semantic IconBadgeTone.${bm.group(1)}; pass a matching tone: to PosInsetContainer.',
             ),
           );
         }

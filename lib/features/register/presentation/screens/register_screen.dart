@@ -2,24 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/layout/top_status_bar.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
+import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/features/pos_register/application/register_mode_policy.dart';
-import 'package:pos/features/pos_register/application/register_workspace_mode.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cart_panel.dart';
-import 'package:pos/features/pos_register/presentation/widgets/pos_bottom_cart_dock.dart';
-import 'package:pos/features/pos_register/presentation/widgets/pos_catalog_workspace.dart';
+import 'package:pos/features/register/application/register_mode_policy.dart';
+import 'package:pos/features/register/application/register_workspace_mode.dart';
+import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/register/presentation/widgets/bottom_cart_dock.dart';
+import 'package:pos/features/register/presentation/widgets/cart_panel.dart';
+import 'package:pos/features/register/presentation/widgets/catalog_workspace.dart';
 
-class PosRegisterScreen extends StatefulWidget {
-  const PosRegisterScreen({
+class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({
     required this.storeName,
     required this.registerLabel,
     required this.cashierShortName,
@@ -89,10 +89,10 @@ class PosRegisterScreen extends StatefulWidget {
   final Widget? keypadChild;
 
   @override
-  State<PosRegisterScreen> createState() => _PosRegisterScreenState();
+  State<RegisterScreen> createState() => _PosRegisterScreenState();
 }
 
-class _PosRegisterScreenState extends State<PosRegisterScreen> {
+class _PosRegisterScreenState extends State<RegisterScreen> {
   final ValueNotifier<RegisterWorkspaceMode> _modeNotifier = ValueNotifier<RegisterWorkspaceMode>(
     RegisterWorkspaceMode.catalog,
   );
@@ -105,7 +105,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
 
   Future<void> _openMobileCartSheet(BuildContext context) async {
     final cartBloc = context.read<CartBloc>();
-    await ModalSheet.show<void>(
+    await PosModalSheet.show<void>(
       context: context,
       padding: EdgeInsets.zero,
       child: SizedBox(
@@ -130,7 +130,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final cartBloc = context.read<CartBloc>();
-    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
+    final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final policy = RegisterModePolicy.fromAccessMode(widget.accessMode);
 
     final topBar = widget.accessMode.isSelfCheckout
@@ -139,7 +139,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
             onRequestAssistance: widget.onRequestAssistance,
             onStaffLogin: widget.onStaffLogin ?? widget.onSessionTap,
           )
-        : TopStatusBar.activeRegister(
+        : PosTopStatusBar.activeRegister(
             storeName: widget.storeName,
             registerLabel: widget.registerLabel,
             cashierShortName: widget.cashierShortName,
@@ -161,7 +161,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
             onPrinterStatusTap: widget.onPrinterStatusTap,
           );
 
-    return ResponsiveScaffold(
+    return PosResponsiveScaffold(
       resizeToAvoidBottomInset: !isTablet,
       topBar: topBar,
       primaryPane: BlocBuilder<CartBloc, CartState>(
@@ -171,7 +171,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
           };
           return ValueListenableBuilder<RegisterWorkspaceMode>(
             valueListenable: _modeNotifier,
-            builder: (context, mode, _) => PosCatalogWorkspace(
+            builder: (context, mode, _) => CatalogWorkspace(
               mode: policy.canUseCustomKeypad ? mode : RegisterWorkspaceMode.catalog,
               onModeChanged: (next) => _modeNotifier.value = next,
               onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
@@ -195,7 +195,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
         onSplitPayment: widget.onSplitPayment,
         onCharge: widget.onCharge,
       ),
-      bottomDock: PosBottomCartDock(
+      bottomDock: BottomCartDock(
         buttonLabel: policy.mobileDockLabel,
         onReviewCart: () => _openMobileCartSheet(context),
       ),
@@ -253,7 +253,7 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
           ),
           const SizedBox(width: Spacing.sm),
           if (onRequestAssistance != null)
-            SecondaryButton(
+            PosSecondaryButton(
               key: const ValueKey<String>('self-checkout-need-help-btn'),
               label: 'Need Help',
               leadingIcon: LucideIcons.headset,

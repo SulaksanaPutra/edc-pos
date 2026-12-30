@@ -31,7 +31,7 @@ void main(List<String> args) {
           file: rel,
           line: lineNumberAtOffset(source, m.start),
           message:
-              'Use ModalSheet, SlideOverDrawer, or AnchoredPopover instead of raw showGeneralDialog/showModalBottomSheet.',
+              'Use PosModalSheet, PosSlideOverDrawer, or PosAnchoredPopover instead of raw showGeneralDialog/showModalBottomSheet.',
         ),
       );
     }

@@ -24,8 +24,8 @@ final class _CountBadgePalette {
   final Color foreground;
 }
 
-class CountBadge extends StatelessWidget {
-  const CountBadge({
+class PosCountBadge extends StatelessWidget {
+  const PosCountBadge({
     required this.label,
     super.key,
     this.tone = CountBadgeTone.primarySoft,

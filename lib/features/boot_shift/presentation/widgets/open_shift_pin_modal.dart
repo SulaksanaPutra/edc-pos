@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/pin_dots.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 
 class OpenShiftPinModal extends StatelessWidget {
   const OpenShiftPinModal({super.key});
 
   static Future<void> show(BuildContext context, OpenShiftBloc bloc) {
-    return ModalSheet.present<void>(
+    return PosModalSheet.present<void>(
       context: context,
       builder: (_) =>
           BlocProvider<OpenShiftBloc>.value(value: bloc, child: const OpenShiftPinModal()),
@@ -33,10 +33,10 @@ class OpenShiftPinModal extends StatelessWidget {
       },
       builder: (modalContext, state) {
         final operator = state.selectedOperator;
-        return ModalSheet(
+        return PosModalSheet(
           title: 'Enter 6-Digit Passcode',
           onClose: () => unawaited(Navigator.of(modalContext).maybePop()),
-          footer: PrimaryButton(
+          footer: PosPrimaryButton(
             key: const ValueKey<String>('open-shift-cta'),
             label: 'Open Shift',
             isEnabled: state.canOpenShift,
@@ -60,7 +60,7 @@ class OpenShiftPinModal extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: Spacing.sm),
-                  SecondaryButton(
+                  PosSecondaryButton(
                     key: const ValueKey<String>('keypad-shuffle-toggle'),
                     label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
                     leadingIcon: LucideIcons.shuffle,
@@ -70,7 +70,7 @@ class OpenShiftPinModal extends StatelessWidget {
               ),
               const SizedBox(height: Spacing.xl),
               Center(
-                child: PinDots(
+                child: PosPinDots(
                   enteredLength: state.enteredPin.length,
                   hasError: state.pinError != null,
                   errorMessage: state.pinError,
@@ -79,7 +79,7 @@ class OpenShiftPinModal extends StatelessWidget {
               ),
               const SizedBox(height: Spacing.xl),
               Center(
-                child: NumericKeypad(
+                child: PosNumericKeypad(
                   randomizeDigits: state.randomizeDigits,
                   shuffleSeed: state.shuffleSeed,
                   onDigitPressed: (digit) => bloc.add(OpenShiftPinDigitPressed(digit)),

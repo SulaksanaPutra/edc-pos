@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/overlays/modal_sheet.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
-import 'package:pos/core/ui/primitives/numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/pin_dots.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_icon_button.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
@@ -39,7 +39,7 @@ class TerminalLockModal extends StatelessWidget {
     String? terminalId,
     VoidCallback? onUnlocked,
   }) {
-    return ModalSheet.present<void>(
+    return PosModalSheet.present<void>(
       context: context,
       isBlocking: true,
       builder: (_) => MultiBlocProvider(
@@ -85,7 +85,7 @@ class TerminalLockModal extends StatelessWidget {
                       children: <Widget>[
                         const SizedBox(height: Spacing.md),
                         const Center(
-                          child: IconBadge(
+                          child: PosIconBadge(
                             key: ValueKey<String>('terminal-lock-icon'),
                             icon: LucideIcons.lock,
                             tone: IconBadgeTone.neutralSubtle,
@@ -109,7 +109,7 @@ class TerminalLockModal extends StatelessWidget {
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                         ),
                         const SizedBox(height: Spacing.xl),
-                        PrimaryButton(
+                        PosPrimaryButton(
                           key: const ValueKey<String>('lock-mode-owner'),
                           label: 'Owner Unlock',
                           onPressed: () => bloc.add(
@@ -117,7 +117,7 @@ class TerminalLockModal extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: Spacing.sm),
-                        SecondaryButton(
+                        PosSecondaryButton(
                           key: const ValueKey<String>('lock-mode-supervisor'),
                           label: 'Supervisor Takeover',
                           leadingIcon: LucideIcons.shieldCheck,
@@ -159,7 +159,7 @@ class TerminalLockModal extends StatelessWidget {
                         ),
                         if (state.mode == TerminalLockMode.supervisorTakeover) ...<Widget>[
                           const SizedBox(height: Spacing.sm),
-                          const CalloutBanner(
+                          const PosCalloutBanner(
                             key: ValueKey<String>('takeover-audit-banner'),
                             tone: CalloutTone.warning,
                             title: 'Supervisor Takeover',
@@ -170,7 +170,7 @@ class TerminalLockModal extends StatelessWidget {
                         ],
                         const SizedBox(height: Spacing.md),
                         Center(
-                          child: PinDots(
+                          child: PosPinDots(
                             enteredLength: state.enteredPin.length,
                             hasError: state.errorMessage != null,
                             errorMessage: state.errorMessage,
@@ -179,14 +179,14 @@ class TerminalLockModal extends StatelessWidget {
                         ),
                         const SizedBox(height: Spacing.md),
                         Center(
-                          child: NumericKeypad(
+                          child: PosNumericKeypad(
                             onDigitPressed: (digit) => bloc.add(TerminalLockPinDigitPressed(digit)),
                             onBackspace: () => bloc.add(const TerminalLockPinBackspacePressed()),
                             onClear: () => bloc.add(const TerminalLockPinCleared()),
                           ),
                         ),
                         const SizedBox(height: Spacing.md),
-                        PrimaryButton(
+                        PosPrimaryButton(
                           key: const ValueKey<String>('terminal-unlock-submit'),
                           label: state.mode == TerminalLockMode.ownerUnlock
                               ? 'Unlock Terminal'
@@ -199,12 +199,12 @@ class TerminalLockModal extends StatelessWidget {
                       ],
                     );
 
-              return ModalSheet(
+              return PosModalSheet(
                 title: 'Terminal Locked',
                 isBlocking: true,
                 showCloseButton: false,
                 maxWidth: 480,
-                child: SmoothStepSwitcher(child: stepChild),
+                child: PosSmoothStepSwitcher(child: stepChild),
               );
             },
           );

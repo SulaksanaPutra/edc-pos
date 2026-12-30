@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/icon_badge.dart';
+import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 
-class EmptyState extends StatelessWidget {
-  const EmptyState({
+class PosEmptyState extends StatelessWidget {
+  const PosEmptyState({
     required this.icon,
     required this.title,
     required this.message,
@@ -29,7 +29,7 @@ class EmptyState extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                IconBadge(
+                PosIconBadge(
                   icon: icon,
                   tone: IconBadgeTone.neutralSubtle,
                   size: IconBadgeSize.xl,

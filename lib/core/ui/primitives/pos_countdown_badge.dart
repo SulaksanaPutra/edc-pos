@@ -17,8 +17,8 @@ final class _CountdownToneStyle {
   final Color foreground;
 }
 
-class CountdownBadge extends StatelessWidget {
-  const CountdownBadge({
+class PosCountdownBadge extends StatelessWidget {
+  const PosCountdownBadge({
     required this.remainingMs,
     super.key,
     this.variant = CountdownVariant.pill,

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/layout/responsive_scaffold.dart';
-import 'package:pos/core/ui/primitives/callout_banner.dart';
+import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
-import 'package:pos/core/ui/primitives/primary_button.dart';
-import 'package:pos/core/ui/primitives/secondary_button.dart';
-import 'package:pos/core/ui/primitives/status_pill.dart';
-import 'package:pos/core/ui/primitives/surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
+import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
@@ -36,7 +36,7 @@ class AppBootstrapScreen extends StatelessWidget {
             : (state.completedSteps / state.totalSteps).clamp(0.0, 1.0);
         final errorMessage = state.errorMessage;
 
-        return ResponsiveScaffold(
+        return PosResponsiveScaffold(
           backgroundColor: PosColors.surfaceSubtle,
           applyContentPadding: false,
           body: Center(
@@ -44,7 +44,7 @@ class AppBootstrapScreen extends StatelessWidget {
               padding: const EdgeInsets.all(Spacing.xl),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
-                child: SurfaceCard(
+                child: PosSurfaceCard(
                   padding: const EdgeInsets.all(Spacing.xl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -66,7 +66,7 @@ class AppBootstrapScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          StatusPill(label: environmentLabel),
+                          PosStatusPill(label: environmentLabel),
                         ],
                       ),
                       const SizedBox(height: Spacing.xl),
@@ -115,7 +115,7 @@ class AppBootstrapScreen extends StatelessWidget {
                         const SizedBox(height: Spacing.lg),
                         () {
                           final (warningTitle, warningMessage) = _friendlySyncWarning(errorMessage);
-                          return CalloutBanner(
+                          return PosCalloutBanner(
                             tone: CalloutTone.warning,
                             title: warningTitle,
                             message: warningMessage,
@@ -124,13 +124,13 @@ class AppBootstrapScreen extends StatelessWidget {
                       ],
                       if (state.canContinueOffline) ...<Widget>[
                         const SizedBox(height: Spacing.lg),
-                        PrimaryButton(
+                        PosPrimaryButton(
                           key: const ValueKey<String>('bootstrap-retry-button'),
                           label: 'Retry Sync',
                           onPressed: () => bloc.add(const AppBootstrapStarted()),
                         ),
                         const SizedBox(height: Spacing.sm),
-                        SecondaryButton(
+                        PosSecondaryButton(
                           key: const ValueKey<String>('bootstrap-continue-offline-button'),
                           label: 'Continue Offline',
                           isExpanded: true,
