@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/gateway/digital_receipt_bff_adapter.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 
 class _StubHttpAdapter implements HttpClientAdapter {
@@ -41,7 +42,7 @@ void main() {
       destination: 'not-an-email',
       railLabel: 'QRIS',
     );
-    expect(badEmail, isA<DigitalReceiptFailure>());
+    expect(badEmail, isA<Err<DigitalReceiptSent>>());
     expect(called, isFalse);
 
     final badPhone = await adapter.sendReceipt(
@@ -51,11 +52,11 @@ void main() {
       destination: '123',
       railLabel: 'QRIS',
     );
-    expect(badPhone, isA<DigitalReceiptFailure>());
+    expect(badPhone, isA<Err<DigitalReceiptSent>>());
     expect(called, isFalse);
   });
 
-  test('posts to /v1/receipts/send and returns DigitalReceiptSent on 200', () async {
+  test('posts to /v1/receipts/send and returns Ok(DigitalReceiptSent) on 200', () async {
     RequestOptions? captured;
     final dio = Dio()
       ..httpClientAdapter = _StubHttpAdapter((options) {
@@ -88,15 +89,17 @@ void main() {
     expect(captured?.path, '/v1/receipts/send');
     expect(
       result,
-      const DigitalReceiptSent(
-        channel: DigitalReceiptChannel.email,
-        destination: 'buyer@example.com',
-        deliveryId: 'rcpt-abc123',
+      const Ok<DigitalReceiptSent>(
+        DigitalReceiptSent(
+          channel: DigitalReceiptChannel.email,
+          destination: 'buyer@example.com',
+          deliveryId: 'rcpt-abc123',
+        ),
       ),
     );
   });
 
-  test('maps server errorMessage on 400 to DigitalReceiptFailure', () async {
+  test('maps server errorMessage on 400 to Err', () async {
     final dio = Dio()
       ..httpClientAdapter = _StubHttpAdapter((_) {
         return ResponseBody.fromString(
@@ -121,11 +124,13 @@ void main() {
 
     expect(
       result,
-      const DigitalReceiptFailure('Please check the recipient details and try again.'),
+      const Err<DigitalReceiptSent>(
+        ResultError(message: 'Please check the recipient details and try again.'),
+      ),
     );
   });
 
-  test('returns DigitalReceiptFailure when API connection fails', () async {
+  test('returns Err when API connection fails', () async {
     final dio = Dio()
       ..httpClientAdapter = _StubHttpAdapter((options) {
         throw DioException(requestOptions: options, type: DioExceptionType.connectionError);
@@ -138,6 +143,6 @@ void main() {
       destination: '+628123456789',
       railLabel: 'QRIS',
     );
-    expect(result, isA<DigitalReceiptFailure>());
+    expect(result, isA<Err<DigitalReceiptSent>>());
   });
 }

@@ -5,7 +5,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
+import 'package:pos/domain/value_objects/result.dart';
 
 class _StubHttpClientAdapter implements HttpClientAdapter {
   _StubHttpClientAdapter(this._handler);
@@ -149,56 +151,63 @@ void main() {
 
     test('starts session, scans valid item, and returns structured error on unknown SKU', () async {
       final start = await adapter.startSession(terminalId: 'KIOSK-01');
-      expect(start.isOk, isTrue);
-      final session = start.data!;
+      expect(start, isA<Ok<SelfCheckoutSession>>());
+      final session = (start as Ok<SelfCheckoutSession>).value;
       expect(session.status, SelfCheckoutSessionStatus.active);
       expect(session.expiresAtMonotonicMs, greaterThan(clock.monotonicMs));
 
       final hit = await adapter.scanItem(sessionId: session.sessionId, barcode: 'BEV-ESP');
-      expect(hit.isOk, isTrue);
-      expect(hit.data?.name, 'Double Espresso');
+      expect(hit, isA<Ok<CatalogItem>>());
+      expect((hit as Ok<CatalogItem>).value.name, 'Double Espresso');
 
       final miss = await adapter.scanItem(sessionId: session.sessionId, barcode: 'UNKNOWN-99');
-      expect(miss.isOk, isFalse);
-      expect(miss.error?.errorCode, 'ITEM_NOT_FOUND');
-      expect(miss.error?.retryable, isTrue);
-      expect(miss.error?.serverEpochMs, 1735000000000);
+      expect(miss, isA<Err<CatalogItem>>());
+      final missError = (miss as Err<CatalogItem>).error;
+      expect(missError.code, 'ITEM_NOT_FOUND');
+      expect(missError.retryable, isTrue);
+      expect(missError.serverEpochMs, 1735000000000);
 
       final blank = await adapter.scanItem(sessionId: session.sessionId, barcode: '   ');
-      expect(blank.isOk, isFalse);
-      expect(blank.error?.errorCode, 'INVALID_BARCODE');
+      expect(blank, isA<Err<CatalogItem>>());
+      expect((blank as Err<CatalogItem>).error.code, 'INVALID_BARCODE');
     });
 
     test('requests and resolves attendant assistance and completes session once', () async {
-      final session = (await adapter.startSession(terminalId: 'KIOSK-01')).data!;
+      final start = await adapter.startSession(terminalId: 'KIOSK-01');
+      final session = (start as Ok<SelfCheckoutSession>).value;
 
       final helped = await adapter.requestAssistance(
         sessionId: session.sessionId,
         reason: "Item Won't Scan",
       );
-      expect(helped.isOk, isTrue);
-      expect(helped.data?.status, SelfCheckoutSessionStatus.assistancePending);
-      expect(helped.data?.assistanceRequested, isTrue);
+      expect(helped, isA<Ok<SelfCheckoutSession>>());
+      final helpedSession = (helped as Ok<SelfCheckoutSession>).value;
+      expect(helpedSession.status, SelfCheckoutSessionStatus.assistancePending);
+      expect(helpedSession.assistanceRequested, isTrue);
 
       final resolved = await adapter.resolveAssistance(
         sessionId: session.sessionId,
         supervisorId: 'op-sup-01',
       );
-      expect(resolved.isOk, isTrue);
-      expect(resolved.data?.status, SelfCheckoutSessionStatus.active);
-      expect(resolved.data?.assistanceRequested, isFalse);
-      expect(resolved.data?.resolvedBySupervisorId, 'op-sup-01');
+      expect(resolved, isA<Ok<SelfCheckoutSession>>());
+      final resolvedSession = (resolved as Ok<SelfCheckoutSession>).value;
+      expect(resolvedSession.status, SelfCheckoutSessionStatus.active);
+      expect(resolvedSession.assistanceRequested, isFalse);
+      expect(resolvedSession.resolvedBySupervisorId, 'op-sup-01');
 
       final completed = await adapter.completeSession(
         sessionId: session.sessionId,
         orderId: '20261201001',
       );
-      expect(completed.isOk, isTrue);
-      expect(completed.data?.status, SelfCheckoutSessionStatus.completed);
+      expect(completed, isA<Ok<SelfCheckoutSession>>());
+      expect(
+        (completed as Ok<SelfCheckoutSession>).value.status,
+        SelfCheckoutSessionStatus.completed,
+      );
 
       final duplicateComplete = await adapter.completeSession(sessionId: session.sessionId);
-      expect(duplicateComplete.isOk, isFalse);
-      expect(duplicateComplete.error?.errorCode, 'SESSION_NOT_ACTIVE');
+      expect(duplicateComplete, isA<Err<SelfCheckoutSession>>());
+      expect((duplicateComplete as Err<SelfCheckoutSession>).error.code, 'SESSION_NOT_ACTIVE');
     });
   });
 }

@@ -26,7 +26,10 @@ void main(List<String> args) {
     }
 
     final isUnionFile =
-        rel.endsWith('_state.dart') || rel.endsWith('_event.dart') || rel.endsWith('failure.dart');
+        rel.endsWith('_state.dart') ||
+        rel.endsWith('_event.dart') ||
+        rel.endsWith('failure.dart') ||
+        rel == 'lib/domain/value_objects/result.dart';
     if (!isUnionFile) {
       final clean = stripDartCommentsPreservingLines(raw);
       final publicTypes = publicTypeRx.allMatches(clean).map((m) => m.group(1)!).toList();

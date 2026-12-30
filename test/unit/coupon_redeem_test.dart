@@ -8,7 +8,7 @@ import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
-import 'package:pos/ports/coupon_port.dart';
+import 'package:pos/domain/value_objects/result.dart';
 
 final class _MockHttpClientAdapter implements HttpClientAdapter {
   _MockHttpClientAdapter(this._handler);
@@ -93,7 +93,7 @@ void main() {
         });
       final adapter = CouponBffAdapter(dio: dio);
       final result = await adapter.validateCoupon(code: 'MEMBER10', subtotalMinor: 28000);
-      expect(result, isA<CouponValidationFailure>());
+      expect(result, isA<Err<AppliedCoupon>>());
       expect(await adapter.getActiveCoupons(), isEmpty);
     });
 
@@ -139,17 +139,17 @@ void main() {
       final adapter = CouponBffAdapter(dio: dio);
 
       final ok = await adapter.validateCoupon(code: ' member10 ', subtotalMinor: 28000);
-      expect(ok, isA<CouponValidationSuccess>());
-      final success = ok as CouponValidationSuccess;
-      expect(success.coupon.code, 'MEMBER10');
-      expect(success.coupon.discountType, CouponDiscountType.percentage);
-      expect(success.coupon.discountValue, 1000);
+      expect(ok, isA<Ok<AppliedCoupon>>());
+      final success = ok as Ok<AppliedCoupon>;
+      expect(success.value.code, 'MEMBER10');
+      expect(success.value.discountType, CouponDiscountType.percentage);
+      expect(success.value.discountValue, 1000);
 
       final belowMin = await adapter.validateCoupon(code: 'HEMAT10K', subtotalMinor: 30000);
-      expect(belowMin, isA<CouponValidationFailure>());
+      expect(belowMin, isA<Err<AppliedCoupon>>());
 
       final unknown = await adapter.validateCoupon(code: 'NOPE99', subtotalMinor: 100000);
-      expect(unknown, isA<CouponValidationFailure>());
+      expect(unknown, isA<Err<AppliedCoupon>>());
 
       final active = await adapter.getActiveCoupons();
       expect(active, hasLength(1));

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/result.dart';
 
 enum DigitalReceiptChannel {
   whatsapp(
@@ -44,14 +45,7 @@ enum DigitalReceiptChannel {
   }
 }
 
-sealed class DigitalReceiptResult extends Equatable {
-  const DigitalReceiptResult();
-
-  @override
-  List<Object?> get props => const <Object?>[];
-}
-
-final class DigitalReceiptSent extends DigitalReceiptResult {
+final class DigitalReceiptSent extends Equatable {
   const DigitalReceiptSent({
     required this.channel,
     required this.destination,
@@ -66,17 +60,8 @@ final class DigitalReceiptSent extends DigitalReceiptResult {
   List<Object?> get props => <Object?>[channel, destination, deliveryId];
 }
 
-final class DigitalReceiptFailure extends DigitalReceiptResult {
-  const DigitalReceiptFailure(this.message);
-
-  final String message;
-
-  @override
-  List<Object?> get props => <Object?>[message];
-}
-
 abstract interface class DigitalReceiptPort {
-  Future<DigitalReceiptResult> sendReceipt({
+  Future<Result<DigitalReceiptSent>> sendReceipt({
     required String orderId,
     required int amountMinor,
     required DigitalReceiptChannel channel,

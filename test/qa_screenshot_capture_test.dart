@@ -33,6 +33,7 @@ import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -132,24 +133,21 @@ final class _FakeBookingPort implements BookingPort {
   Stream<Booking> watchCheckInSession({required String sessionId}) => const Stream<Booking>.empty();
 
   @override
-  Future<BookingLookupResult> lookupBooking({required String code}) async =>
-      const BookingLookupSuccess(
-        Booking(
-          bookingCode: 'BK-7F4K-9M2P',
-          guestName: 'Raka Pratama',
-          totalAmountMinor: 3000000,
-          paidAmountMinor: 1500000,
-          remainingBalanceMinor: 1500000,
-          status: BookingStatus.depositPaid,
-          scheduledTimeLabel: '21:00 WITA',
-        ),
-      );
+  Future<Result<Booking>> lookupBooking({required String code}) async => const Ok<Booking>(
+    Booking(
+      bookingCode: 'BK-7F4K-9M2P',
+      guestName: 'Raka Pratama',
+      totalAmountMinor: 3000000,
+      paidAmountMinor: 1500000,
+      remainingBalanceMinor: 1500000,
+      status: BookingStatus.depositPaid,
+      scheduledTimeLabel: '21:00 WITA',
+    ),
+  );
 
   @override
-  Future<BookingCheckInResult> confirmCheckIn({
-    required String bookingCode,
-    String? orderId,
-  }) async => const BookingCheckInFailure('Unused in screenshot test');
+  Future<Result<Booking>> confirmCheckIn({required String bookingCode, String? orderId}) async =>
+      const Err<Booking>(ResultError(message: 'Unused in screenshot test'));
 
   @override
   Future<void> dispose() async {}

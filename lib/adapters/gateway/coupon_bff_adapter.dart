@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/coupon_scan_session.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/coupon_port.dart';
 
 final class CouponBffAdapter implements CouponPort {
@@ -160,13 +161,13 @@ final class CouponBffAdapter implements CouponPort {
   }
 
   @override
-  Future<CouponValidationResult> validateCoupon({
+  Future<Result<AppliedCoupon>> validateCoupon({
     required String code,
     required int subtotalMinor,
   }) async {
     final normalized = normalizeCode(code);
     if (normalized.isEmpty) {
-      return const CouponValidationFailure('Enter a coupon code to apply.');
+      return const Err<AppliedCoupon>(ResultError(message: 'Enter a coupon code to apply.'));
     }
 
     try {
@@ -176,32 +177,45 @@ final class CouponBffAdapter implements CouponPort {
       );
       final data = response.data;
       if (data == null) {
-        return const CouponValidationFailure('Could not validate coupon. Please try again.');
+        return const Err<AppliedCoupon>(
+          ResultError(message: 'Could not validate coupon. Please try again.'),
+        );
       }
       final coupon = AppliedCoupon.fromJson(data);
       if (subtotalMinor < coupon.minSubtotalMinor) {
-        return CouponValidationFailure(
-          'Minimum order ${IdrFormatter.format(coupon.minSubtotalMinor)} required for ${coupon.code}.',
+        return Err<AppliedCoupon>(
+          ResultError(
+            message:
+                'Minimum order ${IdrFormatter.format(coupon.minSubtotalMinor)} required for ${coupon.code}.',
+          ),
         );
       }
-      return CouponValidationSuccess(coupon);
+      return Ok<AppliedCoupon>(coupon);
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {
         final message = body['errorMessage'];
         if (message is String && message.trim().isNotEmpty) {
-          return CouponValidationFailure(message.trim());
+          return Err<AppliedCoupon>(ResultError(message: message.trim()));
         }
       }
       if (error.response?.statusCode == 404) {
-        return const CouponValidationFailure('Coupon code not found. Please check and try again.');
+        return const Err<AppliedCoupon>(
+          ResultError(message: 'Coupon code not found. Please check and try again.'),
+        );
       }
       if (error.response?.statusCode == 400) {
-        return const CouponValidationFailure('This coupon cannot be applied to your order.');
+        return const Err<AppliedCoupon>(
+          ResultError(message: 'This coupon cannot be applied to your order.'),
+        );
       }
-      return const CouponValidationFailure('Unable to verify coupon right now. Please try again.');
+      return const Err<AppliedCoupon>(
+        ResultError(message: 'Unable to verify coupon right now. Please try again.'),
+      );
     } on FormatException {
-      return const CouponValidationFailure('Invalid coupon response. Please try again.');
+      return const Err<AppliedCoupon>(
+        ResultError(message: 'Invalid coupon response. Please try again.'),
+      );
     }
   }
 

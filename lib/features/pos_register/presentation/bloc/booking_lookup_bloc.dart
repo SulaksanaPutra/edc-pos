@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
 import 'package:pos/ports/booking_port.dart';
@@ -150,24 +151,20 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
     }
 
     switch (result) {
-      case BookingLookupSuccess(:final booking):
+      case Ok(:final value):
         _refreshTimer?.cancel();
         _refreshTimer = null;
         unawaited(_sessionSubscription?.cancel());
         _sessionSubscription = null;
         emit(
-          state.copyWith(
-            phase: BookingLookupPhase.found,
-            booking: booking,
-            clearErrorMessage: true,
-          ),
+          state.copyWith(phase: BookingLookupPhase.found, booking: value, clearErrorMessage: true),
         );
-      case BookingLookupFailure(:final message):
+      case Err(:final error):
         emit(
           state.copyWith(
             phase: BookingLookupPhase.error,
             clearBooking: true,
-            errorMessage: message,
+            errorMessage: error.message,
           ),
         );
     }
@@ -190,7 +187,7 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
     }
 
     switch (result) {
-      case BookingCheckInSuccess(:final booking):
+      case Ok(:final value):
         _refreshTimer?.cancel();
         _refreshTimer = null;
         unawaited(_sessionSubscription?.cancel());
@@ -198,13 +195,13 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
         emit(
           state.copyWith(
             phase: BookingLookupPhase.checkedIn,
-            booking: booking,
+            booking: value,
             clearSession: true,
             clearErrorMessage: true,
           ),
         );
-      case BookingCheckInFailure(:final message):
-        emit(state.copyWith(phase: BookingLookupPhase.error, errorMessage: message));
+      case Err(:final error):
+        emit(state.copyWith(phase: BookingLookupPhase.error, errorMessage: error.message));
     }
   }
 

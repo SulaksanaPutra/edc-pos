@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
 
 final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
@@ -16,7 +17,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
 
   int _sequence = 0;
 
-  SelfCheckoutApiError _parseError(
+  ResultError _parseError(
     Object? data, {
     required String fallbackCode,
     required String fallbackMessage,
@@ -26,16 +27,16 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
       final message = data['errorMessage'];
       final retryable = data['retryable'];
       final serverEpoch = data['serverEpochMs'];
-      return SelfCheckoutApiError(
-        errorCode: code is String && code.isNotEmpty ? code : fallbackCode,
-        errorMessage: message is String && message.isNotEmpty ? message : fallbackMessage,
+      return ResultError(
+        code: code is String && code.isNotEmpty ? code : fallbackCode,
+        message: message is String && message.isNotEmpty ? message : fallbackMessage,
         retryable: retryable is bool && retryable,
         serverEpochMs: serverEpoch is int ? serverEpoch : _clock.serverSyncedMs,
       );
     }
-    return SelfCheckoutApiError(
-      errorCode: fallbackCode,
-      errorMessage: fallbackMessage,
+    return ResultError(
+      code: fallbackCode,
+      message: fallbackMessage,
       retryable: true,
       serverEpochMs: _clock.serverSyncedMs,
     );
@@ -60,7 +61,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
   }
 
   @override
-  Future<SelfCheckoutResult<SelfCheckoutSession>> startSession({required String terminalId}) async {
+  Future<Result<SelfCheckoutSession>> startSession({required String terminalId}) async {
     try {
       final response = await _dio.post<Map<String, Object?>>(
         '/v1/self-checkout/sessions',
@@ -68,11 +69,9 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
       );
       final body = response.data;
       if (body != null) {
-        return SelfCheckoutResult<SelfCheckoutSession>.ok(
-          _parseSession(body, fallbackTerminalId: terminalId),
-        );
+        return Ok<SelfCheckoutSession>(_parseSession(body, fallbackTerminalId: terminalId));
       }
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           null,
           fallbackCode: 'KIOSK_UNAVAILABLE',
@@ -80,7 +79,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
         ),
       );
     } on DioException catch (error) {
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           error.response?.data,
           fallbackCode: 'KIOSK_UNAVAILABLE',
@@ -91,16 +90,13 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
   }
 
   @override
-  Future<SelfCheckoutResult<CatalogItem>> scanItem({
-    required String sessionId,
-    required String barcode,
-  }) async {
+  Future<Result<CatalogItem>> scanItem({required String sessionId, required String barcode}) async {
     final trimmed = barcode.trim();
     if (trimmed.isEmpty) {
-      return SelfCheckoutResult<CatalogItem>.failure(
-        SelfCheckoutApiError(
-          errorCode: 'INVALID_BARCODE',
-          errorMessage: 'Please scan a valid item barcode.',
+      return Err<CatalogItem>(
+        ResultError(
+          code: 'INVALID_BARCODE',
+          message: 'Please scan a valid item barcode.',
           retryable: true,
           serverEpochMs: _clock.serverSyncedMs,
         ),
@@ -115,7 +111,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
       final body = response.data;
       final itemJson = body?['item'];
       if (itemJson is Map<String, Object?>) {
-        return SelfCheckoutResult<CatalogItem>.ok(
+        return Ok<CatalogItem>(
           CatalogItem(
             id: (itemJson['id'] as String?) ?? trimmed,
             sku: (itemJson['sku'] as String?) ?? trimmed,
@@ -127,7 +123,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
           ),
         );
       }
-      return SelfCheckoutResult<CatalogItem>.failure(
+      return Err<CatalogItem>(
         _parseError(
           null,
           fallbackCode: 'ITEM_NOT_FOUND',
@@ -135,7 +131,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
         ),
       );
     } on DioException catch (error) {
-      return SelfCheckoutResult<CatalogItem>.failure(
+      return Err<CatalogItem>(
         _parseError(
           error.response?.data,
           fallbackCode: 'ITEM_NOT_FOUND',
@@ -146,7 +142,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
   }
 
   @override
-  Future<SelfCheckoutResult<SelfCheckoutSession>> requestAssistance({
+  Future<Result<SelfCheckoutSession>> requestAssistance({
     required String sessionId,
     required String reason,
   }) async {
@@ -157,11 +153,9 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
       );
       final body = response.data;
       if (body != null) {
-        return SelfCheckoutResult<SelfCheckoutSession>.ok(
-          _parseSession(body, fallbackTerminalId: 'KIOSK-SCO-01'),
-        );
+        return Ok<SelfCheckoutSession>(_parseSession(body, fallbackTerminalId: 'KIOSK-SCO-01'));
       }
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           null,
           fallbackCode: 'INVALID_SESSION',
@@ -169,7 +163,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
         ),
       );
     } on DioException catch (error) {
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           error.response?.data,
           fallbackCode: 'INVALID_SESSION',
@@ -180,7 +174,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
   }
 
   @override
-  Future<SelfCheckoutResult<SelfCheckoutSession>> resolveAssistance({
+  Future<Result<SelfCheckoutSession>> resolveAssistance({
     required String sessionId,
     required String supervisorId,
   }) async {
@@ -191,11 +185,9 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
       );
       final body = response.data;
       if (body != null) {
-        return SelfCheckoutResult<SelfCheckoutSession>.ok(
-          _parseSession(body, fallbackTerminalId: 'KIOSK-SCO-01'),
-        );
+        return Ok<SelfCheckoutSession>(_parseSession(body, fallbackTerminalId: 'KIOSK-SCO-01'));
       }
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           null,
           fallbackCode: 'INVALID_SESSION',
@@ -203,7 +195,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
         ),
       );
     } on DioException catch (error) {
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           error.response?.data,
           fallbackCode: 'INVALID_SESSION',
@@ -214,7 +206,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
   }
 
   @override
-  Future<SelfCheckoutResult<SelfCheckoutSession>> completeSession({
+  Future<Result<SelfCheckoutSession>> completeSession({
     required String sessionId,
     String? orderId,
   }) async {
@@ -225,11 +217,9 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
       );
       final body = response.data;
       if (body != null) {
-        return SelfCheckoutResult<SelfCheckoutSession>.ok(
-          _parseSession(body, fallbackTerminalId: 'KIOSK-SCO-01'),
-        );
+        return Ok<SelfCheckoutSession>(_parseSession(body, fallbackTerminalId: 'KIOSK-SCO-01'));
       }
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           null,
           fallbackCode: 'SESSION_NOT_ACTIVE',
@@ -237,7 +227,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
         ),
       );
     } on DioException catch (error) {
-      return SelfCheckoutResult<SelfCheckoutSession>.failure(
+      return Err<SelfCheckoutSession>(
         _parseError(
           error.response?.data,
           fallbackCode: 'SESSION_NOT_ACTIVE',

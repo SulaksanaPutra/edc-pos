@@ -5,6 +5,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/pos_register/application/cart_held_order_service.dart';
 import 'package:pos/features/pos_register/application/cart_order_builder.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -173,11 +174,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     );
     if (isClosed) return;
     switch (result) {
-      case CouponValidationSuccess(:final coupon):
+      case Ok(:final value):
         emit(state.copyWith(isApplyingCoupon: false, clearCouponErrorMessage: true));
-        _emitRecalculated(emit, discountMode: DiscountMode.none, appliedCoupon: coupon);
-      case CouponValidationFailure(:final message):
-        emit(state.copyWith(isApplyingCoupon: false, couponErrorMessage: message));
+        _emitRecalculated(emit, discountMode: DiscountMode.none, appliedCoupon: value);
+      case Err(:final error):
+        emit(state.copyWith(isApplyingCoupon: false, couponErrorMessage: error.message));
     }
   }
 

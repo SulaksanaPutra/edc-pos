@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/booking_check_in_session.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/booking_port.dart';
 
 final class BookingBffAdapter implements BookingPort {
@@ -155,10 +156,12 @@ final class BookingBffAdapter implements BookingPort {
   }
 
   @override
-  Future<BookingLookupResult> lookupBooking({required String code}) async {
+  Future<Result<Booking>> lookupBooking({required String code}) async {
     final normalized = normalizeCode(code);
     if (normalized.isEmpty) {
-      return const BookingLookupFailure('Enter a booking code to look up your reservation.');
+      return const Err<Booking>(
+        ResultError(message: 'Enter a booking code to look up your reservation.'),
+      );
     }
 
     try {
@@ -167,37 +170,42 @@ final class BookingBffAdapter implements BookingPort {
       );
       final data = response.data;
       if (data == null) {
-        return const BookingLookupFailure('Could not load booking details. Please try again.');
+        return const Err<Booking>(
+          ResultError(message: 'Could not load booking details. Please try again.'),
+        );
       }
-      return BookingLookupSuccess(Booking.fromJson(data));
+      return Ok<Booking>(Booking.fromJson(data));
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {
         final message = body['errorMessage'];
         if (message is String && message.trim().isNotEmpty) {
-          return BookingLookupFailure(message.trim());
+          return Err<Booking>(ResultError(message: message.trim()));
         }
       }
       if (error.response?.statusCode == 404) {
-        return BookingLookupFailure('Booking "$normalized" was not found.');
+        return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
       }
       if (error.response?.statusCode == 400) {
-        return const BookingLookupFailure('Invalid booking code. Please check and try again.');
+        return const Err<Booking>(
+          ResultError(message: 'Invalid booking code. Please check and try again.'),
+        );
       }
-      return const BookingLookupFailure('Unable to verify booking right now. Please try again.');
+      return const Err<Booking>(
+        ResultError(message: 'Unable to verify booking right now. Please try again.'),
+      );
     } on FormatException {
-      return const BookingLookupFailure('Booking details could not be read. Please try again.');
+      return const Err<Booking>(
+        ResultError(message: 'Booking details could not be read. Please try again.'),
+      );
     }
   }
 
   @override
-  Future<BookingCheckInResult> confirmCheckIn({
-    required String bookingCode,
-    String? orderId,
-  }) async {
+  Future<Result<Booking>> confirmCheckIn({required String bookingCode, String? orderId}) async {
     final normalized = normalizeCode(bookingCode);
     if (normalized.isEmpty) {
-      return const BookingCheckInFailure('Missing booking code.');
+      return const Err<Booking>(ResultError(message: 'Missing booking code.'));
     }
 
     try {
@@ -207,26 +215,34 @@ final class BookingBffAdapter implements BookingPort {
       );
       final data = response.data;
       if (data == null) {
-        return const BookingCheckInFailure('Could not confirm check-in. Please try again.');
+        return const Err<Booking>(
+          ResultError(message: 'Could not confirm check-in. Please try again.'),
+        );
       }
-      return BookingCheckInSuccess(Booking.fromJson(data));
+      return Ok<Booking>(Booking.fromJson(data));
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {
         final message = body['errorMessage'];
         if (message is String && message.trim().isNotEmpty) {
-          return BookingCheckInFailure(message.trim());
+          return Err<Booking>(ResultError(message: message.trim()));
         }
       }
       if (error.response?.statusCode == 404) {
-        return BookingCheckInFailure('Booking "$normalized" was not found.');
+        return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
       }
       if (error.response?.statusCode == 409) {
-        return const BookingCheckInFailure('This booking has already been checked in.');
+        return const Err<Booking>(
+          ResultError(message: 'This booking has already been checked in.'),
+        );
       }
-      return const BookingCheckInFailure('Unable to confirm check-in right now. Please try again.');
+      return const Err<Booking>(
+        ResultError(message: 'Unable to confirm check-in right now. Please try again.'),
+      );
     } on FormatException {
-      return const BookingCheckInFailure('Check-in response could not be read. Please try again.');
+      return const Err<Booking>(
+        ResultError(message: 'Check-in response could not be read. Please try again.'),
+      );
     }
   }
 

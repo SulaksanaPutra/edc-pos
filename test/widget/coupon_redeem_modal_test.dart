@@ -10,6 +10,7 @@ import 'package:pos/domain/entities/coupon_scan_session.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
@@ -91,12 +92,12 @@ final class _FakeQrCouponPort implements CouponPort {
   }
 
   @override
-  Future<CouponValidationResult> validateCoupon({
+  Future<Result<AppliedCoupon>> validateCoupon({
     required String code,
     required int subtotalMinor,
   }) async {
     if (code.trim().toUpperCase() == 'MEMBER10') {
-      return const CouponValidationSuccess(
+      return const Ok<AppliedCoupon>(
         AppliedCoupon(
           code: 'MEMBER10',
           label: 'Member 10% off',
@@ -105,7 +106,7 @@ final class _FakeQrCouponPort implements CouponPort {
         ),
       );
     }
-    return const CouponValidationFailure('Coupon code not found.');
+    return const Err<AppliedCoupon>(ResultError(message: 'Coupon code not found.'));
   }
 
   @override

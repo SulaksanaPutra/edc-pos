@@ -1,61 +1,21 @@
-import 'package:equatable/equatable.dart';
-import 'package:meta/meta.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
-
-@immutable
-final class SelfCheckoutApiError extends Equatable {
-  const SelfCheckoutApiError({
-    required this.errorCode,
-    required this.errorMessage,
-    required this.retryable,
-    required this.serverEpochMs,
-  });
-
-  final String errorCode;
-  final String errorMessage;
-  final bool retryable;
-  final int serverEpochMs;
-
-  @override
-  List<Object?> get props => <Object?>[errorCode, errorMessage, retryable, serverEpochMs];
-}
-
-@immutable
-final class SelfCheckoutResult<T> extends Equatable {
-  const SelfCheckoutResult.ok(this.data) : error = null;
-
-  const SelfCheckoutResult.failure(this.error) : data = null;
-
-  final T? data;
-  final SelfCheckoutApiError? error;
-
-  bool get isOk => error == null && data != null;
-
-  @override
-  List<Object?> get props => <Object?>[data, error];
-}
+import 'package:pos/domain/value_objects/result.dart';
 
 abstract interface class SelfCheckoutSessionPort {
-  Future<SelfCheckoutResult<SelfCheckoutSession>> startSession({required String terminalId});
+  Future<Result<SelfCheckoutSession>> startSession({required String terminalId});
 
-  Future<SelfCheckoutResult<CatalogItem>> scanItem({
-    required String sessionId,
-    required String barcode,
-  });
+  Future<Result<CatalogItem>> scanItem({required String sessionId, required String barcode});
 
-  Future<SelfCheckoutResult<SelfCheckoutSession>> requestAssistance({
+  Future<Result<SelfCheckoutSession>> requestAssistance({
     required String sessionId,
     required String reason,
   });
 
-  Future<SelfCheckoutResult<SelfCheckoutSession>> resolveAssistance({
+  Future<Result<SelfCheckoutSession>> resolveAssistance({
     required String sessionId,
     required String supervisorId,
   });
 
-  Future<SelfCheckoutResult<SelfCheckoutSession>> completeSession({
-    required String sessionId,
-    String? orderId,
-  });
+  Future<Result<SelfCheckoutSession>> completeSession({required String sessionId, String? orderId});
 }

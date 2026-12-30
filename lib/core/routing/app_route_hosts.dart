@@ -28,6 +28,7 @@ import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
@@ -801,8 +802,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       final result = await widget.locator<SelfCheckoutSessionPort>().startSession(
         terminalId: terminalId,
       );
-      if (result.isOk) {
-        widget.coordinator.activeSelfCheckoutSession = result.data;
+      if (result case Ok(:final value)) {
+        widget.coordinator.activeSelfCheckoutSession = value;
       }
     }
     if (mounted) {
@@ -832,8 +833,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           if (sessionPort != null && session != null) {
             unawaited(
               sessionPort.requestAssistance(sessionId: session.sessionId, reason: reason).then((r) {
-                if (r.isOk) {
-                  widget.coordinator.activeSelfCheckoutSession = r.data;
+                if (r case Ok(:final value)) {
+                  widget.coordinator.activeSelfCheckoutSession = value;
                 }
               }),
             );
@@ -2126,12 +2127,12 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
       return;
     }
     switch (result) {
-      case DigitalReceiptSent():
-        Navigator.of(context).pop(result);
-      case DigitalReceiptFailure(:final message):
+      case Ok(:final value):
+        Navigator.of(context).pop(value);
+      case Err(:final error):
         setState(() {
           _isSending = false;
-          _errorMessage = message;
+          _errorMessage = error.message;
         });
     }
   }

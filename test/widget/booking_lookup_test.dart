@@ -15,6 +15,7 @@ import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -138,27 +139,24 @@ final class _FakeBookingPort implements BookingPort {
   Stream<Booking> watchCheckInSession({required String sessionId}) => _claimController.stream;
 
   @override
-  Future<BookingLookupResult> lookupBooking({required String code}) async {
+  Future<Result<Booking>> lookupBooking({required String code}) async {
     final normalized = BookingBffAdapter.normalizeCode(code);
     final booking = _bookings[normalized];
     if (booking == null) {
-      return BookingLookupFailure('Booking "$normalized" was not found.');
+      return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
     }
-    return BookingLookupSuccess(booking);
+    return Ok<Booking>(booking);
   }
 
   @override
-  Future<BookingCheckInResult> confirmCheckIn({
-    required String bookingCode,
-    String? orderId,
-  }) async {
+  Future<Result<Booking>> confirmCheckIn({required String bookingCode, String? orderId}) async {
     final normalized = BookingBffAdapter.normalizeCode(bookingCode);
     final existing = _bookings[normalized];
     if (existing == null) {
-      return BookingCheckInFailure('Booking "$normalized" was not found.');
+      return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
     }
     if (existing.status == BookingStatus.checkedIn) {
-      return const BookingCheckInFailure('This booking has already been checked in.');
+      return const Err<Booking>(ResultError(message: 'This booking has already been checked in.'));
     }
     final updated = existing.copyWith(
       status: BookingStatus.checkedIn,
@@ -166,7 +164,7 @@ final class _FakeBookingPort implements BookingPort {
       remainingBalanceMinor: 0,
     );
     _bookings[normalized] = updated;
-    return BookingCheckInSuccess(updated);
+    return Ok<Booking>(updated);
   }
 }
 
@@ -287,26 +285,26 @@ void main() {
       expect(refreshed.watermark, isNot(session.watermark));
 
       final depositResult = await bffAdapter.lookupBooking(code: 'BK-7F4K-9M2P');
-      expect(depositResult, isA<BookingLookupSuccess>());
-      final vip = (depositResult as BookingLookupSuccess).booking;
+      expect(depositResult, isA<Ok<Booking>>());
+      final vip = (depositResult as Ok<Booking>).value;
       expect(vip.remainingBalanceMinor, 1500000);
       expect(vip.hasBalanceDue, isTrue);
 
       final guestListResult = await bffAdapter.lookupBooking(code: 'BK-9D2V-4H7T');
-      expect(guestListResult, isA<BookingLookupSuccess>());
-      final gl = (guestListResult as BookingLookupSuccess).booking;
+      expect(guestListResult, isA<Ok<Booking>>());
+      final gl = (guestListResult as Ok<Booking>).value;
       expect(gl.remainingBalanceMinor, 0);
       expect(gl.isReadyForFreeCheckIn, isTrue);
 
       final checkInResult = await bffAdapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
-      expect(checkInResult, isA<BookingCheckInSuccess>());
-      expect((checkInResult as BookingCheckInSuccess).booking.status, BookingStatus.checkedIn);
+      expect(checkInResult, isA<Ok<Booking>>());
+      expect((checkInResult as Ok<Booking>).value.status, BookingStatus.checkedIn);
 
       final duplicateCheckIn = await bffAdapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
-      expect(duplicateCheckIn, isA<BookingCheckInFailure>());
+      expect(duplicateCheckIn, isA<Err<Booking>>());
 
       final missingResult = await bffAdapter.lookupBooking(code: 'NOPE-999');
-      expect(missingResult, isA<BookingLookupFailure>());
+      expect(missingResult, isA<Err<Booking>>());
     });
 
     test('cancels idle SSE check-in stream immediately and aborts Dio request', () async {
@@ -539,8 +537,8 @@ void main() {
       expect(find.text('One-Time Check-In QR'), findsNothing);
       expect(find.text('CHK-0001'), findsNothing);
 
-      final lookup = await port.lookupBooking(code: 'BK-7F4K-9M2P') as BookingLookupSuccess;
-      port.simulatePhoneClaim(lookup.booking);
+      final lookup = await port.lookupBooking(code: 'BK-7F4K-9M2P') as Ok<Booking>;
+      port.simulatePhoneClaim(lookup.value);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey<String>('booking-details-card')), findsOneWidget);

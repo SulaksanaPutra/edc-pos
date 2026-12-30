@@ -1466,6 +1466,30 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name:
+          'ARCH-11 rejects bespoke sealed *Result and non-sealed generic *Result<T> in ports/domain',
+      verifier: 'verifications/tier1/arch/verify_canonical_result_pattern.dart',
+      files: {
+        'lib/domain/value_objects/result.dart':
+            'final class ResultError {}\nsealed class Result<T> {}\nfinal class Ok<T> extends Result<T> {}\nfinal class Err<T> extends Result<T> {}\n',
+        'lib/ports/sample_port.dart':
+            'sealed class SampleLookupResult {}\nfinal class SampleResult<T> { final T? data; final String? error; SampleResult(this.data, this.error); }\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-11 allows canonical sealed Result<T> usage in ports/domain',
+      verifier: 'verifications/tier1/arch/verify_canonical_result_pattern.dart',
+      files: {
+        'lib/domain/value_objects/result.dart':
+            'final class ResultError {}\nsealed class Result<T> {}\nfinal class Ok<T> extends Result<T> {}\nfinal class Err<T> extends Result<T> {}\n',
+        'lib/ports/sample_port.dart':
+            'abstract interface class SamplePort { Future<Result<String>> lookup(); }\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

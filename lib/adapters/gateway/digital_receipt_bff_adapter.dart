@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 
 final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
@@ -7,7 +8,7 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
   final Dio _dio;
 
   @override
-  Future<DigitalReceiptResult> sendReceipt({
+  Future<Result<DigitalReceiptSent>> sendReceipt({
     required String orderId,
     required int amountMinor,
     required DigitalReceiptChannel channel,
@@ -17,7 +18,7 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
     final trimmed = destination.trim();
     final validationError = validateDestination(channel: channel, destination: trimmed);
     if (validationError != null) {
-      return DigitalReceiptFailure(validationError);
+      return Err<DigitalReceiptSent>(ResultError(message: validationError));
     }
 
     try {
@@ -33,27 +34,37 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
       );
       final data = response.data;
       if (data == null) {
-        return const DigitalReceiptFailure('Could not send digital receipt. Please try again.');
+        return const Err<DigitalReceiptSent>(
+          ResultError(message: 'Could not send digital receipt. Please try again.'),
+        );
       }
       final rawDeliveryId = data['deliveryId'];
       final deliveryId = rawDeliveryId is String && rawDeliveryId.isNotEmpty
           ? rawDeliveryId
           : 'rcpt-$orderId';
-      return DigitalReceiptSent(channel: channel, destination: trimmed, deliveryId: deliveryId);
+      return Ok<DigitalReceiptSent>(
+        DigitalReceiptSent(channel: channel, destination: trimmed, deliveryId: deliveryId),
+      );
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {
         final message = body['errorMessage'];
         if (message is String && message.trim().isNotEmpty) {
-          return DigitalReceiptFailure(message.trim());
+          return Err<DigitalReceiptSent>(ResultError(message: message.trim()));
         }
       }
       if (error.response?.statusCode == 400 || error.response?.statusCode == 422) {
-        return const DigitalReceiptFailure('Please check the recipient details and try again.');
+        return const Err<DigitalReceiptSent>(
+          ResultError(message: 'Please check the recipient details and try again.'),
+        );
       }
-      return const DigitalReceiptFailure('Unable to send receipt right now. Please try again.');
+      return const Err<DigitalReceiptSent>(
+        ResultError(message: 'Unable to send receipt right now. Please try again.'),
+      );
     } on FormatException {
-      return const DigitalReceiptFailure('Invalid server response. Please try again.');
+      return const Err<DigitalReceiptSent>(
+        ResultError(message: 'Invalid server response. Please try again.'),
+      );
     }
   }
 
