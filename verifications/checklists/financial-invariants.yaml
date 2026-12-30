@@ -54,7 +54,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/financial/verify_dual_clock_usage.dart
-    question: "Are lib/domain/fsm/** and TTL/expiry evaluators free of DateTime.now(), using DualClock.monotonicMs instead?"
+    question: "Are lib/domain/**, lib/adapters/** (excluding SystemDualClock), and TTL/expiry evaluators free of DateTime.now(), using DualClock instead?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_dual_clock_usage.dart"
     anti_gaming_note: "Prevents NTP jumps or manual device clock tampering from bypassing QRIS 5-min expiry or offline 4h TTL."
 

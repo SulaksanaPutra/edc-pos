@@ -43,7 +43,8 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
    or `Money`. Zero `double`/`num` money types and zero USD (`$`) currency
    strings.
 5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero
-   `DateTime.now()` in `lib/domain/fsm/`).
+   `DateTime.now()` in `lib/domain/**` and `lib/adapters/**` except
+   `SystemDualClock`).
 6. **Zero Technical Jargon in UI/UX**: Cashier, supervisor, and customer-facing
    copy must use plain language (e.g., "first payment" / "second payment", never
    `Leg 1`/`Leg 2`, `WAL`, `FM-0x`, raw error codes, or

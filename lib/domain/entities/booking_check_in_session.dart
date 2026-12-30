@@ -22,9 +22,7 @@ final class BookingCheckInSession extends Equatable {
     if (qrPayload.isEmpty) {
       throw const FormatException('Missing or invalid qrPayload');
     }
-    final expiresAt = json['expiresAtServerMs'];
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final expiresAtServerMs = expiresAt is int ? expiresAt : nowMs + 60000;
+    final expiresAtServerMs = _req<int>(json, 'expiresAtServerMs');
     final issuedAt = json['issuedAtServerMs'];
     final issuedAtServerMs = issuedAt is int ? issuedAt : expiresAtServerMs - 60000;
     final watermark =

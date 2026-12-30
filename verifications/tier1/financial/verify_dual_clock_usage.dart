@@ -4,6 +4,7 @@ void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [
     ...listDartFiles(root, 'lib/domain'),
+    ...listDartFiles(root, 'lib/adapters'),
     ...listDartFiles(root, 'lib/core/time'),
     ...listDartFiles(root, 'lib/features'),
   ];
@@ -13,11 +14,16 @@ void main(List<String> args) {
     r'(?:fsm|ttl|expiry|timeout|lockout|countdown|offline_queue)',
     caseSensitive: false,
   );
+  const allowedClockAdapters = <String>{'lib/adapters/gateway/system_dual_clock_adapter.dart'};
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    final isDomainOrTime = rel.startsWith('lib/domain/') || rel.startsWith('lib/core/time/');
-    if (!isDomainOrTime && !ttlFileRx.hasMatch(rel)) continue;
+    if (allowedClockAdapters.contains(rel)) continue;
+    final isGuardedLayer =
+        rel.startsWith('lib/domain/') ||
+        rel.startsWith('lib/adapters/') ||
+        rel.startsWith('lib/core/time/');
+    if (!isGuardedLayer && !ttlFileRx.hasMatch(rel)) continue;
 
     final lines = stripCommentsAndStrings(file.readAsStringSync()).split('\n');
     for (var i = 0; i < lines.length; i++) {
@@ -27,8 +33,7 @@ void main(List<String> args) {
             ruleId: 'FIN-06',
             file: rel,
             line: i + 1,
-            message:
-                'DateTime.now() forbidden in FSM/TTL logic (inject DualClock and use monotonicMs)',
+            message: 'DateTime.now() forbidden outside SystemDualClock (inject DualClock)',
           ),
         );
       }

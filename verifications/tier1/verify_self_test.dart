@@ -128,6 +128,24 @@ Future<void> main() async {
       files: {'lib/domain/fsm/payment_leg_fsm.dart': 'final t = DateTime.now();'},
       expectPass: false,
     );
+    await runCase(
+      name: 'FIN-06 rejects DateTime.now() in lib/domain/entities/',
+      verifier: 'verifications/tier1/financial/verify_dual_clock_usage.dart',
+      files: {'lib/domain/entities/session.dart': 'final t = DateTime.now();'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-06 rejects DateTime.now() in lib/adapters/',
+      verifier: 'verifications/tier1/financial/verify_dual_clock_usage.dart',
+      files: {'lib/adapters/gateway/foo_adapter.dart': 'final t = DateTime.now();'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-06 allows DateTime.now() in SystemDualClock adapter',
+      verifier: 'verifications/tier1/financial/verify_dual_clock_usage.dart',
+      files: {'lib/adapters/gateway/system_dual_clock_adapter.dart': 'final t = DateTime.now();'},
+      expectPass: true,
+    );
 
     await runCase(
       name:
