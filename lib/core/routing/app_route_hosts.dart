@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -1108,10 +1109,14 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         (widget.locator.isRegistered<WalRepositoryPort>()
             ? await widget.locator<WalRepositoryPort>().getTerminalConfig()
             : null);
+    final lineWidth = widget.locator.isRegistered<HardwareProfile>()
+        ? widget.locator<HardwareProfile>().receiptWidthChars
+        : null;
     final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
       booking: booking,
       printCountBeforeIncrement: 0,
       terminalConfig: config,
+      lineWidth: lineWidth,
     );
     await printer.printReceipt(
       ReceiptPrintRequest(
@@ -1711,6 +1716,9 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
         widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
     final totalMinor = widget.coordinator.lastPaidAmountMinor ?? 0;
     final railLabel = widget.coordinator.lastRailLabel ?? 'Cash';
+    final lineWidth = widget.locator.isRegistered<HardwareProfile>()
+        ? widget.locator<HardwareProfile>().receiptWidthChars
+        : null;
     final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
       orderId: orderId,
       totalMinor: totalMinor,
@@ -1721,6 +1729,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       items: widget.coordinator.lastOrderItems,
       maskedPan: widget.coordinator.lastMaskedPan,
       approvalCode: widget.coordinator.lastApprovalCode,
+      lineWidth: lineWidth,
     );
     final status = await printer.printReceipt(
       ReceiptPrintRequest(

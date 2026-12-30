@@ -15,6 +15,7 @@ import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/remote_http_printer_adapter.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
+import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
@@ -40,6 +41,7 @@ Future<GetIt> registerStagingDependencies({
   Dio? hardwareSimDioOverride,
   DualClock? clockOverride,
   FaultInjectionRegistry? faultRegistryOverride,
+  HardwareProfile? hardwareProfileOverride,
   bool resetExisting = false,
   bool deferInitialSync = false,
 }) async {
@@ -48,6 +50,7 @@ Future<GetIt> registerStagingDependencies({
     await sl.reset();
   }
 
+  final hardwareProfile = hardwareProfileOverride ?? HardwareProfile.fromEnvironment();
   final faultRegistry = faultRegistryOverride ?? FaultInjectionRegistry();
   final clock = clockOverride ?? SystemDualClock();
   if (databaseOverride == null) {
@@ -89,6 +92,7 @@ Future<GetIt> registerStagingDependencies({
     await syncAdapter.syncMasterData();
   }
   sl
+    ..registerSingleton<HardwareProfile>(hardwareProfile)
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(
