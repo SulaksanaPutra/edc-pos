@@ -108,43 +108,23 @@ class ModalSheet extends StatelessWidget {
     VoidCallback? onClose,
     String closeSemanticLabel = 'Close',
   }) {
-    final allowBarrierDismiss = !isBlocking && barrierDismissible;
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-    Widget buildSheet(BuildContext sheetContext) => ModalSheet(
-      title: title,
-      leading: leading,
-      footer: footer,
-      isBlocking: isBlocking,
-      showCloseButton: showCloseButton,
-      maxWidth: maxWidth,
-      padding: padding,
-      onClose: onClose ?? () => Navigator.of(sheetContext).maybePop(),
-      closeSemanticLabel: closeSemanticLabel,
-      child: child,
-    );
-
-    if (isTablet) {
-      return showGeneralDialog<T>(
-        context: context,
-        barrierDismissible: allowBarrierDismiss,
-        barrierLabel: closeSemanticLabel,
-        barrierColor: PosColors.scrim,
-        transitionDuration: Motion.surfaceEnter,
-        pageBuilder: (dialogContext, _, _) => buildSheet(dialogContext),
-        transitionBuilder: _buildDialogTransition,
-      );
-    }
-
-    return showModalBottomSheet<T>(
+    return present<T>(
       context: context,
-      isScrollControlled: true,
-      isDismissible: allowBarrierDismiss,
-      enableDrag: allowBarrierDismiss,
-      backgroundColor: Colors.transparent,
-      barrierColor: PosColors.scrim,
-      elevation: 0,
-      sheetAnimationStyle: _sheetAnimationStyle,
-      builder: buildSheet,
+      isBlocking: isBlocking,
+      barrierDismissible: barrierDismissible,
+      closeSemanticLabel: closeSemanticLabel,
+      builder: (sheetContext) => ModalSheet(
+        title: title,
+        leading: leading,
+        footer: footer,
+        isBlocking: isBlocking,
+        showCloseButton: showCloseButton,
+        maxWidth: maxWidth,
+        padding: padding,
+        onClose: onClose ?? () => Navigator.of(sheetContext).maybePop(),
+        closeSemanticLabel: closeSemanticLabel,
+        child: child,
+      ),
     );
   }
 

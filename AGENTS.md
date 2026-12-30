@@ -220,6 +220,10 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   raw `TextButton`, `IconButton`, `GestureDetector`, and `InkWell` in
   `lib/features/**` in favor of `PosTextButton`, `PosIconButton`, and
   `PosPressable`.
+- **UI-23** (`verifications/tier1/ui/verify_overlay_consistency.dart`): Confines
+  `showGeneralDialog` and `showModalBottomSheet` strictly to
+  `lib/core/ui/overlays/` and enforces a single `showGeneralDialog` path per
+  overlay class (`.show()` delegates to `.present()`).
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.

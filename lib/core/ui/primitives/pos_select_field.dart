@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/anchored_popover.dart';
 
 class PosSelectOption<T> {
   const PosSelectOption({
@@ -83,12 +84,13 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
     final openAbove = spaceBelow < 160 && spaceAbove > spaceBelow;
 
     setState(() => _isOpen = true);
-    final picked = await showGeneralDialog<T>(
+    final picked = await AnchoredPopover.present<T>(
       context: context,
-      barrierLabel: widget.closeSemanticLabel,
-      barrierColor: Colors.transparent,
-      transitionDuration: Motion.surfaceEnter,
-      pageBuilder: (dialogContext, _, _) => _PosSelectMenu<T>(
+      forceDialog: true,
+      closeSemanticLabel: widget.closeSemanticLabel,
+      scaleAlignment: openAbove ? Alignment.bottomCenter : Alignment.topCenter,
+      beginScale: 0.97,
+      builder: (dialogContext) => _PosSelectMenu<T>(
         anchorRect: anchorRect,
         openAbove: openAbove,
         maxMenuHeight: widget.maxMenuHeight,
@@ -97,21 +99,6 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
         onSelected: (selected) => Navigator.of(dialogContext).pop(selected),
         onDismiss: () => Navigator.of(dialogContext).maybePop(),
       ),
-      transitionBuilder: (dialogContext, animation, _, dialogChild) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Motion.surfaceEnterCurve,
-          reverseCurve: Motion.surfaceExitCurve,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            alignment: openAbove ? Alignment.bottomCenter : Alignment.topCenter,
-            scale: Tween<double>(begin: 0.97, end: 1).animate(curved),
-            child: dialogChild,
-          ),
-        );
-      },
     );
     if (!mounted) {
       return;

@@ -82,61 +82,24 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     VoidCallback? onClose,
     VoidCallback? onDone,
   }) {
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-    Widget buildModal(BuildContext _) => BarcodeAndQrScannerModal(
-      mode: mode,
-      operators: operators,
-      onScanResult: onScanResult,
-      onOperatorResolved: onOperatorResolved,
-      onOverridePayloadCaptured: onOverridePayloadCaptured,
-      onRawCodeSubmitted: onRawCodeSubmitted,
-      useMockViewfinder: useMockViewfinder,
-      mockScanPayload: mockScanPayload,
-      simulatedScanStream: simulatedScanStream,
-      isBlocking: isBlocking,
-      onClose: onClose,
-      onDone: onDone,
-    );
-
-    if (isTablet) {
-      return showGeneralDialog<ScannerResult>(
-        context: context,
-        barrierLabel: 'Close',
-        barrierColor: PosColors.scrim,
-        transitionDuration: Motion.surfaceEnter,
-        pageBuilder: (dialogContext, _, _) => buildModal(dialogContext),
-        transitionBuilder: (_, animation, _, dialogChild) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Motion.surfaceEnterCurve,
-            reverseCurve: Motion.surfaceExitCurve,
-          );
-          return FadeTransition(
-            opacity: curved,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
-              child: dialogChild,
-            ),
-          );
-        },
-      );
-    }
-
-    return showModalBottomSheet<ScannerResult>(
+    return ModalSheet.present<ScannerResult>(
       context: context,
-      isScrollControlled: true,
-      isDismissible: false,
-      enableDrag: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: PosColors.scrim,
-      elevation: 0,
-      sheetAnimationStyle: const AnimationStyle(
-        duration: Motion.surfaceEnter,
-        reverseDuration: Motion.surfaceExit,
-        curve: Motion.surfaceEnterCurve,
-        reverseCurve: Motion.surfaceExitCurve,
+      isBlocking: isBlocking,
+      closeSemanticLabel: 'Close',
+      builder: (sheetContext) => BarcodeAndQrScannerModal(
+        mode: mode,
+        operators: operators,
+        onScanResult: onScanResult,
+        onOperatorResolved: onOperatorResolved,
+        onOverridePayloadCaptured: onOverridePayloadCaptured,
+        onRawCodeSubmitted: onRawCodeSubmitted,
+        useMockViewfinder: useMockViewfinder,
+        mockScanPayload: mockScanPayload,
+        simulatedScanStream: simulatedScanStream,
+        isBlocking: isBlocking,
+        onClose: onClose,
+        onDone: onDone,
       ),
-      builder: buildModal,
     );
   }
 

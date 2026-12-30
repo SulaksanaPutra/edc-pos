@@ -1697,6 +1697,22 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'UI-23 rejects raw showGeneralDialog outside overlays',
+      verifier: 'verifications/tier1/ui/verify_overlay_consistency.dart',
+      files: {'lib/core/ui/shells/a.dart': 'void f(c) { showGeneralDialog(context: c); }\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-23 allows ModalSheet.present in shells',
+      verifier: 'verifications/tier1/ui/verify_overlay_consistency.dart',
+      files: {
+        'lib/core/ui/shells/a.dart': 'void f(c) { ModalSheet.present(context: c); }\n',
+        'lib/core/ui/overlays/modal_sheet.dart': 'void f(c) { showGeneralDialog(context: c); }\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

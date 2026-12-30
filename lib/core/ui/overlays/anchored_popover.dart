@@ -35,9 +35,12 @@ class AnchoredPopover extends StatelessWidget {
     required BuildContext context,
     required WidgetBuilder builder,
     String closeSemanticLabel = 'Close',
+    bool forceDialog = false,
+    Alignment scaleAlignment = Alignment.topCenter,
+    double beginScale = 0.96,
   }) {
     final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-    if (isTablet) {
+    if (forceDialog || isTablet) {
       return showGeneralDialog<T>(
         context: context,
         barrierLabel: closeSemanticLabel,
@@ -53,8 +56,8 @@ class AnchoredPopover extends StatelessWidget {
           return FadeTransition(
             opacity: curved,
             child: ScaleTransition(
-              alignment: Alignment.topCenter,
-              scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
+              alignment: scaleAlignment,
+              scale: Tween<double>(begin: beginScale, end: 1).animate(curved),
               child: dialogChild,
             ),
           );
