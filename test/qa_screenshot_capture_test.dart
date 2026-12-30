@@ -52,6 +52,7 @@ import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dar
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/open_shift_pin_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/operator_select_field.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
@@ -745,6 +746,12 @@ void main() {
     );
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_default.png');
 
+    if (_isPortrait) {
+      await tester.tap(find.byKey(const ValueKey<String>('open-shift-login-cta')));
+      await tester.pumpAndSettle();
+      expect(find.byType(OpenShiftPinModal), findsOneWidget);
+    }
+
     cubitDefault
       ..add(OpenShiftOperatorSelected(_seedCashier))
       ..add(const OpenShiftPinDigitPressed('1'))
@@ -760,6 +767,11 @@ void main() {
       ..add(const OpenShiftSubmitted());
     await tester.pump();
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_error.png');
+
+    if (_isPortrait) {
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+    }
 
     final floatKey = GlobalKey();
     await tester.pumpWidget(

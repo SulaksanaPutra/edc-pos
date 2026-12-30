@@ -124,8 +124,18 @@ void main() {
         try {
           await pumpScreen(tester, viewport: viewport);
           expect(find.textContaining('Dummy Store'), findsAtLeastNWidgets(1));
-          expect(find.text('Enter 6-Digit Passcode'), findsOneWidget);
-          expect(find.byKey(const ValueKey<String>('open-shift-cta')), findsOneWidget);
+          if (viewport.width >= 900) {
+            expect(find.text('Enter 6-Digit Passcode'), findsOneWidget);
+            expect(find.byKey(const ValueKey<String>('open-shift-cta')), findsOneWidget);
+          } else {
+            expect(find.text('Enter 6-Digit Passcode'), findsNothing);
+            expect(find.byKey(const ValueKey<String>('open-shift-login-cta')), findsOneWidget);
+            expect(find.text('Login'), findsOneWidget);
+            await tester.tap(find.byKey(const ValueKey<String>('open-shift-login-cta')));
+            await tester.pumpAndSettle();
+            expect(find.text('Enter 6-Digit Passcode'), findsOneWidget);
+            expect(find.byKey(const ValueKey<String>('open-shift-cta')), findsOneWidget);
+          }
           expect(tester.takeException(), isNull);
         } finally {
           handle.dispose();

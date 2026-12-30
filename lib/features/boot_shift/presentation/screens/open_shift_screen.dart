@@ -13,6 +13,7 @@ import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_operator_pane.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/open_shift_pin_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_pin_pane.dart';
 
 class OpenShiftScreen extends StatelessWidget {
@@ -60,6 +61,10 @@ class OpenShiftScreen extends StatelessWidget {
     if (payload != null && payload.isNotEmpty) {
       bloc.add(OpenShiftBadgePayloadScanned(payload));
     }
+  }
+
+  Future<void> _openPasscodeModal(BuildContext context, OpenShiftBloc bloc) {
+    return OpenShiftPinModal.show(context, bloc);
   }
 
   @override
@@ -152,14 +157,25 @@ class OpenShiftScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 leftPane,
-                const SizedBox(height: Spacing.lg),
-                rightPane,
+                if (state.isPinPadLocked) ...<Widget>[
+                  const SizedBox(height: Spacing.lg),
+                  rightPane,
+                ],
               ],
             ),
           ),
           bottomDock: isTablet
               ? null
-              : DockedFooter(padding: const EdgeInsets.all(Spacing.lg), child: openShiftCta),
+              : DockedFooter(
+                  padding: const EdgeInsets.all(Spacing.lg),
+                  child: PrimaryButton(
+                    key: const ValueKey<String>('open-shift-login-cta'),
+                    label: 'Login',
+                    isEnabled: state.canProceedToPin,
+                    isLoading: state.isSubmitting,
+                    onPressed: () => unawaited(_openPasscodeModal(context, bloc)),
+                  ),
+                ),
         );
       },
     );
