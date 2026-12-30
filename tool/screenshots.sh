@@ -18,6 +18,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEST_FILE="test/qa_screenshot_capture_test.dart"
 MANIFEST_FILE="tool/screenshot_manifest.txt"
 OUT_DIR="screenshots"
+LANDSCAPE_OUT_DIR="screenshots/landscape"
 PORTRAIT_OUT_DIR="screenshots/portrait"
 CLEAN=false
 FILTER=""
@@ -130,9 +131,6 @@ print_inventory() {
       [[ -d "$dir" ]] || continue
       local dir_name
       dir_name="$(basename "$dir")"
-      if [[ "$base_dir" == "$OUT_DIR" && "$dir_name" == "portrait" ]]; then
-        continue
-      fi
       local count
       count=$(find "$dir" -maxdepth 1 -type f -name '*.png' | wc -l | tr -d ' ')
       total=$((total + count))
@@ -171,7 +169,7 @@ verify_manifest() {
 FINAL_EXIT=0
 
 if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "landscape" ]]; then
-  run_orientation "landscape" "$OUT_DIR" || FINAL_EXIT=$?
+  run_orientation "landscape" "$LANDSCAPE_OUT_DIR" || FINAL_EXIT=$?
 fi
 
 if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "portrait" ]]; then
@@ -179,7 +177,7 @@ if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "portrait" ]]; then
 fi
 
 if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "landscape" ]]; then
-  print_inventory "landscape (1180x820)" "$OUT_DIR"
+  print_inventory "landscape (1180x820)" "$LANDSCAPE_OUT_DIR"
 fi
 
 if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "portrait" ]]; then
@@ -188,7 +186,7 @@ fi
 
 if [[ -z "$FILTER" ]]; then
   if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "landscape" ]]; then
-    verify_manifest "landscape" "$OUT_DIR" || exit 1
+    verify_manifest "landscape" "$LANDSCAPE_OUT_DIR" || exit 1
   fi
   if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "portrait" ]]; then
     verify_manifest "portrait" "$PORTRAIT_OUT_DIR" || exit 1
