@@ -1063,6 +1063,36 @@ class CartState {
     );
 
     await runCase(
+      name: 'FIN-10 rejects raw int *Minor field in lib/domain/',
+      verifier: 'verifications/tier1/financial/verify_money_value_object.dart',
+      files: {
+        'lib/domain/entities/sample.dart':
+            'class Sample { const Sample(this.amountMinor); final int amountMinor; }\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-10 rejects legacy MoneyIdr reference in lib/domain/',
+      verifier: 'verifications/tier1/financial/verify_money_value_object.dart',
+      files: {
+        'lib/domain/entities/sample.dart':
+            'class Sample { const Sample(this.amountMinor); final MoneyIdr amountMinor; }\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-10 allows Money value object in lib/domain/ and lib/ports/',
+      verifier: 'verifications/tier1/financial/verify_money_value_object.dart',
+      files: {
+        'lib/domain/entities/sample.dart':
+            'class Sample { const Sample(this.amountMinor); final Money amountMinor; }\n',
+        'lib/ports/sample_port.dart':
+            'abstract interface class SamplePort { void charge(Money amountMinor); }\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'SEC-07 rejects ENABLE_CHAOS without !kReleaseMode',
       verifier: 'verifications/tier1/security/verify_chaos_release_lock.dart',
       files: {'lib/main_staging.dart': "const chaos = bool.fromEnvironment('ENABLE_CHAOS');\n"},

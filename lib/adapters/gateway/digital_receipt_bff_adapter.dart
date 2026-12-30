@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 
@@ -10,7 +11,7 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
   @override
   Future<Result<DigitalReceiptSent>> sendReceipt({
     required String orderId,
-    required int amountMinor,
+    required Money amountMinor,
     required DigitalReceiptChannel channel,
     required String destination,
     required String railLabel,
@@ -26,7 +27,7 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
         '/v1/receipts/send',
         data: <String, Object?>{
           'orderId': orderId,
-          'amountMinor': amountMinor,
+          'amountMinor': amountMinor.minor,
           'channel': channel.apiValue,
           'destination': trimmed,
           'railLabel': railLabel,

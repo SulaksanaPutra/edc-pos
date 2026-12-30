@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_state.dart';
@@ -15,7 +16,7 @@ void main() {
       name: 'Double Espresso',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: 32000,
+      unitPriceMinor: Money(32000),
     ),
     CatalogItem(
       id: 'cat-bev-02',
@@ -23,7 +24,7 @@ void main() {
       name: 'Oat Latte',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: 48000,
+      unitPriceMinor: Money(48000),
     ),
     CatalogItem(
       id: 'cat-bev-03',
@@ -31,7 +32,7 @@ void main() {
       name: 'Matcha Latte',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: 50000,
+      unitPriceMinor: Money(50000),
     ),
     CatalogItem(
       id: 'cat-pst-01',
@@ -39,7 +40,7 @@ void main() {
       name: 'Butter Croissant',
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
-      unitPriceMinor: 38000,
+      unitPriceMinor: Money(38000),
     ),
     CatalogItem(
       id: 'cat-mrc-01',
@@ -47,7 +48,7 @@ void main() {
       name: 'House Roast 250g',
       categoryId: 'cat-mrc',
       categoryName: 'Beans & Merch',
-      unitPriceMinor: 165000,
+      unitPriceMinor: Money(165000),
     ),
   ];
 

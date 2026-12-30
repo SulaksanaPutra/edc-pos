@@ -7,6 +7,7 @@ import 'package:pos/adapters/edc/platform_channel_edc_adapter.dart';
 import 'package:pos/adapters/gateway/platform_connectivity_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
@@ -57,7 +58,7 @@ void main() {
 
       final adapter = PlatformChannelEdcAdapter();
       final frames = await adapter
-          .startSale(idempotencyKey: 'idem-1', amountMinor: 100000)
+          .startSale(idempotencyKey: 'idem-1', amountMinor: const Money(100000))
           .toList();
 
       expect(frames, hasLength(1));
@@ -68,7 +69,7 @@ void main() {
       final totals = await adapter.queryBatchTotals();
       expect(totals.batchId, 'BATCH-PROD-01');
       expect(totals.transactionCount, 3);
-      expect(totals.totalMinor, 250000);
+      expect(totals.totalMinor, const Money(250000));
       expect(await adapter.checkConnection(), isTrue);
     });
 

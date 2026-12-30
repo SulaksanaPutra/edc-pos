@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_event.dart';
@@ -71,7 +72,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     );
 
     _saleSubscription = _edcDriver
-        .startSale(idempotencyKey: key, amountMinor: state.amountMinor)
+        .startSale(idempotencyKey: key, amountMinor: Money(state.amountMinor))
         .listen(
           (frame) {
             if (!isClosed) {

@@ -8,6 +8,7 @@ import 'package:pos/domain/ledger/ledger_entry_id_factory.dart';
 import 'package:pos/domain/ledger/ledger_line_spec.dart';
 import 'package:pos/domain/ledger/ledger_verification_result.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 final class LedgerHashChain {
   const LedgerHashChain._();
@@ -24,17 +25,25 @@ final class LedgerHashChain {
     };
   }
 
-  static List<int> allocateProRataTax({
-    required int totalTaxMinor,
-    required List<int> legAmountsMinor,
+  static List<Money> allocateProRataTax({
+    required Money totalTaxMinor,
+    required List<Money> legAmountsMinor,
   }) {
-    if (totalTaxMinor < 0) {
+    if (totalTaxMinor.isNegative) {
       throw ArgumentError.value(totalTaxMinor, 'totalTaxMinor', 'must be non-negative');
     }
-    if (totalTaxMinor == 0) {
-      return List<int>.unmodifiable(List<int>.filled(legAmountsMinor.length, 0));
+    if (totalTaxMinor.isZero) {
+      return List<Money>.unmodifiable(
+        List<Money>.filled(
+          legAmountsMinor.length,
+          Money(0, currencyCode: totalTaxMinor.currencyCode),
+        ),
+      );
     }
-    return IdrRounding.allocateByWeights(totalTaxMinor, legAmountsMinor);
+    return IdrRounding.allocateByWeights(
+      totalTaxMinor,
+      legAmountsMinor.map((Money amount) => amount.minor).toList(growable: false),
+    );
   }
 
   static String computeEntryHash({
@@ -44,8 +53,8 @@ final class LedgerHashChain {
     required String orderId,
     required String paymentLegId,
     required AccountCode accountCode,
-    required int debitMinor,
-    required int creditMinor,
+    required Money debitMinor,
+    required Money creditMinor,
     required LedgerEntryType entryType,
     required int createdAtServerMs,
   }) {
@@ -56,8 +65,8 @@ final class LedgerHashChain {
       orderId,
       paymentLegId,
       accountCode.code,
-      debitMinor.toString(),
-      creditMinor.toString(),
+      debitMinor.minor.toString(),
+      creditMinor.minor.toString(),
       entryType.wireValue,
       createdAtServerMs.toString(),
     ];
@@ -70,15 +79,15 @@ final class LedgerHashChain {
     String initialPreviousHash = genesisHash,
     bool verifyHashChain = true,
   }) {
-    var totalDebit = 0;
-    var totalCredit = 0;
+    var totalDebit = Money.zero;
+    var totalCredit = Money.zero;
     var expectedPrevHash = initialPreviousHash;
     final errors = <String>[];
 
     for (var i = 0; i < entries.length; i++) {
       final entry = entries[i];
-      final isDebitOnly = entry.debitMinor > 0 && entry.creditMinor == 0;
-      final isCreditOnly = entry.creditMinor > 0 && entry.debitMinor == 0;
+      final isDebitOnly = entry.debitMinor.isPositive && entry.creditMinor.isZero;
+      final isCreditOnly = entry.creditMinor.isPositive && entry.debitMinor.isZero;
       if (!isDebitOnly && !isCreditOnly) {
         errors.add('Entry ${entry.id} at index $i violates single-sided DR/CR invariant');
       }
@@ -133,15 +142,15 @@ final class LedgerHashChain {
       throw ArgumentError.value(lines, 'lines', 'journal batch must contain at least one line');
     }
 
-    var totalDebit = 0;
-    var totalCredit = 0;
+    var totalDebit = Money.zero;
+    var totalCredit = Money.zero;
     var currentHash = previousHash;
     final entries = <LedgerEntry>[];
 
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
-      final isDebitOnly = line.debitMinor > 0 && line.creditMinor == 0;
-      final isCreditOnly = line.creditMinor > 0 && line.debitMinor == 0;
+      final isDebitOnly = line.debitMinor.isPositive && line.creditMinor.isZero;
+      final isCreditOnly = line.creditMinor.isPositive && line.debitMinor.isZero;
       if (!isDebitOnly && !isCreditOnly) {
         throw ArgumentError.value(
           line,

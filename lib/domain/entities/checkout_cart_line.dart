@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 final class CheckoutCartLine extends Equatable {
   const CheckoutCartLine({
@@ -15,11 +16,11 @@ final class CheckoutCartLine extends Equatable {
   final String? catalogItemId;
   final String sku;
   final String name;
-  final int unitPriceMinor;
+  final Money unitPriceMinor;
   final int quantity;
   final String? customNote;
 
-  int get lineTotalMinor => unitPriceMinor * quantity;
+  Money get lineTotalMinor => unitPriceMinor * quantity;
 
   @override
   List<Object?> get props => <Object?>[

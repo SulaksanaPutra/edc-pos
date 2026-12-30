@@ -14,6 +14,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -34,7 +35,7 @@ void main() {
     storeName: 'Dummy Store',
     branchCode: '104',
     registerLabel: 'Reg 01',
-    defaultFloatMinor: 1500000,
+    defaultFloatMinor: Money(1500000),
   );
   final cashier = Operator(
     id: 'op-cashier-01',
@@ -53,7 +54,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: 1500000,
+        openingFloatMinor: Money(1500000),
         status: ShiftStatus.open,
         openedAtServerMs: 0,
         openedAtMonotonicMs: 0,

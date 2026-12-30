@@ -5,6 +5,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_event.dart';
@@ -170,7 +171,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
       id: 'audit-pin-override-$terminalId-${payload.nonce}',
       type: ExceptionType.stuckCompensation,
       gatewayRef: 'SUPERVISOR_OVERRIDE_QR:${payload.nonce}',
-      amountMinor: 0,
+      amountMinor: Money.zero,
       status: ExceptionStatus.resolved,
       resolvedBySupervisorId: payload.supervisorId,
       createdAtServerMs: nowServerMs,

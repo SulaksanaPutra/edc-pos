@@ -20,6 +20,7 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
@@ -76,8 +77,11 @@ final class _NoopWal implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
   @override

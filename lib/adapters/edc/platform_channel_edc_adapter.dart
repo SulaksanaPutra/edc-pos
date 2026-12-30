@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:pos/adapters/edc/hal_exceptions.dart';
 import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 
 class PlatformChannelEdcAdapter implements EdcDriverPort {
@@ -40,7 +41,7 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
   final EventChannel _telemetryChannel;
 
   @override
-  Stream<EdcFrame> startSale({required String idempotencyKey, required int amountMinor}) {
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) {
     if (idempotencyKey.trim().isEmpty) {
       return Stream<EdcFrame>.error(
         HalException(
@@ -49,7 +50,7 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
         ),
       );
     }
-    if (amountMinor <= 0) {
+    if (!amountMinor.isPositive) {
       return Stream<EdcFrame>.error(
         HalException(
           code: HalErrorCode.invalidPayload,
@@ -116,14 +117,14 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
 
   Future<void> _invokeStartSale({
     required String idempotencyKey,
-    required int amountMinor,
+    required Money amountMinor,
     required StreamController<EdcFrame> controller,
     required Future<void> Function() closeSafely,
   }) async {
     try {
       final response = await _methodChannel.invokeMethod<Object?>(
         'startEmvPayment',
-        <String, Object?>{'idempotencyKey': idempotencyKey, 'amountMinor': amountMinor},
+        <String, Object?>{'idempotencyKey': idempotencyKey, 'amountMinor': amountMinor.minor},
       );
       if (controller.isClosed) {
         return;
@@ -175,7 +176,7 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
       return EdcBatchTotals(
         batchId: batchId,
         transactionCount: transactionCount,
-        totalMinor: totalMinor,
+        totalMinor: Money(totalMinor),
       );
     } on HalException {
       rethrow;

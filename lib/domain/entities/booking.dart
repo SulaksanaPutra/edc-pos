@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
 final class Booking extends Equatable {
@@ -41,9 +42,9 @@ final class Booking extends Equatable {
     return Booking(
       bookingCode: bookingCode,
       guestName: guestName,
-      totalAmountMinor: totalAmountMinor >= 0 ? totalAmountMinor : 0,
-      paidAmountMinor: paidAmountMinor >= 0 ? paidAmountMinor : 0,
-      remainingBalanceMinor: remainingBalanceMinor >= 0 ? remainingBalanceMinor : 0,
+      totalAmountMinor: Money(totalAmountMinor >= 0 ? totalAmountMinor : 0),
+      paidAmountMinor: Money(paidAmountMinor >= 0 ? paidAmountMinor : 0),
+      remainingBalanceMinor: Money(remainingBalanceMinor >= 0 ? remainingBalanceMinor : 0),
       status: BookingStatus.fromWireValue(statusRaw),
       items: items,
       scheduledTimeLabel: _optionalString(json, 'scheduledTimeLabel'),
@@ -53,21 +54,21 @@ final class Booking extends Equatable {
 
   final String bookingCode;
   final String guestName;
-  final int totalAmountMinor;
-  final int paidAmountMinor;
-  final int remainingBalanceMinor;
+  final Money totalAmountMinor;
+  final Money paidAmountMinor;
+  final Money remainingBalanceMinor;
   final BookingStatus status;
   final List<BookingLineItem> items;
   final String? scheduledTimeLabel;
   final String? notes;
 
-  bool get hasBalanceDue => remainingBalanceMinor > 0 && status.canCheckIn;
-  bool get isReadyForFreeCheckIn => remainingBalanceMinor == 0 && status.canCheckIn;
+  bool get hasBalanceDue => remainingBalanceMinor.isPositive && status.canCheckIn;
+  bool get isReadyForFreeCheckIn => remainingBalanceMinor.isZero && status.canCheckIn;
 
   Booking copyWith({
     BookingStatus? status,
-    int? paidAmountMinor,
-    int? remainingBalanceMinor,
+    Money? paidAmountMinor,
+    Money? remainingBalanceMinor,
     List<BookingLineItem>? items,
   }) {
     return Booking(

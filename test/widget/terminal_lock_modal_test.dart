@@ -21,6 +21,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
@@ -76,8 +77,11 @@ final class _NoopWal implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
   @override
@@ -116,7 +120,7 @@ void main() {
     batchStatus: BatchStatus.open,
     ownerOperatorId: 'op-cashier',
     activeOperatorId: 'op-cashier',
-    openingFloatMinor: 500000,
+    openingFloatMinor: Money(500000),
     status: ShiftStatus.locked,
     openedAtServerMs: 1735000000000,
     openedAtMonotonicMs: 1000,

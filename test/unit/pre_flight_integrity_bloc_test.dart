@@ -18,6 +18,7 @@ import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pre_flight_integrity_bloc.dart';
 
 void main() {
@@ -42,7 +43,7 @@ void main() {
           storeName: 'Test Store',
           branchCode: 'TEST-01',
           registerLabel: 'Register 01',
-          defaultFloatMinor: 1500000,
+          defaultFloatMinor: Money(1500000),
           inventoryTrackingEnabled: true,
         ),
       );
@@ -159,7 +160,7 @@ void main() {
           batchStatus: BatchStatus.open,
           ownerOperatorId: 'op-cashier-01',
           activeOperatorId: 'op-cashier-01',
-          openingFloatMinor: 1500000,
+          openingFloatMinor: const Money(1500000),
           status: ShiftStatus.open,
           openedAtServerMs: nowMs,
           openedAtMonotonicMs: 0,
@@ -171,15 +172,15 @@ void main() {
           receiptNumber: 'RCP-0001',
           shiftId: 'shift-01',
           operatorId: 'op-cashier-01',
-          subtotalMinor: 48000,
+          subtotalMinor: const Money(48000),
           discountMode: DiscountMode.none,
-          discountMinor: 0,
-          netTaxableMinor: 48000,
-          taxMinor: 5280,
-          cashRoundingMinor: 0,
-          mdrMinor: 0,
-          totalMinor: 53280,
-          refundableRemainingMinor: 53280,
+          discountMinor: Money.zero,
+          netTaxableMinor: const Money(48000),
+          taxMinor: const Money(5280),
+          cashRoundingMinor: Money.zero,
+          mdrMinor: Money.zero,
+          totalMinor: const Money(53280),
+          refundableRemainingMinor: const Money(53280),
           status: OrderStatus.locked,
           version: 1,
           createdAtServerMs: nowMs,
@@ -193,7 +194,7 @@ void main() {
             legIndex: 0,
             idempotencyKey: 'idem-01',
             tenderType: TenderType.edcCard,
-            amountMinor: 53280,
+            amountMinor: const Money(53280),
             fsmState: PaymentLegState.inFlight,
             fsmRank: PaymentLegState.inFlight.rank,
             serverEventSeq: 1,

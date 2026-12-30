@@ -13,6 +13,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/pos_register/application/cart_order_builder.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -27,7 +28,7 @@ void main() {
       name: 'Oat Latte',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: 48000,
+      unitPriceMinor: Money(48000),
     );
     const croissant = CatalogItem(
       id: 'cat-pst-01',
@@ -35,7 +36,7 @@ void main() {
       name: 'Butter Croissant',
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
-      unitPriceMinor: 38000,
+      unitPriceMinor: Money(38000),
     );
 
     Future<({PosDatabase db, HeldOrderDao heldDao, FakeDualClock clock, CartBloc bloc})>
@@ -48,7 +49,7 @@ void main() {
           storeName: 'Test Store',
           branchCode: 'TEST-01',
           registerLabel: 'Register 01',
-          defaultFloatMinor: 1500000,
+          defaultFloatMinor: Money(1500000),
           inventoryTrackingEnabled: true,
         ),
       );
@@ -80,7 +81,7 @@ void main() {
           batchStatus: BatchStatus.open,
           ownerOperatorId: operatorId,
           activeOperatorId: operatorId,
-          openingFloatMinor: 1500000,
+          openingFloatMinor: Money(1500000),
           status: ShiftStatus.open,
           openedAtServerMs: 1735000000000,
           openedAtMonotonicMs: 0,

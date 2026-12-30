@@ -219,7 +219,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                   title: '${matched.name} · +1 Added',
                   message: 'SKU: ${matched.sku}',
                   trailing: CurrencyText(
-                    amountMinor: matched.unitPriceMinor,
+                    amountMinor: matched.unitPriceMinor.minor,
                     style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
                   ),
                   isLiveRegion: true,

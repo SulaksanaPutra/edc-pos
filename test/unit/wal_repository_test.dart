@@ -22,6 +22,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 void main() {
   const testTerminal = TerminalConfig(
@@ -29,7 +30,7 @@ void main() {
     storeName: 'Test Store',
     branchCode: 'TEST-01',
     registerLabel: 'Register 01',
-    defaultFloatMinor: 1500000,
+    defaultFloatMinor: Money(1500000),
     inventoryTrackingEnabled: true,
   );
   const testCashier = Operator(
@@ -52,7 +53,7 @@ void main() {
     name: 'Double Espresso',
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
-    unitPriceMinor: 50000,
+    unitPriceMinor: Money(50000),
   );
 
   Future<void> insertBaseMasterData(WalDao repo) async {
@@ -84,7 +85,7 @@ void main() {
           batchStatus: BatchStatus.open,
           ownerOperatorId: 'op-cashier-01',
           activeOperatorId: 'op-cashier-01',
-          openingFloatMinor: 1500000,
+          openingFloatMinor: Money(1500000),
           status: ShiftStatus.open,
           openedAtServerMs: 1700000000000,
           openedAtMonotonicMs: 1000,
@@ -100,7 +101,7 @@ void main() {
             batchStatus: BatchStatus.open,
             ownerOperatorId: 'op-cashier-01',
             activeOperatorId: 'op-cashier-01',
-            openingFloatMinor: 1500000,
+            openingFloatMinor: Money(1500000),
             status: ShiftStatus.open,
             openedAtServerMs: 1700000001000,
             openedAtMonotonicMs: 2000,
@@ -124,7 +125,7 @@ void main() {
           batchStatus: BatchStatus.open,
           ownerOperatorId: 'op-cashier-01',
           activeOperatorId: 'op-cashier-01',
-          openingFloatMinor: 1500000,
+          openingFloatMinor: Money(1500000),
           status: ShiftStatus.open,
           openedAtServerMs: 1700000000000,
           openedAtMonotonicMs: 1000,
@@ -137,15 +138,15 @@ void main() {
           receiptNumber: 'RCP-001',
           shiftId: 'shift-1',
           operatorId: 'op-cashier-01',
-          subtotalMinor: 100000,
+          subtotalMinor: Money(100000),
           discountMode: DiscountMode.none,
-          discountMinor: 0,
-          netTaxableMinor: 100000,
-          taxMinor: 0,
-          cashRoundingMinor: 0,
-          mdrMinor: 0,
-          totalMinor: 100000,
-          refundableRemainingMinor: 100000,
+          discountMinor: Money.zero,
+          netTaxableMinor: Money(100000),
+          taxMinor: Money.zero,
+          cashRoundingMinor: Money.zero,
+          mdrMinor: Money.zero,
+          totalMinor: Money(100000),
+          refundableRemainingMinor: Money(100000),
           status: OrderStatus.paid,
           version: 1,
           createdAtServerMs: 1700000000100,
@@ -158,9 +159,9 @@ void main() {
             catalogItemId: 'cat-bev-01',
             sku: 'BEV-ESP',
             name: 'Double Espresso',
-            unitPriceMinor: 50000,
+            unitPriceMinor: Money(50000),
             quantity: 2,
-            lineTotalMinor: 100000,
+            lineTotalMinor: Money(100000),
           ),
         ],
         legs: const <PaymentLeg>[
@@ -170,7 +171,7 @@ void main() {
             legIndex: 0,
             idempotencyKey: 'idem-1',
             tenderType: TenderType.edcCard,
-            amountMinor: 100000,
+            amountMinor: Money(100000),
             fsmState: PaymentLegState.inFlight,
             fsmRank: 1,
             serverEventSeq: 1,
@@ -189,8 +190,8 @@ void main() {
           orderId: 'ord-1',
           paymentLegId: 'leg-1',
           accountCode: AccountCode.grossSales,
-          debitMinor: 40000,
-          creditMinor: 0,
+          debitMinor: Money(40000),
+          creditMinor: Money.zero,
           entryType: LedgerEntryType.refund,
           entryHash: 'hash-1',
           createdAtServerMs: 1700000000500,
@@ -201,8 +202,8 @@ void main() {
           orderId: 'ord-1',
           paymentLegId: 'leg-1',
           accountCode: AccountCode.merchantClearing,
-          debitMinor: 0,
-          creditMinor: 40000,
+          debitMinor: Money.zero,
+          creditMinor: Money(40000),
           entryType: LedgerEntryType.refund,
           entryHash: 'hash-2',
           createdAtServerMs: 1700000000500,
@@ -215,7 +216,7 @@ void main() {
           orderId: 'ord-1',
           paymentLegId: 'leg-1',
           idempotencyKey: 'idem-ref-1',
-          amountMinor: 40000,
+          amountMinor: Money(40000),
           reasonCode: StructuredReasonCode.customerCancellation,
           authorizedBySupervisorId: 'op-supervisor-01',
           gatewayRefundRef: 'gw-ref-1',
@@ -226,7 +227,7 @@ void main() {
       );
 
       final updatedOrder = await repo.getOrderById('ord-1');
-      expect(updatedOrder?.refundableRemainingMinor, 60000);
+      expect(updatedOrder?.refundableRemainingMinor, const Money(60000));
       expect(updatedOrder?.version, 2);
 
       await expectLater(
@@ -236,7 +237,7 @@ void main() {
             orderId: 'ord-1',
             paymentLegId: 'leg-1',
             idempotencyKey: 'idem-ref-2',
-            amountMinor: 20000,
+            amountMinor: Money(20000),
             reasonCode: StructuredReasonCode.customerCancellation,
             authorizedBySupervisorId: 'op-supervisor-01',
             gatewayRefundRef: 'gw-ref-2',

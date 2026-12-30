@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 
 void main() {
@@ -12,7 +13,7 @@ void main() {
       final adapter = SimulatedHalEdcAdapter(faultRegistry: registry, telemetrySink: sink.add);
 
       final frames = await adapter
-          .startSale(idempotencyKey: 'key-001', amountMinor: 75000)
+          .startSale(idempotencyKey: 'key-001', amountMinor: const Money(75000))
           .toList();
 
       expect(frames.map((f) => f.phase).toList(), <EdcTerminalPhase>[
@@ -29,7 +30,7 @@ void main() {
       final totals = await adapter.queryBatchTotals();
       expect(totals.batchId, 'BATCH-SIM-001');
       expect(totals.transactionCount, 1);
-      expect(totals.totalMinor, 75000);
+      expect(totals.totalMinor, const Money(75000));
       expect(await adapter.checkConnection(), isTrue);
 
       for (final line in adapter.telemetryLog) {
@@ -45,7 +46,7 @@ void main() {
 
       registry.arm(ChaosFaultId.multiCardNfcClash);
       final nfcFrames = await adapter
-          .startSale(idempotencyKey: 'k-nfc', amountMinor: 50000)
+          .startSale(idempotencyKey: 'k-nfc', amountMinor: const Money(50000))
           .toList();
       expect(nfcFrames.last.phase, EdcTerminalPhase.nfcClash);
 
@@ -53,7 +54,7 @@ void main() {
         ..reset()
         ..arm(ChaosFaultId.earlyChipPull);
       final pullFrames = await adapter
-          .startSale(idempotencyKey: 'k-pull', amountMinor: 50000)
+          .startSale(idempotencyKey: 'k-pull', amountMinor: const Money(50000))
           .toList();
       expect(pullFrames.last.phase, EdcTerminalPhase.earlyChipPull);
 
@@ -61,7 +62,7 @@ void main() {
         ..reset()
         ..arm(ChaosFaultId.killAppBeforeEdcAck);
       final crashFrames = await adapter
-          .startSale(idempotencyKey: 'k-crash', amountMinor: 50000)
+          .startSale(idempotencyKey: 'k-crash', amountMinor: const Money(50000))
           .toList();
       expect(crashFrames.last.phase, EdcTerminalPhase.disconnected);
 

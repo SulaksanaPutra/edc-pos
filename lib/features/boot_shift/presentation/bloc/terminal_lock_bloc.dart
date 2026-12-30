@@ -8,6 +8,7 @@ import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
@@ -273,7 +274,7 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
         id: 'audit-takeover-${updatedShift.id}-$nowMonotonicMs',
         type: ExceptionType.eodMismatch,
         gatewayRef: 'supervisor-takeover:${updatedShift.id}:$previousOperatorId->${supervisor.id}',
-        amountMinor: 0,
+        amountMinor: Money.zero,
         status: ExceptionStatus.resolved,
         resolvedBySupervisorId: supervisor.id,
         createdAtServerMs: nowServerMs,

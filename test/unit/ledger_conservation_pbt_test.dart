@@ -4,6 +4,7 @@ import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 void main() {
   group('Sha256Hasher', () {
@@ -48,10 +49,10 @@ void main() {
             orderId: orderId,
             paymentLegId: legId,
             tenderType: tender,
-            captureAmountMinor: amount,
-            taxMinor: tax,
-            mdrMinor: mdr,
-            cashRoundingMinor: rounding,
+            captureAmountMinor: Money(amount),
+            taxMinor: Money(tax),
+            mdrMinor: Money(mdr),
+            cashRoundingMinor: Money(rounding),
             previousHash: lastHash,
             createdAtServerMs: serverMs,
           );
@@ -80,8 +81,8 @@ void main() {
               orderId: orderId,
               paymentLegId: legId,
               tenderType: tender,
-              refundAmountMinor: refundAmount,
-              taxAdjustmentMinor: taxAdj,
+              refundAmountMinor: Money(refundAmount),
+              taxAdjustmentMinor: Money(taxAdj),
               previousHash: lastHash,
               createdAtServerMs: serverMs + 200,
             );
@@ -93,7 +94,7 @@ void main() {
               journalBatchId: '$batchId-hold',
               orderId: orderId,
               paymentLegId: '$legId-h',
-              amountMinor: amount,
+              amountMinor: Money(amount),
               previousHash: lastHash,
               createdAtServerMs: serverMs + 300,
             );
@@ -105,7 +106,7 @@ void main() {
                     journalBatchId: '$batchId-commit',
                     orderId: orderId,
                     paymentLegId: '$legId-h',
-                    amountMinor: amount,
+                    amountMinor: Money(amount),
                     previousHash: lastHash,
                     createdAtServerMs: serverMs + 400,
                   )
@@ -113,7 +114,7 @@ void main() {
                     journalBatchId: '$batchId-release',
                     orderId: orderId,
                     paymentLegId: '$legId-h',
-                    amountMinor: amount,
+                    amountMinor: Money(amount),
                     previousHash: lastHash,
                     createdAtServerMs: serverMs + 400,
                   );
@@ -124,7 +125,7 @@ void main() {
 
         final verification = LedgerJournalEngine.verifyLedger(ledger);
         expect(verification.isValid, isTrue, reason: verification.errors.join('; '));
-        expect(verification.netDeltaMinor, 0);
+        expect(verification.netDeltaMinor, Money.zero);
         expect(verification.entryCount, ledger.length);
       },
     );
@@ -135,7 +136,7 @@ void main() {
         orderId: 'ord-1',
         paymentLegId: 'leg-1',
         tenderType: TenderType.cash,
-        amountMinor: 50000,
+        amountMinor: const Money(50000),
         previousHash: LedgerJournalEngine.genesisHash,
         createdAtServerMs: 1735000000000,
       );
@@ -143,7 +144,7 @@ void main() {
       expect(LedgerJournalEngine.verifyLedger(batch.entries).isValid, isTrue);
 
       final tampered = <LedgerEntry>[
-        batch.entries[0].copyWith(debitMinor: 50001),
+        batch.entries[0].copyWith(debitMinor: const Money(50001)),
         batch.entries[1],
       ];
       final result = LedgerJournalEngine.verifyLedger(tampered);
@@ -153,10 +154,10 @@ void main() {
 
     test('allocates pro-rata tax without losing a single Rupiah', () {
       final parts = LedgerJournalEngine.allocateProRataTax(
-        totalTaxMinor: 1000,
-        legAmountsMinor: const <int>[33333, 33333, 33334],
+        totalTaxMinor: const Money(1000),
+        legAmountsMinor: const <Money>[Money(33333), Money(33333), Money(33334)],
       );
-      expect(parts.reduce((int a, int b) => a + b), 1000);
+      expect(parts.reduce((Money a, Money b) => a + b), const Money(1000));
       expect(LedgerJournalEngine.assetAccountForTender(TenderType.cash), AccountCode.cash);
       expect(
         LedgerJournalEngine.assetAccountForTender(TenderType.qris),

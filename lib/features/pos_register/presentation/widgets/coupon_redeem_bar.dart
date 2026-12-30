@@ -3,7 +3,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
 
 class CouponRedeemBar extends StatelessWidget {
   const CouponRedeemBar({
@@ -25,7 +24,7 @@ class CouponRedeemBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final coupon = appliedCoupon;
     if (coupon != null) {
-      final belowMinimum = subtotalMinor < coupon.minSubtotalMinor;
+      final belowMinimum = subtotalMinor < coupon.minSubtotalMinor.minor;
       final toneColor = belowMinimum ? PosColors.onWarningContainer : PosColors.onSuccessContainer;
 
       return Row(
@@ -61,7 +60,7 @@ class CouponRedeemBar extends StatelessWidget {
           const SizedBox(width: Spacing.sm),
           if (belowMinimum)
             Text(
-              'Min ${IdrFormatter.format(coupon.minSubtotalMinor)}',
+              'Min ${coupon.minSubtotalMinor.format()}',
               style: PosTypography.labelMd.copyWith(color: toneColor),
             )
           else

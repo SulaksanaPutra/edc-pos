@@ -28,7 +28,6 @@ import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/operator.dart';
-import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
@@ -46,6 +45,8 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
@@ -60,8 +61,8 @@ import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal
 import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
-import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
 import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_state.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
@@ -81,8 +82,6 @@ import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
-import 'package:pos/features/receipt_offline/presentation/bloc/receipt_host_bloc.dart';
-import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
@@ -94,11 +93,13 @@ import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.
 import 'package:pos/features/pos_register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
+import 'package:pos/features/receipt_offline/presentation/bloc/receipt_host_bloc.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
@@ -201,15 +202,15 @@ class AppRouteCoordinator {
       receiptNumber: '#$orderId',
       shiftId: shiftId,
       operatorId: operatorId,
-      subtotalMinor: pricing?.subtotalMinor ?? amountMinor,
+      subtotalMinor: pricing?.subtotalMinor ?? Money(amountMinor),
       discountMode: pricing?.discountMode ?? DiscountMode.none,
-      discountMinor: pricing?.discountMinor ?? 0,
-      netTaxableMinor: pricing?.netTaxableMinor ?? amountMinor,
-      taxMinor: pricing?.taxMinor ?? 0,
-      cashRoundingMinor: pricing?.cashRoundingMinor ?? 0,
-      mdrMinor: pricing?.mdrMinor ?? 0,
-      totalMinor: amountMinor,
-      refundableRemainingMinor: amountMinor,
+      discountMinor: pricing?.discountMinor ?? Money.zero,
+      netTaxableMinor: pricing?.netTaxableMinor ?? Money(amountMinor),
+      taxMinor: pricing?.taxMinor ?? Money.zero,
+      cashRoundingMinor: pricing?.cashRoundingMinor ?? Money.zero,
+      mdrMinor: pricing?.mdrMinor ?? Money.zero,
+      totalMinor: Money(amountMinor),
+      refundableRemainingMinor: Money(amountMinor),
       status: OrderStatus.paid,
       version: 1,
       createdAtServerMs: wallMs,
@@ -222,7 +223,7 @@ class AppRouteCoordinator {
       legIndex: 1,
       idempotencyKey: idempotencyKey ?? 'idem-$orderId-$nowMs',
       tenderType: tenderType,
-      amountMinor: amountMinor,
+      amountMinor: Money(amountMinor),
       fsmState: PaymentLegState.paid,
       fsmRank: PaymentLegState.paid.rank,
       serverEventSeq: 1,
@@ -243,9 +244,9 @@ class AppRouteCoordinator {
           catalogItemId: cartItems[index].catalogItemId,
           sku: cartItems[index].sku,
           name: cartItems[index].name,
-          unitPriceMinor: cartItems[index].unitPriceMinor,
+          unitPriceMinor: Money(cartItems[index].unitPriceMinor),
           quantity: cartItems[index].quantity,
-          lineTotalMinor: cartItems[index].lineTotalMinor,
+          lineTotalMinor: Money(cartItems[index].lineTotalMinor),
           customNote: cartItems[index].customNote,
         ),
     ];
@@ -264,8 +265,8 @@ class AppRouteCoordinator {
         accountCode: tenderType == TenderType.cash
             ? AccountCode.cash
             : AccountCode.merchantClearing,
-        debitMinor: amountMinor,
-        creditMinor: 0,
+        debitMinor: Money(amountMinor),
+        creditMinor: Money.zero,
         entryType: LedgerEntryType.capture,
         entryHash: 'hash-$orderId-1',
         createdAtServerMs: wallMs,
@@ -276,8 +277,8 @@ class AppRouteCoordinator {
         orderId: orderId,
         paymentLegId: leg.id,
         accountCode: AccountCode.grossSales,
-        debitMinor: 0,
-        creditMinor: amountMinor,
+        debitMinor: Money.zero,
+        creditMinor: Money(amountMinor),
         entryType: LedgerEntryType.capture,
         entryHash: 'hash-$orderId-2',
         createdAtServerMs: wallMs,
@@ -308,11 +309,11 @@ class AppRouteCoordinator {
     final displayOrderId = peekNextOrderId();
     orderCounter += 1;
     lastOrderId = displayOrderId;
-    lastPaidAmountMinor = order.totalMinor;
+    lastPaidAmountMinor = order.totalMinor.minor;
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
     lastRailLabel = railLabel;
-    totalSalesMinor += order.totalMinor;
+    totalSalesMinor += order.totalMinor.minor;
 
     String? firstApproval;
     String? firstPan;
@@ -333,9 +334,9 @@ class AppRouteCoordinator {
           catalogItemId: cartItems[index].catalogItemId,
           sku: cartItems[index].sku,
           name: cartItems[index].name,
-          unitPriceMinor: cartItems[index].unitPriceMinor,
+          unitPriceMinor: Money(cartItems[index].unitPriceMinor),
           quantity: cartItems[index].quantity,
-          lineTotalMinor: cartItems[index].lineTotalMinor,
+          lineTotalMinor: Money(cartItems[index].lineTotalMinor),
           customNote: cartItems[index].customNote,
         ),
     ]);
@@ -351,7 +352,7 @@ class AppRouteCoordinator {
         maskedPan: firstPan ?? '-',
         railLabel: railLabel,
         statusLabel: 'Settled',
-        amountMinor: order.totalMinor,
+        amountMinor: order.totalMinor.minor,
         timestampLabel: 'Just now',
       ),
     );
@@ -589,7 +590,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
           batchStatus: BatchStatus.open,
           ownerOperatorId: guestOperator.id,
           activeOperatorId: guestOperator.id,
-          openingFloatMinor: 0,
+          openingFloatMinor: Money.zero,
           status: ShiftStatus.open,
           openedAtServerMs: nowWallMs,
           openedAtMonotonicMs: nowMonoMs,
@@ -783,7 +784,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           batchStatus: BatchStatus.open,
           ownerOperatorId: guestOperator.id,
           activeOperatorId: guestOperator.id,
-          openingFloatMinor: 0,
+          openingFloatMinor: Money.zero,
           status: ShiftStatus.open,
           openedAtServerMs: clock.serverSyncedMs,
           openedAtMonotonicMs: clock.monotonicMs,
@@ -933,7 +934,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           shiftLabel: '#${shift?.batchNumber ?? 1}',
           shiftStartedTimeLabel: 'Boot',
           uptimeLabel: uptime,
-          openingFloatMinor: shift?.openingFloatMinor ?? 1500000,
+          openingFloatMinor: shift?.openingFloatMinor.minor ?? 1500000,
           exceptionCount: _exceptionCount,
           enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
           onClose: () => Navigator.of(dialogContext).pop(),
@@ -999,7 +1000,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           batchStatus: BatchStatus.open,
           ownerOperatorId: widget.coordinator.operatorId,
           activeOperatorId: widget.coordinator.operatorId,
-          openingFloatMinor: 1500000,
+          openingFloatMinor: const Money(1500000),
           status: ShiftStatus.open,
           openedAtServerMs: clock.serverSyncedMs,
           openedAtMonotonicMs: clock.monotonicMs,
@@ -1281,7 +1282,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   }
 
   void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {
-    final totalMinor = cartState.pricing.totalMinor;
+    final totalMinor = cartState.pricing.totalMinor.minor;
     unawaited(
       ChoosePaymentMethodModal.show(
         context: innerContext,
@@ -1433,9 +1434,11 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
     final wal = widget.locator<WalRepositoryPort>();
     final clock = widget.locator<DualClock>();
     final pricing = widget.coordinator.pendingCartState?.pricing;
-    final grossMinusTax = pricing == null ? 0 : (pricing.preRoundingTotalMinor - pricing.taxMinor);
-    final taxMinor = pricing?.taxMinor ?? 0;
-    final totalMinor = pricing?.totalMinor ?? 0;
+    final grossMinusTax = pricing == null
+        ? 0
+        : (pricing.preRoundingTotalMinor.minor - pricing.taxMinor.minor);
+    final taxMinor = pricing?.taxMinor.minor ?? 0;
+    final totalMinor = pricing?.totalMinor.minor ?? 0;
 
     if (widget.coordinator.isSplitCheckout) {
       final lockedOrderId = _lockedSplitOrderId;
@@ -1498,7 +1501,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                     id: item.id,
                     sku: item.sku,
                     name: item.name,
-                    unitPriceMinor: item.unitPriceMinor,
+                    unitPriceMinor: Money(item.unitPriceMinor),
                     quantity: item.quantity,
                     catalogItemId: item.catalogItemId,
                     customNote: item.customNote,
@@ -1889,8 +1892,8 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
           return CoaLedgerLine(
             accountCode: code,
             accountName: name,
-            debitMinor: line.debitMinor,
-            creditMinor: line.creditMinor,
+            debitMinor: line.debitMinor.minor,
+            creditMinor: line.creditMinor.minor,
           );
         })
         .toList(growable: false);
@@ -1930,7 +1933,7 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
   @override
   Widget build(BuildContext context) {
     final batchNum = widget.coordinator.activeShift?.batchNumber ?? 1;
-    final openingFloat = widget.coordinator.activeShift?.openingFloatMinor ?? 1500000;
+    final openingFloat = widget.coordinator.activeShift?.openingFloatMinor.minor ?? 1500000;
     final salesMinor = widget.coordinator.totalSalesMinor;
 
     return BlocProvider<SupervisorConsoleBloc>.value(
@@ -1981,16 +1984,16 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
                     id: 'eod-$batchNum-${clock.monotonicMs}',
                     shiftId: widget.coordinator.shiftId,
                     batchNumber: batchNum,
-                    cardWalTotalMinor: salesMinor,
-                    cardEdcTotalMinor: salesMinor,
-                    cardAcquirerTotalMinor: salesMinor,
-                    cardVarianceMinor: 0,
-                    qrisWalletWalTotalMinor: 0,
-                    qrisWalletAcquirerTotalMinor: 0,
-                    qrisWalletVarianceMinor: 0,
-                    expectedCashMinor: openingFloat,
-                    countedCashMinor: openingFloat,
-                    cashVarianceMinor: 0,
+                    cardWalTotalMinor: Money(salesMinor),
+                    cardEdcTotalMinor: Money(salesMinor),
+                    cardAcquirerTotalMinor: Money(salesMinor),
+                    cardVarianceMinor: Money.zero,
+                    qrisWalletWalTotalMinor: Money.zero,
+                    qrisWalletAcquirerTotalMinor: Money.zero,
+                    qrisWalletVarianceMinor: Money.zero,
+                    expectedCashMinor: Money(openingFloat),
+                    countedCashMinor: Money(openingFloat),
+                    cashVarianceMinor: Money.zero,
                     auditPackHash: 'audit-$batchNum-${clock.monotonicMs}',
                     closedAtServerMs: clock.serverSyncedMs,
                   ),
@@ -2118,7 +2121,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
     });
     final result = await widget.port.sendReceipt(
       orderId: widget.orderId,
-      amountMinor: widget.amountMinor,
+      amountMinor: Money(widget.amountMinor),
       channel: widget.channel,
       destination: _controller.text,
       railLabel: widget.railLabel,

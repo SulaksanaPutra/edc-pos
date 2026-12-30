@@ -3,6 +3,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
@@ -89,7 +90,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
       final latestEod = await _walRepository.getLatestEodReconciliation();
       final attestation = await _attestationPort.verifyIntegrity();
 
-      final defaultFloat = config?.defaultFloatMinor ?? state.defaultFloatMinor;
+      final defaultFloat = config?.defaultFloatMinor.minor ?? state.defaultFloatMinor;
       if (isClosed) return;
       final resolvedIdentity = config == null
           ? state.identity
@@ -105,7 +106,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
           operators: operators,
           selectedOperator: operators.isEmpty ? null : (state.selectedOperator ?? operators.first),
           defaultFloatMinor: defaultFloat,
-          priorDropMinor: state.priorDropMinor ?? latestEod?.countedCashMinor,
+          priorDropMinor: state.priorDropMinor ?? latestEod?.countedCashMinor.minor,
           openingFloatMinor: defaultFloat,
           hasExistingActiveShift: hasActiveShift,
           errorMessage: hasActiveShift ? 'An active shift is already open on this terminal.' : null,
@@ -317,7 +318,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
         batchStatus: BatchStatus.open,
         ownerOperatorId: operator.id,
         activeOperatorId: operator.id,
-        openingFloatMinor: state.openingFloatMinor,
+        openingFloatMinor: Money(state.openingFloatMinor),
         status: ShiftStatus.open,
         openedAtServerMs: serverMs,
         openedAtMonotonicMs: monotonicMs,

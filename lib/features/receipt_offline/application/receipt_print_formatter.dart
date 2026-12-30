@@ -75,7 +75,7 @@ class ReceiptPrintFormatter {
       ..add(separator);
 
     for (final item in items) {
-      lines.add('${item.quantity}x ${item.name} | ${IdrFormatter.format(item.lineTotalMinor)}');
+      lines.add('${item.quantity}x ${item.name} | ${item.lineTotalMinor.format()}');
     }
 
     if (items.isNotEmpty) {
@@ -83,12 +83,12 @@ class ReceiptPrintFormatter {
     }
 
     if (order != null) {
-      lines.add('Subtotal | ${IdrFormatter.format(order.subtotalMinor)}');
-      if (order.discountMinor > 0) {
-        lines.add('Discount | -${IdrFormatter.format(order.discountMinor)}');
+      lines.add('Subtotal | ${order.subtotalMinor.format()}');
+      if (order.discountMinor.isPositive) {
+        lines.add('Discount | -${order.discountMinor.format()}');
       }
-      if (order.taxMinor > 0) {
-        lines.add('Tax (11%) | ${IdrFormatter.format(order.taxMinor)}');
+      if (order.taxMinor.isPositive) {
+        lines.add('Tax (11%) | ${order.taxMinor.format()}');
       }
       if (depositPaidMinor > 0) {
         final bookingSuffix = booking != null
@@ -158,11 +158,11 @@ class ReceiptPrintFormatter {
 
     lines.add(separator);
 
-    if (booking.totalAmountMinor > 0) {
+    if (booking.totalAmountMinor.isPositive) {
       lines
-        ..add('Total | ${IdrFormatter.format(booking.totalAmountMinor)}')
-        ..add('Paid | ${IdrFormatter.format(booking.paidAmountMinor)}')
-        ..add('Balance Due | ${IdrFormatter.format(booking.remainingBalanceMinor)}')
+        ..add('Total | ${booking.totalAmountMinor.format()}')
+        ..add('Paid | ${booking.paidAmountMinor.format()}')
+        ..add('Balance Due | ${booking.remainingBalanceMinor.format()}')
         ..add(separator);
     }
 

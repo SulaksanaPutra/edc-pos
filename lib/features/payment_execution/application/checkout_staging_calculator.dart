@@ -6,6 +6,7 @@ import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
 final class CheckoutStagingCalculator {
@@ -22,7 +23,7 @@ final class CheckoutStagingCalculator {
     if (!hasCash) {
       return 0;
     }
-    return IdrRounding.cashRoundingDelta(preRoundingTotalMinor);
+    return IdrRounding.cashRoundingDelta(Money(preRoundingTotalMinor)).minor;
   }
 
   Map<TenderType, TenderRailAvailability> evaluateRailAvailability({
@@ -137,10 +138,10 @@ final class CheckoutStagingCalculator {
       discountMinor: cart.pricing.discountMinor,
       netTaxableMinor: cart.pricing.netTaxableMinor,
       taxMinor: cart.pricing.taxMinor,
-      cashRoundingMinor: state.cashRoundingMinor,
+      cashRoundingMinor: Money(state.cashRoundingMinor),
       mdrMinor: cart.pricing.mdrMinor,
-      totalMinor: state.orderTotalMinor,
-      refundableRemainingMinor: state.orderTotalMinor,
+      totalMinor: Money(state.orderTotalMinor),
+      refundableRemainingMinor: Money(state.orderTotalMinor),
       status: OrderStatus.locked,
       version: 1,
       createdAtServerMs: nowServerMs,
@@ -183,7 +184,7 @@ final class CheckoutStagingCalculator {
           legIndex: i,
           idempotencyKey: nextId(),
           tenderType: state.legs[i].tenderType,
-          amountMinor: state.legs[i].amountMinor,
+          amountMinor: Money(state.legs[i].amountMinor),
           fsmState: PaymentLegState.initiated,
           fsmRank: PaymentLegState.initiated.rank,
           serverEventSeq: 0,

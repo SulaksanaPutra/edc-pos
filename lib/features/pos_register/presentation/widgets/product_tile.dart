@@ -78,7 +78,7 @@ class ProductTile extends StatelessWidget {
                       ),
                       const SizedBox(height: Spacing.xs),
                       CurrencyText(
-                        amountMinor: item.unitPriceMinor,
+                        amountMinor: item.unitPriceMinor.minor,
                         style: PosTypography.titleMd.copyWith(color: PosColors.primary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

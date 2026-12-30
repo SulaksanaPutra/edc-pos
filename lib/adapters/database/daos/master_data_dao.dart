@@ -5,6 +5,7 @@ import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class MasterDataCounts {
   const MasterDataCounts({
@@ -102,7 +103,7 @@ class MasterDataDao {
           storeName: existing.storeName,
           branchCode: existing.branchCode,
           registerLabel: existing.registerLabel,
-          defaultFloatMinor: existing.defaultFloatMinor,
+          defaultFloatMinor: Money(existing.defaultFloatMinor),
           inventoryTrackingEnabled: existing.inventoryTrackingEnabled,
         );
       }
@@ -111,7 +112,7 @@ class MasterDataDao {
         storeName: 'POS Self-Checkout',
         branchCode: 'SCO-01',
         registerLabel: 'Self-Checkout',
-        defaultFloatMinor: 0,
+        defaultFloatMinor: Money.zero,
       );
       await _upsertTerminalConfig(fallbackConfig);
       return fallbackConfig;
@@ -124,7 +125,8 @@ class MasterDataDao {
     final itemCountExp = _db.catalogItems.id.count();
 
     final configCount =
-        await (_db.selectOnly(_db.terminalConfigs)..addColumns(<Expression<Object>>[configCountExp]))
+        await (_db.selectOnly(_db.terminalConfigs)
+              ..addColumns(<Expression<Object>>[configCountExp]))
             .map((row) => row.read(configCountExp) ?? 0)
             .getSingle();
     final opCount =
@@ -156,7 +158,7 @@ class MasterDataDao {
             storeName: config.storeName,
             branchCode: config.branchCode,
             registerLabel: config.registerLabel,
-            defaultFloatMinor: config.defaultFloatMinor,
+            defaultFloatMinor: config.defaultFloatMinor.minor,
             inventoryTrackingEnabled: Value<bool>(config.inventoryTrackingEnabled),
           ),
         );
@@ -195,7 +197,7 @@ class MasterDataDao {
             name: item.name,
             categoryId: item.categoryId,
             categoryName: item.categoryName,
-            unitPriceMinor: item.unitPriceMinor,
+            unitPriceMinor: item.unitPriceMinor.minor,
             thumbnailUrl: Value<String?>(item.thumbnailUrl),
             isActive: Value<bool>(item.isActive),
           ),

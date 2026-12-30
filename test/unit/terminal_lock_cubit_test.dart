@@ -20,6 +20,7 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
@@ -49,15 +50,15 @@ final class _InMemoryWal implements WalRepositoryPort {
       receiptNumber: '20261201001',
       shiftId: 'shift-1',
       operatorId: 'op-cashier',
-      subtotalMinor: 35000,
+      subtotalMinor: const Money(35000),
       discountMode: DiscountMode.none,
-      discountMinor: 0,
-      netTaxableMinor: 35000,
-      taxMinor: 3850,
-      cashRoundingMinor: 0,
-      mdrMinor: 0,
-      totalMinor: 38850,
-      refundableRemainingMinor: 38850,
+      discountMinor: Money.zero,
+      netTaxableMinor: const Money(35000),
+      taxMinor: const Money(3850),
+      cashRoundingMinor: Money.zero,
+      mdrMinor: Money.zero,
+      totalMinor: const Money(38850),
+      refundableRemainingMinor: const Money(38850),
       status: OrderStatus.values.first,
       version: 1,
       createdAtServerMs: 1735000000000,
@@ -114,8 +115,11 @@ final class _InMemoryWal implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
   @override
@@ -157,7 +161,7 @@ void main() {
     batchStatus: BatchStatus.open,
     ownerOperatorId: 'op-cashier',
     activeOperatorId: 'op-cashier',
-    openingFloatMinor: 500000,
+    openingFloatMinor: Money(500000),
     status: ShiftStatus.open,
     openedAtServerMs: 1735000000000,
     openedAtMonotonicMs: 1000,

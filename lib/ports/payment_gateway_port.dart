@@ -1,5 +1,6 @@
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class GatewayPaymentRequest {
   const GatewayPaymentRequest({
@@ -15,7 +16,7 @@ class GatewayPaymentRequest {
   final String paymentLegId;
   final String idempotencyKey;
   final TenderType tenderType;
-  final int amountMinor;
+  final Money amountMinor;
   final String? maskedCardHash;
 }
 
@@ -55,8 +56,8 @@ class AcquirerClearingSummary {
   });
 
   final String batchId;
-  final int cardTotalMinor;
-  final int qrisWalletTotalMinor;
+  final Money cardTotalMinor;
+  final Money qrisWalletTotalMinor;
 }
 
 abstract interface class PaymentGatewayPort {
@@ -82,7 +83,7 @@ abstract interface class PaymentGatewayPort {
   Future<GatewayPaymentResult> refundPayment({
     required String idempotencyKey,
     required String gatewayIntentId,
-    required int amountMinor,
+    required Money amountMinor,
     required String reasonCode,
   });
   Future<AcquirerClearingSummary> fetchClearingSummary(String batchId);

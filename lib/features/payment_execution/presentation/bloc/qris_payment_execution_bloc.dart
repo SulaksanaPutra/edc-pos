@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
@@ -85,7 +86,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
         paymentLegId: _paymentLegId,
         idempotencyKey: idempotencyKey,
         tenderType: _tenderType,
-        amountMinor: state.amountMinor,
+        amountMinor: Money(state.amountMinor),
       ),
     );
     if (isClosed) {

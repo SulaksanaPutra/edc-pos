@@ -33,22 +33,19 @@ import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
-import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
@@ -77,17 +74,17 @@ import 'package:pos/features/payment_execution/presentation/widgets/split_compen
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
+import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
-import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/pos_register/presentation/widgets/cashier_session_popover.dart';
+import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/pos_register/presentation/widgets/hold_order_modal.dart';
@@ -137,9 +134,9 @@ final class _FakeBookingPort implements BookingPort {
     Booking(
       bookingCode: 'BK-7F4K-9M2P',
       guestName: 'Raka Pratama',
-      totalAmountMinor: 3000000,
-      paidAmountMinor: 1500000,
-      remainingBalanceMinor: 1500000,
+      totalAmountMinor: Money(3000000),
+      paidAmountMinor: Money(1500000),
+      remainingBalanceMinor: Money(1500000),
       status: BookingStatus.depositPaid,
       scheduledTimeLabel: '21:00 WITA',
     ),
@@ -491,7 +488,7 @@ const _seedConfig = TerminalConfig(
   storeName: 'Dummy Store',
   branchCode: '104',
   registerLabel: 'Reg 01',
-  defaultFloatMinor: 1500000,
+  defaultFloatMinor: Money(1500000),
 );
 
 final _seedCashier = Operator(
@@ -517,7 +514,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Kopi Susu Gula Aren',
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
-    unitPriceMinor: 28000,
+    unitPriceMinor: Money(28000),
   ),
   CatalogItem(
     id: 'c2',
@@ -525,7 +522,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Oat Milk Latte',
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
-    unitPriceMinor: 42000,
+    unitPriceMinor: Money(42000),
   ),
   CatalogItem(
     id: 'c3',
@@ -533,7 +530,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Matcha Espresso Fusion',
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
-    unitPriceMinor: 46000,
+    unitPriceMinor: Money(46000),
   ),
   CatalogItem(
     id: 'c4',
@@ -541,7 +538,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Butter Croissant',
     categoryId: 'cat-pst',
     categoryName: 'Pastries',
-    unitPriceMinor: 32000,
+    unitPriceMinor: Money(32000),
   ),
   CatalogItem(
     id: 'c5',
@@ -549,7 +546,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Sourdough Toast',
     categoryId: 'cat-pst',
     categoryName: 'Pastries',
-    unitPriceMinor: 38000,
+    unitPriceMinor: Money(38000),
   ),
   CatalogItem(
     id: 'c6',
@@ -557,7 +554,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'House Blend 250g',
     categoryId: 'cat-mrc',
     categoryName: 'Beans & Merch',
-    unitPriceMinor: 115000,
+    unitPriceMinor: Money(115000),
   ),
 ];
 
@@ -568,7 +565,7 @@ const _seedShift = ShiftSession(
   batchStatus: BatchStatus.open,
   ownerOperatorId: 'op-cashier-01',
   activeOperatorId: 'op-cashier-01',
-  openingFloatMinor: 1500000,
+  openingFloatMinor: Money(1500000),
   status: ShiftStatus.open,
   openedAtServerMs: 1735000000000,
   openedAtMonotonicMs: 1000,
@@ -599,15 +596,15 @@ void main() {
         receiptNumber: '#FB',
         shiftId: 'shift-001',
         operatorId: 'op-cashier-01',
-        subtotalMinor: 0,
+        subtotalMinor: Money.zero,
         discountMode: DiscountMode.none,
-        discountMinor: 0,
-        netTaxableMinor: 0,
-        taxMinor: 0,
-        cashRoundingMinor: 0,
-        mdrMinor: 0,
-        totalMinor: 0,
-        refundableRemainingMinor: 0,
+        discountMinor: Money.zero,
+        netTaxableMinor: Money.zero,
+        taxMinor: Money.zero,
+        cashRoundingMinor: Money.zero,
+        mdrMinor: Money.zero,
+        totalMinor: Money.zero,
+        refundableRemainingMinor: Money.zero,
         status: OrderStatus.draft,
         version: 1,
         createdAtServerMs: 0,
@@ -824,7 +821,7 @@ void main() {
       legIndex: 1,
       idempotencyKey: 'idem-0042',
       tenderType: TenderType.qris,
-      amountMinor: 145000,
+      amountMinor: Money(145000),
       fsmState: PaymentLegState.unknownTimeout,
       fsmRank: 4,
       serverEventSeq: 1,
@@ -1531,15 +1528,15 @@ void main() {
         receiptNumber: '20261201042',
         shiftId: 'shift-001',
         operatorId: 'op-cashier-01',
-        subtotalMinor: 70000,
+        subtotalMinor: Money(70000),
         discountMode: DiscountMode.none,
-        discountMinor: 0,
-        netTaxableMinor: 70000,
-        taxMinor: 7700,
-        cashRoundingMinor: 0,
-        mdrMinor: 0,
-        totalMinor: 77700,
-        refundableRemainingMinor: 77700,
+        discountMinor: Money.zero,
+        netTaxableMinor: Money(70000),
+        taxMinor: Money(7700),
+        cashRoundingMinor: Money.zero,
+        mdrMinor: Money.zero,
+        totalMinor: Money(77700),
+        refundableRemainingMinor: Money(77700),
         status: OrderStatus.draft,
         version: 1,
         createdAtServerMs: 1735000000000,
@@ -1556,9 +1553,9 @@ void main() {
                 catalogItemId: 'c2',
                 sku: 'BEV-002',
                 name: 'Oat Milk Latte',
-                unitPriceMinor: 42000,
+                unitPriceMinor: Money(42000),
                 quantity: 1,
-                lineTotalMinor: 42000,
+                lineTotalMinor: Money(42000),
               ),
             ],
           ),
@@ -2211,7 +2208,7 @@ void main() {
     ).thenAnswer(
       (_) async => const OfflineCapSnapshot(
         queuedCount: 0,
-        cumulativeExposureMinor: 0,
+        cumulativeExposureMinor: Money.zero,
         cardAttemptsLastHour: 0,
       ),
     );
@@ -2219,12 +2216,12 @@ void main() {
       id: 'l1',
       sku: 'BEV-001',
       name: 'Kopi Susu Gula Aren',
-      unitPriceMinor: 100000,
+      unitPriceMinor: Money(100000),
       quantity: 2,
       catalogItemId: 'c1',
     );
     final pricing = OrderPricingCalculator.calculate(
-      subtotalMinor: 200000,
+      subtotalMinor: const Money(200000),
       discountMode: DiscountMode.none,
       hasCashTender: false,
     );

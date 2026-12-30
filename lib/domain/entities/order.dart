@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class Order extends Equatable {
   const Order({
@@ -31,15 +32,15 @@ class Order extends Equatable {
       shiftId: _req<String>(json, 'shiftId'),
       operatorId: _req<String>(json, 'operatorId'),
       note: json['note'] as String?,
-      subtotalMinor: _req<int>(json, 'subtotalMinor'),
+      subtotalMinor: Money(_req<int>(json, 'subtotalMinor')),
       discountMode: DiscountMode.fromWireValue(_req<String>(json, 'discountMode')),
-      discountMinor: _req<int>(json, 'discountMinor'),
-      netTaxableMinor: _req<int>(json, 'netTaxableMinor'),
-      taxMinor: _req<int>(json, 'taxMinor'),
-      cashRoundingMinor: _req<int>(json, 'cashRoundingMinor'),
-      mdrMinor: _req<int>(json, 'mdrMinor'),
-      totalMinor: _req<int>(json, 'totalMinor'),
-      refundableRemainingMinor: _req<int>(json, 'refundableRemainingMinor'),
+      discountMinor: Money(_req<int>(json, 'discountMinor')),
+      netTaxableMinor: Money(_req<int>(json, 'netTaxableMinor')),
+      taxMinor: Money(_req<int>(json, 'taxMinor')),
+      cashRoundingMinor: Money(_req<int>(json, 'cashRoundingMinor')),
+      mdrMinor: Money(_req<int>(json, 'mdrMinor')),
+      totalMinor: Money(_req<int>(json, 'totalMinor')),
+      refundableRemainingMinor: Money(_req<int>(json, 'refundableRemainingMinor')),
       status: OrderStatus.fromWireValue(_req<String>(json, 'status')),
       version: _req<int>(json, 'version'),
       createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
@@ -52,15 +53,15 @@ class Order extends Equatable {
   final String shiftId;
   final String operatorId;
   final String? note;
-  final int subtotalMinor;
+  final Money subtotalMinor;
   final DiscountMode discountMode;
-  final int discountMinor;
-  final int netTaxableMinor;
-  final int taxMinor;
-  final int cashRoundingMinor;
-  final int mdrMinor;
-  final int totalMinor;
-  final int refundableRemainingMinor;
+  final Money discountMinor;
+  final Money netTaxableMinor;
+  final Money taxMinor;
+  final Money cashRoundingMinor;
+  final Money mdrMinor;
+  final Money totalMinor;
+  final Money refundableRemainingMinor;
   final OrderStatus status;
   final int version;
   final int createdAtServerMs;
@@ -72,15 +73,15 @@ class Order extends Equatable {
     String? shiftId,
     String? operatorId,
     String? note,
-    int? subtotalMinor,
+    Money? subtotalMinor,
     DiscountMode? discountMode,
-    int? discountMinor,
-    int? netTaxableMinor,
-    int? taxMinor,
-    int? cashRoundingMinor,
-    int? mdrMinor,
-    int? totalMinor,
-    int? refundableRemainingMinor,
+    Money? discountMinor,
+    Money? netTaxableMinor,
+    Money? taxMinor,
+    Money? cashRoundingMinor,
+    Money? mdrMinor,
+    Money? totalMinor,
+    Money? refundableRemainingMinor,
     OrderStatus? status,
     int? version,
     int? createdAtServerMs,
@@ -115,15 +116,15 @@ class Order extends Equatable {
       'shiftId': shiftId,
       'operatorId': operatorId,
       'note': note,
-      'subtotalMinor': subtotalMinor,
+      'subtotalMinor': subtotalMinor.minor,
       'discountMode': discountMode.wireValue,
-      'discountMinor': discountMinor,
-      'netTaxableMinor': netTaxableMinor,
-      'taxMinor': taxMinor,
-      'cashRoundingMinor': cashRoundingMinor,
-      'mdrMinor': mdrMinor,
-      'totalMinor': totalMinor,
-      'refundableRemainingMinor': refundableRemainingMinor,
+      'discountMinor': discountMinor.minor,
+      'netTaxableMinor': netTaxableMinor.minor,
+      'taxMinor': taxMinor.minor,
+      'cashRoundingMinor': cashRoundingMinor.minor,
+      'mdrMinor': mdrMinor.minor,
+      'totalMinor': totalMinor.minor,
+      'refundableRemainingMinor': refundableRemainingMinor.minor,
       'status': status.wireValue,
       'version': version,
       'createdAtServerMs': createdAtServerMs,

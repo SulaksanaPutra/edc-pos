@@ -6,6 +6,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/checkout_staging_calculator.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
@@ -64,18 +65,18 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
         operatorId: event.operatorId,
         receiptNumber: receipt,
         orderNote: event.orderNote,
-        preRoundingTotalMinor: preRounding,
-        orderTotalMinor: preRounding,
+        preRoundingTotalMinor: preRounding.minor,
+        orderTotalMinor: preRounding.minor,
         isOnline: isOnline,
         isEdcConnected: event.isEdcConnected,
         offlineQueuedCount: cap.queuedCount,
-        offlineCumulativeExposureMinor: cap.cumulativeExposureMinor,
+        offlineCumulativeExposureMinor: cap.cumulativeExposureMinor.minor,
         railAvailability: _rails(
           isOnline: isOnline,
           isEdcConnected: event.isEdcConnected,
           legs: const <StagedTenderLeg>[],
           queuedCount: cap.queuedCount,
-          cumulativeExposureMinor: cap.cumulativeExposureMinor,
+          cumulativeExposureMinor: cap.cumulativeExposureMinor.minor,
         ),
       ),
     );
@@ -157,9 +158,10 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
 
   void _onSplitEvenlyRequested(SplitEvenlyRequested event, Emitter<CheckoutStagingState> emit) {
     if (_isFrozen || state.legs.isEmpty) return;
-    final shares = IdrRounding.allocateEqually(state.orderTotalMinor, state.legs.length);
+    final shares = IdrRounding.allocateEqually(Money(state.orderTotalMinor), state.legs.length);
     final updatedLegs = <StagedTenderLeg>[
-      for (var i = 0; i < state.legs.length; i++) state.legs[i].copyWith(amountMinor: shares[i]),
+      for (var i = 0; i < state.legs.length; i++)
+        state.legs[i].copyWith(amountMinor: shares[i].minor),
     ];
     emit(
       state.copyWith(
@@ -192,11 +194,11 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
       state.copyWith(
         isOnline: event.isOnline,
         offlineQueuedCount: cap.queuedCount,
-        offlineCumulativeExposureMinor: cap.cumulativeExposureMinor,
+        offlineCumulativeExposureMinor: cap.cumulativeExposureMinor.minor,
         railAvailability: _rails(
           isOnline: event.isOnline,
           queuedCount: cap.queuedCount,
-          cumulativeExposureMinor: cap.cumulativeExposureMinor,
+          cumulativeExposureMinor: cap.cumulativeExposureMinor.minor,
         ),
       ),
     );
@@ -218,14 +220,14 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     if (isClosed) return;
     final rails = _rails(
       queuedCount: cap.queuedCount,
-      cumulativeExposureMinor: cap.cumulativeExposureMinor,
+      cumulativeExposureMinor: cap.cumulativeExposureMinor.minor,
     );
     final validationError = _calculator.validateForLock(state: state, rails: rails);
     if (validationError != null) {
       emit(
         state.copyWith(
           offlineQueuedCount: cap.queuedCount,
-          offlineCumulativeExposureMinor: cap.cumulativeExposureMinor,
+          offlineCumulativeExposureMinor: cap.cumulativeExposureMinor.minor,
           railAvailability: rails,
           errorMessage: validationError,
         ),
@@ -237,7 +239,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
       state.copyWith(
         isLocking: true,
         offlineQueuedCount: cap.queuedCount,
-        offlineCumulativeExposureMinor: cap.cumulativeExposureMinor,
+        offlineCumulativeExposureMinor: cap.cumulativeExposureMinor.minor,
         railAvailability: rails,
         clearErrorMessage: true,
       ),

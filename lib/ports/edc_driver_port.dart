@@ -1,3 +1,5 @@
+import 'package:pos/domain/value_objects/money.dart';
+
 enum EdcTerminalPhase {
   idle,
   waitingForCard,
@@ -39,11 +41,11 @@ class EdcBatchTotals {
 
   final String batchId;
   final int transactionCount;
-  final int totalMinor;
+  final Money totalMinor;
 }
 
 abstract interface class EdcDriverPort {
-  Stream<EdcFrame> startSale({required String idempotencyKey, required int amountMinor});
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor});
   Future<void> cancelActiveSale();
   Future<EdcBatchTotals> queryBatchTotals();
   Future<bool> checkConnection();

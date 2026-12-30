@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
 final class OrderPricingBreakdown {
@@ -14,21 +15,21 @@ final class OrderPricingBreakdown {
     required this.totalMinor,
     required this.mdrMinor,
     required this.hasCashTender,
-    this.depositPaidMinor = 0,
+    this.depositPaidMinor = Money.zero,
   });
 
-  final int subtotalMinor;
+  final Money subtotalMinor;
   final DiscountMode discountMode;
-  final int discountMinor;
-  final int netTaxableMinor;
-  final int taxMinor;
-  final int preRoundingTotalMinor;
-  final int cashRoundingMinor;
-  final int totalMinor;
+  final Money discountMinor;
+  final Money netTaxableMinor;
+  final Money taxMinor;
+  final Money preRoundingTotalMinor;
+  final Money cashRoundingMinor;
+  final Money totalMinor;
 
-  final int mdrMinor;
+  final Money mdrMinor;
   final bool hasCashTender;
-  final int depositPaidMinor;
+  final Money depositPaidMinor;
 
   @override
   bool operator ==(Object other) {

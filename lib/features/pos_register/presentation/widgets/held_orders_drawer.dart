@@ -265,7 +265,7 @@ class _HeldOrderCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Spacing.sm),
-              CurrencyText(amountMinor: order.totalMinor, style: PosTypography.titleMd),
+              CurrencyText(amountMinor: order.totalMinor.minor, style: PosTypography.titleMd),
             ],
           ),
           if (hasCustomNote) ...<Widget>[
@@ -279,9 +279,9 @@ class _HeldOrderCard extends StatelessWidget {
               if (index > 0) const Divider(height: 1, color: PosColors.outlineVariant),
               OrderLineSummaryRow(
                 name: items[index].name,
-                unitPriceMinor: items[index].unitPriceMinor,
+                unitPriceMinor: items[index].unitPriceMinor.minor,
                 quantity: items[index].quantity,
-                lineTotalMinor: items[index].lineTotalMinor,
+                lineTotalMinor: items[index].lineTotalMinor.minor,
                 customNote: items[index].customNote,
               ),
             ],

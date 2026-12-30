@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 
 enum DigitalReceiptChannel {
@@ -63,7 +64,7 @@ final class DigitalReceiptSent extends Equatable {
 abstract interface class DigitalReceiptPort {
   Future<Result<DigitalReceiptSent>> sendReceipt({
     required String orderId,
-    required int amountMinor,
+    required Money amountMinor,
     required DigitalReceiptChannel channel,
     required String destination,
     required String railLabel,

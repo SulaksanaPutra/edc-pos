@@ -15,6 +15,7 @@ import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
@@ -98,7 +99,7 @@ final class _FakeWalRepository implements WalRepositoryPort {
   }) async {
     return const OfflineCapSnapshot(
       queuedCount: 0,
-      cumulativeExposureMinor: 0,
+      cumulativeExposureMinor: Money.zero,
       cardAttemptsLastHour: 0,
     );
   }

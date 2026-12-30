@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class OrderLineItem extends Equatable {
   const OrderLineItem({
@@ -20,9 +21,9 @@ class OrderLineItem extends Equatable {
       catalogItemId: json['catalogItemId'] as String?,
       sku: _req<String>(json, 'sku'),
       name: _req<String>(json, 'name'),
-      unitPriceMinor: _req<int>(json, 'unitPriceMinor'),
+      unitPriceMinor: Money(_req<int>(json, 'unitPriceMinor')),
       quantity: _req<int>(json, 'quantity'),
-      lineTotalMinor: _req<int>(json, 'lineTotalMinor'),
+      lineTotalMinor: Money(_req<int>(json, 'lineTotalMinor')),
       customNote: json['customNote'] as String?,
     );
   }
@@ -32,9 +33,9 @@ class OrderLineItem extends Equatable {
   final String? catalogItemId;
   final String sku;
   final String name;
-  final int unitPriceMinor;
+  final Money unitPriceMinor;
   final int quantity;
-  final int lineTotalMinor;
+  final Money lineTotalMinor;
   final String? customNote;
 
   OrderLineItem copyWith({
@@ -43,9 +44,9 @@ class OrderLineItem extends Equatable {
     String? catalogItemId,
     String? sku,
     String? name,
-    int? unitPriceMinor,
+    Money? unitPriceMinor,
     int? quantity,
-    int? lineTotalMinor,
+    Money? lineTotalMinor,
     String? customNote,
   }) {
     return OrderLineItem(
@@ -68,9 +69,9 @@ class OrderLineItem extends Equatable {
       'catalogItemId': catalogItemId,
       'sku': sku,
       'name': name,
-      'unitPriceMinor': unitPriceMinor,
+      'unitPriceMinor': unitPriceMinor.minor,
       'quantity': quantity,
-      'lineTotalMinor': lineTotalMinor,
+      'lineTotalMinor': lineTotalMinor.minor,
       'customNote': customNote,
     };
   }

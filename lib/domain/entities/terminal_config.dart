@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class TerminalConfig extends Equatable {
   const TerminalConfig({
@@ -16,7 +17,7 @@ class TerminalConfig extends Equatable {
       storeName: _req<String>(json, 'storeName'),
       branchCode: _req<String>(json, 'branchCode'),
       registerLabel: _req<String>(json, 'registerLabel'),
-      defaultFloatMinor: _req<int>(json, 'defaultFloatMinor'),
+      defaultFloatMinor: Money(_req<int>(json, 'defaultFloatMinor')),
       inventoryTrackingEnabled: (json['inventoryTrackingEnabled'] as bool?) ?? false,
     );
   }
@@ -25,7 +26,7 @@ class TerminalConfig extends Equatable {
   final String storeName;
   final String branchCode;
   final String registerLabel;
-  final int defaultFloatMinor;
+  final Money defaultFloatMinor;
   final bool inventoryTrackingEnabled;
 
   TerminalConfig copyWith({
@@ -33,7 +34,7 @@ class TerminalConfig extends Equatable {
     String? storeName,
     String? branchCode,
     String? registerLabel,
-    int? defaultFloatMinor,
+    Money? defaultFloatMinor,
     bool? inventoryTrackingEnabled,
   }) {
     return TerminalConfig(
@@ -52,7 +53,7 @@ class TerminalConfig extends Equatable {
       'storeName': storeName,
       'branchCode': branchCode,
       'registerLabel': registerLabel,
-      'defaultFloatMinor': defaultFloatMinor,
+      'defaultFloatMinor': defaultFloatMinor.minor,
       'inventoryTrackingEnabled': inventoryTrackingEnabled,
     };
   }

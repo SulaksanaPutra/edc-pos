@@ -5,6 +5,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/payment_navigation_guard.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/payment_hero_card.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/saga_stepper.dart';
@@ -15,7 +16,7 @@ const List<PaymentLeg> _sampleLegs = <PaymentLeg>[
     orderId: 'ord-1',
     legIndex: 0,
     tenderType: TenderType.qris,
-    amountMinor: 55000,
+    amountMinor: Money(55000),
     fsmState: PaymentLegState.held,
     fsmRank: 2,
     serverEventSeq: 1,
@@ -28,7 +29,7 @@ const List<PaymentLeg> _sampleLegs = <PaymentLeg>[
     orderId: 'ord-1',
     legIndex: 1,
     tenderType: TenderType.edcCard,
-    amountMinor: 56000,
+    amountMinor: Money(56000),
     fsmState: PaymentLegState.inFlight,
     fsmRank: 1,
     serverEventSeq: 2,

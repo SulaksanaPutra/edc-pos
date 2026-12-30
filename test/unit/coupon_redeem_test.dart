@@ -8,6 +8,7 @@ import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 
 final class _MockHttpClientAdapter implements HttpClientAdapter {
@@ -47,16 +48,16 @@ void main() {
       );
 
       final pricing = OrderPricingCalculator.calculate(
-        subtotalMinor: 70000,
+        subtotalMinor: const Money(70000),
         discountMode: DiscountMode.none,
         hasCashTender: false,
         appliedCoupon: coupon,
       );
 
-      expect(pricing.discountMinor, 7000);
-      expect(pricing.netTaxableMinor, 63000);
-      expect(pricing.taxMinor, 6930);
-      expect(pricing.totalMinor, 69930);
+      expect(pricing.discountMinor, const Money(7000));
+      expect(pricing.netTaxableMinor, const Money(63000));
+      expect(pricing.taxMinor, const Money(6930));
+      expect(pricing.totalMinor, const Money(69930));
     });
 
     test('fixed coupon enforces minSubtotalMinor and caps at subtotal', () {
@@ -65,12 +66,12 @@ void main() {
         label: 'Rp 10.000 off',
         discountType: CouponDiscountType.fixed,
         discountValue: 10000,
-        minSubtotalMinor: 50000,
+        minSubtotalMinor: Money(50000),
       );
 
-      expect(coupon.computeDiscountMinor(40000), 0);
-      expect(coupon.computeDiscountMinor(50000), 10000);
-      expect(coupon.computeDiscountMinor(60000), 10000);
+      expect(coupon.computeDiscountMinor(const Money(40000)), Money.zero);
+      expect(coupon.computeDiscountMinor(const Money(50000)), const Money(10000));
+      expect(coupon.computeDiscountMinor(const Money(60000)), const Money(10000));
     });
 
     test('fixed coupon caps discount at subtotal when discount exceeds subtotal', () {
@@ -81,7 +82,7 @@ void main() {
         discountValue: 100000,
       );
 
-      expect(coupon.computeDiscountMinor(35000), 35000);
+      expect(coupon.computeDiscountMinor(const Money(35000)), const Money(35000));
     });
   });
 
@@ -92,7 +93,10 @@ void main() {
           throw DioException(requestOptions: options, type: DioExceptionType.connectionError);
         });
       final adapter = CouponBffAdapter(dio: dio);
-      final result = await adapter.validateCoupon(code: 'MEMBER10', subtotalMinor: 28000);
+      final result = await adapter.validateCoupon(
+        code: 'MEMBER10',
+        subtotalMinor: const Money(28000),
+      );
       expect(result, isA<Err<AppliedCoupon>>());
       expect(await adapter.getActiveCoupons(), isEmpty);
     });
@@ -138,17 +142,26 @@ void main() {
 
       final adapter = CouponBffAdapter(dio: dio);
 
-      final ok = await adapter.validateCoupon(code: ' member10 ', subtotalMinor: 28000);
+      final ok = await adapter.validateCoupon(
+        code: ' member10 ',
+        subtotalMinor: const Money(28000),
+      );
       expect(ok, isA<Ok<AppliedCoupon>>());
       final success = ok as Ok<AppliedCoupon>;
       expect(success.value.code, 'MEMBER10');
       expect(success.value.discountType, CouponDiscountType.percentage);
       expect(success.value.discountValue, 1000);
 
-      final belowMin = await adapter.validateCoupon(code: 'HEMAT10K', subtotalMinor: 30000);
+      final belowMin = await adapter.validateCoupon(
+        code: 'HEMAT10K',
+        subtotalMinor: const Money(30000),
+      );
       expect(belowMin, isA<Err<AppliedCoupon>>());
 
-      final unknown = await adapter.validateCoupon(code: 'NOPE99', subtotalMinor: 100000);
+      final unknown = await adapter.validateCoupon(
+        code: 'NOPE99',
+        subtotalMinor: const Money(100000),
+      );
       expect(unknown, isA<Err<AppliedCoupon>>());
 
       final active = await adapter.getActiveCoupons();

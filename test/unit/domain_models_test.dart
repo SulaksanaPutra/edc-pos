@@ -24,6 +24,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 void main() {
   group('Domain enums', () {
@@ -63,7 +64,7 @@ void main() {
         storeName: 'Dummy Store',
         branchCode: '#104',
         registerLabel: 'Reg 01',
-        defaultFloatMinor: 1500000,
+        defaultFloatMinor: Money(1500000),
       );
       const op = Operator(
         id: 'op-1',
@@ -78,7 +79,7 @@ void main() {
         name: 'Iced Coffee',
         categoryId: 'cat-bev',
         categoryName: 'Beverages',
-        unitPriceMinor: 28000,
+        unitPriceMinor: Money(28000),
       );
       expect(TerminalConfig.fromJson(config.toJson()), equals(config));
       expect(Operator.fromJson(op.toJson()), equals(op));
@@ -93,7 +94,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-1',
         activeOperatorId: 'op-1',
-        openingFloatMinor: 1500000,
+        openingFloatMinor: Money(1500000),
         status: ShiftStatus.open,
         openedAtServerMs: 1735000000000,
         openedAtMonotonicMs: 0,
@@ -103,15 +104,15 @@ void main() {
         receiptNumber: '#202612014092',
         shiftId: 'shift-1',
         operatorId: 'op-1',
-        subtotalMinor: 100000,
+        subtotalMinor: Money(100000),
         discountMode: DiscountMode.member10,
-        discountMinor: 10000,
-        netTaxableMinor: 90000,
-        taxMinor: 9900,
-        cashRoundingMinor: 0,
-        mdrMinor: 1499,
-        totalMinor: 99900,
-        refundableRemainingMinor: 99900,
+        discountMinor: Money(10000),
+        netTaxableMinor: Money(90000),
+        taxMinor: Money(9900),
+        cashRoundingMinor: Money.zero,
+        mdrMinor: Money(1499),
+        totalMinor: Money(99900),
+        refundableRemainingMinor: Money(99900),
         status: OrderStatus.paid,
         version: 1,
         createdAtServerMs: 1735000001000,
@@ -123,9 +124,9 @@ void main() {
         catalogItemId: 'cat-1',
         sku: 'BEV-001',
         name: 'Iced Coffee',
-        unitPriceMinor: 50000,
+        unitPriceMinor: Money(50000),
         quantity: 2,
-        lineTotalMinor: 100000,
+        lineTotalMinor: Money(100000),
       );
       expect(ShiftSession.fromJson(shift.toJson()), equals(shift));
       expect(Order.fromJson(order.toJson()), equals(order));
@@ -139,7 +140,7 @@ void main() {
         legIndex: 0,
         idempotencyKey: '01940000-0000-7000-8000-000000000001',
         tenderType: TenderType.edcCard,
-        amountMinor: 99900,
+        amountMinor: Money(99900),
         fsmState: PaymentLegState.paid,
         fsmRank: 50,
         serverEventSeq: 3,
@@ -153,8 +154,8 @@ void main() {
         orderId: 'ord-1',
         paymentLegId: 'leg-1',
         accountCode: AccountCode.merchantClearing,
-        debitMinor: 99900,
-        creditMinor: 0,
+        debitMinor: Money(99900),
+        creditMinor: Money.zero,
         entryType: LedgerEntryType.capture,
         entryHash: 'abc123',
         createdAtServerMs: 1735000002000,
@@ -164,7 +165,7 @@ void main() {
         orderId: 'ord-1',
         paymentLegId: 'leg-1',
         idempotencyKey: '01940000-0000-7000-8000-000000000002',
-        amountMinor: 25000,
+        amountMinor: Money(25000),
         reasonCode: StructuredReasonCode.defectiveProduct,
         authorizedBySupervisorId: 'sup-1',
         gatewayRefundRef: 'GW-REF-1',
@@ -191,7 +192,7 @@ void main() {
         orderId: 'ord-1',
         paymentLegId: 'leg-1',
         gatewayRef: 'QR-999',
-        amountMinor: 99900,
+        amountMinor: Money(99900),
         status: ExceptionStatus.open,
         createdAtServerMs: 1735000009000,
       );
@@ -199,16 +200,16 @@ void main() {
         id: 'eod-1',
         shiftId: 'shift-1',
         batchNumber: 402,
-        cardWalTotalMinor: 99900,
-        cardEdcTotalMinor: 99900,
-        cardAcquirerTotalMinor: 99900,
-        cardVarianceMinor: 0,
-        qrisWalletWalTotalMinor: 0,
-        qrisWalletAcquirerTotalMinor: 0,
-        qrisWalletVarianceMinor: 0,
-        expectedCashMinor: 1500000,
-        countedCashMinor: 1500000,
-        cashVarianceMinor: 0,
+        cardWalTotalMinor: Money(99900),
+        cardEdcTotalMinor: Money(99900),
+        cardAcquirerTotalMinor: Money(99900),
+        cardVarianceMinor: Money.zero,
+        qrisWalletWalTotalMinor: Money.zero,
+        qrisWalletAcquirerTotalMinor: Money.zero,
+        qrisWalletVarianceMinor: Money.zero,
+        expectedCashMinor: Money(1500000),
+        countedCashMinor: Money(1500000),
+        cashVarianceMinor: Money.zero,
         overrideReasonCode: StructuredReasonCode.eodVarianceApproved,
         approvedBySupervisorId: 'sup-1',
         auditPackHash: 'hash-1',

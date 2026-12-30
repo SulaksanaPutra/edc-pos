@@ -80,7 +80,7 @@ class BootRecoveryModal extends StatelessWidget {
                       valueWidget: leg != null
                           ? CurrencyText(
                               key: const ValueKey<String>('boot-recovery-amount'),
-                              amountMinor: leg.amountMinor,
+                              amountMinor: leg.amountMinor.minor,
                               style: PosTypography.labelLg,
                             )
                           : const Text('Cleared', style: PosTypography.labelLg),

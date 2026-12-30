@@ -9,6 +9,7 @@ import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/held_orders_drawer.dart';
@@ -83,7 +84,7 @@ const CatalogItem _latte = CatalogItem(
   name: 'Oat Latte',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: 42000,
+  unitPriceMinor: Money(42000),
 );
 
 void main() {

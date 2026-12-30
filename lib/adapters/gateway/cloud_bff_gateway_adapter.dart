@@ -3,6 +3,7 @@ import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:uuid/uuid.dart';
 
@@ -122,10 +123,10 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
   Future<GatewayPaymentResult> refundPayment({
     required String idempotencyKey,
     required String gatewayIntentId,
-    required int amountMinor,
+    required Money amountMinor,
     required String reasonCode,
   }) {
-    if (amountMinor <= 0) {
+    if (!amountMinor.isPositive) {
       throw ArgumentError.value(
         amountMinor,
         'amountMinor',
@@ -137,8 +138,8 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       idempotencyKey: idempotencyKey,
       body: <String, Object?>{
         'gatewayIntentId': gatewayIntentId,
-        'amountMinor': amountMinor,
-        'currency': 'IDR',
+        'amountMinor': amountMinor.minor,
+        'currency': amountMinor.currencyCode,
         'reasonCode': reasonCode,
       },
     );
@@ -172,8 +173,8 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       }
       return AcquirerClearingSummary(
         batchId: parsedBatchId,
-        cardTotalMinor: cardTotalMinor,
-        qrisWalletTotalMinor: qrisWalletTotalMinor,
+        cardTotalMinor: Money(cardTotalMinor),
+        qrisWalletTotalMinor: Money(qrisWalletTotalMinor),
       );
     } on DioException catch (error) {
       _syncClockFromHeaders(error.response?.headers);
@@ -216,8 +217,8 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       'paymentLegId': request.paymentLegId,
       'idempotencyKey': resolvedKey,
       'tenderType': request.tenderType.wireValue,
-      'amountMinor': request.amountMinor,
-      'currency': 'IDR',
+      'amountMinor': request.amountMinor.minor,
+      'currency': request.amountMinor.currencyCode,
     };
     final maskedCardHash = request.maskedCardHash;
     if (maskedCardHash != null && maskedCardHash.isNotEmpty) {

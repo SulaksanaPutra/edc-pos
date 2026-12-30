@@ -14,6 +14,7 @@ import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 class _StubHttpClientAdapter implements HttpClientAdapter {
@@ -174,7 +175,7 @@ void main() {
             batchStatus: BatchStatus.open,
             ownerOperatorId: '11111111-1111-1111-1111-111111111111',
             activeOperatorId: '11111111-1111-1111-1111-111111111111',
-            openingFloatMinor: 1500000,
+            openingFloatMinor: Money(1500000),
             status: ShiftStatus.open,
             openedAtServerMs: 1000,
             openedAtMonotonicMs: 1000,

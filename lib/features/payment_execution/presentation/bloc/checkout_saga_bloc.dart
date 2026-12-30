@@ -172,16 +172,16 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         _emitFailed(emit, 'Payment leg ${i + 1} did not reach PAID.', legs: workingLegs);
         return;
       }
-      final legMdr = (!mdrApplied && leg.tenderType != TenderType.cash) ? order.mdrMinor : 0;
+      final legMdr = (!mdrApplied && leg.tenderType != TenderType.cash) ? order.mdrMinor.minor : 0;
       if (legMdr > 0) mdrApplied = true;
       final legRounding = (!roundingApplied && leg.tenderType == TenderType.cash)
-          ? order.cashRoundingMinor
+          ? order.cashRoundingMinor.minor
           : 0;
       if (legRounding != 0) roundingApplied = true;
       final batch = await _ledgerWriter.recordCapture(
         order: order,
         leg: leg,
-        taxMinor: legTaxes[i],
+        taxMinor: legTaxes[i].minor,
         mdrMinor: legMdr,
         cashRoundingMinor: legRounding,
         previousHash: hash,
@@ -204,12 +204,12 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         _emitFailed(emit, 'Failed to commit held leg ${i + 1}.', legs: workingLegs);
         return;
       }
-      final legMdr = !mdrApplied ? order.mdrMinor : 0;
+      final legMdr = !mdrApplied ? order.mdrMinor.minor : 0;
       if (legMdr > 0) mdrApplied = true;
       final commitBatch = await _ledgerWriter.recordHoldCommit(
         order: order,
         leg: leg,
-        taxMinor: legTaxes[i],
+        taxMinor: legTaxes[i].minor,
         mdrMinor: legMdr,
         previousHash: hash,
         createdAtServerMs: _dualClock.serverSyncedMs,
@@ -220,10 +220,10 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
 
     final paidSum = workingLegs
         .where((l) => l.fsmState == PaymentLegState.paid)
-        .fold<int>(0, (sum, l) => sum + l.amountMinor);
+        .fold<int>(0, (sum, l) => sum + l.amountMinor.minor);
     if (isClosed) return;
     if (!workingLegs.every((l) => l.fsmState == PaymentLegState.paid) ||
-        paidSum != order.totalMinor) {
+        paidSum != order.totalMinor.minor) {
       _emitFailed(
         emit,
         'Paid leg sum ($paidSum) does not match order total (${order.totalMinor}).',

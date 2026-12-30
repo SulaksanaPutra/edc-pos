@@ -3,30 +3,33 @@ import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/idr_rounding.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 abstract final class OrderPricingCalculator {
   static OrderPricingBreakdown calculate({
-    required int subtotalMinor,
+    required Money subtotalMinor,
     required DiscountMode discountMode,
     required bool hasCashTender,
     int mdrBasisPoints = 0,
     AppliedCoupon? appliedCoupon,
-    int depositPaidMinor = 0,
+    Money depositPaidMinor = Money.zero,
   }) {
-    if (subtotalMinor < 0) {
+    if (subtotalMinor.isNegative) {
       throw ArgumentError.value(subtotalMinor, 'subtotalMinor', 'must be non-negative');
     }
     if (mdrBasisPoints < 0) {
       throw ArgumentError.value(mdrBasisPoints, 'mdrBasisPoints', 'must be non-negative');
     }
-    if (depositPaidMinor < 0) {
+    if (depositPaidMinor.isNegative) {
       throw ArgumentError.value(depositPaidMinor, 'depositPaidMinor', 'must be non-negative');
     }
 
+    final currency = subtotalMinor.currencyCode;
+    final zero = Money(0, currencyCode: currency);
     final discountMinor = appliedCoupon != null
         ? appliedCoupon.computeDiscountMinor(subtotalMinor)
         : switch (discountMode) {
-            DiscountMode.none => 0,
+            DiscountMode.none => zero,
             DiscountMode.member10 => IdrRounding.applyBasisPoints(
               subtotalMinor,
               PosInvariants.memberDiscountBasisPoints,
@@ -42,11 +45,11 @@ abstract final class OrderPricingCalculator {
     final preRoundingTotalMinor = grossTotalMinor - effectiveDepositMinor;
     final cashRoundingMinor = hasCashTender
         ? IdrRounding.cashRoundingDelta(preRoundingTotalMinor)
-        : 0;
+        : zero;
     final totalMinor = preRoundingTotalMinor + cashRoundingMinor;
     final mdrMinor = mdrBasisPoints > 0
         ? IdrRounding.applyBasisPoints(preRoundingTotalMinor, mdrBasisPoints)
-        : 0;
+        : zero;
 
     return OrderPricingBreakdown(
       subtotalMinor: subtotalMinor,

@@ -20,6 +20,7 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
@@ -78,7 +79,7 @@ final class _FakeWal implements WalRepositoryPort {
       name: 'Single Origin Espresso',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: 35000,
+      unitPriceMinor: Money(35000),
     ),
     CatalogItem(
       id: 'c2',
@@ -86,7 +87,7 @@ final class _FakeWal implements WalRepositoryPort {
       name: 'Butter Croissant',
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
-      unitPriceMinor: 45000,
+      unitPriceMinor: Money(45000),
     ),
   ];
   @override
@@ -121,8 +122,11 @@ final class _FakeWal implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
   @override

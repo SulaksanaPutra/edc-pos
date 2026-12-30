@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class EodReconciliation extends Equatable {
   const EodReconciliation({
@@ -28,16 +29,16 @@ class EodReconciliation extends Equatable {
       id: _req<String>(json, 'id'),
       shiftId: _req<String>(json, 'shiftId'),
       batchNumber: _req<int>(json, 'batchNumber'),
-      cardWalTotalMinor: _req<int>(json, 'cardWalTotalMinor'),
-      cardEdcTotalMinor: _req<int>(json, 'cardEdcTotalMinor'),
-      cardAcquirerTotalMinor: _req<int>(json, 'cardAcquirerTotalMinor'),
-      cardVarianceMinor: _req<int>(json, 'cardVarianceMinor'),
-      qrisWalletWalTotalMinor: _req<int>(json, 'qrisWalletWalTotalMinor'),
-      qrisWalletAcquirerTotalMinor: _req<int>(json, 'qrisWalletAcquirerTotalMinor'),
-      qrisWalletVarianceMinor: _req<int>(json, 'qrisWalletVarianceMinor'),
-      expectedCashMinor: _req<int>(json, 'expectedCashMinor'),
-      countedCashMinor: _req<int>(json, 'countedCashMinor'),
-      cashVarianceMinor: _req<int>(json, 'cashVarianceMinor'),
+      cardWalTotalMinor: Money(_req<int>(json, 'cardWalTotalMinor')),
+      cardEdcTotalMinor: Money(_req<int>(json, 'cardEdcTotalMinor')),
+      cardAcquirerTotalMinor: Money(_req<int>(json, 'cardAcquirerTotalMinor')),
+      cardVarianceMinor: Money(_req<int>(json, 'cardVarianceMinor')),
+      qrisWalletWalTotalMinor: Money(_req<int>(json, 'qrisWalletWalTotalMinor')),
+      qrisWalletAcquirerTotalMinor: Money(_req<int>(json, 'qrisWalletAcquirerTotalMinor')),
+      qrisWalletVarianceMinor: Money(_req<int>(json, 'qrisWalletVarianceMinor')),
+      expectedCashMinor: Money(_req<int>(json, 'expectedCashMinor')),
+      countedCashMinor: Money(_req<int>(json, 'countedCashMinor')),
+      cashVarianceMinor: Money(_req<int>(json, 'cashVarianceMinor')),
       overrideReasonCode: rawReason == null ? null : StructuredReasonCode.fromWireValue(rawReason),
       approvedBySupervisorId: json['approvedBySupervisorId'] as String?,
       auditPackHash: _req<String>(json, 'auditPackHash'),
@@ -48,16 +49,16 @@ class EodReconciliation extends Equatable {
   final String id;
   final String shiftId;
   final int batchNumber;
-  final int cardWalTotalMinor;
-  final int cardEdcTotalMinor;
-  final int cardAcquirerTotalMinor;
-  final int cardVarianceMinor;
-  final int qrisWalletWalTotalMinor;
-  final int qrisWalletAcquirerTotalMinor;
-  final int qrisWalletVarianceMinor;
-  final int expectedCashMinor;
-  final int countedCashMinor;
-  final int cashVarianceMinor;
+  final Money cardWalTotalMinor;
+  final Money cardEdcTotalMinor;
+  final Money cardAcquirerTotalMinor;
+  final Money cardVarianceMinor;
+  final Money qrisWalletWalTotalMinor;
+  final Money qrisWalletAcquirerTotalMinor;
+  final Money qrisWalletVarianceMinor;
+  final Money expectedCashMinor;
+  final Money countedCashMinor;
+  final Money cashVarianceMinor;
   final StructuredReasonCode? overrideReasonCode;
   final String? approvedBySupervisorId;
   final String auditPackHash;
@@ -67,16 +68,16 @@ class EodReconciliation extends Equatable {
     String? id,
     String? shiftId,
     int? batchNumber,
-    int? cardWalTotalMinor,
-    int? cardEdcTotalMinor,
-    int? cardAcquirerTotalMinor,
-    int? cardVarianceMinor,
-    int? qrisWalletWalTotalMinor,
-    int? qrisWalletAcquirerTotalMinor,
-    int? qrisWalletVarianceMinor,
-    int? expectedCashMinor,
-    int? countedCashMinor,
-    int? cashVarianceMinor,
+    Money? cardWalTotalMinor,
+    Money? cardEdcTotalMinor,
+    Money? cardAcquirerTotalMinor,
+    Money? cardVarianceMinor,
+    Money? qrisWalletWalTotalMinor,
+    Money? qrisWalletAcquirerTotalMinor,
+    Money? qrisWalletVarianceMinor,
+    Money? expectedCashMinor,
+    Money? countedCashMinor,
+    Money? cashVarianceMinor,
     StructuredReasonCode? overrideReasonCode,
     String? approvedBySupervisorId,
     String? auditPackHash,
@@ -109,16 +110,16 @@ class EodReconciliation extends Equatable {
       'id': id,
       'shiftId': shiftId,
       'batchNumber': batchNumber,
-      'cardWalTotalMinor': cardWalTotalMinor,
-      'cardEdcTotalMinor': cardEdcTotalMinor,
-      'cardAcquirerTotalMinor': cardAcquirerTotalMinor,
-      'cardVarianceMinor': cardVarianceMinor,
-      'qrisWalletWalTotalMinor': qrisWalletWalTotalMinor,
-      'qrisWalletAcquirerTotalMinor': qrisWalletAcquirerTotalMinor,
-      'qrisWalletVarianceMinor': qrisWalletVarianceMinor,
-      'expectedCashMinor': expectedCashMinor,
-      'countedCashMinor': countedCashMinor,
-      'cashVarianceMinor': cashVarianceMinor,
+      'cardWalTotalMinor': cardWalTotalMinor.minor,
+      'cardEdcTotalMinor': cardEdcTotalMinor.minor,
+      'cardAcquirerTotalMinor': cardAcquirerTotalMinor.minor,
+      'cardVarianceMinor': cardVarianceMinor.minor,
+      'qrisWalletWalTotalMinor': qrisWalletWalTotalMinor.minor,
+      'qrisWalletAcquirerTotalMinor': qrisWalletAcquirerTotalMinor.minor,
+      'qrisWalletVarianceMinor': qrisWalletVarianceMinor.minor,
+      'expectedCashMinor': expectedCashMinor.minor,
+      'countedCashMinor': countedCashMinor.minor,
+      'cashVarianceMinor': cashVarianceMinor.minor,
       'overrideReasonCode': overrideReasonCode?.wireValue,
       'approvedBySupervisorId': approvedBySupervisorId,
       'auditPackHash': auditPackHash,

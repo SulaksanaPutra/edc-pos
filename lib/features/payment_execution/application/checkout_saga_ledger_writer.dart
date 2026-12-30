@@ -3,6 +3,7 @@ import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/ledger/ledger_batch_result.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
@@ -64,7 +65,7 @@ final class CheckoutSagaLedgerWriter {
         journalBatchId: _uuid.v7(),
         orderId: order.id,
         paymentLegId: leg.id,
-        taxMinor: taxMinor,
+        taxMinor: Money(taxMinor),
         previousHash: hash,
         createdAtServerMs: createdAtServerMs,
       );
@@ -77,7 +78,7 @@ final class CheckoutSagaLedgerWriter {
         journalBatchId: _uuid.v7(),
         orderId: order.id,
         paymentLegId: leg.id,
-        mdrMinor: mdrMinor,
+        mdrMinor: Money(mdrMinor),
         previousHash: hash,
         createdAtServerMs: createdAtServerMs,
       );
@@ -108,9 +109,9 @@ final class CheckoutSagaLedgerWriter {
       captureAmountMinor: leg.amountMinor,
       previousHash: previousHash,
       createdAtServerMs: createdAtServerMs,
-      taxMinor: taxMinor,
-      mdrMinor: mdrMinor,
-      cashRoundingMinor: cashRoundingMinor,
+      taxMinor: Money(taxMinor),
+      mdrMinor: Money(mdrMinor),
+      cashRoundingMinor: Money(cashRoundingMinor),
     );
     await _walRepository.appendLedgerBatch(batch.entries);
     return batch;

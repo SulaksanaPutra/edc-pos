@@ -6,6 +6,7 @@ import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 
 class SandboxWebhookEvent {
@@ -51,14 +52,14 @@ class _SandboxIntentRecord {
   final String paymentLegId;
   final String initialIdempotencyKey;
   final TenderType tenderType;
-  final int amountMinor;
+  final Money amountMinor;
   final String batchId;
   PaymentLegState state;
   int serverEventSeq;
   String? approvalCode;
   String? qrPayload;
   bool countedInClearing;
-  int refundedMinor = 0;
+  Money refundedMinor = Money.zero;
 }
 
 class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
@@ -66,7 +67,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     FaultInjectionRegistry? faultRegistry,
     DualClock? clock,
     this.defaultBatchId = 'BATCH-SIM-001',
-    this.eodMismatchDeltaMinor = 1000,
+    this.eodMismatchDeltaMinor = const Money(1000),
     this.autoSettleQris = true,
   }) : _faultRegistry = faultRegistry ?? FaultInjectionRegistry(),
        _clock = clock ?? FakeDualClock();
@@ -74,7 +75,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
   final FaultInjectionRegistry _faultRegistry;
   final DualClock _clock;
   final String defaultBatchId;
-  final int eodMismatchDeltaMinor;
+  final Money eodMismatchDeltaMinor;
   final bool autoSettleQris;
 
   final Map<String, GatewayPaymentResult> _idempotencyCache = <String, GatewayPaymentResult>{};
@@ -88,8 +89,8 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
   int _sequence = 0;
   int _intentCounter = 0;
   int _duplicateRetryCount = 0;
-  int _cardClearingMinor = 0;
-  int _qrisWalletClearingMinor = 0;
+  Money _cardClearingMinor = Money.zero;
+  Money _qrisWalletClearingMinor = Money.zero;
 
   Stream<SandboxWebhookEvent> get webhookStream => _webhookController.stream;
 
@@ -498,7 +499,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
   Future<GatewayPaymentResult> refundPayment({
     required String idempotencyKey,
     required String gatewayIntentId,
-    required int amountMinor,
+    required Money amountMinor,
     required String reasonCode,
   }) async {
     final cached = _checkIdempotency(idempotencyKey);
@@ -521,7 +522,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     }
 
     final refundable = record.amountMinor - record.refundedMinor;
-    if (amountMinor <= 0 || amountMinor > refundable) {
+    if (!amountMinor.isPositive || amountMinor > refundable) {
       final invalid = GatewayPaymentResult(
         state: record.state,
         serverEventSeq: record.serverEventSeq,
@@ -556,7 +557,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
 
   @override
   Future<AcquirerClearingSummary> fetchClearingSummary(String batchId) async {
-    final mismatch = _faultRegistry.hasEodBatchCountMismatch ? eodMismatchDeltaMinor : 0;
+    final mismatch = _faultRegistry.hasEodBatchCountMismatch ? eodMismatchDeltaMinor : Money.zero;
     return AcquirerClearingSummary(
       batchId: batchId,
       cardTotalMinor: _cardClearingMinor + mismatch,
@@ -601,8 +602,8 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     _sequence = 0;
     _intentCounter = 0;
     _duplicateRetryCount = 0;
-    _cardClearingMinor = 0;
-    _qrisWalletClearingMinor = 0;
+    _cardClearingMinor = Money.zero;
+    _qrisWalletClearingMinor = Money.zero;
   }
 
   Future<void> dispose() async {
@@ -654,10 +655,10 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
 
   String _approvalCodeFor(int seq) => 'APV${seq.toString().padLeft(6, '0')}';
 
-  String _buildQrPayload(String intentId, int amountMinor) =>
-      PanMasker.sanitize('QRIS:POS:$intentId:$amountMinor:IDR');
+  String _buildQrPayload(String intentId, Money amountMinor) =>
+      PanMasker.sanitize('QRIS:POS:$intentId:${amountMinor.minor}:${amountMinor.currencyCode}');
 
-  void _addToClearing(TenderType tenderType, int amountMinor) {
+  void _addToClearing(TenderType tenderType, Money amountMinor) {
     switch (tenderType) {
       case TenderType.edcCard:
         _cardClearingMinor += amountMinor;
@@ -669,7 +670,7 @@ class SandboxPaymentGatewayAdapter implements PaymentGatewayPort {
     }
   }
 
-  void _subtractFromClearing(TenderType tenderType, int amountMinor) {
+  void _subtractFromClearing(TenderType tenderType, Money amountMinor) {
     switch (tenderType) {
       case TenderType.edcCard:
         _cardClearingMinor -= amountMinor;

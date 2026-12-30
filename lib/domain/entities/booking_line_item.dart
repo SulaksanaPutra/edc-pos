@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
 final class BookingLineItem extends Equatable {
@@ -20,7 +21,7 @@ final class BookingLineItem extends Equatable {
     return BookingLineItem(
       sku: sku,
       name: name,
-      unitPriceMinor: unitPriceMinor >= 0 ? unitPriceMinor : 0,
+      unitPriceMinor: Money(unitPriceMinor >= 0 ? unitPriceMinor : 0),
       quantity: quantity > 0 ? quantity : 1,
       catalogItemId: _optionalString(json, 'catalogItemId'),
       customNote: _optionalString(json, 'customNote'),
@@ -30,11 +31,11 @@ final class BookingLineItem extends Equatable {
   final String? catalogItemId;
   final String sku;
   final String name;
-  final int unitPriceMinor;
+  final Money unitPriceMinor;
   final int quantity;
   final String? customNote;
 
-  int get lineTotalMinor => unitPriceMinor * quantity;
+  Money get lineTotalMinor => unitPriceMinor * quantity;
 
   static String _requireString(Map<String, Object?> json, String key) {
     final value = json[key];

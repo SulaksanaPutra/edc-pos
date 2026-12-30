@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class PaymentLeg extends Equatable {
   const PaymentLeg({
@@ -34,9 +35,15 @@ class PaymentLeg extends Equatable {
       legIndex: _req<int>(json, 'legIndex'),
       idempotencyKey: _req<String>(json, 'idempotencyKey'),
       tenderType: TenderType.fromWireValue(_req<String>(json, 'tenderType')),
-      amountMinor: _req<int>(json, 'amountMinor'),
-      cashTenderedMinor: json['cashTenderedMinor'] as int?,
-      cashChangeMinor: json['cashChangeMinor'] as int?,
+      amountMinor: Money(_req<int>(json, 'amountMinor')),
+      cashTenderedMinor: switch (json['cashTenderedMinor']) {
+        final int value => Money(value),
+        _ => null,
+      },
+      cashChangeMinor: switch (json['cashChangeMinor']) {
+        final int value => Money(value),
+        _ => null,
+      },
       fsmState: PaymentLegState.fromWireValue(_req<String>(json, 'fsmState')),
       fsmRank: _req<int>(json, 'fsmRank'),
       serverEventSeq: _req<int>(json, 'serverEventSeq'),
@@ -58,9 +65,9 @@ class PaymentLeg extends Equatable {
   final int legIndex;
   final String idempotencyKey;
   final TenderType tenderType;
-  final int amountMinor;
-  final int? cashTenderedMinor;
-  final int? cashChangeMinor;
+  final Money amountMinor;
+  final Money? cashTenderedMinor;
+  final Money? cashChangeMinor;
   final PaymentLegState fsmState;
   final int fsmRank;
   final int serverEventSeq;
@@ -81,9 +88,9 @@ class PaymentLeg extends Equatable {
     int? legIndex,
     String? idempotencyKey,
     TenderType? tenderType,
-    int? amountMinor,
-    int? cashTenderedMinor,
-    int? cashChangeMinor,
+    Money? amountMinor,
+    Money? cashTenderedMinor,
+    Money? cashChangeMinor,
     PaymentLegState? fsmState,
     int? fsmRank,
     int? serverEventSeq,
@@ -130,9 +137,9 @@ class PaymentLeg extends Equatable {
       'legIndex': legIndex,
       'idempotencyKey': idempotencyKey,
       'tenderType': tenderType.wireValue,
-      'amountMinor': amountMinor,
-      'cashTenderedMinor': cashTenderedMinor,
-      'cashChangeMinor': cashChangeMinor,
+      'amountMinor': amountMinor.minor,
+      'cashTenderedMinor': cashTenderedMinor?.minor,
+      'cashChangeMinor': cashChangeMinor?.minor,
       'fsmState': fsmState.wireValue,
       'fsmRank': fsmRank,
       'serverEventSeq': serverEventSeq,

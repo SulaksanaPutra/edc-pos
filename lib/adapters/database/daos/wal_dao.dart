@@ -22,6 +22,7 @@ import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 class WalDao implements WalRepositoryPort {
@@ -40,7 +41,7 @@ class WalDao implements WalRepositoryPort {
       storeName: row.storeName,
       branchCode: row.branchCode,
       registerLabel: row.registerLabel,
-      defaultFloatMinor: row.defaultFloatMinor,
+      defaultFloatMinor: Money(row.defaultFloatMinor),
       inventoryTrackingEnabled: row.inventoryTrackingEnabled,
     );
   }
@@ -54,7 +55,7 @@ class WalDao implements WalRepositoryPort {
             storeName: config.storeName,
             branchCode: config.branchCode,
             registerLabel: config.registerLabel,
-            defaultFloatMinor: config.defaultFloatMinor,
+            defaultFloatMinor: config.defaultFloatMinor.minor,
             inventoryTrackingEnabled: Value<bool>(config.inventoryTrackingEnabled),
           ),
           mode: InsertMode.insertOrIgnore,
@@ -103,10 +104,9 @@ class WalDao implements WalRepositoryPort {
   @override
   Future<List<domain.CatalogItemCategory>> getActiveCatalogCategories() async {
     final rows =
-        await (_db.select(_db.catalogCategories)
-              ..orderBy(<OrderClauseGenerator<$CatalogCategoriesTable>>[
-                (t) => OrderingTerm.asc(t.name),
-              ]))
+        await (_db.select(_db.catalogCategories)..orderBy(
+              <OrderClauseGenerator<$CatalogCategoriesTable>>[(t) => OrderingTerm.asc(t.name)],
+            ))
             .get();
     return rows.map((row) => domain.CatalogItemCategory(id: row.id, name: row.name)).toList();
   }
@@ -138,7 +138,7 @@ class WalDao implements WalRepositoryPort {
             name: row.name,
             categoryId: row.categoryId,
             categoryName: row.categoryName,
-            unitPriceMinor: row.unitPriceMinor,
+            unitPriceMinor: Money(row.unitPriceMinor),
             thumbnailUrl: row.thumbnailUrl,
             isActive: row.isActive,
           ),
@@ -156,7 +156,7 @@ class WalDao implements WalRepositoryPort {
             name: item.name,
             categoryId: item.categoryId,
             categoryName: item.categoryName,
-            unitPriceMinor: item.unitPriceMinor,
+            unitPriceMinor: item.unitPriceMinor.minor,
             thumbnailUrl: Value<String?>(item.thumbnailUrl),
             isActive: Value<bool>(item.isActive),
           ),
@@ -169,8 +169,7 @@ class WalDao implements WalRepositoryPort {
     final row =
         await (_db.select(_db.shiftSessions)
               ..where(
-                (t) =>
-                    t.status.isInValues(<ShiftStatus>[ShiftStatus.open, ShiftStatus.locked]),
+                (t) => t.status.isInValues(<ShiftStatus>[ShiftStatus.open, ShiftStatus.locked]),
               )
               ..orderBy(<OrderClauseGenerator<$ShiftSessionsTable>>[
                 (t) => OrderingTerm.desc(t.openedAtServerMs),
@@ -214,7 +213,7 @@ class WalDao implements WalRepositoryPort {
               batchStatus: shift.batchStatus,
               ownerOperatorId: shift.ownerOperatorId,
               activeOperatorId: shift.activeOperatorId,
-              openingFloatMinor: shift.openingFloatMinor,
+              openingFloatMinor: shift.openingFloatMinor.minor,
               status: shift.status,
               openedAtServerMs: shift.openedAtServerMs,
               openedAtMonotonicMs: shift.openedAtMonotonicMs,
@@ -248,15 +247,15 @@ class WalDao implements WalRepositoryPort {
               shiftId: order.shiftId,
               operatorId: order.operatorId,
               note: Value<String?>(order.note),
-              subtotalMinor: order.subtotalMinor,
+              subtotalMinor: order.subtotalMinor.minor,
               discountMode: order.discountMode,
-              discountMinor: order.discountMinor,
-              netTaxableMinor: order.netTaxableMinor,
-              taxMinor: order.taxMinor,
-              cashRoundingMinor: order.cashRoundingMinor,
-              mdrMinor: order.mdrMinor,
-              totalMinor: order.totalMinor,
-              refundableRemainingMinor: order.refundableRemainingMinor,
+              discountMinor: order.discountMinor.minor,
+              netTaxableMinor: order.netTaxableMinor.minor,
+              taxMinor: order.taxMinor.minor,
+              cashRoundingMinor: order.cashRoundingMinor.minor,
+              mdrMinor: order.mdrMinor.minor,
+              totalMinor: order.totalMinor.minor,
+              refundableRemainingMinor: order.refundableRemainingMinor.minor,
               status: order.status,
               version: Value<int>(order.version),
               createdAtServerMs: order.createdAtServerMs,
@@ -274,9 +273,9 @@ class WalDao implements WalRepositoryPort {
                 catalogItemId: Value<String?>(item.catalogItemId),
                 sku: item.sku,
                 name: item.name,
-                unitPriceMinor: item.unitPriceMinor,
+                unitPriceMinor: item.unitPriceMinor.minor,
                 quantity: item.quantity,
-                lineTotalMinor: item.lineTotalMinor,
+                lineTotalMinor: item.lineTotalMinor.minor,
                 customNote: Value<String?>(item.customNote),
               ),
             );
@@ -354,8 +353,8 @@ class WalDao implements WalRepositoryPort {
   Future<void> updatePaymentLeg(domain.PaymentLeg leg) async {
     await (_db.update(_db.paymentLegs)..where((t) => t.id.equals(leg.id))).write(
       PaymentLegsCompanion(
-        cashTenderedMinor: Value<int?>(leg.cashTenderedMinor),
-        cashChangeMinor: Value<int?>(leg.cashChangeMinor),
+        cashTenderedMinor: Value<int?>(leg.cashTenderedMinor?.minor),
+        cashChangeMinor: Value<int?>(leg.cashChangeMinor?.minor),
         fsmState: Value<PaymentLegState>(leg.fsmState),
         fsmRank: Value<int>(leg.fsmRank),
         serverEventSeq: Value<int>(leg.serverEventSeq),
@@ -401,7 +400,7 @@ class WalDao implements WalRepositoryPort {
     required int expectedVersion,
     required List<domain.LedgerEntry> ledgerEntries,
   }) async {
-    if (refund.amountMinor <= 0) {
+    if (!refund.amountMinor.isPositive) {
       throw ArgumentError.value(refund.amountMinor, 'refund.amountMinor', 'must be positive');
     }
     _validateBalancedLedgerBatch(ledgerEntries);
@@ -412,7 +411,7 @@ class WalDao implements WalRepositoryPort {
                 ..where(
                   (t) =>
                       t.id.equals(refund.orderId) &
-                      t.refundableRemainingMinor.isBiggerOrEqualValue(refund.amountMinor) &
+                      t.refundableRemainingMinor.isBiggerOrEqualValue(refund.amountMinor.minor) &
                       t.version.equals(expectedVersion),
                 )
                 ..limit(1))
@@ -425,14 +424,14 @@ class WalDao implements WalRepositoryPort {
         );
       }
 
-      final nextRemaining = target.refundableRemainingMinor - refund.amountMinor;
+      final nextRemaining = target.refundableRemainingMinor - refund.amountMinor.minor;
       final nextStatus = nextRemaining == 0 ? OrderStatus.voided : OrderStatus.partiallyRefunded;
 
       final updatedRows =
           await (_db.update(_db.orders)..where(
                 (t) =>
                     t.id.equals(refund.orderId) &
-                    t.refundableRemainingMinor.isBiggerOrEqualValue(refund.amountMinor) &
+                    t.refundableRemainingMinor.isBiggerOrEqualValue(refund.amountMinor.minor) &
                     t.version.equals(expectedVersion),
               ))
               .write(
@@ -459,7 +458,7 @@ class WalDao implements WalRepositoryPort {
               orderId: refund.orderId,
               paymentLegId: refund.paymentLegId,
               idempotencyKey: refund.idempotencyKey,
-              amountMinor: refund.amountMinor,
+              amountMinor: refund.amountMinor.minor,
               reasonCode: refund.reasonCode,
               authorizedBySupervisorId: refund.authorizedBySupervisorId,
               gatewayRefundRef: refund.gatewayRefundRef,
@@ -513,11 +512,11 @@ class WalDao implements WalRepositoryPort {
     final exposureExp = _db.paymentLegs.amountMinor.sum();
     final aggQuery =
         _db.selectOnly(_db.offlineQueueItems).join(<Join<HasResultSet, dynamic>>[
-          innerJoin(
-            _db.paymentLegs,
-            _db.paymentLegs.id.equalsExp(_db.offlineQueueItems.paymentLegId),
-          ),
-        ])
+            innerJoin(
+              _db.paymentLegs,
+              _db.paymentLegs.id.equalsExp(_db.offlineQueueItems.paymentLegId),
+            ),
+          ])
           ..addColumns(<Expression<Object>>[countExp, exposureExp])
           ..where(
             _db.offlineQueueItems.replayStatus.equalsValue(OfflineReplayStatus.queued) &
@@ -553,18 +552,18 @@ class WalDao implements WalRepositoryPort {
 
     return OfflineCapSnapshot(
       queuedCount: aggRow.read(countExp) ?? 0,
-      cumulativeExposureMinor: aggRow.read(exposureExp) ?? 0,
+      cumulativeExposureMinor: Money(aggRow.read(exposureExp) ?? 0),
       cardAttemptsLastHour: cardAttemptsLastHour,
     );
   }
 
   Future<void> assertOfflineEligible({
-    required int amountMinor,
+    required Money amountMinor,
     required String? maskedCardHash,
     required int ttlMs,
     required int nowMonotonicMs,
   }) async {
-    if (amountMinor > PosInvariants.offlineMaxSingleTicketMinor) {
+    if (amountMinor.minor > PosInvariants.offlineMaxSingleTicketMinor) {
       throw OfflineCapExceededException(
         'Single ticket $amountMinor exceeds Rp 500.000 offline cap.',
       );
@@ -583,10 +582,10 @@ class WalDao implements WalRepositoryPort {
         'Offline queue count ${snapshot.queuedCount} reached max ${PosInvariants.offlineMaxQueuedCount}.',
       );
     }
-    if (snapshot.cumulativeExposureMinor + amountMinor >
-        PosInvariants.offlineMaxCumulativeExposureMinor) {
+    final projectedExposure = snapshot.cumulativeExposureMinor + amountMinor;
+    if (projectedExposure.minor > PosInvariants.offlineMaxCumulativeExposureMinor) {
       throw OfflineCapExceededException(
-        'Cumulative exposure ${snapshot.cumulativeExposureMinor + amountMinor} exceeds '
+        'Cumulative exposure $projectedExposure exceeds '
         '${PosInvariants.offlineMaxCumulativeExposureMinor}.',
       );
     }
@@ -610,7 +609,7 @@ class WalDao implements WalRepositoryPort {
             orderId: Value<String?>(event.orderId),
             paymentLegId: Value<String?>(event.paymentLegId),
             gatewayRef: event.gatewayRef,
-            amountMinor: event.amountMinor,
+            amountMinor: event.amountMinor.minor,
             latencyDeltaMs: Value<int?>(event.latencyDeltaMs),
             status: event.status,
             reasonCode: Value<StructuredReasonCode?>(event.reasonCode),
@@ -650,16 +649,16 @@ class WalDao implements WalRepositoryPort {
             id: reconciliation.id,
             shiftId: reconciliation.shiftId,
             batchNumber: reconciliation.batchNumber,
-            cardWalTotalMinor: reconciliation.cardWalTotalMinor,
-            cardEdcTotalMinor: reconciliation.cardEdcTotalMinor,
-            cardAcquirerTotalMinor: reconciliation.cardAcquirerTotalMinor,
-            cardVarianceMinor: reconciliation.cardVarianceMinor,
-            qrisWalletWalTotalMinor: reconciliation.qrisWalletWalTotalMinor,
-            qrisWalletAcquirerTotalMinor: reconciliation.qrisWalletAcquirerTotalMinor,
-            qrisWalletVarianceMinor: reconciliation.qrisWalletVarianceMinor,
-            expectedCashMinor: reconciliation.expectedCashMinor,
-            countedCashMinor: reconciliation.countedCashMinor,
-            cashVarianceMinor: reconciliation.cashVarianceMinor,
+            cardWalTotalMinor: reconciliation.cardWalTotalMinor.minor,
+            cardEdcTotalMinor: reconciliation.cardEdcTotalMinor.minor,
+            cardAcquirerTotalMinor: reconciliation.cardAcquirerTotalMinor.minor,
+            cardVarianceMinor: reconciliation.cardVarianceMinor.minor,
+            qrisWalletWalTotalMinor: reconciliation.qrisWalletWalTotalMinor.minor,
+            qrisWalletAcquirerTotalMinor: reconciliation.qrisWalletAcquirerTotalMinor.minor,
+            qrisWalletVarianceMinor: reconciliation.qrisWalletVarianceMinor.minor,
+            expectedCashMinor: reconciliation.expectedCashMinor.minor,
+            countedCashMinor: reconciliation.countedCashMinor.minor,
+            cashVarianceMinor: reconciliation.cashVarianceMinor.minor,
             overrideReasonCode: Value<StructuredReasonCode?>(reconciliation.overrideReasonCode),
             approvedBySupervisorId: Value<String?>(reconciliation.approvedBySupervisorId),
             auditPackHash: reconciliation.auditPackHash,
@@ -684,16 +683,16 @@ class WalDao implements WalRepositoryPort {
       id: row.id,
       shiftId: row.shiftId,
       batchNumber: row.batchNumber,
-      cardWalTotalMinor: row.cardWalTotalMinor,
-      cardEdcTotalMinor: row.cardEdcTotalMinor,
-      cardAcquirerTotalMinor: row.cardAcquirerTotalMinor,
-      cardVarianceMinor: row.cardVarianceMinor,
-      qrisWalletWalTotalMinor: row.qrisWalletWalTotalMinor,
-      qrisWalletAcquirerTotalMinor: row.qrisWalletAcquirerTotalMinor,
-      qrisWalletVarianceMinor: row.qrisWalletVarianceMinor,
-      expectedCashMinor: row.expectedCashMinor,
-      countedCashMinor: row.countedCashMinor,
-      cashVarianceMinor: row.cashVarianceMinor,
+      cardWalTotalMinor: Money(row.cardWalTotalMinor),
+      cardEdcTotalMinor: Money(row.cardEdcTotalMinor),
+      cardAcquirerTotalMinor: Money(row.cardAcquirerTotalMinor),
+      cardVarianceMinor: Money(row.cardVarianceMinor),
+      qrisWalletWalTotalMinor: Money(row.qrisWalletWalTotalMinor),
+      qrisWalletAcquirerTotalMinor: Money(row.qrisWalletAcquirerTotalMinor),
+      qrisWalletVarianceMinor: Money(row.qrisWalletVarianceMinor),
+      expectedCashMinor: Money(row.expectedCashMinor),
+      countedCashMinor: Money(row.countedCashMinor),
+      cashVarianceMinor: Money(row.cashVarianceMinor),
       overrideReasonCode: row.overrideReasonCode,
       approvedBySupervisorId: row.approvedBySupervisorId,
       auditPackHash: row.auditPackHash,
@@ -714,9 +713,9 @@ class WalDao implements WalRepositoryPort {
             legIndex: leg.legIndex,
             idempotencyKey: leg.idempotencyKey,
             tenderType: leg.tenderType,
-            amountMinor: leg.amountMinor,
-            cashTenderedMinor: Value<int?>(leg.cashTenderedMinor),
-            cashChangeMinor: Value<int?>(leg.cashChangeMinor),
+            amountMinor: leg.amountMinor.minor,
+            cashTenderedMinor: Value<int?>(leg.cashTenderedMinor?.minor),
+            cashChangeMinor: Value<int?>(leg.cashChangeMinor?.minor),
             fsmState: leg.fsmState,
             fsmRank: leg.fsmRank,
             serverEventSeq: Value<int>(leg.serverEventSeq),
@@ -744,8 +743,8 @@ class WalDao implements WalRepositoryPort {
             orderId: entry.orderId,
             paymentLegId: entry.paymentLegId,
             accountCode: entry.accountCode,
-            debitMinor: entry.debitMinor,
-            creditMinor: entry.creditMinor,
+            debitMinor: entry.debitMinor.minor,
+            creditMinor: entry.creditMinor.minor,
             entryType: entry.entryType,
             entryHash: entry.entryHash,
             createdAtServerMs: entry.createdAtServerMs,
@@ -757,8 +756,8 @@ class WalDao implements WalRepositoryPort {
     if (entries.isEmpty) {
       throw const UnbalancedLedgerBatchException('Ledger batch must not be empty.');
     }
-    var totalDebit = 0;
-    var totalCredit = 0;
+    var totalDebit = Money.zero;
+    var totalCredit = Money.zero;
     for (final entry in entries) {
       totalDebit += entry.debitMinor;
       totalCredit += entry.creditMinor;
@@ -776,7 +775,7 @@ class WalDao implements WalRepositoryPort {
       batchStatus: row.batchStatus,
       ownerOperatorId: row.ownerOperatorId,
       activeOperatorId: row.activeOperatorId,
-      openingFloatMinor: row.openingFloatMinor,
+      openingFloatMinor: Money(row.openingFloatMinor),
       status: row.status,
       openedAtServerMs: row.openedAtServerMs,
       openedAtMonotonicMs: row.openedAtMonotonicMs,
@@ -791,15 +790,15 @@ class WalDao implements WalRepositoryPort {
       shiftId: row.shiftId,
       operatorId: row.operatorId,
       note: row.note,
-      subtotalMinor: row.subtotalMinor,
+      subtotalMinor: Money(row.subtotalMinor),
       discountMode: row.discountMode,
-      discountMinor: row.discountMinor,
-      netTaxableMinor: row.netTaxableMinor,
-      taxMinor: row.taxMinor,
-      cashRoundingMinor: row.cashRoundingMinor,
-      mdrMinor: row.mdrMinor,
-      totalMinor: row.totalMinor,
-      refundableRemainingMinor: row.refundableRemainingMinor,
+      discountMinor: Money(row.discountMinor),
+      netTaxableMinor: Money(row.netTaxableMinor),
+      taxMinor: Money(row.taxMinor),
+      cashRoundingMinor: Money(row.cashRoundingMinor),
+      mdrMinor: Money(row.mdrMinor),
+      totalMinor: Money(row.totalMinor),
+      refundableRemainingMinor: Money(row.refundableRemainingMinor),
       status: row.status,
       version: row.version,
       createdAtServerMs: row.createdAtServerMs,
@@ -814,9 +813,9 @@ class WalDao implements WalRepositoryPort {
       legIndex: row.legIndex,
       idempotencyKey: row.idempotencyKey,
       tenderType: row.tenderType,
-      amountMinor: row.amountMinor,
-      cashTenderedMinor: row.cashTenderedMinor,
-      cashChangeMinor: row.cashChangeMinor,
+      amountMinor: Money(row.amountMinor),
+      cashTenderedMinor: row.cashTenderedMinor == null ? null : Money(row.cashTenderedMinor!),
+      cashChangeMinor: row.cashChangeMinor == null ? null : Money(row.cashChangeMinor!),
       fsmState: row.fsmState,
       fsmRank: row.fsmRank,
       serverEventSeq: row.serverEventSeq,
@@ -840,8 +839,8 @@ class WalDao implements WalRepositoryPort {
       orderId: row.orderId,
       paymentLegId: row.paymentLegId,
       accountCode: row.accountCode,
-      debitMinor: row.debitMinor,
-      creditMinor: row.creditMinor,
+      debitMinor: Money(row.debitMinor),
+      creditMinor: Money(row.creditMinor),
       entryType: row.entryType,
       entryHash: row.entryHash,
       createdAtServerMs: row.createdAtServerMs,
@@ -869,7 +868,7 @@ class WalDao implements WalRepositoryPort {
       orderId: row.orderId,
       paymentLegId: row.paymentLegId,
       gatewayRef: row.gatewayRef,
-      amountMinor: row.amountMinor,
+      amountMinor: Money(row.amountMinor),
       latencyDeltaMs: row.latencyDeltaMs,
       status: row.status,
       reasonCode: row.reasonCode,

@@ -5,6 +5,7 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/ledger_hash_chain.dart';
 import 'package:pos/domain/ledger/ledger_journal_lines.dart';
 import 'package:pos/domain/ledger/ledger_journal_models.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 final class LedgerJournalEngine {
   const LedgerJournalEngine({LedgerEntryIdFactory? idFactory})
@@ -21,9 +22,9 @@ final class LedgerJournalEngine {
   static AccountCode assetAccountForTender(TenderType tenderType) =>
       LedgerHashChain.assetAccountForTender(tenderType);
 
-  static List<int> allocateProRataTax({
-    required int totalTaxMinor,
-    required List<int> legAmountsMinor,
+  static List<Money> allocateProRataTax({
+    required Money totalTaxMinor,
+    required List<Money> legAmountsMinor,
   }) => LedgerHashChain.allocateProRataTax(
     totalTaxMinor: totalTaxMinor,
     legAmountsMinor: legAmountsMinor,
@@ -36,8 +37,8 @@ final class LedgerJournalEngine {
     required String orderId,
     required String paymentLegId,
     required AccountCode accountCode,
-    required int debitMinor,
-    required int creditMinor,
+    required Money debitMinor,
+    required Money creditMinor,
     required LedgerEntryType entryType,
     required int createdAtServerMs,
   }) => LedgerHashChain.computeEntryHash(
@@ -68,7 +69,7 @@ final class LedgerJournalEngine {
     required String orderId,
     required String paymentLegId,
     required TenderType tenderType,
-    required int amountMinor,
+    required Money amountMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) => _commit(
@@ -84,7 +85,7 @@ final class LedgerJournalEngine {
     required String journalBatchId,
     required String orderId,
     required String paymentLegId,
-    required int taxMinor,
+    required Money taxMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) {
@@ -106,7 +107,7 @@ final class LedgerJournalEngine {
     required String journalBatchId,
     required String orderId,
     required String paymentLegId,
-    required int mdrMinor,
+    required Money mdrMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) {
@@ -128,7 +129,7 @@ final class LedgerJournalEngine {
     required String journalBatchId,
     required String orderId,
     required String paymentLegId,
-    required int cashRoundingMinor,
+    required Money cashRoundingMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) {
@@ -150,7 +151,7 @@ final class LedgerJournalEngine {
     required String journalBatchId,
     required String orderId,
     required String paymentLegId,
-    required int amountMinor,
+    required Money amountMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) => _commit(
@@ -166,7 +167,7 @@ final class LedgerJournalEngine {
     required String journalBatchId,
     required String orderId,
     required String paymentLegId,
-    required int amountMinor,
+    required Money amountMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) => _commit(
@@ -182,7 +183,7 @@ final class LedgerJournalEngine {
     required String journalBatchId,
     required String orderId,
     required String paymentLegId,
-    required int amountMinor,
+    required Money amountMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) => _commit(
@@ -222,8 +223,8 @@ final class LedgerJournalEngine {
     required String orderId,
     required String paymentLegId,
     required TenderType tenderType,
-    required int refundAmountMinor,
-    required int taxAdjustmentMinor,
+    required Money refundAmountMinor,
+    required Money taxAdjustmentMinor,
     required String previousHash,
     required int createdAtServerMs,
   }) => _commit(
@@ -244,12 +245,12 @@ final class LedgerJournalEngine {
     required String orderId,
     required String paymentLegId,
     required TenderType tenderType,
-    required int captureAmountMinor,
+    required Money captureAmountMinor,
     required String previousHash,
     required int createdAtServerMs,
-    int taxMinor = 0,
-    int mdrMinor = 0,
-    int cashRoundingMinor = 0,
+    Money taxMinor = Money.zero,
+    Money mdrMinor = Money.zero,
+    Money cashRoundingMinor = Money.zero,
   }) => _commit(
     journalBatchId: journalBatchId,
     orderId: orderId,

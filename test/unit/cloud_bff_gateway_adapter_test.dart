@@ -8,6 +8,7 @@ import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 
 final class _MockHttpClientAdapter implements HttpClientAdapter {
@@ -77,7 +78,7 @@ void main() {
             paymentLegId: 'leg-1',
             idempotencyKey: '01941234-5678-7abc-8def-0123456789ab',
             tenderType: TenderType.qris,
-            amountMinor: 125000,
+            amountMinor: Money(125000),
             maskedCardHash: 'sha256:abc',
           ),
         );
@@ -119,7 +120,7 @@ void main() {
           paymentLegId: 'leg-2',
           idempotencyKey: '   ',
           tenderType: TenderType.edcCard,
-          amountMinor: 50000,
+          amountMinor: Money(50000),
         ),
       );
 
@@ -185,14 +186,14 @@ void main() {
           (await adapter.refundPayment(
             idempotencyKey: 'k5',
             gatewayIntentId: 'pi_1',
-            amountMinor: 25000,
+            amountMinor: const Money(25000),
             reasonCode: 'ITEM_RETURN',
           )).state,
           PaymentLegState.settled,
         );
         final summary = await adapter.fetchClearingSummary('BATCH-01');
-        expect(summary.cardTotalMinor, 300000);
-        expect(summary.qrisWalletTotalMinor, 150000);
+        expect(summary.cardTotalMinor, const Money(300000));
+        expect(summary.qrisWalletTotalMinor, const Money(150000));
       },
     );
 

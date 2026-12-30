@@ -29,7 +29,7 @@ final class CheckoutSagaState extends Equatable {
 
   int get paidTotalMinor => legs
       .where((leg) => leg.fsmState == PaymentLegState.paid)
-      .fold<int>(0, (sum, leg) => sum + leg.amountMinor);
+      .fold<int>(0, (sum, leg) => sum + leg.amountMinor.minor);
 
   bool get isFullyPaid {
     final currentOrder = order;
@@ -37,7 +37,7 @@ final class CheckoutSagaState extends Equatable {
       return false;
     }
     return legs.every((leg) => leg.fsmState == PaymentLegState.paid) &&
-        paidTotalMinor == currentOrder.totalMinor;
+        paidTotalMinor == currentOrder.totalMinor.minor;
   }
 
   CheckoutSagaState copyWith({

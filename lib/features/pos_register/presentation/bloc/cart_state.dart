@@ -5,17 +5,18 @@ import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 const OrderPricingBreakdown kEmptyCartPricing = OrderPricingBreakdown(
-  subtotalMinor: 0,
+  subtotalMinor: Money.zero,
   discountMode: DiscountMode.none,
-  discountMinor: 0,
-  netTaxableMinor: 0,
-  taxMinor: 0,
-  preRoundingTotalMinor: 0,
-  cashRoundingMinor: 0,
-  totalMinor: 0,
-  mdrMinor: 0,
+  discountMinor: Money.zero,
+  netTaxableMinor: Money.zero,
+  taxMinor: Money.zero,
+  preRoundingTotalMinor: Money.zero,
+  cashRoundingMinor: Money.zero,
+  totalMinor: Money.zero,
+  mdrMinor: Money.zero,
   hasCashTender: false,
 );
 
@@ -97,14 +98,14 @@ final class CartState extends Equatable {
 
   bool get isEmpty => items.isEmpty;
   int get totalQuantity => items.fold<int>(0, (sum, item) => sum + item.quantity);
-  int get subtotalMinor => pricing.subtotalMinor;
-  int get discountMinor => pricing.discountMinor;
-  int get netTaxableMinor => pricing.netTaxableMinor;
-  int get taxMinor => pricing.taxMinor;
-  int get depositPaidMinor => pricing.depositPaidMinor;
-  int get cashRoundingMinor => pricing.cashRoundingMinor;
-  int get mdrMinor => pricing.mdrMinor;
-  int get totalMinor => pricing.totalMinor;
+  int get subtotalMinor => pricing.subtotalMinor.minor;
+  int get discountMinor => pricing.discountMinor.minor;
+  int get netTaxableMinor => pricing.netTaxableMinor.minor;
+  int get taxMinor => pricing.taxMinor.minor;
+  int get depositPaidMinor => pricing.depositPaidMinor.minor;
+  int get cashRoundingMinor => pricing.cashRoundingMinor.minor;
+  int get mdrMinor => pricing.mdrMinor.minor;
+  int get totalMinor => pricing.totalMinor.minor;
 
   CartState copyWith({
     List<CartLineItem>? items,

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class ExceptionEvent extends Equatable {
   const ExceptionEvent({
@@ -27,7 +28,7 @@ class ExceptionEvent extends Equatable {
       orderId: json['orderId'] as String?,
       paymentLegId: json['paymentLegId'] as String?,
       gatewayRef: _req<String>(json, 'gatewayRef'),
-      amountMinor: _req<int>(json, 'amountMinor'),
+      amountMinor: Money(_req<int>(json, 'amountMinor')),
       latencyDeltaMs: json['latencyDeltaMs'] as int?,
       status: ExceptionStatus.fromWireValue(_req<String>(json, 'status')),
       reasonCode: rawReason == null ? null : StructuredReasonCode.fromWireValue(rawReason),
@@ -42,7 +43,7 @@ class ExceptionEvent extends Equatable {
   final String? orderId;
   final String? paymentLegId;
   final String gatewayRef;
-  final int amountMinor;
+  final Money amountMinor;
   final int? latencyDeltaMs;
   final ExceptionStatus status;
   final StructuredReasonCode? reasonCode;
@@ -56,7 +57,7 @@ class ExceptionEvent extends Equatable {
     String? orderId,
     String? paymentLegId,
     String? gatewayRef,
-    int? amountMinor,
+    Money? amountMinor,
     int? latencyDeltaMs,
     ExceptionStatus? status,
     StructuredReasonCode? reasonCode,
@@ -87,7 +88,7 @@ class ExceptionEvent extends Equatable {
       'orderId': orderId,
       'paymentLegId': paymentLegId,
       'gatewayRef': gatewayRef,
-      'amountMinor': amountMinor,
+      'amountMinor': amountMinor.minor,
       'latencyDeltaMs': latencyDeltaMs,
       'status': status.wireValue,
       'reasonCode': reasonCode?.wireValue,

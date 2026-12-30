@@ -77,7 +77,7 @@ class SagaStepper extends StatelessWidget {
             ),
             const SizedBox(width: Spacing.xs),
             CurrencyText(
-              amountMinor: leg.amountMinor,
+              amountMinor: leg.amountMinor.minor,
               style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
             ),
           ],

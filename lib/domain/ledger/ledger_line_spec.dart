@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
 final class LedgerLineSpec extends Equatable {
@@ -16,14 +17,14 @@ final class LedgerLineSpec extends Equatable {
 
   const LedgerLineSpec.debit({
     required AccountCode accountCode,
-    required int amountMinor,
+    required Money amountMinor,
     required LedgerEntryType entryType,
     String? orderId,
     String? paymentLegId,
   }) : this(
          accountCode: accountCode,
          debitMinor: amountMinor,
-         creditMinor: 0,
+         creditMinor: Money.zero,
          entryType: entryType,
          orderId: orderId,
          paymentLegId: paymentLegId,
@@ -31,13 +32,13 @@ final class LedgerLineSpec extends Equatable {
 
   const LedgerLineSpec.credit({
     required AccountCode accountCode,
-    required int amountMinor,
+    required Money amountMinor,
     required LedgerEntryType entryType,
     String? orderId,
     String? paymentLegId,
   }) : this(
          accountCode: accountCode,
-         debitMinor: 0,
+         debitMinor: Money.zero,
          creditMinor: amountMinor,
          entryType: entryType,
          orderId: orderId,
@@ -45,8 +46,8 @@ final class LedgerLineSpec extends Equatable {
        );
 
   final AccountCode accountCode;
-  final int debitMinor;
-  final int creditMinor;
+  final Money debitMinor;
+  final Money creditMinor;
   final LedgerEntryType entryType;
   final String? orderId;
   final String? paymentLegId;

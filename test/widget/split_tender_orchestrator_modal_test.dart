@@ -22,6 +22,7 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
@@ -96,8 +97,11 @@ final class _FakeWal implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
   @override
@@ -124,15 +128,15 @@ final class _FakeWal implements WalRepositoryPort {
 CheckoutCartSnapshot _sampleSnapshot() {
   return const CheckoutCartSnapshot(
     pricing: OrderPricingBreakdown(
-      subtotalMinor: 100000,
+      subtotalMinor: Money(100000),
       discountMode: DiscountMode.none,
-      discountMinor: 0,
-      netTaxableMinor: 100000,
-      taxMinor: 11000,
-      preRoundingTotalMinor: 111000,
-      cashRoundingMinor: 0,
-      totalMinor: 111000,
-      mdrMinor: 0,
+      discountMinor: Money.zero,
+      netTaxableMinor: Money(100000),
+      taxMinor: Money(11000),
+      preRoundingTotalMinor: Money(111000),
+      cashRoundingMinor: Money.zero,
+      totalMinor: Money(111000),
+      mdrMinor: Money.zero,
       hasCashTender: false,
     ),
   );

@@ -15,6 +15,7 @@ import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
@@ -74,9 +75,9 @@ final class _FakeBookingPort implements BookingPort {
     'BK-7F4K-9M2P': const Booking(
       bookingCode: 'BK-7F4K-9M2P',
       guestName: 'Raka Pratama',
-      totalAmountMinor: 3000000,
-      paidAmountMinor: 1500000,
-      remainingBalanceMinor: 1500000,
+      totalAmountMinor: Money(3000000),
+      paidAmountMinor: Money(1500000),
+      remainingBalanceMinor: Money(1500000),
       status: BookingStatus.depositPaid,
       scheduledTimeLabel: '21:00 WITA',
       notes: 'Deposit paid online',
@@ -84,27 +85,27 @@ final class _FakeBookingPort implements BookingPort {
     'BK-3R8N-5W6Q': const Booking(
       bookingCode: 'BK-3R8N-5W6Q',
       guestName: 'Nadia Putri',
-      totalAmountMinor: 2000000,
-      paidAmountMinor: 0,
-      remainingBalanceMinor: 2000000,
+      totalAmountMinor: Money(2000000),
+      paidAmountMinor: Money.zero,
+      remainingBalanceMinor: Money(2000000),
       status: BookingStatus.pendingPayment,
       scheduledTimeLabel: '19:30 WITA',
     ),
     'BK-9D2V-4H7T': const Booking(
       bookingCode: 'BK-9D2V-4H7T',
       guestName: 'Kevin Wijaya',
-      totalAmountMinor: 0,
-      paidAmountMinor: 0,
-      remainingBalanceMinor: 0,
+      totalAmountMinor: Money.zero,
+      paidAmountMinor: Money.zero,
+      remainingBalanceMinor: Money.zero,
       status: BookingStatus.paid,
       scheduledTimeLabel: '22:00 WITA',
     ),
     'BK-6X5L-8C3J': const Booking(
       bookingCode: 'BK-6X5L-8C3J',
       guestName: 'Sinta Dewi',
-      totalAmountMinor: 2500000,
-      paidAmountMinor: 2500000,
-      remainingBalanceMinor: 0,
+      totalAmountMinor: Money(2500000),
+      paidAmountMinor: Money(2500000),
+      remainingBalanceMinor: Money.zero,
       status: BookingStatus.checkedIn,
       scheduledTimeLabel: '20:00 WITA',
     ),
@@ -161,7 +162,7 @@ final class _FakeBookingPort implements BookingPort {
     final updated = existing.copyWith(
       status: BookingStatus.checkedIn,
       paidAmountMinor: existing.totalAmountMinor,
-      remainingBalanceMinor: 0,
+      remainingBalanceMinor: Money.zero,
     );
     _bookings[normalized] = updated;
     return Ok<Booking>(updated);
@@ -399,21 +400,21 @@ void main() {
       const booking = Booking(
         bookingCode: 'BK-7F4K-9M2P',
         guestName: 'Raka Pratama',
-        totalAmountMinor: 3000000,
-        paidAmountMinor: 1500000,
-        remainingBalanceMinor: 1500000,
+        totalAmountMinor: Money(3000000),
+        paidAmountMinor: Money(1500000),
+        remainingBalanceMinor: Money(1500000),
         status: BookingStatus.depositPaid,
         items: <BookingLineItem>[
           BookingLineItem(
             sku: 'PKG-VIP-TBL',
             name: 'VIP Table Package',
-            unitPriceMinor: 2500000,
+            unitPriceMinor: Money(2500000),
             quantity: 1,
           ),
           BookingLineItem(
             sku: 'PKG-WELCOME',
             name: 'Welcome Drink Set',
-            unitPriceMinor: 250000,
+            unitPriceMinor: Money(250000),
             quantity: 2,
           ),
         ],
@@ -459,9 +460,9 @@ void main() {
       const booking = Booking(
         bookingCode: 'BK-7F4K-9M2P',
         guestName: 'Raka Pratama',
-        totalAmountMinor: 3000000,
-        paidAmountMinor: 1500000,
-        remainingBalanceMinor: 1500000,
+        totalAmountMinor: Money(3000000),
+        paidAmountMinor: Money(1500000),
+        remainingBalanceMinor: Money(1500000),
         status: BookingStatus.depositPaid,
         notes: 'Deposit paid online',
       );
@@ -645,9 +646,9 @@ void main() {
       const booking = Booking(
         bookingCode: 'BK-9D2V-4H7T',
         guestName: 'Kevin Wijaya',
-        totalAmountMinor: 0,
-        paidAmountMinor: 0,
-        remainingBalanceMinor: 0,
+        totalAmountMinor: Money.zero,
+        paidAmountMinor: Money.zero,
+        remainingBalanceMinor: Money.zero,
         status: BookingStatus.checkedIn,
         scheduledTimeLabel: '22:00 WITA',
         notes: 'Front desk check-in',

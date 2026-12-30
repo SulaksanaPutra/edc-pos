@@ -27,6 +27,7 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
@@ -104,15 +105,15 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
 CartState _cartWithTotal(int totalMinor) {
   return CartState(
     pricing: OrderPricingBreakdown(
-      subtotalMinor: totalMinor,
+      subtotalMinor: Money(totalMinor),
       discountMode: DiscountMode.none,
-      discountMinor: 0,
-      netTaxableMinor: totalMinor,
-      taxMinor: 0,
-      preRoundingTotalMinor: totalMinor,
-      cashRoundingMinor: 0,
-      totalMinor: totalMinor,
-      mdrMinor: 0,
+      discountMinor: Money.zero,
+      netTaxableMinor: Money(totalMinor),
+      taxMinor: Money.zero,
+      preRoundingTotalMinor: Money(totalMinor),
+      cashRoundingMinor: Money.zero,
+      totalMinor: Money(totalMinor),
+      mdrMinor: Money.zero,
       hasCashTender: false,
     ),
   );
@@ -176,7 +177,7 @@ void main() {
       batchStatus: BatchStatus.open,
       ownerOperatorId: operator.id,
       activeOperatorId: operator.id,
-      openingFloatMinor: 1000000,
+      openingFloatMinor: const Money(1000000),
       status: ShiftStatus.open,
       openedAtServerMs: clock.serverSyncedMs,
       openedAtMonotonicMs: clock.monotonicMs,

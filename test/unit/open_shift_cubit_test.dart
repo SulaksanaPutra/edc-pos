@@ -10,6 +10,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -29,7 +30,7 @@ void main() {
     storeName: 'Dummy Store',
     branchCode: '104',
     registerLabel: 'Reg 01',
-    defaultFloatMinor: 1500000,
+    defaultFloatMinor: Money(1500000),
   );
   final cashier = Operator(
     id: 'op-cashier-01',
@@ -55,7 +56,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: 1500000,
+        openingFloatMinor: Money(1500000),
         status: ShiftStatus.open,
         openedAtServerMs: 0,
         openedAtMonotonicMs: 0,
@@ -114,7 +115,7 @@ void main() {
     await pumpEventQueue();
 
     expect(opened?.status, ShiftStatus.open);
-    expect(bloc.state.committedShift?.openingFloatMinor, 1500000);
+    expect(bloc.state.committedShift?.openingFloatMinor, const Money(1500000));
     verify(() => wal.saveShiftSession(any())).called(1);
   });
 
@@ -152,7 +153,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: 1500000,
+        openingFloatMinor: Money(1500000),
         status: ShiftStatus.open,
         openedAtServerMs: 1,
         openedAtMonotonicMs: 1,
@@ -181,7 +182,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'guest',
         activeOperatorId: 'guest',
-        openingFloatMinor: 0,
+        openingFloatMinor: Money.zero,
         status: ShiftStatus.open,
         openedAtServerMs: 1,
         openedAtMonotonicMs: 1,
@@ -248,16 +249,16 @@ void main() {
         id: 'eod-prev',
         shiftId: 'shift-prev',
         batchNumber: 1,
-        cardWalTotalMinor: 0,
-        cardEdcTotalMinor: 0,
-        cardAcquirerTotalMinor: 0,
-        cardVarianceMinor: 0,
-        qrisWalletWalTotalMinor: 0,
-        qrisWalletAcquirerTotalMinor: 0,
-        qrisWalletVarianceMinor: 0,
-        expectedCashMinor: 1200000,
-        countedCashMinor: 1250000,
-        cashVarianceMinor: 50000,
+        cardWalTotalMinor: Money.zero,
+        cardEdcTotalMinor: Money.zero,
+        cardAcquirerTotalMinor: Money.zero,
+        cardVarianceMinor: Money.zero,
+        qrisWalletWalTotalMinor: Money.zero,
+        qrisWalletAcquirerTotalMinor: Money.zero,
+        qrisWalletVarianceMinor: Money.zero,
+        expectedCashMinor: Money(1200000),
+        countedCashMinor: Money(1250000),
+        cashVarianceMinor: Money(50000),
         auditPackHash: 'hash-prev',
         closedAtServerMs: 1735000000000,
       ),

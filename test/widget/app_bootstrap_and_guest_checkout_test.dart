@@ -16,6 +16,7 @@ import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
@@ -76,7 +77,7 @@ class _ControlledMasterDataSync implements MasterDataSyncPort {
     storeName: 'Test Store',
     branchCode: 'JKT',
     registerLabel: 'Self-Checkout',
-    defaultFloatMinor: 0,
+    defaultFloatMinor: Money.zero,
   );
 
   @override

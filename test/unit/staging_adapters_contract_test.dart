@@ -7,6 +7,7 @@ import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 
@@ -21,7 +22,7 @@ void main() {
         orderId: 'ord-1',
         paymentLegId: 'leg-1',
         tenderType: TenderType.edcCard,
-        amountMinor: 50000,
+        amountMinor: Money(50000),
       );
 
       final first = await gateway.authorize(req);
@@ -31,11 +32,11 @@ void main() {
       expect(gateway.duplicateRetryCount, 1);
 
       final summary = await gateway.fetchClearingSummary('BATCH-SIM-001');
-      expect(summary.cardTotalMinor, 50000);
+      expect(summary.cardTotalMinor, const Money(50000));
 
       registry.arm(ChaosFaultId.eodBatchCountMismatch);
       final mismatched = await gateway.fetchClearingSummary('BATCH-SIM-001');
-      expect(mismatched.cardTotalMinor, 51000);
+      expect(mismatched.cardTotalMinor, const Money(51000));
 
       await gateway.dispose();
       await registry.dispose();
@@ -52,7 +53,7 @@ void main() {
           orderId: 'ord-2',
           paymentLegId: 'leg-1',
           tenderType: TenderType.edcCard,
-          amountMinor: 25000,
+          amountMinor: Money(25000),
         ),
       );
       expect(timedOut.state, PaymentLegState.unknownTimeout);
@@ -66,7 +67,7 @@ void main() {
           orderId: 'ord-3',
           paymentLegId: 'leg-1',
           tenderType: TenderType.qris,
-          amountMinor: 32000,
+          amountMinor: Money(32000),
         ),
       );
       expect(pendingQr.state, PaymentLegState.inFlight);

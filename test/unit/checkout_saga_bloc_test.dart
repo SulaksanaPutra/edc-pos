@@ -19,6 +19,7 @@ import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_event.dart';
@@ -106,8 +107,11 @@ final class _InMemoryWal implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
   @override
@@ -167,7 +171,7 @@ final class _FakeGateway implements PaymentGatewayPort {
   Future<GatewayPaymentResult> refundPayment({
     required String idempotencyKey,
     required String gatewayIntentId,
-    required int amountMinor,
+    required Money amountMinor,
     required String reasonCode,
   }) => throw UnimplementedError();
   @override
@@ -185,7 +189,7 @@ final class _FakeGateway implements PaymentGatewayPort {
 
 final class _FakeEdc implements EdcDriverPort {
   @override
-  Stream<EdcFrame> startSale({required String idempotencyKey, required int amountMinor}) async* {
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) async* {
     yield const EdcFrame(phase: EdcTerminalPhase.authorizing, sanitizedMessage: 'Authorizing');
     yield const EdcFrame(
       phase: EdcTerminalPhase.approved,
@@ -213,15 +217,15 @@ void main() {
       receiptNumber: 'INV-001',
       shiftId: 'shift-1',
       operatorId: 'op-1',
-      subtotalMinor: 100000,
+      subtotalMinor: Money(100000),
       discountMode: DiscountMode.none,
-      discountMinor: 0,
-      netTaxableMinor: 100000,
-      taxMinor: 11000,
-      cashRoundingMinor: 25,
-      mdrMinor: 0,
-      totalMinor: 111025,
-      refundableRemainingMinor: 111025,
+      discountMinor: Money.zero,
+      netTaxableMinor: Money(100000),
+      taxMinor: Money(11000),
+      cashRoundingMinor: Money(25),
+      mdrMinor: Money.zero,
+      totalMinor: Money(111025),
+      refundableRemainingMinor: Money(111025),
       status: OrderStatus.locked,
       version: 1,
       createdAtServerMs: 1735000000000,
@@ -233,7 +237,7 @@ void main() {
       legIndex: 0,
       idempotencyKey: 'idem-cash-1',
       tenderType: TenderType.cash,
-      amountMinor: 111025,
+      amountMinor: Money(111025),
       fsmState: PaymentLegState.initiated,
       fsmRank: 0,
       serverEventSeq: 0,
@@ -278,15 +282,15 @@ void main() {
         receiptNumber: 'INV-002',
         shiftId: 'shift-1',
         operatorId: 'op-1',
-        subtotalMinor: 100000,
+        subtotalMinor: Money(100000),
         discountMode: DiscountMode.none,
-        discountMinor: 0,
-        netTaxableMinor: 100000,
-        taxMinor: 11000,
-        cashRoundingMinor: 0,
-        mdrMinor: 700,
-        totalMinor: 111000,
-        refundableRemainingMinor: 111000,
+        discountMinor: Money.zero,
+        netTaxableMinor: Money(100000),
+        taxMinor: Money(11000),
+        cashRoundingMinor: Money.zero,
+        mdrMinor: Money(700),
+        totalMinor: Money(111000),
+        refundableRemainingMinor: Money(111000),
         status: OrderStatus.locked,
         version: 1,
         createdAtServerMs: 1735000000000,
@@ -298,7 +302,7 @@ void main() {
         legIndex: 0,
         idempotencyKey: 'idem-qris-1',
         tenderType: TenderType.qris,
-        amountMinor: 51000,
+        amountMinor: Money(51000),
         fsmState: PaymentLegState.initiated,
         fsmRank: 0,
         serverEventSeq: 0,
@@ -311,7 +315,7 @@ void main() {
         legIndex: 1,
         idempotencyKey: 'idem-card-2',
         tenderType: TenderType.edcCard,
-        amountMinor: 60000,
+        amountMinor: Money(60000),
         fsmState: PaymentLegState.initiated,
         fsmRank: 0,
         serverEventSeq: 0,

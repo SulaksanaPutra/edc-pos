@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class LedgerEntry extends Equatable {
   const LedgerEntry({
@@ -23,8 +24,8 @@ class LedgerEntry extends Equatable {
       orderId: _req<String>(json, 'orderId'),
       paymentLegId: _req<String>(json, 'paymentLegId'),
       accountCode: AccountCode.fromCode(_req<String>(json, 'accountCode')),
-      debitMinor: _req<int>(json, 'debitMinor'),
-      creditMinor: _req<int>(json, 'creditMinor'),
+      debitMinor: Money(_req<int>(json, 'debitMinor')),
+      creditMinor: Money(_req<int>(json, 'creditMinor')),
       entryType: LedgerEntryType.fromWireValue(_req<String>(json, 'entryType')),
       entryHash: _req<String>(json, 'entryHash'),
       createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
@@ -36,8 +37,8 @@ class LedgerEntry extends Equatable {
   final String orderId;
   final String paymentLegId;
   final AccountCode accountCode;
-  final int debitMinor;
-  final int creditMinor;
+  final Money debitMinor;
+  final Money creditMinor;
   final LedgerEntryType entryType;
   final String entryHash;
   final int createdAtServerMs;
@@ -48,8 +49,8 @@ class LedgerEntry extends Equatable {
     String? orderId,
     String? paymentLegId,
     AccountCode? accountCode,
-    int? debitMinor,
-    int? creditMinor,
+    Money? debitMinor,
+    Money? creditMinor,
     LedgerEntryType? entryType,
     String? entryHash,
     int? createdAtServerMs,
@@ -75,8 +76,8 @@ class LedgerEntry extends Equatable {
       'orderId': orderId,
       'paymentLegId': paymentLegId,
       'accountCode': accountCode.code,
-      'debitMinor': debitMinor,
-      'creditMinor': creditMinor,
+      'debitMinor': debitMinor.minor,
+      'creditMinor': creditMinor.minor,
       'entryType': entryType.wireValue,
       'entryHash': entryHash,
       'createdAtServerMs': createdAtServerMs,

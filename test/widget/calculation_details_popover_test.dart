@@ -10,6 +10,7 @@ import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
@@ -79,7 +80,7 @@ void main() {
                     name: 'Espresso',
                     categoryId: 'cat-bev',
                     categoryName: 'Beverages',
-                    unitPriceMinor: 100000,
+                    unitPriceMinor: Money(100000),
                   ),
                 ),
               )
@@ -159,7 +160,7 @@ void main() {
               name: 'Espresso',
               categoryId: 'cat-bev',
               categoryName: 'Beverages',
-              unitPriceMinor: 100000,
+              unitPriceMinor: Money(100000),
             ),
           ),
         );

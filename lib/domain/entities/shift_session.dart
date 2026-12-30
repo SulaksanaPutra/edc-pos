@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class ShiftSession extends Equatable {
   const ShiftSession({
@@ -25,7 +26,7 @@ class ShiftSession extends Equatable {
       batchStatus: BatchStatus.fromWireValue(_req<String>(json, 'batchStatus')),
       ownerOperatorId: _req<String>(json, 'ownerOperatorId'),
       activeOperatorId: _req<String>(json, 'activeOperatorId'),
-      openingFloatMinor: _req<int>(json, 'openingFloatMinor'),
+      openingFloatMinor: Money(_req<int>(json, 'openingFloatMinor')),
       status: ShiftStatus.fromWireValue(_req<String>(json, 'status')),
       openedAtServerMs: _req<int>(json, 'openedAtServerMs'),
       openedAtMonotonicMs: _req<int>(json, 'openedAtMonotonicMs'),
@@ -39,7 +40,7 @@ class ShiftSession extends Equatable {
   final BatchStatus batchStatus;
   final String ownerOperatorId;
   final String activeOperatorId;
-  final int openingFloatMinor;
+  final Money openingFloatMinor;
   final ShiftStatus status;
   final int openedAtServerMs;
   final int openedAtMonotonicMs;
@@ -52,7 +53,7 @@ class ShiftSession extends Equatable {
     BatchStatus? batchStatus,
     String? ownerOperatorId,
     String? activeOperatorId,
-    int? openingFloatMinor,
+    Money? openingFloatMinor,
     ShiftStatus? status,
     int? openedAtServerMs,
     int? openedAtMonotonicMs,
@@ -81,7 +82,7 @@ class ShiftSession extends Equatable {
       'batchStatus': batchStatus.wireValue,
       'ownerOperatorId': ownerOperatorId,
       'activeOperatorId': activeOperatorId,
-      'openingFloatMinor': openingFloatMinor,
+      'openingFloatMinor': openingFloatMinor.minor,
       'status': status.wireValue,
       'openedAtServerMs': openedAtServerMs,
       'openedAtMonotonicMs': openedAtMonotonicMs,

@@ -11,6 +11,7 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class OfflineCapSnapshot {
   const OfflineCapSnapshot({
@@ -20,7 +21,7 @@ class OfflineCapSnapshot {
   });
 
   final int queuedCount;
-  final int cumulativeExposureMinor;
+  final Money cumulativeExposureMinor;
   final int cardAttemptsLastHour;
 }
 

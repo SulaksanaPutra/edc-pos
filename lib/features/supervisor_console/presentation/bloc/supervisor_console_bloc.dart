@@ -35,7 +35,7 @@ class SupervisorConsoleBloc extends Bloc<SupervisorConsoleEvent, SupervisorConso
             exceptionType: ev.type.name,
             orderId: ev.orderId ?? '-',
             summary: ev.reasonCode?.name ?? ev.gatewayRef,
-            amountMinor: ev.amountMinor,
+            amountMinor: ev.amountMinor.minor,
             targetOrderAlreadyPaid: false,
           ),
         )

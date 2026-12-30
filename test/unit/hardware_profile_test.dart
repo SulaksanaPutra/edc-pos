@@ -12,6 +12,7 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 
 void main() {
@@ -81,15 +82,15 @@ void main() {
           receiptNumber: '#ORD-1001',
           shiftId: 'SHIFT-1',
           operatorId: 'OP-1',
-          subtotalMinor: 150000,
+          subtotalMinor: Money(150000),
           discountMode: DiscountMode.none,
-          discountMinor: 0,
-          netTaxableMinor: 150000,
-          taxMinor: 0,
-          cashRoundingMinor: 0,
-          mdrMinor: 0,
-          totalMinor: 150000,
-          refundableRemainingMinor: 150000,
+          discountMinor: Money.zero,
+          netTaxableMinor: Money(150000),
+          taxMinor: Money.zero,
+          cashRoundingMinor: Money.zero,
+          mdrMinor: Money.zero,
+          totalMinor: Money(150000),
+          refundableRemainingMinor: Money(150000),
           status: OrderStatus.paid,
           version: 1,
           createdAtServerMs: 1000,
@@ -101,9 +102,9 @@ void main() {
             orderId: 'ORD-1001',
             sku: 'DOOR-VIP',
             name: 'Weekend Sunset Door Pass With Welcome Drink',
-            unitPriceMinor: 150000,
+            unitPriceMinor: Money(150000),
             quantity: 1,
-            lineTotalMinor: 150000,
+            lineTotalMinor: Money(150000),
           ),
         ],
       );
@@ -119,9 +120,9 @@ void main() {
         booking: const Booking(
           bookingCode: 'BK-9001',
           guestName: 'Guest With A Very Long Reservation Party Name',
-          totalAmountMinor: 500000,
-          paidAmountMinor: 250000,
-          remainingBalanceMinor: 250000,
+          totalAmountMinor: Money(500000),
+          paidAmountMinor: Money(250000),
+          remainingBalanceMinor: Money(250000),
           status: BookingStatus.depositPaid,
           notes: 'VIP table check-in near main stage with complimentary welcome drink package',
         ),

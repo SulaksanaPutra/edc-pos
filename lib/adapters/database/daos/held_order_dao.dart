@@ -5,6 +5,7 @@ import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
 export 'package:pos/ports/held_order_repository_port.dart';
@@ -19,10 +20,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
   Future<void> dispose() => _changes.close();
 
   @override
-  Future<void> parkHeldOrder({
-    required Order order,
-    required List<OrderLineItem> lineItems,
-  }) async {
+  Future<void> parkHeldOrder({required Order order, required List<OrderLineItem> lineItems}) async {
     final note = order.note?.trim();
     final normalizedOrder = order.copyWith(
       status: OrderStatus.draft,
@@ -199,10 +197,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     return false;
   }
 
-  Future<void> _insertHeldOrder(
-    Order order,
-    List<OrderLineItem> lineItems,
-  ) async {
+  Future<void> _insertHeldOrder(Order order, List<OrderLineItem> lineItems) async {
     await _db
         .into(_db.orders)
         .insert(
@@ -212,15 +207,15 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
             shiftId: order.shiftId,
             operatorId: order.operatorId,
             note: Value<String?>(order.note),
-            subtotalMinor: order.subtotalMinor,
+            subtotalMinor: order.subtotalMinor.minor,
             discountMode: order.discountMode,
-            discountMinor: order.discountMinor,
-            netTaxableMinor: order.netTaxableMinor,
-            taxMinor: order.taxMinor,
-            cashRoundingMinor: order.cashRoundingMinor,
-            mdrMinor: order.mdrMinor,
-            totalMinor: order.totalMinor,
-            refundableRemainingMinor: order.refundableRemainingMinor,
+            discountMinor: order.discountMinor.minor,
+            netTaxableMinor: order.netTaxableMinor.minor,
+            taxMinor: order.taxMinor.minor,
+            cashRoundingMinor: order.cashRoundingMinor.minor,
+            mdrMinor: order.mdrMinor.minor,
+            totalMinor: order.totalMinor.minor,
+            refundableRemainingMinor: order.refundableRemainingMinor.minor,
             status: order.status,
             version: Value<int>(order.version),
             createdAtServerMs: order.createdAtServerMs,
@@ -237,9 +232,9 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
               catalogItemId: Value<String?>(item.catalogItemId),
               sku: item.sku,
               name: item.name,
-              unitPriceMinor: item.unitPriceMinor,
+              unitPriceMinor: item.unitPriceMinor.minor,
               quantity: item.quantity,
-              lineTotalMinor: item.lineTotalMinor,
+              lineTotalMinor: item.lineTotalMinor.minor,
               customNote: Value<String?>(item.customNote),
             ),
           );
@@ -259,15 +254,15 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
       shiftId: row.shiftId,
       operatorId: row.operatorId,
       note: row.note,
-      subtotalMinor: row.subtotalMinor,
+      subtotalMinor: Money(row.subtotalMinor),
       discountMode: row.discountMode,
-      discountMinor: row.discountMinor,
-      netTaxableMinor: row.netTaxableMinor,
-      taxMinor: row.taxMinor,
-      cashRoundingMinor: row.cashRoundingMinor,
-      mdrMinor: row.mdrMinor,
-      totalMinor: row.totalMinor,
-      refundableRemainingMinor: row.refundableRemainingMinor,
+      discountMinor: Money(row.discountMinor),
+      netTaxableMinor: Money(row.netTaxableMinor),
+      taxMinor: Money(row.taxMinor),
+      cashRoundingMinor: Money(row.cashRoundingMinor),
+      mdrMinor: Money(row.mdrMinor),
+      totalMinor: Money(row.totalMinor),
+      refundableRemainingMinor: Money(row.refundableRemainingMinor),
       status: row.status,
       version: row.version,
       createdAtServerMs: row.createdAtServerMs,
@@ -282,9 +277,9 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
       catalogItemId: row.catalogItemId,
       sku: row.sku,
       name: row.name,
-      unitPriceMinor: row.unitPriceMinor,
+      unitPriceMinor: Money(row.unitPriceMinor),
       quantity: row.quantity,
-      lineTotalMinor: row.lineTotalMinor,
+      lineTotalMinor: Money(row.lineTotalMinor),
       customNote: row.customNote,
     );
   }

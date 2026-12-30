@@ -40,7 +40,7 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
    ledger in horizontal scroll protection, and be 100% stripped from
    `lib/main_production.dart`.
 4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units)
-   or `MoneyIdr`. Zero `double`/`num` money types and zero USD (`$`) currency
+   or `Money`. Zero `double`/`num` money types and zero USD (`$`) currency
    strings.
 5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero
    `DateTime.now()` in `lib/domain/fsm/`).
@@ -99,6 +99,11 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   (`verifications/tier1/financial/verify_positive_monetary_guards.dart`):
   Requires `<= 0` guards on monetary entrypoints (`evaluateEligibility`,
   `executeRefund`, `executeVoid`).
+- **FIN-10**
+  (`verifications/tier1/financial/verify_money_value_object.dart`): Enforces
+  the multi-currency `Money` value object instead of raw `int *Minor` or legacy
+  `MoneyIdr` in `lib/domain/**` and `lib/ports/**` (excluding `money.dart` and
+  `idr_formatter.dart`).
 - **SEC-08**
   (`verifications/tier1/security/verify_uuid_case_normalization.dart`): Requires
   `.toLowerCase()` normalization for case-insensitive UUID deduplication.

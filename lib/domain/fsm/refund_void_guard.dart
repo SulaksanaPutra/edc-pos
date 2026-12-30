@@ -6,6 +6,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/fsm/reversal_action.dart';
 import 'package:pos/domain/fsm/reversal_validation_result.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 export 'package:pos/domain/fsm/reversal_action.dart';
 export 'package:pos/domain/fsm/reversal_validation_result.dart';
@@ -69,7 +70,7 @@ final class RefundVoidGuard {
     required ShiftSession shift,
     required PaymentLeg leg,
     required Order order,
-    required int refundAmountMinor,
+    required Money refundAmountMinor,
   }) {
     if (shift.batchStatus != BatchStatus.settled) {
       return const ReversalValidationResult.rejected(
@@ -85,7 +86,7 @@ final class RefundVoidGuard {
         reason: 'Refunds require an immutable SETTLED payment leg.',
       );
     }
-    if (refundAmountMinor <= 0) {
+    if (!refundAmountMinor.isPositive) {
       return const ReversalValidationResult.rejected(
         action: ReversalAction.issueRefund,
         errorCode: 'ERR_REFUND_AMOUNT_NON_POSITIVE',

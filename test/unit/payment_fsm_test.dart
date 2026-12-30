@@ -5,6 +5,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/fsm_transition_exception.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 void main() {
   const expectedMatrix = <PaymentLegState, Set<PaymentLegState>>{
@@ -46,7 +47,7 @@ void main() {
       legIndex: 0,
       idempotencyKey: '01950000-0000-7000-8000-000000000003',
       tenderType: TenderType.edcCard,
-      amountMinor: 50000,
+      amountMinor: const Money(50000),
       fsmState: state,
       fsmRank: state.rank,
       serverEventSeq: seq,

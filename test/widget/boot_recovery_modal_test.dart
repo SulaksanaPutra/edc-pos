@@ -20,6 +20,7 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
@@ -47,7 +48,7 @@ final class _TestWal implements WalRepositoryPort {
       legIndex: 0,
       idempotencyKey: 'idem-1',
       tenderType: TenderType.edcCard,
-      amountMinor: 250000,
+      amountMinor: Money(250000),
       fsmState: PaymentLegState.inFlight,
       fsmRank: 10,
       serverEventSeq: 1,
@@ -98,8 +99,11 @@ final class _TestWal implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
   @override
@@ -142,7 +146,7 @@ final class _TestGateway implements PaymentGatewayPort {
   Future<GatewayPaymentResult> refundPayment({
     required String idempotencyKey,
     required String gatewayIntentId,
-    required int amountMinor,
+    required Money amountMinor,
     required String reasonCode,
   }) => throw UnimplementedError();
   @override

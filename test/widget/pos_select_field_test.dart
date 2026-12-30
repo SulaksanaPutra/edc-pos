@@ -11,7 +11,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    String selected = 'cash';
+    var selected = 'cash';
 
     await tester.pumpWidget(
       MaterialApp(

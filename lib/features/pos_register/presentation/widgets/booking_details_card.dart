@@ -46,19 +46,19 @@ class BookingDetailsCard extends StatelessWidget {
             const SizedBox(height: Spacing.xs),
             _MetaRow(label: 'Arrival Time', value: timeLabel),
           ],
-          if (booking.totalAmountMinor > 0) ...<Widget>[
+          if (booking.totalAmountMinor.isPositive) ...<Widget>[
             const SizedBox(height: Spacing.sm),
             const Divider(height: 1, color: PosColors.outlineVariant),
             const SizedBox(height: Spacing.sm),
-            _AmountRow(label: 'Total', amountMinor: booking.totalAmountMinor),
-            if (booking.paidAmountMinor > 0) ...<Widget>[
+            _AmountRow(label: 'Total', amountMinor: booking.totalAmountMinor.minor),
+            if (booking.paidAmountMinor.isPositive) ...<Widget>[
               const SizedBox(height: Spacing.xs),
-              _AmountRow(label: 'Deposit Paid', amountMinor: booking.paidAmountMinor),
+              _AmountRow(label: 'Deposit Paid', amountMinor: booking.paidAmountMinor.minor),
             ],
             const SizedBox(height: Spacing.xs),
             _AmountRow(
               label: 'Balance Due',
-              amountMinor: booking.remainingBalanceMinor,
+              amountMinor: booking.remainingBalanceMinor.minor,
               emphasize: true,
             ),
           ],

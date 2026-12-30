@@ -13,6 +13,7 @@ import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -24,7 +25,7 @@ final class _FakeCouponPort implements CouponPort {
   @override
   Future<Result<AppliedCoupon>> validateCoupon({
     required String code,
-    required int subtotalMinor,
+    required Money subtotalMinor,
   }) async {
     if (code.trim().toUpperCase() == 'MEMBER10') {
       return const Ok<AppliedCoupon>(
@@ -103,7 +104,7 @@ const CatalogItem _kopi = CatalogItem(
   name: 'Kopi Susu Gula Aren',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: 28000,
+  unitPriceMinor: Money(28000),
 );
 
 const CatalogItem _oat = CatalogItem(
@@ -112,7 +113,7 @@ const CatalogItem _oat = CatalogItem(
   name: 'Oat Milk Latte',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: 42000,
+  unitPriceMinor: Money(42000),
 );
 
 Widget _simulatedKeyboard({required double height}) {

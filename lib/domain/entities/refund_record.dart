@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class RefundRecord extends Equatable {
   const RefundRecord({
@@ -20,7 +21,7 @@ class RefundRecord extends Equatable {
       orderId: _req<String>(json, 'orderId'),
       paymentLegId: _req<String>(json, 'paymentLegId'),
       idempotencyKey: _req<String>(json, 'idempotencyKey'),
-      amountMinor: _req<int>(json, 'amountMinor'),
+      amountMinor: Money(_req<int>(json, 'amountMinor')),
       reasonCode: StructuredReasonCode.fromWireValue(_req<String>(json, 'reasonCode')),
       authorizedBySupervisorId: _req<String>(json, 'authorizedBySupervisorId'),
       gatewayRefundRef: _req<String>(json, 'gatewayRefundRef'),
@@ -32,7 +33,7 @@ class RefundRecord extends Equatable {
   final String orderId;
   final String paymentLegId;
   final String idempotencyKey;
-  final int amountMinor;
+  final Money amountMinor;
   final StructuredReasonCode reasonCode;
   final String authorizedBySupervisorId;
   final String gatewayRefundRef;
@@ -43,7 +44,7 @@ class RefundRecord extends Equatable {
     String? orderId,
     String? paymentLegId,
     String? idempotencyKey,
-    int? amountMinor,
+    Money? amountMinor,
     StructuredReasonCode? reasonCode,
     String? authorizedBySupervisorId,
     String? gatewayRefundRef,
@@ -68,7 +69,7 @@ class RefundRecord extends Equatable {
       'orderId': orderId,
       'paymentLegId': paymentLegId,
       'idempotencyKey': idempotencyKey,
-      'amountMinor': amountMinor,
+      'amountMinor': amountMinor.minor,
       'reasonCode': reasonCode.wireValue,
       'authorizedBySupervisorId': authorizedBySupervisorId,
       'gatewayRefundRef': gatewayRefundRef,

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 
 class RemoteHttpEdcAdapter implements EdcDriverPort {
@@ -24,14 +25,14 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
   };
 
   @override
-  Stream<EdcFrame> startSale({required String idempotencyKey, required int amountMinor}) async* {
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) async* {
     final cancelToken = CancelToken();
     _activeSaleToken = cancelToken;
 
     try {
       final response = await _dio.post<ResponseBody>(
         '/__hal/edc/sales/stream',
-        data: <String, Object?>{'idempotencyKey': idempotencyKey, 'amountMinor': amountMinor},
+        data: <String, Object?>{'idempotencyKey': idempotencyKey, 'amountMinor': amountMinor.minor},
         cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.stream,
@@ -106,7 +107,7 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
     return EdcBatchTotals(
       batchId: data['batchId'] is String ? data['batchId']! as String : '',
       transactionCount: data['transactionCount'] is int ? data['transactionCount']! as int : 0,
-      totalMinor: data['totalMinor'] is int ? data['totalMinor']! as int : 0,
+      totalMinor: Money(data['totalMinor'] is int ? data['totalMinor']! as int : 0),
     );
   }
 

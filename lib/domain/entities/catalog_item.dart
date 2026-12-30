@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class CatalogItem extends Equatable {
   const CatalogItem({
@@ -19,7 +20,7 @@ class CatalogItem extends Equatable {
       name: _req<String>(json, 'name'),
       categoryId: _req<String>(json, 'category_id'),
       categoryName: _req<String>(json, 'category_name'),
-      unitPriceMinor: _req<int>(json, 'unitPriceMinor'),
+      unitPriceMinor: Money(_req<int>(json, 'unitPriceMinor')),
       thumbnailUrl: json['thumbnail_url'] as String?,
       isActive: (json['isActive'] as bool?) ?? true,
     );
@@ -30,7 +31,7 @@ class CatalogItem extends Equatable {
   final String name;
   final String categoryId;
   final String categoryName;
-  final int unitPriceMinor;
+  final Money unitPriceMinor;
   final String? thumbnailUrl;
   final bool isActive;
 
@@ -40,7 +41,7 @@ class CatalogItem extends Equatable {
     String? name,
     String? categoryId,
     String? categoryName,
-    int? unitPriceMinor,
+    Money? unitPriceMinor,
     String? thumbnailUrl,
     bool clearThumbnailUrl = false,
     bool? isActive,
@@ -64,7 +65,7 @@ class CatalogItem extends Equatable {
       'name': name,
       'category_id': categoryId,
       'category_name': categoryName,
-      'unitPriceMinor': unitPriceMinor,
+      'unitPriceMinor': unitPriceMinor.minor,
       'thumbnail_url': thumbnailUrl,
       'isActive': isActive,
     };

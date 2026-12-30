@@ -23,6 +23,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/ports/connectivity_port.dart';
@@ -50,20 +51,20 @@ CheckoutCartSnapshot _buildCart(int preRoundingTotalMinor) {
         id: 'line-1',
         sku: 'ITEM-001',
         name: 'Kopi Susu',
-        unitPriceMinor: preRoundingTotalMinor,
+        unitPriceMinor: Money(preRoundingTotalMinor),
         quantity: 1,
       ),
     ],
     pricing: OrderPricingBreakdown(
-      subtotalMinor: preRoundingTotalMinor,
+      subtotalMinor: Money(preRoundingTotalMinor),
       discountMode: DiscountMode.none,
-      discountMinor: 0,
-      netTaxableMinor: preRoundingTotalMinor,
-      taxMinor: 0,
-      preRoundingTotalMinor: preRoundingTotalMinor,
-      cashRoundingMinor: 0,
-      totalMinor: preRoundingTotalMinor,
-      mdrMinor: 0,
+      discountMinor: Money.zero,
+      netTaxableMinor: Money(preRoundingTotalMinor),
+      taxMinor: Money.zero,
+      preRoundingTotalMinor: Money(preRoundingTotalMinor),
+      cashRoundingMinor: Money.zero,
+      totalMinor: Money(preRoundingTotalMinor),
+      mdrMinor: Money.zero,
       hasCashTender: false,
     ),
   );
@@ -76,7 +77,7 @@ Future<void> _seedShift(WalDao repo) async {
       storeName: 'Test Store',
       branchCode: 'TEST-01',
       registerLabel: 'Register 01',
-      defaultFloatMinor: 1500000,
+      defaultFloatMinor: Money(1500000),
       inventoryTrackingEnabled: true,
     ),
   );
@@ -97,7 +98,7 @@ Future<void> _seedShift(WalDao repo) async {
       batchStatus: BatchStatus.open,
       ownerOperatorId: 'op-cashier-01',
       activeOperatorId: 'op-cashier-01',
-      openingFloatMinor: 1500000,
+      openingFloatMinor: Money(1500000),
       status: ShiftStatus.open,
       openedAtServerMs: 1735000000000,
       openedAtMonotonicMs: 0,
@@ -283,15 +284,15 @@ void main() {
             receiptNumber: 'Q-$i',
             shiftId: 'shift-1',
             operatorId: 'op-cashier-01',
-            subtotalMinor: 10000,
+            subtotalMinor: const Money(10000),
             discountMode: DiscountMode.none,
-            discountMinor: 0,
-            netTaxableMinor: 10000,
-            taxMinor: 0,
-            cashRoundingMinor: 0,
-            mdrMinor: 0,
-            totalMinor: 10000,
-            refundableRemainingMinor: 10000,
+            discountMinor: Money.zero,
+            netTaxableMinor: const Money(10000),
+            taxMinor: Money.zero,
+            cashRoundingMinor: Money.zero,
+            mdrMinor: Money.zero,
+            totalMinor: const Money(10000),
+            refundableRemainingMinor: const Money(10000),
             status: OrderStatus.locked,
             version: 1,
             createdAtServerMs: 1735000000000,
@@ -305,7 +306,7 @@ void main() {
               legIndex: 0,
               idempotencyKey: 'q-idem-$i',
               tenderType: TenderType.edcCard,
-              amountMinor: 10000,
+              amountMinor: const Money(10000),
               fsmState: PaymentLegState.initiated,
               fsmRank: PaymentLegState.initiated.rank,
               serverEventSeq: 0,
@@ -389,7 +390,7 @@ void main() {
 
       final persistedOrder = await repo.getOrderById(orderId);
       expect(persistedOrder?.status, OrderStatus.locked);
-      expect(persistedOrder?.totalMinor, 50000);
+      expect(persistedOrder?.totalMinor, const Money(50000));
 
       final persistedLegs = await repo.getLegsForOrder(orderId);
       expect(persistedLegs.length, 2);

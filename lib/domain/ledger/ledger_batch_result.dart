@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
 final class LedgerBatchResult extends Equatable {
@@ -10,9 +11,11 @@ final class LedgerBatchResult extends Equatable {
   final List<LedgerEntry> entries;
   final String lastHash;
 
-  int get totalDebitMinor => entries.fold<int>(0, (int sum, LedgerEntry e) => sum + e.debitMinor);
+  Money get totalDebitMinor =>
+      entries.fold<Money>(Money.zero, (Money sum, LedgerEntry e) => sum + e.debitMinor);
 
-  int get totalCreditMinor => entries.fold<int>(0, (int sum, LedgerEntry e) => sum + e.creditMinor);
+  Money get totalCreditMinor =>
+      entries.fold<Money>(Money.zero, (Money sum, LedgerEntry e) => sum + e.creditMinor);
 
   bool get isBalanced => totalDebitMinor == totalCreditMinor;
 

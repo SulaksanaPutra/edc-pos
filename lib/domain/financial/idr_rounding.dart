@@ -1,4 +1,5 @@
 import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 abstract final class IdrRounding {
   static final BigInt _bpsScale = BigInt.from(PosInvariants.basisPointsScale);
@@ -6,12 +7,12 @@ abstract final class IdrRounding {
   static const int _cashStep = PosInvariants.cashRoundingStepMinor;
   static const int _halfCashStep = _cashStep ~/ 2;
 
-  static int applyBasisPoints(int amountMinor, int basisPoints) {
-    if (amountMinor == 0 || basisPoints == 0) {
-      return 0;
+  static Money applyBasisPoints(Money amountMinor, int basisPoints) {
+    if (amountMinor.isZero || basisPoints == 0) {
+      return Money(0, currencyCode: amountMinor.currencyCode);
     }
-    final isNegative = (amountMinor < 0) != (basisPoints < 0);
-    final numerator = BigInt.from(amountMinor).abs() * BigInt.from(basisPoints).abs();
+    final isNegative = amountMinor.isNegative != (basisPoints < 0);
+    final numerator = BigInt.from(amountMinor.minor).abs() * BigInt.from(basisPoints).abs();
     final quotient = numerator ~/ _bpsScale;
     final remainder = numerator % _bpsScale;
 
@@ -25,15 +26,15 @@ abstract final class IdrRounding {
     }
 
     final signed = isNegative ? -roundedAbs : roundedAbs;
-    return signed.toInt();
+    return Money(signed.toInt(), currencyCode: amountMinor.currencyCode);
   }
 
-  static int roundToNearest50HalfEven(int amountMinor) {
-    if (amountMinor == 0) {
-      return 0;
+  static Money roundToNearest50HalfEven(Money amountMinor) {
+    if (amountMinor.isZero) {
+      return Money(0, currencyCode: amountMinor.currencyCode);
     }
-    final isNegative = amountMinor < 0;
-    final absAmount = amountMinor.abs();
+    final isNegative = amountMinor.isNegative;
+    final absAmount = amountMinor.minor.abs();
     final quotient = absAmount ~/ _cashStep;
     final remainder = absAmount % _cashStep;
 
@@ -47,14 +48,14 @@ abstract final class IdrRounding {
     }
 
     final roundedAbs = roundedQuotient * _cashStep;
-    return isNegative ? -roundedAbs : roundedAbs;
+    return Money(isNegative ? -roundedAbs : roundedAbs, currencyCode: amountMinor.currencyCode);
   }
 
-  static int cashRoundingDelta(int preRoundingTotalMinor) {
+  static Money cashRoundingDelta(Money preRoundingTotalMinor) {
     return roundToNearest50HalfEven(preRoundingTotalMinor) - preRoundingTotalMinor;
   }
 
-  static List<int> allocateByWeights(int totalMinor, List<int> weights) {
+  static List<Money> allocateByWeights(Money totalMinor, List<int> weights) {
     if (weights.isEmpty) {
       throw ArgumentError.value(weights, 'weights', 'must not be empty');
     }
@@ -69,8 +70,8 @@ abstract final class IdrRounding {
       throw ArgumentError.value(weights, 'weights', 'sum of weights must be positive');
     }
 
-    final isNegative = totalMinor < 0;
-    final absTotal = BigInt.from(totalMinor).abs();
+    final isNegative = totalMinor.isNegative;
+    final absTotal = BigInt.from(totalMinor.minor).abs();
     final weightSum = BigInt.from(weightSumInt);
 
     final shares = List<int>.filled(weights.length, 0);
@@ -100,13 +101,18 @@ abstract final class IdrRounding {
       shares[index] = shares[index] + 1;
     }
 
+    final currency = totalMinor.currencyCode;
     if (!isNegative) {
-      return List<int>.unmodifiable(shares);
+      return List<Money>.unmodifiable(
+        shares.map((int value) => Money(value, currencyCode: currency)),
+      );
     }
-    return List<int>.unmodifiable(shares.map((int value) => value == 0 ? 0 : -value));
+    return List<Money>.unmodifiable(
+      shares.map((int value) => Money(value == 0 ? 0 : -value, currencyCode: currency)),
+    );
   }
 
-  static List<int> allocateEqually(int totalMinor, int partsCount) {
+  static List<Money> allocateEqually(Money totalMinor, int partsCount) {
     if (partsCount <= 0) {
       throw ArgumentError.value(partsCount, 'partsCount', 'must be greater than zero');
     }

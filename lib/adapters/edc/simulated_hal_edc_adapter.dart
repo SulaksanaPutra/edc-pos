@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 
 class SimulatedHalEdcAdapter implements EdcDriverPort {
@@ -27,7 +28,7 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
   String? _nextDeclineErrorCode;
   int _stanCounter = 0;
   int _batchTransactionCount = 0;
-  int _batchTotalMinor = 0;
+  Money _batchTotalMinor = Money.zero;
 
   List<String> get telemetryLog => List<String>.unmodifiable(_telemetryLog);
 
@@ -48,14 +49,14 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
     _nextDeclineErrorCode = null;
     _stanCounter = 0;
     _batchTransactionCount = 0;
-    _batchTotalMinor = 0;
+    _batchTotalMinor = Money.zero;
     _telemetryLog.clear();
   }
 
   String recordTelemetry(String rawMessage) => _log(rawMessage);
 
   @override
-  Stream<EdcFrame> startSale({required String idempotencyKey, required int amountMinor}) async* {
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) async* {
     _cancelled = false;
     final sanitizedKey = PanMasker.sanitize(idempotencyKey);
 
@@ -143,7 +144,7 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
     final maskedCard = PanMasker.mask(simulatedRawCard);
     final tokenHash = _buildCardTokenHash(maskedCard);
 
-    if (_nextDecline || amountMinor <= 0) {
+    if (_nextDecline || !amountMinor.isPositive) {
       final errorCode = _nextDeclineErrorCode ?? 'ISSUER_DECLINED';
       _nextDecline = false;
       _nextDeclineErrorCode = null;

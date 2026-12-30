@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
 final class LedgerVerificationResult extends Equatable {
@@ -12,12 +13,12 @@ final class LedgerVerificationResult extends Equatable {
   }) : errors = List<String>.unmodifiable(errors);
 
   final bool isValid;
-  final int totalDebitMinor;
-  final int totalCreditMinor;
+  final Money totalDebitMinor;
+  final Money totalCreditMinor;
   final int entryCount;
   final List<String> errors;
 
-  int get netDeltaMinor => totalDebitMinor - totalCreditMinor;
+  Money get netDeltaMinor => totalDebitMinor - totalCreditMinor;
 
   @override
   List<Object?> get props => <Object?>[

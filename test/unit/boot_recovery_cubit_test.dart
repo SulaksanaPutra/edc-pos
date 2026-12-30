@@ -16,6 +16,7 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
@@ -103,8 +104,11 @@ final class _FakeWalRepo implements WalRepositoryPort {
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
-  }) async =>
-      const OfflineCapSnapshot(queuedCount: 0, cumulativeExposureMinor: 0, cardAttemptsLastHour: 0);
+  }) async => const OfflineCapSnapshot(
+    queuedCount: 0,
+    cumulativeExposureMinor: Money.zero,
+    cardAttemptsLastHour: 0,
+  );
 
   @override
   Future<List<OfflineQueueItem>> getOfflineQueue() async => const <OfflineQueueItem>[];
@@ -171,7 +175,7 @@ final class _FakeGateway implements PaymentGatewayPort {
   Future<GatewayPaymentResult> refundPayment({
     required String idempotencyKey,
     required String gatewayIntentId,
-    required int amountMinor,
+    required Money amountMinor,
     required String reasonCode,
   }) => throw UnimplementedError();
 
@@ -195,7 +199,7 @@ PaymentLeg _dirtyLeg() => const PaymentLeg(
   legIndex: 0,
   idempotencyKey: 'idem-01',
   tenderType: TenderType.qris,
-  amountMinor: 125000,
+  amountMinor: Money(125000),
   fsmState: PaymentLegState.unknownTimeout,
   fsmRank: 20,
   serverEventSeq: 1,
@@ -275,7 +279,7 @@ void main() {
       expect(bloc.state.phase, BootRecoveryPhase.bypassed);
       expect(bloc.state.canAcknowledge, isTrue);
       expect(wal.savedExceptions.single.reasonCode, StructuredReasonCode.bootRecoveryDeferred);
-      expect(wal.savedExceptions.single.amountMinor, 125000);
+      expect(wal.savedExceptions.single.amountMinor, const Money(125000));
 
       await bloc.close();
     },

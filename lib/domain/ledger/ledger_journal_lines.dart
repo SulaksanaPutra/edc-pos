@@ -5,11 +5,15 @@ import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/ledger_hash_chain.dart';
 import 'package:pos/domain/ledger/ledger_line_spec.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 final class LedgerJournalLines {
   const LedgerJournalLines._();
 
-  static List<LedgerLineSpec> capture({required TenderType tenderType, required int amountMinor}) {
+  static List<LedgerLineSpec> capture({
+    required TenderType tenderType,
+    required Money amountMinor,
+  }) {
     requirePositive(amountMinor, 'amountMinor');
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
@@ -25,9 +29,9 @@ final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> taxAccrual(int taxMinor) {
+  static List<LedgerLineSpec> taxAccrual(Money taxMinor) {
     requireNonNegative(taxMinor, 'taxMinor');
-    if (taxMinor == 0) return const <LedgerLineSpec>[];
+    if (taxMinor.isZero) return const <LedgerLineSpec>[];
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
         accountCode: AccountCode.grossSales,
@@ -42,9 +46,9 @@ final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> mdrExpense(int mdrMinor) {
+  static List<LedgerLineSpec> mdrExpense(Money mdrMinor) {
     requireNonNegative(mdrMinor, 'mdrMinor');
-    if (mdrMinor == 0) return const <LedgerLineSpec>[];
+    if (mdrMinor.isZero) return const <LedgerLineSpec>[];
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
         accountCode: AccountCode.mdrExpense,
@@ -59,17 +63,17 @@ final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> cashRounding(int cashRoundingMinor) {
-    if (cashRoundingMinor.abs() > PosInvariants.maxCashRoundingAbsMinor) {
+  static List<LedgerLineSpec> cashRounding(Money cashRoundingMinor) {
+    if (cashRoundingMinor.minor.abs() > PosInvariants.maxCashRoundingAbsMinor) {
       throw ArgumentError.value(
         cashRoundingMinor,
         'cashRoundingMinor',
         'must be within [-${PosInvariants.maxCashRoundingAbsMinor}, +${PosInvariants.maxCashRoundingAbsMinor}]',
       );
     }
-    if (cashRoundingMinor == 0) return const <LedgerLineSpec>[];
+    if (cashRoundingMinor.isZero) return const <LedgerLineSpec>[];
     final absDelta = cashRoundingMinor.abs();
-    final isPositive = cashRoundingMinor > 0;
+    final isPositive = cashRoundingMinor.isPositive;
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
         accountCode: isPositive ? AccountCode.cash : AccountCode.roundingAdj,
@@ -84,7 +88,7 @@ final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> hold(int amountMinor) {
+  static List<LedgerLineSpec> hold(Money amountMinor) {
     requirePositive(amountMinor, 'amountMinor');
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
@@ -100,7 +104,7 @@ final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> holdCommit(int amountMinor) {
+  static List<LedgerLineSpec> holdCommit(Money amountMinor) {
     requirePositive(amountMinor, 'amountMinor');
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
@@ -116,7 +120,7 @@ final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> releaseHold(int amountMinor) {
+  static List<LedgerLineSpec> releaseHold(Money amountMinor) {
     requirePositive(amountMinor, 'amountMinor');
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
@@ -151,8 +155,8 @@ final class LedgerJournalLines {
 
   static List<LedgerLineSpec> refund({
     required TenderType tenderType,
-    required int refundAmountMinor,
-    required int taxAdjustmentMinor,
+    required Money refundAmountMinor,
+    required Money taxAdjustmentMinor,
   }) {
     requirePositive(refundAmountMinor, 'refundAmountMinor');
     requireNonNegative(taxAdjustmentMinor, 'taxAdjustmentMinor');
@@ -165,13 +169,13 @@ final class LedgerJournalLines {
     }
     final netSalesReversalMinor = refundAmountMinor - taxAdjustmentMinor;
     return <LedgerLineSpec>[
-      if (netSalesReversalMinor > 0)
+      if (netSalesReversalMinor.isPositive)
         LedgerLineSpec.debit(
           accountCode: AccountCode.grossSales,
           amountMinor: netSalesReversalMinor,
           entryType: LedgerEntryType.refund,
         ),
-      if (taxAdjustmentMinor > 0)
+      if (taxAdjustmentMinor.isPositive)
         LedgerLineSpec.debit(
           accountCode: AccountCode.taxPayable,
           amountMinor: taxAdjustmentMinor,
@@ -185,14 +189,14 @@ final class LedgerJournalLines {
     ];
   }
 
-  static void requirePositive(int value, String name) {
-    if (value <= 0) {
+  static void requirePositive(Money value, String name) {
+    if (!value.isPositive) {
       throw ArgumentError.value(value, name, 'must be strictly positive');
     }
   }
 
-  static void requireNonNegative(int value, String name) {
-    if (value < 0) {
+  static void requireNonNegative(Money value, String name) {
+    if (value.isNegative) {
       throw ArgumentError.value(value, name, 'must be non-negative');
     }
   }

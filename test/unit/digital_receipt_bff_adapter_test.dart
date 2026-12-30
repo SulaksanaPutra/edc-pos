@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/gateway/digital_receipt_bff_adapter.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 
@@ -37,7 +38,7 @@ void main() {
 
     final badEmail = await adapter.sendReceipt(
       orderId: '20261229001',
-      amountMinor: 100000,
+      amountMinor: const Money(100000),
       channel: DigitalReceiptChannel.email,
       destination: 'not-an-email',
       railLabel: 'QRIS',
@@ -47,7 +48,7 @@ void main() {
 
     final badPhone = await adapter.sendReceipt(
       orderId: '20261229001',
-      amountMinor: 100000,
+      amountMinor: const Money(100000),
       channel: DigitalReceiptChannel.whatsapp,
       destination: '123',
       railLabel: 'QRIS',
@@ -79,7 +80,7 @@ void main() {
 
     final result = await adapter.sendReceipt(
       orderId: '20261229003',
-      amountMinor: 195360,
+      amountMinor: const Money(195360),
       channel: DigitalReceiptChannel.email,
       destination: 'buyer@example.com',
       railLabel: 'QRIS',
@@ -116,7 +117,7 @@ void main() {
 
     final result = await adapter.sendReceipt(
       orderId: '20261229003',
-      amountMinor: 195360,
+      amountMinor: const Money(195360),
       channel: DigitalReceiptChannel.sms,
       destination: '+628123456789',
       railLabel: 'Cash',
@@ -138,7 +139,7 @@ void main() {
     final adapter = DigitalReceiptBffAdapter(dio: dio);
     final result = await adapter.sendReceipt(
       orderId: '20261229003',
-      amountMinor: 195360,
+      amountMinor: const Money(195360),
       channel: DigitalReceiptChannel.whatsapp,
       destination: '+628123456789',
       railLabel: 'QRIS',

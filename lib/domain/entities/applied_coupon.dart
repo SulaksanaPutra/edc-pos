@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
 import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 final class AppliedCoupon extends Equatable {
   const AppliedCoupon({
@@ -8,7 +9,7 @@ final class AppliedCoupon extends Equatable {
     required this.label,
     required this.discountType,
     required this.discountValue,
-    this.minSubtotalMinor = 0,
+    this.minSubtotalMinor = Money.zero,
   });
 
   factory AppliedCoupon.fromJson(Map<String, Object?> json) {
@@ -20,7 +21,7 @@ final class AppliedCoupon extends Equatable {
       CouponDiscountType.percentage => (json['basisPoints'] as int?) ?? 0,
       CouponDiscountType.fixed => (json['fixedAmountMinor'] as int?) ?? 0,
     };
-    final minSubtotalMinor = (json['minSubtotalMinor'] as int?) ?? 0;
+    final minSubtotalMinor = Money((json['minSubtotalMinor'] as int?) ?? 0);
 
     return AppliedCoupon(
       code: code,
@@ -35,15 +36,15 @@ final class AppliedCoupon extends Equatable {
   final String label;
   final CouponDiscountType discountType;
   final int discountValue;
-  final int minSubtotalMinor;
+  final Money minSubtotalMinor;
 
-  int computeDiscountMinor(int subtotalMinor) {
-    if (subtotalMinor <= 0 || discountValue <= 0 || subtotalMinor < minSubtotalMinor) {
-      return 0;
+  Money computeDiscountMinor(Money subtotalMinor) {
+    if (!subtotalMinor.isPositive || discountValue <= 0 || subtotalMinor < minSubtotalMinor) {
+      return Money(0, currencyCode: subtotalMinor.currencyCode);
     }
     final computed = switch (discountType) {
       CouponDiscountType.percentage => IdrRounding.applyBasisPoints(subtotalMinor, discountValue),
-      CouponDiscountType.fixed => discountValue,
+      CouponDiscountType.fixed => Money(discountValue, currencyCode: subtotalMinor.currencyCode),
     };
     return computed > subtotalMinor ? subtotalMinor : computed;
   }
@@ -54,7 +55,7 @@ final class AppliedCoupon extends Equatable {
     'discountType': discountType.wireValue,
     if (discountType == CouponDiscountType.percentage) 'basisPoints': discountValue,
     if (discountType == CouponDiscountType.fixed) 'fixedAmountMinor': discountValue,
-    'minSubtotalMinor': minSubtotalMinor,
+    'minSubtotalMinor': minSubtotalMinor.minor,
   };
 
   @override

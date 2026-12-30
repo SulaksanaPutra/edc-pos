@@ -25,8 +25,7 @@ void main(List<String> args) {
             ruleId: 'FIN-01',
             file: rel,
             line: i + 1,
-            message:
-                'Floating-point monetary typedef "${m.group(1)}" forbidden (use int or MoneyIdr)',
+            message: 'Floating-point monetary typedef "${m.group(1)}" forbidden (use int or Money)',
           ),
         );
       }
@@ -39,7 +38,7 @@ void main(List<String> args) {
             file: rel,
             line: i + 1,
             message:
-                'Floating-point monetary field "$ident" forbidden (use int minor units or MoneyIdr)',
+                'Floating-point monetary field "$ident" forbidden (use int minor units or Money)',
           ),
         );
       }

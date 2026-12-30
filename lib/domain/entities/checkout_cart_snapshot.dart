@@ -2,17 +2,18 @@ import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 const OrderPricingBreakdown kEmptyCheckoutPricing = OrderPricingBreakdown(
-  subtotalMinor: 0,
+  subtotalMinor: Money.zero,
   discountMode: DiscountMode.none,
-  discountMinor: 0,
-  netTaxableMinor: 0,
-  taxMinor: 0,
-  preRoundingTotalMinor: 0,
-  cashRoundingMinor: 0,
-  totalMinor: 0,
-  mdrMinor: 0,
+  discountMinor: Money.zero,
+  netTaxableMinor: Money.zero,
+  taxMinor: Money.zero,
+  preRoundingTotalMinor: Money.zero,
+  cashRoundingMinor: Money.zero,
+  totalMinor: Money.zero,
+  mdrMinor: Money.zero,
   hasCashTender: false,
 );
 

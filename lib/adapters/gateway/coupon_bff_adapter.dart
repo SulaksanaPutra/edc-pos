@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/coupon_scan_session.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/coupon_port.dart';
 
@@ -163,7 +163,7 @@ final class CouponBffAdapter implements CouponPort {
   @override
   Future<Result<AppliedCoupon>> validateCoupon({
     required String code,
-    required int subtotalMinor,
+    required Money subtotalMinor,
   }) async {
     final normalized = normalizeCode(code);
     if (normalized.isEmpty) {
@@ -173,7 +173,7 @@ final class CouponBffAdapter implements CouponPort {
     try {
       final response = await _dio.post<Map<String, Object?>>(
         '/v1/coupons/redeem',
-        data: <String, Object?>{'code': normalized, 'subtotalMinor': subtotalMinor},
+        data: <String, Object?>{'code': normalized, 'subtotalMinor': subtotalMinor.minor},
       );
       final data = response.data;
       if (data == null) {
@@ -186,7 +186,7 @@ final class CouponBffAdapter implements CouponPort {
         return Err<AppliedCoupon>(
           ResultError(
             message:
-                'Minimum order ${IdrFormatter.format(coupon.minSubtotalMinor)} required for ${coupon.code}.',
+                'Minimum order ${coupon.minSubtotalMinor.format()} required for ${coupon.code}.',
           ),
         );
       }
