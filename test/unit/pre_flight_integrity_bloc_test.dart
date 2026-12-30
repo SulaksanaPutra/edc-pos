@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
@@ -25,7 +25,7 @@ void main() {
     Future<
       (
         PosDatabase db,
-        WalRepositoryImpl wal,
+        WalDao wal,
         FakeDualClock clock,
         FaultInjectionRegistry registry,
         SimulatedAttestationAdapter attestation,
@@ -35,8 +35,8 @@ void main() {
     >
     buildHarness() async {
       final db = PosDatabase(NativeDatabase.memory());
-      final wal = WalRepositoryImpl(db);
-      await wal.dao.insertTerminalConfigIfAbsent(
+      final wal = WalDao(db);
+      await wal.insertTerminalConfigIfAbsent(
         const TerminalConfig(
           terminalId: 'POS-TEST-01',
           storeName: 'Test Store',
@@ -46,7 +46,7 @@ void main() {
           inventoryTrackingEnabled: true,
         ),
       );
-      await wal.dao.insertOperatorIfAbsent(
+      await wal.insertOperatorIfAbsent(
         const Operator(
           id: 'op-cashier-01',
           displayName: 'Test Cashier',

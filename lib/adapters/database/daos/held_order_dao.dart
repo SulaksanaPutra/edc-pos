@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
@@ -12,14 +12,17 @@ export 'package:pos/ports/held_order_repository_port.dart';
 class HeldOrderDao implements HeldOrderRepositoryPort {
   HeldOrderDao(this._db);
 
-  final DatabaseConnectionUser _db;
+  final PosDatabase _db;
   final StreamController<String> _changes = StreamController<String>.broadcast();
 
   @override
   Future<void> dispose() => _changes.close();
 
   @override
-  Future<void> parkHeldOrder({required Order order, required List<OrderLineItem> lineItems}) async {
+  Future<void> parkHeldOrder({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+  }) async {
     final note = order.note?.trim();
     final normalizedOrder = order.copyWith(
       status: OrderStatus.draft,
@@ -33,27 +36,33 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
 
   @override
   Future<List<Order>> getHeldOrders(String shiftId) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT * FROM orders '
-          "WHERE shift_id = ? AND status = 'draft' AND note IS NOT NULL "
-          'ORDER BY created_at_server_ms ASC',
-          variables: <Variable<Object>>[Variable.withString(shiftId)],
-        )
-        .get();
+    final rows =
+        await (_db.select(_db.orders)
+              ..where(
+                (t) =>
+                    t.shiftId.equals(shiftId) &
+                    t.status.equalsValue(OrderStatus.draft) &
+                    t.note.isNotNull(),
+              )
+              ..orderBy(<OrderClauseGenerator<$OrdersTable>>[
+                (t) => OrderingTerm.asc(t.createdAtServerMs),
+              ]))
+            .get();
     return rows.map(_mapOrder).toList(growable: false);
   }
 
   @override
   Future<int> getHeldOrdersCount(String shiftId) async {
-    final row = await _db
-        .customSelect(
-          'SELECT COUNT(*) AS cnt FROM orders '
-          "WHERE shift_id = ? AND status = 'draft' AND note IS NOT NULL",
-          variables: <Variable<Object>>[Variable.withString(shiftId)],
-        )
+    final countExp = _db.orders.id.count();
+    return (_db.selectOnly(_db.orders)
+          ..addColumns(<Expression<Object>>[countExp])
+          ..where(
+            _db.orders.shiftId.equals(shiftId) &
+                _db.orders.status.equalsValue(OrderStatus.draft) &
+                _db.orders.note.isNotNull(),
+          ))
+        .map((row) => row.read(countExp) ?? 0)
         .getSingle();
-    return row.read<int>('cnt');
   }
 
   @override
@@ -94,12 +103,13 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
 
   @override
   Future<List<OrderLineItem>> getLineItemsForOrder(String orderId) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT * FROM order_line_items WHERE order_id = ? ORDER BY rowid ASC',
-          variables: <Variable<Object>>[Variable.withString(orderId)],
-        )
-        .get();
+    final rows =
+        await (_db.select(_db.orderLineItems)
+              ..where((t) => t.orderId.equals(orderId))
+              ..orderBy(<OrderClauseGenerator<$OrderLineItemsTable>>[
+                (t) => OrderingTerm.asc(t.rowId),
+              ]))
+            .get();
     return rows.map(_mapLineItem).toList(growable: false);
   }
 
@@ -113,13 +123,16 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     String? affectedShiftId;
     HeldOrderSnapshot? snapshot;
     await _db.transaction(() async {
-      final row = await _db
-          .customSelect(
-            'SELECT * FROM orders '
-            "WHERE id = ? AND status = 'draft' AND note IS NOT NULL LIMIT 1",
-            variables: <Variable<Object>>[Variable.withString(heldOrderId)],
-          )
-          .getSingleOrNull();
+      final row =
+          await (_db.select(_db.orders)
+                ..where(
+                  (t) =>
+                      t.id.equals(heldOrderId) &
+                      t.status.equalsValue(OrderStatus.draft) &
+                      t.note.isNotNull(),
+                )
+                ..limit(1))
+              .getSingleOrNull();
       if (row == null) {
         return;
       }
@@ -136,14 +149,14 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
       }
       final order = _mapOrder(row);
       final items = await getLineItemsForOrder(order.id);
-      await _db.customUpdate(
-        'UPDATE orders SET status = ?, version = version + 1, updated_at_server_ms = ? '
-        "WHERE id = ? AND status = 'draft'",
-        variables: <Variable<Object>>[
-          Variable.withString(OrderStatus.cancelled.wireValue),
-          Variable.withInt(nowServerMs),
-          Variable.withString(heldOrderId),
-        ],
+      await (_db.update(
+        _db.orders,
+      )..where((t) => t.id.equals(heldOrderId) & t.status.equalsValue(OrderStatus.draft))).write(
+        OrdersCompanion(
+          status: const Value<OrderStatus>(OrderStatus.cancelled),
+          version: Value<int>(row.version + 1),
+          updatedAtServerMs: Value<int>(nowServerMs),
+        ),
       );
       affectedShiftId = order.shiftId;
       snapshot = HeldOrderSnapshot(order: order, lineItems: items);
@@ -157,79 +170,79 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
 
   @override
   Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async {
-    final row = await _db
-        .customSelect(
-          'SELECT shift_id FROM orders WHERE id = ? LIMIT 1',
-          variables: <Variable<Object>>[Variable.withString(orderId)],
-        )
-        .getSingleOrNull();
+    final row =
+        await (_db.select(_db.orders)
+              ..where((t) => t.id.equals(orderId))
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) {
       return false;
     }
-    final shiftId = row.read<String>('shift_id');
-    final updated = await _db.customUpdate(
-      'UPDATE orders SET status = ?, version = version + 1, updated_at_server_ms = ? '
-      "WHERE id = ? AND status = 'draft' AND note IS NOT NULL",
-      variables: <Variable<Object>>[
-        Variable.withString(OrderStatus.cancelled.wireValue),
-        Variable.withInt(nowServerMs),
-        Variable.withString(orderId),
-      ],
-    );
+    final updated =
+        await (_db.update(_db.orders)..where(
+              (t) =>
+                  t.id.equals(orderId) &
+                  t.status.equalsValue(OrderStatus.draft) &
+                  t.note.isNotNull(),
+            ))
+            .write(
+              OrdersCompanion(
+                status: const Value<OrderStatus>(OrderStatus.cancelled),
+                version: Value<int>(row.version + 1),
+                updatedAtServerMs: Value<int>(nowServerMs),
+              ),
+            );
     if (updated > 0) {
-      _notifyChanged(shiftId);
+      _notifyChanged(row.shiftId);
       return true;
     }
     return false;
   }
 
-  Future<void> _insertHeldOrder(Order order, List<OrderLineItem> lineItems) async {
-    await _db.customInsert(
-      'INSERT INTO orders ( '
-      'id, receipt_number, shift_id, operator_id, note, subtotal_minor, '
-      'discount_mode, discount_minor, net_taxable_minor, tax_minor, '
-      'cash_rounding_minor, mdr_minor, total_minor, refundable_remaining_minor, '
-      'status, version, created_at_server_ms, updated_at_server_ms '
-      ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(order.id),
-        Variable.withString(order.receiptNumber),
-        Variable.withString(order.shiftId),
-        Variable.withString(order.operatorId),
-        Variable<String>(order.note),
-        Variable.withInt(order.subtotalMinor),
-        Variable.withString(order.discountMode.wireValue),
-        Variable.withInt(order.discountMinor),
-        Variable.withInt(order.netTaxableMinor),
-        Variable.withInt(order.taxMinor),
-        Variable.withInt(order.cashRoundingMinor),
-        Variable.withInt(order.mdrMinor),
-        Variable.withInt(order.totalMinor),
-        Variable.withInt(order.refundableRemainingMinor),
-        Variable.withString(order.status.wireValue),
-        Variable.withInt(order.version),
-        Variable.withInt(order.createdAtServerMs),
-        Variable.withInt(order.updatedAtServerMs),
-      ],
-    );
+  Future<void> _insertHeldOrder(
+    Order order,
+    List<OrderLineItem> lineItems,
+  ) async {
+    await _db
+        .into(_db.orders)
+        .insert(
+          OrdersCompanion.insert(
+            id: order.id,
+            receiptNumber: order.receiptNumber,
+            shiftId: order.shiftId,
+            operatorId: order.operatorId,
+            note: Value<String?>(order.note),
+            subtotalMinor: order.subtotalMinor,
+            discountMode: order.discountMode,
+            discountMinor: order.discountMinor,
+            netTaxableMinor: order.netTaxableMinor,
+            taxMinor: order.taxMinor,
+            cashRoundingMinor: order.cashRoundingMinor,
+            mdrMinor: order.mdrMinor,
+            totalMinor: order.totalMinor,
+            refundableRemainingMinor: order.refundableRemainingMinor,
+            status: order.status,
+            version: Value<int>(order.version),
+            createdAtServerMs: order.createdAtServerMs,
+            updatedAtServerMs: order.updatedAtServerMs,
+          ),
+        );
     for (final item in lineItems) {
-      await _db.customInsert(
-        'INSERT INTO order_line_items ( '
-        'id, order_id, catalog_item_id, sku, name, unit_price_minor, '
-        'quantity, line_total_minor, custom_note '
-        ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        variables: <Variable<Object>>[
-          Variable.withString(item.id),
-          Variable.withString(item.orderId),
-          Variable<String>(item.catalogItemId),
-          Variable.withString(item.sku),
-          Variable.withString(item.name),
-          Variable.withInt(item.unitPriceMinor),
-          Variable.withInt(item.quantity),
-          Variable.withInt(item.lineTotalMinor),
-          Variable<String>(item.customNote),
-        ],
-      );
+      await _db
+          .into(_db.orderLineItems)
+          .insert(
+            OrderLineItemsCompanion.insert(
+              id: item.id,
+              orderId: item.orderId,
+              catalogItemId: Value<String?>(item.catalogItemId),
+              sku: item.sku,
+              name: item.name,
+              unitPriceMinor: item.unitPriceMinor,
+              quantity: item.quantity,
+              lineTotalMinor: item.lineTotalMinor,
+              customNote: Value<String?>(item.customNote),
+            ),
+          );
     }
   }
 
@@ -239,40 +252,40 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     }
   }
 
-  Order _mapOrder(QueryRow row) {
+  Order _mapOrder(OrderRow row) {
     return Order(
-      id: row.read<String>('id'),
-      receiptNumber: row.read<String>('receipt_number'),
-      shiftId: row.read<String>('shift_id'),
-      operatorId: row.read<String>('operator_id'),
-      note: row.readNullable<String>('note'),
-      subtotalMinor: row.read<int>('subtotal_minor'),
-      discountMode: DiscountMode.fromWireValue(row.read<String>('discount_mode')),
-      discountMinor: row.read<int>('discount_minor'),
-      netTaxableMinor: row.read<int>('net_taxable_minor'),
-      taxMinor: row.read<int>('tax_minor'),
-      cashRoundingMinor: row.read<int>('cash_rounding_minor'),
-      mdrMinor: row.read<int>('mdr_minor'),
-      totalMinor: row.read<int>('total_minor'),
-      refundableRemainingMinor: row.read<int>('refundable_remaining_minor'),
-      status: OrderStatus.fromWireValue(row.read<String>('status')),
-      version: row.read<int>('version'),
-      createdAtServerMs: row.read<int>('created_at_server_ms'),
-      updatedAtServerMs: row.read<int>('updated_at_server_ms'),
+      id: row.id,
+      receiptNumber: row.receiptNumber,
+      shiftId: row.shiftId,
+      operatorId: row.operatorId,
+      note: row.note,
+      subtotalMinor: row.subtotalMinor,
+      discountMode: row.discountMode,
+      discountMinor: row.discountMinor,
+      netTaxableMinor: row.netTaxableMinor,
+      taxMinor: row.taxMinor,
+      cashRoundingMinor: row.cashRoundingMinor,
+      mdrMinor: row.mdrMinor,
+      totalMinor: row.totalMinor,
+      refundableRemainingMinor: row.refundableRemainingMinor,
+      status: row.status,
+      version: row.version,
+      createdAtServerMs: row.createdAtServerMs,
+      updatedAtServerMs: row.updatedAtServerMs,
     );
   }
 
-  OrderLineItem _mapLineItem(QueryRow row) {
+  OrderLineItem _mapLineItem(OrderLineItemRow row) {
     return OrderLineItem(
-      id: row.read<String>('id'),
-      orderId: row.read<String>('order_id'),
-      catalogItemId: row.readNullable<String>('catalog_item_id'),
-      sku: row.read<String>('sku'),
-      name: row.read<String>('name'),
-      unitPriceMinor: row.read<int>('unit_price_minor'),
-      quantity: row.read<int>('quantity'),
-      lineTotalMinor: row.read<int>('line_total_minor'),
-      customNote: row.readNullable<String>('custom_note'),
+      id: row.id,
+      orderId: row.orderId,
+      catalogItemId: row.catalogItemId,
+      sku: row.sku,
+      name: row.name,
+      unitPriceMinor: row.unitPriceMinor,
+      quantity: row.quantity,
+      lineTotalMinor: row.lineTotalMinor,
+      customNote: row.customNote,
     );
   }
 }

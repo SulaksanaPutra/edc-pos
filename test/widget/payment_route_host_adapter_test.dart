@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
@@ -132,7 +132,7 @@ void main() {
   }) async {
     final sl = GetIt.asNewInstance();
     final db = PosDatabase(NativeDatabase.memory());
-    final wal = WalRepositoryImpl(db);
+    final wal = WalDao(db);
     final clock = FakeDualClock();
 
     await db.customInsert(

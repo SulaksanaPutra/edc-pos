@@ -8,7 +8,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/master_data_dao.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -92,7 +92,7 @@ void main() {
     test('provisionAndSyncMasterData emits progress stages and populates SQLite', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final wal = WalRepositoryImpl(db);
+      final wal = WalDao(db);
       final dio = Dio(BaseOptions(baseUrl: 'http://localhost:3001'))
         ..httpClientAdapter = _StubHttpClientAdapter(
           handler: (options) async {
@@ -144,7 +144,7 @@ void main() {
       () async {
         final db = PosDatabase(NativeDatabase.memory());
         addTearDown(db.close);
-        final wal = WalRepositoryImpl(db);
+        final wal = WalDao(db);
         var catalogPrice = 35000;
         var failApi = false;
         final dio = Dio(BaseOptions(baseUrl: 'http://localhost:3001'))
@@ -201,7 +201,7 @@ void main() {
     test('realtime sync uses SSE when available and triggers incremental sync on event', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final wal = WalRepositoryImpl(db);
+      final wal = WalDao(db);
       final sseController = StreamController<Uint8List>();
       addTearDown(sseController.close);
 
@@ -258,7 +258,7 @@ void main() {
     test('realtime sync falls back to auto-polling when SSE endpoint returns 404', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final wal = WalRepositoryImpl(db);
+      final wal = WalDao(db);
       var catalogPrice = 35000;
       final dio = Dio(BaseOptions(baseUrl: 'http://localhost:3001'))
         ..httpClientAdapter = _StubHttpClientAdapter(
@@ -303,7 +303,7 @@ void main() {
       () async {
         final db = PosDatabase(NativeDatabase.memory());
         addTearDown(db.close);
-        final wal = WalRepositoryImpl(db);
+        final wal = WalDao(db);
         final adapter = BffSyncAdapter(database: db, dio: Dio(), clock: FakeDualClock());
         addTearDown(adapter.dispose);
 

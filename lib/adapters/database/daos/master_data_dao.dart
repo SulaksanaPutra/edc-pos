@@ -32,22 +32,6 @@ class MasterDataDao {
     isActive: false,
   );
 
-  static const List<String> _fkSafeDeleteOrder = <String>[
-    'offline_queue_items',
-    'exception_events',
-    'eod_reconciliations',
-    'refund_records',
-    'ledger_entries',
-    'payment_legs',
-    'order_line_items',
-    'orders',
-    'shift_sessions',
-    'catalog_items',
-    'catalog_categories',
-    'operators',
-    'terminal_configs',
-  ];
-
   final PosDatabase _db;
 
   Future<void> upsertMasterData({
@@ -79,9 +63,19 @@ class MasterDataDao {
     List<CatalogItem> catalogItems = const <CatalogItem>[],
   }) async {
     await _db.transaction(() async {
-      for (final tableName in _fkSafeDeleteOrder) {
-        await _db.customStatement('DELETE FROM $tableName');
-      }
+      await _db.delete(_db.offlineQueueItems).go();
+      await _db.delete(_db.exceptionEvents).go();
+      await _db.delete(_db.eodReconciliations).go();
+      await _db.delete(_db.refundRecords).go();
+      await _db.delete(_db.ledgerEntries).go();
+      await _db.delete(_db.paymentLegs).go();
+      await _db.delete(_db.orderLineItems).go();
+      await _db.delete(_db.orders).go();
+      await _db.delete(_db.shiftSessions).go();
+      await _db.delete(_db.catalogItems).go();
+      await _db.delete(_db.catalogCategories).go();
+      await _db.delete(_db.operators).go();
+      await _db.delete(_db.terminalConfigs).go();
       if (config != null) {
         await _upsertTerminalConfig(config);
       }
@@ -101,16 +95,15 @@ class MasterDataDao {
   Future<TerminalConfig> ensureGuestSelfCheckoutReady() async {
     return _db.transaction(() async {
       await _upsertOperator(guestOperator);
-      final configRows = await _db.customSelect('SELECT * FROM terminal_configs LIMIT 1').get();
-      if (configRows.isNotEmpty) {
-        final row = configRows.first;
+      final existing = await (_db.select(_db.terminalConfigs)..limit(1)).getSingleOrNull();
+      if (existing != null) {
         return TerminalConfig(
-          terminalId: row.read<String>('terminal_id'),
-          storeName: row.read<String>('store_name'),
-          branchCode: row.read<String>('branch_code'),
-          registerLabel: row.read<String>('register_label'),
-          defaultFloatMinor: row.read<int>('default_float_minor'),
-          inventoryTrackingEnabled: row.read<int>('inventory_tracking_enabled') == 1,
+          terminalId: existing.terminalId,
+          storeName: existing.storeName,
+          branchCode: existing.branchCode,
+          registerLabel: existing.registerLabel,
+          defaultFloatMinor: existing.defaultFloatMinor,
+          inventoryTrackingEnabled: existing.inventoryTrackingEnabled,
         );
       }
       const fallbackConfig = TerminalConfig(
@@ -126,102 +119,86 @@ class MasterDataDao {
   }
 
   Future<MasterDataCounts> readMasterDataCounts() async {
-    final configRow = await _db
-        .customSelect('SELECT COUNT(*) AS cnt FROM terminal_configs')
-        .getSingle();
-    final opRow = await _db
-        .customSelect('SELECT COUNT(*) AS cnt FROM operators WHERE is_active = 1')
-        .getSingle();
-    final catRow = await _db
-        .customSelect('SELECT COUNT(*) AS cnt FROM catalog_items WHERE is_active = 1')
-        .getSingle();
+    final configCountExp = _db.terminalConfigs.terminalId.count();
+    final opCountExp = _db.operators.id.count();
+    final itemCountExp = _db.catalogItems.id.count();
+
+    final configCount =
+        await (_db.selectOnly(_db.terminalConfigs)..addColumns(<Expression<Object>>[configCountExp]))
+            .map((row) => row.read(configCountExp) ?? 0)
+            .getSingle();
+    final opCount =
+        await (_db.selectOnly(_db.operators)
+              ..addColumns(<Expression<Object>>[opCountExp])
+              ..where(_db.operators.isActive.equals(true)))
+            .map((row) => row.read(opCountExp) ?? 0)
+            .getSingle();
+    final itemCount =
+        await (_db.selectOnly(_db.catalogItems)
+              ..addColumns(<Expression<Object>>[itemCountExp])
+              ..where(_db.catalogItems.isActive.equals(true)))
+            .map((row) => row.read(itemCountExp) ?? 0)
+            .getSingle();
+
     return MasterDataCounts(
-      hasTerminalConfig: configRow.read<int>('cnt') > 0,
-      operatorCount: opRow.read<int>('cnt'),
-      catalogItemCount: catRow.read<int>('cnt'),
+      hasTerminalConfig: configCount > 0,
+      operatorCount: opCount,
+      catalogItemCount: itemCount,
     );
   }
 
   Future<void> _upsertTerminalConfig(TerminalConfig config) async {
-    await _db.customInsert(
-      'INSERT INTO terminal_configs ( '
-      'terminal_id, store_name, branch_code, register_label, '
-      'default_float_minor, inventory_tracking_enabled'
-      ' ) VALUES (?, ?, ?, ?, ?, ?) '
-      'ON CONFLICT(terminal_id) DO UPDATE SET '
-      'store_name = excluded.store_name, '
-      'branch_code = excluded.branch_code, '
-      'register_label = excluded.register_label, '
-      'default_float_minor = excluded.default_float_minor, '
-      'inventory_tracking_enabled = excluded.inventory_tracking_enabled',
-      variables: <Variable<Object>>[
-        Variable.withString(config.terminalId),
-        Variable.withString(config.storeName),
-        Variable.withString(config.branchCode),
-        Variable.withString(config.registerLabel),
-        Variable.withInt(config.defaultFloatMinor),
-        Variable.withInt(config.inventoryTrackingEnabled ? 1 : 0),
-      ],
-    );
+    await _db
+        .into(_db.terminalConfigs)
+        .insertOnConflictUpdate(
+          TerminalConfigsCompanion.insert(
+            terminalId: config.terminalId,
+            storeName: config.storeName,
+            branchCode: config.branchCode,
+            registerLabel: config.registerLabel,
+            defaultFloatMinor: config.defaultFloatMinor,
+            inventoryTrackingEnabled: Value<bool>(config.inventoryTrackingEnabled),
+          ),
+        );
   }
 
   Future<void> _upsertOperator(Operator op) async {
-    await _db.customInsert(
-      'INSERT INTO operators ( '
-      'id, display_name, short_name, role, pin_hash, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?) '
-      'ON CONFLICT(id) DO UPDATE SET '
-      'display_name = excluded.display_name, '
-      'short_name = excluded.short_name, '
-      'role = excluded.role, '
-      'pin_hash = excluded.pin_hash, '
-      'is_active = excluded.is_active',
-      variables: <Variable<Object>>[
-        Variable.withString(op.id),
-        Variable.withString(op.displayName),
-        Variable.withString(op.shortName),
-        Variable.withString(op.role.wireValue),
-        Variable.withString(op.pinHash),
-        Variable.withInt(op.isActive ? 1 : 0),
-      ],
-    );
+    await _db
+        .into(_db.operators)
+        .insertOnConflictUpdate(
+          OperatorsCompanion.insert(
+            id: op.id,
+            displayName: op.displayName,
+            shortName: op.shortName,
+            role: op.role,
+            pinHash: op.pinHash,
+            isActive: Value<bool>(op.isActive),
+          ),
+        );
   }
 
   Future<void> _upsertCategory(CatalogItemCategory category) async {
-    await _db.customInsert(
-      'INSERT INTO catalog_categories (id, name) VALUES (?, ?) '
-      'ON CONFLICT(id) DO UPDATE SET '
-      'name = excluded.name',
-      variables: <Variable<Object>>[
-        Variable.withString(category.id),
-        Variable.withString(category.name),
-      ],
-    );
+    await _db
+        .into(_db.catalogCategories)
+        .insertOnConflictUpdate(
+          CatalogCategoriesCompanion.insert(id: category.id, name: category.name),
+        );
   }
 
   Future<void> _upsertCatalogItem(CatalogItem item) async {
-    await _db.customInsert(
-      'INSERT INTO catalog_items ( '
-      'id, sku, name, category_id, category_name, unit_price_minor, thumbnail_url, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?) '
-      'ON CONFLICT(id) DO UPDATE SET '
-      'sku = excluded.sku, '
-      'name = excluded.name, '
-      'category_id = excluded.category_id, '
-      'category_name = excluded.category_name, '
-      'unit_price_minor = excluded.unit_price_minor, '
-      'thumbnail_url = excluded.thumbnail_url, '
-      'is_active = excluded.is_active',
-      variables: <Variable<Object>>[
-        Variable.withString(item.id),
-        Variable.withString(item.sku),
-        Variable.withString(item.name),
-        Variable.withString(item.categoryId),
-        Variable.withString(item.categoryName),
-        Variable.withInt(item.unitPriceMinor),
-        Variable<String>(item.thumbnailUrl),
-        Variable.withInt(item.isActive ? 1 : 0),
-      ],
-    );
+    await _db
+        .into(_db.catalogItems)
+        .insertOnConflictUpdate(
+          CatalogItemsCompanion.insert(
+            id: item.id,
+            sku: item.sku,
+            name: item.name,
+            categoryId: item.categoryId,
+            categoryName: item.categoryName,
+            unitPriceMinor: item.unitPriceMinor,
+            thumbnailUrl: Value<String?>(item.thumbnailUrl),
+            isActive: Value<bool>(item.isActive),
+          ),
+        );
   }
 }

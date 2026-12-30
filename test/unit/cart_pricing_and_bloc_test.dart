@@ -2,7 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/held_order_dao.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
@@ -41,8 +41,8 @@ void main() {
     Future<({PosDatabase db, HeldOrderDao heldDao, FakeDualClock clock, CartBloc bloc})>
     setUpEnv() async {
       final db = PosDatabase(NativeDatabase.memory());
-      final repo = WalRepositoryImpl(db);
-      await repo.dao.insertTerminalConfigIfAbsent(
+      final repo = WalDao(db);
+      await repo.insertTerminalConfigIfAbsent(
         const TerminalConfig(
           terminalId: 'POS-TEST-01',
           storeName: 'Test Store',
@@ -52,7 +52,7 @@ void main() {
           inventoryTrackingEnabled: true,
         ),
       );
-      await repo.dao.insertOperatorIfAbsent(
+      await repo.insertOperatorIfAbsent(
         const Operator(
           id: operatorId,
           displayName: 'Test Cashier',
@@ -61,7 +61,7 @@ void main() {
           pinHash: 'sha256:cashier_test',
         ),
       );
-      await repo.dao.insertOperatorIfAbsent(
+      await repo.insertOperatorIfAbsent(
         const Operator(
           id: 'op-supervisor-01',
           displayName: 'Test Supervisor',
@@ -70,8 +70,8 @@ void main() {
           pinHash: 'sha256:supervisor_test',
         ),
       );
-      await repo.dao.insertCatalogItemIfAbsent(oatLatte);
-      await repo.dao.insertCatalogItemIfAbsent(croissant);
+      await repo.insertCatalogItemIfAbsent(oatLatte);
+      await repo.insertCatalogItemIfAbsent(croissant);
       await repo.saveShiftSession(
         const ShiftSession(
           id: shiftId,

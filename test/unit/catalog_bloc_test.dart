@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
@@ -54,9 +54,9 @@ void main() {
   group('CatalogBloc', () {
     Future<({PosDatabase db, CatalogBloc bloc})> setUpEnv() async {
       final db = PosDatabase(NativeDatabase.memory());
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
       for (final item in testCatalog) {
-        await repo.dao.insertCatalogItemIfAbsent(item);
+        await repo.insertCatalogItemIfAbsent(item);
       }
       final bloc = CatalogBloc(walRepository: repo);
       return (db: db, bloc: bloc);

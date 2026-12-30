@@ -1490,6 +1490,35 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name:
+          'DB-09 rejects empty allTables, raw SQL in non-pragma DAOs, and *RepositoryImpl DAO wrappers',
+      verifier: 'verifications/tier1/db/verify_drift_orm_and_dao_layering.dart',
+      files: {
+        'lib/adapters/database/app_database.dart':
+            'class PosDatabase { Iterable<Object> get allTables => const <Object>[]; }\n',
+        'lib/adapters/database/daos/sample_dao.dart':
+            'class SampleDao { Future<void> fetch() async { await _db.customSelect("SELECT 1"); } }\n',
+        'lib/adapters/database/sample_repository_adapter.dart':
+            'class SampleRepositoryImpl implements SamplePort { SampleRepositoryImpl(this._dao); final SampleDao _dao; }\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'DB-09 allows @DriftDatabase, typed DAO queries, pragma raw SQL, and direct DAO implements Port',
+      verifier: 'verifications/tier1/db/verify_drift_orm_and_dao_layering.dart',
+      files: {
+        'lib/adapters/database/app_database.dart':
+            '@DriftDatabase(tables: <Type>[Orders])\nclass PosDatabase {}\n',
+        'lib/adapters/database/daos/sample_dao.dart':
+            'class SampleDao implements SamplePort { Future<void> fetch() async { await _db.select(_db.orders).get(); } }\n',
+        'lib/adapters/database/daos/pragma_dao.dart':
+            'class PragmaDao { Future<void> apply() async { await _db.customStatement("PRAGMA foreign_keys = ON"); } }\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

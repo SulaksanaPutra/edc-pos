@@ -1,8 +1,41 @@
 import 'package:drift/drift.dart';
 import 'package:pos/adapters/database/daos/pragma_dao.dart';
+import 'package:pos/adapters/database/database_tables.dart';
 import 'package:pos/adapters/database/sqlcipher_key_store_adapter.dart';
+import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/enums/offline_replay_status.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 
-class PosDatabase extends GeneratedDatabase {
+part 'app_database.g.dart';
+
+@DriftDatabase(
+  tables: <Type>[
+    TerminalConfigs,
+    Operators,
+    CatalogCategories,
+    CatalogItems,
+    ShiftSessions,
+    Orders,
+    OrderLineItems,
+    PaymentLegs,
+    LedgerEntries,
+    RefundRecords,
+    OfflineQueueItems,
+    ExceptionEvents,
+    EodReconciliations,
+  ],
+)
+class PosDatabase extends _$PosDatabase {
   PosDatabase(super.executor, {this.keyStore, this.targetSchemaVersion = currentSchemaVersion});
 
   static const int currentSchemaVersion = 1;
@@ -25,9 +58,6 @@ class PosDatabase extends GeneratedDatabase {
   int get schemaVersion => targetSchemaVersion;
 
   @override
-  Iterable<TableInfo<Table, dynamic>> get allTables => const <TableInfo<Table, dynamic>>[];
-
-  @override
   MigrationStrategy get migration => MigrationStrategy(
     beforeOpen: (details) async {
       final store = keyStore;
@@ -35,11 +65,11 @@ class PosDatabase extends GeneratedDatabase {
       await pragmaDao.applyHardeningPragmas(hexKey: hexKey);
     },
     onCreate: (migrator) async {
-      await pragmaDao.createSchemaV1();
+      await migrator.createAll();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 1 && to >= 1) {
-        await pragmaDao.createSchemaV1();
+        await migrator.createAll();
       }
     },
   );

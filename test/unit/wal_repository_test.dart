@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
@@ -55,18 +55,18 @@ void main() {
     unitPriceMinor: 50000,
   );
 
-  Future<void> insertBaseMasterData(WalRepositoryImpl repo) async {
-    await repo.dao.insertTerminalConfigIfAbsent(testTerminal);
-    await repo.dao.insertOperatorIfAbsent(testCashier);
-    await repo.dao.insertOperatorIfAbsent(testSupervisor);
-    await repo.dao.insertCatalogItemIfAbsent(testCatalogItem);
+  Future<void> insertBaseMasterData(WalDao repo) async {
+    await repo.insertTerminalConfigIfAbsent(testTerminal);
+    await repo.insertOperatorIfAbsent(testCashier);
+    await repo.insertOperatorIfAbsent(testSupervisor);
+    await repo.insertCatalogItemIfAbsent(testCatalogItem);
   }
 
-  group('WalRepositoryImpl', () {
+  group('WalDao', () {
     test('inserts master data idempotently and enforces single active shift', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
 
       await insertBaseMasterData(repo);
       await insertBaseMasterData(repo);
@@ -113,7 +113,7 @@ void main() {
     test('commits order + legs atomically and enforces OCC refund version guard', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
 
       await insertBaseMasterData(repo);
       await repo.saveShiftSession(

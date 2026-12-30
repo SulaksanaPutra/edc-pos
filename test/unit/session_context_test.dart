@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -30,11 +30,11 @@ void main() {
   group('SessionContext', () {
     test('hydrates TerminalConfig, ShiftSession, and Operator from Drift', () async {
       final db = PosDatabase(NativeDatabase.memory());
-      final wal = WalRepositoryImpl(db);
+      final wal = WalDao(db);
       addTearDown(db.close);
 
-      await wal.dao.insertTerminalConfigIfAbsent(testTerminal);
-      await wal.dao.insertOperatorIfAbsent(testOperator);
+      await wal.insertTerminalConfigIfAbsent(testTerminal);
+      await wal.insertOperatorIfAbsent(testOperator);
       const shift = ShiftSession(
         id: 'shift-01',
         terminalId: 'POS-TEST-01',
@@ -67,11 +67,11 @@ void main() {
 
     test('zeroizes terminal, shift, and operator custody reactively', () async {
       final db = PosDatabase(NativeDatabase.memory());
-      final wal = WalRepositoryImpl(db);
+      final wal = WalDao(db);
       addTearDown(db.close);
 
-      await wal.dao.insertTerminalConfigIfAbsent(testTerminal);
-      await wal.dao.insertOperatorIfAbsent(testOperator);
+      await wal.insertTerminalConfigIfAbsent(testTerminal);
+      await wal.insertOperatorIfAbsent(testOperator);
       final session = SessionContext(walRepository: wal);
       await session.hydrate();
       session.setActiveOperator(testOperator);

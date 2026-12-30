@@ -29,23 +29,105 @@ const List<String> kSchemaTableNames = <String>[
   'eod_reconciliations',
 ];
 
+class WireEnumConverter<T extends Enum> extends TypeConverter<T, String> {
+  const WireEnumConverter({required this.fromWire, required this.toWire});
+
+  final T Function(String value) fromWire;
+  final String Function(T value) toWire;
+
+  @override
+  T fromSql(String fromDb) => fromWire(fromDb);
+
+  @override
+  String toSql(T value) => toWire(value);
+}
+
+const operatorRoleConverter = WireEnumConverter<OperatorRole>(
+  fromWire: OperatorRole.fromWireValue,
+  toWire: _operatorRoleWire,
+);
+const batchStatusConverter = WireEnumConverter<BatchStatus>(
+  fromWire: BatchStatus.fromWireValue,
+  toWire: _batchStatusWire,
+);
+const shiftStatusConverter = WireEnumConverter<ShiftStatus>(
+  fromWire: ShiftStatus.fromWireValue,
+  toWire: _shiftStatusWire,
+);
+const discountModeConverter = WireEnumConverter<DiscountMode>(
+  fromWire: DiscountMode.fromWireValue,
+  toWire: _discountModeWire,
+);
+const orderStatusConverter = WireEnumConverter<OrderStatus>(
+  fromWire: OrderStatus.fromWireValue,
+  toWire: _orderStatusWire,
+);
+const tenderTypeConverter = WireEnumConverter<TenderType>(
+  fromWire: TenderType.fromWireValue,
+  toWire: _tenderTypeWire,
+);
+const paymentLegStateConverter = WireEnumConverter<PaymentLegState>(
+  fromWire: PaymentLegState.fromWireValue,
+  toWire: _paymentLegStateWire,
+);
+const accountCodeConverter = WireEnumConverter<AccountCode>(
+  fromWire: AccountCode.fromCode,
+  toWire: _accountCodeWire,
+);
+const ledgerEntryTypeConverter = WireEnumConverter<LedgerEntryType>(
+  fromWire: LedgerEntryType.fromWireValue,
+  toWire: _ledgerEntryTypeWire,
+);
+const reasonCodeConverter = WireEnumConverter<StructuredReasonCode>(
+  fromWire: StructuredReasonCode.fromWireValue,
+  toWire: _reasonCodeWire,
+);
+const offlineReplayStatusConverter = WireEnumConverter<OfflineReplayStatus>(
+  fromWire: OfflineReplayStatus.fromWireValue,
+  toWire: _offlineReplayStatusWire,
+);
+const exceptionTypeConverter = WireEnumConverter<ExceptionType>(
+  fromWire: ExceptionType.fromWireValue,
+  toWire: _exceptionTypeWire,
+);
+const exceptionStatusConverter = WireEnumConverter<ExceptionStatus>(
+  fromWire: ExceptionStatus.fromWireValue,
+  toWire: _exceptionStatusWire,
+);
+
+String _operatorRoleWire(OperatorRole value) => value.wireValue;
+String _batchStatusWire(BatchStatus value) => value.wireValue;
+String _shiftStatusWire(ShiftStatus value) => value.wireValue;
+String _discountModeWire(DiscountMode value) => value.wireValue;
+String _orderStatusWire(OrderStatus value) => value.wireValue;
+String _tenderTypeWire(TenderType value) => value.wireValue;
+String _paymentLegStateWire(PaymentLegState value) => value.wireValue;
+String _accountCodeWire(AccountCode value) => value.code;
+String _ledgerEntryTypeWire(LedgerEntryType value) => value.wireValue;
+String _reasonCodeWire(StructuredReasonCode value) => value.wireValue;
+String _offlineReplayStatusWire(OfflineReplayStatus value) => value.wireValue;
+String _exceptionTypeWire(ExceptionType value) => value.wireValue;
+String _exceptionStatusWire(ExceptionStatus value) => value.wireValue;
+
+@DataClassName('TerminalConfigRow')
 class TerminalConfigs extends Table {
   TextColumn get terminalId => text()();
   TextColumn get storeName => text()();
   TextColumn get branchCode => text()();
   TextColumn get registerLabel => text()();
-  Int64Column get defaultFloatMinor => int64()();
+  IntColumn get defaultFloatMinor => integer()();
   BoolColumn get inventoryTrackingEnabled => boolean().withDefault(const Constant<bool>(false))();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{terminalId};
 }
 
+@DataClassName('OperatorRow')
 class Operators extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get displayName => text()();
   TextColumn get shortName => text()();
-  TextColumn get role => textEnum<OperatorRole>()();
+  TextColumn get role => text().map(operatorRoleConverter)();
   TextColumn get pinHash => text()();
   BoolColumn get isActive => boolean().withDefault(const Constant<bool>(true))();
 
@@ -53,6 +135,7 @@ class Operators extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('CatalogCategoryRow')
 class CatalogCategories extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
@@ -61,13 +144,14 @@ class CatalogCategories extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('CatalogItemRow')
 class CatalogItems extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get sku => text()();
   TextColumn get name => text()();
   TextColumn get categoryId => text()();
   TextColumn get categoryName => text()();
-  Int64Column get unitPriceMinor => int64()();
+  IntColumn get unitPriceMinor => integer()();
   TextColumn get thumbnailUrl => text().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant<bool>(true))();
 
@@ -75,76 +159,82 @@ class CatalogItems extends Table {
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('ShiftSessionRow')
 class ShiftSessions extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get terminalId =>
       text().references(TerminalConfigs, #terminalId, onDelete: KeyAction.restrict)();
   IntColumn get batchNumber => integer()();
-  TextColumn get batchStatus => textEnum<BatchStatus>()();
+  TextColumn get batchStatus => text().map(batchStatusConverter)();
+  @ReferenceName('ownedShiftSessions')
   TextColumn get ownerOperatorId =>
       text().references(Operators, #id, onDelete: KeyAction.restrict)();
+  @ReferenceName('activeShiftSessions')
   TextColumn get activeOperatorId =>
       text().references(Operators, #id, onDelete: KeyAction.restrict)();
-  Int64Column get openingFloatMinor => int64()();
-  TextColumn get status => textEnum<ShiftStatus>()();
-  Int64Column get openedAtServerMs => int64()();
-  Int64Column get openedAtMonotonicMs => int64()();
-  Int64Column get closedAtServerMs => int64().nullable()();
+  IntColumn get openingFloatMinor => integer()();
+  TextColumn get status => text().map(shiftStatusConverter)();
+  IntColumn get openedAtServerMs => integer()();
+  IntColumn get openedAtMonotonicMs => integer()();
+  IntColumn get closedAtServerMs => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('OrderRow')
 class Orders extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get receiptNumber => text()();
   TextColumn get shiftId => text().references(ShiftSessions, #id, onDelete: KeyAction.restrict)();
   TextColumn get operatorId => text().references(Operators, #id, onDelete: KeyAction.restrict)();
   TextColumn get note => text().nullable()();
-  Int64Column get subtotalMinor => int64()();
-  TextColumn get discountMode => textEnum<DiscountMode>()();
-  Int64Column get discountMinor => int64()();
-  Int64Column get netTaxableMinor => int64()();
-  Int64Column get taxMinor => int64()();
-  Int64Column get cashRoundingMinor => int64()();
-  Int64Column get mdrMinor => int64()();
-  Int64Column get totalMinor => int64()();
-  Int64Column get refundableRemainingMinor => int64()();
-  TextColumn get status => textEnum<OrderStatus>()();
+  IntColumn get subtotalMinor => integer()();
+  TextColumn get discountMode => text().map(discountModeConverter)();
+  IntColumn get discountMinor => integer()();
+  IntColumn get netTaxableMinor => integer()();
+  IntColumn get taxMinor => integer()();
+  IntColumn get cashRoundingMinor => integer()();
+  IntColumn get mdrMinor => integer()();
+  IntColumn get totalMinor => integer()();
+  IntColumn get refundableRemainingMinor => integer()();
+  TextColumn get status => text().map(orderStatusConverter)();
   IntColumn get version => integer().withDefault(const Constant<int>(1))();
-  Int64Column get createdAtServerMs => int64()();
-  Int64Column get updatedAtServerMs => int64()();
+  IntColumn get createdAtServerMs => integer()();
+  IntColumn get updatedAtServerMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('OrderLineItemRow')
 class OrderLineItems extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get orderId => text().references(Orders, #id, onDelete: KeyAction.restrict)();
   TextColumn get catalogItemId =>
       text().nullable().references(CatalogItems, #id, onDelete: KeyAction.setNull)();
   TextColumn get sku => text()();
   TextColumn get name => text()();
-  Int64Column get unitPriceMinor => int64()();
+  IntColumn get unitPriceMinor => integer()();
   IntColumn get quantity => integer()();
-  Int64Column get lineTotalMinor => int64()();
+  IntColumn get lineTotalMinor => integer()();
   TextColumn get customNote => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('PaymentLegRow')
 class PaymentLegs extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get orderId => text().references(Orders, #id, onDelete: KeyAction.restrict)();
   IntColumn get legIndex => integer()();
   TextColumn get idempotencyKey => text().customConstraint('NOT NULL UNIQUE')();
-  TextColumn get tenderType => textEnum<TenderType>()();
-  Int64Column get amountMinor => int64()();
-  Int64Column get cashTenderedMinor => int64().nullable()();
-  Int64Column get cashChangeMinor => int64().nullable()();
-  TextColumn get fsmState => textEnum<PaymentLegState>()();
+  TextColumn get tenderType => text().map(tenderTypeConverter)();
+  IntColumn get amountMinor => integer()();
+  IntColumn get cashTenderedMinor => integer().nullable()();
+  IntColumn get cashChangeMinor => integer().nullable()();
+  TextColumn get fsmState => text().map(paymentLegStateConverter)();
   IntColumn get fsmRank => integer()();
   IntColumn get serverEventSeq => integer().withDefault(const Constant<int>(0))();
   TextColumn get edcReference => text().nullable()();
@@ -154,101 +244,106 @@ class PaymentLegs extends Table {
   TextColumn get gatewayIntentId => text().nullable()();
   TextColumn get batchId => text().nullable()();
   IntColumn get printCount => integer().withDefault(const Constant<int>(0))();
-  Int64Column get expiresAtMonotonicMs => int64().nullable()();
-  Int64Column get createdAtServerMs => int64()();
-  Int64Column get updatedAtServerMs => int64()();
+  IntColumn get expiresAtMonotonicMs => integer().nullable()();
+  IntColumn get createdAtServerMs => integer()();
+  IntColumn get updatedAtServerMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('LedgerEntryRow')
 class LedgerEntries extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
-  TextColumn get journalBatchId => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
+  TextColumn get journalBatchId => text()();
   TextColumn get orderId => text().references(Orders, #id, onDelete: KeyAction.restrict)();
   TextColumn get paymentLegId =>
       text().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
-  TextColumn get accountCode => textEnum<AccountCode>()();
-  Int64Column get debitMinor => int64()();
-  Int64Column get creditMinor => int64()();
-  TextColumn get entryType => textEnum<LedgerEntryType>()();
+  TextColumn get accountCode => text().map(accountCodeConverter)();
+  IntColumn get debitMinor => integer()();
+  IntColumn get creditMinor => integer()();
+  TextColumn get entryType => text().map(ledgerEntryTypeConverter)();
   TextColumn get entryHash => text()();
-  Int64Column get createdAtServerMs => int64()();
+  IntColumn get createdAtServerMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('RefundRecordRow')
 class RefundRecords extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get orderId => text().references(Orders, #id, onDelete: KeyAction.restrict)();
   TextColumn get paymentLegId =>
       text().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
   TextColumn get idempotencyKey => text().customConstraint('NOT NULL UNIQUE')();
-  Int64Column get amountMinor => int64()();
-  TextColumn get reasonCode => textEnum<StructuredReasonCode>()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get reasonCode => text().map(reasonCodeConverter)();
   TextColumn get authorizedBySupervisorId =>
       text().references(Operators, #id, onDelete: KeyAction.restrict)();
   TextColumn get gatewayRefundRef => text()();
-  Int64Column get createdAtServerMs => int64()();
+  IntColumn get createdAtServerMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('OfflineQueueItemRow')
 class OfflineQueueItems extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get paymentLegId => text().references(PaymentLegs, #id, onDelete: KeyAction.cascade)();
   TextColumn get payloadJson => text()();
   TextColumn get maskedCardHash => text().nullable()();
-  Int64Column get queuedAtMonotonicMs => int64()();
-  Int64Column get ttlMs => int64()();
+  IntColumn get queuedAtMonotonicMs => integer()();
+  IntColumn get ttlMs => integer()();
   IntColumn get retryCount => integer().withDefault(const Constant<int>(0))();
-  TextColumn get replayStatus => textEnum<OfflineReplayStatus>()();
+  TextColumn get replayStatus => text().map(offlineReplayStatusConverter)();
   TextColumn get lastError => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('ExceptionEventRow')
 class ExceptionEvents extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
-  TextColumn get type => textEnum<ExceptionType>()();
+  TextColumn get id => text()();
+  TextColumn get type => text().map(exceptionTypeConverter)();
   TextColumn get orderId =>
       text().nullable().references(Orders, #id, onDelete: KeyAction.setNull)();
   TextColumn get paymentLegId =>
       text().nullable().references(PaymentLegs, #id, onDelete: KeyAction.setNull)();
   TextColumn get gatewayRef => text()();
-  Int64Column get amountMinor => int64()();
-  Int64Column get latencyDeltaMs => int64().nullable()();
-  TextColumn get status => textEnum<ExceptionStatus>()();
-  TextColumn get reasonCode => textEnum<StructuredReasonCode>().nullable()();
+  IntColumn get amountMinor => integer()();
+  IntColumn get latencyDeltaMs => integer().nullable()();
+  TextColumn get status => text().map(exceptionStatusConverter)();
+  TextColumn get reasonCode => text().nullable().map(reasonCodeConverter)();
   TextColumn get resolvedBySupervisorId => text().nullable()();
-  Int64Column get createdAtServerMs => int64()();
-  Int64Column get resolvedAtServerMs => int64().nullable()();
+  IntColumn get createdAtServerMs => integer()();
+  IntColumn get resolvedAtServerMs => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
 }
 
+@DataClassName('EodReconciliationRow')
 class EodReconciliations extends Table {
-  TextColumn get id => text().withLength(min: 36, max: 36)();
+  TextColumn get id => text()();
   TextColumn get shiftId => text().references(ShiftSessions, #id, onDelete: KeyAction.restrict)();
   IntColumn get batchNumber => integer()();
-  Int64Column get cardWalTotalMinor => int64()();
-  Int64Column get cardEdcTotalMinor => int64()();
-  Int64Column get cardAcquirerTotalMinor => int64()();
-  Int64Column get cardVarianceMinor => int64()();
-  Int64Column get qrisWalletWalTotalMinor => int64()();
-  Int64Column get qrisWalletAcquirerTotalMinor => int64()();
-  Int64Column get qrisWalletVarianceMinor => int64()();
-  Int64Column get expectedCashMinor => int64()();
-  Int64Column get countedCashMinor => int64()();
-  Int64Column get cashVarianceMinor => int64()();
-  TextColumn get overrideReasonCode => textEnum<StructuredReasonCode>().nullable()();
+  IntColumn get cardWalTotalMinor => integer()();
+  IntColumn get cardEdcTotalMinor => integer()();
+  IntColumn get cardAcquirerTotalMinor => integer()();
+  IntColumn get cardVarianceMinor => integer()();
+  IntColumn get qrisWalletWalTotalMinor => integer()();
+  IntColumn get qrisWalletAcquirerTotalMinor => integer()();
+  IntColumn get qrisWalletVarianceMinor => integer()();
+  IntColumn get expectedCashMinor => integer()();
+  IntColumn get countedCashMinor => integer()();
+  IntColumn get cashVarianceMinor => integer()();
+  TextColumn get overrideReasonCode => text().nullable().map(reasonCodeConverter)();
   TextColumn get approvedBySupervisorId => text().nullable()();
   TextColumn get auditPackHash => text()();
-  Int64Column get closedAtServerMs => int64()();
+  IntColumn get closedAtServerMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};

@@ -144,6 +144,12 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   `Future<void> dispose();` on all stream-exposing ports, `dispose()` instead
   of `close()` on adapters, and `.broadcast()` on instance-field
   `StreamController` declarations.
+- **DB-09**
+  (`verifications/tier1/db/verify_drift_orm_and_dao_layering.dart`):
+  Requires `@DriftDatabase(tables: [...])` on `PosDatabase` (zero empty
+  `allTables`), Drift ORM query builders instead of raw SQL in non-pragma DAOs,
+  and direct DAO-to-Port implementation with zero pass-through
+  `*RepositoryImpl` wrappers.
 - **UI-13** (`verifications/tier1/ui/verify_screen_composition_rules.dart`):
   Enforces systemic screen and modal layout discipline in `lib/features/**`
   (bans ad-hoc `Spacing.tabletBreakpoint` arithmetic offsets, double-nested

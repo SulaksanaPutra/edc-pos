@@ -71,3 +71,11 @@ criteria:
     question: "Do all BFF adapters require non-null Dio with zero fake offline fallbacks, do stream-exposing ports declare dispose(), do adapters avoid close(), and do instance-field StreamControllers use .broadcast()?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart"
     anti_gaming_note: "Prevents silent client-side dummy data when an API is down or unconfigured, and prevents leaked or mismatched stream lifecycle APIs."
+
+  - id: DB-09
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/db/verify_drift_orm_and_dao_layering.dart
+    question: "Does PosDatabase register Drift tables via @DriftDatabase(tables: [...]), do non-pragma DAOs use Drift ORM builders instead of raw SQL, and do DAOs implement their *Port directly without pass-through *RepositoryImpl wrappers?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/db/verify_drift_orm_and_dao_layering.dart"
+    anti_gaming_note: "Eliminates unused Drift Table definitions and enforces a single direct DAO-to-Port layering pattern."

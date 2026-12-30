@@ -1,7 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
@@ -22,10 +22,10 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 
 void main() {
-  Future<(PosDatabase, WalRepositoryImpl)> openTestRepo() async {
+  Future<(PosDatabase, WalDao)> openTestRepo() async {
     final database = PosDatabase(NativeDatabase.memory());
-    final repository = WalRepositoryImpl(database);
-    await repository.dao.insertTerminalConfigIfAbsent(
+    final repository = WalDao(database);
+    await repository.insertTerminalConfigIfAbsent(
       const TerminalConfig(
         terminalId: 'POS-TEST-01',
         storeName: 'Test Store',
@@ -35,7 +35,7 @@ void main() {
         inventoryTrackingEnabled: true,
       ),
     );
-    await repository.dao.insertOperatorIfAbsent(
+    await repository.insertOperatorIfAbsent(
       const Operator(
         id: 'op-cashier-01',
         displayName: 'Test Cashier',
@@ -44,7 +44,7 @@ void main() {
         pinHash: 'sha256:test',
       ),
     );
-    await repository.dao.insertCatalogItemIfAbsent(
+    await repository.insertCatalogItemIfAbsent(
       const CatalogItem(
         id: 'cat-bev-01',
         sku: 'BEV-ESP',
@@ -72,7 +72,7 @@ void main() {
   }
 
   Future<void> seedOfflineOrder(
-    WalRepositoryImpl repository, {
+    WalDao repository, {
     required int index,
     required int amountMinor,
     required String cardHash,
@@ -151,7 +151,7 @@ void main() {
         addTearDown(database.close);
 
         await expectLater(
-          () => repository.dao.assertOfflineEligible(
+          () => repository.assertOfflineEligible(
             amountMinor: 500001,
             maskedCardHash: 'card-a',
             ttlMs: PosInvariants.offlineQueueTtlMs,
@@ -161,7 +161,7 @@ void main() {
         );
 
         await expectLater(
-          () => repository.dao.assertOfflineEligible(
+          () => repository.assertOfflineEligible(
             amountMinor: 100000,
             maskedCardHash: 'card-a',
             ttlMs: 1000,
@@ -185,7 +185,7 @@ void main() {
           queuedAtMs: 6000,
         );
         await expectLater(
-          () => repository.dao.assertOfflineEligible(
+          () => repository.assertOfflineEligible(
             amountMinor: 100000,
             maskedCardHash: 'card-vel',
             ttlMs: PosInvariants.offlineQueueTtlMs,
@@ -209,7 +209,7 @@ void main() {
           queuedAtMs: 8000,
         );
         await expectLater(
-          () => repository.dao.assertOfflineEligible(
+          () => repository.assertOfflineEligible(
             amountMinor: 300000,
             maskedCardHash: 'card-d',
             ttlMs: PosInvariants.offlineQueueTtlMs,

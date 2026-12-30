@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/edc/remote_http_edc_adapter.dart';
 import 'package:pos/adapters/gateway/bff_sync_adapter.dart';
 import 'package:pos/adapters/gateway/booking_bff_adapter.dart';
@@ -57,7 +57,7 @@ Future<GetIt> registerStagingDependencies({
     open.overrideFor(OperatingSystem.android, openCipherOnAndroid);
   }
   final database = databaseOverride ?? PosDatabase(NativeDatabase.memory());
-  final walRepository = WalRepositoryImpl(database);
+  final walRepository = WalDao(database);
 
   const rawBffUrl = String.fromEnvironment('BFF_BASE_URL');
   const rawHardwareSimUrl = String.fromEnvironment('HARDWARE_SIM_URL');

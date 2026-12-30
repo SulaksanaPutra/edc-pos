@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/wal_repository_adapter.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
@@ -69,8 +69,8 @@ CheckoutCartSnapshot _buildCart(int preRoundingTotalMinor) {
   );
 }
 
-Future<void> _seedShift(WalRepositoryImpl repo) async {
-  await repo.dao.insertTerminalConfigIfAbsent(
+Future<void> _seedShift(WalDao repo) async {
+  await repo.insertTerminalConfigIfAbsent(
     const TerminalConfig(
       terminalId: 'POS-TEST-01',
       storeName: 'Test Store',
@@ -80,7 +80,7 @@ Future<void> _seedShift(WalRepositoryImpl repo) async {
       inventoryTrackingEnabled: true,
     ),
   );
-  await repo.dao.insertOperatorIfAbsent(
+  await repo.insertOperatorIfAbsent(
     const Operator(
       id: 'op-cashier-01',
       displayName: 'Test Cashier',
@@ -112,7 +112,7 @@ void main() {
     test('auto-populates remainder and updates synchronously on leg edits', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
       await _seedShift(repo);
       final connectivity = _FakeConnectivityPort(ConnectivityState.online);
       addTearDown(connectivity.dispose);
@@ -155,7 +155,7 @@ void main() {
     test('splits indivisible Rp 100.001 evenly using Hare-Niemeyer conservation', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
       await _seedShift(repo);
       final connectivity = _FakeConnectivityPort(ConnectivityState.online);
       addTearDown(connectivity.dispose);
@@ -192,7 +192,7 @@ void main() {
     test('toggles dynamic Rp 50 cash rounding on add/remove Cash leg', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
       await _seedShift(repo);
       final connectivity = _FakeConnectivityPort(ConnectivityState.online);
       addTearDown(connectivity.dispose);
@@ -230,7 +230,7 @@ void main() {
     test('gates offline rails and evaluates EDC offline caps', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
       await _seedShift(repo);
       final clock = FakeDualClock(initialMonotonicMs: 1000);
       final connectivity = _FakeConnectivityPort(ConnectivityState.offline);
@@ -340,7 +340,7 @@ void main() {
     test('coalesces double-tap within 750ms and commits 1 locked Order + legs', () async {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      final repo = WalRepositoryImpl(db);
+      final repo = WalDao(db);
       await _seedShift(repo);
       final connectivity = _FakeConnectivityPort(ConnectivityState.online);
       addTearDown(connectivity.dispose);

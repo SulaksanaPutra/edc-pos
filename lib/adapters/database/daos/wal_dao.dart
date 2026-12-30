@@ -1,276 +1,285 @@
 import 'package:drift/drift.dart';
+import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
-import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/entities/catalog_item_category.dart';
-import 'package:pos/domain/entities/eod_reconciliation.dart';
-import 'package:pos/domain/entities/exception_event.dart';
-import 'package:pos/domain/entities/ledger_entry.dart';
-import 'package:pos/domain/entities/offline_queue_item.dart';
-import 'package:pos/domain/entities/operator.dart';
-import 'package:pos/domain/entities/order.dart';
-import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/entities/payment_leg.dart';
-import 'package:pos/domain/entities/refund_record.dart';
-import 'package:pos/domain/entities/shift_session.dart';
-import 'package:pos/domain/entities/terminal_config.dart';
-import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/entities/catalog_item.dart' as domain;
+import 'package:pos/domain/entities/catalog_item_category.dart' as domain;
+import 'package:pos/domain/entities/eod_reconciliation.dart' as domain;
+import 'package:pos/domain/entities/exception_event.dart' as domain;
+import 'package:pos/domain/entities/ledger_entry.dart' as domain;
+import 'package:pos/domain/entities/offline_queue_item.dart' as domain;
+import 'package:pos/domain/entities/operator.dart' as domain;
+import 'package:pos/domain/entities/order.dart' as domain;
+import 'package:pos/domain/entities/order_line_item.dart' as domain;
+import 'package:pos/domain/entities/payment_leg.dart' as domain;
+import 'package:pos/domain/entities/refund_record.dart' as domain;
+import 'package:pos/domain/entities/shift_session.dart' as domain;
+import 'package:pos/domain/entities/terminal_config.dart' as domain;
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/exception_status.dart';
-import 'package:pos/domain/enums/exception_type.dart';
-import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/offline_replay_status.dart';
-import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
-import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
-class WalDao {
+class WalDao implements WalRepositoryPort {
   WalDao(this._db);
 
-  final DatabaseConnectionUser _db;
+  final PosDatabase _db;
 
-  Future<TerminalConfig?> getTerminalConfig() async {
-    final row = await _db.customSelect('SELECT * FROM terminal_configs LIMIT 1').getSingleOrNull();
+  @override
+  Future<domain.TerminalConfig?> getTerminalConfig() async {
+    final row = await (_db.select(_db.terminalConfigs)..limit(1)).getSingleOrNull();
     if (row == null) {
       return null;
     }
-    return TerminalConfig(
-      terminalId: row.read<String>('terminal_id'),
-      storeName: row.read<String>('store_name'),
-      branchCode: row.read<String>('branch_code'),
-      registerLabel: row.read<String>('register_label'),
-      defaultFloatMinor: row.read<int>('default_float_minor'),
-      inventoryTrackingEnabled: row.read<int>('inventory_tracking_enabled') != 0,
+    return domain.TerminalConfig(
+      terminalId: row.terminalId,
+      storeName: row.storeName,
+      branchCode: row.branchCode,
+      registerLabel: row.registerLabel,
+      defaultFloatMinor: row.defaultFloatMinor,
+      inventoryTrackingEnabled: row.inventoryTrackingEnabled,
     );
   }
 
-  Future<void> insertTerminalConfigIfAbsent(TerminalConfig config) async {
-    await _db.customInsert(
-      'INSERT OR IGNORE INTO terminal_configs ( '
-      'terminal_id, store_name, branch_code, register_label, '
-      'default_float_minor, inventory_tracking_enabled'
-      ' ) VALUES (?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(config.terminalId),
-        Variable.withString(config.storeName),
-        Variable.withString(config.branchCode),
-        Variable.withString(config.registerLabel),
-        Variable.withInt(config.defaultFloatMinor),
-        Variable.withInt(config.inventoryTrackingEnabled ? 1 : 0),
-      ],
-    );
+  Future<void> insertTerminalConfigIfAbsent(domain.TerminalConfig config) async {
+    await _db
+        .into(_db.terminalConfigs)
+        .insert(
+          TerminalConfigsCompanion.insert(
+            terminalId: config.terminalId,
+            storeName: config.storeName,
+            branchCode: config.branchCode,
+            registerLabel: config.registerLabel,
+            defaultFloatMinor: config.defaultFloatMinor,
+            inventoryTrackingEnabled: Value<bool>(config.inventoryTrackingEnabled),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
   }
 
-  Future<List<Operator>> getActiveOperators() async {
-    final rows = await _db
-        .customSelect('SELECT * FROM operators WHERE is_active = 1 ORDER BY display_name ASC')
-        .get();
+  @override
+  Future<List<domain.Operator>> getActiveOperators() async {
+    final rows =
+        await (_db.select(_db.operators)
+              ..where((t) => t.isActive.equals(true))
+              ..orderBy(<OrderClauseGenerator<$OperatorsTable>>[
+                (t) => OrderingTerm.asc(t.displayName),
+              ]))
+            .get();
     return rows
         .map(
-          (row) => Operator(
-            id: row.read<String>('id'),
-            displayName: row.read<String>('display_name'),
-            shortName: row.read<String>('short_name'),
-            role: OperatorRole.fromWireValue(row.read<String>('role')),
-            pinHash: row.read<String>('pin_hash'),
-            isActive: row.read<int>('is_active') != 0,
+          (row) => domain.Operator(
+            id: row.id,
+            displayName: row.displayName,
+            shortName: row.shortName,
+            role: row.role,
+            pinHash: row.pinHash,
+            isActive: row.isActive,
           ),
         )
         .toList();
   }
 
-  Future<void> insertOperatorIfAbsent(Operator operator) async {
-    await _db.customInsert(
-      'INSERT OR IGNORE INTO operators ( '
-      'id, display_name, short_name, role, pin_hash, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(operator.id),
-        Variable.withString(operator.displayName),
-        Variable.withString(operator.shortName),
-        Variable.withString(operator.role.wireValue),
-        Variable.withString(operator.pinHash),
-        Variable.withInt(operator.isActive ? 1 : 0),
-      ],
-    );
+  Future<void> insertOperatorIfAbsent(domain.Operator operator) async {
+    await _db
+        .into(_db.operators)
+        .insert(
+          OperatorsCompanion.insert(
+            id: operator.id,
+            displayName: operator.displayName,
+            shortName: operator.shortName,
+            role: operator.role,
+            pinHash: operator.pinHash,
+            isActive: Value<bool>(operator.isActive),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
   }
 
-  Future<List<CatalogItemCategory>> getActiveCatalogCategories() async {
-    final rows = await _db.customSelect('SELECT * FROM catalog_categories ORDER BY name').get();
+  @override
+  Future<List<domain.CatalogItemCategory>> getActiveCatalogCategories() async {
+    final rows =
+        await (_db.select(_db.catalogCategories)
+              ..orderBy(<OrderClauseGenerator<$CatalogCategoriesTable>>[
+                (t) => OrderingTerm.asc(t.name),
+              ]))
+            .get();
+    return rows.map((row) => domain.CatalogItemCategory(id: row.id, name: row.name)).toList();
+  }
+
+  Future<void> insertCatalogCategoryIfAbsent(domain.CatalogItemCategory category) async {
+    await _db
+        .into(_db.catalogCategories)
+        .insert(
+          CatalogCategoriesCompanion.insert(id: category.id, name: category.name),
+          mode: InsertMode.insertOrIgnore,
+        );
+  }
+
+  @override
+  Future<List<domain.CatalogItem>> getActiveCatalogItems() async {
+    final rows =
+        await (_db.select(_db.catalogItems)
+              ..where((t) => t.isActive.equals(true))
+              ..orderBy(<OrderClauseGenerator<$CatalogItemsTable>>[
+                (t) => OrderingTerm.asc(t.categoryName),
+                (t) => OrderingTerm.asc(t.sku),
+              ]))
+            .get();
     return rows
         .map(
-          (row) => CatalogItemCategory(id: row.read<String>('id'), name: row.read<String>('name')),
-        )
-        .toList();
-  }
-
-  Future<void> insertCatalogCategoryIfAbsent(CatalogItemCategory category) async {
-    await _db.customInsert(
-      'INSERT OR IGNORE INTO catalog_categories (id, name) VALUES (?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(category.id),
-        Variable.withString(category.name),
-      ],
-    );
-  }
-
-  Future<List<CatalogItem>> getActiveCatalogItems() async {
-    final rows = await _db
-        .customSelect('SELECT * FROM catalog_items WHERE is_active = 1 ORDER BY category_name, sku')
-        .get();
-    return rows
-        .map(
-          (row) => CatalogItem(
-            id: row.read<String>('id'),
-            sku: row.read<String>('sku'),
-            name: row.read<String>('name'),
-            categoryId: row.read<String>('category_id'),
-            categoryName: row.read<String>('category_name'),
-            unitPriceMinor: row.read<int>('unit_price_minor'),
-            thumbnailUrl: row.readNullable<String>('thumbnail_url'),
-            isActive: row.read<int>('is_active') != 0,
+          (row) => domain.CatalogItem(
+            id: row.id,
+            sku: row.sku,
+            name: row.name,
+            categoryId: row.categoryId,
+            categoryName: row.categoryName,
+            unitPriceMinor: row.unitPriceMinor,
+            thumbnailUrl: row.thumbnailUrl,
+            isActive: row.isActive,
           ),
         )
         .toList();
   }
 
-  Future<void> insertCatalogItemIfAbsent(CatalogItem item) async {
-    await _db.customInsert(
-      'INSERT OR IGNORE INTO catalog_items ( '
-      'id, sku, name, category_id, category_name, unit_price_minor, thumbnail_url, is_active'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(item.id),
-        Variable.withString(item.sku),
-        Variable.withString(item.name),
-        Variable.withString(item.categoryId),
-        Variable.withString(item.categoryName),
-        Variable.withInt(item.unitPriceMinor),
-        Variable<String>(item.thumbnailUrl),
-        Variable.withInt(item.isActive ? 1 : 0),
-      ],
-    );
+  Future<void> insertCatalogItemIfAbsent(domain.CatalogItem item) async {
+    await _db
+        .into(_db.catalogItems)
+        .insert(
+          CatalogItemsCompanion.insert(
+            id: item.id,
+            sku: item.sku,
+            name: item.name,
+            categoryId: item.categoryId,
+            categoryName: item.categoryName,
+            unitPriceMinor: item.unitPriceMinor,
+            thumbnailUrl: Value<String?>(item.thumbnailUrl),
+            isActive: Value<bool>(item.isActive),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
   }
 
-  Future<ShiftSession?> getActiveShift() async {
-    final row = await _db
-        .customSelect(
-          "SELECT * FROM shift_sessions WHERE status IN ('OPEN', 'LOCKED') "
-          'ORDER BY opened_at_server_ms DESC LIMIT 1',
-        )
-        .getSingleOrNull();
+  @override
+  Future<domain.ShiftSession?> getActiveShift() async {
+    final row =
+        await (_db.select(_db.shiftSessions)
+              ..where(
+                (t) =>
+                    t.status.isInValues(<ShiftStatus>[ShiftStatus.open, ShiftStatus.locked]),
+              )
+              ..orderBy(<OrderClauseGenerator<$ShiftSessionsTable>>[
+                (t) => OrderingTerm.desc(t.openedAtServerMs),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) {
       return null;
     }
     return _mapShift(row);
   }
 
-  Future<void> saveShiftSession(ShiftSession shift) async {
+  @override
+  Future<void> saveShiftSession(domain.ShiftSession shift) async {
     await _db.transaction(() async {
       if (shift.status == ShiftStatus.open || shift.status == ShiftStatus.locked) {
-        final conflicting = await _db
-            .customSelect(
-              'SELECT id FROM shift_sessions '
-              "WHERE terminal_id = ? AND status IN ('OPEN', 'LOCKED') AND id != ? LIMIT 1",
-              variables: <Variable<Object>>[
-                Variable.withString(shift.terminalId),
-                Variable.withString(shift.id),
-              ],
-            )
-            .getSingleOrNull();
+        final conflicting =
+            await (_db.select(_db.shiftSessions)
+                  ..where(
+                    (t) =>
+                        t.terminalId.equals(shift.terminalId) &
+                        t.status.isInValues(<ShiftStatus>[ShiftStatus.open, ShiftStatus.locked]) &
+                        t.id.equals(shift.id).not(),
+                  )
+                  ..limit(1))
+                .getSingleOrNull();
         if (conflicting != null) {
           throw SingleActiveShiftException(
-            'Terminal ${shift.terminalId} already has an active shift (${conflicting.read<String>('id')}).',
+            'Terminal ${shift.terminalId} already has an active shift (${conflicting.id}).',
           );
         }
       }
 
-      await _db.customInsert(
-        'INSERT INTO shift_sessions ( '
-        'id, terminal_id, batch_number, batch_status, owner_operator_id, '
-        'active_operator_id, opening_float_minor, status, opened_at_server_ms, '
-        'opened_at_monotonic_ms, closed_at_server_ms'
-        ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
-        'ON CONFLICT(id) DO UPDATE SET '
-        'batch_status = excluded.batch_status, '
-        'active_operator_id = excluded.active_operator_id, '
-        'status = excluded.status, '
-        'closed_at_server_ms = excluded.closed_at_server_ms',
-        variables: <Variable<Object>>[
-          Variable.withString(shift.id),
-          Variable.withString(shift.terminalId),
-          Variable.withInt(shift.batchNumber),
-          Variable.withString(shift.batchStatus.wireValue),
-          Variable.withString(shift.ownerOperatorId),
-          Variable.withString(shift.activeOperatorId),
-          Variable.withInt(shift.openingFloatMinor),
-          Variable.withString(shift.status.wireValue),
-          Variable.withInt(shift.openedAtServerMs),
-          Variable.withInt(shift.openedAtMonotonicMs),
-          Variable<int>(shift.closedAtServerMs),
-        ],
-      );
+      await _db
+          .into(_db.shiftSessions)
+          .insert(
+            ShiftSessionsCompanion.insert(
+              id: shift.id,
+              terminalId: shift.terminalId,
+              batchNumber: shift.batchNumber,
+              batchStatus: shift.batchStatus,
+              ownerOperatorId: shift.ownerOperatorId,
+              activeOperatorId: shift.activeOperatorId,
+              openingFloatMinor: shift.openingFloatMinor,
+              status: shift.status,
+              openedAtServerMs: shift.openedAtServerMs,
+              openedAtMonotonicMs: shift.openedAtMonotonicMs,
+              closedAtServerMs: Value<int?>(shift.closedAtServerMs),
+            ),
+            onConflict: DoUpdate(
+              (old) => ShiftSessionsCompanion(
+                batchStatus: Value<BatchStatus>(shift.batchStatus),
+                activeOperatorId: Value<String>(shift.activeOperatorId),
+                status: Value<ShiftStatus>(shift.status),
+                closedAtServerMs: Value<int?>(shift.closedAtServerMs),
+              ),
+            ),
+          );
     });
   }
 
+  @override
   Future<void> commitOrderAndLegs({
-    required Order order,
-    required List<OrderLineItem> lineItems,
-    required List<PaymentLeg> legs,
+    required domain.Order order,
+    required List<domain.OrderLineItem> lineItems,
+    required List<domain.PaymentLeg> legs,
   }) async {
     await _db.transaction(() async {
-      await _db.customInsert(
-        'INSERT INTO orders ( '
-        'id, receipt_number, shift_id, operator_id, note, subtotal_minor, '
-        'discount_mode, discount_minor, net_taxable_minor, tax_minor, '
-        'cash_rounding_minor, mdr_minor, total_minor, refundable_remaining_minor, '
-        'status, version, created_at_server_ms, updated_at_server_ms'
-        ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        variables: <Variable<Object>>[
-          Variable.withString(order.id),
-          Variable.withString(order.receiptNumber),
-          Variable.withString(order.shiftId),
-          Variable.withString(order.operatorId),
-          Variable<String>(order.note),
-          Variable.withInt(order.subtotalMinor),
-          Variable.withString(order.discountMode.wireValue),
-          Variable.withInt(order.discountMinor),
-          Variable.withInt(order.netTaxableMinor),
-          Variable.withInt(order.taxMinor),
-          Variable.withInt(order.cashRoundingMinor),
-          Variable.withInt(order.mdrMinor),
-          Variable.withInt(order.totalMinor),
-          Variable.withInt(order.refundableRemainingMinor),
-          Variable.withString(order.status.wireValue),
-          Variable.withInt(order.version),
-          Variable.withInt(order.createdAtServerMs),
-          Variable.withInt(order.updatedAtServerMs),
-        ],
-      );
+      await _db
+          .into(_db.orders)
+          .insert(
+            OrdersCompanion.insert(
+              id: order.id,
+              receiptNumber: order.receiptNumber,
+              shiftId: order.shiftId,
+              operatorId: order.operatorId,
+              note: Value<String?>(order.note),
+              subtotalMinor: order.subtotalMinor,
+              discountMode: order.discountMode,
+              discountMinor: order.discountMinor,
+              netTaxableMinor: order.netTaxableMinor,
+              taxMinor: order.taxMinor,
+              cashRoundingMinor: order.cashRoundingMinor,
+              mdrMinor: order.mdrMinor,
+              totalMinor: order.totalMinor,
+              refundableRemainingMinor: order.refundableRemainingMinor,
+              status: order.status,
+              version: Value<int>(order.version),
+              createdAtServerMs: order.createdAtServerMs,
+              updatedAtServerMs: order.updatedAtServerMs,
+            ),
+          );
 
       for (final item in lineItems) {
-        await _db.customInsert(
-          'INSERT INTO order_line_items ( '
-          'id, order_id, catalog_item_id, sku, name, unit_price_minor, '
-          'quantity, line_total_minor, custom_note'
-          ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          variables: <Variable<Object>>[
-            Variable.withString(item.id),
-            Variable.withString(item.orderId),
-            Variable<String>(item.catalogItemId),
-            Variable.withString(item.sku),
-            Variable.withString(item.name),
-            Variable.withInt(item.unitPriceMinor),
-            Variable.withInt(item.quantity),
-            Variable.withInt(item.lineTotalMinor),
-            Variable<String>(item.customNote),
-          ],
-        );
+        await _db
+            .into(_db.orderLineItems)
+            .insert(
+              OrderLineItemsCompanion.insert(
+                id: item.id,
+                orderId: item.orderId,
+                catalogItemId: Value<String?>(item.catalogItemId),
+                sku: item.sku,
+                name: item.name,
+                unitPriceMinor: item.unitPriceMinor,
+                quantity: item.quantity,
+                lineTotalMinor: item.lineTotalMinor,
+                customNote: Value<String?>(item.customNote),
+              ),
+            );
       }
 
       for (final leg in legs) {
@@ -279,81 +288,92 @@ class WalDao {
     });
   }
 
-  Future<Order?> getOrderById(String orderId) async {
-    final row = await _db
-        .customSelect(
-          'SELECT * FROM orders WHERE id = ? LIMIT 1',
-          variables: <Variable<Object>>[Variable.withString(orderId)],
-        )
-        .getSingleOrNull();
+  @override
+  Future<domain.Order?> getOrderById(String orderId) async {
+    final row =
+        await (_db.select(_db.orders)
+              ..where((t) => t.id.equals(orderId))
+              ..limit(1))
+            .getSingleOrNull();
     if (row == null) {
       return null;
     }
     return _mapOrder(row);
   }
 
-  Future<List<Order>> getHeldOrders(String shiftId) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT * FROM orders '
-          "WHERE shift_id = ? AND status = 'draft' AND note IS NOT NULL "
-          'ORDER BY created_at_server_ms ASC',
-          variables: <Variable<Object>>[Variable.withString(shiftId)],
-        )
-        .get();
+  @override
+  Future<List<domain.Order>> getHeldOrders(String shiftId) async {
+    final rows =
+        await (_db.select(_db.orders)
+              ..where(
+                (t) =>
+                    t.shiftId.equals(shiftId) &
+                    t.status.equalsValue(OrderStatus.draft) &
+                    t.note.isNotNull(),
+              )
+              ..orderBy(<OrderClauseGenerator<$OrdersTable>>[
+                (t) => OrderingTerm.asc(t.createdAtServerMs),
+              ]))
+            .get();
     return rows.map(_mapOrder).toList();
   }
 
-  Future<List<PaymentLeg>> getLegsForOrder(String orderId) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT * FROM payment_legs WHERE order_id = ? ORDER BY leg_index ASC',
-          variables: <Variable<Object>>[Variable.withString(orderId)],
-        )
-        .get();
+  @override
+  Future<List<domain.PaymentLeg>> getLegsForOrder(String orderId) async {
+    final rows =
+        await (_db.select(_db.paymentLegs)
+              ..where((t) => t.orderId.equals(orderId))
+              ..orderBy(<OrderClauseGenerator<$PaymentLegsTable>>[
+                (t) => OrderingTerm.asc(t.legIndex),
+              ]))
+            .get();
     return rows.map(_mapPaymentLeg).toList();
   }
 
-  Future<List<PaymentLeg>> getUnresolvedLegs() async {
-    final rows = await _db
-        .customSelect(
-          'SELECT * FROM payment_legs '
-          "WHERE fsm_state IN ('INITIATED', 'IN_FLIGHT', 'HELD', 'UNKNOWN_TIMEOUT', 'COMPENSATING') "
-          'ORDER BY created_at_server_ms ASC',
-        )
-        .get();
+  @override
+  Future<List<domain.PaymentLeg>> getUnresolvedLegs() async {
+    final rows =
+        await (_db.select(_db.paymentLegs)
+              ..where(
+                (t) => t.fsmState.isInValues(<PaymentLegState>[
+                  PaymentLegState.initiated,
+                  PaymentLegState.inFlight,
+                  PaymentLegState.held,
+                  PaymentLegState.unknownTimeout,
+                  PaymentLegState.compensating,
+                ]),
+              )
+              ..orderBy(<OrderClauseGenerator<$PaymentLegsTable>>[
+                (t) => OrderingTerm.asc(t.createdAtServerMs),
+              ]))
+            .get();
     return rows.map(_mapPaymentLeg).toList();
   }
 
-  Future<void> updatePaymentLeg(PaymentLeg leg) async {
-    await _db.customUpdate(
-      'UPDATE payment_legs SET '
-      'cash_tendered_minor = ?, cash_change_minor = ?, fsm_state = ?, '
-      'fsm_rank = ?, server_event_seq = ?, edc_reference = ?, approval_code = ?, '
-      'masked_pan = ?, card_token_hash = ?, gateway_intent_id = ?, batch_id = ?, '
-      'print_count = ?, expires_at_monotonic_ms = ?, updated_at_server_ms = ? '
-      'WHERE id = ?',
-      variables: <Variable<Object>>[
-        Variable<int>(leg.cashTenderedMinor),
-        Variable<int>(leg.cashChangeMinor),
-        Variable.withString(leg.fsmState.wireValue),
-        Variable.withInt(leg.fsmRank),
-        Variable.withInt(leg.serverEventSeq),
-        Variable<String>(leg.edcReference),
-        Variable<String>(leg.approvalCode),
-        Variable<String>(leg.maskedPan),
-        Variable<String>(leg.cardTokenHash),
-        Variable<String>(leg.gatewayIntentId),
-        Variable<String>(leg.batchId),
-        Variable.withInt(leg.printCount),
-        Variable<int>(leg.expiresAtMonotonicMs),
-        Variable.withInt(leg.updatedAtServerMs),
-        Variable.withString(leg.id),
-      ],
+  @override
+  Future<void> updatePaymentLeg(domain.PaymentLeg leg) async {
+    await (_db.update(_db.paymentLegs)..where((t) => t.id.equals(leg.id))).write(
+      PaymentLegsCompanion(
+        cashTenderedMinor: Value<int?>(leg.cashTenderedMinor),
+        cashChangeMinor: Value<int?>(leg.cashChangeMinor),
+        fsmState: Value<PaymentLegState>(leg.fsmState),
+        fsmRank: Value<int>(leg.fsmRank),
+        serverEventSeq: Value<int>(leg.serverEventSeq),
+        edcReference: Value<String?>(leg.edcReference),
+        approvalCode: Value<String?>(leg.approvalCode),
+        maskedPan: Value<String?>(leg.maskedPan),
+        cardTokenHash: Value<String?>(leg.cardTokenHash),
+        gatewayIntentId: Value<String?>(leg.gatewayIntentId),
+        batchId: Value<String?>(leg.batchId),
+        printCount: Value<int>(leg.printCount),
+        expiresAtMonotonicMs: Value<int?>(leg.expiresAtMonotonicMs),
+        updatedAtServerMs: Value<int>(leg.updatedAtServerMs),
+      ),
     );
   }
 
-  Future<void> appendLedgerBatch(List<LedgerEntry> entries) async {
+  @override
+  Future<void> appendLedgerBatch(List<domain.LedgerEntry> entries) async {
     _validateBalancedLedgerBatch(entries);
     await _db.transaction(() async {
       for (final entry in entries) {
@@ -362,20 +382,24 @@ class WalDao {
     });
   }
 
-  Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT * FROM ledger_entries WHERE order_id = ? ORDER BY created_at_server_ms ASC, id ASC',
-          variables: <Variable<Object>>[Variable.withString(orderId)],
-        )
-        .get();
+  @override
+  Future<List<domain.LedgerEntry>> getLedgerEntriesForOrder(String orderId) async {
+    final rows =
+        await (_db.select(_db.ledgerEntries)
+              ..where((t) => t.orderId.equals(orderId))
+              ..orderBy(<OrderClauseGenerator<$LedgerEntriesTable>>[
+                (t) => OrderingTerm.asc(t.createdAtServerMs),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
     return rows.map(_mapLedgerEntry).toList();
   }
 
+  @override
   Future<void> applyRefundWithOcc({
-    required RefundRecord refund,
+    required domain.RefundRecord refund,
     required int expectedVersion,
-    required List<LedgerEntry> ledgerEntries,
+    required List<domain.LedgerEntry> ledgerEntries,
   }) async {
     if (refund.amountMinor <= 0) {
       throw ArgumentError.value(refund.amountMinor, 'refund.amountMinor', 'must be positive');
@@ -383,22 +407,42 @@ class WalDao {
     _validateBalancedLedgerBatch(ledgerEntries);
 
     await _db.transaction(() async {
-      final updatedRows = await _db.customUpdate(
-        'UPDATE orders SET '
-        'refundable_remaining_minor = refundable_remaining_minor - ?, '
-        'version = version + 1, '
-        "status = CASE WHEN refundable_remaining_minor - ? = 0 THEN 'voided' ELSE 'partiallyRefunded' END, "
-        'updated_at_server_ms = ? '
-        'WHERE id = ? AND refundable_remaining_minor >= ? AND version = ?',
-        variables: <Variable<Object>>[
-          Variable.withInt(refund.amountMinor),
-          Variable.withInt(refund.amountMinor),
-          Variable.withInt(refund.createdAtServerMs),
-          Variable.withString(refund.orderId),
-          Variable.withInt(refund.amountMinor),
-          Variable.withInt(expectedVersion),
-        ],
-      );
+      final target =
+          await (_db.select(_db.orders)
+                ..where(
+                  (t) =>
+                      t.id.equals(refund.orderId) &
+                      t.refundableRemainingMinor.isBiggerOrEqualValue(refund.amountMinor) &
+                      t.version.equals(expectedVersion),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+
+      if (target == null) {
+        throw ConcurrentRefundException(
+          'Stale version $expectedVersion or insufficient balance for refund '
+          '${refund.amountMinor} on order ${refund.orderId}.',
+        );
+      }
+
+      final nextRemaining = target.refundableRemainingMinor - refund.amountMinor;
+      final nextStatus = nextRemaining == 0 ? OrderStatus.voided : OrderStatus.partiallyRefunded;
+
+      final updatedRows =
+          await (_db.update(_db.orders)..where(
+                (t) =>
+                    t.id.equals(refund.orderId) &
+                    t.refundableRemainingMinor.isBiggerOrEqualValue(refund.amountMinor) &
+                    t.version.equals(expectedVersion),
+              ))
+              .write(
+                OrdersCompanion(
+                  refundableRemainingMinor: Value<int>(nextRemaining),
+                  version: Value<int>(expectedVersion + 1),
+                  status: Value<OrderStatus>(nextStatus),
+                  updatedAtServerMs: Value<int>(refund.createdAtServerMs),
+                ),
+              );
 
       if (updatedRows == 0) {
         throw ConcurrentRefundException(
@@ -407,23 +451,21 @@ class WalDao {
         );
       }
 
-      await _db.customInsert(
-        'INSERT INTO refund_records ( '
-        'id, order_id, payment_leg_id, idempotency_key, amount_minor, '
-        'reason_code, authorized_by_supervisor_id, gateway_refund_ref, created_at_server_ms'
-        ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        variables: <Variable<Object>>[
-          Variable.withString(refund.id),
-          Variable.withString(refund.orderId),
-          Variable.withString(refund.paymentLegId),
-          Variable.withString(refund.idempotencyKey),
-          Variable.withInt(refund.amountMinor),
-          Variable.withString(refund.reasonCode.wireValue),
-          Variable.withString(refund.authorizedBySupervisorId),
-          Variable.withString(refund.gatewayRefundRef),
-          Variable.withInt(refund.createdAtServerMs),
-        ],
-      );
+      await _db
+          .into(_db.refundRecords)
+          .insert(
+            RefundRecordsCompanion.insert(
+              id: refund.id,
+              orderId: refund.orderId,
+              paymentLegId: refund.paymentLegId,
+              idempotencyKey: refund.idempotencyKey,
+              amountMinor: refund.amountMinor,
+              reasonCode: refund.reasonCode,
+              authorizedBySupervisorId: refund.authorizedBySupervisorId,
+              gatewayRefundRef: refund.gatewayRefundRef,
+              createdAtServerMs: refund.createdAtServerMs,
+            ),
+          );
 
       for (final entry in ledgerEntries) {
         await _insertLedgerEntry(entry);
@@ -431,75 +473,87 @@ class WalDao {
     });
   }
 
-  Future<void> enqueueOfflineItem(OfflineQueueItem item) async {
-    await _db.customInsert(
-      'INSERT INTO offline_queue_items ( '
-      'id, payment_leg_id, payload_json, masked_card_hash, queued_at_monotonic_ms, '
-      'ttl_ms, retry_count, replay_status, last_error'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(item.id),
-        Variable.withString(item.paymentLegId),
-        Variable.withString(item.payloadJson),
-        Variable<String>(item.maskedCardHash),
-        Variable.withInt(item.queuedAtMonotonicMs),
-        Variable.withInt(item.ttlMs),
-        Variable.withInt(item.retryCount),
-        Variable.withString(item.replayStatus.wireValue),
-        Variable<String>(item.lastError),
-      ],
-    );
+  @override
+  Future<void> enqueueOfflineItem(domain.OfflineQueueItem item) async {
+    await _db
+        .into(_db.offlineQueueItems)
+        .insert(
+          OfflineQueueItemsCompanion.insert(
+            id: item.id,
+            paymentLegId: item.paymentLegId,
+            payloadJson: item.payloadJson,
+            maskedCardHash: Value<String?>(item.maskedCardHash),
+            queuedAtMonotonicMs: item.queuedAtMonotonicMs,
+            ttlMs: item.ttlMs,
+            retryCount: Value<int>(item.retryCount),
+            replayStatus: item.replayStatus,
+            lastError: Value<String?>(item.lastError),
+          ),
+        );
   }
 
-  Future<List<OfflineQueueItem>> getOfflineQueue() async {
-    final rows = await _db
-        .customSelect(
-          'SELECT * FROM offline_queue_items ORDER BY queued_at_monotonic_ms ASC, id ASC',
-        )
-        .get();
+  @override
+  Future<List<domain.OfflineQueueItem>> getOfflineQueue() async {
+    final rows =
+        await (_db.select(_db.offlineQueueItems)
+              ..orderBy(<OrderClauseGenerator<$OfflineQueueItemsTable>>[
+                (t) => OrderingTerm.asc(t.queuedAtMonotonicMs),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
     return rows.map(_mapOfflineQueueItem).toList();
   }
 
+  @override
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({
     required String? maskedCardHash,
     required int nowMonotonicMs,
   }) async {
-    final aggRow = await _db
-        .customSelect(
-          'SELECT COUNT(oq.id) AS queued_count, '
-          'COALESCE(SUM(pl.amount_minor), 0) AS cumulative_exposure '
-          'FROM offline_queue_items oq '
-          'INNER JOIN payment_legs pl ON pl.id = oq.payment_leg_id '
-          "WHERE oq.replay_status = 'queued' "
-          'AND (oq.queued_at_monotonic_ms + oq.ttl_ms) >= ?',
-          variables: <Variable<Object>>[Variable.withInt(nowMonotonicMs)],
-        )
-        .getSingle();
+    final countExp = _db.offlineQueueItems.id.count();
+    final exposureExp = _db.paymentLegs.amountMinor.sum();
+    final aggQuery =
+        _db.selectOnly(_db.offlineQueueItems).join(<Join<HasResultSet, dynamic>>[
+          innerJoin(
+            _db.paymentLegs,
+            _db.paymentLegs.id.equalsExp(_db.offlineQueueItems.paymentLegId),
+          ),
+        ])
+          ..addColumns(<Expression<Object>>[countExp, exposureExp])
+          ..where(
+            _db.offlineQueueItems.replayStatus.equalsValue(OfflineReplayStatus.queued) &
+                (_db.offlineQueueItems.queuedAtMonotonicMs + _db.offlineQueueItems.ttlMs)
+                    .isBiggerOrEqualValue(nowMonotonicMs),
+          );
+    final aggRow = await aggQuery.getSingle();
 
     var cardAttemptsLastHour = 0;
     if (maskedCardHash != null && maskedCardHash.isNotEmpty) {
       final windowStartMs = nowMonotonicMs - PosInvariants.offlineCardVelocityWindowMs;
-      final velocityRow = await _db
-          .customSelect(
-            'SELECT COUNT(id) AS attempts '
-            'FROM offline_queue_items '
-            'WHERE masked_card_hash = ? '
-            "AND replay_status IN ('queued', 'syncing', 'settled') "
-            'AND queued_at_monotonic_ms >= ? '
-            'AND queued_at_monotonic_ms <= ?',
-            variables: <Variable<Object>>[
-              Variable.withString(maskedCardHash),
-              Variable.withInt(windowStartMs),
-              Variable.withInt(nowMonotonicMs),
-            ],
-          )
-          .getSingle();
-      cardAttemptsLastHour = velocityRow.read<int>('attempts');
+      final attemptsExp = _db.offlineQueueItems.id.count();
+      cardAttemptsLastHour =
+          await (_db.selectOnly(_db.offlineQueueItems)
+                ..addColumns(<Expression<Object>>[attemptsExp])
+                ..where(
+                  _db.offlineQueueItems.maskedCardHash.equals(maskedCardHash) &
+                      _db.offlineQueueItems.replayStatus.isInValues(<OfflineReplayStatus>[
+                        OfflineReplayStatus.queued,
+                        OfflineReplayStatus.syncing,
+                        OfflineReplayStatus.settled,
+                      ]) &
+                      _db.offlineQueueItems.queuedAtMonotonicMs.isBiggerOrEqualValue(
+                        windowStartMs,
+                      ) &
+                      _db.offlineQueueItems.queuedAtMonotonicMs.isSmallerOrEqualValue(
+                        nowMonotonicMs,
+                      ),
+                ))
+              .map((row) => row.read(attemptsExp) ?? 0)
+              .getSingle();
     }
 
     return OfflineCapSnapshot(
-      queuedCount: aggRow.read<int>('queued_count'),
-      cumulativeExposureMinor: aggRow.read<int>('cumulative_exposure'),
+      queuedCount: aggRow.read(countExp) ?? 0,
+      cumulativeExposureMinor: aggRow.read(exposureExp) ?? 0,
       cardAttemptsLastHour: cardAttemptsLastHour,
     );
   }
@@ -545,161 +599,161 @@ class WalDao {
     }
   }
 
-  Future<void> saveExceptionEvent(ExceptionEvent event) async {
-    await _db.customInsert(
-      'INSERT INTO exception_events ( '
-      'id, type, order_id, payment_leg_id, gateway_ref, amount_minor, '
-      'latency_delta_ms, status, reason_code, resolved_by_supervisor_id, '
-      'created_at_server_ms, resolved_at_server_ms'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
-      'ON CONFLICT(id) DO UPDATE SET '
-      'status = excluded.status, '
-      'reason_code = excluded.reason_code, '
-      'resolved_by_supervisor_id = excluded.resolved_by_supervisor_id, '
-      'resolved_at_server_ms = excluded.resolved_at_server_ms',
-      variables: <Variable<Object>>[
-        Variable.withString(event.id),
-        Variable.withString(event.type.wireValue),
-        Variable<String>(event.orderId),
-        Variable<String>(event.paymentLegId),
-        Variable.withString(event.gatewayRef),
-        Variable.withInt(event.amountMinor),
-        Variable<int>(event.latencyDeltaMs),
-        Variable.withString(event.status.wireValue),
-        Variable<String>(event.reasonCode?.wireValue),
-        Variable<String>(event.resolvedBySupervisorId),
-        Variable.withInt(event.createdAtServerMs),
-        Variable<int>(event.resolvedAtServerMs),
-      ],
-    );
+  @override
+  Future<void> saveExceptionEvent(domain.ExceptionEvent event) async {
+    await _db
+        .into(_db.exceptionEvents)
+        .insert(
+          ExceptionEventsCompanion.insert(
+            id: event.id,
+            type: event.type,
+            orderId: Value<String?>(event.orderId),
+            paymentLegId: Value<String?>(event.paymentLegId),
+            gatewayRef: event.gatewayRef,
+            amountMinor: event.amountMinor,
+            latencyDeltaMs: Value<int?>(event.latencyDeltaMs),
+            status: event.status,
+            reasonCode: Value<StructuredReasonCode?>(event.reasonCode),
+            resolvedBySupervisorId: Value<String?>(event.resolvedBySupervisorId),
+            createdAtServerMs: event.createdAtServerMs,
+            resolvedAtServerMs: Value<int?>(event.resolvedAtServerMs),
+          ),
+          onConflict: DoUpdate(
+            (old) => ExceptionEventsCompanion(
+              status: Value<ExceptionStatus>(event.status),
+              reasonCode: Value<StructuredReasonCode?>(event.reasonCode),
+              resolvedBySupervisorId: Value<String?>(event.resolvedBySupervisorId),
+              resolvedAtServerMs: Value<int?>(event.resolvedAtServerMs),
+            ),
+          ),
+        );
   }
 
-  Future<List<ExceptionEvent>> getOpenExceptions() async {
-    final rows = await _db
-        .customSelect(
-          "SELECT * FROM exception_events WHERE status = 'open' ORDER BY created_at_server_ms ASC",
-        )
-        .get();
+  @override
+  Future<List<domain.ExceptionEvent>> getOpenExceptions() async {
+    final rows =
+        await (_db.select(_db.exceptionEvents)
+              ..where((t) => t.status.equalsValue(ExceptionStatus.open))
+              ..orderBy(<OrderClauseGenerator<$ExceptionEventsTable>>[
+                (t) => OrderingTerm.asc(t.createdAtServerMs),
+              ]))
+            .get();
     return rows.map(_mapExceptionEvent).toList();
   }
 
-  Future<void> saveEodReconciliation(EodReconciliation reconciliation) async {
-    await _db.customInsert(
-      'INSERT INTO eod_reconciliations ( '
-      'id, shift_id, batch_number, card_wal_total_minor, card_edc_total_minor, '
-      'card_acquirer_total_minor, card_variance_minor, qris_wallet_wal_total_minor, '
-      'qris_wallet_acquirer_total_minor, qris_wallet_variance_minor, '
-      'expected_cash_minor, counted_cash_minor, cash_variance_minor, '
-      'override_reason_code, approved_by_supervisor_id, audit_pack_hash, closed_at_server_ms'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(reconciliation.id),
-        Variable.withString(reconciliation.shiftId),
-        Variable.withInt(reconciliation.batchNumber),
-        Variable.withInt(reconciliation.cardWalTotalMinor),
-        Variable.withInt(reconciliation.cardEdcTotalMinor),
-        Variable.withInt(reconciliation.cardAcquirerTotalMinor),
-        Variable.withInt(reconciliation.cardVarianceMinor),
-        Variable.withInt(reconciliation.qrisWalletWalTotalMinor),
-        Variable.withInt(reconciliation.qrisWalletAcquirerTotalMinor),
-        Variable.withInt(reconciliation.qrisWalletVarianceMinor),
-        Variable.withInt(reconciliation.expectedCashMinor),
-        Variable.withInt(reconciliation.countedCashMinor),
-        Variable.withInt(reconciliation.cashVarianceMinor),
-        Variable<String>(reconciliation.overrideReasonCode?.wireValue),
-        Variable<String>(reconciliation.approvedBySupervisorId),
-        Variable.withString(reconciliation.auditPackHash),
-        Variable.withInt(reconciliation.closedAtServerMs),
-      ],
-    );
+  @override
+  Future<void> saveEodReconciliation(domain.EodReconciliation reconciliation) async {
+    await _db
+        .into(_db.eodReconciliations)
+        .insert(
+          EodReconciliationsCompanion.insert(
+            id: reconciliation.id,
+            shiftId: reconciliation.shiftId,
+            batchNumber: reconciliation.batchNumber,
+            cardWalTotalMinor: reconciliation.cardWalTotalMinor,
+            cardEdcTotalMinor: reconciliation.cardEdcTotalMinor,
+            cardAcquirerTotalMinor: reconciliation.cardAcquirerTotalMinor,
+            cardVarianceMinor: reconciliation.cardVarianceMinor,
+            qrisWalletWalTotalMinor: reconciliation.qrisWalletWalTotalMinor,
+            qrisWalletAcquirerTotalMinor: reconciliation.qrisWalletAcquirerTotalMinor,
+            qrisWalletVarianceMinor: reconciliation.qrisWalletVarianceMinor,
+            expectedCashMinor: reconciliation.expectedCashMinor,
+            countedCashMinor: reconciliation.countedCashMinor,
+            cashVarianceMinor: reconciliation.cashVarianceMinor,
+            overrideReasonCode: Value<StructuredReasonCode?>(reconciliation.overrideReasonCode),
+            approvedBySupervisorId: Value<String?>(reconciliation.approvedBySupervisorId),
+            auditPackHash: reconciliation.auditPackHash,
+            closedAtServerMs: reconciliation.closedAtServerMs,
+          ),
+        );
   }
 
-  Future<EodReconciliation?> getLatestEodReconciliation() async {
-    final rows = await _db
-        .customSelect('SELECT * FROM eod_reconciliations ORDER BY closed_at_server_ms DESC LIMIT 1')
-        .get();
-    if (rows.isEmpty) {
+  @override
+  Future<domain.EodReconciliation?> getLatestEodReconciliation() async {
+    final row =
+        await (_db.select(_db.eodReconciliations)
+              ..orderBy(<OrderClauseGenerator<$EodReconciliationsTable>>[
+                (t) => OrderingTerm.desc(t.closedAtServerMs),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    if (row == null) {
       return null;
     }
-    final row = rows.first;
-    final reasonRaw = row.readNullable<String>('override_reason_code');
-    return EodReconciliation(
-      id: row.read<String>('id'),
-      shiftId: row.read<String>('shift_id'),
-      batchNumber: row.read<int>('batch_number'),
-      cardWalTotalMinor: row.read<int>('card_wal_total_minor'),
-      cardEdcTotalMinor: row.read<int>('card_edc_total_minor'),
-      cardAcquirerTotalMinor: row.read<int>('card_acquirer_total_minor'),
-      cardVarianceMinor: row.read<int>('card_variance_minor'),
-      qrisWalletWalTotalMinor: row.read<int>('qris_wallet_wal_total_minor'),
-      qrisWalletAcquirerTotalMinor: row.read<int>('qris_wallet_acquirer_total_minor'),
-      qrisWalletVarianceMinor: row.read<int>('qris_wallet_variance_minor'),
-      expectedCashMinor: row.read<int>('expected_cash_minor'),
-      countedCashMinor: row.read<int>('counted_cash_minor'),
-      cashVarianceMinor: row.read<int>('cash_variance_minor'),
-      overrideReasonCode: reasonRaw == null ? null : StructuredReasonCode.fromWireValue(reasonRaw),
-      approvedBySupervisorId: row.readNullable<String>('approved_by_supervisor_id'),
-      auditPackHash: row.read<String>('audit_pack_hash'),
-      closedAtServerMs: row.read<int>('closed_at_server_ms'),
+    return domain.EodReconciliation(
+      id: row.id,
+      shiftId: row.shiftId,
+      batchNumber: row.batchNumber,
+      cardWalTotalMinor: row.cardWalTotalMinor,
+      cardEdcTotalMinor: row.cardEdcTotalMinor,
+      cardAcquirerTotalMinor: row.cardAcquirerTotalMinor,
+      cardVarianceMinor: row.cardVarianceMinor,
+      qrisWalletWalTotalMinor: row.qrisWalletWalTotalMinor,
+      qrisWalletAcquirerTotalMinor: row.qrisWalletAcquirerTotalMinor,
+      qrisWalletVarianceMinor: row.qrisWalletVarianceMinor,
+      expectedCashMinor: row.expectedCashMinor,
+      countedCashMinor: row.countedCashMinor,
+      cashVarianceMinor: row.cashVarianceMinor,
+      overrideReasonCode: row.overrideReasonCode,
+      approvedBySupervisorId: row.approvedBySupervisorId,
+      auditPackHash: row.auditPackHash,
+      closedAtServerMs: row.closedAtServerMs,
     );
   }
 
-  Future<void> _insertPaymentLeg(PaymentLeg leg) async {
-    await _db.customInsert(
-      'INSERT INTO payment_legs ( '
-      'id, order_id, leg_index, idempotency_key, tender_type, amount_minor, '
-      'cash_tendered_minor, cash_change_minor, fsm_state, fsm_rank, server_event_seq, '
-      'edc_reference, approval_code, masked_pan, card_token_hash, gateway_intent_id, '
-      'batch_id, print_count, expires_at_monotonic_ms, created_at_server_ms, updated_at_server_ms'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(leg.id),
-        Variable.withString(leg.orderId),
-        Variable.withInt(leg.legIndex),
-        Variable.withString(leg.idempotencyKey),
-        Variable.withString(leg.tenderType.wireValue),
-        Variable.withInt(leg.amountMinor),
-        Variable<int>(leg.cashTenderedMinor),
-        Variable<int>(leg.cashChangeMinor),
-        Variable.withString(leg.fsmState.wireValue),
-        Variable.withInt(leg.fsmRank),
-        Variable.withInt(leg.serverEventSeq),
-        Variable<String>(leg.edcReference),
-        Variable<String>(leg.approvalCode),
-        Variable<String>(leg.maskedPan),
-        Variable<String>(leg.cardTokenHash),
-        Variable<String>(leg.gatewayIntentId),
-        Variable<String>(leg.batchId),
-        Variable.withInt(leg.printCount),
-        Variable<int>(leg.expiresAtMonotonicMs),
-        Variable.withInt(leg.createdAtServerMs),
-        Variable.withInt(leg.updatedAtServerMs),
-      ],
-    );
+  @override
+  Future<void> checkpointWalTruncate() => _db.checkpointWalTruncate();
+
+  Future<void> _insertPaymentLeg(domain.PaymentLeg leg) async {
+    await _db
+        .into(_db.paymentLegs)
+        .insert(
+          PaymentLegsCompanion.insert(
+            id: leg.id,
+            orderId: leg.orderId,
+            legIndex: leg.legIndex,
+            idempotencyKey: leg.idempotencyKey,
+            tenderType: leg.tenderType,
+            amountMinor: leg.amountMinor,
+            cashTenderedMinor: Value<int?>(leg.cashTenderedMinor),
+            cashChangeMinor: Value<int?>(leg.cashChangeMinor),
+            fsmState: leg.fsmState,
+            fsmRank: leg.fsmRank,
+            serverEventSeq: Value<int>(leg.serverEventSeq),
+            edcReference: Value<String?>(leg.edcReference),
+            approvalCode: Value<String?>(leg.approvalCode),
+            maskedPan: Value<String?>(leg.maskedPan),
+            cardTokenHash: Value<String?>(leg.cardTokenHash),
+            gatewayIntentId: Value<String?>(leg.gatewayIntentId),
+            batchId: Value<String?>(leg.batchId),
+            printCount: Value<int>(leg.printCount),
+            expiresAtMonotonicMs: Value<int?>(leg.expiresAtMonotonicMs),
+            createdAtServerMs: leg.createdAtServerMs,
+            updatedAtServerMs: leg.updatedAtServerMs,
+          ),
+        );
   }
 
-  Future<void> _insertLedgerEntry(LedgerEntry entry) async {
-    await _db.customInsert(
-      'INSERT INTO ledger_entries ( '
-      'id, journal_batch_id, order_id, payment_leg_id, account_code, '
-      'debit_minor, credit_minor, entry_type, entry_hash, created_at_server_ms'
-      ' ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString(entry.id),
-        Variable.withString(entry.journalBatchId),
-        Variable.withString(entry.orderId),
-        Variable.withString(entry.paymentLegId),
-        Variable.withString(entry.accountCode.code),
-        Variable.withInt(entry.debitMinor),
-        Variable.withInt(entry.creditMinor),
-        Variable.withString(entry.entryType.wireValue),
-        Variable.withString(entry.entryHash),
-        Variable.withInt(entry.createdAtServerMs),
-      ],
-    );
+  Future<void> _insertLedgerEntry(domain.LedgerEntry entry) async {
+    await _db
+        .into(_db.ledgerEntries)
+        .insert(
+          LedgerEntriesCompanion.insert(
+            id: entry.id,
+            journalBatchId: entry.journalBatchId,
+            orderId: entry.orderId,
+            paymentLegId: entry.paymentLegId,
+            accountCode: entry.accountCode,
+            debitMinor: entry.debitMinor,
+            creditMinor: entry.creditMinor,
+            entryType: entry.entryType,
+            entryHash: entry.entryHash,
+            createdAtServerMs: entry.createdAtServerMs,
+          ),
+        );
   }
 
-  void _validateBalancedLedgerBatch(List<LedgerEntry> entries) {
+  void _validateBalancedLedgerBatch(List<domain.LedgerEntry> entries) {
     if (entries.isEmpty) {
       throw const UnbalancedLedgerBatchException('Ledger batch must not be empty.');
     }
@@ -714,115 +768,114 @@ class WalDao {
     }
   }
 
-  ShiftSession _mapShift(QueryRow row) {
-    return ShiftSession(
-      id: row.read<String>('id'),
-      terminalId: row.read<String>('terminal_id'),
-      batchNumber: row.read<int>('batch_number'),
-      batchStatus: BatchStatus.fromWireValue(row.read<String>('batch_status')),
-      ownerOperatorId: row.read<String>('owner_operator_id'),
-      activeOperatorId: row.read<String>('active_operator_id'),
-      openingFloatMinor: row.read<int>('opening_float_minor'),
-      status: ShiftStatus.fromWireValue(row.read<String>('status')),
-      openedAtServerMs: row.read<int>('opened_at_server_ms'),
-      openedAtMonotonicMs: row.read<int>('opened_at_monotonic_ms'),
-      closedAtServerMs: row.readNullable<int>('closed_at_server_ms'),
+  domain.ShiftSession _mapShift(ShiftSessionRow row) {
+    return domain.ShiftSession(
+      id: row.id,
+      terminalId: row.terminalId,
+      batchNumber: row.batchNumber,
+      batchStatus: row.batchStatus,
+      ownerOperatorId: row.ownerOperatorId,
+      activeOperatorId: row.activeOperatorId,
+      openingFloatMinor: row.openingFloatMinor,
+      status: row.status,
+      openedAtServerMs: row.openedAtServerMs,
+      openedAtMonotonicMs: row.openedAtMonotonicMs,
+      closedAtServerMs: row.closedAtServerMs,
     );
   }
 
-  Order _mapOrder(QueryRow row) {
-    return Order(
-      id: row.read<String>('id'),
-      receiptNumber: row.read<String>('receipt_number'),
-      shiftId: row.read<String>('shift_id'),
-      operatorId: row.read<String>('operator_id'),
-      note: row.readNullable<String>('note'),
-      subtotalMinor: row.read<int>('subtotal_minor'),
-      discountMode: DiscountMode.fromWireValue(row.read<String>('discount_mode')),
-      discountMinor: row.read<int>('discount_minor'),
-      netTaxableMinor: row.read<int>('net_taxable_minor'),
-      taxMinor: row.read<int>('tax_minor'),
-      cashRoundingMinor: row.read<int>('cash_rounding_minor'),
-      mdrMinor: row.read<int>('mdr_minor'),
-      totalMinor: row.read<int>('total_minor'),
-      refundableRemainingMinor: row.read<int>('refundable_remaining_minor'),
-      status: OrderStatus.fromWireValue(row.read<String>('status')),
-      version: row.read<int>('version'),
-      createdAtServerMs: row.read<int>('created_at_server_ms'),
-      updatedAtServerMs: row.read<int>('updated_at_server_ms'),
+  domain.Order _mapOrder(OrderRow row) {
+    return domain.Order(
+      id: row.id,
+      receiptNumber: row.receiptNumber,
+      shiftId: row.shiftId,
+      operatorId: row.operatorId,
+      note: row.note,
+      subtotalMinor: row.subtotalMinor,
+      discountMode: row.discountMode,
+      discountMinor: row.discountMinor,
+      netTaxableMinor: row.netTaxableMinor,
+      taxMinor: row.taxMinor,
+      cashRoundingMinor: row.cashRoundingMinor,
+      mdrMinor: row.mdrMinor,
+      totalMinor: row.totalMinor,
+      refundableRemainingMinor: row.refundableRemainingMinor,
+      status: row.status,
+      version: row.version,
+      createdAtServerMs: row.createdAtServerMs,
+      updatedAtServerMs: row.updatedAtServerMs,
     );
   }
 
-  PaymentLeg _mapPaymentLeg(QueryRow row) {
-    return PaymentLeg(
-      id: row.read<String>('id'),
-      orderId: row.read<String>('order_id'),
-      legIndex: row.read<int>('leg_index'),
-      idempotencyKey: row.read<String>('idempotency_key'),
-      tenderType: TenderType.fromWireValue(row.read<String>('tender_type')),
-      amountMinor: row.read<int>('amount_minor'),
-      cashTenderedMinor: row.readNullable<int>('cash_tendered_minor'),
-      cashChangeMinor: row.readNullable<int>('cash_change_minor'),
-      fsmState: PaymentLegState.fromWireValue(row.read<String>('fsm_state')),
-      fsmRank: row.read<int>('fsm_rank'),
-      serverEventSeq: row.read<int>('server_event_seq'),
-      edcReference: row.readNullable<String>('edc_reference'),
-      approvalCode: row.readNullable<String>('approval_code'),
-      maskedPan: row.readNullable<String>('masked_pan'),
-      cardTokenHash: row.readNullable<String>('card_token_hash'),
-      gatewayIntentId: row.readNullable<String>('gateway_intent_id'),
-      batchId: row.readNullable<String>('batch_id'),
-      printCount: row.read<int>('print_count'),
-      expiresAtMonotonicMs: row.readNullable<int>('expires_at_monotonic_ms'),
-      createdAtServerMs: row.read<int>('created_at_server_ms'),
-      updatedAtServerMs: row.read<int>('updated_at_server_ms'),
+  domain.PaymentLeg _mapPaymentLeg(PaymentLegRow row) {
+    return domain.PaymentLeg(
+      id: row.id,
+      orderId: row.orderId,
+      legIndex: row.legIndex,
+      idempotencyKey: row.idempotencyKey,
+      tenderType: row.tenderType,
+      amountMinor: row.amountMinor,
+      cashTenderedMinor: row.cashTenderedMinor,
+      cashChangeMinor: row.cashChangeMinor,
+      fsmState: row.fsmState,
+      fsmRank: row.fsmRank,
+      serverEventSeq: row.serverEventSeq,
+      edcReference: row.edcReference,
+      approvalCode: row.approvalCode,
+      maskedPan: row.maskedPan,
+      cardTokenHash: row.cardTokenHash,
+      gatewayIntentId: row.gatewayIntentId,
+      batchId: row.batchId,
+      printCount: row.printCount,
+      expiresAtMonotonicMs: row.expiresAtMonotonicMs,
+      createdAtServerMs: row.createdAtServerMs,
+      updatedAtServerMs: row.updatedAtServerMs,
     );
   }
 
-  LedgerEntry _mapLedgerEntry(QueryRow row) {
-    return LedgerEntry(
-      id: row.read<String>('id'),
-      journalBatchId: row.read<String>('journal_batch_id'),
-      orderId: row.read<String>('order_id'),
-      paymentLegId: row.read<String>('payment_leg_id'),
-      accountCode: AccountCode.fromCode(row.read<String>('account_code')),
-      debitMinor: row.read<int>('debit_minor'),
-      creditMinor: row.read<int>('credit_minor'),
-      entryType: LedgerEntryType.fromWireValue(row.read<String>('entry_type')),
-      entryHash: row.read<String>('entry_hash'),
-      createdAtServerMs: row.read<int>('created_at_server_ms'),
+  domain.LedgerEntry _mapLedgerEntry(LedgerEntryRow row) {
+    return domain.LedgerEntry(
+      id: row.id,
+      journalBatchId: row.journalBatchId,
+      orderId: row.orderId,
+      paymentLegId: row.paymentLegId,
+      accountCode: row.accountCode,
+      debitMinor: row.debitMinor,
+      creditMinor: row.creditMinor,
+      entryType: row.entryType,
+      entryHash: row.entryHash,
+      createdAtServerMs: row.createdAtServerMs,
     );
   }
 
-  OfflineQueueItem _mapOfflineQueueItem(QueryRow row) {
-    return OfflineQueueItem(
-      id: row.read<String>('id'),
-      paymentLegId: row.read<String>('payment_leg_id'),
-      payloadJson: row.read<String>('payload_json'),
-      maskedCardHash: row.readNullable<String>('masked_card_hash'),
-      queuedAtMonotonicMs: row.read<int>('queued_at_monotonic_ms'),
-      ttlMs: row.read<int>('ttl_ms'),
-      retryCount: row.read<int>('retry_count'),
-      replayStatus: OfflineReplayStatus.fromWireValue(row.read<String>('replay_status')),
-      lastError: row.readNullable<String>('last_error'),
+  domain.OfflineQueueItem _mapOfflineQueueItem(OfflineQueueItemRow row) {
+    return domain.OfflineQueueItem(
+      id: row.id,
+      paymentLegId: row.paymentLegId,
+      payloadJson: row.payloadJson,
+      maskedCardHash: row.maskedCardHash,
+      queuedAtMonotonicMs: row.queuedAtMonotonicMs,
+      ttlMs: row.ttlMs,
+      retryCount: row.retryCount,
+      replayStatus: row.replayStatus,
+      lastError: row.lastError,
     );
   }
 
-  ExceptionEvent _mapExceptionEvent(QueryRow row) {
-    final reasonRaw = row.readNullable<String>('reason_code');
-    return ExceptionEvent(
-      id: row.read<String>('id'),
-      type: ExceptionType.fromWireValue(row.read<String>('type')),
-      orderId: row.readNullable<String>('order_id'),
-      paymentLegId: row.readNullable<String>('payment_leg_id'),
-      gatewayRef: row.read<String>('gateway_ref'),
-      amountMinor: row.read<int>('amount_minor'),
-      latencyDeltaMs: row.readNullable<int>('latency_delta_ms'),
-      status: ExceptionStatus.fromWireValue(row.read<String>('status')),
-      reasonCode: reasonRaw == null ? null : StructuredReasonCode.fromWireValue(reasonRaw),
-      resolvedBySupervisorId: row.readNullable<String>('resolved_by_supervisor_id'),
-      createdAtServerMs: row.read<int>('created_at_server_ms'),
-      resolvedAtServerMs: row.readNullable<int>('resolved_at_server_ms'),
+  domain.ExceptionEvent _mapExceptionEvent(ExceptionEventRow row) {
+    return domain.ExceptionEvent(
+      id: row.id,
+      type: row.type,
+      orderId: row.orderId,
+      paymentLegId: row.paymentLegId,
+      gatewayRef: row.gatewayRef,
+      amountMinor: row.amountMinor,
+      latencyDeltaMs: row.latencyDeltaMs,
+      status: row.status,
+      reasonCode: row.reasonCode,
+      resolvedBySupervisorId: row.resolvedBySupervisorId,
+      createdAtServerMs: row.createdAtServerMs,
+      resolvedAtServerMs: row.resolvedAtServerMs,
     );
   }
 }
