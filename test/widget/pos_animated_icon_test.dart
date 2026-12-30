@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:not_static_icons/not_static_icons.dart';
+import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
@@ -37,6 +38,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: PosTheme.light,
           home: Scaffold(
             body: Wrap(
               children: mappedIcons
@@ -67,6 +69,7 @@ void main() {
       const MediaQuery(
         data: MediaQueryData(disableAnimations: true),
         child: MaterialApp(
+          theme: PosTheme.light,
           home: Scaffold(
             body: Center(
               child: PosAnimatedIcon(
@@ -91,7 +94,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        theme: PosTheme.light,
         home: Scaffold(
           body: Column(
             children: <Widget>[
@@ -113,7 +117,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        theme: PosTheme.light,
         home: Scaffold(
           body: Center(
             child: PosAnimatedIcon(

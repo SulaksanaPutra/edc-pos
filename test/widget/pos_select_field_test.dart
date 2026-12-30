@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
 
 void main() {
@@ -15,6 +16,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: PosTheme.light,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) {
