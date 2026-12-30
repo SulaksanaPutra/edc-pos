@@ -101,6 +101,7 @@ final class CartState extends Equatable {
   int get discountMinor => pricing.discountMinor;
   int get netTaxableMinor => pricing.netTaxableMinor;
   int get taxMinor => pricing.taxMinor;
+  int get depositPaidMinor => pricing.depositPaidMinor;
   int get cashRoundingMinor => pricing.cashRoundingMinor;
   int get mdrMinor => pricing.mdrMinor;
   int get totalMinor => pricing.totalMinor;

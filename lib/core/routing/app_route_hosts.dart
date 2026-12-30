@@ -132,6 +132,8 @@ class AppRouteCoordinator {
   bool isSplitCheckout = false;
   String? lastOrderId;
   int? lastPaidAmountMinor;
+  int lastDepositPaidMinor = 0;
+  Booking? lastBooking;
   String? lastRailLabel;
   Order? lastOrder;
   List<OrderLineItem> lastOrderItems = const <OrderLineItem>[];
@@ -187,6 +189,8 @@ class AppRouteCoordinator {
     orderCounter += 1;
     lastOrderId = orderId;
     lastPaidAmountMinor = amountMinor;
+    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
+    lastBooking = pendingCartState?.activeBooking;
     lastRailLabel = railLabel;
     totalSalesMinor += amountMinor;
 
@@ -306,6 +310,8 @@ class AppRouteCoordinator {
     orderCounter += 1;
     lastOrderId = displayOrderId;
     lastPaidAmountMinor = order.totalMinor;
+    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
+    lastBooking = pendingCartState?.activeBooking;
     lastRailLabel = railLabel;
     totalSalesMinor += order.totalMinor;
 
@@ -1207,8 +1213,12 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                         onCheckInCompleted: (booking) =>
                             unawaited(_printBookingCheckInReceipt(booking)),
                         onProceedToPayment: (booking) {
-                          final cartBloc = innerContext.read<CartBloc>()
-                            ..add(CartBookingApplied(booking));
+                          final cartBloc = innerContext.read<CartBloc>();
+                          if (cartBloc.state.activeBooking?.bookingCode == booking.bookingCode) {
+                            _openChoosePaymentModal(innerContext, cartBloc.state);
+                            return;
+                          }
+                          cartBloc.add(CartBookingApplied(booking));
                           unawaited(
                             cartBloc.stream
                                 .firstWhere(
@@ -1727,8 +1737,10 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       terminalConfig: config,
       order: widget.coordinator.lastOrder,
       items: widget.coordinator.lastOrderItems,
+      booking: widget.coordinator.lastBooking,
       maskedPan: widget.coordinator.lastMaskedPan,
       approvalCode: widget.coordinator.lastApprovalCode,
+      depositPaidMinor: widget.coordinator.lastDepositPaidMinor,
       lineWidth: lineWidth,
     );
     final status = await printer.printReceipt(

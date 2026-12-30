@@ -181,10 +181,14 @@ function createDefaultBookings() {
       {
         bookingCode: 'BK-7F4K-9M2P',
         guestName: 'Raka Pratama',
-        totalAmountMinor: 3000000,
-        paidAmountMinor: 1500000,
-        remainingBalanceMinor: 1500000,
+        totalAmountMinor: 18000000,
+        paidAmountMinor: 9000000,
+        remainingBalanceMinor: 9000000,
         status: 'deposit_paid',
+        items: [
+          { sku: 'MRC-BNS', name: 'Kintamani Natural 250g', unitPriceMinor: 12000000, quantity: 1 },
+          { sku: 'BEV-ESP', name: 'Double Espresso', unitPriceMinor: 6000000, quantity: 1 },
+        ],
         scheduledTimeLabel: '21:00 WITA',
         notes: 'Deposit paid online',
       },
@@ -194,10 +198,13 @@ function createDefaultBookings() {
       {
         bookingCode: 'BK-3R8N-5W6Q',
         guestName: 'Nadia Putri',
-        totalAmountMinor: 2000000,
+        totalAmountMinor: 10500000,
         paidAmountMinor: 0,
-        remainingBalanceMinor: 2000000,
+        remainingBalanceMinor: 10500000,
         status: 'pending_payment',
+        items: [
+          { sku: 'MRC-FLR', name: 'Flores Bajawa Washed 250g', unitPriceMinor: 10500000, quantity: 1 },
+        ],
         scheduledTimeLabel: '19:30 WITA',
         notes: null,
       },
@@ -211,6 +218,7 @@ function createDefaultBookings() {
         paidAmountMinor: 0,
         remainingBalanceMinor: 0,
         status: 'paid',
+        items: [],
         scheduledTimeLabel: '22:00 WITA',
         notes: null,
       },
@@ -220,10 +228,13 @@ function createDefaultBookings() {
       {
         bookingCode: 'BK-6X5L-8C3J',
         guestName: 'Sinta Dewi',
-        totalAmountMinor: 2500000,
-        paidAmountMinor: 2500000,
+        totalAmountMinor: 8000000,
+        paidAmountMinor: 8000000,
         remainingBalanceMinor: 0,
         status: 'checked_in',
+        items: [
+          { sku: 'BEV-MTC', name: 'Uji Matcha Latte', unitPriceMinor: 8000000, quantity: 1 },
+        ],
         scheduledTimeLabel: '20:00 WITA',
         notes: null,
       },
@@ -1050,6 +1061,18 @@ async function handleSimApi(req, res, url) {
       status = totalMinor > 0 ? 'pending_payment' : 'paid';
     }
     const notesRaw = body.notes ? String(body.notes).trim() : '';
+    const normalizedItems = Array.isArray(body.items) && body.items.length > 0
+      ? body.items
+          .filter((item) => item && typeof item.name === 'string' && item.name.trim())
+          .map((item, idx) => ({
+            sku: item.sku ? String(item.sku).trim() : `BOOKING-ITEM-${idx + 1}`,
+            name: String(item.name).trim(),
+            unitPriceMinor: Math.max(0, Math.round(Number(item.unitPriceMinor || 0))),
+            quantity: Math.max(1, Math.round(Number(item.quantity || 1))),
+          }))
+      : totalMinor > 0
+        ? [{ sku: 'BOOKING-PKG', name: 'Reserved Package', unitPriceMinor: totalMinor, quantity: 1 }]
+        : [];
     const booking = {
       bookingCode: code,
       guestName: String(body.guestName || 'Guest').trim() || 'Guest',
@@ -1057,6 +1080,7 @@ async function handleSimApi(req, res, url) {
       paidAmountMinor: paidMinor,
       remainingBalanceMinor: remainingMinor,
       status,
+      items: normalizedItems,
       scheduledTimeLabel: body.scheduledTimeLabel ? String(body.scheduledTimeLabel).trim() : '21:00 WITA',
       notes: notesRaw || null,
     };

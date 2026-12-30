@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
 
 @immutable
@@ -11,6 +12,7 @@ final class Booking extends Equatable {
     required this.paidAmountMinor,
     required this.remainingBalanceMinor,
     required this.status,
+    this.items = const <BookingLineItem>[],
     this.scheduledTimeLabel,
     this.notes,
   });
@@ -24,6 +26,17 @@ final class Booking extends Equatable {
     final computedRemaining = totalAmountMinor - paidAmountMinor;
     final remainingBalanceMinor = remainingRaw ?? (computedRemaining > 0 ? computedRemaining : 0);
     final statusRaw = _requireString(json, 'status');
+    final rawItems = json['items'];
+    final items = rawItems is List<Object?>
+        ? rawItems
+              .whereType<Map<Object?, Object?>>()
+              .map(
+                (entry) => BookingLineItem.fromJson(
+                  entry.map((key, value) => MapEntry<String, Object?>(key.toString(), value)),
+                ),
+              )
+              .toList(growable: false)
+        : const <BookingLineItem>[];
 
     return Booking(
       bookingCode: bookingCode,
@@ -32,6 +45,7 @@ final class Booking extends Equatable {
       paidAmountMinor: paidAmountMinor >= 0 ? paidAmountMinor : 0,
       remainingBalanceMinor: remainingBalanceMinor >= 0 ? remainingBalanceMinor : 0,
       status: BookingStatus.fromWireValue(statusRaw),
+      items: items,
       scheduledTimeLabel: _optionalString(json, 'scheduledTimeLabel'),
       notes: _optionalString(json, 'notes'),
     );
@@ -43,13 +57,19 @@ final class Booking extends Equatable {
   final int paidAmountMinor;
   final int remainingBalanceMinor;
   final BookingStatus status;
+  final List<BookingLineItem> items;
   final String? scheduledTimeLabel;
   final String? notes;
 
   bool get hasBalanceDue => remainingBalanceMinor > 0 && status.canCheckIn;
   bool get isReadyForFreeCheckIn => remainingBalanceMinor == 0 && status.canCheckIn;
 
-  Booking copyWith({BookingStatus? status, int? paidAmountMinor, int? remainingBalanceMinor}) {
+  Booking copyWith({
+    BookingStatus? status,
+    int? paidAmountMinor,
+    int? remainingBalanceMinor,
+    List<BookingLineItem>? items,
+  }) {
     return Booking(
       bookingCode: bookingCode,
       guestName: guestName,
@@ -57,6 +77,7 @@ final class Booking extends Equatable {
       paidAmountMinor: paidAmountMinor ?? this.paidAmountMinor,
       remainingBalanceMinor: remainingBalanceMinor ?? this.remainingBalanceMinor,
       status: status ?? this.status,
+      items: items ?? this.items,
       scheduledTimeLabel: scheduledTimeLabel,
       notes: notes,
     );
@@ -102,6 +123,7 @@ final class Booking extends Equatable {
     paidAmountMinor,
     remainingBalanceMinor,
     status,
+    items,
     scheduledTimeLabel,
     notes,
   ];

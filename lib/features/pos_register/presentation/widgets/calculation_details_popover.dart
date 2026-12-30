@@ -101,6 +101,8 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
             _CalcRow(label: 'After Discount', amountMinor: state.netTaxableMinor),
           ],
           _CalcRow(label: 'Tax (11%)', amountMinor: state.taxMinor),
+          if (state.depositPaidMinor > 0)
+            _CalcRow(label: 'Deposit Paid', amountMinor: state.depositPaidMinor, isNegative: true),
           if (state.cashRoundingMinor != 0)
             _CalcRow(label: 'Rounding', amountMinor: state.cashRoundingMinor, showSign: true),
           if (serviceFeeMinor != 0)

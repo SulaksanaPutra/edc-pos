@@ -59,7 +59,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit, {
     List<CartLineItem>? items,
     DiscountMode? discountMode,
-    bool clearAppliedCoupon = false,
+    bool resetContext = false,
     String? lastParkedOrderId,
     bool clearLastParkedOrderId = false,
   }) async {
@@ -67,19 +67,22 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (isClosed) return;
     final nextItems = items ?? state.items;
     final nextMode = discountMode ?? state.discountMode;
-    final nextCoupon = clearAppliedCoupon ? null : state.appliedCoupon;
+    final nextCoupon = resetContext ? null : state.appliedCoupon;
+    final nextBooking = resetContext ? null : state.activeBooking;
     emit(
       state.copyWith(
         items: items,
         discountMode: discountMode,
-        clearAppliedCoupon: clearAppliedCoupon,
-        clearCouponErrorMessage: clearAppliedCoupon,
-        pricing: items != null || discountMode != null || clearAppliedCoupon
+        clearAppliedCoupon: resetContext,
+        clearCouponErrorMessage: resetContext,
+        clearActiveBooking: resetContext,
+        pricing: items != null || discountMode != null || resetContext
             ? _builder.calculatePricing(
                 items: nextItems,
                 discountMode: nextMode,
                 mdrBasisPoints: state.mdrBasisPoints,
                 appliedCoupon: nextCoupon,
+                activeBooking: nextBooking,
               )
             : null,
         heldOrdersCount: orders.length,
@@ -119,21 +122,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     ),
   );
 
-  void _onItemAdded(CartItemAdded event, Emitter<CartState> emit) => _emitRecalculated(
-    emit,
-    items: _builder.addCatalogItem(
-      state.items,
-      event.item.sku,
-      event.item.name,
-      event.item.id,
-      event.item.unitPriceMinor,
-    ),
-  );
+  void _onItemAdded(CartItemAdded event, Emitter<CartState> emit) =>
+      _emitRecalculated(emit, items: _builder.addCatalogItem(state.items, event.item));
 
   void _onCustomItemAdded(CartCustomItemAdded event, Emitter<CartState> emit) {
     if (event.unitPriceMinor <= 0) {
-      emit(state.copyWith(errorMessage: 'Custom amount must be greater than zero.'));
-      return;
+      return emit(state.copyWith(errorMessage: 'Custom amount must be greater than zero.'));
     }
     final item = _builder.buildCustomLineItem(
       unitPriceMinor: event.unitPriceMinor,
@@ -164,13 +158,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onCouponRedeemed(CartCouponRedeemed event, Emitter<CartState> emit) async {
     final normalized = event.code.trim().toUpperCase();
     if (normalized.isEmpty) {
-      emit(state.copyWith(couponErrorMessage: 'Enter a coupon code to apply.'));
-      return;
+      return emit(state.copyWith(couponErrorMessage: 'Enter a coupon code to apply.'));
     }
     final couponPort = _couponPort;
     if (couponPort == null) {
-      emit(state.copyWith(couponErrorMessage: 'Coupon validation is not available right now.'));
-      return;
+      return emit(
+        state.copyWith(couponErrorMessage: 'Coupon validation is not available right now.'),
+      );
     }
     emit(state.copyWith(isApplyingCoupon: true, clearCouponErrorMessage: true));
     final result = await couponPort.validateCoupon(
@@ -210,12 +204,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   void _onBookingApplied(CartBookingApplied event, Emitter<CartState> emit) {
     if (!event.booking.hasBalanceDue) {
-      emit(state.copyWith(errorMessage: 'This booking has no balance due.'));
-      return;
+      return emit(state.copyWith(errorMessage: 'This booking has no balance due.'));
     }
     _emitRecalculated(
       emit,
-      items: <CartLineItem>[_builder.buildBookingLineItem(event.booking)],
+      items: _builder.applyBookingLines(
+        state.items,
+        event.booking,
+        previousBooking: state.activeBooking,
+      ),
       discountMode: DiscountMode.none,
       clearAppliedCoupon: true,
       clearCouponErrorMessage: true,
@@ -224,8 +221,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   Future<void> _onOrderParked(CartOrderParked event, Emitter<CartState> emit) async {
-    if (state.items.isEmpty)
+    if (state.isEmpty) {
       return emit(state.copyWith(errorMessage: 'Cannot park an empty cart.'));
+    }
     final parkedId = await _heldOrders.parkOrder(
       discountMode: state.discountMode,
       pricing: state.pricing,
@@ -239,7 +237,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit,
       items: const <CartLineItem>[],
       discountMode: DiscountMode.none,
-      clearAppliedCoupon: true,
+      resetContext: true,
       lastParkedOrderId: parkedId,
     );
   }
@@ -256,7 +254,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit,
       items: _builder.toCartLineItems(snapshot.lineItems),
       discountMode: snapshot.order.discountMode,
-      clearAppliedCoupon: true,
+      resetContext: true,
       lastParkedOrderId: parkedId,
       clearLastParkedOrderId: parkedId == null,
     );
@@ -286,6 +284,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final nextItems = items ?? state.items;
     final nextMode = discountMode ?? state.discountMode;
     final nextCoupon = clearAppliedCoupon ? null : (appliedCoupon ?? state.appliedCoupon);
+    final candidateBooking = clearActiveBooking ? null : (activeBooking ?? state.activeBooking);
+    final effectiveBooking = nextItems.isEmpty ? null : candidateBooking;
     final nextMdrBps = mdrBasisPoints ?? state.mdrBasisPoints;
     emit(
       state.copyWith(
@@ -294,14 +294,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         appliedCoupon: appliedCoupon,
         clearAppliedCoupon: clearAppliedCoupon,
         clearCouponErrorMessage: clearCouponErrorMessage,
-        activeBooking: activeBooking,
-        clearActiveBooking: clearActiveBooking,
+        activeBooking: effectiveBooking,
+        clearActiveBooking: clearActiveBooking || effectiveBooking == null,
         mdrBasisPoints: nextMdrBps,
         pricing: _builder.calculatePricing(
           items: nextItems,
           discountMode: nextMode,
           mdrBasisPoints: nextMdrBps,
           appliedCoupon: nextCoupon,
+          activeBooking: effectiveBooking,
         ),
         clearErrorMessage: true,
       ),

@@ -1,5 +1,6 @@
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
@@ -16,16 +17,55 @@ final class CartOrderBuilder {
   final String shiftId;
   final String operatorId;
 
-  CartLineItem buildBookingLineItem(Booking booking) {
-    final note = booking.notes?.trim();
-    return CartLineItem(
-      id: uuid.v7(),
-      sku: booking.bookingCode,
-      name: 'Booking ${booking.bookingCode} (${booking.guestName})',
-      unitPriceMinor: booking.remainingBalanceMinor,
-      quantity: 1,
-      customNote: (note != null && note.isNotEmpty) ? note : booking.scheduledTimeLabel,
-    );
+  int bookingAmountMinor(Booking booking) =>
+      booking.totalAmountMinor > 0 ? booking.totalAmountMinor : booking.remainingBalanceMinor;
+
+  List<CartLineItem> buildBookingLineItems(Booking booking) {
+    if (booking.items.isNotEmpty) {
+      return booking.items
+          .map(
+            (item) => CartLineItem(
+              id: uuid.v7(),
+              catalogItemId: item.catalogItemId,
+              sku: item.sku,
+              name: item.name,
+              unitPriceMinor: item.unitPriceMinor,
+              quantity: item.quantity,
+              customNote: item.customNote,
+            ),
+          )
+          .toList(growable: false);
+    }
+    final fallbackAmount = bookingAmountMinor(booking);
+    if (fallbackAmount <= 0) {
+      return const <CartLineItem>[];
+    }
+    return <CartLineItem>[
+      CartLineItem(
+        id: uuid.v7(),
+        sku: 'BOOKING-PKG',
+        name: 'Reserved Package',
+        unitPriceMinor: fallbackAmount,
+        quantity: 1,
+      ),
+    ];
+  }
+
+  List<CartLineItem> applyBookingLines(
+    List<CartLineItem> current,
+    Booking booking, {
+    Booking? previousBooking,
+  }) {
+    final previousSkus = previousBooking == null
+        ? const <String>{}
+        : <String>{
+            if (previousBooking.items.isEmpty) 'BOOKING-PKG',
+            for (final item in previousBooking.items) item.sku,
+          };
+    final existing = previousSkus.isEmpty
+        ? current
+        : current.where((line) => !previousSkus.contains(line.sku)).toList(growable: false);
+    return <CartLineItem>[...buildBookingLineItems(booking), ...existing];
   }
 
   CartLineItem buildCustomLineItem({
@@ -49,6 +89,7 @@ final class CartOrderBuilder {
     required DiscountMode discountMode,
     required int mdrBasisPoints,
     AppliedCoupon? appliedCoupon,
+    Booking? activeBooking,
   }) {
     final subtotalMinor = items.fold<int>(0, (sum, item) => sum + item.lineTotalMinor);
     return OrderPricingCalculator.calculate(
@@ -57,6 +98,7 @@ final class CartOrderBuilder {
       hasCashTender: false,
       mdrBasisPoints: mdrBasisPoints,
       appliedCoupon: appliedCoupon,
+      depositPaidMinor: activeBooking?.paidAmountMinor ?? 0,
     );
   }
 
@@ -134,15 +176,9 @@ final class CartOrderBuilder {
         .toList(growable: false);
   }
 
-  List<CartLineItem> addCatalogItem(
-    List<CartLineItem> current,
-    String sku,
-    String name,
-    String catalogItemId,
-    int unitPriceMinor,
-  ) {
+  List<CartLineItem> addCatalogItem(List<CartLineItem> current, CatalogItem item) {
     final existingIndex = current.indexWhere(
-      (line) => line.sku == sku && line.catalogItemId == catalogItemId,
+      (line) => line.sku == item.sku && line.catalogItemId == item.id,
     );
     final updated = List<CartLineItem>.of(current);
     if (existingIndex >= 0) {
@@ -152,10 +188,10 @@ final class CartOrderBuilder {
       updated.add(
         CartLineItem(
           id: uuid.v7(),
-          catalogItemId: catalogItemId,
-          sku: sku,
-          name: name,
-          unitPriceMinor: unitPriceMinor,
+          catalogItemId: item.id,
+          sku: item.sku,
+          name: item.name,
+          unitPriceMinor: item.unitPriceMinor,
           quantity: 1,
         ),
       );

@@ -11,6 +11,7 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/booking_check_in_session.dart';
+import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
@@ -19,6 +20,7 @@ import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
+import 'package:pos/features/pos_register/presentation/widgets/cart_summary_footer.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
@@ -367,7 +369,7 @@ void main() {
   });
 
   group('CartBloc CartBookingApplied', () {
-    test('loads booking remaining balance into cart and clears on CartCleared', () async {
+    test('populates cart items from booking.items without booking info in item list', () async {
       final clock = FakeDualClock(initialServerSyncedMs: 1700000000000, initialMonotonicMs: 1000);
       final cartBloc = CartBloc(
         heldOrderDao: _InMemoryHeldOrderRepository(),
@@ -383,24 +385,98 @@ void main() {
         paidAmountMinor: 1500000,
         remainingBalanceMinor: 1500000,
         status: BookingStatus.depositPaid,
+        items: <BookingLineItem>[
+          BookingLineItem(
+            sku: 'PKG-VIP-TBL',
+            name: 'VIP Table Package',
+            unitPriceMinor: 2500000,
+            quantity: 1,
+          ),
+          BookingLineItem(
+            sku: 'PKG-WELCOME',
+            name: 'Welcome Drink Set',
+            unitPriceMinor: 250000,
+            quantity: 2,
+          ),
+        ],
+        notes: 'Deposit paid online',
       );
 
       cartBloc.add(const CartBookingApplied(booking));
       await Future<void>.delayed(Duration.zero);
 
       expect(cartBloc.state.activeBooking, booking);
-      expect(cartBloc.state.items, hasLength(1));
-      expect(cartBloc.state.items.first.sku, 'BK-7F4K-9M2P');
-      expect(cartBloc.state.items.first.unitPriceMinor, 1500000);
-      expect(cartBloc.state.subtotalMinor, 1500000);
+      expect(cartBloc.state.items, hasLength(2));
+      expect(cartBloc.state.items.first.name, 'VIP Table Package');
+      expect(cartBloc.state.items.last.name, 'Welcome Drink Set');
+      expect(cartBloc.state.items.last.quantity, 2);
+      expect(cartBloc.state.items.any((line) => line.name.contains('BK-7F4K-9M2P')), isFalse);
+      expect(cartBloc.state.items.any((line) => line.name.contains('Raka Pratama')), isFalse);
+      expect(cartBloc.state.subtotalMinor, 3000000);
+      expect(cartBloc.state.taxMinor, 330000);
+      expect(cartBloc.state.depositPaidMinor, 1500000);
+      expect(cartBloc.state.totalMinor, 1830000);
 
       cartBloc.add(const CartCleared());
       await Future<void>.delayed(Duration.zero);
 
       expect(cartBloc.state.activeBooking, isNull);
+      expect(cartBloc.state.depositPaidMinor, 0);
       expect(cartBloc.state.items, isEmpty);
 
       await cartBloc.close();
+    });
+
+    testWidgets('CartSummaryFooter shows guest name and booking code on Deposit Paid row', (
+      tester,
+    ) async {
+      final clock = FakeDualClock(initialServerSyncedMs: 1700000000000, initialMonotonicMs: 1000);
+      final cartBloc = CartBloc(
+        heldOrderDao: _InMemoryHeldOrderRepository(),
+        clock: clock,
+        shiftId: 'shift-1',
+        operatorId: 'op-1',
+      );
+
+      const booking = Booking(
+        bookingCode: 'BK-7F4K-9M2P',
+        guestName: 'Raka Pratama',
+        totalAmountMinor: 3000000,
+        paidAmountMinor: 1500000,
+        remainingBalanceMinor: 1500000,
+        status: BookingStatus.depositPaid,
+        notes: 'Deposit paid online',
+      );
+
+      cartBloc.add(const CartBookingApplied(booking));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PosTheme.light,
+          home: Scaffold(
+            body: CartSummaryFooter(
+              state: cartBloc.state,
+              isCompact: false,
+              onOpenCouponModal: () {},
+              onRemoveCoupon: () {},
+              onHoldOrder: () {},
+              onSplitPayment: () {},
+              onCharge: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byKey(const ValueKey<String>('cart-deposit-paid-row')), findsOneWidget);
+      expect(find.text('Deposit Paid'), findsOneWidget);
+      expect(find.text('Raka Pratama · BK-7F4K-9M2P'), findsOneWidget);
+      expect(find.text('-Rp 1.500.000'), findsOneWidget);
+      expect(find.text('Balance Due'), findsOneWidget);
+      expect(find.text('Rp 1.830.000'), findsOneWidget);
+
+      await tester.runAsync(cartBloc.close);
     });
   });
 

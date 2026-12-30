@@ -5,6 +5,7 @@ import 'package:pos/core/ui/layout/docked_footer.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_bar.dart';
@@ -89,22 +90,35 @@ class CartSummaryFooter extends StatelessWidget {
               CurrencyText(amountMinor: state.taxMinor, style: PosTypography.bodyMd),
             ],
           ),
+          if (state.depositPaidMinor > 0) ...<Widget>[
+            const SizedBox(height: Spacing.xs),
+            _DepositPaidRow(amountMinor: state.depositPaidMinor, booking: state.activeBooking),
+          ],
           const SizedBox(height: Spacing.sm),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              const Text('Total', style: PosTypography.titleMd),
-              const SizedBox(width: Spacing.sm),
+              Text(
+                state.depositPaidMinor > 0 ? 'Balance Due' : 'Total',
+                style: PosTypography.titleMd,
+                softWrap: false,
+              ),
+              const SizedBox(width: Spacing.md),
               Expanded(
-                child: CurrencyText(
-                  key: const ValueKey<String>('cart-total-amount'),
-                  amountMinor: state.totalMinor,
-                  style: totalStyle,
-                  animate: true,
-                  textAlign: TextAlign.end,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: CurrencyText(
+                      key: const ValueKey<String>('cart-total-amount'),
+                      amountMinor: state.totalMinor,
+                      style: totalStyle,
+                      animate: true,
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -145,6 +159,50 @@ class CartSummaryFooter extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DepositPaidRow extends StatelessWidget {
+  const _DepositPaidRow({required this.amountMinor, this.booking});
+
+  final int amountMinor;
+  final Booking? booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeBooking = booking;
+    return Row(
+      key: const ValueKey<String>('cart-deposit-paid-row'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                'Deposit Paid',
+                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+              ),
+              if (activeBooking != null) ...<Widget>[
+                const SizedBox(height: Spacing.xxs),
+                Text(
+                  '${activeBooking.guestName} · ${activeBooking.bookingCode}',
+                  style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: Spacing.sm),
+        CurrencyText(
+          amountMinor: -amountMinor,
+          style: PosTypography.bodyMd.copyWith(color: PosColors.onSuccessContainer),
+        ),
+      ],
     );
   }
 }

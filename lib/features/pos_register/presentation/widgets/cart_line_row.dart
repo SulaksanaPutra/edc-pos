@@ -84,14 +84,21 @@ class _CartLineRowState extends State<CartLineRow> {
             onIncrement: widget.onIncrement,
           ),
           const SizedBox(width: Spacing.sm),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 84),
-            child: CurrencyText(
-              amountMinor: lineItem.lineTotalMinor,
-              textAlign: TextAlign.end,
-              style: PosTypography.labelLg,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          SizedBox(
+            width: 112,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: CurrencyText(
+                  amountMinor: lineItem.lineTotalMinor,
+                  textAlign: TextAlign.end,
+                  style: PosTypography.labelLg,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ),
           ),
           if (widget.onRemove != null) ...<Widget>[
@@ -197,14 +204,21 @@ class OrderLineSummaryRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Spacing.sm),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 84),
-            child: CurrencyText(
-              amountMinor: lineTotalMinor,
-              textAlign: TextAlign.end,
-              style: PosTypography.labelLg,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          SizedBox(
+            width: 112,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: CurrencyText(
+                  amountMinor: lineTotalMinor,
+                  textAlign: TextAlign.end,
+                  style: PosTypography.labelLg,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ),
           ),
         ],

@@ -40,8 +40,10 @@ class ReceiptPrintFormatter {
     TerminalConfig? terminalConfig,
     Order? order,
     List<OrderLineItem> items = const <OrderLineItem>[],
+    Booking? booking,
     String? maskedPan,
     String? approvalCode,
+    int depositPaidMinor = 0,
     DateTime? timestamp,
     int? lineWidth,
   }) {
@@ -87,6 +89,12 @@ class ReceiptPrintFormatter {
       }
       if (order.taxMinor > 0) {
         lines.add('Tax (11%) | ${IdrFormatter.format(order.taxMinor)}');
+      }
+      if (depositPaidMinor > 0) {
+        final bookingSuffix = booking != null
+            ? ' (${booking.guestName} · ${booking.bookingCode})'
+            : '';
+        lines.add('Deposit Paid$bookingSuffix | -${IdrFormatter.format(depositPaidMinor)}');
       }
     }
 

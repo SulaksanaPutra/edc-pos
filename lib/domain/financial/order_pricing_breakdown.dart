@@ -14,6 +14,7 @@ final class OrderPricingBreakdown {
     required this.totalMinor,
     required this.mdrMinor,
     required this.hasCashTender,
+    this.depositPaidMinor = 0,
   });
 
   final int subtotalMinor;
@@ -27,6 +28,7 @@ final class OrderPricingBreakdown {
 
   final int mdrMinor;
   final bool hasCashTender;
+  final int depositPaidMinor;
 
   @override
   bool operator ==(Object other) {
@@ -43,7 +45,8 @@ final class OrderPricingBreakdown {
         other.cashRoundingMinor == cashRoundingMinor &&
         other.totalMinor == totalMinor &&
         other.mdrMinor == mdrMinor &&
-        other.hasCashTender == hasCashTender;
+        other.hasCashTender == hasCashTender &&
+        other.depositPaidMinor == depositPaidMinor;
   }
 
   @override
@@ -58,6 +61,7 @@ final class OrderPricingBreakdown {
     totalMinor,
     mdrMinor,
     hasCashTender,
+    depositPaidMinor,
   );
 
   @override
@@ -72,6 +76,7 @@ final class OrderPricingBreakdown {
         'cashRoundingMinor: $cashRoundingMinor, '
         'totalMinor: $totalMinor, '
         'mdrMinor: $mdrMinor, '
-        'hasCashTender: $hasCashTender)';
+        'hasCashTender: $hasCashTender, '
+        'depositPaidMinor: $depositPaidMinor)';
   }
 }
