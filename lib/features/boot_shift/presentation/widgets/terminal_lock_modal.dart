@@ -42,16 +42,16 @@ class TerminalLockModal extends StatelessWidget {
     return ModalSheet.present<void>(
       context: context,
       isBlocking: true,
-      builder: (_) => BlocProvider<TerminalLockBloc>.value(
-        value: lockBloc,
-        child: BlocProvider<PinLockoutBloc>.value(
-          value: lockoutBloc,
-          child: TerminalLockModal(
-            activeOwnerName: activeOwnerName,
-            terminalId: terminalId,
-            onScanSupervisorOverrideQr: onScanSupervisorOverrideQr,
-            onUnlocked: onUnlocked,
-          ),
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider<TerminalLockBloc>.value(value: lockBloc),
+          BlocProvider<PinLockoutBloc>.value(value: lockoutBloc),
+        ],
+        child: TerminalLockModal(
+          activeOwnerName: activeOwnerName,
+          terminalId: terminalId,
+          onScanSupervisorOverrideQr: onScanSupervisorOverrideQr,
+          onUnlocked: onUnlocked,
         ),
       ),
     );

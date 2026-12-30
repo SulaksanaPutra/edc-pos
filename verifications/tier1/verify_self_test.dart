@@ -1732,6 +1732,25 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'ARCH-13 rejects nested BlocProvider widgets',
+      verifier: 'verifications/tier1/arch/verify_bloc_provider_composition.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'Widget w(a, b, c) => BlocProvider.value(value: a, child: BlocProvider.value(value: b, child: c));\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-13 allows MultiBlocProvider',
+      verifier: 'verifications/tier1/arch/verify_bloc_provider_composition.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'Widget w(a, b, c) => MultiBlocProvider(providers: [BlocProvider.value(value: a), BlocProvider.value(value: b)], child: c);\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

@@ -42,16 +42,16 @@ class SkuScannerModal extends StatefulWidget {
   }) {
     return ModalSheet.present<void>(
       context: context,
-      builder: (dialogContext) => BlocProvider<CatalogBloc>.value(
-        value: catalogBloc,
-        child: BlocProvider<CartBloc>.value(
-          value: cartBloc,
-          child: Center(
-            child: SkuScannerModal(
-              useMockViewfinder: useMockViewfinder,
-              simulatedScanStream: simulatedScanStream,
-              onDone: () => Navigator.of(dialogContext).maybePop(),
-            ),
+      builder: (dialogContext) => MultiBlocProvider(
+        providers: [
+          BlocProvider<CatalogBloc>.value(value: catalogBloc),
+          BlocProvider<CartBloc>.value(value: cartBloc),
+        ],
+        child: Center(
+          child: SkuScannerModal(
+            useMockViewfinder: useMockViewfinder,
+            simulatedScanStream: simulatedScanStream,
+            onDone: () => Navigator.of(dialogContext).maybePop(),
           ),
         ),
       ),
