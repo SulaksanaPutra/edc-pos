@@ -5,12 +5,16 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:uuid/uuid.dart';
 
-class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
-  QrisPaymentExecutionCubit({
+export 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_event.dart';
+export 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
+
+class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPaymentExecutionState> {
+  QrisPaymentExecutionBloc({
     required PaymentGatewayPort paymentGateway,
     required DualClock clock,
     required String orderId,
@@ -30,7 +34,11 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
        _pollInterval = pollInterval,
        _countdownInterval = countdownInterval,
        _enableAutoPoll = enableAutoPoll,
-       super(QrisPaymentExecutionState(amountMinor: amountMinor));
+       super(QrisPaymentExecutionState(amountMinor: amountMinor)) {
+    on<QrisPaymentExecutionAuthorizationStarted>(_onAuthorizationStarted);
+    on<QrisPaymentExecutionStatusCheckRequested>(_onStatusCheckRequested);
+    on<QrisPaymentExecutionCountdownTicked>(_onCountdownTicked);
+  }
 
   final PaymentGatewayPort _paymentGateway;
   final DualClock _clock;
@@ -47,7 +55,10 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
   int? _startedMonotonicMs;
   int? _lastManualPollMonotonicMs;
 
-  Future<void> startAuthorization() async {
+  Future<void> _onAuthorizationStarted(
+    QrisPaymentExecutionAuthorizationStarted event,
+    Emitter<QrisPaymentExecutionState> emit,
+  ) async {
     if (isClosed) {
       return;
     }
@@ -164,7 +175,10 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
     _startTimers();
   }
 
-  Future<void> checkStatus({bool isManual = false}) async {
+  Future<void> _onStatusCheckRequested(
+    QrisPaymentExecutionStatusCheckRequested event,
+    Emitter<QrisPaymentExecutionState> emit,
+  ) async {
     if (isClosed || state.isSettled || state.isAuthorizing || state.isPolling || state.isExpired) {
       return;
     }
@@ -174,6 +188,7 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
     }
 
     final nowMs = _clock.monotonicMs;
+    final isManual = event.isManual;
     if (isManual &&
         !QrisExpiryGuard.canManualPoll(
           lastPollMonotonicMs: _lastManualPollMonotonicMs,
@@ -251,6 +266,37 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
     );
   }
 
+  void _onCountdownTicked(
+    QrisPaymentExecutionCountdownTicked event,
+    Emitter<QrisPaymentExecutionState> emit,
+  ) {
+    if (isClosed || state.isSettled) {
+      _stopTimers();
+      return;
+    }
+    final startedMs = _startedMonotonicMs;
+    if (startedMs == null) {
+      return;
+    }
+    final nowMs = _clock.monotonicMs;
+    final remaining = QrisExpiryGuard.remainingTtlMs(
+      startedMonotonicMs: startedMs,
+      nowMonotonicMs: nowMs,
+    );
+    final canPoll = QrisExpiryGuard.canManualPoll(
+      lastPollMonotonicMs: _lastManualPollMonotonicMs,
+      nowMonotonicMs: nowMs,
+    );
+    if (remaining <= 0) {
+      _stopTimers();
+      emit(state.copyWith(remainingTtlMs: 0, canCheckStatus: false));
+      return;
+    }
+    if (remaining != state.remainingTtlMs || canPoll != state.canCheckStatus) {
+      emit(state.copyWith(remainingTtlMs: remaining, canCheckStatus: canPoll));
+    }
+  }
+
   void _startTimers() {
     _stopTimers();
     _countdownTimer = Timer.periodic(_countdownInterval, (_) {
@@ -258,32 +304,16 @@ class QrisPaymentExecutionCubit extends Cubit<QrisPaymentExecutionState> {
         _stopTimers();
         return;
       }
-      final startedMs = _startedMonotonicMs;
-      if (startedMs == null) {
-        return;
-      }
-      final nowMs = _clock.monotonicMs;
-      final remaining = QrisExpiryGuard.remainingTtlMs(
-        startedMonotonicMs: startedMs,
-        nowMonotonicMs: nowMs,
-      );
-      final canPoll = QrisExpiryGuard.canManualPoll(
-        lastPollMonotonicMs: _lastManualPollMonotonicMs,
-        nowMonotonicMs: nowMs,
-      );
-      if (remaining <= 0) {
-        _stopTimers();
-        emit(state.copyWith(remainingTtlMs: 0, canCheckStatus: false));
-        return;
-      }
-      if (remaining != state.remainingTtlMs || canPoll != state.canCheckStatus) {
-        emit(state.copyWith(remainingTtlMs: remaining, canCheckStatus: canPoll));
-      }
+      add(const QrisPaymentExecutionCountdownTicked());
     });
 
     if (_enableAutoPoll) {
       _pollTimer = Timer.periodic(_pollInterval, (_) {
-        unawaited(checkStatus());
+        if (isClosed || state.isSettled) {
+          _stopTimers();
+          return;
+        }
+        add(const QrisPaymentExecutionStatusCheckRequested());
       });
     }
   }

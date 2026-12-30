@@ -1,27 +1,36 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
-class AppBootstrapCubit extends Cubit<AppBootstrapState> {
-  AppBootstrapCubit({
+export 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
+
+class AppBootstrapBloc extends Bloc<AppBootstrapEvent, AppBootstrapState> {
+  AppBootstrapBloc({
     required MasterDataSyncPort masterDataSync,
     Duration pollInterval = const Duration(seconds: 30),
   }) : _masterDataSync = masterDataSync,
        _pollInterval = pollInterval,
        super(const AppBootstrapState()) {
-    _progressSubscription = _masterDataSync.progressStream.listen(_onProgress);
+    on<AppBootstrapStarted>(_onStarted);
+    on<AppBootstrapProgressUpdated>(_onProgressUpdated);
+    on<AppBootstrapOfflineContinued>(_onOfflineContinued);
+    _progressSubscription = _masterDataSync.progressStream.listen((snapshot) {
+      if (!isClosed) {
+        add(AppBootstrapProgressUpdated(snapshot));
+      }
+    });
   }
 
   final MasterDataSyncPort _masterDataSync;
   final Duration _pollInterval;
   StreamSubscription<SyncProgressSnapshot>? _progressSubscription;
 
-  void _onProgress(SyncProgressSnapshot snapshot) {
-    if (isClosed) {
-      return;
-    }
+  void _onProgressUpdated(AppBootstrapProgressUpdated event, Emitter<AppBootstrapState> emit) {
+    final snapshot = event.snapshot;
     emit(
       state.copyWith(
         stage: snapshot.stage,
@@ -38,7 +47,7 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
     );
   }
 
-  Future<void> startBootstrap() async {
+  Future<void> _onStarted(AppBootstrapStarted event, Emitter<AppBootstrapState> emit) async {
     emit(
       const AppBootstrapState(message: 'Opening encrypted SQLite database...', completedSteps: 1),
     );
@@ -91,10 +100,7 @@ class AppBootstrapCubit extends Cubit<AppBootstrapState> {
     }
   }
 
-  void continueOffline() {
-    if (isClosed) {
-      return;
-    }
+  void _onOfflineContinued(AppBootstrapOfflineContinued event, Emitter<AppBootstrapState> emit) {
     _masterDataSync.startRealtimeSync(pollInterval: _pollInterval);
     emit(state.copyWith(isReady: true, usedOfflineCache: true));
   }

@@ -5,12 +5,16 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_state.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:uuid/uuid.dart';
 
-class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
-  EdcPaymentExecutionCubit({
+export 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_event.dart';
+export 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_state.dart';
+
+class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentExecutionState> {
+  EdcPaymentExecutionBloc({
     required EdcDriverPort edcDriver,
     required DualClock clock,
     required int amountMinor,
@@ -20,7 +24,12 @@ class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
        _clock = clock,
        _velocityGuard = velocityGuard ?? EdcCardVelocityGuard(),
        _uuid = uuid ?? const Uuid(),
-       super(EdcPaymentExecutionState(amountMinor: amountMinor));
+       super(EdcPaymentExecutionState(amountMinor: amountMinor)) {
+    on<EdcPaymentExecutionSaleStarted>(_onSaleStarted);
+    on<EdcPaymentExecutionSaleCancelled>(_onSaleCancelled);
+    on<EdcPaymentExecutionFrameReceived>(_onFrameReceived);
+    on<EdcPaymentExecutionStreamErrorReceived>(_onStreamErrorReceived);
+  }
 
   final EdcDriverPort _edcDriver;
   final DualClock _clock;
@@ -29,7 +38,10 @@ class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
 
   StreamSubscription<EdcFrame>? _saleSubscription;
 
-  Future<void> startSale({String? reuseIdempotencyKey}) async {
+  Future<void> _onSaleStarted(
+    EdcPaymentExecutionSaleStarted event,
+    Emitter<EdcPaymentExecutionState> emit,
+  ) async {
     if (isClosed || state.isApproved) {
       return;
     }
@@ -46,9 +58,8 @@ class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
       return;
     }
 
-    final key = (reuseIdempotencyKey != null && reuseIdempotencyKey.trim().isNotEmpty)
-        ? reuseIdempotencyKey.trim()
-        : _uuid.v7();
+    final reuseKey = event.reuseIdempotencyKey;
+    final key = (reuseKey != null && reuseKey.trim().isNotEmpty) ? reuseKey.trim() : _uuid.v7();
 
     emit(
       state.copyWith(
@@ -62,25 +73,31 @@ class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
     _saleSubscription = _edcDriver
         .startSale(idempotencyKey: key, amountMinor: state.amountMinor)
         .listen(
-          _onFrame,
-          onError: (Object error) {
-            if (isClosed) {
-              return;
+          (frame) {
+            if (!isClosed) {
+              add(EdcPaymentExecutionFrameReceived(frame: frame));
             }
-            emit(
-              state.copyWith(
-                phase: EdcCardPhase.waitingForCard,
-                terminalErrorMessage: PanMasker.sanitize(error.toString()),
-              ),
-            );
+          },
+          onError: (Object error) {
+            if (!isClosed) {
+              add(
+                EdcPaymentExecutionStreamErrorReceived(
+                  errorMessage: PanMasker.sanitize(error.toString()),
+                ),
+              );
+            }
           },
         );
   }
 
-  void _onFrame(EdcFrame frame) {
+  void _onFrameReceived(
+    EdcPaymentExecutionFrameReceived event,
+    Emitter<EdcPaymentExecutionState> emit,
+  ) {
     if (isClosed) {
       return;
     }
+    final frame = event.frame;
     switch (frame.phase) {
       case EdcTerminalPhase.idle:
       case EdcTerminalPhase.waitingForCard:
@@ -108,7 +125,22 @@ class EdcPaymentExecutionCubit extends Cubit<EdcPaymentExecutionState> {
     }
   }
 
-  Future<void> cancelActiveSale() async {
+  void _onStreamErrorReceived(
+    EdcPaymentExecutionStreamErrorReceived event,
+    Emitter<EdcPaymentExecutionState> emit,
+  ) {
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(phase: EdcCardPhase.waitingForCard, terminalErrorMessage: event.errorMessage),
+    );
+  }
+
+  Future<void> _onSaleCancelled(
+    EdcPaymentExecutionSaleCancelled event,
+    Emitter<EdcPaymentExecutionState> emit,
+  ) async {
     await _saleSubscription?.cancel();
     _saleSubscription = null;
     try {

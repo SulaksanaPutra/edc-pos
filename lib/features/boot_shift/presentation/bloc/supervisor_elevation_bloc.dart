@@ -2,22 +2,27 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 
-class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
-  SupervisorElevationCubit({
+export 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_state.dart';
+
+class SupervisorElevationBloc extends Bloc<SupervisorElevationEvent, SupervisorElevationState> {
+  SupervisorElevationBloc({
     required List<Operator> operators,
     required List<StructuredReasonCode> allowedReasonCodes,
-    required PinLockoutCubit lockoutCubit,
+    required PinLockoutBloc lockoutBloc,
     SupervisorRefundBounds? refundBounds,
     bool requiresVelocityReauth = false,
     PinHashVerifier? pinVerifier,
   }) : _operators = List<Operator>.unmodifiable(operators),
-       _lockoutCubit = lockoutCubit,
+       _lockoutBloc = lockoutBloc,
        _pinVerifier = pinVerifier ?? defaultVerifyPinHash,
        super(
          SupervisorElevationState(
@@ -26,53 +31,77 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
            refundAmountMinor: refundBounds?.initialAmountMinor,
            requiresVelocityReauth: requiresVelocityReauth,
          ),
-       );
-
-  final List<Operator> _operators;
-  final PinLockoutCubit _lockoutCubit;
-  final PinHashVerifier _pinVerifier;
-
-  void selectReasonCode(StructuredReasonCode code) {
-    if (!state.allowedReasonCodes.contains(code)) {
-      return;
-    }
-    emit(state.copyWith(selectedReasonCode: code, clearErrorMessage: true));
+       ) {
+    on<SupervisorElevationReasonCodeSelected>(_onReasonCodeSelected);
+    on<SupervisorElevationRefundAmountChanged>(_onRefundAmountChanged);
+    on<SupervisorElevationVelocityReauthChanged>(_onVelocityReauthChanged);
+    on<SupervisorElevationPinDigitPressed>(_onPinDigitPressed);
+    on<SupervisorElevationPinBackspacePressed>(_onPinBackspacePressed);
+    on<SupervisorElevationPinCleared>(_onPinCleared);
+    on<SupervisorElevationSubmitted>(_onSubmitted);
   }
 
-  void setRefundAmountMinor(int amountMinor) {
+  final List<Operator> _operators;
+  final PinLockoutBloc _lockoutBloc;
+  final PinHashVerifier _pinVerifier;
+
+  void _onReasonCodeSelected(
+    SupervisorElevationReasonCodeSelected event,
+    Emitter<SupervisorElevationState> emit,
+  ) {
+    if (!state.allowedReasonCodes.contains(event.code)) {
+      return;
+    }
+    emit(state.copyWith(selectedReasonCode: event.code, clearErrorMessage: true));
+  }
+
+  void _onRefundAmountChanged(
+    SupervisorElevationRefundAmountChanged event,
+    Emitter<SupervisorElevationState> emit,
+  ) {
     final bounds = state.refundBounds;
     if (bounds == null) {
       return;
     }
-    if (!bounds.isWithinBounds(amountMinor)) {
+    if (!bounds.isWithinBounds(event.amountMinor)) {
       emit(
         state.copyWith(
-          refundAmountMinor: amountMinor,
+          refundAmountMinor: event.amountMinor,
           errorMessage: 'Refund amount must be between Rp 1 and Rp ${bounds.maxRefundableMinor}.',
         ),
       );
       return;
     }
-    emit(state.copyWith(refundAmountMinor: amountMinor, clearErrorMessage: true));
+    emit(state.copyWith(refundAmountMinor: event.amountMinor, clearErrorMessage: true));
   }
 
-  void setVelocityReauthConfirmed({required bool confirmed}) {
-    emit(state.copyWith(velocityReauthConfirmed: confirmed, clearErrorMessage: true));
+  void _onVelocityReauthChanged(
+    SupervisorElevationVelocityReauthChanged event,
+    Emitter<SupervisorElevationState> emit,
+  ) {
+    emit(state.copyWith(velocityReauthConfirmed: event.confirmed, clearErrorMessage: true));
   }
 
-  void appendDigit(String digit) {
-    if (_lockoutCubit.state.isKeypadLocked ||
+  void _onPinDigitPressed(
+    SupervisorElevationPinDigitPressed event,
+    Emitter<SupervisorElevationState> emit,
+  ) {
+    if (_lockoutBloc.state.isKeypadLocked ||
         state.enteredPin.length >= SupervisorElevationState.requiredPinLength) {
       return;
     }
+    final digit = event.digit;
     if (digit.length != 1 || digit.codeUnitAt(0) < 48 || digit.codeUnitAt(0) > 57) {
       return;
     }
     emit(state.copyWith(enteredPin: '${state.enteredPin}$digit', clearErrorMessage: true));
   }
 
-  void backspace() {
-    if (_lockoutCubit.state.isKeypadLocked || state.enteredPin.isEmpty) {
+  void _onPinBackspacePressed(
+    SupervisorElevationPinBackspacePressed event,
+    Emitter<SupervisorElevationState> emit,
+  ) {
+    if (_lockoutBloc.state.isKeypadLocked || state.enteredPin.isEmpty) {
       return;
     }
     emit(
@@ -83,21 +112,21 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
     );
   }
 
-  void clearPin() {
-    if (_lockoutCubit.state.isKeypadLocked) {
+  void _onPinCleared(SupervisorElevationPinCleared event, Emitter<SupervisorElevationState> emit) {
+    if (_lockoutBloc.state.isKeypadLocked) {
       return;
     }
     emit(state.copyWith(enteredPin: '', clearErrorMessage: true));
   }
 
-  SupervisorElevationResult? submit() {
-    if (_lockoutCubit.state.isKeypadLocked) {
-      return null;
+  void _onSubmitted(SupervisorElevationSubmitted event, Emitter<SupervisorElevationState> emit) {
+    if (_lockoutBloc.state.isKeypadLocked) {
+      return;
     }
     final reasonCode = state.selectedReasonCode;
     if (state.allowedReasonCodes.isNotEmpty && reasonCode == null) {
       emit(state.copyWith(errorMessage: 'Select a structured reason code to continue.'));
-      return null;
+      return;
     }
     if (!state.isRefundValid) {
       emit(
@@ -105,7 +134,7 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
           errorMessage: 'Refund amount must be greater than 0 and within the refundable limit.',
         ),
       );
-      return null;
+      return;
     }
     if (!state.isVelocitySatisfied) {
       emit(
@@ -113,11 +142,11 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
           errorMessage: 'Confirm velocity suspicion re-authentication before authorizing.',
         ),
       );
-      return null;
+      return;
     }
     if (!state.isPinComplete) {
       emit(state.copyWith(errorMessage: 'Enter a 6-digit supervisor PIN.'));
-      return null;
+      return;
     }
 
     Operator? matchedSupervisor;
@@ -136,15 +165,16 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
     }
 
     if (matchedSupervisor == null) {
-      _lockoutCubit.recordFailedAttempt();
+      final nextFailures = _lockoutBloc.state.consecutiveFailures + 1;
+      _lockoutBloc.add(const PinLockoutFailedAttemptRecorded());
       final msg = matchedNonSupervisor != null
           ? 'Supervisor role required. Staff credentials cannot authorize this action.'
-          : (_lockoutCubit.state.inlineWarning ?? 'Invalid supervisor PIN.');
+          : (PinLockoutPolicy.inlineWarningForFailures(nextFailures) ?? 'Invalid supervisor PIN.');
       emit(state.copyWith(enteredPin: '', errorMessage: msg, shakeKey: state.shakeKey + 1));
-      return null;
+      return;
     }
 
-    _lockoutCubit.recordSuccess();
+    _lockoutBloc.add(const PinLockoutSuccessRecorded());
     final result = SupervisorElevationResult(
       supervisorId: matchedSupervisor.id,
       supervisorName: matchedSupervisor.displayName,
@@ -153,6 +183,5 @@ class SupervisorElevationCubit extends Cubit<SupervisorElevationState> {
       velocityReauthConfirmed: state.velocityReauthConfirmed,
     );
     emit(state.copyWith(enteredPin: '', clearErrorMessage: true, authorizedResult: result));
-    return result;
   }
 }

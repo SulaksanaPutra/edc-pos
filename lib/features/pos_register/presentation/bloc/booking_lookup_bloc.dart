@@ -2,16 +2,26 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
 import 'package:pos/ports/booking_port.dart';
 
-class BookingLookupCubit extends Cubit<BookingLookupState> {
-  BookingLookupCubit({
+export 'package:pos/features/pos_register/presentation/bloc/booking_lookup_event.dart';
+export 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
+
+class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
+  BookingLookupBloc({
     required BookingPort bookingPort,
     this.terminalId = 'POS-TERM-01',
     this.refreshInterval = const Duration(seconds: 60),
   }) : _bookingPort = bookingPort,
-       super(const BookingLookupState());
+       super(const BookingLookupState()) {
+    on<BookingLookupSessionStarted>(_onSessionStarted);
+    on<BookingLookupSessionClaimed>(_onSessionClaimed);
+    on<BookingLookupCodeSubmitted>(_onCodeSubmitted);
+    on<BookingLookupFreeCheckInConfirmed>(_onFreeCheckInConfirmed);
+    on<BookingLookupResetRequested>(_onResetRequested);
+  }
 
   final BookingPort _bookingPort;
   final String terminalId;
@@ -19,7 +29,21 @@ class BookingLookupCubit extends Cubit<BookingLookupState> {
   StreamSubscription<Booking>? _sessionSubscription;
   Timer? _refreshTimer;
 
-  Future<void> startSession() async {
+  Future<void> _onSessionStarted(
+    BookingLookupSessionStarted event,
+    Emitter<BookingLookupState> emit,
+  ) async {
+    await _startSession(emit);
+  }
+
+  Future<void> _onResetRequested(
+    BookingLookupResetRequested event,
+    Emitter<BookingLookupState> emit,
+  ) async {
+    await _startSession(emit);
+  }
+
+  Future<void> _startSession(Emitter<BookingLookupState> emit) async {
     _refreshTimer?.cancel();
     _refreshTimer = null;
     await _sessionSubscription?.cancel();
@@ -45,9 +69,14 @@ class BookingLookupCubit extends Cubit<BookingLookupState> {
 
     emit(state.copyWith(session: session, isCreatingSession: false));
 
-    _sessionSubscription = _bookingPort
-        .watchCheckInSession(sessionId: session.sessionId)
-        .listen(_onSessionClaimed);
+    _sessionSubscription = _bookingPort.watchCheckInSession(sessionId: session.sessionId).listen((
+      booking,
+    ) {
+      if (isClosed) {
+        return;
+      }
+      add(BookingLookupSessionClaimed(booking));
+    });
 
     _scheduleAutoRefresh(
       issuedAtServerMs: session.issuedAtServerMs,
@@ -71,14 +100,12 @@ class BookingLookupCubit extends Cubit<BookingLookupState> {
       if (isClosed || state.booking != null) {
         return;
       }
-      unawaited(startSession());
+      add(const BookingLookupSessionStarted());
     });
   }
 
-  void _onSessionClaimed(Booking booking) {
-    if (isClosed) {
-      return;
-    }
+  void _onSessionClaimed(BookingLookupSessionClaimed event, Emitter<BookingLookupState> emit) {
+    final booking = event.booking;
     _refreshTimer?.cancel();
     _refreshTimer = null;
     unawaited(_sessionSubscription?.cancel());
@@ -93,8 +120,11 @@ class BookingLookupCubit extends Cubit<BookingLookupState> {
     );
   }
 
-  Future<void> lookupCode(String rawCode) async {
-    final trimmed = rawCode.trim();
+  Future<void> _onCodeSubmitted(
+    BookingLookupCodeSubmitted event,
+    Emitter<BookingLookupState> emit,
+  ) async {
+    final trimmed = event.rawCode.trim();
     if (trimmed.isEmpty) {
       emit(
         state.copyWith(
@@ -143,7 +173,10 @@ class BookingLookupCubit extends Cubit<BookingLookupState> {
     }
   }
 
-  Future<void> confirmFreeCheckIn() async {
+  Future<void> _onFreeCheckInConfirmed(
+    BookingLookupFreeCheckInConfirmed event,
+    Emitter<BookingLookupState> emit,
+  ) async {
     final booking = state.booking;
     if (booking == null || !booking.isReadyForFreeCheckIn) {
       return;
@@ -173,10 +206,6 @@ class BookingLookupCubit extends Cubit<BookingLookupState> {
       case BookingCheckInFailure(:final message):
         emit(state.copyWith(phase: BookingLookupPhase.error, errorMessage: message));
     }
-  }
-
-  Future<void> reset() async {
-    await startSession();
   }
 
   @override

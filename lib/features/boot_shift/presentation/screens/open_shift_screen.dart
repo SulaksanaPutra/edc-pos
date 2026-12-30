@@ -11,8 +11,7 @@ import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/settings_group.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/domain/entities/shift_session.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_operator_pane.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_pin_pane.dart';
 
@@ -49,7 +48,7 @@ class OpenShiftScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _handleBadgeScan(BuildContext context, OpenShiftCubit cubit) async {
+  Future<void> _handleBadgeScan(BuildContext context, OpenShiftBloc bloc) async {
     final scanner = onScanOperatorBadge;
     if (scanner == null) {
       return;
@@ -59,13 +58,13 @@ class OpenShiftScreen extends StatelessWidget {
       return;
     }
     if (payload != null && payload.isNotEmpty) {
-      cubit.selectOperatorByBadgePayload(payload);
+      bloc.add(OpenShiftBadgePayloadScanned(payload));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<OpenShiftCubit, OpenShiftState>(
+    return BlocConsumer<OpenShiftBloc, OpenShiftState>(
       listenWhen: (previous, current) =>
           previous.committedShift == null && current.committedShift != null,
       listener: (context, state) {
@@ -75,7 +74,7 @@ class OpenShiftScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final cubit = context.read<OpenShiftCubit>();
+        final bloc = context.read<OpenShiftBloc>();
         final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
 
         final systemLabel = state.preFlight.isAttestationFatal
@@ -108,11 +107,11 @@ class OpenShiftScreen extends StatelessWidget {
 
         final leftPane = OpenShiftOperatorPane(
           state: state,
-          onSelectOperator: cubit.selectOperator,
-          onScanBadge: () => unawaited(_handleBadgeScan(context, cubit)),
-          onSelectDefaultFloat: cubit.selectDefaultFloat,
-          onSelectPriorDropFloat: cubit.selectPriorDropFloat,
-          onCustomFloatChanged: cubit.setOpeningFloatMinor,
+          onSelectOperator: (operator) => bloc.add(OpenShiftOperatorSelected(operator)),
+          onScanBadge: () => unawaited(_handleBadgeScan(context, bloc)),
+          onSelectDefaultFloat: () => bloc.add(const OpenShiftDefaultFloatSelected()),
+          onSelectPriorDropFloat: () => bloc.add(const OpenShiftPriorDropFloatSelected()),
+          onCustomFloatChanged: (amount) => bloc.add(OpenShiftOpeningFloatChanged(amount)),
           onGuestSelfCheckout: onGuestSelfCheckout,
         );
 
@@ -121,18 +120,18 @@ class OpenShiftScreen extends StatelessWidget {
           label: 'Open Shift',
           isEnabled: state.canOpenShift,
           isLoading: state.isSubmitting,
-          onPressed: () => unawaited(cubit.submitOpenShift()),
+          onPressed: () => bloc.add(const OpenShiftSubmitted()),
         );
 
         final rightPane = OpenShiftPinPane(
           state: state,
           showCtaInsideCard: isTablet,
           openShiftCta: openShiftCta,
-          onDigitPressed: cubit.appendDigit,
-          onBackspace: cubit.backspacePin,
-          onClear: cubit.clearPin,
-          onToggleRandomize: cubit.toggleRandomizeDigits,
-          onResyncClock: () => unawaited(cubit.resyncClock()),
+          onDigitPressed: (digit) => bloc.add(OpenShiftPinDigitPressed(digit)),
+          onBackspace: () => bloc.add(const OpenShiftPinBackspacePressed()),
+          onClear: () => bloc.add(const OpenShiftPinCleared()),
+          onToggleRandomize: () => bloc.add(const OpenShiftRandomizeDigitsToggled()),
+          onResyncClock: () => bloc.add(const OpenShiftClockResyncRequested()),
         );
 
         return ResponsiveScaffold(

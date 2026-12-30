@@ -12,8 +12,7 @@ import 'package:pos/core/ui/primitives/surface_card.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_state.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
 
 class CustomAmountKeypadPane extends StatefulWidget {
   const CustomAmountKeypadPane({super.key, this.onItemAdded});
@@ -35,9 +34,9 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
     super.dispose();
   }
 
-  void _handleClear(CustomAmountKeypadCubit cubit) {
+  void _handleClear(CustomAmountKeypadBloc bloc) {
     _noteController.clear();
-    cubit.clear();
+    bloc.add(const CustomAmountCleared());
   }
 
   String _toTitleCase(String value) {
@@ -57,15 +56,15 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
     context.read<CartBloc>().add(
       CartCustomItemAdded(name: itemName, unitPriceMinor: state.amountMinor),
     );
-    _handleClear(context.read<CustomAmountKeypadCubit>());
+    _handleClear(context.read<CustomAmountKeypadBloc>());
     widget.onItemAdded?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CustomAmountKeypadCubit, CustomAmountKeypadState>(
+    return BlocBuilder<CustomAmountKeypadBloc, CustomAmountKeypadState>(
       builder: (context, state) {
-        final cubit = context.read<CustomAmountKeypadCubit>();
+        final bloc = context.read<CustomAmountKeypadBloc>();
         final addLabel = state.canSubmit
             ? 'Add ${IdrFormatter.format(state.amountMinor)} to Order'
             : 'Add to Order';
@@ -104,7 +103,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       controller: _noteController,
                       labelText: 'Custom item note (optional)',
                       hintText: 'e.g., Catering Deposit',
-                      onChanged: cubit.setNote,
+                      onChanged: (value) => bloc.add(CustomAmountNoteChanged(value)),
                     ),
                     const SizedBox(height: Spacing.sm),
                     SingleChildScrollView(
@@ -126,8 +125,11 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                                   '+${IdrFormatter.format(CustomAmountKeypadPane.additivePresetsMinor[i])}',
                               selected: false,
                               size: PosFilterChipSize.compact,
-                              onSelected: (_) =>
-                                  cubit.addPreset(CustomAmountKeypadPane.additivePresetsMinor[i]),
+                              onSelected: (_) => bloc.add(
+                                CustomAmountPresetAdded(
+                                  CustomAmountKeypadPane.additivePresetsMinor[i],
+                                ),
+                              ),
                             ),
                           ],
                         ],
@@ -136,8 +138,8 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                     const SizedBox(height: Spacing.md),
                     NumericKeypad(
                       mode: KeypadMode.currencyGrid,
-                      onDigitPressed: cubit.appendDigit,
-                      onBackspace: cubit.backspace,
+                      onDigitPressed: (token) => bloc.add(CustomAmountDigitAppended(token)),
+                      onBackspace: () => bloc.add(const CustomAmountBackspacePressed()),
                     ),
                     const SizedBox(height: Spacing.md),
                     Row(
@@ -145,7 +147,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                         SecondaryButton(
                           key: const ValueKey<String>('custom-keypad-clear-btn'),
                           label: 'Clear',
-                          onPressed: () => _handleClear(cubit),
+                          onPressed: () => _handleClear(bloc),
                         ),
                         const SizedBox(width: Spacing.sm),
                         Expanded(

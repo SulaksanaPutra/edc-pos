@@ -11,10 +11,8 @@ import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 
 class TerminalLockModal extends StatelessWidget {
@@ -33,8 +31,8 @@ class TerminalLockModal extends StatelessWidget {
 
   static Future<void> show({
     required BuildContext context,
-    required TerminalLockCubit lockCubit,
-    required PinLockoutCubit lockoutCubit,
+    required TerminalLockBloc lockBloc,
+    required PinLockoutBloc lockoutBloc,
     required String activeOwnerName,
     required VoidCallback onScanSupervisorOverrideQr,
     String? terminalId,
@@ -43,10 +41,10 @@ class TerminalLockModal extends StatelessWidget {
     return ModalSheet.present<void>(
       context: context,
       isBlocking: true,
-      builder: (_) => BlocProvider<TerminalLockCubit>.value(
-        value: lockCubit,
-        child: BlocProvider<PinLockoutCubit>.value(
-          value: lockoutCubit,
+      builder: (_) => BlocProvider<TerminalLockBloc>.value(
+        value: lockBloc,
+        child: BlocProvider<PinLockoutBloc>.value(
+          value: lockoutBloc,
           child: TerminalLockModal(
             activeOwnerName: activeOwnerName,
             terminalId: terminalId,
@@ -62,14 +60,14 @@ class TerminalLockModal extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: BlocConsumer<TerminalLockCubit, TerminalLockState>(
+      child: BlocConsumer<TerminalLockBloc, TerminalLockState>(
         listenWhen: (previous, current) => !previous.isUnlocked && current.isUnlocked,
         listener: (context, state) {
           onUnlocked?.call();
         },
         builder: (context, state) {
-          final cubit = context.read<TerminalLockCubit>();
-          return BlocBuilder<PinLockoutCubit, PinLockoutState>(
+          final bloc = context.read<TerminalLockBloc>();
+          return BlocBuilder<PinLockoutBloc, PinLockoutState>(
             builder: (context, lockoutState) {
               final stepChild = lockoutState.isKeypadLocked
                   ? TerminalLockoutCard(
@@ -113,7 +111,9 @@ class TerminalLockModal extends StatelessWidget {
                         PrimaryButton(
                           key: const ValueKey<String>('lock-mode-owner'),
                           label: 'Owner Unlock',
-                          onPressed: () => cubit.setMode(TerminalLockMode.ownerUnlock),
+                          onPressed: () => bloc.add(
+                            const TerminalLockModeSelected(TerminalLockMode.ownerUnlock),
+                          ),
                         ),
                         const SizedBox(height: Spacing.sm),
                         SecondaryButton(
@@ -121,7 +121,9 @@ class TerminalLockModal extends StatelessWidget {
                           label: 'Supervisor Takeover',
                           leadingIcon: LucideIcons.shieldCheck,
                           isExpanded: true,
-                          onPressed: () => cubit.setMode(TerminalLockMode.supervisorTakeover),
+                          onPressed: () => bloc.add(
+                            const TerminalLockModeSelected(TerminalLockMode.supervisorTakeover),
+                          ),
                         ),
                       ],
                     )
@@ -134,7 +136,9 @@ class TerminalLockModal extends StatelessWidget {
                           children: <Widget>[
                             IconButton(
                               key: const ValueKey<String>('lock-back-button'),
-                              onPressed: state.isBusy ? null : cubit.hideKeypad,
+                              onPressed: state.isBusy
+                                  ? null
+                                  : () => bloc.add(const TerminalLockKeypadHidden()),
                               tooltip: 'Back',
                               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                               icon: const Icon(
@@ -178,9 +182,9 @@ class TerminalLockModal extends StatelessWidget {
                         const SizedBox(height: Spacing.md),
                         Center(
                           child: NumericKeypad(
-                            onDigitPressed: cubit.appendDigit,
-                            onBackspace: cubit.backspace,
-                            onClear: cubit.clearPin,
+                            onDigitPressed: (digit) => bloc.add(TerminalLockPinDigitPressed(digit)),
+                            onBackspace: () => bloc.add(const TerminalLockPinBackspacePressed()),
+                            onClear: () => bloc.add(const TerminalLockPinCleared()),
                           ),
                         ),
                         const SizedBox(height: Spacing.md),
@@ -190,7 +194,9 @@ class TerminalLockModal extends StatelessWidget {
                               ? 'Unlock Terminal'
                               : 'Authorize Takeover',
                           isLoading: state.isBusy,
-                          onPressed: state.isPinComplete && !state.isBusy ? cubit.submitPin : null,
+                          onPressed: state.isPinComplete && !state.isBusy
+                              ? () => bloc.add(const TerminalLockPinSubmitted())
+                              : null,
                         ),
                       ],
                     );

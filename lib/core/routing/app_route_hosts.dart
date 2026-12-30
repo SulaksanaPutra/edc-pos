@@ -26,7 +26,6 @@ import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/eod_reconciliation.dart';
-import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
@@ -46,11 +45,10 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/database_sync_health_section.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
@@ -67,10 +65,8 @@ import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_e
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_state.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
-import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_cubit.dart';
-import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_state.dart';
-import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_cubit.dart';
-import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_bloc.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
@@ -83,7 +79,9 @@ import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
+import 'package:pos/features/receipt_offline/presentation/bloc/receipt_host_bloc.dart';
+import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/calculation_details_popover.dart';
@@ -98,7 +96,6 @@ import 'package:pos/features/receipt_offline/application/receipt_print_formatter
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
-import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
@@ -519,13 +516,13 @@ class BootRouteHost extends StatefulWidget {
 }
 
 class _BootRouteHostState extends State<BootRouteHost> {
-  late final OpenShiftCubit _openShiftCubit;
+  late final OpenShiftBloc _openShiftBloc;
   StreamSubscription<SyncResult>? _syncSubscription;
 
   @override
   void initState() {
     super.initState();
-    _openShiftCubit = OpenShiftCubit(
+    _openShiftBloc = OpenShiftBloc(
       walRepository: widget.locator<WalRepositoryPort>(),
       attestationPort: widget.locator<AttestationPort>(),
       dualClock: widget.locator<DualClock>(),
@@ -539,11 +536,11 @@ class _BootRouteHostState extends State<BootRouteHost> {
           ? widget.locator<PinHashVerifier>()
           : null,
     );
-    unawaited(_openShiftCubit.initialize());
+    _openShiftBloc.add(const OpenShiftInitialized());
     if (widget.locator.isRegistered<MasterDataSyncPort>()) {
       _syncSubscription = widget.locator<MasterDataSyncPort>().dataChangedStream.listen((_) {
-        if (mounted && !_openShiftCubit.isClosed) {
-          unawaited(_openShiftCubit.initialize());
+        if (mounted && !_openShiftBloc.isClosed) {
+          _openShiftBloc.add(const OpenShiftInitialized());
         }
       });
     }
@@ -552,7 +549,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
   @override
   void dispose() {
     unawaited(_syncSubscription?.cancel());
-    unawaited(_openShiftCubit.close());
+    unawaited(_openShiftBloc.close());
     super.dispose();
   }
 
@@ -619,8 +616,8 @@ class _BootRouteHostState extends State<BootRouteHost> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<OpenShiftCubit>.value(
-      value: _openShiftCubit,
+    return BlocProvider<OpenShiftBloc>.value(
+      value: _openShiftBloc,
       child: OpenShiftScreen(
         onOpenTerminalHealth: () =>
             unawaited(_showTerminalHealthSheet(context, widget.locator, widget.coordinator)),
@@ -855,24 +852,24 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final wal = widget.locator<WalRepositoryPort>();
     final clock = widget.locator<DualClock>();
     final operators = await wal.getActiveOperators();
-    final lockoutCubit = PinLockoutCubit(
+    final lockoutBloc = PinLockoutBloc(
       dualClock: clock,
       walRepository: wal,
       terminalId: _terminalId,
       overrideSigningSecret: 'staging-override-secret',
     );
-    final elevationCubit = SupervisorElevationCubit(
+    final elevationBloc = SupervisorElevationBloc(
       operators: operators,
       allowedReasonCodes: const <StructuredReasonCode>[],
-      lockoutCubit: lockoutCubit,
+      lockoutBloc: lockoutBloc,
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
           ? widget.locator<PinHashVerifier>()
           : null,
     );
 
     if (!context.mounted) {
-      await elevationCubit.close();
-      await lockoutCubit.close();
+      await elevationBloc.close();
+      await lockoutBloc.close();
       return;
     }
 
@@ -881,8 +878,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       barrierDismissible: false,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
-          BlocProvider<SupervisorElevationCubit>.value(value: elevationCubit),
-          BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+          BlocProvider<SupervisorElevationBloc>.value(value: elevationBloc),
+          BlocProvider<PinLockoutBloc>.value(value: lockoutBloc),
         ],
         child: SupervisorElevationModal(
           title: 'Attendant Assistance Needed',
@@ -894,8 +891,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       ),
     );
 
-    await elevationCubit.close();
-    await lockoutCubit.close();
+    await elevationBloc.close();
+    await lockoutBloc.close();
 
     if ((authorized ?? false) && context.mounted) {
       final session = widget.coordinator.activeSelfCheckoutSession;
@@ -1007,46 +1004,45 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           openedAtMonotonicMs: clock.monotonicMs,
         );
 
-    final lockoutCubit = PinLockoutCubit(
+    final lockoutBloc = PinLockoutBloc(
       dualClock: clock,
       walRepository: wal,
       terminalId: shift.terminalId,
       overrideSigningSecret: 'staging-override-secret',
     );
-    final lockCubit = TerminalLockCubit(
+    final lockBloc = TerminalLockBloc(
       initialShift: shift,
       operators: operators,
       walRepository: wal,
       sessionContext: SessionContext(walRepository: wal),
-      lockoutCubit: lockoutCubit,
+      lockoutBloc: lockoutBloc,
       clock: clock,
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
           ? widget.locator<PinHashVerifier>()
           : null,
-    );
-    unawaited(lockCubit.lockShift());
+    )..add(const TerminalLockShiftRequested());
 
     if (!context.mounted) {
-      await lockCubit.close();
-      await lockoutCubit.close();
+      await lockBloc.close();
+      await lockoutBloc.close();
       return;
     }
 
     await TerminalLockModal.show(
       context: context,
-      lockCubit: lockCubit,
-      lockoutCubit: lockoutCubit,
+      lockBloc: lockBloc,
+      lockoutBloc: lockoutBloc,
       activeOwnerName: widget.coordinator.activeOperator?.displayName ?? '-',
       terminalId: shift.terminalId,
       onScanSupervisorOverrideQr: () {},
       onUnlocked: () {
-        widget.coordinator.activeShift = lockCubit.state.shift;
+        widget.coordinator.activeShift = lockBloc.state.shift;
         Navigator.of(context, rootNavigator: true).pop();
       },
     );
 
-    await lockCubit.close();
-    await lockoutCubit.close();
+    await lockBloc.close();
+    await lockoutBloc.close();
   }
 
   Future<void> _openSupervisorWithRbac(BuildContext context) async {
@@ -1058,24 +1054,24 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final wal = widget.locator<WalRepositoryPort>();
     final clock = widget.locator<DualClock>();
     final operators = await wal.getActiveOperators();
-    final lockoutCubit = PinLockoutCubit(
+    final lockoutBloc = PinLockoutBloc(
       dualClock: clock,
       walRepository: wal,
       terminalId: _terminalId,
       overrideSigningSecret: 'staging-override-secret',
     );
-    final elevationCubit = SupervisorElevationCubit(
+    final elevationBloc = SupervisorElevationBloc(
       operators: operators,
       allowedReasonCodes: const <StructuredReasonCode>[],
-      lockoutCubit: lockoutCubit,
+      lockoutBloc: lockoutBloc,
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
           ? widget.locator<PinHashVerifier>()
           : null,
     );
 
     if (!context.mounted) {
-      await elevationCubit.close();
-      await lockoutCubit.close();
+      await elevationBloc.close();
+      await lockoutBloc.close();
       return;
     }
 
@@ -1084,8 +1080,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       barrierDismissible: false,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
-          BlocProvider<SupervisorElevationCubit>.value(value: elevationCubit),
-          BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+          BlocProvider<SupervisorElevationBloc>.value(value: elevationBloc),
+          BlocProvider<PinLockoutBloc>.value(value: lockoutBloc),
         ],
         child: SupervisorElevationModal(
           title: 'Supervisor Elevation Required',
@@ -1097,8 +1093,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       ),
     );
 
-    await elevationCubit.close();
-    await lockoutCubit.close();
+    await elevationBloc.close();
+    await lockoutBloc.close();
 
     if ((authorized ?? false) && context.mounted) {
       context.go(Routes.supervisor);
@@ -1151,7 +1147,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             operatorId: widget.coordinator.operatorId,
           )..add(const CartStarted()),
         ),
-        BlocProvider<CustomAmountKeypadCubit>(create: (_) => CustomAmountKeypadCubit()),
+        BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
       ],
       child: Builder(
         builder: (innerContext) {
@@ -1630,20 +1626,20 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
 
   Widget _buildQrisExecution({required int totalMinor, required DualClock clock}) {
     final nextOrderId = widget.coordinator.peekNextOrderId();
-    return BlocProvider<QrisPaymentExecutionCubit>(
-      create: (_) => QrisPaymentExecutionCubit(
+    return BlocProvider<QrisPaymentExecutionBloc>(
+      create: (_) => QrisPaymentExecutionBloc(
         paymentGateway: widget.locator<PaymentGatewayPort>(),
         clock: clock,
         orderId: nextOrderId,
         paymentLegId: 'leg-$nextOrderId-1',
         tenderType: widget.coordinator.selectedTender,
         amountMinor: totalMinor,
-      )..startAuthorization(),
-      child: BlocConsumer<QrisPaymentExecutionCubit, QrisPaymentExecutionState>(
+      )..add(const QrisPaymentExecutionAuthorizationStarted()),
+      child: BlocConsumer<QrisPaymentExecutionBloc, QrisPaymentExecutionState>(
         listenWhen: (previous, current) => !previous.isSettled && current.isSettled,
         listener: (context, state) => unawaited(_commitQrisSettlement(state)),
         builder: (context, state) {
-          final cubit = context.read<QrisPaymentExecutionCubit>();
+          final bloc = context.read<QrisPaymentExecutionBloc>();
           return DynamicQrisExecutionScreen(
             tenderType: widget.coordinator.selectedTender,
             amountMinor: state.amountMinor,
@@ -1655,8 +1651,9 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
             gatewayIntentId: state.gatewayIntentId,
             isAuthorizing: state.isAuthorizing,
             errorMessage: state.errorMessage,
-            onCheckStatus: () => unawaited(cubit.checkStatus(isManual: true)),
-            onGenerateNewQr: () => unawaited(cubit.startAuthorization()),
+            onCheckStatus: () =>
+                bloc.add(const QrisPaymentExecutionStatusCheckRequested(isManual: true)),
+            onGenerateNewQr: () => bloc.add(const QrisPaymentExecutionAuthorizationStarted()),
             onCancel: () => context.go(Routes.register),
           );
         },
@@ -1665,17 +1662,17 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
   }
 
   Widget _buildEdcExecution({required int totalMinor, required DualClock clock}) {
-    return BlocProvider<EdcPaymentExecutionCubit>(
-      create: (_) => EdcPaymentExecutionCubit(
+    return BlocProvider<EdcPaymentExecutionBloc>(
+      create: (_) => EdcPaymentExecutionBloc(
         edcDriver: widget.locator<EdcDriverPort>(),
         clock: clock,
         amountMinor: totalMinor,
-      )..startSale(),
-      child: BlocConsumer<EdcPaymentExecutionCubit, EdcPaymentExecutionState>(
+      )..add(const EdcPaymentExecutionSaleStarted()),
+      child: BlocConsumer<EdcPaymentExecutionBloc, EdcPaymentExecutionState>(
         listenWhen: (previous, current) => !previous.isApproved && current.isApproved,
         listener: (context, state) => unawaited(_commitEdcSettlement(state)),
         builder: (context, state) {
-          final cubit = context.read<EdcPaymentExecutionCubit>();
+          final bloc = context.read<EdcPaymentExecutionBloc>();
           return EdcCardExecutionScreen(
             amountMinor: state.amountMinor,
             phase: state.phase,
@@ -1683,9 +1680,9 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
             isVelocityLocked: state.isVelocityLocked,
             terminalErrorMessage: state.terminalErrorMessage,
             onRetryWithIdempotencyKey: (key) =>
-                unawaited(cubit.startSale(reuseIdempotencyKey: key)),
-            onCancel: () async {
-              await cubit.cancelActiveSale();
+                bloc.add(EdcPaymentExecutionSaleStarted(reuseIdempotencyKey: key)),
+            onCancel: () {
+              bloc.add(const EdcPaymentExecutionSaleCancelled());
               if (context.mounted) {
                 context.go(Routes.register);
               }
@@ -1708,12 +1705,19 @@ class ReceiptRouteHost extends StatefulWidget {
 }
 
 class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
-  int _printCount = 0;
+  late final ReceiptHostBloc _receiptBloc;
 
   @override
   void initState() {
     super.initState();
+    _receiptBloc = ReceiptHostBloc();
     unawaited(_printReceipt(silentOnError: true));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_receiptBloc.close());
+    super.dispose();
   }
 
   Future<void> _printReceipt({bool silentOnError = false}) async {
@@ -1733,7 +1737,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       orderId: orderId,
       totalMinor: totalMinor,
       railLabel: railLabel,
-      printCountBeforeIncrement: _printCount,
+      printCountBeforeIncrement: _receiptBloc.state.printCount,
       terminalConfig: config,
       order: widget.coordinator.lastOrder,
       items: widget.coordinator.lastOrderItems,
@@ -1748,16 +1752,17 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
         orderId: orderId,
         receiptNumber: '#$orderId',
         contentLines: lines,
-        printCount: _printCount,
+        printCount: _receiptBloc.state.printCount,
       ),
     );
-    if (!mounted) {
+    if (!mounted || _receiptBloc.isClosed) {
       return;
     }
     if (status == PrinterStatus.paperOk) {
-      setState(() => _printCount += 1);
+      _receiptBloc.add(const ReceiptPrintSucceeded());
       return;
     }
+    _receiptBloc.add(ReceiptPrintFaulted(status));
     if (!silentOnError) {
       ScaffoldMessenger.of(
         context,
@@ -1799,37 +1804,44 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: PosColors.surface,
-      body: SafeArea(
-        child: ReceiptConfirmedScreen(
-          orderId:
-              widget.coordinator.lastOrderId ??
-              widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
-          amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
-          railLabel: widget.coordinator.lastRailLabel ?? 'Cash',
-          printCount: _printCount,
-          isSelfCheckout: widget.coordinator.accessMode.isSelfCheckout,
-          onPrintReceipt: () => unawaited(_printReceipt()),
-          onSendDigitalReceipt: widget.locator.isRegistered<DigitalReceiptPort>()
-              ? (channel) => unawaited(_sendDigitalReceipt(channel))
-              : null,
-          onStartNewSale: () {
-            final session = widget.coordinator.activeSelfCheckoutSession;
-            if (widget.coordinator.accessMode.isSelfCheckout &&
-                session != null &&
-                widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
-              unawaited(
-                widget.locator<SelfCheckoutSessionPort>().completeSession(
-                  sessionId: session.sessionId,
-                  orderId: widget.coordinator.lastOrderId,
-                ),
-              );
-              widget.coordinator.activeSelfCheckoutSession = null;
-            }
-            context.go(Routes.register);
-          },
-        ),
+    return BlocProvider<ReceiptHostBloc>.value(
+      value: _receiptBloc,
+      child: BlocBuilder<ReceiptHostBloc, ReceiptHostState>(
+        builder: (context, state) {
+          return Scaffold(
+            backgroundColor: PosColors.surface,
+            body: SafeArea(
+              child: ReceiptConfirmedScreen(
+                orderId:
+                    widget.coordinator.lastOrderId ??
+                    widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
+                amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
+                railLabel: widget.coordinator.lastRailLabel ?? 'Cash',
+                printCount: state.printCount,
+                isSelfCheckout: widget.coordinator.accessMode.isSelfCheckout,
+                onPrintReceipt: () => unawaited(_printReceipt()),
+                onSendDigitalReceipt: widget.locator.isRegistered<DigitalReceiptPort>()
+                    ? (channel) => unawaited(_sendDigitalReceipt(channel))
+                    : null,
+                onStartNewSale: () {
+                  final session = widget.coordinator.activeSelfCheckoutSession;
+                  if (widget.coordinator.accessMode.isSelfCheckout &&
+                      session != null &&
+                      widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
+                    unawaited(
+                      widget.locator<SelfCheckoutSessionPort>().completeSession(
+                        sessionId: session.sessionId,
+                        orderId: widget.coordinator.lastOrderId,
+                      ),
+                    );
+                    widget.coordinator.activeSelfCheckoutSession = null;
+                  }
+                  context.go(Routes.register);
+                },
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -1846,36 +1858,19 @@ class SupervisorRouteHost extends StatefulWidget {
 }
 
 class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
-  SupervisorTab _activeTab = SupervisorTab.exceptions;
-  String _historyQuery = '';
-  String _historyStatus = 'All';
-  List<ExceptionDeskItem> _exceptions = const <ExceptionDeskItem>[];
+  late final SupervisorConsoleBloc _supervisorBloc;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_loadExceptions());
+    _supervisorBloc = SupervisorConsoleBloc(walRepository: widget.locator<WalRepositoryPort>())
+      ..add(const SupervisorConsoleExceptionsLoadRequested());
   }
 
-  Future<void> _loadExceptions() async {
-    final open = await widget.locator<WalRepositoryPort>().getOpenExceptions();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _exceptions = open
-          .map(
-            (ExceptionEvent ev) => ExceptionDeskItem(
-              exceptionId: ev.id,
-              exceptionType: ev.type.name,
-              orderId: ev.orderId ?? '-',
-              summary: ev.reasonCode?.name ?? ev.gatewayRef,
-              amountMinor: ev.amountMinor,
-              targetOrderAlreadyPaid: false,
-            ),
-          )
-          .toList(growable: false);
-    });
+  @override
+  void dispose() {
+    unawaited(_supervisorBloc.close());
+    super.dispose();
   }
 
   Future<void> _openTransactionDetail(TransactionHistoryEntry entry) async {
@@ -1937,86 +1932,95 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
     final openingFloat = widget.coordinator.activeShift?.openingFloatMinor ?? 1500000;
     final salesMinor = widget.coordinator.totalSalesMinor;
 
-    final tabContent = switch (_activeTab) {
-      SupervisorTab.exceptions => OperationalExceptionDesk(
-        items: _exceptions,
-        onRequestSupervisorAction: (_) {},
-      ),
-      SupervisorTab.historyReversals => TransactionHistoryView(
-        entries: widget.coordinator.recordedHistory,
-        searchQuery: _historyQuery,
-        selectedStatus: _historyStatus,
-        onSearchChanged: (value) => setState(() => _historyQuery = value),
-        onStatusSelected: (value) => setState(() => _historyStatus = value),
-        onSelectEntry: (entry) => unawaited(_openTransactionDetail(entry)),
-        onOpenReceiptQrScan: () {},
-      ),
-      SupervisorTab.endOfDay => EndOfDayReconciliationView(
-        batchNumber: batchNum,
-        localWalTotalMinor: salesMinor,
-        edcBatchTotalMinor: salesMinor,
-        acquirerTotalMinor: salesMinor,
-        netVarianceMinor: 0,
-        missingRrns: const <String>[],
-        expectedCashMinor: openingFloat,
-        countedCashMinor: openingFloat,
-        canSettleBatch: _exceptions.isEmpty,
-        onSettleBatch: () async {
-          final wal = widget.locator<WalRepositoryPort>();
-          final clock = widget.locator<DualClock>();
-          final activeShift = widget.coordinator.activeShift ?? await wal.getActiveShift();
-          if (activeShift != null) {
-            await wal.saveShiftSession(
-              activeShift.copyWith(
-                status: ShiftStatus.closed,
-                batchStatus: BatchStatus.settled,
-                closedAtServerMs: clock.serverSyncedMs,
-              ),
-            );
-          }
-          await wal.saveEodReconciliation(
-            EodReconciliation(
-              id: 'eod-$batchNum-${clock.monotonicMs}',
-              shiftId: widget.coordinator.shiftId,
+    return BlocProvider<SupervisorConsoleBloc>.value(
+      value: _supervisorBloc,
+      child: BlocBuilder<SupervisorConsoleBloc, SupervisorConsoleState>(
+        builder: (context, state) {
+          final tabContent = switch (state.activeTab) {
+            SupervisorTab.exceptions => OperationalExceptionDesk(
+              items: state.exceptions,
+              onRequestSupervisorAction: (_) {},
+            ),
+            SupervisorTab.historyReversals => TransactionHistoryView(
+              entries: widget.coordinator.recordedHistory,
+              searchQuery: state.historyQuery,
+              selectedStatus: state.historyStatus,
+              onSearchChanged: (value) =>
+                  _supervisorBloc.add(SupervisorConsoleHistoryQueryChanged(value)),
+              onStatusSelected: (value) =>
+                  _supervisorBloc.add(SupervisorConsoleHistoryStatusSelected(value)),
+              onSelectEntry: (entry) => unawaited(_openTransactionDetail(entry)),
+              onOpenReceiptQrScan: () {},
+            ),
+            SupervisorTab.endOfDay => EndOfDayReconciliationView(
               batchNumber: batchNum,
-              cardWalTotalMinor: salesMinor,
-              cardEdcTotalMinor: salesMinor,
-              cardAcquirerTotalMinor: salesMinor,
-              cardVarianceMinor: 0,
-              qrisWalletWalTotalMinor: 0,
-              qrisWalletAcquirerTotalMinor: 0,
-              qrisWalletVarianceMinor: 0,
+              localWalTotalMinor: salesMinor,
+              edcBatchTotalMinor: salesMinor,
+              acquirerTotalMinor: salesMinor,
+              netVarianceMinor: 0,
+              missingRrns: const <String>[],
               expectedCashMinor: openingFloat,
               countedCashMinor: openingFloat,
-              cashVarianceMinor: 0,
-              auditPackHash: 'audit-$batchNum-${clock.monotonicMs}',
-              closedAtServerMs: clock.serverSyncedMs,
+              canSettleBatch: state.exceptions.isEmpty,
+              onSettleBatch: () async {
+                final wal = widget.locator<WalRepositoryPort>();
+                final clock = widget.locator<DualClock>();
+                final activeShift = widget.coordinator.activeShift ?? await wal.getActiveShift();
+                if (activeShift != null) {
+                  await wal.saveShiftSession(
+                    activeShift.copyWith(
+                      status: ShiftStatus.closed,
+                      batchStatus: BatchStatus.settled,
+                      closedAtServerMs: clock.serverSyncedMs,
+                    ),
+                  );
+                }
+                await wal.saveEodReconciliation(
+                  EodReconciliation(
+                    id: 'eod-$batchNum-${clock.monotonicMs}',
+                    shiftId: widget.coordinator.shiftId,
+                    batchNumber: batchNum,
+                    cardWalTotalMinor: salesMinor,
+                    cardEdcTotalMinor: salesMinor,
+                    cardAcquirerTotalMinor: salesMinor,
+                    cardVarianceMinor: 0,
+                    qrisWalletWalTotalMinor: 0,
+                    qrisWalletAcquirerTotalMinor: 0,
+                    qrisWalletVarianceMinor: 0,
+                    expectedCashMinor: openingFloat,
+                    countedCashMinor: openingFloat,
+                    cashVarianceMinor: 0,
+                    auditPackHash: 'audit-$batchNum-${clock.monotonicMs}',
+                    closedAtServerMs: clock.serverSyncedMs,
+                  ),
+                );
+                widget.coordinator.activeShift = null;
+                widget.coordinator.activeOperator = null;
+                widget.coordinator.totalSalesMinor = 0;
+                widget.coordinator.nextBatchNumber = batchNum + 1;
+                widget.coordinator.recordedHistory.clear();
+                if (context.mounted) {
+                  context.go(Routes.boot);
+                }
+              },
+            ),
+          };
+
+          return Scaffold(
+            backgroundColor: PosColors.surface,
+            body: SafeArea(
+              child: SupervisorConsoleShell(
+                batchNumber: batchNum,
+                batchSettled: false,
+                openExceptionCount: state.exceptions.length,
+                activeTab: state.activeTab,
+                onSelectTab: (tab) => _supervisorBloc.add(SupervisorConsoleTabSelected(tab)),
+                onBackToRegister: () => context.go(Routes.register),
+                tabContent: tabContent,
+              ),
             ),
           );
-          widget.coordinator.activeShift = null;
-          widget.coordinator.activeOperator = null;
-          widget.coordinator.totalSalesMinor = 0;
-          widget.coordinator.nextBatchNumber = batchNum + 1;
-          widget.coordinator.recordedHistory.clear();
-          if (context.mounted) {
-            context.go(Routes.boot);
-          }
         },
-      ),
-    };
-
-    return Scaffold(
-      backgroundColor: PosColors.surface,
-      body: SafeArea(
-        child: SupervisorConsoleShell(
-          batchNumber: batchNum,
-          batchSettled: false,
-          openExceptionCount: _exceptions.length,
-          activeTab: _activeTab,
-          onSelectTab: (tab) => setState(() => _activeTab = tab),
-          onBackToRegister: () => context.go(Routes.register),
-          tabContent: tabContent,
-        ),
       ),
     );
   }

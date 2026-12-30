@@ -49,11 +49,11 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
    `Leg 1`/`Leg 2`, `WAL`, `FM-0x`, raw error codes, or
    `webhook`/`settlement`/`intent`/`gateway`).
 
-## Enforced Rule Registry (49 Rules)
+## Enforced Rule Registry (50 Rules)
 
 - **Architecture (`verifications/checklists/architecture.yaml`)**: `ARCH-01`,
   `ARCH-02`, `ARCH-03`, `ARCH-04`, `ARCH-05`, `ARCH-06`, `ARCH-07`, `ARCH-08`,
-  `ARCH-09`
+  `ARCH-09`, `ARCH-10`
 - **Design Tokens (`verifications/checklists/design-tokens.yaml`)**: `TOK-01`,
   `TOK-02`, `TOK-03`, `TOK-04`, `TOK-05`, `TOK-06`, `TOK-07`, `TOK-08`
 - **Financial Invariants

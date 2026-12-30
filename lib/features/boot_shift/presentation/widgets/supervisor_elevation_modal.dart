@@ -14,10 +14,8 @@ import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/financial/idr_formatter.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 
@@ -56,7 +54,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
   @override
   void initState() {
     super.initState();
-    final initialState = context.read<SupervisorElevationCubit>().state;
+    final initialState = context.read<SupervisorElevationBloc>().state;
     _hasDetailsStep =
         initialState.allowedReasonCodes.isNotEmpty ||
         initialState.refundBounds != null ||
@@ -89,7 +87,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
     );
   }
 
-  void _appendRefundDigits(SupervisorElevationCubit cubit, String digits) {
+  void _appendRefundDigits(SupervisorElevationBloc bloc, String digits) {
     if (!RegExp(r'^\d+$').hasMatch(digits)) {
       return;
     }
@@ -100,16 +98,16 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
     }
     _rawRefundDigits = normalized;
     _syncRefundController();
-    cubit.setRefundAmountMinor(int.tryParse(_rawRefundDigits) ?? 0);
+    bloc.add(SupervisorElevationRefundAmountChanged(int.tryParse(_rawRefundDigits) ?? 0));
   }
 
-  void _backspaceRefund(SupervisorElevationCubit cubit) {
+  void _backspaceRefund(SupervisorElevationBloc bloc) {
     if (_rawRefundDigits.isEmpty) {
       return;
     }
     _rawRefundDigits = _rawRefundDigits.substring(0, _rawRefundDigits.length - 1);
     _syncRefundController();
-    cubit.setRefundAmountMinor(int.tryParse(_rawRefundDigits) ?? 0);
+    bloc.add(SupervisorElevationRefundAmountChanged(int.tryParse(_rawRefundDigits) ?? 0));
   }
 
   @override
@@ -119,13 +117,11 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
     super.dispose();
   }
 
-  void _handleAuthorize(SupervisorElevationCubit cubit) {
-    if (cubit.submit() != null) {
-      widget.onAuthorized?.call();
-    }
+  void _handleAuthorize(SupervisorElevationBloc bloc) {
+    bloc.add(const SupervisorElevationSubmitted());
   }
 
-  Widget _buildDetailsStep(SupervisorElevationCubit cubit, SupervisorElevationState state) {
+  Widget _buildDetailsStep(SupervisorElevationBloc bloc, SupervisorElevationState state) {
     final canContinue =
         state.selectedReasonCode != null && state.isRefundValid && state.isVelocitySatisfied;
 
@@ -146,7 +142,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                     label: _labelForReason(code),
                     selected: state.selectedReasonCode == code,
                     size: PosFilterChipSize.compact,
-                    onSelected: (_) => cubit.selectReasonCode(code),
+                    onSelected: (_) => bloc.add(SupervisorElevationReasonCodeSelected(code)),
                   ),
                 )
                 .toList(growable: false),
@@ -163,8 +159,8 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           NumericKeypad(
             mode: KeypadMode.currencyGrid,
             spacing: Spacing.sm,
-            onDigitPressed: (d) => _appendRefundDigits(cubit, d),
-            onBackspace: () => _backspaceRefund(cubit),
+            onDigitPressed: (d) => _appendRefundDigits(bloc, d),
+            onBackspace: () => _backspaceRefund(bloc),
           ),
         ],
         if (state.requiresVelocityReauth) ...<Widget>[
@@ -182,7 +178,8 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
             key: const ValueKey<String>('velocity-reauth-checkbox'),
             contentPadding: EdgeInsets.zero,
             value: state.velocityReauthConfirmed,
-            onChanged: (v) => cubit.setVelocityReauthConfirmed(confirmed: v ?? false),
+            onChanged: (v) =>
+                bloc.add(SupervisorElevationVelocityReauthChanged(confirmed: v ?? false)),
             title: const Text(
               'I confirm secondary velocity verification',
               style: PosTypography.bodyMd,
@@ -201,7 +198,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
   }
 
   Widget _buildPinStep(
-    SupervisorElevationCubit cubit,
+    SupervisorElevationBloc bloc,
     PinLockoutState lockoutState,
     SupervisorElevationState state,
   ) {
@@ -229,9 +226,9 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
         const SizedBox(height: Spacing.md),
         Center(
           child: NumericKeypad(
-            onDigitPressed: cubit.appendDigit,
-            onBackspace: cubit.backspace,
-            onClear: cubit.clearPin,
+            onDigitPressed: (digit) => bloc.add(SupervisorElevationPinDigitPressed(digit)),
+            onBackspace: () => bloc.add(const SupervisorElevationPinBackspacePressed()),
+            onClear: () => bloc.add(const SupervisorElevationPinCleared()),
           ),
         ),
         const SizedBox(height: Spacing.md),
@@ -256,7 +253,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                         key: const ValueKey<String>('supervisor-authorize-btn'),
                         label: 'Authorize Action',
                         isEnabled: state.canSubmit,
-                        onPressed: () => _handleAuthorize(cubit),
+                        onPressed: () => _handleAuthorize(bloc),
                       ),
                     ),
                   ],
@@ -265,7 +262,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                   key: const ValueKey<String>('supervisor-authorize-btn'),
                   label: 'Authorize Action',
                   isEnabled: state.canSubmit,
-                  onPressed: () => _handleAuthorize(cubit),
+                  onPressed: () => _handleAuthorize(bloc),
                 ),
         ),
       ],
@@ -274,11 +271,16 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PinLockoutCubit, PinLockoutState>(
+    return BlocBuilder<PinLockoutBloc, PinLockoutState>(
       builder: (context, lockoutState) {
-        return BlocBuilder<SupervisorElevationCubit, SupervisorElevationState>(
+        return BlocConsumer<SupervisorElevationBloc, SupervisorElevationState>(
+          listenWhen: (previous, current) =>
+              previous.authorizedResult == null && current.authorizedResult != null,
+          listener: (context, state) {
+            widget.onAuthorized?.call();
+          },
           builder: (context, state) {
-            final cubit = context.read<SupervisorElevationCubit>();
+            final bloc = context.read<SupervisorElevationBloc>();
 
             return ModalSheet(
               title: widget.title,
@@ -296,11 +298,11 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                       : step == _ElevationStep.details
                       ? KeyedSubtree(
                           key: const ValueKey<String>('elevation-step-details'),
-                          child: _buildDetailsStep(cubit, state),
+                          child: _buildDetailsStep(bloc, state),
                         )
                       : KeyedSubtree(
                           key: const ValueKey<String>('elevation-step-pin'),
-                          child: _buildPinStep(cubit, lockoutState, state),
+                          child: _buildPinStep(bloc, lockoutState, state),
                         );
 
                   return SmoothStepSwitcher(child: stepChild);

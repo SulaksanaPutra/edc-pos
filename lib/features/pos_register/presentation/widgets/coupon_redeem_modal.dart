@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -14,8 +12,7 @@ import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_cubit.dart';
-import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_state.dart';
+import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_bloc.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -35,12 +32,10 @@ class CouponRedeemModal extends StatefulWidget {
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<CartBloc>.value(value: cartBloc),
-          BlocProvider<CouponRedeemCubit>(
-            create: (_) {
-              final cubit = CouponRedeemCubit(couponPort: couponPort, terminalId: terminalId);
-              unawaited(cubit.startSession());
-              return cubit;
-            },
+          BlocProvider<CouponRedeemBloc>(
+            create: (_) =>
+                CouponRedeemBloc(couponPort: couponPort, terminalId: terminalId)
+                  ..add(const CouponRedeemSessionStarted()),
           ),
         ],
         child: Center(
@@ -73,7 +68,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: <BlocListener<dynamic, dynamic>>[
-        BlocListener<CouponRedeemCubit, CouponRedeemState>(
+        BlocListener<CouponRedeemBloc, CouponRedeemState>(
           listenWhen: (previous, current) =>
               current.scannedCode != null && current.scanCount != previous.scanCount,
           listener: (context, state) {
@@ -102,9 +97,9 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
               current.couponErrorMessage != null &&
               current.appliedCoupon == null,
           listener: (context, state) {
-            final redeemCubit = context.read<CouponRedeemCubit>();
-            if (redeemCubit.state.scannedCode != null) {
-              unawaited(redeemCubit.startSession());
+            final redeemBloc = context.read<CouponRedeemBloc>();
+            if (redeemBloc.state.scannedCode != null) {
+              redeemBloc.add(const CouponRedeemSessionStarted());
             }
           },
         ),
@@ -113,7 +108,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
         maxWidth: 500,
         title: 'Apply Coupon',
         onClose: widget.onClose,
-        child: BlocBuilder<CouponRedeemCubit, CouponRedeemState>(
+        child: BlocBuilder<CouponRedeemBloc, CouponRedeemState>(
           builder: (context, redeemState) {
             final session = redeemState.session;
             final showQrSection = session != null || redeemState.isCreatingSession;
@@ -230,8 +225,9 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                               leadingIcon: LucideIcons.refreshCw,
                               onPressed: redeemState.isCreatingSession
                                   ? null
-                                  : () =>
-                                        unawaited(context.read<CouponRedeemCubit>().startSession()),
+                                  : () => context.read<CouponRedeemBloc>().add(
+                                      const CouponRedeemSessionStarted(),
+                                    ),
                             ),
                           ),
                           const SizedBox(width: Spacing.sm),

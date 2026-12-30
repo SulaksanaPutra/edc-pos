@@ -7,11 +7,15 @@ import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
-class PinLockoutCubit extends Cubit<PinLockoutState> {
-  PinLockoutCubit({
+export 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
+
+class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
+  PinLockoutBloc({
     required DualClock dualClock,
     required WalRepositoryPort walRepository,
     required this.terminalId,
@@ -23,7 +27,12 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
        _overrideSigningSecret = overrideSigningSecret,
        _tickInterval = tickInterval,
        _autoStartTicker = autoStartTicker,
-       super(const PinLockoutState());
+       super(const PinLockoutState()) {
+    on<PinLockoutFailedAttemptRecorded>(_onFailedAttemptRecorded);
+    on<PinLockoutSuccessRecorded>(_onSuccessRecorded);
+    on<PinLockoutCountdownRefreshed>(_onCountdownRefreshed);
+    on<PinLockoutSupervisorOverrideQrSubmitted>(_onSupervisorOverrideQrSubmitted);
+  }
 
   final DualClock _dualClock;
   final WalRepositoryPort _walRepository;
@@ -34,7 +43,10 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
 
   Timer? _ticker;
 
-  void recordFailedAttempt() {
+  void _onFailedAttemptRecorded(
+    PinLockoutFailedAttemptRecorded event,
+    Emitter<PinLockoutState> emit,
+  ) {
     if (state.isHardLockdown) {
       return;
     }
@@ -89,7 +101,7 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
     );
   }
 
-  void recordSuccess() {
+  void _onSuccessRecorded(PinLockoutSuccessRecorded event, Emitter<PinLockoutState> emit) {
     if (state.isKeypadLocked) {
       return;
     }
@@ -106,7 +118,7 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
     );
   }
 
-  void refreshCountdown() {
+  void _onCountdownRefreshed(PinLockoutCountdownRefreshed event, Emitter<PinLockoutState> emit) {
     final untilMs = state.lockoutUntilMonotonicMs;
     if (!state.isTemporaryLockout || untilMs == null) {
       return;
@@ -132,9 +144,12 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
     }
   }
 
-  Future<bool> submitSupervisorOverrideQr(String rawPayload) async {
+  Future<void> _onSupervisorOverrideQrSubmitted(
+    PinLockoutSupervisorOverrideQrSubmitted event,
+    Emitter<PinLockoutState> emit,
+  ) async {
     final verification = PinLockoutPolicy.verifySignedPayload(
-      rawPayload: rawPayload,
+      rawPayload: event.rawPayload,
       expectedTerminalId: terminalId,
       signingSecret: _overrideSigningSecret,
       usedNonces: state.usedNonces,
@@ -147,7 +162,7 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
           overrideError: verification.failureReason ?? 'Supervisor Override QR rejected.',
         ),
       );
-      return false;
+      return;
     }
 
     final nowServerMs = _dualClock.serverSyncedMs;
@@ -162,7 +177,7 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
       resolvedAtServerMs: nowServerMs,
     );
     await _walRepository.saveExceptionEvent(auditEvent);
-    if (isClosed) return false;
+    if (isClosed) return;
 
     _stopTicker();
     final updatedNonces = Set<String>.unmodifiable(<String>{...state.usedNonces, payload.nonce});
@@ -179,14 +194,17 @@ class PinLockoutCubit extends Cubit<PinLockoutState> {
         usedNonces: updatedNonces,
       ),
     );
-    return true;
   }
 
   void _ensureTicker() {
     if (!_autoStartTicker || _ticker != null) {
       return;
     }
-    _ticker = Timer.periodic(_tickInterval, (_) => refreshCountdown());
+    _ticker = Timer.periodic(_tickInterval, (_) {
+      if (!isClosed) {
+        add(const PinLockoutCountdownRefreshed());
+      }
+    });
   }
 
   void _stopTicker() {

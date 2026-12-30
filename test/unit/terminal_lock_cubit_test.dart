@@ -22,8 +22,8 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 final class _FakeClock implements DualClock {
@@ -167,38 +167,40 @@ void main() {
     final clock = _FakeClock();
     final wal = _InMemoryWal();
     final session = SessionContext(walRepository: wal);
-    final lockout = PinLockoutCubit(
+    final lockout = PinLockoutBloc(
       dualClock: clock,
       walRepository: wal,
       terminalId: 'POS-01',
       overrideSigningSecret: 'secret-v1',
       autoStartTicker: false,
     );
-    final cubit = TerminalLockCubit(
+    final bloc = TerminalLockBloc(
       initialShift: openShift,
       operators: <Operator>[cashier, supervisor],
       walRepository: wal,
       sessionContext: session,
-      lockoutCubit: lockout,
+      lockoutBloc: lockout,
       clock: clock,
     );
     addTearDown(() async {
-      await cubit.close();
+      await bloc.close();
       await lockout.close();
       session.dispose();
     });
 
-    await cubit.lockShift();
+    bloc.add(const TerminalLockShiftRequested());
+    await pumpEventQueue();
     expect(wal.savedShift?.status, ShiftStatus.locked);
     expect(wal.savedShift?.batchStatus, BatchStatus.open);
     expect(wal.heldOrders.length, 1);
-    expect(cubit.state.heldOrdersCount, 1);
+    expect(bloc.state.heldOrdersCount, 1);
 
     for (final d in <String>['1', '1', '1', '1', '1', '1']) {
-      cubit.appendDigit(d);
+      bloc.add(TerminalLockPinDigitPressed(d));
     }
-    final unlocked = await cubit.submitPin();
-    expect(unlocked, isTrue);
+    bloc.add(const TerminalLockPinSubmitted());
+    await pumpEventQueue();
+    expect(bloc.state.isUnlocked, isTrue);
     expect(wal.savedShift?.status, ShiftStatus.open);
     expect(wal.savedShift?.activeOperatorId, 'op-cashier');
     expect(session.activeOperator?.id, 'op-cashier');
@@ -208,46 +210,53 @@ void main() {
     final clock = _FakeClock();
     final wal = _InMemoryWal();
     final session = SessionContext(walRepository: wal);
-    final lockout = PinLockoutCubit(
+    final lockout = PinLockoutBloc(
       dualClock: clock,
       walRepository: wal,
       terminalId: 'POS-01',
       overrideSigningSecret: 'secret-v1',
       autoStartTicker: false,
     );
-    final cubit = TerminalLockCubit(
+    final bloc = TerminalLockBloc(
       initialShift: openShift,
       operators: <Operator>[cashier, supervisor],
       walRepository: wal,
       sessionContext: session,
-      lockoutCubit: lockout,
+      lockoutBloc: lockout,
       clock: clock,
     );
     addTearDown(() async {
-      await cubit.close();
+      await bloc.close();
       await lockout.close();
       session.dispose();
     });
 
-    await cubit.lockShift();
-    cubit.setMode(TerminalLockMode.supervisorTakeover);
+    bloc.add(const TerminalLockShiftRequested());
+    await pumpEventQueue();
+    bloc.add(const TerminalLockModeSelected(TerminalLockMode.supervisorTakeover));
+    await pumpEventQueue();
 
     for (var attempt = 0; attempt < 4; attempt++) {
       for (final d in <String>['1', '1', '1', '1', '1', '1']) {
-        cubit.appendDigit(d);
+        bloc.add(TerminalLockPinDigitPressed(d));
       }
-      expect(await cubit.submitPin(), isFalse);
+      bloc.add(const TerminalLockPinSubmitted());
+      await pumpEventQueue();
+      expect(bloc.state.isUnlocked, isFalse);
     }
     expect(lockout.state.tier, PinLockoutTier.cooldown30s);
 
     clock.monotonicMs += 31000;
-    lockout.refreshCountdown();
+    lockout.add(const PinLockoutCountdownRefreshed());
+    await pumpEventQueue();
     expect(lockout.state.isKeypadLocked, isFalse);
 
     for (final d in <String>['6', '5', '4', '3', '2', '1']) {
-      cubit.appendDigit(d);
+      bloc.add(TerminalLockPinDigitPressed(d));
     }
-    expect(await cubit.submitPin(), isTrue);
+    bloc.add(const TerminalLockPinSubmitted());
+    await pumpEventQueue();
+    expect(bloc.state.isUnlocked, isTrue);
     expect(wal.savedShift?.status, ShiftStatus.open);
     expect(wal.savedShift?.activeOperatorId, 'op-sup');
     expect(session.activeOperator?.id, 'op-sup');

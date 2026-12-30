@@ -1,22 +1,31 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pos/features/chaos_console/application/chaos_full_registry_controller.dart';
+import 'package:pos/features/chaos_console/presentation/bloc/chaos_full_registry_bloc.dart';
 
 void main() {
-  test('supports all 15 fault latches, Clear All Faults, and Reset Sandbox DB', () {
-    final registry = ChaosFullRegistryController();
-    for (final code in ChaosFullRegistryController.all15FaultCodes) {
-      expect(registry.toggleFault(code, armed: true), isTrue);
+  test('supports all 15 fault latches, Clear All Faults, and Reset Sandbox DB', () async {
+    final bloc = ChaosFullRegistryBloc();
+    addTearDown(bloc.close);
+
+    for (final code in ChaosFullRegistryBloc.all15FaultCodes) {
+      bloc.add(ChaosRegistryFaultToggled(faultCode: code, armed: true));
     }
-    expect(registry.armedFaults.length, 15);
-    registry.advanceLedgerHead(42);
+    await pumpEventQueue();
+    expect(bloc.state.armedFaults.length, 15);
 
-    final cleared = registry.clearAllFaults();
-    expect(cleared, 15);
-    expect(registry.armedFaults, isEmpty);
+    bloc
+      ..add(const ChaosRegistryLedgerHeadAdvanced(42))
+      ..add(const ChaosRegistryAllFaultsCleared());
+    await pumpEventQueue();
+    expect(bloc.state.lastClearedCount, 15);
+    expect(bloc.state.armedFaults, isEmpty);
 
-    registry.toggleFault('clockSkewPlus2h', armed: true);
-    final reset = registry.resetSandboxDb();
-    expect(reset.disarmedFaultCount, 1);
+    bloc
+      ..add(const ChaosRegistryFaultToggled(faultCode: 'clockSkewPlus2h', armed: true))
+      ..add(const ChaosRegistrySandboxReset());
+    await pumpEventQueue();
+    final reset = bloc.state.lastResetResult;
+    expect(reset, isNotNull);
+    expect(reset!.disarmedFaultCount, 1);
     expect(reset.halReset, isTrue);
     expect(reset.ledgerHeadSequence, 0);
   });

@@ -17,8 +17,8 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -123,91 +123,110 @@ void main() {
     pinHash: Sha256Hasher.digestHex('op-sup:654321'),
   );
 
-  group('SupervisorElevationCubit', () {
-    late PinLockoutCubit lockout;
-    late SupervisorElevationCubit cubit;
+  group('SupervisorElevationBloc', () {
+    late PinLockoutBloc lockout;
+    late SupervisorElevationBloc bloc;
 
     setUp(() {
-      lockout = PinLockoutCubit(
+      lockout = PinLockoutBloc(
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',
         overrideSigningSecret: 'secret-v1',
         autoStartTicker: false,
       );
-      cubit = SupervisorElevationCubit(
+      bloc = SupervisorElevationBloc(
         operators: <Operator>[cashier, guest, supervisor],
         allowedReasonCodes: const <StructuredReasonCode>[
           StructuredReasonCode.defectiveProduct,
           StructuredReasonCode.duplicateCharge,
         ],
-        lockoutCubit: lockout,
+        lockoutBloc: lockout,
         refundBounds: const SupervisorRefundBounds(maxRefundableMinor: 100000),
         requiresVelocityReauth: true,
       );
     });
 
     tearDown(() async {
-      await cubit.close();
+      await bloc.close();
       await lockout.close();
     });
 
-    test('enforces reason code, refund bounds, velocity re-auth, and role == supervisor only', () {
-      for (final d in '654321'.split('')) {
-        cubit.appendDigit(d);
-      }
-      expect(cubit.submit(), isNull);
-      expect(cubit.state.errorMessage, contains('reason code'));
+    test(
+      'enforces reason code, refund bounds, velocity re-auth, and role == supervisor only',
+      () async {
+        for (final d in '654321'.split('')) {
+          bloc.add(SupervisorElevationPinDigitPressed(d));
+        }
+        bloc.add(const SupervisorElevationSubmitted());
+        await pumpEventQueue();
+        expect(bloc.state.authorizedResult, isNull);
+        expect(bloc.state.errorMessage, contains('reason code'));
 
-      cubit
-        ..selectReasonCode(StructuredReasonCode.defectiveProduct)
-        ..setRefundAmountMinor(150000);
-      expect(cubit.state.isRefundValid, isFalse);
-      expect(cubit.submit(), isNull);
+        bloc
+          ..add(const SupervisorElevationReasonCodeSelected(StructuredReasonCode.defectiveProduct))
+          ..add(const SupervisorElevationRefundAmountChanged(150000));
+        await pumpEventQueue();
+        expect(bloc.state.isRefundValid, isFalse);
+        bloc.add(const SupervisorElevationSubmitted());
+        await pumpEventQueue();
+        expect(bloc.state.authorizedResult, isNull);
 
-      cubit.setRefundAmountMinor(50000);
-      expect(cubit.state.isRefundValid, isTrue);
-      expect(cubit.submit(), isNull);
-      expect(cubit.state.errorMessage, contains('velocity'));
+        bloc.add(const SupervisorElevationRefundAmountChanged(50000));
+        await pumpEventQueue();
+        expect(bloc.state.isRefundValid, isTrue);
+        bloc.add(const SupervisorElevationSubmitted());
+        await pumpEventQueue();
+        expect(bloc.state.authorizedResult, isNull);
+        expect(bloc.state.errorMessage, contains('velocity'));
 
-      cubit
-        ..setVelocityReauthConfirmed(confirmed: true)
-        ..clearPin();
-      for (final d in '111111'.split('')) {
-        cubit.appendDigit(d);
-      }
-      expect(cubit.submit(), isNull);
-      expect(cubit.state.errorMessage, contains('Supervisor role required'));
-      expect(lockout.state.consecutiveFailures, 1);
+        bloc
+          ..add(const SupervisorElevationVelocityReauthChanged(confirmed: true))
+          ..add(const SupervisorElevationPinCleared());
+        for (final d in '111111'.split('')) {
+          bloc.add(SupervisorElevationPinDigitPressed(d));
+        }
+        bloc.add(const SupervisorElevationSubmitted());
+        await pumpEventQueue();
+        expect(bloc.state.authorizedResult, isNull);
+        expect(bloc.state.errorMessage, contains('Supervisor role required'));
+        expect(lockout.state.consecutiveFailures, 1);
 
-      for (final d in '222222'.split('')) {
-        cubit.appendDigit(d);
-      }
-      expect(cubit.submit(), isNull);
-      expect(lockout.state.consecutiveFailures, 2);
+        for (final d in '222222'.split('')) {
+          bloc.add(SupervisorElevationPinDigitPressed(d));
+        }
+        bloc.add(const SupervisorElevationSubmitted());
+        await pumpEventQueue();
+        expect(bloc.state.authorizedResult, isNull);
+        expect(lockout.state.consecutiveFailures, 2);
 
-      for (final d in '654321'.split('')) {
-        cubit.appendDigit(d);
-      }
-      final result = cubit.submit();
-      expect(result, isNotNull);
-      expect(result!.supervisorId, 'op-sup');
-      expect(result.reasonCode, StructuredReasonCode.defectiveProduct);
-      expect(result.refundAmountMinor, 50000);
-      expect(result.velocityReauthConfirmed, isTrue);
-      expect(lockout.state.consecutiveFailures, 0);
-    });
+        for (final d in '654321'.split('')) {
+          bloc.add(SupervisorElevationPinDigitPressed(d));
+        }
+        bloc.add(const SupervisorElevationSubmitted());
+        await pumpEventQueue();
+        final result = bloc.state.authorizedResult;
+        expect(result, isNotNull);
+        expect(result!.supervisorId, 'op-sup');
+        expect(result.reasonCode, StructuredReasonCode.defectiveProduct);
+        expect(result.refundAmountMinor, 50000);
+        expect(result.velocityReauthConfirmed, isTrue);
+        expect(lockout.state.consecutiveFailures, 0);
+      },
+    );
 
-    test('4 consecutive invalid PIN attempts escalate into 01D 30s cooldown', () {
-      cubit
-        ..selectReasonCode(StructuredReasonCode.duplicateCharge)
-        ..setVelocityReauthConfirmed(confirmed: true);
+    test('4 consecutive invalid PIN attempts escalate into 01D 30s cooldown', () async {
+      bloc
+        ..add(const SupervisorElevationReasonCodeSelected(StructuredReasonCode.duplicateCharge))
+        ..add(const SupervisorElevationVelocityReauthChanged(confirmed: true));
 
       for (var attempt = 0; attempt < 4; attempt++) {
         for (final d in '999999'.split('')) {
-          cubit.appendDigit(d);
+          bloc.add(SupervisorElevationPinDigitPressed(d));
         }
-        expect(cubit.submit(), isNull);
+        bloc.add(const SupervisorElevationSubmitted());
+        await pumpEventQueue();
+        expect(bloc.state.authorizedResult, isNull);
       }
       expect(lockout.state.tier, PinLockoutTier.cooldown30s);
       expect(lockout.state.isKeypadLocked, isTrue);

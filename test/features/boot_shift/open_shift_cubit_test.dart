@@ -10,8 +10,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -64,14 +63,14 @@ void main() {
     );
   });
 
-  OpenShiftCubit buildCubit({
+  OpenShiftBloc buildBloc({
     required _MockWalRepository wal,
     required _MockAttestationPort attestation,
     FakeDualClock? clock,
     int? priorDropMinor,
     void Function(ShiftSession shift)? onShiftOpened,
   }) {
-    return OpenShiftCubit(
+    return OpenShiftBloc(
       walRepository: wal,
       attestationPort: attestation,
       dualClock: clock ?? FakeDualClock(),
@@ -103,18 +102,19 @@ void main() {
     final attestation = _MockAttestationPort();
     stubHealthyBoot(wal, attestation);
     ShiftSession? opened;
-    final cubit = buildCubit(wal: wal, attestation: attestation, onShiftOpened: (s) => opened = s);
-    addTearDown(cubit.close);
+    final bloc = buildBloc(wal: wal, attestation: attestation, onShiftOpened: (s) => opened = s);
+    addTearDown(bloc.close);
 
-    await cubit.initialize();
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
     for (final d in '123456'.split('')) {
-      cubit.appendDigit(d);
+      bloc.add(OpenShiftPinDigitPressed(d));
     }
+    bloc.add(const OpenShiftSubmitted());
+    await pumpEventQueue();
 
-    final result = await cubit.submitOpenShift();
-    expect(result, isTrue);
     expect(opened?.status, ShiftStatus.open);
-    expect(cubit.state.committedShift?.openingFloatMinor, 1500000);
+    expect(bloc.state.committedShift?.openingFloatMinor, 1500000);
     verify(() => wal.saveShiftSession(any())).called(1);
   });
 
@@ -122,19 +122,21 @@ void main() {
     final wal = _MockWalRepository();
     final attestation = _MockAttestationPort();
     stubHealthyBoot(wal, attestation);
-    final cubit = buildCubit(wal: wal, attestation: attestation);
-    addTearDown(cubit.close);
+    final bloc = buildBloc(wal: wal, attestation: attestation);
+    addTearDown(bloc.close);
 
-    await cubit.initialize();
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
     for (final d in '999999'.split('')) {
-      cubit.appendDigit(d);
+      bloc.add(OpenShiftPinDigitPressed(d));
     }
+    bloc.add(const OpenShiftSubmitted());
+    await pumpEventQueue();
 
-    final result = await cubit.submitOpenShift();
-    expect(result, isFalse);
-    expect(cubit.state.enteredPin, isEmpty);
-    expect(cubit.state.pinAttemptsFailed, 1);
-    expect(cubit.state.pinError, contains('Attempt 1'));
+    expect(bloc.state.committedShift, isNull);
+    expect(bloc.state.enteredPin, isEmpty);
+    expect(bloc.state.pinAttemptsFailed, 1);
+    expect(bloc.state.pinError, contains('Attempt 1'));
     verifyNever(() => wal.saveShiftSession(any()));
   });
 
@@ -156,13 +158,14 @@ void main() {
         openedAtMonotonicMs: 1,
       ),
     );
-    final cubit = buildCubit(wal: wal, attestation: attestation);
-    addTearDown(cubit.close);
+    final bloc = buildBloc(wal: wal, attestation: attestation);
+    addTearDown(bloc.close);
 
-    await cubit.initialize();
-    expect(cubit.state.hasExistingActiveShift, isTrue);
-    expect(cubit.state.canOpenShift, isFalse);
-    expect(cubit.state.errorMessage, isNotNull);
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
+    expect(bloc.state.hasExistingActiveShift, isTrue);
+    expect(bloc.state.canOpenShift, isFalse);
+    expect(bloc.state.errorMessage, isNotNull);
     verifyNever(() => wal.saveShiftSession(any()));
   });
 
@@ -184,12 +187,13 @@ void main() {
         openedAtMonotonicMs: 1,
       ),
     );
-    final cubit = buildCubit(wal: wal, attestation: attestation);
-    addTearDown(cubit.close);
+    final bloc = buildBloc(wal: wal, attestation: attestation);
+    addTearDown(bloc.close);
 
-    await cubit.initialize();
-    expect(cubit.state.hasExistingActiveShift, isFalse);
-    expect(cubit.state.errorMessage, isNull);
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
+    expect(bloc.state.hasExistingActiveShift, isFalse);
+    expect(bloc.state.errorMessage, isNull);
     final captured = verify(() => wal.saveShiftSession(captureAny())).captured;
     expect(captured, hasLength(1));
     final closedGuest = captured.single as ShiftSession;
@@ -197,32 +201,42 @@ void main() {
     expect(closedGuest.status, ShiftStatus.closed);
 
     for (final d in '123456'.split('')) {
-      cubit.appendDigit(d);
+      bloc.add(OpenShiftPinDigitPressed(d));
     }
-    expect(cubit.state.canOpenShift, isTrue);
+    await pumpEventQueue();
+    expect(bloc.state.canOpenShift, isTrue);
   });
 
   test('supports badge scan, float presets, and rejects negative float', () async {
     final wal = _MockWalRepository();
     final attestation = _MockAttestationPort();
     stubHealthyBoot(wal, attestation);
-    final cubit = buildCubit(wal: wal, attestation: attestation, priorDropMinor: 2000000);
-    addTearDown(cubit.close);
+    final bloc = buildBloc(wal: wal, attestation: attestation, priorDropMinor: 2000000);
+    addTearDown(bloc.close);
 
-    await cubit.initialize();
-    expect(cubit.selectOperatorByBadgePayload('badge:op-sup-01'), isTrue);
-    expect(cubit.state.selectedOperator?.id, 'op-sup-01');
-    expect(cubit.selectOperatorByBadgePayload('pos:badge:OP-CASHIER-01'), isTrue);
-    expect(cubit.state.selectedOperator?.id, 'op-cashier-01');
-    expect(cubit.selectOperatorByBadgePayload('op:op-sup-01'), isTrue);
-    expect(cubit.state.selectedOperator?.id, 'op-sup-01');
-    expect(cubit.selectOperatorByBadgePayload('op-unknown-99'), isFalse);
-    cubit.selectPriorDropFloat();
-    expect(cubit.state.openingFloatMinor, 2000000);
-    cubit.selectDefaultFloat();
-    expect(cubit.state.openingFloatMinor, 1500000);
-    expect(cubit.setOpeningFloatMinor(-100), isFalse);
-    expect(cubit.state.openingFloatMinor, 1500000);
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
+    bloc.add(const OpenShiftBadgePayloadScanned('badge:op-sup-01'));
+    await pumpEventQueue();
+    expect(bloc.state.selectedOperator?.id, 'op-sup-01');
+    bloc.add(const OpenShiftBadgePayloadScanned('pos:badge:OP-CASHIER-01'));
+    await pumpEventQueue();
+    expect(bloc.state.selectedOperator?.id, 'op-cashier-01');
+    bloc.add(const OpenShiftBadgePayloadScanned('op:op-sup-01'));
+    await pumpEventQueue();
+    expect(bloc.state.selectedOperator?.id, 'op-sup-01');
+    bloc.add(const OpenShiftBadgePayloadScanned('op-unknown-99'));
+    await pumpEventQueue();
+    expect(bloc.state.errorMessage, isNotNull);
+    bloc.add(const OpenShiftPriorDropFloatSelected());
+    await pumpEventQueue();
+    expect(bloc.state.openingFloatMinor, 2000000);
+    bloc.add(const OpenShiftDefaultFloatSelected());
+    await pumpEventQueue();
+    expect(bloc.state.openingFloatMinor, 1500000);
+    bloc.add(const OpenShiftOpeningFloatChanged(-100));
+    await pumpEventQueue();
+    expect(bloc.state.openingFloatMinor, 1500000);
   });
 
   test('loads priorDropMinor from latest EOD reconciliation when not explicitly passed', () async {
@@ -248,16 +262,18 @@ void main() {
         closedAtServerMs: 1735000000000,
       ),
     );
-    final cubit = buildCubit(wal: wal, attestation: attestation);
-    addTearDown(cubit.close);
+    final bloc = buildBloc(wal: wal, attestation: attestation);
+    addTearDown(bloc.close);
 
-    await cubit.initialize();
-    expect(cubit.state.priorDropMinor, 1250000);
-    cubit.selectPriorDropFloat();
-    expect(cubit.state.openingFloatMinor, 1250000);
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
+    expect(bloc.state.priorDropMinor, 1250000);
+    bloc.add(const OpenShiftPriorDropFloatSelected());
+    await pumpEventQueue();
+    expect(bloc.state.openingFloatMinor, 1250000);
   });
 
-  test('blocks on clock skew > 2s and recovers on resyncClock()', () async {
+  test('blocks on clock skew > 2s and recovers on resyncClock', () async {
     final wal = _MockWalRepository();
     final attestation = _MockAttestationPort();
     stubHealthyBoot(wal, attestation);
@@ -269,12 +285,13 @@ void main() {
         deviceClockDriftMs: 3500,
       ),
     );
-    final cubit = buildCubit(wal: wal, attestation: attestation);
-    addTearDown(cubit.close);
+    final bloc = buildBloc(wal: wal, attestation: attestation);
+    addTearDown(bloc.close);
 
-    await cubit.initialize();
-    expect(cubit.state.preFlight.isClockSkewBlocked, isTrue);
-    expect(cubit.state.isPinPadLocked, isTrue);
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
+    expect(bloc.state.preFlight.isClockSkewBlocked, isTrue);
+    expect(bloc.state.isPinPadLocked, isTrue);
 
     when(attestation.verifyIntegrity).thenAnswer(
       (_) async => const AttestationResult(
@@ -284,8 +301,9 @@ void main() {
         deviceClockDriftMs: 150,
       ),
     );
-    await cubit.resyncClock();
-    expect(cubit.state.preFlight.isClockSkewBlocked, isFalse);
-    expect(cubit.state.preFlight.allChecksPassed, isTrue);
+    bloc.add(const OpenShiftClockResyncRequested());
+    await pumpEventQueue();
+    expect(bloc.state.preFlight.isClockSkewBlocked, isFalse);
+    expect(bloc.state.preFlight.allChecksPassed, isTrue);
   });
 }

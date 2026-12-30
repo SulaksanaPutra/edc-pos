@@ -20,8 +20,8 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -113,8 +113,8 @@ void main() {
   Future<void> pumpModal(
     WidgetTester tester, {
     required Size viewport,
-    required PinLockoutCubit lockout,
-    required SupervisorElevationCubit cubit,
+    required PinLockoutBloc lockout,
+    required SupervisorElevationBloc bloc,
     VoidCallback? onAuthorized,
   }) async {
     tester.view.physicalSize = viewport;
@@ -127,8 +127,8 @@ void main() {
         theme: PosTheme.light,
         home: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
-            BlocProvider<PinLockoutCubit>.value(value: lockout),
-            BlocProvider<SupervisorElevationCubit>.value(value: cubit),
+            BlocProvider<PinLockoutBloc>.value(value: lockout),
+            BlocProvider<SupervisorElevationBloc>.value(value: bloc),
           ],
           child: Scaffold(
             body: Center(
@@ -151,29 +151,29 @@ void main() {
 
   group('SupervisorElevationModal', () {
     testWidgets('renders cleanly at 1180x820 and passes AccessibilityGuidelines', (tester) async {
-      final lockout = PinLockoutCubit(
+      final lockout = PinLockoutBloc(
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',
         overrideSigningSecret: 'secret-v1',
         autoStartTicker: false,
       );
-      final cubit = SupervisorElevationCubit(
+      final bloc = SupervisorElevationBloc(
         operators: <Operator>[supervisor],
         allowedReasonCodes: const <StructuredReasonCode>[
           StructuredReasonCode.defectiveProduct,
           StructuredReasonCode.customerCancellation,
         ],
-        lockoutCubit: lockout,
+        lockoutBloc: lockout,
         refundBounds: const SupervisorRefundBounds(maxRefundableMinor: 75000),
         requiresVelocityReauth: true,
       );
       addTearDown(() async {
-        await cubit.close();
+        await bloc.close();
         await lockout.close();
       });
 
-      await pumpModal(tester, viewport: const Size(1180, 820), lockout: lockout, cubit: cubit);
+      await pumpModal(tester, viewport: const Size(1180, 820), lockout: lockout, bloc: bloc);
       expect(find.text('Authorize Refund'), findsOneWidget);
       expect(find.text('Defective Product'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('velocity-reauth-banner')), findsOneWidget);
@@ -204,25 +204,25 @@ void main() {
       'formats refund IDR live via currency keypad and runs 2-step flow preserving inputs on Back',
       (tester) async {
         var authorizedCount = 0;
-        final lockout = PinLockoutCubit(
+        final lockout = PinLockoutBloc(
           dualClock: _FakeClock(),
           walRepository: _NoopWal(),
           terminalId: 'TERM-01',
           overrideSigningSecret: 'secret-v1',
           autoStartTicker: false,
         );
-        final cubit = SupervisorElevationCubit(
+        final bloc = SupervisorElevationBloc(
           operators: <Operator>[supervisor],
           allowedReasonCodes: const <StructuredReasonCode>[
             StructuredReasonCode.defectiveProduct,
             StructuredReasonCode.customerCancellation,
           ],
-          lockoutCubit: lockout,
+          lockoutBloc: lockout,
           refundBounds: const SupervisorRefundBounds(maxRefundableMinor: 100000),
           requiresVelocityReauth: true,
         );
         addTearDown(() async {
-          await cubit.close();
+          await bloc.close();
           await lockout.close();
         });
 
@@ -230,7 +230,7 @@ void main() {
           tester,
           viewport: const Size(1180, 820),
           lockout: lockout,
-          cubit: cubit,
+          bloc: bloc,
           onAuthorized: () => authorizedCount++,
         );
 
@@ -250,7 +250,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey<String>('keypad-triple-zero')));
         await tester.pump();
         expect(refundField().controller?.text, '50.000');
-        expect(cubit.state.refundAmountMinor, 50000);
+        expect(bloc.state.refundAmountMinor, 50000);
 
         await tester.ensureVisible(
           find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')),
@@ -280,8 +280,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey<String>('supervisor-refund-input')), findsOneWidget);
         expect(refundField().controller?.text, '50.000');
-        expect(cubit.state.selectedReasonCode, StructuredReasonCode.defectiveProduct);
-        expect(cubit.state.velocityReauthConfirmed, isTrue);
+        expect(bloc.state.selectedReasonCode, StructuredReasonCode.defectiveProduct);
+        expect(bloc.state.velocityReauthConfirmed, isTrue);
 
         await tester.ensureVisible(
           find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')),
@@ -300,29 +300,29 @@ void main() {
     );
 
     testWidgets('both steps render cleanly at 390x844 without overflow', (tester) async {
-      final lockout = PinLockoutCubit(
+      final lockout = PinLockoutBloc(
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',
         overrideSigningSecret: 'secret-v1',
         autoStartTicker: false,
       );
-      final cubit = SupervisorElevationCubit(
+      final bloc = SupervisorElevationBloc(
         operators: <Operator>[supervisor],
         allowedReasonCodes: const <StructuredReasonCode>[
           StructuredReasonCode.defectiveProduct,
           StructuredReasonCode.customerCancellation,
         ],
-        lockoutCubit: lockout,
+        lockoutBloc: lockout,
         refundBounds: const SupervisorRefundBounds(maxRefundableMinor: 100000),
         requiresVelocityReauth: true,
       );
       addTearDown(() async {
-        await cubit.close();
+        await bloc.close();
         await lockout.close();
       });
 
-      await pumpModal(tester, viewport: const Size(390, 844), lockout: lockout, cubit: cubit);
+      await pumpModal(tester, viewport: const Size(390, 844), lockout: lockout, bloc: bloc);
       expect(find.byKey(const ValueKey<String>('supervisor-continue-pin-btn')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey<String>('reason-chip-DEFECTIVE_PRODUCT')));
@@ -346,28 +346,29 @@ void main() {
     testWidgets('renders cleanly at 390x844 and switches to 01D lockout card when locked', (
       tester,
     ) async {
-      final lockout = PinLockoutCubit(
+      final lockout = PinLockoutBloc(
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',
         overrideSigningSecret: 'secret-v1',
         autoStartTicker: false,
       );
-      final cubit = SupervisorElevationCubit(
+      final bloc = SupervisorElevationBloc(
         operators: <Operator>[supervisor],
         allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
-        lockoutCubit: lockout,
+        lockoutBloc: lockout,
       );
       addTearDown(() async {
-        await cubit.close();
+        await bloc.close();
         await lockout.close();
       });
 
       for (var i = 0; i < 4; i++) {
-        lockout.recordFailedAttempt();
+        lockout.add(const PinLockoutFailedAttemptRecorded());
       }
+      await tester.runAsync(() => lockout.stream.firstWhere((state) => state.isKeypadLocked));
 
-      await pumpModal(tester, viewport: const Size(390, 844), lockout: lockout, cubit: cubit);
+      await pumpModal(tester, viewport: const Size(390, 844), lockout: lockout, bloc: bloc);
       expect(find.byKey(const ValueKey<String>('terminal-lockout-card')), findsOneWidget);
       expect(find.text('00:30'), findsOneWidget);
 

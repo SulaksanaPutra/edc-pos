@@ -14,8 +14,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -62,7 +61,7 @@ void main() {
     );
   });
 
-  Future<OpenShiftCubit> pumpScreen(
+  Future<OpenShiftBloc> pumpScreen(
     WidgetTester tester, {
     required Size viewport,
     int driftMs = 100,
@@ -91,20 +90,20 @@ void main() {
       ),
     );
 
-    final cubit = OpenShiftCubit(
+    final bloc = OpenShiftBloc(
       walRepository: wal,
       attestationPort: attestation,
       dualClock: FakeDualClock(),
       initialIdentity: identity,
-    );
-    await cubit.initialize();
-    addTearDown(cubit.close);
+    )..add(const OpenShiftInitialized());
+    await bloc.stream.firstWhere((state) => !state.isLoading);
+    addTearDown(bloc.close);
 
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
-        home: BlocProvider<OpenShiftCubit>.value(
-          value: cubit,
+        home: BlocProvider<OpenShiftBloc>.value(
+          value: bloc,
           child: OpenShiftScreen(
             onAuthenticated: onAuthenticated,
             onOpenTerminalHealth: onOpenTerminalHealth,
@@ -113,7 +112,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    return cubit;
+    return bloc;
   }
 
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {

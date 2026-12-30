@@ -40,17 +40,17 @@ import 'package:pos/domain/financial/order_pricing_calculator.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/open_shift_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
@@ -75,13 +75,13 @@ import 'package:pos/features/payment_execution/presentation/widgets/edc_card_exe
 import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
-import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_cubit.dart';
+import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
+import 'package:pos/features/pos_register/presentation/bloc/coupon_redeem_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/catalog_event.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_modal.dart';
@@ -644,11 +644,11 @@ void main() {
     );
 
     final key1 = GlobalKey();
-    final cubit = AppBootstrapCubit(masterDataSync: sync);
+    final cubit = AppBootstrapBloc(masterDataSync: sync);
     await tester.pumpWidget(
       _wrapScreen(
         boundaryKey: key1,
-        child: BlocProvider<AppBootstrapCubit>.value(
+        child: BlocProvider<AppBootstrapBloc>.value(
           value: cubit,
           child: AppBootstrapScreen(environmentLabel: 'STAGING', onBootstrapReady: () {}),
         ),
@@ -684,7 +684,7 @@ void main() {
   ) async {
     _setViewport(tester, _tabletSize);
 
-    Future<OpenShiftCubit> makeOpenShiftCubit({required List<Operator> operators}) async {
+    Future<OpenShiftBloc> makeOpenShiftBloc({required List<Operator> operators}) async {
       final wal = _MockWalRepository();
       final att = _MockAttestationPort();
       when(wal.getTerminalConfig).thenAnswer((_) async => _seedConfig);
@@ -701,7 +701,7 @@ void main() {
           deviceClockDriftMs: 42,
         ),
       );
-      final cubit = OpenShiftCubit(
+      final cubit = OpenShiftBloc(
         walRepository: wal,
         attestationPort: att,
         dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
@@ -711,18 +711,18 @@ void main() {
           terminalId: 'AGT-9942',
         ),
       );
-      await cubit.initialize();
+      cubit.add(const OpenShiftInitialized());
       return cubit;
     }
 
     final kDefault = GlobalKey();
-    final cubitDefault = await makeOpenShiftCubit(
+    final cubitDefault = await makeOpenShiftBloc(
       operators: <Operator>[_seedCashier, _seedSupervisor],
     );
     await tester.pumpWidget(
       _wrapScreen(
         boundaryKey: kDefault,
-        child: BlocProvider<OpenShiftCubit>.value(
+        child: BlocProvider<OpenShiftBloc>.value(
           value: cubitDefault,
           child: OpenShiftScreen(
             onAuthenticated: (_) {},
@@ -735,17 +735,18 @@ void main() {
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_default.png');
 
     cubitDefault
-      ..selectOperator(_seedCashier)
-      ..appendDigit('1')
-      ..appendDigit('2')
-      ..appendDigit('3');
+      ..add(OpenShiftOperatorSelected(_seedCashier))
+      ..add(const OpenShiftPinDigitPressed('1'))
+      ..add(const OpenShiftPinDigitPressed('2'))
+      ..add(const OpenShiftPinDigitPressed('3'));
+    await tester.pump();
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_active.png');
 
     cubitDefault
-      ..appendDigit('9')
-      ..appendDigit('9')
-      ..appendDigit('9');
-    await cubitDefault.submitOpenShift();
+      ..add(const OpenShiftPinDigitPressed('9'))
+      ..add(const OpenShiftPinDigitPressed('9'))
+      ..add(const OpenShiftPinDigitPressed('9'))
+      ..add(const OpenShiftSubmitted());
     await tester.pump();
     await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_error.png');
 
@@ -801,11 +802,11 @@ void main() {
     unawaited(cubitDefault.close());
 
     final kEmpty = GlobalKey();
-    final cubitEmpty = await makeOpenShiftCubit(operators: const <Operator>[]);
+    final cubitEmpty = await makeOpenShiftBloc(operators: const <Operator>[]);
     await tester.pumpWidget(
       _wrapScreen(
         boundaryKey: kEmpty,
-        child: BlocProvider<OpenShiftCubit>.value(
+        child: BlocProvider<OpenShiftBloc>.value(
           value: cubitEmpty,
           child: OpenShiftScreen(onAuthenticated: (_) {}, onOpenTerminalHealth: () {}),
         ),
@@ -832,7 +833,7 @@ void main() {
     );
     when(walRec.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[unresolvedLeg]);
     final recCubit =
-        BootRecoveryCubit(
+        BootRecoveryBloc(
           walRepository: walRec,
           paymentGateway: gwRec,
           dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
@@ -852,7 +853,7 @@ void main() {
         boundaryKey: kRec,
         child: Scaffold(
           backgroundColor: PosColors.scrim,
-          body: BlocProvider<BootRecoveryCubit>.value(
+          body: BlocProvider<BootRecoveryBloc>.value(
             value: recCubit,
             child: BootRecoveryModal(
               onAcknowledgeAndContinue: () {},
@@ -1045,21 +1046,22 @@ void main() {
     final walLock = _MockWalRepository();
     when(() => walLock.saveShiftSession(any())).thenAnswer((_) async {});
     final clockLock = FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000);
-    final lockoutCubit = PinLockoutCubit(
+    final lockoutCubit = PinLockoutBloc(
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
       overrideSigningSecret: 'secret',
     );
-    final lockCubit = TerminalLockCubit(
+    final lockCubit = TerminalLockBloc(
       initialShift: _seedShift,
       operators: <Operator>[_seedCashier, _seedSupervisor],
       walRepository: walLock,
       sessionContext: SessionContext(walRepository: walLock),
-      lockoutCubit: lockoutCubit,
+      lockoutBloc: lockoutCubit,
       clock: clockLock,
     );
-    await lockCubit.lockShift();
+    lockCubit.add(const TerminalLockShiftRequested());
+    await tester.pump();
     final kLockModal = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1068,8 +1070,8 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<TerminalLockCubit>.value(value: lockCubit),
-              BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+              BlocProvider<TerminalLockBloc>.value(value: lockCubit),
+              BlocProvider<PinLockoutBloc>.value(value: lockoutCubit),
             ],
             child: TerminalLockModal(
               activeOwnerName: _seedCashier.displayName,
@@ -1085,19 +1087,19 @@ void main() {
     await tester.pump();
     await lockCubit.close();
 
-    final elevCubit = SupervisorElevationCubit(
+    final elevCubit = SupervisorElevationBloc(
       operators: <Operator>[_seedSupervisor],
       allowedReasonCodes: const <StructuredReasonCode>[
         StructuredReasonCode.defectiveProduct,
         StructuredReasonCode.duplicateCharge,
         StructuredReasonCode.eodVarianceApproved,
       ],
-      lockoutCubit: lockoutCubit,
+      lockoutBloc: lockoutCubit,
       refundBounds: const SupervisorRefundBounds(
         maxRefundableMinor: 250000,
         initialAmountMinor: 100000,
       ),
-    )..selectReasonCode(StructuredReasonCode.defectiveProduct);
+    )..add(const SupervisorElevationReasonCodeSelected(StructuredReasonCode.defectiveProduct));
 
     final kElev = GlobalKey();
     await tester.pumpWidget(
@@ -1107,8 +1109,8 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<SupervisorElevationCubit>.value(value: elevCubit),
-              BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+              BlocProvider<SupervisorElevationBloc>.value(value: elevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: lockoutCubit),
             ],
             child: SupervisorElevationModal(
               title: 'Approve Partial Refund · 20261201041',
@@ -1130,8 +1132,8 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<SupervisorElevationCubit>.value(value: elevCubit),
-              BlocProvider<PinLockoutCubit>.value(value: lockoutCubit),
+              BlocProvider<SupervisorElevationBloc>.value(value: elevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: lockoutCubit),
             ],
             child: SupervisorElevationModal(
               title: 'Approve Partial Refund · 20261201041',
@@ -1167,21 +1169,21 @@ void main() {
     await tester.pump();
     unawaited(elevCubit.close());
 
-    final velLockoutCubit = PinLockoutCubit(
+    final velLockoutCubit = PinLockoutBloc(
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
       overrideSigningSecret: 'secret',
     );
-    final velElevCubit = SupervisorElevationCubit(
+    final velElevCubit = SupervisorElevationBloc(
       operators: <Operator>[_seedSupervisor],
       allowedReasonCodes: const <StructuredReasonCode>[
         StructuredReasonCode.defectiveProduct,
         StructuredReasonCode.duplicateCharge,
       ],
-      lockoutCubit: velLockoutCubit,
+      lockoutBloc: velLockoutCubit,
       requiresVelocityReauth: true,
-    )..selectReasonCode(StructuredReasonCode.defectiveProduct);
+    )..add(const SupervisorElevationReasonCodeSelected(StructuredReasonCode.defectiveProduct));
     final kElevVel = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1190,8 +1192,8 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<SupervisorElevationCubit>.value(value: velElevCubit),
-              BlocProvider<PinLockoutCubit>.value(value: velLockoutCubit),
+              BlocProvider<SupervisorElevationBloc>.value(value: velElevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: velLockoutCubit),
             ],
             child: SupervisorElevationModal(
               title: 'Approve Void · 20261201041',
@@ -1213,17 +1215,17 @@ void main() {
     unawaited(velElevCubit.close());
     unawaited(velLockoutCubit.close());
 
-    final consoleLockoutCubit = PinLockoutCubit(
+    final consoleLockoutCubit = PinLockoutBloc(
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
       overrideSigningSecret: 'secret',
     );
-    final consoleElevCubit = SupervisorElevationCubit(
+    final consoleElevCubit = SupervisorElevationBloc(
       operators: <Operator>[_seedSupervisor],
       allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
-      lockoutCubit: consoleLockoutCubit,
-    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+      lockoutBloc: consoleLockoutCubit,
+    )..add(const SupervisorElevationReasonCodeSelected(StructuredReasonCode.eodVarianceApproved));
     final kElevConsole = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1232,8 +1234,8 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<SupervisorElevationCubit>.value(value: consoleElevCubit),
-              BlocProvider<PinLockoutCubit>.value(value: consoleLockoutCubit),
+              BlocProvider<SupervisorElevationBloc>.value(value: consoleElevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: consoleLockoutCubit),
             ],
             child: SupervisorElevationModal(
               title: 'Supervisor Elevation Required',
@@ -1265,17 +1267,17 @@ void main() {
     unawaited(consoleElevCubit.close());
     unawaited(consoleLockoutCubit.close());
 
-    final lockedOutCubit = PinLockoutCubit(
+    final lockedOutCubit = PinLockoutBloc(
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
       overrideSigningSecret: 'secret',
     )..emit(const PinLockoutState(tier: PinLockoutTier.hardLockdown, consecutiveFailures: 6));
-    final lockedElevCubit = SupervisorElevationCubit(
+    final lockedElevCubit = SupervisorElevationBloc(
       operators: <Operator>[_seedSupervisor],
       allowedReasonCodes: const <StructuredReasonCode>[StructuredReasonCode.eodVarianceApproved],
-      lockoutCubit: lockedOutCubit,
-    )..selectReasonCode(StructuredReasonCode.eodVarianceApproved);
+      lockoutBloc: lockedOutCubit,
+    )..add(const SupervisorElevationReasonCodeSelected(StructuredReasonCode.eodVarianceApproved));
     final kElevLocked = GlobalKey();
     await tester.pumpWidget(
       _wrapScreen(
@@ -1284,8 +1286,8 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<SupervisorElevationCubit>.value(value: lockedElevCubit),
-              BlocProvider<PinLockoutCubit>.value(value: lockedOutCubit),
+              BlocProvider<SupervisorElevationBloc>.value(value: lockedElevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: lockedOutCubit),
             ],
             child: SupervisorElevationModal(
               title: 'Supervisor Elevation Required',
@@ -1408,7 +1410,7 @@ void main() {
               providers: <BlocProvider<dynamic>>[
                 BlocProvider<CatalogBloc>.value(value: catalogBloc),
                 BlocProvider<CartBloc>.value(value: cartBloc),
-                BlocProvider<CustomAmountKeypadCubit>(create: (_) => CustomAmountKeypadCubit()),
+                BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
               ],
               child: PosRegisterScreen(
                 storeName: 'Dummy Store',
@@ -1751,15 +1753,16 @@ void main() {
       );
 
       final bookingPort = _FakeBookingPort();
-      final bookingCubitDefault = BookingLookupCubit(bookingPort: bookingPort);
-      await bookingCubitDefault.startSession();
+      final bookingCubitDefault = BookingLookupBloc(bookingPort: bookingPort);
+      bookingCubitDefault.add(const BookingLookupSessionStarted());
+      await tester.pump();
       final kBookingDefault = GlobalKey();
       await tester.pumpWidget(
         _wrapScreen(
           boundaryKey: kBookingDefault,
           child: Scaffold(
             backgroundColor: PosColors.scrim,
-            body: BlocProvider<BookingLookupCubit>.value(
+            body: BlocProvider<BookingLookupBloc>.value(
               value: bookingCubitDefault,
               child: BookingLookupModal(onProceedToPayment: (_) {}),
             ),
@@ -1774,15 +1777,16 @@ void main() {
         'screenshots/register/booking_lookup_modal_default.png',
       );
 
-      final bookingCubitFound = BookingLookupCubit(bookingPort: bookingPort);
-      await bookingCubitFound.lookupCode('BK-7F4K-9M2P');
+      final bookingCubitFound = BookingLookupBloc(bookingPort: bookingPort);
+      bookingCubitFound.add(const BookingLookupCodeSubmitted('BK-7F4K-9M2P'));
+      await tester.pump();
       final kBookingFound = GlobalKey();
       await tester.pumpWidget(
         _wrapScreen(
           boundaryKey: kBookingFound,
           child: Scaffold(
             backgroundColor: PosColors.scrim,
-            body: BlocProvider<BookingLookupCubit>.value(
+            body: BlocProvider<BookingLookupBloc>.value(
               value: bookingCubitFound,
               child: BookingLookupModal(onProceedToPayment: (_) {}),
             ),
@@ -1796,7 +1800,7 @@ void main() {
         await bookingCubitFound.close();
       });
 
-      final couponRedeemCubit = CouponRedeemCubit();
+      final couponRedeemCubit = CouponRedeemBloc();
       final kCouponModal = GlobalKey();
       await tester.pumpWidget(
         _wrapScreen(
@@ -1806,7 +1810,7 @@ void main() {
             body: MultiBlocProvider(
               providers: <BlocProvider<dynamic>>[
                 BlocProvider<CartBloc>.value(value: cartSku),
-                BlocProvider<CouponRedeemCubit>.value(value: couponRedeemCubit),
+                BlocProvider<CouponRedeemBloc>.value(value: couponRedeemCubit),
               ],
               child: const CouponRedeemModal(),
             ),
@@ -2893,7 +2897,7 @@ void main() {
           providers: <BlocProvider<dynamic>>[
             BlocProvider<CatalogBloc>.value(value: catalogBloc),
             BlocProvider<CartBloc>.value(value: cartBloc),
-            BlocProvider<CustomAmountKeypadCubit>(create: (_) => CustomAmountKeypadCubit()),
+            BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
           ],
           child: PosRegisterScreen(
             storeName: 'Dummy Store',
@@ -2969,16 +2973,16 @@ void main() {
       'screenshots/self_checkout/self_checkout_assistance_requested.png',
     );
 
-    final scLockoutCubit = PinLockoutCubit(
+    final scLockoutCubit = PinLockoutBloc(
       dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
       walRepository: wal,
       terminalId: 'AGT-9942',
       overrideSigningSecret: 'secret',
     );
-    final scElevCubit = SupervisorElevationCubit(
+    final scElevCubit = SupervisorElevationBloc(
       operators: <Operator>[_seedSupervisor],
       allowedReasonCodes: const <StructuredReasonCode>[],
-      lockoutCubit: scLockoutCubit,
+      lockoutBloc: scLockoutCubit,
     );
     final kScUnlock = GlobalKey();
     await tester.pumpWidget(
@@ -2988,8 +2992,8 @@ void main() {
           backgroundColor: PosColors.scrim,
           body: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<SupervisorElevationCubit>.value(value: scElevCubit),
-              BlocProvider<PinLockoutCubit>.value(value: scLockoutCubit),
+              BlocProvider<SupervisorElevationBloc>.value(value: scElevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: scLockoutCubit),
             ],
             child: SupervisorElevationModal(
               title: 'Attendant Assistance Needed',

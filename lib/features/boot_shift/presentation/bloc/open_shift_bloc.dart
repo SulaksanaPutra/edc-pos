@@ -1,18 +1,20 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/open_shift_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 export 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/open_shift_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 
-class OpenShiftCubit extends Cubit<OpenShiftState> {
-  OpenShiftCubit({
+class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
+  OpenShiftBloc({
     required WalRepositoryPort walRepository,
     required AttestationPort attestationPort,
     required DualClock dualClock,
@@ -36,7 +38,20 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
            preFlight: initialPreFlight ?? const OpenShiftPreFlightSnapshot(),
            peripherals: initialPeripherals ?? const OpenShiftPeripheralSnapshot(),
          ),
-       );
+       ) {
+    on<OpenShiftInitialized>(_onInitialized);
+    on<OpenShiftClockResyncRequested>(_onClockResyncRequested);
+    on<OpenShiftOperatorSelected>(_onOperatorSelected);
+    on<OpenShiftBadgePayloadScanned>(_onBadgePayloadScanned);
+    on<OpenShiftDefaultFloatSelected>(_onDefaultFloatSelected);
+    on<OpenShiftPriorDropFloatSelected>(_onPriorDropFloatSelected);
+    on<OpenShiftOpeningFloatChanged>(_onOpeningFloatChanged);
+    on<OpenShiftPinDigitPressed>(_onPinDigitPressed);
+    on<OpenShiftPinBackspacePressed>(_onPinBackspacePressed);
+    on<OpenShiftPinCleared>(_onPinCleared);
+    on<OpenShiftRandomizeDigitsToggled>(_onRandomizeDigitsToggled);
+    on<OpenShiftSubmitted>(_onSubmitted);
+  }
 
   final WalRepositoryPort _walRepository;
   final AttestationPort _attestationPort;
@@ -57,7 +72,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     return null;
   }
 
-  Future<void> initialize() async {
+  Future<void> _onInitialized(OpenShiftInitialized event, Emitter<OpenShiftState> emit) async {
     emit(
       state.copyWith(
         isLoading: true,
@@ -118,7 +133,10 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     }
   }
 
-  Future<void> resyncClock() async {
+  Future<void> _onClockResyncRequested(
+    OpenShiftClockResyncRequested event,
+    Emitter<OpenShiftState> emit,
+  ) async {
     emit(
       state.copyWith(
         preFlight: state.preFlight.copyWith(isChecking: true, clearFailureReason: true),
@@ -154,10 +172,10 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     }
   }
 
-  void selectOperator(Operator operator) {
+  void _onOperatorSelected(OpenShiftOperatorSelected event, Emitter<OpenShiftState> emit) {
     emit(
       state.copyWith(
-        selectedOperator: operator,
+        selectedOperator: event.operator,
         enteredPin: '',
         clearPinError: true,
         clearErrorMessage: true,
@@ -165,8 +183,8 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     );
   }
 
-  bool selectOperatorByBadgePayload(String rawPayload) {
-    final trimmed = rawPayload.trim();
+  void _onBadgePayloadScanned(OpenShiftBadgePayloadScanned event, Emitter<OpenShiftState> emit) {
+    final trimmed = event.rawPayload.trim();
     final lower = trimmed.toLowerCase();
     var id = lower;
     const prefixes = <String>['pos:badge:', 'badge:', 'op:'];
@@ -179,43 +197,52 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     if (id.isNotEmpty) {
       for (final operator in state.operators) {
         if (operator.isActive && operator.id.toLowerCase() == id) {
-          selectOperator(operator);
-          return true;
+          emit(
+            state.copyWith(
+              selectedOperator: operator,
+              enteredPin: '',
+              clearPinError: true,
+              clearErrorMessage: true,
+            ),
+          );
+          return;
         }
       }
     }
     emit(state.copyWith(errorMessage: 'Staff badge not recognized for this terminal.'));
-    return false;
   }
 
-  void selectDefaultFloat() {
+  void _onDefaultFloatSelected(OpenShiftDefaultFloatSelected event, Emitter<OpenShiftState> emit) {
     emit(state.copyWith(openingFloatMinor: state.defaultFloatMinor, clearErrorMessage: true));
   }
 
-  void selectPriorDropFloat() {
+  void _onPriorDropFloatSelected(
+    OpenShiftPriorDropFloatSelected event,
+    Emitter<OpenShiftState> emit,
+  ) {
     emit(state.copyWith(openingFloatMinor: state.effectivePriorDropMinor, clearErrorMessage: true));
   }
 
-  bool setOpeningFloatMinor(int amountMinor) {
-    if (amountMinor < 0) {
+  void _onOpeningFloatChanged(OpenShiftOpeningFloatChanged event, Emitter<OpenShiftState> emit) {
+    if (event.amountMinor < 0) {
       emit(state.copyWith(errorMessage: 'Opening cash float cannot be negative.'));
-      return false;
+      return;
     }
-    emit(state.copyWith(openingFloatMinor: amountMinor, clearErrorMessage: true));
-    return true;
+    emit(state.copyWith(openingFloatMinor: event.amountMinor, clearErrorMessage: true));
   }
 
-  void appendDigit(String digit) {
+  void _onPinDigitPressed(OpenShiftPinDigitPressed event, Emitter<OpenShiftState> emit) {
     if (state.isPinPadLocked || state.enteredPin.length >= OpenShiftState.requiredPinLength) {
       return;
     }
+    final digit = event.digit;
     if (digit.length != 1 || digit.codeUnitAt(0) < 48 || digit.codeUnitAt(0) > 57) {
       return;
     }
     emit(state.copyWith(enteredPin: '${state.enteredPin}$digit', clearPinError: true));
   }
 
-  void backspacePin() {
+  void _onPinBackspacePressed(OpenShiftPinBackspacePressed event, Emitter<OpenShiftState> emit) {
     if (state.isPinPadLocked || state.enteredPin.isEmpty) {
       return;
     }
@@ -227,14 +254,17 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     );
   }
 
-  void clearPin() {
+  void _onPinCleared(OpenShiftPinCleared event, Emitter<OpenShiftState> emit) {
     if (state.isPinPadLocked) {
       return;
     }
     emit(state.copyWith(enteredPin: '', clearPinError: true));
   }
 
-  void toggleRandomizeDigits() {
+  void _onRandomizeDigitsToggled(
+    OpenShiftRandomizeDigitsToggled event,
+    Emitter<OpenShiftState> emit,
+  ) {
     final nextEnabled = !state.randomizeDigits;
     final nextSeed = nextEnabled
         ? (_dualClock.monotonicMs + state.shuffleSeed + 1)
@@ -242,10 +272,10 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
     emit(state.copyWith(randomizeDigits: nextEnabled, shuffleSeed: nextSeed));
   }
 
-  Future<bool> submitOpenShift() async {
+  Future<void> _onSubmitted(OpenShiftSubmitted event, Emitter<OpenShiftState> emit) async {
     final operator = state.selectedOperator;
     if (!state.canOpenShift || operator == null) {
-      return false;
+      return;
     }
 
     emit(state.copyWith(isSubmitting: true, clearPinError: true, clearErrorMessage: true));
@@ -261,12 +291,12 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
           pinError: 'Invalid passcode. Attempt $attempts failed.',
         ),
       );
-      return false;
+      return;
     }
 
     try {
       final existingShift = await _closeIfGuestShift(await _walRepository.getActiveShift());
-      if (isClosed) return false;
+      if (isClosed) return;
       if (existingShift != null && existingShift.status != ShiftStatus.closed) {
         emit(
           state.copyWith(
@@ -275,7 +305,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
             errorMessage: 'An active shift is already open on this terminal.',
           ),
         );
-        return false;
+        return;
       }
 
       final serverMs = _dualClock.serverSyncedMs;
@@ -294,7 +324,7 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
       );
 
       await _walRepository.saveShiftSession(shift);
-      if (isClosed) return false;
+      if (isClosed) return;
       emit(
         state.copyWith(
           isSubmitting: false,
@@ -304,16 +334,14 @@ class OpenShiftCubit extends Cubit<OpenShiftState> {
         ),
       );
       _onShiftOpened?.call(shift);
-      return true;
     } on Object {
-      if (isClosed) return false;
+      if (isClosed) return;
       emit(
         state.copyWith(
           isSubmitting: false,
           errorMessage: 'Unable to open shift right now. Please retry.',
         ),
       );
-      return false;
     }
   }
 }

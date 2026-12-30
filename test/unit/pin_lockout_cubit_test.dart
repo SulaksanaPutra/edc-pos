@@ -17,8 +17,7 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 final class _MutableFakeDualClock implements DualClock {
@@ -136,15 +135,15 @@ void main() {
   const secret = 'test-supervisor-override-secret-v1';
   const terminalId = 'TERM-JKT-01';
 
-  group('PinLockoutCubit ADR-0004 ladder', () {
+  group('PinLockoutBloc ADR-0004 ladder', () {
     late _MutableFakeDualClock clock;
     late _FakeWalRepository wal;
-    late PinLockoutCubit cubit;
+    late PinLockoutBloc bloc;
 
     setUp(() {
       clock = _MutableFakeDualClock();
       wal = _FakeWalRepository();
-      cubit = PinLockoutCubit(
+      bloc = PinLockoutBloc(
         dualClock: clock,
         walRepository: wal,
         terminalId: terminalId,
@@ -153,92 +152,105 @@ void main() {
       );
     });
 
-    tearDown(() => cubit.close());
+    tearDown(() => bloc.close());
 
-    blocTest<PinLockoutCubit, PinLockoutState>(
+    blocTest<PinLockoutBloc, PinLockoutState>(
       'failures 1-3 show inline warnings without locking keypad',
-      build: () => cubit,
-      act: (c) {
-        c
-          ..recordFailedAttempt()
-          ..recordFailedAttempt()
-          ..recordFailedAttempt();
+      build: () => bloc,
+      act: (b) {
+        b
+          ..add(const PinLockoutFailedAttemptRecorded())
+          ..add(const PinLockoutFailedAttemptRecorded())
+          ..add(const PinLockoutFailedAttemptRecorded());
       },
-      verify: (c) {
-        expect(c.state.consecutiveFailures, 3);
-        expect(c.state.tier, PinLockoutTier.inlineWarning);
-        expect(c.state.isKeypadLocked, isFalse);
-        expect(c.state.inlineWarning, contains('1 attempt before 30s cooldown'));
+      verify: (b) {
+        expect(b.state.consecutiveFailures, 3);
+        expect(b.state.tier, PinLockoutTier.inlineWarning);
+        expect(b.state.isKeypadLocked, isFalse);
+        expect(b.state.inlineWarning, contains('1 attempt before 30s cooldown'));
       },
     );
 
-    test('failure 4 enforces 30s monotonic cooldown immune to OS wall-clock jumps', () {
+    test('failure 4 enforces 30s monotonic cooldown immune to OS wall-clock jumps', () async {
       for (var i = 0; i < 4; i++) {
-        cubit.recordFailedAttempt();
+        bloc.add(const PinLockoutFailedAttemptRecorded());
       }
-      expect(cubit.state.tier, PinLockoutTier.cooldown30s);
-      expect(cubit.state.isKeypadLocked, isTrue);
-      expect(cubit.state.remainingMs, 30000);
+      await pumpEventQueue();
+      expect(bloc.state.tier, PinLockoutTier.cooldown30s);
+      expect(bloc.state.isKeypadLocked, isTrue);
+      expect(bloc.state.remainingMs, 30000);
 
       clock.serverSyncedMs += 86400000;
-      cubit.refreshCountdown();
-      expect(cubit.state.isKeypadLocked, isTrue);
-      expect(cubit.state.remainingMs, 30000);
+      bloc.add(const PinLockoutCountdownRefreshed());
+      await pumpEventQueue();
+      expect(bloc.state.isKeypadLocked, isTrue);
+      expect(bloc.state.remainingMs, 30000);
 
       clock.serverSyncedMs -= 172800000;
-      cubit.refreshCountdown();
-      expect(cubit.state.isKeypadLocked, isTrue);
-      expect(cubit.state.remainingMs, 30000);
+      bloc.add(const PinLockoutCountdownRefreshed());
+      await pumpEventQueue();
+      expect(bloc.state.isKeypadLocked, isTrue);
+      expect(bloc.state.remainingMs, 30000);
 
       clock.monotonicMs += 29000;
-      cubit.refreshCountdown();
-      expect(cubit.state.isKeypadLocked, isTrue);
-      expect(cubit.state.remainingMs, 1000);
+      bloc.add(const PinLockoutCountdownRefreshed());
+      await pumpEventQueue();
+      expect(bloc.state.isKeypadLocked, isTrue);
+      expect(bloc.state.remainingMs, 1000);
 
       clock.monotonicMs += 1000;
-      cubit.refreshCountdown();
-      expect(cubit.state.isKeypadLocked, isFalse);
-      expect(cubit.state.tier, PinLockoutTier.unlocked);
-      expect(cubit.state.remainingMs, 0);
+      bloc.add(const PinLockoutCountdownRefreshed());
+      await pumpEventQueue();
+      expect(bloc.state.isKeypadLocked, isFalse);
+      expect(bloc.state.tier, PinLockoutTier.unlocked);
+      expect(bloc.state.remainingMs, 0);
     });
 
-    test('failures 5-7 enforce 5m lockout and failure 8 enters permanent Hard Lockdown', () {
+    test('failures 5-7 enforce 5m lockout and failure 8 enters permanent Hard Lockdown', () async {
       for (var i = 0; i < 5; i++) {
-        cubit.recordFailedAttempt();
+        bloc.add(const PinLockoutFailedAttemptRecorded());
       }
-      expect(cubit.state.tier, PinLockoutTier.lockout5m);
-      expect(cubit.state.remainingMs, 300000);
+      await pumpEventQueue();
+      expect(bloc.state.tier, PinLockoutTier.lockout5m);
+      expect(bloc.state.remainingMs, 300000);
 
-      cubit.recordFailedAttempt(); // 6
-      expect(cubit.state.tier, PinLockoutTier.lockout5m);
-      cubit.recordFailedAttempt(); // 7
-      expect(cubit.state.tier, PinLockoutTier.lockout5m);
+      bloc.add(const PinLockoutFailedAttemptRecorded());
+      await pumpEventQueue();
+      expect(bloc.state.tier, PinLockoutTier.lockout5m);
+      bloc.add(const PinLockoutFailedAttemptRecorded());
+      await pumpEventQueue();
+      expect(bloc.state.tier, PinLockoutTier.lockout5m);
 
-      cubit.recordFailedAttempt(); // 8 -> permanent Hard Lockdown
-      expect(cubit.state.tier, PinLockoutTier.hardLockdown);
-      expect(cubit.state.isHardLockdown, isTrue);
-      expect(cubit.state.lockoutUntilMonotonicMs, isNull);
+      bloc.add(const PinLockoutFailedAttemptRecorded());
+      await pumpEventQueue();
+      expect(bloc.state.tier, PinLockoutTier.hardLockdown);
+      expect(bloc.state.isHardLockdown, isTrue);
+      expect(bloc.state.lockoutUntilMonotonicMs, isNull);
 
       clock.monotonicMs += 36000000;
-      cubit.refreshCountdown();
-      expect(cubit.state.isHardLockdown, isTrue);
-      expect(cubit.state.isKeypadLocked, isTrue);
+      bloc.add(const PinLockoutCountdownRefreshed());
+      await pumpEventQueue();
+      expect(bloc.state.isHardLockdown, isTrue);
+      expect(bloc.state.isKeypadLocked, isTrue);
     });
 
     test(
       'valid signed Supervisor Override QR unlocks Hard Lockdown, writes WAL audit, and rejects replay',
       () async {
         for (var i = 0; i < 8; i++) {
-          cubit.recordFailedAttempt();
+          bloc.add(const PinLockoutFailedAttemptRecorded());
         }
-        expect(cubit.state.isHardLockdown, isTrue);
+        await pumpEventQueue();
+        expect(bloc.state.isHardLockdown, isTrue);
 
-        final badResult = await cubit.submitSupervisorOverrideQr(
-          'pos-override:v1:$terminalId:sup-01:nonce-1:1735000000000:${'0' * 64}',
+        bloc.add(
+          PinLockoutSupervisorOverrideQrSubmitted(
+            'pos-override:v1:$terminalId:sup-01:nonce-1:1735000000000:${'0' * 64}',
+          ),
         );
-        expect(badResult, isFalse);
-        expect(cubit.state.isHardLockdown, isTrue);
-        expect(cubit.state.overrideError, contains('signature'));
+        await pumpEventQueue();
+        expect(bloc.state.isHardLockdown, isTrue);
+        expect(bloc.state.overrideError, contains('signature'));
         expect(wal.savedExceptions, isEmpty);
 
         final signed = PinLockoutPolicy.buildSignedPayload(
@@ -248,25 +260,26 @@ void main() {
           nonce: 'nonce-abc-1',
           issuedAtServerMs: clock.serverSyncedMs,
         );
-        final ok = await cubit.submitSupervisorOverrideQr(signed);
-        expect(ok, isTrue);
-        expect(cubit.state.tier, PinLockoutTier.unlocked);
-        expect(cubit.state.consecutiveFailures, 0);
-        expect(cubit.state.lastClearedBySupervisorId, 'sup-01');
+        bloc.add(PinLockoutSupervisorOverrideQrSubmitted(signed));
+        await pumpEventQueue();
+        expect(bloc.state.tier, PinLockoutTier.unlocked);
+        expect(bloc.state.consecutiveFailures, 0);
+        expect(bloc.state.lastClearedBySupervisorId, 'sup-01');
         expect(wal.savedExceptions, hasLength(1));
         expect(wal.savedExceptions.single.status, ExceptionStatus.resolved);
         expect(wal.savedExceptions.single.resolvedBySupervisorId, 'sup-01');
         expect(wal.savedExceptions.single.gatewayRef, 'SUPERVISOR_OVERRIDE_QR:nonce-abc-1');
 
         for (var i = 0; i < 8; i++) {
-          cubit.recordFailedAttempt();
+          bloc.add(const PinLockoutFailedAttemptRecorded());
         }
-        expect(cubit.state.isHardLockdown, isTrue);
+        await pumpEventQueue();
+        expect(bloc.state.isHardLockdown, isTrue);
 
-        final replay = await cubit.submitSupervisorOverrideQr(signed);
-        expect(replay, isFalse);
-        expect(cubit.state.isHardLockdown, isTrue);
-        expect(cubit.state.overrideError, contains('replay'));
+        bloc.add(PinLockoutSupervisorOverrideQrSubmitted(signed));
+        await pumpEventQueue();
+        expect(bloc.state.isHardLockdown, isTrue);
+        expect(bloc.state.overrideError, contains('replay'));
         expect(wal.savedExceptions, hasLength(1));
       },
     );

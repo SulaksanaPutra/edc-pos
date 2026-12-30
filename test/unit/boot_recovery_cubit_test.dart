@@ -17,7 +17,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -209,25 +209,25 @@ void main() {
     final clock = _FakeDualClock();
     final wal = _FakeWalRepo()..unresolved.add(_dirtyLeg());
     final gw = _FakeGateway();
-    final cubit = BootRecoveryCubit(
+    final bloc = BootRecoveryBloc(
       walRepository: wal,
       paymentGateway: gw,
       dualClock: clock,
       terminalId: 'TERM-01',
       autoStartTicker: false,
-    );
+    )..add(const BootRecoveryWalScanned());
+    await pumpEventQueue();
+    expect(bloc.state.phase, BootRecoveryPhase.unresolved);
+    expect(bloc.state.canAcknowledge, isFalse);
+    expect(bloc.state.canBypass, isFalse);
 
-    await cubit.scanBootWal();
-    expect(cubit.state.phase, BootRecoveryPhase.unresolved);
-    expect(cubit.state.canAcknowledge, isFalse);
-    expect(cubit.state.canBypass, isFalse);
-
-    await cubit.reconcileActiveLeg();
-    expect(cubit.state.phase, BootRecoveryPhase.resolved);
-    expect(cubit.state.canAcknowledge, isTrue);
+    bloc.add(const BootRecoveryLegReconciliationRequested());
+    await pumpEventQueue();
+    expect(bloc.state.phase, BootRecoveryPhase.resolved);
+    expect(bloc.state.canAcknowledge, isTrue);
     expect(wal.updatedLegs.single.fsmState, PaymentLegState.paid);
 
-    await cubit.close();
+    await bloc.close();
   });
 
   test(
@@ -236,42 +236,48 @@ void main() {
       final clock = _FakeDualClock();
       final wal = _FakeWalRepo()..unresolved.add(_dirtyLeg());
       final gw = _FakeGateway()..throwOnQuery = true;
-      final cubit = BootRecoveryCubit(
+      final bloc = BootRecoveryBloc(
         walRepository: wal,
         paymentGateway: gw,
         dualClock: clock,
         terminalId: 'TERM-01',
         autoStartTicker: false,
-      );
-
-      await cubit.scanBootWal();
-      await cubit.reconcileActiveLeg();
-      expect(cubit.state.phase, BootRecoveryPhase.inquiryFailed);
+      )..add(const BootRecoveryWalScanned());
+      await pumpEventQueue();
+      bloc.add(const BootRecoveryLegReconciliationRequested());
+      await pumpEventQueue();
+      expect(bloc.state.phase, BootRecoveryPhase.inquiryFailed);
 
       clock
         ..tamperWallClock(60000)
         ..advanceMonotonic(14999);
-      cubit.refreshBypassTimer();
-      expect(cubit.state.canBypass, isFalse);
+      bloc.add(const BootRecoveryBypassTimerRefreshed());
+      await pumpEventQueue();
+      expect(bloc.state.canBypass, isFalse);
 
       const elevation = SupervisorElevationResult(
         supervisorId: 'sup-01',
         supervisorName: 'Supervisor Sari',
         reasonCode: StructuredReasonCode.bootRecoveryDeferred,
       );
-      expect(await cubit.confirmSupervisorBypass(elevation), isFalse);
+      bloc.add(const BootRecoverySupervisorBypassConfirmed(elevation));
+      await pumpEventQueue();
+      expect(bloc.state.phase, BootRecoveryPhase.inquiryFailed);
+      expect(wal.savedExceptions, isEmpty);
 
       clock.advanceMonotonic(1);
-      cubit.refreshBypassTimer();
-      expect(cubit.state.canBypass, isTrue);
+      bloc.add(const BootRecoveryBypassTimerRefreshed());
+      await pumpEventQueue();
+      expect(bloc.state.canBypass, isTrue);
 
-      expect(await cubit.confirmSupervisorBypass(elevation), isTrue);
-      expect(cubit.state.phase, BootRecoveryPhase.bypassed);
-      expect(cubit.state.canAcknowledge, isTrue);
+      bloc.add(const BootRecoverySupervisorBypassConfirmed(elevation));
+      await pumpEventQueue();
+      expect(bloc.state.phase, BootRecoveryPhase.bypassed);
+      expect(bloc.state.canAcknowledge, isTrue);
       expect(wal.savedExceptions.single.reasonCode, StructuredReasonCode.bootRecoveryDeferred);
       expect(wal.savedExceptions.single.amountMinor, 125000);
 
-      await cubit.close();
+      await bloc.close();
     },
   );
 }

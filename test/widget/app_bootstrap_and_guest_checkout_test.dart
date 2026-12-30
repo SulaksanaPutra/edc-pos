@@ -16,7 +16,7 @@ import 'package:pos/core/ui/overlays/slide_over_drawer.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:pos/features/pos_register/presentation/screens/pos_register_screen.dart';
@@ -107,12 +107,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
-        home: BlocProvider<AppBootstrapCubit>(
-          create: (_) {
-            final cubit = AppBootstrapCubit(masterDataSync: sync);
-            unawaited(cubit.startBootstrap());
-            return cubit;
-          },
+        home: BlocProvider<AppBootstrapBloc>(
+          create: (_) => AppBootstrapBloc(masterDataSync: sync)..add(const AppBootstrapStarted()),
           child: AppBootstrapScreen(
             environmentLabel: 'STAGING',
             onBootstrapReady: () => becameReady = true,
@@ -164,12 +160,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
-        home: BlocProvider<AppBootstrapCubit>(
-          create: (_) {
-            final cubit = AppBootstrapCubit(masterDataSync: sync);
-            unawaited(cubit.startBootstrap());
-            return cubit;
-          },
+        home: BlocProvider<AppBootstrapBloc>(
+          create: (_) => AppBootstrapBloc(masterDataSync: sync)..add(const AppBootstrapStarted()),
           child: AppBootstrapScreen(
             environmentLabel: 'STAGING',
             onBootstrapReady: () => becameReady = true,

@@ -15,8 +15,7 @@ import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
+import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_modal.dart';
@@ -489,12 +488,9 @@ void main() {
       return MaterialApp(
         theme: PosTheme.light,
         home: Scaffold(
-          body: BlocProvider<BookingLookupCubit>(
-            create: (_) {
-              final cubit = BookingLookupCubit(bookingPort: port);
-              unawaited(cubit.startSession());
-              return cubit;
-            },
+          body: BlocProvider<BookingLookupBloc>(
+            create: (_) =>
+                BookingLookupBloc(bookingPort: port)..add(const BookingLookupSessionStarted()),
             child: Center(
               child: BookingLookupModal(
                 onProceedToPayment: onProceedToPayment,
@@ -652,55 +648,61 @@ void main() {
     });
   });
 
-  group('BookingLookupCubit', () {
+  group('BookingLookupBloc', () {
     test('creates one-time session, looks up code, and resets to a fresh session', () async {
       final port = _FakeBookingPort();
-      final cubit = BookingLookupCubit(bookingPort: port);
-      expect(cubit.state.phase, BookingLookupPhase.idle);
+      final bloc = BookingLookupBloc(bookingPort: port);
+      expect(bloc.state.phase, BookingLookupPhase.idle);
 
-      await cubit.startSession();
-      final firstSession = cubit.state.session;
+      bloc.add(const BookingLookupSessionStarted());
+      await bloc.stream.firstWhere((s) => s.session != null && !s.isCreatingSession);
+      final firstSession = bloc.state.session;
       expect(firstSession, isNotNull);
       expect(firstSession!.sessionId, startsWith('CHK-0001-'));
 
-      await cubit.lookupCode('BK-3R8N-5W6Q');
-      expect(cubit.state.phase, BookingLookupPhase.found);
-      expect(cubit.state.booking?.bookingCode, 'BK-3R8N-5W6Q');
+      bloc.add(const BookingLookupCodeSubmitted('BK-3R8N-5W6Q'));
+      await bloc.stream.firstWhere((s) => s.phase == BookingLookupPhase.found);
+      expect(bloc.state.phase, BookingLookupPhase.found);
+      expect(bloc.state.booking?.bookingCode, 'BK-3R8N-5W6Q');
 
-      await cubit.reset();
-      expect(cubit.state.phase, BookingLookupPhase.idle);
-      expect(cubit.state.booking, isNull);
-      final secondSession = cubit.state.session;
+      bloc.add(const BookingLookupResetRequested());
+      await bloc.stream.firstWhere(
+        (s) => s.phase == BookingLookupPhase.idle && s.session != null && !s.isCreatingSession,
+      );
+      expect(bloc.state.phase, BookingLookupPhase.idle);
+      expect(bloc.state.booking, isNull);
+      final secondSession = bloc.state.session;
       expect(secondSession, isNotNull);
       expect(secondSession!.sessionId, startsWith('CHK-0002-'));
       expect(secondSession.qrPayload, isNot(firstSession.qrPayload));
 
-      await cubit.close();
+      await bloc.close();
       await port.dispose();
     });
 
     test('auto-rotates QR session on refreshInterval and clears session after check-in', () async {
       final port = _FakeBookingPort();
-      final cubit = BookingLookupCubit(
+      final bloc = BookingLookupBloc(
         bookingPort: port,
         refreshInterval: const Duration(milliseconds: 30),
-      );
-
-      await cubit.startSession();
-      final initialPayload = cubit.state.session?.qrPayload;
+      )..add(const BookingLookupSessionStarted());
+      await bloc.stream.firstWhere((s) => s.session != null && !s.isCreatingSession);
+      final initialPayload = bloc.state.session?.qrPayload;
       expect(initialPayload, isNotNull);
 
       await Future<void>.delayed(const Duration(milliseconds: 60));
-      final rotatedPayload = cubit.state.session?.qrPayload;
+      final rotatedPayload = bloc.state.session?.qrPayload;
       expect(rotatedPayload, isNotNull);
       expect(rotatedPayload, isNot(initialPayload));
 
-      await cubit.lookupCode('BK-9D2V-4H7T');
-      await cubit.confirmFreeCheckIn();
-      expect(cubit.state.phase, BookingLookupPhase.checkedIn);
-      expect(cubit.state.session, isNull);
+      bloc.add(const BookingLookupCodeSubmitted('BK-9D2V-4H7T'));
+      await bloc.stream.firstWhere((s) => s.phase == BookingLookupPhase.found);
+      bloc.add(const BookingLookupFreeCheckInConfirmed());
+      await bloc.stream.firstWhere((s) => s.phase == BookingLookupPhase.checkedIn);
+      expect(bloc.state.phase, BookingLookupPhase.checkedIn);
+      expect(bloc.state.session, isNull);
 
-      await cubit.close();
+      await bloc.close();
       await port.dispose();
     });
 
@@ -760,23 +762,26 @@ void main() {
         });
 
       final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
-      final cubit = BookingLookupCubit(
+      final bloc = BookingLookupBloc(
         bookingPort: adapter,
         refreshInterval: const Duration(minutes: 5),
-      );
-
-      await cubit.startSession().timeout(const Duration(seconds: 2));
+      )..add(const BookingLookupSessionStarted());
       await firstStreamOpened.future.timeout(const Duration(seconds: 2));
-      final firstSession = cubit.state.session;
+      final firstSession = bloc.state.session;
       expect(firstSession?.sessionId, 'CHK-0001-ABCDEF');
 
-      await cubit.startSession().timeout(const Duration(seconds: 2));
+      bloc.add(const BookingLookupSessionStarted());
       await firstStreamCancelled.future.timeout(const Duration(seconds: 2));
-      final refreshedSession = cubit.state.session;
+      if (bloc.state.session?.sessionId != 'CHK-0002-ABCDEF') {
+        await bloc.stream
+            .firstWhere((s) => s.session?.sessionId == 'CHK-0002-ABCDEF')
+            .timeout(const Duration(seconds: 2));
+      }
+      final refreshedSession = bloc.state.session;
       expect(refreshedSession?.sessionId, 'CHK-0002-ABCDEF');
       expect(refreshedSession?.qrPayload, isNot(firstSession?.qrPayload));
 
-      await cubit.close().timeout(const Duration(seconds: 2));
+      await bloc.close().timeout(const Duration(seconds: 2));
     });
   });
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -12,8 +10,7 @@ import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/smooth_step_switcher.dart';
 import 'package:pos/domain/entities/booking.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_cubit.dart';
-import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_state.dart';
+import 'package:pos/features/pos_register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/pos_register/presentation/widgets/booking_lookup_result_panel.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -39,12 +36,10 @@ class BookingLookupModal extends StatefulWidget {
   }) {
     return ModalSheet.present<void>(
       context: context,
-      builder: (dialogContext) => BlocProvider<BookingLookupCubit>(
-        create: (_) {
-          final cubit = BookingLookupCubit(bookingPort: bookingPort, terminalId: terminalId);
-          unawaited(cubit.startSession());
-          return cubit;
-        },
+      builder: (dialogContext) => BlocProvider<BookingLookupBloc>(
+        create: (_) =>
+            BookingLookupBloc(bookingPort: bookingPort, terminalId: terminalId)
+              ..add(const BookingLookupSessionStarted()),
         child: Center(
           child: BookingLookupModal(
             onProceedToPayment: (booking) {
@@ -78,12 +73,12 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
       return;
     }
     _codeController.text = trimmed;
-    unawaited(context.read<BookingLookupCubit>().lookupCode(trimmed));
+    context.read<BookingLookupBloc>().add(BookingLookupCodeSubmitted(trimmed));
   }
 
   void _resetSearch() {
     _codeController.clear();
-    unawaited(context.read<BookingLookupCubit>().reset());
+    context.read<BookingLookupBloc>().add(const BookingLookupResetRequested());
   }
 
   @override
@@ -92,7 +87,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
       maxWidth: 500,
       title: 'Booking Pass',
       onClose: widget.onClose,
-      child: BlocConsumer<BookingLookupCubit, BookingLookupState>(
+      child: BlocConsumer<BookingLookupBloc, BookingLookupState>(
         listenWhen: (previous, current) =>
             previous.phase != current.phase && current.phase == BookingLookupPhase.checkedIn,
         listener: (context, state) {
@@ -176,8 +171,9 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                   booking: booking,
                   state: state,
                   onProceedToPayment: () => widget.onProceedToPayment(booking),
-                  onConfirmFreeCheckIn: () =>
-                      unawaited(context.read<BookingLookupCubit>().confirmFreeCheckIn()),
+                  onConfirmFreeCheckIn: () => context.read<BookingLookupBloc>().add(
+                    const BookingLookupFreeCheckInConfirmed(),
+                  ),
                   onScanAnother: _resetSearch,
                   onDone: widget.onClose ?? () => Navigator.of(context).maybePop(),
                 )
@@ -218,7 +214,9 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                         leadingIcon: LucideIcons.refreshCw,
                         onPressed: state.isCreatingSession
                             ? null
-                            : () => unawaited(context.read<BookingLookupCubit>().startSession()),
+                            : () => context.read<BookingLookupBloc>().add(
+                                const BookingLookupSessionStarted(),
+                              ),
                       ),
                     ),
                     const SizedBox(width: Spacing.sm),

@@ -21,8 +21,8 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -133,23 +133,23 @@ void main() {
       final wal = _NoopWal();
       final clock = _FakeClock();
       final session = SessionContext(walRepository: wal);
-      final lockout = PinLockoutCubit(
+      final lockout = PinLockoutBloc(
         dualClock: clock,
         walRepository: wal,
         terminalId: 'POS-01',
         overrideSigningSecret: 'secret-v1',
         autoStartTicker: false,
       );
-      final lockCubit = TerminalLockCubit(
+      final lockBloc = TerminalLockBloc(
         initialShift: lockedShift,
         operators: <Operator>[cashier],
         walRepository: wal,
         sessionContext: session,
-        lockoutCubit: lockout,
+        lockoutBloc: lockout,
         clock: clock,
       );
       addTearDown(() async {
-        await lockCubit.close();
+        await lockBloc.close();
         await lockout.close();
         session.dispose();
       });
@@ -159,8 +159,8 @@ void main() {
           theme: PosTheme.light,
           home: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[
-              BlocProvider<PinLockoutCubit>.value(value: lockout),
-              BlocProvider<TerminalLockCubit>.value(value: lockCubit),
+              BlocProvider<PinLockoutBloc>.value(value: lockout),
+              BlocProvider<TerminalLockBloc>.value(value: lockBloc),
             ],
             child: Scaffold(
               body: Center(

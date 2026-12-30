@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -11,8 +9,7 @@ import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/core/ui/primitives/surface_card.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 class AppBootstrapScreen extends StatelessWidget {
@@ -27,13 +24,13 @@ class AppBootstrapScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AppBootstrapCubit, AppBootstrapState>(
+    return BlocConsumer<AppBootstrapBloc, AppBootstrapState>(
       listenWhen: (previous, current) => !previous.isReady && current.isReady,
       listener: (context, state) {
         onBootstrapReady();
       },
       builder: (context, state) {
-        final cubit = context.read<AppBootstrapCubit>();
+        final bloc = context.read<AppBootstrapBloc>();
         final progressValue = state.totalSteps <= 0
             ? 0.0
             : (state.completedSteps / state.totalSteps).clamp(0.0, 1.0);
@@ -130,14 +127,14 @@ class AppBootstrapScreen extends StatelessWidget {
                         PrimaryButton(
                           key: const ValueKey<String>('bootstrap-retry-button'),
                           label: 'Retry Sync',
-                          onPressed: () => unawaited(cubit.startBootstrap()),
+                          onPressed: () => bloc.add(const AppBootstrapStarted()),
                         ),
                         const SizedBox(height: Spacing.sm),
                         SecondaryButton(
                           key: const ValueKey<String>('bootstrap-continue-offline-button'),
                           label: 'Continue Offline',
                           isExpanded: true,
-                          onPressed: cubit.continueOffline,
+                          onPressed: () => bloc.add(const AppBootstrapOfflineContinued()),
                         ),
                       ],
                     ],

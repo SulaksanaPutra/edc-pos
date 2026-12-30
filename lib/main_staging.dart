@@ -12,9 +12,10 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
+import 'package:pos/features/chaos_console/presentation/bloc/staging_chaos_cockpit_bloc.dart';
 import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
@@ -44,105 +45,67 @@ Future<void> main() async {
       router: router,
       environmentLabel: 'STAGING',
       chaosEnabled: kEnableChaos,
-      bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapCubit>(
-        create: (_) {
-          final cubit = AppBootstrapCubit(masterDataSync: masterDataSync);
-          unawaited(cubit.startBootstrap());
-          return cubit;
-        },
+      bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapBloc>(
+        create: (_) =>
+            AppBootstrapBloc(masterDataSync: masterDataSync)..add(const AppBootstrapStarted()),
         child: AppBootstrapScreen(environmentLabel: 'STAGING', onBootstrapReady: onReady),
       ),
     ),
   );
 }
 
-class _StagingChaosRouteHost extends StatefulWidget {
+class _StagingChaosRouteHost extends StatelessWidget {
   const _StagingChaosRouteHost({required this.faultRegistry, required this.masterDataSync});
 
   final FaultInjectionRegistry faultRegistry;
   final MasterDataSyncPort masterDataSync;
 
   @override
-  State<_StagingChaosRouteHost> createState() => _StagingChaosRouteHostState();
-}
-
-class _StagingChaosRouteHostState extends State<_StagingChaosRouteHost> {
-  final List<String> _logs = <String>['[STAGING] Chaos Cockpit ready.'];
-
-  static const Map<String, ChaosFaultId> _faultMap = <String, ChaosFaultId>{
-    'Charge Timeout': ChaosFaultId.chargeTimeoutUnknownOutcome,
-    'Duplicate Retry Race': ChaosFaultId.duplicateRetry,
-    'Out-of-Order PENDING after PAID': ChaosFaultId.outOfOrderPendingAfterPaid,
-    'Late QRIS Webhook (+15s)': ChaosFaultId.delayedQrisWebhookPostExpiry,
-    'Early Chip Pull': ChaosFaultId.earlyChipPull,
-    'Multi-Card NFC Clash': ChaosFaultId.multiCardNfcClash,
-    'Jam Printer Post-Approval': ChaosFaultId.jamPrinterPostApproval,
-    'Kill App Before EDC Ack': ChaosFaultId.killAppBeforeEdcAck,
-    'Concurrent Wallet Spend Race': ChaosFaultId.concurrentWalletSpendRace,
-    'Split-Tender Leg 2 Decline': ChaosFaultId.splitTenderLeg2Decline,
-    'EOD Batch Mismatch': ChaosFaultId.eodBatchCountMismatch,
-    'Clock Skew +2h': ChaosFaultId.skewDeviceClock,
-    'Rooted / SIM Swap Signal': ChaosFaultId.rootedDeviceSimSwap,
-    'Mid-Flight KYC Freeze': ChaosFaultId.midFlightKycFreeze,
-    'Forced App Update Mid-Payment': ChaosFaultId.forcedAppUpdateMidPayment,
-  };
-
-  Set<String> get _armedLabels => _faultMap.entries
-      .where((entry) => widget.faultRegistry.isArmed(entry.value))
-      .map((entry) => entry.key)
-      .toSet();
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: PosColors.surface,
-      body: SafeArea(
-        child: StagingChaosCockpit(
-          armedFaults: _armedLabels,
-          fsmLogLines: _logs,
-          onBackToRegister: () => context.go(Routes.register),
-          onToggleFault: (faultName, {required bool armed}) {
-            final faultId = _faultMap[faultName];
-            if (faultId == null) {
-              return;
-            }
-            setState(() {
-              widget.faultRegistry.setArmed(faultId, enabled: armed);
-              _logs.add('${armed ? 'ARMED' : 'DISARMED'}: ${faultId.code}');
-            });
-          },
-          onClearAllFaults: () {
-            setState(() {
-              widget.faultRegistry.reset();
-              _logs.add('Cleared all faults.');
-            });
-          },
-          onResetSandboxDb: () {
-            setState(() {
-              widget.faultRegistry.reset();
-              _logs.add('Cleared all faults. Starting SQLite hard repopulate...');
-            });
-            unawaited(
-              SqliteReprovisionProgressDialog.runWithProgress(
-                context: context,
-                masterDataSync: widget.masterDataSync,
-                title: 'Repopulating Sandbox SQLite',
-                action: widget.masterDataSync.hardRepopulateDatabase,
-              ).then((result) {
-                if (!mounted) {
-                  return;
-                }
-                setState(() {
-                  _logs.add(
-                    result.succeeded
-                        ? 'SQLite hard repopulated (${result.catalogItemCount} items, ${result.operatorCount} operators).'
-                        : 'Hard repopulate skipped: ${result.errorMessage ?? 'offline'}',
+    return BlocProvider<StagingChaosCockpitBloc>(
+      create: (_) => StagingChaosCockpitBloc(faultRegistry: faultRegistry),
+      child: BlocBuilder<StagingChaosCockpitBloc, StagingChaosCockpitState>(
+        builder: (context, state) {
+          final bloc = context.read<StagingChaosCockpitBloc>();
+          return Scaffold(
+            backgroundColor: PosColors.surface,
+            body: SafeArea(
+              child: StagingChaosCockpit(
+                armedFaults: state.armedFaults,
+                fsmLogLines: state.logLines,
+                onBackToRegister: () => context.go(Routes.register),
+                onToggleFault: (faultName, {required bool armed}) {
+                  bloc.add(StagingChaosFaultToggled(faultName: faultName, armed: armed));
+                },
+                onClearAllFaults: () {
+                  bloc.add(const StagingChaosAllFaultsCleared());
+                },
+                onResetSandboxDb: () {
+                  bloc.add(const StagingChaosSandboxResetStarted());
+                  unawaited(
+                    SqliteReprovisionProgressDialog.runWithProgress(
+                      context: context,
+                      masterDataSync: masterDataSync,
+                      title: 'Repopulating Sandbox SQLite',
+                      action: masterDataSync.hardRepopulateDatabase,
+                    ).then((result) {
+                      if (bloc.isClosed) {
+                        return;
+                      }
+                      bloc.add(
+                        StagingChaosLogAppended(
+                          result.succeeded
+                              ? 'SQLite hard repopulated (${result.catalogItemCount} items, ${result.operatorCount} operators).'
+                              : 'Hard repopulate skipped: ${result.errorMessage ?? 'offline'}',
+                        ),
+                      );
+                    }),
                   );
-                });
-              }),
-            );
-          },
-        ),
+                },
+              ),
+            ),
+          );
+        },
       ),
     );
   }

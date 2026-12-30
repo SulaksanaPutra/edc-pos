@@ -20,7 +20,7 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -169,21 +169,22 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
 
         final clock = _TestClock();
-        final cubit = BootRecoveryCubit(
+        final bloc = BootRecoveryBloc(
           walRepository: _TestWal(),
           paymentGateway: _TestGateway(),
           dualClock: clock,
           terminalId: 'POS-TERM-07',
           autoStartTicker: false,
         );
-        addTearDown(cubit.close);
-        await cubit.scanBootWal();
+        addTearDown(bloc.close);
+        bloc.add(const BootRecoveryWalScanned());
+        await bloc.stream.firstWhere((state) => state.activeLeg != null);
 
         await tester.pumpWidget(
           MaterialApp(
             theme: PosTheme.light,
-            home: BlocProvider<BootRecoveryCubit>.value(
-              value: cubit,
+            home: BlocProvider<BootRecoveryBloc>.value(
+              value: bloc,
               child: Scaffold(
                 body: Center(
                   child: BootRecoveryModal(

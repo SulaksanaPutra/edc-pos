@@ -9,36 +9,52 @@ import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_state.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
-class TerminalLockCubit extends Cubit<TerminalLockState> {
-  TerminalLockCubit({
+export 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_state.dart';
+
+class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
+  TerminalLockBloc({
     required ShiftSession initialShift,
     required List<Operator> operators,
     required WalRepositoryPort walRepository,
     required SessionContext sessionContext,
-    required PinLockoutCubit lockoutCubit,
+    required PinLockoutBloc lockoutBloc,
     required DualClock clock,
     PinHashVerifier? pinVerifier,
   }) : _operators = List<Operator>.unmodifiable(operators),
        _walRepository = walRepository,
        _sessionContext = sessionContext,
-       _lockoutCubit = lockoutCubit,
+       _lockoutBloc = lockoutBloc,
        _clock = clock,
        _pinVerifier = pinVerifier ?? defaultVerifyPinHash,
-       super(TerminalLockState(shift: initialShift));
+       super(TerminalLockState(shift: initialShift)) {
+    on<TerminalLockShiftRequested>(_onShiftRequested);
+    on<TerminalLockModeSelected>(_onModeSelected);
+    on<TerminalLockKeypadHidden>(_onKeypadHidden);
+    on<TerminalLockPinDigitPressed>(_onPinDigitPressed);
+    on<TerminalLockPinBackspacePressed>(_onPinBackspacePressed);
+    on<TerminalLockPinCleared>(_onPinCleared);
+    on<TerminalLockPinSubmitted>(_onPinSubmitted);
+  }
 
   final List<Operator> _operators;
   final WalRepositoryPort _walRepository;
   final SessionContext _sessionContext;
-  final PinLockoutCubit _lockoutCubit;
+  final PinLockoutBloc _lockoutBloc;
   final DualClock _clock;
   final PinHashVerifier _pinVerifier;
 
-  Future<void> lockShift() async {
+  Future<void> _onShiftRequested(
+    TerminalLockShiftRequested event,
+    Emitter<TerminalLockState> emit,
+  ) async {
     emit(state.copyWith(isBusy: true, clearErrorMessage: true));
     try {
       final lockedShift = state.shift.copyWith(status: ShiftStatus.locked);
@@ -70,39 +86,48 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
     }
   }
 
-  void setMode(TerminalLockMode mode) {
+  void _onModeSelected(TerminalLockModeSelected event, Emitter<TerminalLockState> emit) {
     if (state.isBusy) {
       return;
     }
-    if (state.mode == mode && state.isKeypadVisible) {
+    if (state.mode == event.mode && state.isKeypadVisible) {
       return;
     }
     emit(
-      state.copyWith(mode: mode, isKeypadVisible: true, enteredPin: '', clearErrorMessage: true),
+      state.copyWith(
+        mode: event.mode,
+        isKeypadVisible: true,
+        enteredPin: '',
+        clearErrorMessage: true,
+      ),
     );
   }
 
-  void hideKeypad() {
+  void _onKeypadHidden(TerminalLockKeypadHidden event, Emitter<TerminalLockState> emit) {
     if (state.isBusy || !state.isKeypadVisible) {
       return;
     }
     emit(state.copyWith(isKeypadVisible: false, enteredPin: '', clearErrorMessage: true));
   }
 
-  void appendDigit(String digit) {
+  void _onPinDigitPressed(TerminalLockPinDigitPressed event, Emitter<TerminalLockState> emit) {
     if (state.isBusy ||
-        _lockoutCubit.state.isKeypadLocked ||
+        _lockoutBloc.state.isKeypadLocked ||
         state.enteredPin.length >= TerminalLockState.requiredPinLength) {
       return;
     }
+    final digit = event.digit;
     if (digit.length != 1 || digit.codeUnitAt(0) < 48 || digit.codeUnitAt(0) > 57) {
       return;
     }
     emit(state.copyWith(enteredPin: '${state.enteredPin}$digit', clearErrorMessage: true));
   }
 
-  void backspace() {
-    if (state.isBusy || _lockoutCubit.state.isKeypadLocked || state.enteredPin.isEmpty) {
+  void _onPinBackspacePressed(
+    TerminalLockPinBackspacePressed event,
+    Emitter<TerminalLockState> emit,
+  ) {
+    if (state.isBusy || _lockoutBloc.state.isKeypadLocked || state.enteredPin.isEmpty) {
       return;
     }
     emit(
@@ -113,32 +138,36 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
     );
   }
 
-  void clearPin() {
-    if (state.isBusy || _lockoutCubit.state.isKeypadLocked) {
+  void _onPinCleared(TerminalLockPinCleared event, Emitter<TerminalLockState> emit) {
+    if (state.isBusy || _lockoutBloc.state.isKeypadLocked) {
       return;
     }
     emit(state.copyWith(enteredPin: '', clearErrorMessage: true));
   }
 
-  Future<bool> submitPin() async {
-    if (state.isBusy || _lockoutCubit.state.isKeypadLocked) {
-      return false;
+  Future<void> _onPinSubmitted(
+    TerminalLockPinSubmitted event,
+    Emitter<TerminalLockState> emit,
+  ) async {
+    if (state.isBusy || _lockoutBloc.state.isKeypadLocked) {
+      return;
     }
     if (!state.isPinComplete) {
       emit(state.copyWith(errorMessage: 'Enter a 6-digit passcode to unlock.'));
-      return false;
+      return;
     }
 
     emit(state.copyWith(isBusy: true, clearErrorMessage: true));
     final pin = state.enteredPin;
 
     if (state.mode == TerminalLockMode.ownerUnlock) {
-      return _handleOwnerUnlock(pin);
+      await _handleOwnerUnlock(pin, emit);
+      return;
     }
-    return _handleSupervisorTakeover(pin);
+    await _handleSupervisorTakeover(pin, emit);
   }
 
-  Future<bool> _handleOwnerUnlock(String pin) async {
+  Future<void> _handleOwnerUnlock(String pin, Emitter<TerminalLockState> emit) async {
     Operator? activeOwner;
     for (final op in _operators) {
       if (op.isActive && op.id == state.shift.activeOperatorId) {
@@ -148,9 +177,10 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
     }
 
     if (activeOwner == null || !_pinVerifier(activeOwner, pin)) {
-      _lockoutCubit.recordFailedAttempt();
+      final nextFailures = _lockoutBloc.state.consecutiveFailures + 1;
+      _lockoutBloc.add(const PinLockoutFailedAttemptRecorded());
       final msg =
-          _lockoutCubit.state.inlineWarning ??
+          PinLockoutPolicy.inlineWarningForFailures(nextFailures) ??
           'Invalid passcode for active shift owner. Try again or use Supervisor Takeover.';
       emit(
         state.copyWith(
@@ -160,16 +190,16 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
           shakeKey: state.shakeKey + 1,
         ),
       );
-      return false;
+      return;
     }
 
     try {
       final resumedShift = state.shift.copyWith(status: ShiftStatus.open);
       await _walRepository.saveShiftSession(resumedShift);
       if (isClosed) {
-        return false;
+        return;
       }
-      _lockoutCubit.recordSuccess();
+      _lockoutBloc.add(const PinLockoutSuccessRecorded());
       _sessionContext
         ..setActiveShift(resumedShift)
         ..setActiveOperator(activeOwner);
@@ -184,10 +214,9 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
           clearErrorMessage: true,
         ),
       );
-      return true;
     } on Object {
       if (isClosed) {
-        return false;
+        return;
       }
       emit(
         state.copyWith(
@@ -196,11 +225,10 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
           errorMessage: 'Unable to resume shift right now. Please retry.',
         ),
       );
-      return false;
     }
   }
 
-  Future<bool> _handleSupervisorTakeover(String pin) async {
+  Future<void> _handleSupervisorTakeover(String pin, Emitter<TerminalLockState> emit) async {
     Operator? supervisor;
     Operator? nonSupervisorMatch;
     for (final op in _operators) {
@@ -217,10 +245,11 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
     }
 
     if (supervisor == null) {
-      _lockoutCubit.recordFailedAttempt();
+      final nextFailures = _lockoutBloc.state.consecutiveFailures + 1;
+      _lockoutBloc.add(const PinLockoutFailedAttemptRecorded());
       final msg = nonSupervisorMatch != null
           ? 'Supervisor role required for shift takeover.'
-          : (_lockoutCubit.state.inlineWarning ?? 'Invalid supervisor PIN.');
+          : (PinLockoutPolicy.inlineWarningForFailures(nextFailures) ?? 'Invalid supervisor PIN.');
       emit(
         state.copyWith(
           isBusy: false,
@@ -229,7 +258,7 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
           shakeKey: state.shakeKey + 1,
         ),
       );
-      return false;
+      return;
     }
 
     try {
@@ -254,9 +283,9 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
       await _walRepository.saveShiftSession(updatedShift);
       await _walRepository.saveExceptionEvent(auditEvent);
       if (isClosed) {
-        return false;
+        return;
       }
-      _lockoutCubit.recordSuccess();
+      _lockoutBloc.add(const PinLockoutSuccessRecorded());
       _sessionContext
         ..setActiveShift(updatedShift)
         ..setActiveOperator(supervisor);
@@ -271,10 +300,9 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
           clearErrorMessage: true,
         ),
       );
-      return true;
     } on Object {
       if (isClosed) {
-        return false;
+        return;
       }
       emit(
         state.copyWith(
@@ -283,7 +311,6 @@ class TerminalLockCubit extends Cubit<TerminalLockState> {
           errorMessage: 'Unable to complete supervisor takeover. Please retry.',
         ),
       );
-      return false;
     }
   }
 }

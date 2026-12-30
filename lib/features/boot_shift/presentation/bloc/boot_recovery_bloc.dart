@@ -10,14 +10,17 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
-class BootRecoveryCubit extends Cubit<BootRecoveryState> {
-  BootRecoveryCubit({
+export 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_event.dart';
+export 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
+
+class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
+  BootRecoveryBloc({
     required WalRepositoryPort walRepository,
     required PaymentGatewayPort paymentGateway,
     required DualClock dualClock,
@@ -29,7 +32,12 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
        _dualClock = dualClock,
        _uuid = uuid,
        _autoStartTicker = autoStartTicker,
-       super(BootRecoveryState(terminalId: terminalId));
+       super(BootRecoveryState(terminalId: terminalId)) {
+    on<BootRecoveryWalScanned>(_onWalScanned);
+    on<BootRecoveryBypassTimerRefreshed>(_onBypassTimerRefreshed);
+    on<BootRecoveryLegReconciliationRequested>(_onLegReconciliationRequested);
+    on<BootRecoverySupervisorBypassConfirmed>(_onSupervisorBypassConfirmed);
+  }
 
   final WalRepositoryPort _walRepository;
   final PaymentGatewayPort _paymentGateway;
@@ -46,7 +54,7 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
         state == PaymentLegState.compensating;
   }
 
-  Future<void> scanBootWal() async {
+  Future<void> _onWalScanned(BootRecoveryWalScanned event, Emitter<BootRecoveryState> emit) async {
     emit(
       state.copyWith(
         phase: BootRecoveryPhase.scanning,
@@ -86,27 +94,37 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
     );
   }
 
-  void refreshBypassTimer() {
-    final startedMs = _startedAtMonotonicMs;
-    if (startedMs == null || isClosed) {
-      return;
-    }
-    final elapsed = _dualClock.monotonicMs - startedMs;
-    final clamped = elapsed < 0 ? 0 : elapsed;
-    if (clamped != state.elapsedMonotonicMs) {
-      emit(state.copyWith(elapsedMonotonicMs: clamped));
+  void _onBypassTimerRefreshed(
+    BootRecoveryBypassTimerRefreshed event,
+    Emitter<BootRecoveryState> emit,
+  ) {
+    final refreshed = _currentElapsedMonotonicMs();
+    if (refreshed != null && refreshed != state.elapsedMonotonicMs) {
+      emit(state.copyWith(elapsedMonotonicMs: refreshed));
     }
   }
 
-  Future<void> reconcileActiveLeg() async {
+  int? _currentElapsedMonotonicMs() {
+    final startedMs = _startedAtMonotonicMs;
+    if (startedMs == null) {
+      return null;
+    }
+    final elapsed = _dualClock.monotonicMs - startedMs;
+    return elapsed < 0 ? 0 : elapsed;
+  }
+
+  Future<void> _onLegReconciliationRequested(
+    BootRecoveryLegReconciliationRequested event,
+    Emitter<BootRecoveryState> emit,
+  ) async {
     final leg = state.activeLeg;
     if (leg == null) {
       return;
     }
-    refreshBypassTimer();
     emit(
       state.copyWith(
         phase: BootRecoveryPhase.inquiring,
+        elapsedMonotonicMs: _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs,
         statusMessage: 'Querying gateway status with persisted idempotency key.',
         clearErrorMessage: true,
       ),
@@ -119,7 +137,7 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
       if (isClosed) {
         return;
       }
-      refreshBypassTimer();
+      final elapsed = _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs;
       final nextState = result.state;
       final isCommitReady =
           nextState == PaymentLegState.paid ||
@@ -130,6 +148,7 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
         emit(
           state.copyWith(
             phase: BootRecoveryPhase.inquiryFailed,
+            elapsedMonotonicMs: elapsed,
             statusMessage: 'Payment is still pending remote settlement.',
             errorMessage:
                 'Remote status remains ${nextState.wireValue}. Retry inquiry or wait for bypass.',
@@ -141,6 +160,7 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
         emit(
           state.copyWith(
             phase: BootRecoveryPhase.inquiryFailed,
+            elapsedMonotonicMs: elapsed,
             statusMessage: 'Stale gateway status response ignored.',
             errorMessage:
                 'Gateway event sequence ${result.serverEventSeq} is not newer than local sequence ${leg.serverEventSeq}.',
@@ -172,6 +192,7 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
             phase: BootRecoveryPhase.resolved,
             unresolvedLegs: const <PaymentLeg>[],
             resolvedCount: nextResolvedCount,
+            elapsedMonotonicMs: elapsed,
             statusMessage: 'Payment reconciled as ${nextState.wireValue} in local WAL.',
             clearErrorMessage: true,
           ),
@@ -182,6 +203,7 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
             phase: BootRecoveryPhase.unresolved,
             unresolvedLegs: List<PaymentLeg>.unmodifiable(remaining),
             resolvedCount: nextResolvedCount,
+            elapsedMonotonicMs: elapsed,
             statusMessage:
                 'Leg reconciled as ${nextState.wireValue}. ${remaining.length} remaining.',
             clearErrorMessage: true,
@@ -192,10 +214,10 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
       if (isClosed) {
         return;
       }
-      refreshBypassTimer();
       emit(
         state.copyWith(
           phase: BootRecoveryPhase.inquiryFailed,
+          elapsedMonotonicMs: _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs,
           statusMessage: 'Unable to reach payment gateway for status inquiry.',
           errorMessage:
               'Gateway inquiry failed. Retry or use Supervisor Exception Bypass after 15s.',
@@ -204,20 +226,30 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
     }
   }
 
-  Future<bool> confirmSupervisorBypass(SupervisorElevationResult elevation) async {
-    refreshBypassTimer();
-    if (!state.canBypass) {
-      return false;
+  Future<void> _onSupervisorBypassConfirmed(
+    BootRecoverySupervisorBypassConfirmed event,
+    Emitter<BootRecoveryState> emit,
+  ) async {
+    final elapsed = _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs;
+    final currentState = elapsed == state.elapsedMonotonicMs
+        ? state
+        : state.copyWith(elapsedMonotonicMs: elapsed);
+    if (elapsed != state.elapsedMonotonicMs) {
+      emit(currentState);
     }
+    if (!currentState.canBypass) {
+      return;
+    }
+    final elevation = event.elevation;
     if (elevation.reasonCode != StructuredReasonCode.bootRecoveryDeferred) {
-      return false;
+      return;
     }
-    final leg = state.activeLeg;
+    final leg = currentState.activeLeg;
     if (leg == null) {
-      return false;
+      return;
     }
     final eventId = _uuid.v7();
-    final event = ExceptionEvent(
+    final exceptionEvent = ExceptionEvent(
       id: eventId,
       type: ExceptionType.stuckCompensation,
       orderId: leg.orderId,
@@ -229,9 +261,9 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
       resolvedBySupervisorId: elevation.supervisorId,
       createdAtServerMs: _dualClock.serverSyncedMs,
     );
-    await _walRepository.saveExceptionEvent(event);
+    await _walRepository.saveExceptionEvent(exceptionEvent);
     if (isClosed) {
-      return false;
+      return;
     }
     _stopTicker();
     emit(
@@ -242,7 +274,6 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
         clearErrorMessage: true,
       ),
     );
-    return true;
   }
 
   void _startTickerIfEnabled() {
@@ -251,7 +282,9 @@ class BootRecoveryCubit extends Cubit<BootRecoveryState> {
     }
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      refreshBypassTimer();
+      if (!isClosed) {
+        add(const BootRecoveryBypassTimerRefreshed());
+      }
     });
   }
 

@@ -1,0 +1,40 @@
+import 'package:equatable/equatable.dart';
+import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
+
+sealed class SupervisorConsoleEvent extends Equatable {
+  const SupervisorConsoleEvent();
+
+  @override
+  List<Object?> get props => const <Object?>[];
+}
+
+final class SupervisorConsoleExceptionsLoadRequested extends SupervisorConsoleEvent {
+  const SupervisorConsoleExceptionsLoadRequested();
+}
+
+final class SupervisorConsoleTabSelected extends SupervisorConsoleEvent {
+  const SupervisorConsoleTabSelected(this.tab);
+
+  final SupervisorTab tab;
+
+  @override
+  List<Object?> get props => <Object?>[tab];
+}
+
+final class SupervisorConsoleHistoryQueryChanged extends SupervisorConsoleEvent {
+  const SupervisorConsoleHistoryQueryChanged(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => <Object?>[query];
+}
+
+final class SupervisorConsoleHistoryStatusSelected extends SupervisorConsoleEvent {
+  const SupervisorConsoleHistoryStatusSelected(this.status);
+
+  final String status;
+
+  @override
+  List<Object?> get props => <Object?>[status];
+}

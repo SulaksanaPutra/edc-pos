@@ -11,8 +11,7 @@ import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_cubit.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 
 class BootRecoveryModal extends StatelessWidget {
@@ -27,7 +26,7 @@ class BootRecoveryModal extends StatelessWidget {
 
   static Future<void> show({
     required BuildContext context,
-    required BootRecoveryCubit cubit,
+    required BootRecoveryBloc bloc,
     required VoidCallback onAcknowledgeAndContinue,
     required Future<SupervisorElevationResult?> Function(BuildContext context)
     onRequestSupervisorBypass,
@@ -35,8 +34,8 @@ class BootRecoveryModal extends StatelessWidget {
     return ModalSheet.present<void>(
       context: context,
       isBlocking: true,
-      builder: (_) => BlocProvider<BootRecoveryCubit>.value(
-        value: cubit,
+      builder: (_) => BlocProvider<BootRecoveryBloc>.value(
+        value: bloc,
         child: BootRecoveryModal(
           onAcknowledgeAndContinue: onAcknowledgeAndContinue,
           onRequestSupervisorBypass: onRequestSupervisorBypass,
@@ -47,9 +46,9 @@ class BootRecoveryModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<BootRecoveryCubit, BootRecoveryState>(
+    return BlocBuilder<BootRecoveryBloc, BootRecoveryState>(
       builder: (context, state) {
-        final cubit = context.read<BootRecoveryCubit>();
+        final bloc = context.read<BootRecoveryBloc>();
         final leg = state.activeLeg;
         final isInquiring = state.phase == BootRecoveryPhase.inquiring;
 
@@ -127,7 +126,9 @@ class BootRecoveryModal extends StatelessWidget {
                   isExpanded: true,
                   isLoading: isInquiring,
                   isEnabled: !isInquiring && leg != null,
-                  onPressed: isInquiring ? null : cubit.reconcileActiveLeg,
+                  onPressed: isInquiring
+                      ? null
+                      : () => bloc.add(const BootRecoveryLegReconciliationRequested()),
                 ),
                 const SizedBox(height: Spacing.sm),
               ],
@@ -150,7 +151,7 @@ class BootRecoveryModal extends StatelessWidget {
                     ? () async {
                         final result = await onRequestSupervisorBypass(context);
                         if (result != null && context.mounted) {
-                          await cubit.confirmSupervisorBypass(result);
+                          bloc.add(BootRecoverySupervisorBypassConfirmed(result));
                         }
                       }
                     : null,

@@ -9,7 +9,7 @@ import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_cubit.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
@@ -32,12 +32,9 @@ Future<void> main() async {
       router: router,
       environmentLabel: 'PRODUCTION',
       chaosEnabled: false,
-      bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapCubit>(
-        create: (_) {
-          final cubit = AppBootstrapCubit(masterDataSync: masterDataSync);
-          unawaited(cubit.startBootstrap());
-          return cubit;
-        },
+      bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapBloc>(
+        create: (_) =>
+            AppBootstrapBloc(masterDataSync: masterDataSync)..add(const AppBootstrapStarted()),
         child: AppBootstrapScreen(environmentLabel: 'PRODUCTION', onBootstrapReady: onReady),
       ),
     ),

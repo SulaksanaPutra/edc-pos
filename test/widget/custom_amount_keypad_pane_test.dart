@@ -8,7 +8,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
-import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_cubit.dart';
+import 'package:pos/features/pos_register/presentation/bloc/custom_amount_keypad_bloc.dart';
 import 'package:pos/features/pos_register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
@@ -52,38 +52,42 @@ final class _FakeHeldRepo implements HeldOrderRepositoryPort {
 
 void main() {
   test(
-    'CustomAmountKeypadCubit enforces leading zero guard, 9-digit cap, and additive presets',
+    'CustomAmountKeypadBloc enforces leading zero guard, 9-digit cap, and additive presets',
     () async {
-      final cubit = CustomAmountKeypadCubit()
-        ..appendDigit('0')
-        ..appendDigit('000');
-      expect(cubit.state.amountMinor, 0);
+      final bloc = CustomAmountKeypadBloc()
+        ..add(const CustomAmountDigitAppended('0'))
+        ..add(const CustomAmountDigitAppended('000'));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.amountMinor, 0);
 
-      cubit
-        ..appendDigit('1')
-        ..appendDigit('5')
-        ..appendDigit('000');
-      expect(cubit.state.amountMinor, 15000);
+      bloc
+        ..add(const CustomAmountDigitAppended('1'))
+        ..add(const CustomAmountDigitAppended('5'))
+        ..add(const CustomAmountDigitAppended('000'));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.amountMinor, 15000);
 
-      cubit.addPreset(10000);
-      expect(cubit.state.amountMinor, 25000);
+      bloc.add(const CustomAmountPresetAdded(10000));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.amountMinor, 25000);
 
-      cubit
-        ..clear()
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9')
-        ..appendDigit('9');
-      expect(cubit.state.amountMinor, 999999999);
-      expect(cubit.state.isAtCap, isTrue);
+      bloc
+        ..add(const CustomAmountCleared())
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'))
+        ..add(const CustomAmountDigitAppended('9'));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.amountMinor, 999999999);
+      expect(bloc.state.isAtCap, isTrue);
 
-      await cubit.close();
+      await bloc.close();
     },
   );
 
@@ -103,10 +107,10 @@ void main() {
           shiftId: 'shift-1',
           operatorId: 'op-1',
         );
-        final keypadCubit = CustomAmountKeypadCubit();
+        final keypadBloc = CustomAmountKeypadBloc();
         addTearDown(() async {
           await cartBloc.close();
-          await keypadCubit.close();
+          await keypadBloc.close();
           await heldRepo.dispose();
         });
 
@@ -115,8 +119,8 @@ void main() {
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,
-              child: BlocProvider<CustomAmountKeypadCubit>.value(
-                value: keypadCubit,
+              child: BlocProvider<CustomAmountKeypadBloc>.value(
+                value: keypadBloc,
                 child: const Scaffold(body: CustomAmountKeypadPane()),
               ),
             ),
@@ -148,7 +152,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(preset25000);
         await tester.pumpAndSettle();
-        expect(keypadCubit.state.amountMinor, 25000);
+        expect(keypadBloc.state.amountMinor, 25000);
 
         await tester.tap(find.byKey(const ValueKey<String>('custom-keypad-add-btn')));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
@@ -156,7 +160,7 @@ void main() {
         expect(cartBloc.state.items.single.unitPriceMinor, 25000);
         expect(cartBloc.state.items.single.name, 'This Is Custom Order');
         expect(cartBloc.state.items.single.customNote, isNull);
-        expect(keypadCubit.state.amountMinor, 0);
+        expect(keypadBloc.state.amountMinor, 0);
 
         final semantics = tester.ensureSemantics();
         try {

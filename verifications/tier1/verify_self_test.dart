@@ -851,6 +851,33 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name:
+          'ARCH-10 rejects Cubit, mutable application controller, staging setState, and Bloc-less route host setState',
+      verifier: 'verifications/tier1/arch/verify_bloc_only_state_management.dart',
+      files: {
+        'lib/features/pos_register/presentation/bloc/sample_cubit.dart':
+            'class SampleCubit extends Cubit<int> {}',
+        'lib/features/chaos_console/application/sample_controller.dart':
+            'class SampleController {}',
+        'lib/main_staging.dart': 'class _StagingState { void f() { setState(() {}); } }',
+        'lib/core/routing/app_route_hosts.dart':
+            'class _ReceiptRouteHostState { void f() { setState(() {}); } }',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-10 allows Bloc and route hosts backed by a Bloc',
+      verifier: 'verifications/tier1/arch/verify_bloc_only_state_management.dart',
+      files: {
+        'lib/features/pos_register/presentation/bloc/sample_bloc.dart':
+            'class SampleBloc extends Bloc<Object, int> {}',
+        'lib/core/routing/app_route_hosts.dart':
+            'class _ReceiptRouteHostState { final b = SampleBloc(); void f() { setState(() {}); } }',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }
