@@ -224,6 +224,10 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   `showGeneralDialog` and `showModalBottomSheet` strictly to
   `lib/core/ui/overlays/` and enforces a single `showGeneralDialog` path per
   overlay class (`.show()` delegates to `.present()`).
+- **UI-24** (`verifications/tier1/ui/verify_responsive_breakpoint_helper.dart`):
+  Bans inline `Spacing.tabletBreakpoint` comparisons outside
+  `responsive_scaffold.dart` so all responsive checks use
+  `ResponsiveScaffold.isTabletWidth(...)`.
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.

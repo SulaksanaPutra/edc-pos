@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/search_field.dart';
@@ -58,7 +59,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final catalogBloc = context.read<CatalogBloc>();
 
     return Column(

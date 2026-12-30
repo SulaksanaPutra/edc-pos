@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/filter_chip.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
@@ -91,7 +92,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint;
+        final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
 
         return Center(
           child: ConstrainedBox(

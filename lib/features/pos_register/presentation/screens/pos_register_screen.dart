@@ -130,7 +130,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final cartBloc = context.read<CartBloc>();
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final policy = RegisterModePolicy.fromAccessMode(widget.accessMode);
 
     final topBar = widget.accessMode.isSelfCheckout

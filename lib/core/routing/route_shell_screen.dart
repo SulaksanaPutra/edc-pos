@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/routing/single_flight_nav_guard.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 
 class RouteShellScreen extends StatelessWidget {
   const RouteShellScreen({
@@ -50,7 +51,7 @@ class RouteShellScreen extends StatelessWidget {
           body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final isTablet = constraints.maxWidth >= Spacing.tabletBreakpoint;
+                final isTablet = ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
                 final horizontalPadding = isTablet ? Spacing.pageMargin : Spacing.pageMarginMobile;
                 return SingleChildScrollView(
                   padding: EdgeInsets.symmetric(

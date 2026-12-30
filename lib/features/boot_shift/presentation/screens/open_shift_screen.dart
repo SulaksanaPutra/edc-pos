@@ -75,7 +75,7 @@ class OpenShiftScreen extends StatelessWidget {
       },
       builder: (context, state) {
         final bloc = context.read<OpenShiftBloc>();
-        final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+        final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
 
         final systemLabel = state.preFlight.isAttestationFatal
             ? 'Integrity Alert'

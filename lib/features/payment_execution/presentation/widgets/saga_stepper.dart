@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
@@ -52,7 +53,7 @@ class SagaStepper extends StatelessWidget {
     if (legs.isEmpty) {
       return const SizedBox.shrink();
     }
-    final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+    final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
 
     Widget buildCapsule(int index) {
       final leg = legs[index];

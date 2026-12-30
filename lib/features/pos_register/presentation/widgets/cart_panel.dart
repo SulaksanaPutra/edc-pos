@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/focus_scoped_keyboard_padding.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
@@ -44,7 +45,7 @@ class CartPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact = MediaQuery.sizeOf(context).width < Spacing.tabletBreakpoint;
+    final isCompact = !ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
     final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
 
     return BlocBuilder<CartBloc, CartState>(

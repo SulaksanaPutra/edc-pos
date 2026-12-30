@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/segmented_control.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
@@ -288,7 +289,7 @@ class TopStatusBar extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < Spacing.tabletBreakpoint;
+        final isCompact = !ResponsiveScaffold.isTabletWidth(constraints.maxWidth);
         final horizontalPadding = isCompact ? Spacing.pageMarginMobile : Spacing.pageMargin;
 
         final content = switch (variant) {

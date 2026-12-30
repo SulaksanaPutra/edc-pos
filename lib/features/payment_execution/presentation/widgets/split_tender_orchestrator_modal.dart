@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/layout/responsive_scaffold.dart';
 import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/callout_banner.dart';
 import 'package:pos/core/ui/primitives/currency_text.dart';
@@ -57,7 +58,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               !(state.railAvailability[TenderType.edcCard]?.isAvailable ?? true),
         );
         final canLockSplit = state.legs.length >= 2 && state.canLock;
-        final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
+        final isTablet = ResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
 
         final totalsSummary = InsetContainer(
           hasBorder: true,

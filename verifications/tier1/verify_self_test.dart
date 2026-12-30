@@ -1713,6 +1713,25 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'UI-24 rejects inline Spacing.tabletBreakpoint comparisons',
+      verifier: 'verifications/tier1/ui/verify_responsive_breakpoint_helper.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'bool b(double w) => w >= Spacing.tabletBreakpoint;\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-24 allows ResponsiveScaffold.isTabletWidth',
+      verifier: 'verifications/tier1/ui/verify_responsive_breakpoint_helper.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/a.dart':
+            'bool b(double w) => ResponsiveScaffold.isTabletWidth(w);\n',
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }
