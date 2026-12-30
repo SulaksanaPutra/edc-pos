@@ -2,22 +2,26 @@
 set -euo pipefail
 
 # Captures POS UI screenshots across all routes, tabs, modals,
-# drawers, empty/error states, and simulated soft-keyboard-open states.
+# drawers, empty/error states, and simulated soft-keyboard-open states
+# for both landscape tablet (1180x820) and portrait Smart EDC (390x844).
 #
 # Usage:
-#   ./tool/screenshots.sh [--clean] [--filter <pattern>] [--help]
+#   ./tool/screenshots.sh [--clean] [--filter <pattern>] [--orientation <both|landscape|portrait>] [--help]
 #
 # Options:
-#   --clean             Remove existing screenshots/ directory before capturing.
-#   --filter <pattern>  Run only matching test group(s) (passed to --plain-name).
-#   -h, --help          Show this help message.
+#   --clean                     Remove existing screenshots/ directory before capturing.
+#   --filter <pattern>          Run only matching test group(s) (passed to --plain-name).
+#   --orientation <mode>        Target orientation: both (default), landscape, or portrait.
+#   -h, --help                  Show this help message.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEST_FILE="test/qa_screenshot_capture_test.dart"
 MANIFEST_FILE="tool/screenshot_manifest.txt"
 OUT_DIR="screenshots"
+PORTRAIT_OUT_DIR="screenshots/portrait"
 CLEAN=false
 FILTER=""
+ORIENTATION="both"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -33,8 +37,16 @@ while [[ $# -gt 0 ]]; do
       FILTER="$2"
       shift 2
       ;;
+    --orientation)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --orientation requires one of: both, landscape, portrait." >&2
+        exit 1
+      fi
+      ORIENTATION="$2"
+      shift 2
+      ;;
     -h|--help)
-      sed -n '3,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '3,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -43,6 +55,15 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+case "$ORIENTATION" in
+  both|landscape|portrait)
+    ;;
+  *)
+    echo "Error: Invalid --orientation '$ORIENTATION'. Expected: both, landscape, or portrait." >&2
+    exit 1
+    ;;
+esac
 
 cd "$ROOT_DIR"
 
@@ -75,47 +96,103 @@ fi
 
 mkdir -p "$OUT_DIR"
 
-ARGS=(test "$TEST_FILE" --reporter expanded)
-if [[ -n "$FILTER" ]]; then
-  ARGS+=(--plain-name "$FILTER")
+run_orientation() {
+  local mode="$1"
+  local target_dir="$2"
+  local args=(
+    test "$TEST_FILE"
+    --reporter expanded
+    "--dart-define=SCREENSHOT_ORIENTATION=$mode"
+    "--dart-define=SCREENSHOT_OUT_DIR=$target_dir"
+  )
+  if [[ -n "$FILTER" ]]; then
+    args+=(--plain-name "$FILTER")
+  fi
+
+  echo ""
+  echo "=== Capturing $mode -> $target_dir/ ==="
+  echo "Running: ${FLUTTER_CMD[*]} ${args[*]}"
+  set +e
+  "${FLUTTER_CMD[@]}" "${args[@]}"
+  local exit_code=$?
+  set -e
+  return "$exit_code"
+}
+
+print_inventory() {
+  local label="$1"
+  local base_dir="$2"
+  echo ""
+  echo "=== Screenshot Inventory: $label ($base_dir/) ==="
+  if [[ -d "$base_dir" ]]; then
+    local total=0
+    for dir in "$base_dir"/*/; do
+      [[ -d "$dir" ]] || continue
+      local dir_name
+      dir_name="$(basename "$dir")"
+      if [[ "$base_dir" == "$OUT_DIR" && "$dir_name" == "portrait" ]]; then
+        continue
+      fi
+      local count
+      count=$(find "$dir" -maxdepth 1 -type f -name '*.png' | wc -l | tr -d ' ')
+      total=$((total + count))
+      printf "  %-28s %3d PNGs\n" "${dir_name}/" "$count"
+    done
+    echo "  -----------------------------------"
+    printf "  %-28s %3d PNGs\n" "Total" "$total"
+  fi
+}
+
+verify_manifest() {
+  local label="$1"
+  local target_dir="$2"
+  local missing=0
+  local expected=0
+  while IFS= read -r rel_path || [[ -n "$rel_path" ]]; do
+    [[ -z "$rel_path" || "$rel_path" == \#* ]] && continue
+    expected=$((expected + 1))
+    local check_path="$rel_path"
+    if [[ "$target_dir" != "$OUT_DIR" ]]; then
+      check_path="${rel_path/#$OUT_DIR\//$target_dir/}"
+    fi
+    if [[ ! -s "$check_path" ]]; then
+      echo "ERROR: Missing or empty $label screenshot: $check_path" >&2
+      missing=$((missing + 1))
+    fi
+  done < "$MANIFEST_FILE"
+  echo "Manifest check ($label): $((expected - missing))/$expected PNGs verified from $MANIFEST_FILE."
+  if [[ "$missing" -gt 0 ]]; then
+    echo "FAILED: $missing $label screenshot(s) missing or empty." >&2
+    return 1
+  fi
+  return 0
+}
+
+FINAL_EXIT=0
+
+if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "landscape" ]]; then
+  run_orientation "landscape" "$OUT_DIR" || FINAL_EXIT=$?
 fi
 
-echo "Running: ${FLUTTER_CMD[*]} ${ARGS[*]}"
-set +e
-"${FLUTTER_CMD[@]}" "${ARGS[@]}"
-TEST_EXIT=$?
-set -e
+if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "portrait" ]]; then
+  run_orientation "portrait" "$PORTRAIT_OUT_DIR" || FINAL_EXIT=$?
+fi
 
-echo ""
-echo "=== Screenshot Inventory ($OUT_DIR/) ==="
-if [[ -d "$OUT_DIR" ]]; then
-  TOTAL=0
-  for dir in "$OUT_DIR"/*/; do
-    [[ -d "$dir" ]] || continue
-    count=$(find "$dir" -maxdepth 1 -type f -name '*.png' | wc -l | tr -d ' ')
-    TOTAL=$((TOTAL + count))
-    printf "  %-28s %3d PNGs\n" "$(basename "$dir")/" "$count"
-  done
-  echo "  -----------------------------------"
-  printf "  %-28s %3d PNGs\n" "Total" "$TOTAL"
+if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "landscape" ]]; then
+  print_inventory "landscape (1180x820)" "$OUT_DIR"
+fi
+
+if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "portrait" ]]; then
+  print_inventory "portrait (390x844)" "$PORTRAIT_OUT_DIR"
 fi
 
 if [[ -z "$FILTER" ]]; then
-  MISSING=0
-  EXPECTED=0
-  while IFS= read -r rel_path || [[ -n "$rel_path" ]]; do
-    [[ -z "$rel_path" || "$rel_path" == \#* ]] && continue
-    EXPECTED=$((EXPECTED + 1))
-    if [[ ! -s "$rel_path" ]]; then
-      echo "ERROR: Missing or empty screenshot: $rel_path" >&2
-      MISSING=$((MISSING + 1))
-    fi
-  done < "$MANIFEST_FILE"
-  echo "Manifest check: $((EXPECTED - MISSING))/$EXPECTED PNGs verified from $MANIFEST_FILE."
-  if [[ "$MISSING" -gt 0 ]]; then
-    echo "FAILED: $MISSING screenshot(s) missing or empty." >&2
-    exit 1
+  if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "landscape" ]]; then
+    verify_manifest "landscape" "$OUT_DIR" || exit 1
+  fi
+  if [[ "$ORIENTATION" == "both" || "$ORIENTATION" == "portrait" ]]; then
+    verify_manifest "portrait" "$PORTRAIT_OUT_DIR" || exit 1
   fi
 fi
 
-exit "$TEST_EXIT"
+exit "$FINAL_EXIT"

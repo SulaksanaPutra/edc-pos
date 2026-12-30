@@ -215,8 +215,18 @@ class _FakeHeldOrderRepo implements HeldOrderRepositoryPort {
   Future<void> dispose() => _ctrl.close();
 }
 
+const String _screenshotOrientation = String.fromEnvironment(
+  'SCREENSHOT_ORIENTATION',
+  defaultValue: 'landscape',
+);
+const String _screenshotOutDir = String.fromEnvironment(
+  'SCREENSHOT_OUT_DIR',
+  defaultValue: 'screenshots',
+);
+const bool _isPortrait = _screenshotOrientation == 'portrait';
 const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
+const Size _defaultSize = _isPortrait ? _mobileSize : _tabletSize;
 const double _keyboardHeight = 300;
 
 final List<String> _qaFindings = <String>[];
@@ -270,7 +280,10 @@ Future<void> _capture(
   String relativePath, {
   double keyboardHeight = 0,
 }) async {
-  final file = File(relativePath);
+  final resolvedPath = _screenshotOutDir == 'screenshots'
+      ? relativePath
+      : relativePath.replaceFirst('screenshots/', '$_screenshotOutDir/');
+  final file = File(resolvedPath);
   file.parent.createSync(recursive: true);
 
   final errors = <FlutterErrorDetails>[];
@@ -294,7 +307,7 @@ Future<void> _capture(
     final summary = details.exceptionAsString().split('\n').first;
     final isOverflow = summary.contains('overflowed') || summary.contains('RenderFlex');
     if (isOverflow) {
-      _qaFindings.add('[$relativePath] $summary');
+      _qaFindings.add('[$resolvedPath] $summary');
     } else {
       fatalErrors.add(details.exceptionAsString());
     }
@@ -310,7 +323,7 @@ Future<void> _capture(
 
   if (fatalErrors.isNotEmpty) {
     fail(
-      'Refusing to capture screenshot [$relativePath] due to FlutterError/ErrorWidget:\n'
+      'Refusing to capture screenshot [$resolvedPath] due to FlutterError/ErrorWidget:\n'
       '${fatalErrors.join('\n---\n')}',
     );
   }
@@ -323,9 +336,9 @@ Future<void> _capture(
     image.dispose();
   });
   _capturedFiles.add(
-    '$relativePath${keyboardHeight > 0 ? ' (soft keyboard open: ${keyboardHeight.toInt()}px)' : ''}',
+    '$resolvedPath${keyboardHeight > 0 ? ' (soft keyboard open: ${keyboardHeight.toInt()}px)' : ''}',
   );
-  stdout.writeln('CAPTURED: $relativePath');
+  stdout.writeln('CAPTURED: $resolvedPath');
 }
 
 Widget _wrapScreen({
@@ -628,7 +641,7 @@ void main() {
   });
 
   testWidgets('1. Bootstrap route captures', (tester) async {
-    _setViewport(tester, _tabletSize);
+    _setViewport(tester, _defaultSize);
     final sync = _MockMasterDataSync();
     final progressCtrl = StreamController<SyncProgressSnapshot>.broadcast();
     when(() => sync.progressStream).thenAnswer((_) => progressCtrl.stream);
@@ -681,7 +694,7 @@ void main() {
   testWidgets('2. Boot & Open Shift route captures (01A-01D, Lock, Elevation, Health, Scanner)', (
     tester,
   ) async {
-    _setViewport(tester, _tabletSize);
+    _setViewport(tester, _defaultSize);
 
     Future<OpenShiftBloc> makeOpenShiftBloc({required List<Operator> operators}) async {
       final wal = _MockWalRepository();
@@ -1439,20 +1452,20 @@ void main() {
       }
 
       final kDefault = GlobalKey();
-      await pumpRegister(kDefault, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
+      await pumpRegister(kDefault, size: _defaultSize, catalog: _seedCatalog, addCartItems: true);
       await _capture(tester, kDefault, 'screenshots/register/register_default.png');
 
       final kEmpty = GlobalKey();
       await pumpRegister(
         kEmpty,
-        size: _tabletSize,
+        size: _defaultSize,
         catalog: const <CatalogItem>[],
         addCartItems: false,
       );
       await _capture(tester, kEmpty, 'screenshots/register/register_empty.png');
 
       final kSearch = GlobalKey();
-      await pumpRegister(kSearch, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
+      await pumpRegister(kSearch, size: _defaultSize, catalog: _seedCatalog, addCartItems: true);
       final searchField = find.byType(TextField).first;
       await tester.tap(searchField);
       await tester.enterText(searchField, 'Latte');
@@ -1462,7 +1475,7 @@ void main() {
       final kSearchKb = GlobalKey();
       await pumpRegister(
         kSearchKb,
-        size: _tabletSize,
+        size: _defaultSize,
         catalog: _seedCatalog,
         addCartItems: true,
         keyboardHeight: _keyboardHeight,
@@ -1476,7 +1489,7 @@ void main() {
       );
 
       final kKeypad = GlobalKey();
-      await pumpRegister(kKeypad, size: _tabletSize, catalog: _seedCatalog, addCartItems: true);
+      await pumpRegister(kKeypad, size: _defaultSize, catalog: _seedCatalog, addCartItems: true);
       final keypadTab = find.text('Keypad');
       if (keypadTab.evaluate().isNotEmpty) {
         await tester.tap(keypadTab.first);
@@ -1487,7 +1500,7 @@ void main() {
       final kKeypadKb = GlobalKey();
       await pumpRegister(
         kKeypadKb,
-        size: _tabletSize,
+        size: _defaultSize,
         catalog: _seedCatalog,
         addCartItems: true,
         keyboardHeight: _keyboardHeight,
@@ -1519,7 +1532,7 @@ void main() {
       await tester.pumpAndSettle();
       await _capture(tester, kMobile, 'screenshots/register/register_mobile_cart_sheet.png');
 
-      _setViewport(tester, _tabletSize);
+      _setViewport(tester, _defaultSize);
 
       const heldOrder = Order(
         id: 'held-1',
@@ -1882,7 +1895,7 @@ void main() {
   testWidgets('4. Payment route captures (Choose, Cash, QRIS, EDC, Split, Compensation, Timeout)', (
     tester,
   ) async {
-    _setViewport(tester, _tabletSize);
+    _setViewport(tester, _defaultSize);
 
     final kChoose = GlobalKey();
     await tester.pumpWidget(
@@ -2364,7 +2377,7 @@ void main() {
   testWidgets('5. Receipt & Offline route captures (04A, 04B, Printer Switch, Offline Queue)', (
     tester,
   ) async {
-    _setViewport(tester, _tabletSize);
+    _setViewport(tester, _defaultSize);
 
     final kReceipt = GlobalKey();
     await tester.pumpWidget(
@@ -2466,7 +2479,7 @@ void main() {
   testWidgets('6. Supervisor Console route captures (05A-05D, Detail Drawer, Keyboard Open)', (
     tester,
   ) async {
-    _setViewport(tester, _tabletSize);
+    _setViewport(tester, _defaultSize);
 
     const exceptions = <ExceptionDeskItem>[
       ExceptionDeskItem(
@@ -2777,7 +2790,7 @@ void main() {
   });
 
   testWidgets('7. Chaos Console route captures (06A & 06B)', (tester) async {
-    _setViewport(tester, _tabletSize);
+    _setViewport(tester, _defaultSize);
 
     final kChaos = GlobalKey();
     await tester.pumpWidget(
@@ -2861,7 +2874,7 @@ void main() {
   });
 
   testWidgets('8. Self-Checkout', (tester) async {
-    _setViewport(tester, _tabletSize);
+    _setViewport(tester, _defaultSize);
 
     final wal = _MockWalRepository();
     when(wal.getActiveCatalogCategories).thenAnswer(
