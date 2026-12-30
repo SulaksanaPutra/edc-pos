@@ -55,7 +55,7 @@ class SmoothStepSwitcher extends StatelessWidget {
       child: child,
     );
 
-    if (!animateSize) {
+    if (!animateSize || animationsDisabled) {
       return switcher;
     }
 

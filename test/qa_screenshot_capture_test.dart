@@ -824,7 +824,9 @@ void main() {
       ),
     );
     await _capture(tester, kEmpty, 'screenshots/boot_open_shift/open_shift_empty.png');
-    await cubitEmpty.close();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(cubitEmpty.close());
 
     final walRec = _MockWalRepository();
     final gwRec = _MockPaymentGateway();
@@ -907,7 +909,9 @@ void main() {
       ),
     );
     await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_resolved.png');
-    await recCubit.close();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    unawaited(recCubit.close());
 
     final kOpMenu = GlobalKey();
     await tester.pumpWidget(
@@ -1094,7 +1098,7 @@ void main() {
     await _capture(tester, kLockModal, 'screenshots/boot_open_shift/terminal_lock_modal.png');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    await lockCubit.close();
+    unawaited(lockCubit.close());
 
     final elevCubit = SupervisorElevationBloc(
       operators: <Operator>[_seedSupervisor],
