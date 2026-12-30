@@ -31,7 +31,7 @@ class BookingLookupModal extends StatefulWidget {
     required BuildContext context,
     required BookingPort bookingPort,
     required ValueChanged<Booking> onProceedToPayment,
-    String terminalId = 'POS-TERM-01',
+    required String terminalId,
     ValueChanged<Booking>? onCheckInCompleted,
   }) {
     return PosModalSheet.present<void>(

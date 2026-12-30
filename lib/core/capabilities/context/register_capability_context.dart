@@ -9,7 +9,7 @@ final class RegisterCapabilityContext {
     required this.copy,
     required this.cartGateway,
     required this.isOnline,
-    this.terminalId = 'POS-TERM-01',
+    required this.terminalId,
     this.orderNumber = '',
     this.onCheckoutRequested,
     this.onOrderNumberConsumed,

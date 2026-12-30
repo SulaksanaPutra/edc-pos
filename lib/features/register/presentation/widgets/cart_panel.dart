@@ -117,7 +117,9 @@ class CartPanel extends StatelessWidget {
                   allowSplitPayment: allowSplitPayment,
                   onOpenCouponModal:
                       onOpenCouponModal ??
-                      () => unawaited(CouponRedeemModal.show(context: context, cartBloc: bloc)),
+                      () => unawaited(
+                        CouponRedeemModal.show(context: context, cartBloc: bloc, terminalId: ''),
+                      ),
                   onRemoveCoupon: () => bloc.add(const CartCouponRemoved()),
                   onTaxInfoPressed: resolvedPolicy.canViewTaxBreakdown ? onTaxInfoPressed : null,
                   onHoldOrder: onHoldOrder,

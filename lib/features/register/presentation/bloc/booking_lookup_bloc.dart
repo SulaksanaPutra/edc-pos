@@ -13,7 +13,7 @@ export 'package:pos/features/register/presentation/bloc/booking_lookup_state.dar
 class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
   BookingLookupBloc({
     required BookingPort bookingPort,
-    this.terminalId = 'POS-TERM-01',
+    required this.terminalId,
     this.refreshInterval = const Duration(seconds: 60),
   }) : _bookingPort = bookingPort,
        super(const BookingLookupState()) {

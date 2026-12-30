@@ -510,7 +510,8 @@ void main() {
         home: Scaffold(
           body: BlocProvider<BookingLookupBloc>(
             create: (_) =>
-                BookingLookupBloc(bookingPort: port)..add(const BookingLookupSessionStarted()),
+                BookingLookupBloc(bookingPort: port, terminalId: 'POS-TERM-01')
+                  ..add(const BookingLookupSessionStarted()),
             child: Center(
               child: BookingLookupModal(
                 onProceedToPayment: onProceedToPayment,
@@ -671,7 +672,7 @@ void main() {
   group('BookingLookupBloc', () {
     test('creates one-time session, looks up code, and resets to a fresh session', () async {
       final port = _FakeBookingPort();
-      final bloc = BookingLookupBloc(bookingPort: port);
+      final bloc = BookingLookupBloc(bookingPort: port, terminalId: 'POS-TERM-01');
       expect(bloc.state.phase, BookingLookupPhase.idle);
 
       bloc.add(const BookingLookupSessionStarted());
@@ -704,6 +705,7 @@ void main() {
       final port = _FakeBookingPort();
       final bloc = BookingLookupBloc(
         bookingPort: port,
+        terminalId: 'POS-TERM-01',
         refreshInterval: const Duration(milliseconds: 30),
       )..add(const BookingLookupSessionStarted());
       await bloc.stream.firstWhere((s) => s.session != null && !s.isCreatingSession);
@@ -784,6 +786,7 @@ void main() {
       final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
       final bloc = BookingLookupBloc(
         bookingPort: adapter,
+        terminalId: 'POS-TERM-01',
         refreshInterval: const Duration(minutes: 5),
       )..add(const BookingLookupSessionStarted());
       await firstStreamOpened.future.timeout(const Duration(seconds: 2));

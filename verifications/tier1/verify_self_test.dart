@@ -593,11 +593,22 @@ class CartState {
       expectPass: false,
     );
     await runCase(
+      name: 'UI-15 rejects hardcoded default runtime IDs in BLoCs and capabilities',
+      verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
+      files: {
+        'lib/features/register/presentation/bloc/booking_bloc.dart':
+            "class BookingBloc { BookingBloc({this.terminalId = 'POS-TERM-01'}); final String terminalId; }\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
       name: 'UI-15 allows dynamic state rendering and PosCurrencyText in presentation widgets',
       verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
       files: {
         'lib/features/register/presentation/widgets/a.dart':
             'Widget build(context) => PosCurrencyText(amountMinor: item.unitPriceMinor);',
+        'lib/features/register/presentation/bloc/booking_bloc.dart':
+            'class BookingBloc { BookingBloc({required this.terminalId}); final String terminalId; }\n',
       },
       expectPass: true,
     );

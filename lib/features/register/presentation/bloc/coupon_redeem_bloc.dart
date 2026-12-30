@@ -10,8 +10,8 @@ export 'package:pos/features/register/presentation/bloc/coupon_redeem_state.dart
 
 class CouponRedeemBloc extends Bloc<CouponRedeemEvent, CouponRedeemState> {
   CouponRedeemBloc({
+    required this.terminalId,
     CouponPort? couponPort,
-    this.terminalId = 'POS-TERM-01',
     this.refreshInterval = const Duration(seconds: 60),
   }) : _couponPort = couponPort,
        super(const CouponRedeemState()) {

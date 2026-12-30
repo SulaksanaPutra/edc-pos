@@ -5,6 +5,7 @@ void main(List<String> args) {
   final files = <dynamic>[
     ...listDartFiles(root, 'lib/features'),
     ...listDartFiles(root, 'lib/tenants'),
+    ...listDartFiles(root, 'lib/core/capabilities'),
     ...listDartFiles(root, 'lib/core/ui'),
     ...listDartFiles(root, 'lib/core/routing'),
   ];
@@ -28,6 +29,9 @@ void main(List<String> args) {
   final mockStringRx = RegExp(
     r'''['"](?:[^'"]*(?:Dummy Store|Kopi Susu|Oat Milk|Butter Croissant|MOCK_)[^'"]*)['"]''',
   );
+  final hardcodedDefaultIdRx = RegExp(
+    r'''\b(?:this\.|String\s+)(?:terminalId|storeId|operatorId|shiftId|branchCode)\s*=\s*['"][^'"]+['"]''',
+  );
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
@@ -38,8 +42,10 @@ void main(List<String> args) {
       continue;
     }
     final isTenantCustom = rel.startsWith('lib/tenants/') && rel.contains('/custom/');
+    final isCapabilities = rel.startsWith('lib/core/capabilities/');
     final isCoreUi = rel.startsWith('lib/core/ui/') || rel.startsWith('lib/core/routing/');
-    final isPresentation = rel.contains('/presentation/') || isTenantCustom || isCoreUi;
+    final isPresentation =
+        rel.contains('/presentation/') || isTenantCustom || isCapabilities || isCoreUi;
     if (!isPresentation) {
       continue;
     }
@@ -159,6 +165,19 @@ void main(List<String> args) {
             message:
                 'Forbidden hardcoded sample data string in presentation layer. '
                 'Dynamic data must come from repositories/BLoC state.',
+          ),
+        );
+      }
+
+      for (final m in hardcodedDefaultIdRx.allMatches(noComments)) {
+        violations.add(
+          GateViolation(
+            ruleId: 'UI-15',
+            file: rel,
+            line: lineNumberAtOffset(noComments, m.start),
+            message:
+                'Forbidden hardcoded default runtime ID "${m.group(0)}". '
+                'Require callers and tests to pass dynamic IDs explicitly.',
           ),
         );
       }

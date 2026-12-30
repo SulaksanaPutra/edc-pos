@@ -535,7 +535,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             copy: innerContext.posCopy,
             cartGateway: BlocRegisterCartGateway(innerContext.read<CartBloc>()),
             isOnline: true,
-            terminalId: widget.coordinator.terminalConfig?.terminalId ?? 'POS-TERM-01',
+            terminalId: widget.coordinator.terminalConfig?.terminalId ?? _terminalId,
             orderNumber: nextOrderNumber,
             onCheckoutRequested: () {
               final cartState = innerContext.read<CartBloc>().state;

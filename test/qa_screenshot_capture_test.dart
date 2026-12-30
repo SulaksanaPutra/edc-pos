@@ -1776,8 +1776,10 @@ void main() {
       );
 
       final bookingPort = _FakeBookingPort();
-      final bookingCubitDefault = BookingLookupBloc(bookingPort: bookingPort)
-        ..add(const BookingLookupSessionStarted());
+      final bookingCubitDefault = BookingLookupBloc(
+        bookingPort: bookingPort,
+        terminalId: 'POS-TERM-01',
+      )..add(const BookingLookupSessionStarted());
       await tester.pump();
       final kBookingDefault = GlobalKey();
       await tester.pumpWidget(
@@ -1800,8 +1802,10 @@ void main() {
         'screenshots/register/booking_lookup_modal_default.png',
       );
 
-      final bookingCubitFound = BookingLookupBloc(bookingPort: bookingPort)
-        ..add(const BookingLookupCodeSubmitted('BK-7F4K-9M2P'));
+      final bookingCubitFound = BookingLookupBloc(
+        bookingPort: bookingPort,
+        terminalId: 'POS-TERM-01',
+      )..add(const BookingLookupCodeSubmitted('BK-7F4K-9M2P'));
       await tester.pump();
       final kBookingFound = GlobalKey();
       await tester.pumpWidget(
@@ -1823,7 +1827,7 @@ void main() {
         await bookingCubitFound.close();
       });
 
-      final couponRedeemCubit = CouponRedeemBloc();
+      final couponRedeemCubit = CouponRedeemBloc(terminalId: 'POS-TERM-01');
       final kCouponModal = GlobalKey();
       await tester.pumpWidget(
         _wrapScreen(

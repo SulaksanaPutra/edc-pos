@@ -24,8 +24,8 @@ class CouponRedeemModal extends StatefulWidget {
   static Future<void> show({
     required BuildContext context,
     required CartBloc cartBloc,
+    required String terminalId,
     CouponPort? couponPort,
-    String terminalId = 'POS-TERM-01',
   }) {
     return PosModalSheet.present<void>(
       context: context,
