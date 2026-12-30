@@ -12,8 +12,22 @@ final class TenantResolver {
     LuminaModule.instance.profile.id: LuminaModule.instance,
   };
 
+  static List<PosTenantModule> get registeredModules =>
+      List<PosTenantModule>.unmodifiable(_tenants.values);
+
   static PosTenantModule resolve({String? tenantId}) {
     final targetId = (tenantId ?? activeTenantId).trim();
-    return _tenants[targetId] ?? DefaultModule.instance;
+    if (targetId.isEmpty) {
+      throw StateError(
+        'TENANT_ID must not be empty. Registered tenants: ${_tenants.keys.join(', ')}',
+      );
+    }
+    final module = _tenants[targetId];
+    if (module == null) {
+      throw StateError(
+        'Unknown TENANT_ID "$targetId". Registered tenants: ${_tenants.keys.join(', ')}',
+      );
+    }
+    return module;
   }
 }

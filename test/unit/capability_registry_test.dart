@@ -1,16 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
+import 'package:pos/core/capabilities/contracts/pos_capability.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/virtual_account_rail_capability.dart';
+import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
 import 'package:pos/tenants/default/default_module.dart';
 import 'package:pos/tenants/default/default_profile.dart';
 import 'package:pos/tenants/lumina/lumina_module.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
+
+final class _OrphanCapability implements PosCapability {
+  const _OrphanCapability(this.id);
+
+  @override
+  final String id;
+}
 
 void main() {
   const registry = CapabilityRegistry(
@@ -22,9 +31,11 @@ void main() {
     },
   );
 
-  test('TenantResolver returns default for unknown IDs', () {
-    final resolved = TenantResolver.resolve(tenantId: 'unknown_tenant');
-    expect(resolved.profile.id, DefaultProfile.profile.id);
+  test('TenantResolver resolves registered tenants and throws on unknown or empty IDs', () {
+    expect(TenantResolver.resolve(tenantId: 'default').profile.id, DefaultProfile.profile.id);
+    expect(TenantResolver.resolve(tenantId: 'lumina').profile.id, LuminaProfile.profile.id);
+    expect(() => TenantResolver.resolve(tenantId: 'unknown_tenant'), throwsA(isA<StateError>()));
+    expect(() => TenantResolver.resolve(tenantId: '   '), throwsA(isA<StateError>()));
   });
 
   test('CapabilityRegistry resolves enabled payment rails in declared order', () {
@@ -40,10 +51,66 @@ void main() {
     expect(luminaRails.map((r) => r.id).toList(), <String>['rail_qris', 'rail_edc_card']);
   });
 
-  test('CapabilityRegistry silently ignores unknown rail IDs', () {
-    final rails = registry.resolvePaymentRails(const <String>['missing_rail', 'rail_qris']);
-    expect(rails.map((r) => r.id).toList(), <String>['rail_qris']);
-  });
+  test(
+    'CapabilityRegistry.fromCapabilities throws on duplicate, empty, or orphan capabilities',
+    () {
+      expect(
+        () => CapabilityRegistry.fromCapabilities(const <PosCapability>[
+          QrisRailCapability(),
+          QrisRailCapability(),
+        ]),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        () => CapabilityRegistry.fromCapabilities(const <PosCapability>[_OrphanCapability('   ')]),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        () => CapabilityRegistry.fromCapabilities(const <PosCapability>[
+          _OrphanCapability('orphan_cap'),
+        ]),
+        throwsA(isA<StateError>()),
+      );
+    },
+  );
+
+  test(
+    'CapabilityRegistry.resolveActiveCapabilities throws on unknown, duplicate, empty, or rail-less config',
+    () {
+      expect(
+        () => registry.resolveActiveCapabilities(
+          enabledIds: const <String>['missing_rail', 'rail_qris'],
+          allowSplitPayment: false,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        () => registry.resolveActiveCapabilities(
+          enabledIds: const <String>['rail_qris', 'rail_qris'],
+          allowSplitPayment: false,
+        ),
+        throwsA(isA<StateError>()),
+      );
+      expect(
+        () => registry.resolveActiveCapabilities(
+          enabledIds: const <String>['   '],
+          allowSplitPayment: false,
+        ),
+        throwsA(isA<StateError>()),
+      );
+
+      final nonRailRegistry = CapabilityRegistry.fromCapabilities(const <PosCapability>[
+        SkuScannerCapability(),
+      ]);
+      expect(
+        () => nonRailRegistry.resolveActiveCapabilities(
+          enabledIds: const <String>['sku_scanner'],
+          allowSplitPayment: false,
+        ),
+        throwsA(isA<StateError>()),
+      );
+    },
+  );
 
   test('buildActiveTenantCapabilities resolves all register slots for default', () {
     final caps = buildActiveTenantCapabilities(tenant: DefaultModule.instance);
@@ -71,4 +138,11 @@ void main() {
       expect(caps.allowSplitPayment, isFalse);
     },
   );
+
+  test('every registered tenant module resolves valid active capabilities', () {
+    for (final module in TenantResolver.registeredModules) {
+      final caps = buildActiveTenantCapabilities(tenant: module);
+      expect(caps.enabledPaymentRails, isNotEmpty);
+    }
+  });
 }

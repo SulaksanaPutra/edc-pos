@@ -1,3 +1,4 @@
+import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/contracts/cart_addon_capability.dart';
 import 'package:pos/core/capabilities/contracts/cart_footer_action_capability.dart';
 import 'package:pos/core/capabilities/contracts/cart_header_action_capability.dart';
@@ -19,6 +20,7 @@ final class CapabilityRegistry {
   });
 
   factory CapabilityRegistry.fromCapabilities(Iterable<PosCapability> capabilities) {
+    final seenIds = <String>{};
     final searchActions = <String, RegisterSearchActionCapability>{};
     final headerActions = <String, RegisterHeaderActionCapability>{};
     final workspaceTabs = <String, RegisterWorkspaceTabCapability>{};
@@ -28,26 +30,48 @@ final class CapabilityRegistry {
     final paymentRails = <String, PaymentRailCapability>{};
 
     for (final capability in capabilities) {
+      final id = capability.id.trim();
+      if (id.isEmpty) {
+        throw StateError('Capability id must not be empty.');
+      }
+      if (!seenIds.add(id)) {
+        throw StateError('Duplicate capability id "$id" registered.');
+      }
+
+      var matchedSlot = false;
       if (capability case final RegisterSearchActionCapability c) {
-        searchActions[c.id] = c;
+        searchActions[id] = c;
+        matchedSlot = true;
       }
       if (capability case final RegisterHeaderActionCapability c) {
-        headerActions[c.id] = c;
+        headerActions[id] = c;
+        matchedSlot = true;
       }
       if (capability case final RegisterWorkspaceTabCapability c) {
-        workspaceTabs[c.id] = c;
+        workspaceTabs[id] = c;
+        matchedSlot = true;
       }
       if (capability case final CartHeaderActionCapability c) {
-        cartHeaderActions[c.id] = c;
+        cartHeaderActions[id] = c;
+        matchedSlot = true;
       }
       if (capability case final CartAddonCapability c) {
-        cartAddons[c.id] = c;
+        cartAddons[id] = c;
+        matchedSlot = true;
       }
       if (capability case final CartFooterActionCapability c) {
-        cartFooterActions[c.id] = c;
+        cartFooterActions[id] = c;
+        matchedSlot = true;
       }
       if (capability case final PaymentRailCapability c) {
-        paymentRails[c.id] = c;
+        paymentRails[id] = c;
+        matchedSlot = true;
+      }
+
+      if (!matchedSlot) {
+        throw StateError(
+          'Capability "$id" does not implement any supported capability slot contract.',
+        );
       }
     }
 
@@ -69,6 +93,59 @@ final class CapabilityRegistry {
   final Map<String, CartAddonCapability> cartAddons;
   final Map<String, CartFooterActionCapability> cartFooterActions;
   final Map<String, PaymentRailCapability> paymentRails;
+
+  Set<String> get registeredIds => <String>{
+    ...registerSearchActions.keys,
+    ...registerHeaderActions.keys,
+    ...registerWorkspaceTabs.keys,
+    ...cartHeaderActions.keys,
+    ...cartAddons.keys,
+    ...cartFooterActions.keys,
+    ...paymentRails.keys,
+  };
+
+  void validateEnabledIds(List<String> enabledIds) {
+    final known = registeredIds;
+    final seen = <String>{};
+    for (final rawId in enabledIds) {
+      final id = rawId.trim();
+      if (id.isEmpty) {
+        throw StateError('Enabled capability id must not be empty.');
+      }
+      if (!seen.add(id)) {
+        throw StateError('Duplicate enabled capability id "$id".');
+      }
+      if (!known.contains(id)) {
+        final sortedKnown = known.toList()..sort();
+        throw StateError(
+          'Unknown capability id "$id". Registered capabilities: ${sortedKnown.join(', ')}',
+        );
+      }
+    }
+  }
+
+  ActiveTenantCapabilities resolveActiveCapabilities({
+    required List<String> enabledIds,
+    required bool allowSplitPayment,
+    bool requirePaymentRail = true,
+  }) {
+    validateEnabledIds(enabledIds);
+    final normalizedIds = <String>[for (final id in enabledIds) id.trim()];
+    final rails = resolvePaymentRails(normalizedIds);
+    if (requirePaymentRail && rails.isEmpty) {
+      throw StateError('Tenant must enable at least one payment rail capability.');
+    }
+    return ActiveTenantCapabilities(
+      searchActions: resolveSearchActions(normalizedIds),
+      headerActions: resolveHeaderActions(normalizedIds),
+      workspaceTabs: resolveWorkspaceTabs(normalizedIds),
+      cartHeaderActions: resolveCartHeaderActions(normalizedIds),
+      cartAddons: resolveCartAddons(normalizedIds),
+      cartFooterActions: resolveCartFooterActions(normalizedIds),
+      enabledPaymentRails: rails,
+      allowSplitPayment: allowSplitPayment,
+    );
+  }
 
   List<RegisterSearchActionCapability> resolveSearchActions(List<String> enabledIds) {
     return <RegisterSearchActionCapability>[

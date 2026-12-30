@@ -84,14 +84,8 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
     ...tenantCapabilities,
   ]);
 
-  return ActiveTenantCapabilities(
-    searchActions: registry.resolveSearchActions(tenantProfile.enabledCapabilities),
-    headerActions: registry.resolveHeaderActions(tenantProfile.enabledCapabilities),
-    workspaceTabs: registry.resolveWorkspaceTabs(tenantProfile.enabledCapabilities),
-    cartHeaderActions: registry.resolveCartHeaderActions(tenantProfile.enabledCapabilities),
-    cartAddons: registry.resolveCartAddons(tenantProfile.enabledCapabilities),
-    cartFooterActions: registry.resolveCartFooterActions(tenantProfile.enabledCapabilities),
-    enabledPaymentRails: registry.resolvePaymentRails(tenantProfile.enabledCapabilities),
+  return registry.resolveActiveCapabilities(
+    enabledIds: tenantProfile.enabledCapabilities,
     allowSplitPayment: tenantProfile.allowSplitPayment,
   );
 }
