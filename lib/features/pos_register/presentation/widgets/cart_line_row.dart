@@ -24,16 +24,20 @@ class CartLineRow extends StatefulWidget {
 }
 
 class _CartLineRowState extends State<CartLineRow> {
-  int _flashEpoch = 0;
+  final ValueNotifier<int> _flashEpoch = ValueNotifier<int>(0);
 
   @override
   void didUpdateWidget(covariant CartLineRow oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.lineItem.quantity != widget.lineItem.quantity) {
-      setState(() {
-        _flashEpoch += 1;
-      });
+      _flashEpoch.value += 1;
     }
+  }
+
+  @override
+  void dispose() {
+    _flashEpoch.dispose();
+    super.dispose();
   }
 
   @override
@@ -109,99 +113,34 @@ class _CartLineRowState extends State<CartLineRow> {
       ),
     );
 
-    if (animationsDisabled || _flashEpoch == 0) {
+    if (animationsDisabled) {
       return row;
     }
 
-    return TweenAnimationBuilder<Color?>(
-      key: ValueKey<int>(_flashEpoch),
-      tween: ColorTween(
-        begin: PosColors.primaryContainer,
-        end: PosColors.primaryContainer.withValues(alpha: 0),
-      ),
-      duration: const Duration(milliseconds: 420),
-      curve: Motion.surfaceEnterCurve,
-      builder: (context, tint, child) {
-        return DecoratedBox(
-          decoration: BoxDecoration(color: tint, borderRadius: Radii.smRadius),
+    return ValueListenableBuilder<int>(
+      valueListenable: _flashEpoch,
+      builder: (context, flashEpoch, child) {
+        if (flashEpoch == 0) {
+          return child ?? row;
+        }
+        return TweenAnimationBuilder<Color?>(
+          key: ValueKey<int>(flashEpoch),
+          tween: ColorTween(
+            begin: PosColors.primaryContainer,
+            end: PosColors.primaryContainer.withValues(alpha: 0),
+          ),
+          duration: const Duration(milliseconds: 420),
+          curve: Motion.surfaceEnterCurve,
+          builder: (context, tint, animatedChild) {
+            return DecoratedBox(
+              decoration: BoxDecoration(color: tint, borderRadius: Radii.smRadius),
+              child: animatedChild,
+            );
+          },
           child: child,
         );
       },
       child: row,
-    );
-  }
-}
-
-class OrderLineSummaryRow extends StatelessWidget {
-  const OrderLineSummaryRow({
-    required this.name,
-    required this.unitPriceMinor,
-    required this.quantity,
-    required this.lineTotalMinor,
-    this.customNote,
-    super.key,
-  });
-
-  final String name;
-  final int unitPriceMinor;
-  final int quantity;
-  final int lineTotalMinor;
-  final String? customNote;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: PosTypography.labelLg,
-                ),
-                const SizedBox(height: Spacing.xs),
-                CurrencyText(
-                  amountMinor: unitPriceMinor,
-                  style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Spacing.sm),
-          Text(
-            '$quantity×',
-            style: PosTypography.labelLg.copyWith(
-              color: PosColors.onSurfaceVariant,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(width: Spacing.sm),
-          SizedBox(
-            width: 112,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: CurrencyText(
-                  amountMinor: lineTotalMinor,
-                  textAlign: TextAlign.end,
-                  style: PosTypography.labelLg,
-                  maxLines: 1,
-                  softWrap: false,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

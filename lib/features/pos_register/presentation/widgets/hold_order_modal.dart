@@ -12,7 +12,7 @@ import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/pos_register/presentation/widgets/cart_line_row.dart';
+import 'package:pos/features/pos_register/presentation/widgets/order_line_summary_row.dart';
 
 class HoldOrderModal extends StatefulWidget {
   const HoldOrderModal({required this.orderNumber, super.key, this.onConfirmed, this.onClose});

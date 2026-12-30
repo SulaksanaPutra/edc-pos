@@ -91,9 +91,7 @@ class SecondaryButton extends StatelessWidget {
     final isDisabledOpacity = (!isEnabled || onPressed == null) && !isLocked && !isLoading;
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
     final labelDuration = animationsDisabled ? Duration.zero : Motion.surfaceEnter;
-    final contentKey = ValueKey<String>(
-      '$isLoading|$isLocked|${leadingIcon?.codePoint}|$label',
-    );
+    final contentKey = ValueKey<String>('$isLoading|$isLocked|${leadingIcon?.codePoint}|$label');
     final animatedContent = AnimatedSwitcher(
       duration: labelDuration,
       reverseDuration: labelDuration,

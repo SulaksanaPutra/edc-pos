@@ -7,9 +7,7 @@ void main(List<String> args) {
 
   final emptyStateRx = RegExp(r'(?<![A-Za-z0-9_.])EmptyState\s*\(');
   final fillViewportRx = RegExp(r'\bfillViewport\s*:');
-  final minMainAxisColumnRx = RegExp(
-    r'\bmainAxisSize\s*:\s*MainAxisSize\.min\b',
-  );
+  final minMainAxisColumnRx = RegExp(r'\bmainAxisSize\s*:\s*MainAxisSize\.min\b');
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
@@ -35,16 +33,12 @@ void main(List<String> args) {
       }
 
       for (final colSpan in findBalancedConstructorSpans(span.body, 'Column')) {
-        if (emptyStateRx.hasMatch(colSpan.body) &&
-            minMainAxisColumnRx.hasMatch(colSpan.body)) {
+        if (emptyStateRx.hasMatch(colSpan.body) && minMainAxisColumnRx.hasMatch(colSpan.body)) {
           violations.add(
             GateViolation(
               ruleId: 'UI-14',
               file: rel,
-              line: lineNumberAtOffset(
-                clean,
-                span.offset + colSpan.offset,
-              ),
+              line: lineNumberAtOffset(clean, span.offset + colSpan.offset),
               message:
                   'Do not wrap EmptyState in Column(mainAxisSize: MainAxisSize.min) inside '
                   'SlideOverDrawer; return EmptyState directly so it centers vertically.',
@@ -54,10 +48,7 @@ void main(List<String> args) {
       }
     }
 
-    for (final span in findBalancedConstructorSpans(
-      clean,
-      'SingleChildScrollView',
-    )) {
+    for (final span in findBalancedConstructorSpans(clean, 'SingleChildScrollView')) {
       final emptyMatch = emptyStateRx.firstMatch(span.body);
       if (emptyMatch != null) {
         violations.add(

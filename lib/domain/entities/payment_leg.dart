@@ -29,6 +29,8 @@ class PaymentLeg extends Equatable {
   });
 
   factory PaymentLeg.fromJson(Map<String, Object?> json) {
+    final rawCashTendered = json['cashTenderedMinor'];
+    final rawCashChange = json['cashChangeMinor'];
     return PaymentLeg(
       id: _req<String>(json, 'id'),
       orderId: _req<String>(json, 'orderId'),
@@ -36,14 +38,8 @@ class PaymentLeg extends Equatable {
       idempotencyKey: _req<String>(json, 'idempotencyKey'),
       tenderType: TenderType.fromWireValue(_req<String>(json, 'tenderType')),
       amountMinor: Money(_req<int>(json, 'amountMinor')),
-      cashTenderedMinor: switch (json['cashTenderedMinor']) {
-        final int value => Money(value),
-        _ => null,
-      },
-      cashChangeMinor: switch (json['cashChangeMinor']) {
-        final int value => Money(value),
-        _ => null,
-      },
+      cashTenderedMinor: rawCashTendered is int ? Money(rawCashTendered) : null,
+      cashChangeMinor: rawCashChange is int ? Money(rawCashChange) : null,
       fsmState: PaymentLegState.fromWireValue(_req<String>(json, 'fsmState')),
       fsmRank: _req<int>(json, 'fsmRank'),
       serverEventSeq: _req<int>(json, 'serverEventSeq'),

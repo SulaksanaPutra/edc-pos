@@ -47,6 +47,7 @@ final class _FakeHeldRepo implements HeldOrderRepositoryPort {
   }) async => null;
   @override
   Stream<int> watchHeldOrdersCount(String shiftId) => _ctrl.stream;
+  @override
   Future<void> dispose() => _ctrl.close();
 }
 

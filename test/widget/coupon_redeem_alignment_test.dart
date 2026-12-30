@@ -95,6 +95,7 @@ final class _FakeHeldRepo implements HeldOrderRepositoryPort {
   }) async => null;
   @override
   Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async => false;
+  @override
   Future<void> dispose() => _controller.close();
 }
 

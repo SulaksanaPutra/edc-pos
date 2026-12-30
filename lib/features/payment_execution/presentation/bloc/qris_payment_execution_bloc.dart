@@ -56,13 +56,16 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
   int? _startedMonotonicMs;
   int? _lastManualPollMonotonicMs;
 
+  bool _canManualPollAt(int nowMs) => QrisExpiryGuard.canManualPoll(
+    lastPollMonotonicMs: _lastManualPollMonotonicMs,
+    nowMonotonicMs: nowMs,
+  );
+
   Future<void> _onAuthorizationStarted(
     QrisPaymentExecutionAuthorizationStarted event,
     Emitter<QrisPaymentExecutionState> emit,
   ) async {
-    if (isClosed) {
-      return;
-    }
+    if (isClosed) return;
     _stopTimers();
     final idempotencyKey = _uuid.v7();
     emit(
@@ -89,9 +92,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
         amountMinor: Money(state.amountMinor),
       ),
     );
-    if (isClosed) {
-      return;
-    }
+    if (isClosed) return;
 
     if (result.state == PaymentLegState.paid || result.state == PaymentLegState.settled) {
       emit(
@@ -184,23 +185,15 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       return;
     }
     final intentId = state.gatewayIntentId;
-    if (intentId == null || intentId.isEmpty) {
-      return;
-    }
+    if (intentId == null || intentId.isEmpty) return;
 
     final nowMs = _clock.monotonicMs;
     final isManual = event.isManual;
-    if (isManual &&
-        !QrisExpiryGuard.canManualPoll(
-          lastPollMonotonicMs: _lastManualPollMonotonicMs,
-          nowMonotonicMs: nowMs,
-        )) {
+    if (isManual && !_canManualPollAt(nowMs)) {
       emit(state.copyWith(canCheckStatus: false));
       return;
     }
-    if (isManual) {
-      _lastManualPollMonotonicMs = nowMs;
-    }
+    if (isManual) _lastManualPollMonotonicMs = nowMs;
 
     emit(
       state.copyWith(
@@ -214,9 +207,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       idempotencyKey: state.idempotencyKey,
       gatewayIntentId: intentId,
     );
-    if (isClosed) {
-      return;
-    }
+    if (isClosed) return;
 
     if (result.state == PaymentLegState.paid || result.state == PaymentLegState.settled) {
       _stopTimers();
@@ -243,10 +234,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       emit(
         state.copyWith(
           isPolling: false,
-          canCheckStatus: QrisExpiryGuard.canManualPoll(
-            lastPollMonotonicMs: _lastManualPollMonotonicMs,
-            nowMonotonicMs: _clock.monotonicMs,
-          ),
+          canCheckStatus: _canManualPollAt(_clock.monotonicMs),
           errorMessage:
               result.errorMessage ??
               result.errorCode ??
@@ -256,15 +244,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       return;
     }
 
-    emit(
-      state.copyWith(
-        isPolling: false,
-        canCheckStatus: QrisExpiryGuard.canManualPoll(
-          lastPollMonotonicMs: _lastManualPollMonotonicMs,
-          nowMonotonicMs: _clock.monotonicMs,
-        ),
-      ),
-    );
+    emit(state.copyWith(isPolling: false, canCheckStatus: _canManualPollAt(_clock.monotonicMs)));
   }
 
   void _onCountdownTicked(
@@ -276,18 +256,13 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       return;
     }
     final startedMs = _startedMonotonicMs;
-    if (startedMs == null) {
-      return;
-    }
+    if (startedMs == null) return;
     final nowMs = _clock.monotonicMs;
     final remaining = QrisExpiryGuard.remainingTtlMs(
       startedMonotonicMs: startedMs,
       nowMonotonicMs: nowMs,
     );
-    final canPoll = QrisExpiryGuard.canManualPoll(
-      lastPollMonotonicMs: _lastManualPollMonotonicMs,
-      nowMonotonicMs: nowMs,
-    );
+    final canPoll = _canManualPollAt(nowMs);
     if (remaining <= 0) {
       _stopTimers();
       emit(state.copyWith(remainingTtlMs: 0, canCheckStatus: false));

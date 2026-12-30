@@ -18,7 +18,7 @@ void main(List<String> args) {
             line: i + 1,
             message:
                 'setState() forbidden in presentation layer '
-                '(dispatch BLoC/Cubit events instead)',
+                '(dispatch BLoC events instead)',
           ),
         );
       }

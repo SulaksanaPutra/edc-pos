@@ -96,7 +96,7 @@ void main(List<String> args) {
             line: lineNumberAtOffset(clean, m.start),
             message:
                 'Do not construct domain entities directly inside presentation widgets. '
-                'Pass dynamic data from BLoC/Cubit state.',
+                'Pass dynamic data from BLoC state.',
           ),
         );
       }

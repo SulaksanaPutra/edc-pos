@@ -119,6 +119,7 @@ final class _InMemoryHeldOrderRepo implements HeldOrderRepositoryPort {
     return removed;
   }
 
+  @override
   Future<void> dispose() => _countController.close();
 }
 

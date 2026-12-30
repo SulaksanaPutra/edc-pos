@@ -409,7 +409,6 @@ Future<void> _confirmAndHardRepopulateSqlite(
   final confirmed = await ModalSheet.show<bool>(
     context: context,
     title: 'Hard Repopulate SQLite',
-    barrierDismissible: false,
     maxWidth: 460,
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -865,7 +864,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
     await ModalSheet.present<void>(
       context: context,
-      barrierDismissible: false,
       builder: (dialogContext) => SelfCheckoutAssistanceModal(
         initialRequested: session?.assistanceRequested ?? false,
         onRequestHelp: (reason) {
@@ -915,7 +913,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
     final authorized = await ModalSheet.present<bool>(
       context: context,
-      barrierDismissible: false,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<SupervisorElevationBloc>.value(value: elevationBloc),
@@ -1117,7 +1114,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
     final authorized = await ModalSheet.present<bool>(
       context: context,
-      barrierDismissible: false,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
           BlocProvider<SupervisorElevationBloc>.value(value: elevationBloc),

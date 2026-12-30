@@ -24,7 +24,8 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(
         find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
@@ -34,7 +35,8 @@ void main() {
       final cancelBtn = find.byKey(const ValueKey<String>('edc-cancel-btn'));
       expect(cancelBtn, findsOneWidget);
       await tester.tap(cancelBtn);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(cancelled, isFalse);
     });
   }
@@ -59,7 +61,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     final popScope = tester.widget<PopScope>(find.byType(PopScope).first);
     expect(popScope.canPop, isFalse);

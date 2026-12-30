@@ -211,6 +211,7 @@ class _FakeHeldOrderRepo implements HeldOrderRepositoryPort {
     return removed;
   }
 
+  @override
   Future<void> dispose() => _ctrl.close();
 }
 
@@ -708,8 +709,7 @@ void main() {
           branchCode: '104',
           terminalId: 'AGT-9942',
         ),
-      );
-      cubit.add(const OpenShiftInitialized());
+      )..add(const OpenShiftInitialized());
       return cubit;
     }
 
@@ -889,7 +889,6 @@ void main() {
       const BootRecoveryState(
         terminalId: 'AGT-9942',
         phase: BootRecoveryPhase.resolved,
-        unresolvedLegs: <PaymentLeg>[],
         elapsedMonotonicMs: 22000,
         statusMessage: 'All unresolved payments have been reconciled. You may open a shift.',
       ),
@@ -1057,8 +1056,7 @@ void main() {
       sessionContext: SessionContext(walRepository: walLock),
       lockoutBloc: lockoutCubit,
       clock: clockLock,
-    );
-    lockCubit.add(const TerminalLockShiftRequested());
+    )..add(const TerminalLockShiftRequested());
     await tester.pump();
     final kLockModal = GlobalKey();
     await tester.pumpWidget(
@@ -1751,8 +1749,8 @@ void main() {
       );
 
       final bookingPort = _FakeBookingPort();
-      final bookingCubitDefault = BookingLookupBloc(bookingPort: bookingPort);
-      bookingCubitDefault.add(const BookingLookupSessionStarted());
+      final bookingCubitDefault = BookingLookupBloc(bookingPort: bookingPort)
+        ..add(const BookingLookupSessionStarted());
       await tester.pump();
       final kBookingDefault = GlobalKey();
       await tester.pumpWidget(
@@ -1775,8 +1773,8 @@ void main() {
         'screenshots/register/booking_lookup_modal_default.png',
       );
 
-      final bookingCubitFound = BookingLookupBloc(bookingPort: bookingPort);
-      bookingCubitFound.add(const BookingLookupCodeSubmitted('BK-7F4K-9M2P'));
+      final bookingCubitFound = BookingLookupBloc(bookingPort: bookingPort)
+        ..add(const BookingLookupCodeSubmitted('BK-7F4K-9M2P'));
       await tester.pump();
       final kBookingFound = GlobalKey();
       await tester.pumpWidget(
@@ -2876,16 +2874,16 @@ void main() {
     when(wal.getActiveCatalogItems).thenAnswer((_) async => _seedCatalog);
     final heldRepo = _FakeHeldOrderRepo();
     final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
-    final cartBloc = CartBloc(
-      heldOrderDao: heldRepo,
-      clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
-      shiftId: 'shift-001',
-      operatorId: _seedCashier.id,
-    )..add(const CartStarted());
-
-    cartBloc
-      ..add(CartItemAdded(_seedCatalog[0]))
-      ..add(CartItemAdded(_seedCatalog[1]));
+    final cartBloc =
+        CartBloc(
+            heldOrderDao: heldRepo,
+            clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
+            shiftId: 'shift-001',
+            operatorId: _seedCashier.id,
+          )
+          ..add(const CartStarted())
+          ..add(CartItemAdded(_seedCatalog[0]))
+          ..add(CartItemAdded(_seedCatalog[1]));
 
     final kSelfCheckout = GlobalKey();
     await tester.pumpWidget(

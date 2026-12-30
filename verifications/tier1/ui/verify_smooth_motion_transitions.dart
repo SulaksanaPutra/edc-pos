@@ -197,7 +197,8 @@ void main(List<String> args) {
             ruleId: 'UI-19',
             file: rel,
             line: line,
-            message: 'showGeneralDialog must specify transitionBuilder for smooth enter/exit motion.',
+            message:
+                'showGeneralDialog must specify transitionBuilder for smooth enter/exit motion.',
           ),
         );
       } else if (isOverlayOrShell &&

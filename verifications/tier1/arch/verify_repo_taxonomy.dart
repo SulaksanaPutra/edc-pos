@@ -26,16 +26,8 @@ void main(List<String> args) {
   const allowedAdapterDirs = {'database', 'gateway', 'edc', 'printer', 'security'};
   const allowedDomainDirs = {'entities', 'value_objects', 'enums', 'financial', 'fsm', 'ledger'};
   const allowedCoreDirs = {'ui', 'theme', 'utils', 'constants', 'time', 'errors', 'di', 'routing'};
-  const allowedTestDirs = {
-    'golden',
-    'integration',
-    'unit',
-    'widget',
-  };
-  const allowedTestFiles = {
-    'flutter_test_config.dart',
-    'qa_screenshot_capture_test.dart',
-  };
+  const allowedTestDirs = {'golden', 'integration', 'unit', 'widget'};
+  const allowedTestFiles = {'flutter_test_config.dart', 'qa_screenshot_capture_test.dart'};
 
   void addViolation(String file, int line, String message) {
     violations.add(GateViolation(ruleId: 'ARCH-09', file: file, line: line, message: message));

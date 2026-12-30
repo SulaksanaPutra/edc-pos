@@ -17,16 +17,8 @@ void main() {
               setHostState = setState;
               return SmoothStepSwitcher(
                 child: showSecond
-                    ? const SizedBox(
-                        key: ValueKey<String>('step-b'),
-                        width: 240,
-                        height: 300,
-                      )
-                    : const SizedBox(
-                        key: ValueKey<String>('step-a'),
-                        width: 240,
-                        height: 100,
-                      ),
+                    ? const SizedBox(key: ValueKey<String>('step-b'), width: 240, height: 300)
+                    : const SizedBox(key: ValueKey<String>('step-a'), width: 240, height: 100),
               );
             },
           ),

@@ -75,6 +75,7 @@ final class _InMemoryHeldRepo implements HeldOrderRepositoryPort {
     return removed;
   }
 
+  @override
   Future<void> dispose() => _ctrl.close();
 }
 

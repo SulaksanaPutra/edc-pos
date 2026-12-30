@@ -82,13 +82,13 @@ void main(List<String> args) {
       );
     }
     if (rel.contains('/presentation/bloc/') &&
-        !RegExp(r'_(bloc|cubit|event|state)\.dart$').hasMatch(name)) {
+        !RegExp(r'_(bloc|event|state)\.dart$').hasMatch(name)) {
       violations.add(
         GateViolation(
           ruleId: 'ARCH-07',
           file: rel,
           line: 1,
-          message: 'BLoC file must end with _bloc/_cubit/_event/_state.dart',
+          message: 'BLoC file must end with _bloc/_event/_state.dart',
         ),
       );
     }

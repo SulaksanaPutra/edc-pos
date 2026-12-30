@@ -30,7 +30,7 @@ class CouponRedeemModal extends StatefulWidget {
     return ModalSheet.present<void>(
       context: context,
       builder: (dialogContext) => MultiBlocProvider(
-        providers: <BlocProvider<dynamic>>[
+        providers: [
           BlocProvider<CartBloc>.value(value: cartBloc),
           BlocProvider<CouponRedeemBloc>(
             create: (_) =>
@@ -67,7 +67,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
-      listeners: <BlocListener<dynamic, dynamic>>[
+      listeners: [
         BlocListener<CouponRedeemBloc, CouponRedeemState>(
           listenWhen: (previous, current) =>
               current.scannedCode != null && current.scanCount != previous.scanCount,

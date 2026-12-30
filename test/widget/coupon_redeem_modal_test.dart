@@ -61,6 +61,7 @@ final class _FakeHeldRepo implements HeldOrderRepositoryPort {
   @override
   Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async => false;
 
+  @override
   Future<void> dispose() => _ctrl.close();
 }
 
@@ -113,6 +114,7 @@ final class _FakeQrCouponPort implements CouponPort {
   @override
   Future<List<AppliedCoupon>> getActiveCoupons() async => const <AppliedCoupon>[];
 
+  @override
   Future<void> dispose() async {
     for (final ctrl in _streams.values) {
       await ctrl.close();

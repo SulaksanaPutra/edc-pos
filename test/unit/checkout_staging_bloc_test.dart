@@ -41,6 +41,7 @@ final class _FakeConnectivityPort implements ConnectivityPort {
   @override
   Future<ConnectivityState> currentStatus() async => _current;
 
+  @override
   Future<void> dispose() => _controller.close();
 }
 

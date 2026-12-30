@@ -61,8 +61,7 @@ void main(List<String> args) {
       ),
     );
   }
-  if (!scriptSource.contains('tool/screenshot_manifest.txt') ||
-      !scriptSource.contains('! -s ')) {
+  if (!scriptSource.contains('tool/screenshot_manifest.txt') || !scriptSource.contains('! -s ')) {
     violations.add(
       GateViolation(
         ruleId: 'UI-16',
@@ -90,8 +89,7 @@ void main(List<String> args) {
           ruleId: 'UI-16',
           file: manifestRel,
           line: i + 1,
-          message:
-              'Invalid manifest entry "$trimmed". Expected screenshots/<group>/<name>.png.',
+          message: 'Invalid manifest entry "$trimmed". Expected screenshots/<group>/<name>.png.',
         ),
       );
       continue;

@@ -55,6 +55,7 @@ final class _FakeConnectivity implements ConnectivityPort {
   @override
   Stream<ConnectivityState> get statusStream => _ctrl.stream;
 
+  @override
   Future<void> dispose() => _ctrl.close();
 }
 

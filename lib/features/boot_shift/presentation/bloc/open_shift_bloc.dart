@@ -1,10 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
+import 'package:pos/features/boot_shift/application/staff_badge_parser.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_state.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -173,10 +175,10 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
     }
   }
 
-  void _onOperatorSelected(OpenShiftOperatorSelected event, Emitter<OpenShiftState> emit) {
+  void _selectOperator(Operator operator, Emitter<OpenShiftState> emit) {
     emit(
       state.copyWith(
-        selectedOperator: event.operator,
+        selectedOperator: operator,
         enteredPin: '',
         clearPinError: true,
         clearErrorMessage: true,
@@ -184,31 +186,15 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
     );
   }
 
+  void _onOperatorSelected(OpenShiftOperatorSelected event, Emitter<OpenShiftState> emit) {
+    _selectOperator(event.operator, emit);
+  }
+
   void _onBadgePayloadScanned(OpenShiftBadgePayloadScanned event, Emitter<OpenShiftState> emit) {
-    final trimmed = event.rawPayload.trim();
-    final lower = trimmed.toLowerCase();
-    var id = lower;
-    const prefixes = <String>['pos:badge:', 'badge:', 'op:'];
-    for (final prefix in prefixes) {
-      if (lower.startsWith(prefix)) {
-        id = lower.substring(prefix.length).trim();
-        break;
-      }
-    }
-    if (id.isNotEmpty) {
-      for (final operator in state.operators) {
-        if (operator.isActive && operator.id.toLowerCase() == id) {
-          emit(
-            state.copyWith(
-              selectedOperator: operator,
-              enteredPin: '',
-              clearPinError: true,
-              clearErrorMessage: true,
-            ),
-          );
-          return;
-        }
-      }
+    final matched = matchStaffBadgeOperator(event.rawPayload, state.operators);
+    if (matched != null) {
+      _selectOperator(matched, emit);
+      return;
     }
     emit(state.copyWith(errorMessage: 'Staff badge not recognized for this terminal.'));
   }
@@ -233,20 +219,14 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
   }
 
   void _onPinDigitPressed(OpenShiftPinDigitPressed event, Emitter<OpenShiftState> emit) {
-    if (state.isPinPadLocked || state.enteredPin.length >= OpenShiftState.requiredPinLength) {
-      return;
-    }
+    if (state.isPinPadLocked || state.enteredPin.length >= OpenShiftState.requiredPinLength) return;
     final digit = event.digit;
-    if (digit.length != 1 || digit.codeUnitAt(0) < 48 || digit.codeUnitAt(0) > 57) {
-      return;
-    }
+    if (digit.length != 1 || digit.codeUnitAt(0) < 48 || digit.codeUnitAt(0) > 57) return;
     emit(state.copyWith(enteredPin: '${state.enteredPin}$digit', clearPinError: true));
   }
 
   void _onPinBackspacePressed(OpenShiftPinBackspacePressed event, Emitter<OpenShiftState> emit) {
-    if (state.isPinPadLocked || state.enteredPin.isEmpty) {
-      return;
-    }
+    if (state.isPinPadLocked || state.enteredPin.isEmpty) return;
     emit(
       state.copyWith(
         enteredPin: state.enteredPin.substring(0, state.enteredPin.length - 1),
@@ -256,9 +236,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
   }
 
   void _onPinCleared(OpenShiftPinCleared event, Emitter<OpenShiftState> emit) {
-    if (state.isPinPadLocked) {
-      return;
-    }
+    if (state.isPinPadLocked) return;
     emit(state.copyWith(enteredPin: '', clearPinError: true));
   }
 
@@ -275,9 +253,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
 
   Future<void> _onSubmitted(OpenShiftSubmitted event, Emitter<OpenShiftState> emit) async {
     final operator = state.selectedOperator;
-    if (!state.canOpenShift || operator == null) {
-      return;
-    }
+    if (!state.canOpenShift || operator == null) return;
 
     emit(state.copyWith(isSubmitting: true, clearPinError: true, clearErrorMessage: true));
 

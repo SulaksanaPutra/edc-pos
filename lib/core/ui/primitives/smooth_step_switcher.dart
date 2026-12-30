@@ -35,12 +35,7 @@ class SmoothStepSwitcher extends StatelessWidget {
         alignment: alignment,
         children: <Widget>[
           for (final previous in previousChildren)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(child: previous),
-            ),
+            Positioned(top: 0, left: 0, right: 0, child: IgnorePointer(child: previous)),
           if (currentChild != null) currentChild,
         ],
       ),

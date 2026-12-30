@@ -34,7 +34,7 @@ void main(List<String> args) {
             file: rel,
             line: i + 1,
             message:
-                'emit() after await in BLoC/Cubit without an `isClosed` guard (add `if (isClosed) return;`).',
+                'emit() after await in BLoC without an `isClosed` guard (add `if (isClosed) return;`).',
           ),
         );
         sawAwaitSinceGuard = false;

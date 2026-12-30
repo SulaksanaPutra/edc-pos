@@ -61,6 +61,7 @@ final class _InMemoryHeldRepo implements HeldOrderRepositoryPort {
   Future<bool> discardHeldOrder({required String orderId, required int nowServerMs}) async =>
       _store.remove(orderId) != null;
 
+  @override
   Future<void> dispose() => _ctrl.close();
 }
 
