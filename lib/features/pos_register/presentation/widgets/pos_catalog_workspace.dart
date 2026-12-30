@@ -22,7 +22,8 @@ class PosCatalogWorkspace extends StatefulWidget {
     super.key,
     this.onScanBarcode,
     this.onOpenBookingLookup,
-    this.isSelfCheckout = false,
+    this.canUseCustomKeypad = true,
+    this.searchHint = 'Search items or SKU',
     this.cartQuantitiesBySku = const <String, int>{},
     this.keypadChild,
   });
@@ -32,7 +33,8 @@ class PosCatalogWorkspace extends StatefulWidget {
   final ValueChanged<CatalogItem> onProductSelected;
   final VoidCallback? onScanBarcode;
   final VoidCallback? onOpenBookingLookup;
-  final bool isSelfCheckout;
+  final bool canUseCustomKeypad;
+  final String searchHint;
   final Map<String, int> cartQuantitiesBySku;
   final Widget? keypadChild;
 
@@ -68,15 +70,13 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
               child: SearchField(
                 key: const ValueKey<String>('pos-catalog-search'),
                 controller: _searchController,
-                hintText: widget.isSelfCheckout
-                    ? 'Search items or scan barcode'
-                    : 'Search items or SKU',
+                hintText: widget.searchHint,
                 onChanged: (value) => catalogBloc.add(CatalogSearchChanged(value)),
                 onClear: () => _clearSearch(catalogBloc),
                 onScanTap: widget.onScanBarcode,
               ),
             ),
-            if (!widget.isSelfCheckout && widget.onOpenBookingLookup != null) ...<Widget>[
+            if (widget.onOpenBookingLookup != null) ...<Widget>[
               const SizedBox(width: Spacing.sm),
               SecondaryButton(
                 key: const ValueKey<String>('pos-booking-lookup-btn'),
@@ -85,7 +85,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
                 onPressed: widget.onOpenBookingLookup,
               ),
             ],
-            if (isTablet && !widget.isSelfCheckout) ...<Widget>[
+            if (isTablet && widget.canUseCustomKeypad) ...<Widget>[
               const SizedBox(width: Spacing.md),
               SizedBox(
                 width: 240,
@@ -109,7 +109,7 @@ class _PosCatalogWorkspaceState extends State<PosCatalogWorkspace> {
             ],
           ],
         ),
-        if (!isTablet && !widget.isSelfCheckout) ...<Widget>[
+        if (!isTablet && widget.canUseCustomKeypad) ...<Widget>[
           const SizedBox(height: Spacing.sm),
           SegmentedControl<RegisterWorkspaceMode>(
             key: const ValueKey<String>('pos-workspace-mode-switch'),

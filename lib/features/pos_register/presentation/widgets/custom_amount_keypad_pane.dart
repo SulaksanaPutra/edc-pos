@@ -40,17 +40,22 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
     cubit.clear();
   }
 
+  String _toTitleCase(String value) {
+    return value
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+        .join(' ');
+  }
+
   void _handleSubmit(BuildContext context, CustomAmountKeypadState state) {
     if (!state.canSubmit) {
       return;
     }
     final trimmedNote = state.note.trim();
+    final itemName = trimmedNote.isEmpty ? 'Custom Item' : _toTitleCase(trimmedNote);
     context.read<CartBloc>().add(
-      CartCustomItemAdded(
-        name: trimmedNote.isEmpty ? 'Custom Item' : trimmedNote,
-        unitPriceMinor: state.amountMinor,
-        customNote: trimmedNote.isEmpty ? null : trimmedNote,
-      ),
+      CartCustomItemAdded(name: itemName, unitPriceMinor: state.amountMinor),
     );
     _handleClear(context.read<CustomAmountKeypadCubit>());
     widget.onItemAdded?.call();

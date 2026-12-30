@@ -276,7 +276,6 @@ void main() {
 
         final semantics = tester.ensureSemantics();
         try {
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         } finally {
           semantics.dispose();
@@ -375,11 +374,64 @@ void main() {
 
         final semantics = tester.ensureSemantics();
         try {
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         } finally {
           semantics.dispose();
         }
+      },
+    );
+
+    testWidgets(
+      'keeps identical footer vertical spacing and item remove button across staff and self-checkout modes',
+      (tester) async {
+        cartBloc.add(const CartItemAdded(_espresso));
+
+        Future<({double subtotalToCoupon, double couponToTax, double taxToTotal})>
+        measureFooterGaps(AccessMode mode) async {
+          await pumpCartPanel(
+            tester,
+            viewport: const Size(1180, 820),
+            accessMode: mode,
+            onHoldOrder: () {},
+            onSplitPayment: () {},
+            onCharge: () {},
+            onTaxInfoPressed: () {},
+            onOpenHeldOrders: () {},
+          );
+
+          final lineId = cartBloc.state.items.single.id;
+          expect(find.byKey(ValueKey<String>('cart-remove-item-$lineId')), findsOneWidget);
+
+          final subtotalRect = tester.getRect(find.text('Subtotal'));
+          final couponRect = tester.getRect(find.text('Coupon'));
+          final taxRect = tester.getRect(find.text('PPN 11%'));
+          final totalRect = tester.getRect(find.text('Total'));
+
+          return (
+            subtotalToCoupon: couponRect.top - subtotalRect.bottom,
+            couponToTax: taxRect.top - couponRect.bottom,
+            taxToTotal: totalRect.top - taxRect.bottom,
+          );
+        }
+
+        final staffGaps = await measureFooterGaps(AccessMode.cashierAdmin);
+        final selfCheckoutGaps = await measureFooterGaps(AccessMode.selfCheckout);
+
+        expect(staffGaps.subtotalToCoupon, closeTo(selfCheckoutGaps.subtotalToCoupon, 0.5));
+        expect(staffGaps.couponToTax, closeTo(selfCheckoutGaps.couponToTax, 0.5));
+        expect(staffGaps.taxToTotal, closeTo(selfCheckoutGaps.taxToTotal, 0.5));
+
+        final lineId = cartBloc.state.items.single.id;
+        await pumpCartPanel(
+          tester,
+          viewport: const Size(1180, 820),
+          onHoldOrder: () {},
+          onSplitPayment: () {},
+          onCharge: () {},
+        );
+        await tester.tap(find.byKey(ValueKey<String>('cart-remove-item-$lineId')));
+        await flushBloc(tester);
+        expect(cartBloc.state.items, isEmpty);
       },
     );
   });

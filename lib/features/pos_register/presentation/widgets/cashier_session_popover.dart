@@ -32,7 +32,6 @@ class CashierSessionPopover extends StatelessWidget {
     this.edcStatusTone = StatusTone.neutral,
     this.printerStatusLabel = 'Printer',
     this.printerStatusTone = StatusTone.neutral,
-    this.isGuestSelfCheckout = false,
     this.enableChaosEntry = kEnableChaos,
     this.onSystemStatusTap,
     this.onEdcStatusTap,
@@ -56,7 +55,6 @@ class CashierSessionPopover extends StatelessWidget {
   final StatusTone edcStatusTone;
   final String printerStatusLabel;
   final StatusTone printerStatusTone;
-  final bool isGuestSelfCheckout;
   final VoidCallback onLockTerminal;
   final VoidCallback onOpenDiagnostics;
   final VoidCallback onOpenSupervisorConsole;
@@ -180,7 +178,7 @@ class CashierSessionPopover extends StatelessWidget {
           SmoothStepSwitcher(
             animateSize: false,
             slide: false,
-            child: (isGuestSelfCheckout && exitGuestCallback != null)
+            child: exitGuestCallback != null
                 ? _SessionActionTile(
                     key: const ValueKey<String>('session-action-exit-guest'),
                     icon: LucideIcons.logOut,

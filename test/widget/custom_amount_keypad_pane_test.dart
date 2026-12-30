@@ -141,7 +141,7 @@ void main() {
 
         await tester.enterText(
           find.byKey(const ValueKey<String>('custom-keypad-note')),
-          'Service Fee',
+          'this is custom order',
         );
         final preset25000 = find.byKey(const ValueKey<String>('custom-keypad-preset-25000'));
         await tester.ensureVisible(preset25000);
@@ -154,7 +154,8 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
         await tester.pumpAndSettle();
         expect(cartBloc.state.items.single.unitPriceMinor, 25000);
-        expect(cartBloc.state.items.single.name, 'Service Fee');
+        expect(cartBloc.state.items.single.name, 'This Is Custom Order');
+        expect(cartBloc.state.items.single.customNote, isNull);
         expect(keypadCubit.state.amountMinor, 0);
 
         final semantics = tester.ensureSemantics();

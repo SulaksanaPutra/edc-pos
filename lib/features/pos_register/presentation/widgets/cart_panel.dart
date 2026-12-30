@@ -8,6 +8,7 @@ import 'package:pos/core/ui/layout/focus_scoped_keyboard_padding.dart';
 import 'package:pos/core/ui/primitives/count_badge.dart';
 import 'package:pos/core/ui/primitives/empty_state.dart';
 import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/features/pos_register/application/register_mode_policy.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
@@ -22,6 +23,7 @@ class CartPanel extends StatelessWidget {
     required this.onCharge,
     super.key,
     this.accessMode = AccessMode.cashierAdmin,
+    this.policy,
     this.orderNumber = '',
     this.onOpenHeldOrders,
     this.onOpenCouponModal,
@@ -29,6 +31,7 @@ class CartPanel extends StatelessWidget {
   });
 
   final AccessMode accessMode;
+  final RegisterModePolicy? policy;
   final String orderNumber;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback? onOpenCouponModal;
@@ -40,7 +43,7 @@ class CartPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCompact = MediaQuery.sizeOf(context).width < Spacing.tabletBreakpoint;
-    final isSelfCheckout = accessMode.isSelfCheckout;
+    final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
 
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
@@ -58,11 +61,11 @@ class CartPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _CartPanelHeader(
+                  policy: resolvedPolicy,
                   orderNumber: orderNumber,
                   heldOrdersCount: state.heldOrdersCount,
                   hasItems: hasItems,
-                  isSelfCheckout: isSelfCheckout,
-                  onOpenHeldOrders: isSelfCheckout ? null : onOpenHeldOrders,
+                  onOpenHeldOrders: resolvedPolicy.canHoldOrders ? onOpenHeldOrders : null,
                   onClearCart: () => bloc.add(const CartCleared()),
                 ),
                 Expanded(
@@ -82,32 +85,26 @@ class CartPanel extends StatelessWidget {
                               lineItem: line,
                               onIncrement: () => bloc.add(CartItemIncremented(line.id)),
                               onDecrement: () => bloc.add(CartItemDecremented(line.id)),
-                              onRemove: isSelfCheckout
-                                  ? () => bloc.add(CartItemRemoved(line.id))
-                                  : null,
+                              onRemove: () => bloc.add(CartItemRemoved(line.id)),
                             );
                           },
                         )
                       : EmptyState(
                           icon: LucideIcons.shoppingCart,
-                          title: isSelfCheckout
-                              ? 'Scan your first item to begin'
-                              : 'No items in cart',
-                          message: isSelfCheckout
-                              ? 'Scan a barcode or tap an item on the left to add it to your basket.'
-                              : 'Select a product or enter a custom amount to start an order.',
+                          title: resolvedPolicy.emptyCartTitle,
+                          message: resolvedPolicy.emptyCartMessage,
                           idleNudge: true,
                         ),
                 ),
                 CartSummaryFooter(
                   state: state,
                   isCompact: isCompact,
-                  accessMode: accessMode,
+                  policy: resolvedPolicy,
                   onOpenCouponModal:
                       onOpenCouponModal ??
                       () => unawaited(CouponRedeemModal.show(context: context, cartBloc: bloc)),
                   onRemoveCoupon: () => bloc.add(const CartCouponRemoved()),
-                  onTaxInfoPressed: isSelfCheckout ? null : onTaxInfoPressed,
+                  onTaxInfoPressed: resolvedPolicy.canViewTaxBreakdown ? onTaxInfoPressed : null,
                   onHoldOrder: onHoldOrder,
                   onSplitPayment: onSplitPayment,
                   onCharge: onCharge,
@@ -123,18 +120,18 @@ class CartPanel extends StatelessWidget {
 
 class _CartPanelHeader extends StatelessWidget {
   const _CartPanelHeader({
+    required this.policy,
     required this.orderNumber,
     required this.heldOrdersCount,
     required this.hasItems,
     required this.onClearCart,
-    this.isSelfCheckout = false,
     this.onOpenHeldOrders,
   });
 
+  final RegisterModePolicy policy;
   final String orderNumber;
   final int heldOrdersCount;
   final bool hasItems;
-  final bool isSelfCheckout;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback onClearCart;
 
@@ -152,11 +149,8 @@ class _CartPanelHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  isSelfCheckout ? 'Your Basket' : 'Current Order',
-                  style: PosTypography.titleMd,
-                ),
-                if (!isSelfCheckout && orderNumber.isNotEmpty) ...<Widget>[
+                Text(policy.cartTitle, style: PosTypography.titleMd),
+                if (policy.showOrderNumber && orderNumber.isNotEmpty) ...<Widget>[
                   const SizedBox(height: Spacing.xs),
                   Text(
                     orderNumber,
@@ -166,7 +160,7 @@ class _CartPanelHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (!isSelfCheckout && onOpenHeldOrders != null)
+          if (policy.canHoldOrders && onOpenHeldOrders != null)
             Semantics(
               button: true,
               label: 'Open held orders, $heldOrdersCount held',
@@ -185,7 +179,7 @@ class _CartPanelHeader extends StatelessWidget {
                 ),
               ),
             )
-          else if (!isSelfCheckout)
+          else if (policy.canHoldOrders)
             CountBadge(
               label: 'Held ($heldOrdersCount)',
               tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
@@ -199,7 +193,7 @@ class _CartPanelHeader extends StatelessWidget {
               foregroundColor: PosColors.onErrorContainer,
               disabledForegroundColor: PosColors.onSurfaceVariant,
             ),
-            child: Text(isSelfCheckout ? 'Start Over' : 'Clear Cart'),
+            child: Text(policy.clearCartLabel),
           ),
         ],
       ),

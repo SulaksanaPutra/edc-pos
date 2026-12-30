@@ -62,6 +62,7 @@ import 'package:pos/features/payment_execution/application/cash_rounding_calcula
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
+import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_state.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
@@ -936,7 +937,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           uptimeLabel: uptime,
           openingFloatMinor: shift?.openingFloatMinor ?? 1500000,
           exceptionCount: _exceptionCount,
-          isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
           enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
           onClose: () => Navigator.of(dialogContext).pop(),
           onExitGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout
@@ -1292,7 +1292,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         totalDueMinor: totalMinor,
         cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
         dualClock: widget.locator<DualClock>(),
-        isGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout,
+        policy: PaymentMethodPolicy.fromAccessMode(widget.coordinator.accessMode),
         onTenderSelected: (tender) {
           Navigator.of(innerContext).pop();
           widget.coordinator.setPendingCart(cartState, tender);

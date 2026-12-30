@@ -8,6 +8,7 @@ import 'package:pos/core/ui/overlays/modal_sheet.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/core/ui/primitives/status_pill.dart';
 import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/features/pos_register/application/register_mode_policy.dart';
 import 'package:pos/features/pos_register/application/register_workspace_mode.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_event.dart';
@@ -111,7 +112,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
         child: BlocProvider<CartBloc>.value(
           value: cartBloc,
           child: CartPanel(
-            accessMode: widget.accessMode,
+            policy: RegisterModePolicy.fromAccessMode(widget.accessMode),
             orderNumber: widget.orderNumber,
             onOpenHeldOrders: widget.onOpenHeldOrders,
             onOpenCouponModal: widget.onOpenCouponModal,
@@ -129,12 +130,11 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
   Widget build(BuildContext context) {
     final cartBloc = context.read<CartBloc>();
     final isTablet = MediaQuery.sizeOf(context).width >= Spacing.tabletBreakpoint;
-    final isSelfCheckout = widget.accessMode.isSelfCheckout;
+    final policy = RegisterModePolicy.fromAccessMode(widget.accessMode);
 
-    final topBar = isSelfCheckout
+    final topBar = widget.accessMode.isSelfCheckout
         ? _SelfCheckoutWelcomeBar(
             storeName: widget.storeName,
-            onOpenBookingLookup: widget.onOpenBookingLookup,
             onRequestAssistance: widget.onRequestAssistance,
             onStaffLogin: widget.onStaffLogin ?? widget.onSessionTap,
           )
@@ -171,12 +171,13 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
           return ValueListenableBuilder<RegisterWorkspaceMode>(
             valueListenable: _modeNotifier,
             builder: (context, mode, _) => PosCatalogWorkspace(
-              mode: isSelfCheckout ? RegisterWorkspaceMode.catalog : mode,
+              mode: policy.canUseCustomKeypad ? mode : RegisterWorkspaceMode.catalog,
               onModeChanged: (next) => _modeNotifier.value = next,
               onProductSelected: (item) => cartBloc.add(CartItemAdded(item)),
               onScanBarcode: widget.onScanBarcode,
               onOpenBookingLookup: widget.onOpenBookingLookup,
-              isSelfCheckout: isSelfCheckout,
+              canUseCustomKeypad: policy.canUseCustomKeypad,
+              searchHint: policy.searchHint,
               cartQuantitiesBySku: cartQuantities,
               keypadChild: widget.keypadChild,
             ),
@@ -184,7 +185,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
         },
       ),
       secondaryPane: CartPanel(
-        accessMode: widget.accessMode,
+        policy: policy,
         orderNumber: widget.orderNumber,
         onOpenHeldOrders: widget.onOpenHeldOrders,
         onOpenCouponModal: widget.onOpenCouponModal,
@@ -194,7 +195,7 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
         onCharge: widget.onCharge,
       ),
       bottomDock: PosBottomCartDock(
-        isSelfCheckout: isSelfCheckout,
+        buttonLabel: policy.mobileDockLabel,
         onReviewCart: () => _openMobileCartSheet(context),
       ),
     );
@@ -204,13 +205,11 @@ class _PosRegisterScreenState extends State<PosRegisterScreen> {
 class _SelfCheckoutWelcomeBar extends StatelessWidget {
   const _SelfCheckoutWelcomeBar({
     required this.storeName,
-    this.onOpenBookingLookup,
     this.onRequestAssistance,
     this.onStaffLogin,
   });
 
   final String storeName;
-  final VoidCallback? onOpenBookingLookup;
   final VoidCallback? onRequestAssistance;
   final VoidCallback? onStaffLogin;
 
@@ -252,15 +251,6 @@ class _SelfCheckoutWelcomeBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Spacing.sm),
-          if (onOpenBookingLookup != null) ...<Widget>[
-            SecondaryButton(
-              key: const ValueKey<String>('self-checkout-booking-btn'),
-              label: 'Booked Order',
-              leadingIcon: LucideIcons.qrCode,
-              onPressed: onOpenBookingLookup,
-            ),
-            const SizedBox(width: Spacing.sm),
-          ],
           if (onRequestAssistance != null)
             SecondaryButton(
               key: const ValueKey<String>('self-checkout-need-help-btn'),

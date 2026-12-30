@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/primary_button.dart';
 import 'package:pos/core/ui/primitives/secondary_button.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/features/pos_register/application/register_mode_policy.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/pos_register/presentation/widgets/coupon_redeem_bar.dart';
 
@@ -21,12 +22,14 @@ class CartSummaryFooter extends StatelessWidget {
     required this.onCharge,
     super.key,
     this.accessMode = AccessMode.cashierAdmin,
+    this.policy,
     this.onTaxInfoPressed,
   });
 
   final CartState state;
   final bool isCompact;
   final AccessMode accessMode;
+  final RegisterModePolicy? policy;
   final VoidCallback onOpenCouponModal;
   final VoidCallback onRemoveCoupon;
   final VoidCallback? onTaxInfoPressed;
@@ -37,7 +40,7 @@ class CartSummaryFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasItems = !state.isEmpty;
-    final isSelfCheckout = accessMode.isSelfCheckout;
+    final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
     final totalStyle = isCompact ? PosTypography.displayLgMobile : PosTypography.displayLg;
 
     return DockedFooter(
@@ -74,15 +77,21 @@ class CartSummaryFooter extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: 'PPN 11% tax breakdown info',
-                  child: IconButton(
-                    key: const ValueKey<String>('cart-tax-info-trigger'),
-                    onPressed: onTaxInfoPressed,
-                    icon: const Icon(LucideIcons.info, size: PosIconSize.sm),
-                    color: PosColors.onSurfaceVariant,
-                    tooltip: 'PPN 11% tax breakdown',
-                    padding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints(),
+                  child: Tooltip(
+                    message: 'PPN 11% tax breakdown',
+                    child: InkWell(
+                      key: const ValueKey<String>('cart-tax-info-trigger'),
+                      onTap: onTaxInfoPressed,
+                      borderRadius: Radii.pillRadius,
+                      child: const Padding(
+                        padding: EdgeInsets.all(Spacing.xxs),
+                        child: Icon(
+                          LucideIcons.info,
+                          size: PosIconSize.sm,
+                          color: PosColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -124,35 +133,38 @@ class CartSummaryFooter extends StatelessWidget {
             ],
           ),
           const SizedBox(height: Spacing.md),
-          if (!isSelfCheckout) ...<Widget>[
+          if (resolvedPolicy.canHoldOrders || resolvedPolicy.canSplitPayment) ...<Widget>[
             Row(
               children: <Widget>[
-                Expanded(
-                  child: SecondaryButton(
-                    key: const ValueKey<String>('cart-hold-order-btn'),
-                    label: 'Hold Order',
-                    isEnabled: hasItems,
-                    isExpanded: true,
-                    onPressed: hasItems ? onHoldOrder : null,
+                if (resolvedPolicy.canHoldOrders)
+                  Expanded(
+                    child: SecondaryButton(
+                      key: const ValueKey<String>('cart-hold-order-btn'),
+                      label: 'Hold Order',
+                      isEnabled: hasItems,
+                      isExpanded: true,
+                      onPressed: hasItems ? onHoldOrder : null,
+                    ),
                   ),
-                ),
-                const SizedBox(width: Spacing.sm),
-                Expanded(
-                  child: SecondaryButton(
-                    key: const ValueKey<String>('cart-split-payment-btn'),
-                    label: 'Split Payment',
-                    isEnabled: hasItems,
-                    isExpanded: true,
-                    onPressed: hasItems ? onSplitPayment : null,
+                if (resolvedPolicy.canHoldOrders && resolvedPolicy.canSplitPayment)
+                  const SizedBox(width: Spacing.sm),
+                if (resolvedPolicy.canSplitPayment)
+                  Expanded(
+                    child: SecondaryButton(
+                      key: const ValueKey<String>('cart-split-payment-btn'),
+                      label: 'Split Payment',
+                      isEnabled: hasItems,
+                      isExpanded: true,
+                      onPressed: hasItems ? onSplitPayment : null,
+                    ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: Spacing.sm),
           ],
           PrimaryButton(
             key: const ValueKey<String>('cart-charge-btn'),
-            label: isSelfCheckout ? 'Pay Now' : 'Charge',
+            label: resolvedPolicy.primaryCheckoutLabel,
             isEnabled: hasItems,
             enableTapGuard: false,
             onPressed: hasItems ? onCharge : null,

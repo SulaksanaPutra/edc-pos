@@ -39,7 +39,6 @@ class _CartLineRowState extends State<CartLineRow> {
   @override
   Widget build(BuildContext context) {
     final lineItem = widget.lineItem;
-    final note = lineItem.customNote;
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final row = Padding(
@@ -63,15 +62,6 @@ class _CartLineRowState extends State<CartLineRow> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (note != null && note.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: Spacing.xs),
-                  Text(
-                    note,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
-                  ),
-                ],
               ],
             ),
           ),
@@ -160,8 +150,6 @@ class OrderLineSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final note = customNote;
-
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
       child: Row(
@@ -183,15 +171,6 @@ class OrderLineSummaryRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (note != null && note.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: Spacing.xs),
-                  Text(
-                    note,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
-                  ),
-                ],
               ],
             ),
           ),

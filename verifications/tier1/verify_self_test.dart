@@ -720,6 +720,38 @@ class CartState {
     );
 
     await runCase(
+      name:
+          'UI-20 rejects isSelfCheckout/AccessMode branching in shared widgets and padded IconButton(constraints: BoxConstraints())',
+      verifier: 'verifications/tier1/ui/verify_mode_policy_boundary.dart',
+      files: {
+        'lib/features/pos_register/presentation/widgets/bad_cart.dart':
+            'Widget build(c) => isSelfCheckout ? SizedBox() : Row();',
+        'lib/features/pos_register/presentation/widgets/bad_branch.dart':
+            'Widget build(c) => mode == AccessMode.selfCheckout ? SizedBox() : Row();',
+        'lib/features/pos_register/presentation/widgets/bad_icon.dart':
+            'Widget build(c) => IconButton(onPressed: () {}, icon: Icon(LucideIcons.info), '
+            'padding: EdgeInsets.zero, constraints: const BoxConstraints());',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name:
+          'UI-20 allows policy-driven widgets, screen-boundary mode mapping, and compact InkWell or shrinkWrap IconButton',
+      verifier: 'verifications/tier1/ui/verify_mode_policy_boundary.dart',
+      files: {
+        'lib/features/pos_register/presentation/screens/good_screen.dart':
+            'Widget build(c) => accessMode.isSelfCheckout ? SizedBox() : Row();',
+        'lib/features/pos_register/presentation/widgets/good_cart.dart':
+            'Widget build(c) => policy.canHoldOrders ? SecondaryButton() : SizedBox();',
+        'lib/features/pos_register/presentation/widgets/good_icon.dart':
+            'Widget build(c) => IconButton(onPressed: () {}, icon: Icon(LucideIcons.info), '
+            'style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap), '
+            'constraints: const BoxConstraints());',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'TOK-09 rejects raw numeric Icon(size:) and iconSize:',
       verifier: 'verifications/tier1/tokens/verify_icon_size_tokens.dart',
       files: {

@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/currency_text.dart';
 import 'package:pos/core/ui/primitives/icon_badge.dart';
 import 'package:pos/core/ui/primitives/inset_container.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
 
 class ChoosePaymentMethodModal extends StatefulWidget {
   const ChoosePaymentMethodModal({
@@ -20,7 +21,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     this.isOnline = true,
     this.isEdcConnected = true,
     this.isOfflineCapReached = false,
-    this.isGuestSelfCheckout = false,
+    this.policy = PaymentMethodPolicy.cashierAdmin,
   });
 
   static const int singleFlightWindowMs = 750;
@@ -32,7 +33,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
   final bool isOnline;
   final bool isEdcConnected;
   final bool isOfflineCapReached;
-  final bool isGuestSelfCheckout;
+  final PaymentMethodPolicy policy;
   final ValueChanged<TenderType> onTenderSelected;
   final VoidCallback onOpenSplitPayment;
 
@@ -47,7 +48,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
     bool isOnline = true,
     bool isEdcConnected = true,
     bool isOfflineCapReached = false,
-    bool isGuestSelfCheckout = false,
+    PaymentMethodPolicy policy = PaymentMethodPolicy.cashierAdmin,
   }) {
     return ModalSheet.present<void>(
       context: context,
@@ -59,7 +60,7 @@ class ChoosePaymentMethodModal extends StatefulWidget {
         isOnline: isOnline,
         isEdcConnected: isEdcConnected,
         isOfflineCapReached: isOfflineCapReached,
-        isGuestSelfCheckout: isGuestSelfCheckout,
+        policy: policy,
         onTenderSelected: onTenderSelected,
         onOpenSplitPayment: onOpenSplitPayment,
       ),
@@ -100,17 +101,11 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
 
     final qrisEnabled = widget.isOnline;
     final qrisSubtitle = widget.isOnline ? null : 'Unavailable while offline';
-
-    final cashEnabled = !widget.isGuestSelfCheckout;
-    final cashSubtitle = widget.isGuestSelfCheckout
-        ? 'Cashless rails only in Self-Checkout mode'
-        : null;
-
-    final isCustomer = widget.isGuestSelfCheckout;
+    final policy = widget.policy;
 
     return ModalSheet(
       maxWidth: 480,
-      title: isCustomer ? 'Select Payment Method' : 'Choose Payment Method',
+      title: policy.modalTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -121,7 +116,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  isCustomer ? 'TOTAL TO PAY' : 'ORDER ${widget.orderNumber}',
+                  policy.captionForOrder(widget.orderNumber),
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                 ),
                 const SizedBox(height: Spacing.xs),
@@ -137,7 +132,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
           _TenderOptionCard(
             key: const ValueKey<String>('tender-option-edc'),
             icon: LucideIcons.creditCard,
-            title: isCustomer ? 'Card' : 'EDC Card (Chip or Tap)',
+            title: policy.edcCardTitle,
             subtitle: edcSubtitle,
             enabled: edcEnabled,
             onTap: () => _handleSelect(TenderType.edcCard),
@@ -146,7 +141,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
           _TenderOptionCard(
             key: const ValueKey<String>('tender-option-qris'),
             icon: LucideIcons.qrCode,
-            title: isCustomer ? 'QRIS' : 'Dynamic QRIS',
+            title: policy.qrisTitle,
             subtitle: qrisSubtitle,
             enabled: qrisEnabled,
             onTap: () => _handleSelect(TenderType.qris),
@@ -160,16 +155,17 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             enabled: qrisEnabled,
             onTap: () => _handleSelect(TenderType.virtualAccount),
           ),
-          if (!isCustomer) ...<Widget>[
+          if (policy.allowCash) ...<Widget>[
             const SizedBox(height: Spacing.sm),
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-cash'),
               icon: LucideIcons.banknote,
               title: 'Cash',
-              subtitle: cashSubtitle,
-              enabled: cashEnabled,
+              enabled: true,
               onTap: () => _handleSelect(TenderType.cash),
             ),
+          ],
+          if (policy.allowSplitPayment) ...<Widget>[
             const SizedBox(height: Spacing.md),
             TextButton(
               key: const ValueKey<String>('payment-method-split-btn'),

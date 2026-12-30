@@ -167,6 +167,14 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   `showGeneralDialog`, `sheetAnimationStyle` on `showModalBottomSheet`, explicit
   curves and non-zero durations on implicit animations, and `AnimatedPadding`
   for keyboard `viewInsets` padding.
+- **UI-20**
+  (`verifications/tier1/ui/verify_mode_policy_boundary.dart`): Bans ad-hoc
+  `isSelfCheckout`/`isCashierAdmin`/`isGuestSelfCheckout` and direct
+  `AccessMode` branching inside `lib/features/**/presentation/widgets/**`
+  (excluding `*_screen.dart`) so mode differences resolve once through a
+  capability policy (e.g. `RegisterModePolicy`), and bans `IconButton` with
+  `BoxConstraints()` without `MaterialTapTargetSize.shrinkWrap` to prevent
+  row-height drift.
 - **TOK-09** (`verifications/tier1/tokens/verify_icon_size_tokens.dart`): Bans
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.

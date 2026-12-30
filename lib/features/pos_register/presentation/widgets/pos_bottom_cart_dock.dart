@@ -8,10 +8,14 @@ import 'package:pos/features/pos_register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/pos_register/presentation/bloc/cart_state.dart';
 
 class PosBottomCartDock extends StatelessWidget {
-  const PosBottomCartDock({required this.onReviewCart, this.isSelfCheckout = false, super.key});
+  const PosBottomCartDock({
+    required this.onReviewCart,
+    this.buttonLabel = 'Review Cart',
+    super.key,
+  });
 
   final VoidCallback onReviewCart;
-  final bool isSelfCheckout;
+  final String buttonLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class PosBottomCartDock extends StatelessWidget {
                 width: 156,
                 child: PrimaryButton(
                   key: const ValueKey<String>('pos-review-cart-btn'),
-                  label: isSelfCheckout ? 'View Basket & Pay' : 'Review Cart',
+                  label: buttonLabel,
                   enableTapGuard: false,
                   onPressed: onReviewCart,
                 ),
