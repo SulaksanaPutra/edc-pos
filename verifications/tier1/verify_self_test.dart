@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'lib/gate_utils.dart';
@@ -25,6 +26,38 @@ void main(List<String> args) {
   exit(File('\$root/lib/a.dart').readAsStringSync().contains('BAD') ? 1 : 0);
 }
 ''';
+
+List<int> _zipWithOneFile(String path, String content, {required bool isCompressed}) {
+  final raw = utf8.encode(content);
+  final stored = isCompressed ? ZLibEncoder(raw: true).convert(raw) : raw;
+  final name = utf8.encode(path);
+  List<int> u16(int value) => [value & 0xff, value >> 8 & 0xff];
+  List<int> u32(int value) => [...u16(value & 0xffff), ...u16(value >> 16)];
+  final sharedFields = [
+    ...u16(20),
+    ...u16(0),
+    ...u16(isCompressed ? 8 : 0),
+    ...u32(0),
+    ...u32(0),
+    ...u32(stored.length),
+    ...u32(raw.length),
+    ...u16(name.length),
+    ...u16(0),
+  ];
+  final file = [...u32(0x04034b50), ...sharedFields, ...name, ...stored];
+  final entry = [...u32(0x02014b50), ...u16(20), ...sharedFields, ...List.filled(14, 0), ...name];
+  return [
+    ...file,
+    ...entry,
+    ...u32(0x06054b50),
+    ...u32(0),
+    ...u16(1),
+    ...u16(1),
+    ...u32(entry.length),
+    ...u32(file.length),
+    ...u16(0),
+  ];
+}
 
 Future<void> main() async {
   final repoRoot = normalizePath(Directory.current.path);
@@ -3759,6 +3792,40 @@ final x = const <Booking>[];
       },
       expectPass: false,
     );
+    for (final (name, path, content, isCompressed, expectPass) in const [
+      (
+        'rejects compressed chaos code',
+        'lib/arm64-v8a/libapp.so',
+        'SimulatedHalEdcAdapter',
+        true,
+        false,
+      ),
+      (
+        'rejects stored chaos code',
+        'lib/arm64-v8a/libapp.so',
+        'SimulatedHalEdcAdapter',
+        false,
+        false,
+      ),
+      ('rejects an APK without app code', 'assets/a.txt', 'hello', true, false),
+      ('allows clean app code', 'lib/arm64-v8a/libapp.so', 'CashRailCapability', true, true),
+    ]) {
+      final apk = File('${tmp.path}/case_${passed + failed}.apk')
+        ..writeAsBytesSync(_zipWithOneFile(path, content, isCompressed: isCompressed));
+      final res = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        '$repoRoot/verifications/tier2/verify_prod_chaos_stripped.dart',
+        '--apk=${apk.path}',
+      ], workingDirectory: repoRoot);
+      if ((res.exitCode == 0) == expectPass) {
+        passed++;
+        stdout.writeln('  [OK] SEC-01 Tier 2 $name');
+      } else {
+        failed++;
+        stderr.writeln('  [MISMATCH] SEC-01 Tier 2 $name (got exit=${res.exitCode})');
+        stderr.writeln('    ${res.stdout}${res.stderr}');
+      }
+    }
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }
