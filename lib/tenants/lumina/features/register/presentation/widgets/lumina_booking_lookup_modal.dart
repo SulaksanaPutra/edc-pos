@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -16,6 +18,7 @@ import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/features/register/presentation/widgets/replace_booking_modal.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 import 'package:pos/tenants/lumina/features/register/presentation/bloc/lumina_booking_lookup_bloc.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
@@ -41,8 +44,21 @@ class LuminaBookingLookupModal extends StatelessWidget {
     );
   }
 
-  void _addToTicket(BuildContext context, LuminaBooking booking) {
-    cartGateway.applyBookingCheckIn(booking.toBooking());
+  Future<void> _addToTicket(BuildContext context, LuminaBooking booking) async {
+    final next = booking.toBooking();
+    final isConfirmed = await ReplaceBookingModal.confirmIfNeeded(
+      context: context,
+      current: cartGateway.current.activeBooking,
+      next: next,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    if (!isConfirmed) {
+      Navigator.of(context).pop();
+      return;
+    }
+    cartGateway.applyBookingCheckIn(next);
     Navigator.of(context).pop();
     PosToast.show(
       context,
@@ -163,7 +179,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                           onTap: state.isBusy || !item.canCheckIn
                               ? null
                               : item.hasBalanceDue
-                              ? () => _addToTicket(context, item)
+                              ? () => unawaited(_addToTicket(context, item))
                               : () => bloc.add(LuminaBookingLookupFreeCheckInConfirmed(item)),
                           semanticLabel: !item.canCheckIn
                               ? '${item.clientName}, ${item.serviceName}, ${context.strings.bookingList.statusName(item.statusLabel)}'

@@ -38,6 +38,20 @@ final class BookingListStringsId extends BookingListStrings {
       '$service dengan $stylist ($code)';
 
   @override
+  String replaceTitle(String noun) => 'Ganti $noun?';
+
+  @override
+  String replaceMessage(String current, String noun) =>
+      'Tiket ini sudah berisi ${noun.toLowerCase()} atas nama $current. Satu tiket hanya untuk '
+      'satu ${noun.toLowerCase()}. Coupon akan dihapus kalau diganti.';
+
+  @override
+  String keepCurrent(String client) => 'Tetap $client';
+
+  @override
+  String replaceWith(String client) => 'Ganti ke $client';
+
+  @override
   String statusName(String status) => switch (status.trim().toLowerCase()) {
     'arrived' => 'Sudah Datang',
     'confirmed' => 'Terkonfirmasi',

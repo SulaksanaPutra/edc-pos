@@ -7,6 +7,7 @@ import 'package:pos/core/capabilities/contracts/register_header_action_capabilit
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
+import 'package:pos/features/register/presentation/widgets/replace_booking_modal.dart';
 import 'package:pos/ports/booking_port.dart';
 
 final class BookingLookupCapability implements RegisterHeaderActionCapability {
@@ -51,27 +52,37 @@ final class BookingLookupCapability implements RegisterHeaderActionCapability {
         onCheckInCompleted: checkInCompleted == null
             ? null
             : (booking) => unawaited(checkInCompleted(booking)),
-        onProceedToPayment: (booking) {
-          final currentCode = capabilityContext.cartGateway.current.activeBooking?.bookingCode;
-          if (currentCode == booking.bookingCode) {
-            capabilityContext.onCheckoutRequested?.call();
-            return;
-          }
-          capabilityContext.cartGateway.applyBookingCheckIn(booking);
-          unawaited(
-            capabilityContext.cartGateway.stream
-                .firstWhere(
-                  (snapshot) => snapshot.activeBooking?.bookingCode == booking.bookingCode,
-                )
-                .then((_) {
-                  if (!buildContext.mounted) {
-                    return;
-                  }
-                  capabilityContext.onCheckoutRequested?.call();
-                }),
-          );
-        },
+        onProceedToPayment: (booking) =>
+            unawaited(_proceedToPayment(buildContext, capabilityContext, booking)),
       ),
     );
+  }
+
+  Future<void> _proceedToPayment(
+    BuildContext buildContext,
+    RegisterCapabilityContext capabilityContext,
+    Booking booking,
+  ) async {
+    final cart = capabilityContext.cartGateway;
+    final current = cart.current.activeBooking;
+    final isConfirmed = await ReplaceBookingModal.confirmIfNeeded(
+      context: buildContext,
+      current: current,
+      next: booking,
+    );
+    if (!isConfirmed) {
+      return;
+    }
+    if (current?.bookingCode != booking.bookingCode) {
+      final applied = cart.stream.firstWhere(
+        (snapshot) => snapshot.activeBooking?.bookingCode == booking.bookingCode,
+      );
+      cart.applyBookingCheckIn(booking);
+      await applied;
+    }
+    if (!buildContext.mounted) {
+      return;
+    }
+    capabilityContext.onCheckoutRequested?.call();
   }
 }

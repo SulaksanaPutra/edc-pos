@@ -12,4 +12,8 @@ abstract class BookingListStrings {
   String checkIn(String client, String service);
   String serviceWith(String service, String stylist, String code);
   String statusName(String status);
+  String replaceTitle(String noun);
+  String replaceMessage(String current, String noun);
+  String keepCurrent(String client);
+  String replaceWith(String client);
 }

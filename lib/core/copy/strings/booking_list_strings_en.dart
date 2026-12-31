@@ -38,5 +38,19 @@ final class BookingListStringsEn extends BookingListStrings {
       '$service with $stylist ($code)';
 
   @override
+  String replaceTitle(String noun) => 'Replace $noun?';
+
+  @override
+  String replaceMessage(String current, String noun) =>
+      'This ticket already has the ${noun.toLowerCase()} of $current. A ticket can hold one '
+      '${noun.toLowerCase()}. Any coupon is removed when you replace it.';
+
+  @override
+  String keepCurrent(String client) => 'Keep $client';
+
+  @override
+  String replaceWith(String client) => 'Replace with $client';
+
+  @override
   String statusName(String status) => status;
 }

@@ -105,6 +105,7 @@ import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.d
 import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/register/presentation/widgets/hold_order_modal.dart';
+import 'package:pos/features/register/presentation/widgets/replace_booking_modal.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
@@ -2000,6 +2001,28 @@ void main() {
         tester,
         kBookingFound,
         'screenshots/default/register/booking_lookup/booking_lookup_modal_found.png',
+      );
+
+      final kBookingReplace = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kBookingReplace,
+          child: Scaffold(
+            backgroundColor: PosColors.scrim,
+            body: ReplaceBookingModal(
+              currentGuestName: 'Raka Pratama',
+              nextGuestName: 'Dewi Lestari',
+              onKeep: () {},
+              onReplace: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _capture(
+        tester,
+        kBookingReplace,
+        'screenshots/default/register/booking_lookup/replace_booking_modal_default.png',
       );
       await tester.runAsync(() async {
         await bookingCubitDefault.close();
