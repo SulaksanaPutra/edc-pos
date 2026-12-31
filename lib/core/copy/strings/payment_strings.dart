@@ -100,6 +100,7 @@ abstract class PaymentStrings {
   String get cancelUnconfirmedHint;
   String get chargedAfterCancel;
   String get chargedAfterCancelHint;
+  String get codeCancelUnconfirmedHint;
   String get cancelAgain;
   String get expiredBadge;
   String expiresIn(String countdown);

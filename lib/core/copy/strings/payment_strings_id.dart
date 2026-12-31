@@ -313,6 +313,10 @@ final class PaymentStringsId extends PaymentStrings {
       'Kartu disetujui sebelum pembatalan diterima. Jangan tagih lagi. Minta supervisor untuk refund.';
 
   @override
+  String get codeCancelUnconfirmedHint =>
+      'Kode pembayaran belum pasti dibatalkan. Minta pelanggan tidak membayar dengan kode itu. Kode akan dicek lagi sebelum tutup hari.';
+
+  @override
   String get cancelAgain => 'Coba Batalkan Lagi';
 
   @override

@@ -14,6 +14,7 @@ import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/notice.dart';
+import 'package:pos/features/payment_execution/application/qris_cancel_status.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/qris_credential_content.dart';
 
 class DynamicQrisExecutionScreen extends StatelessWidget {
@@ -31,6 +32,8 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
     this.onCheckStatus,
     this.onGenerateNewQr,
     this.onCancel,
+    this.onLeave,
+    this.cancelStatus = QrisCancelStatus.none,
     super.key,
   });
 
@@ -47,6 +50,8 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
   final VoidCallback? onCheckStatus;
   final VoidCallback? onGenerateNewQr;
   final VoidCallback? onCancel;
+  final VoidCallback? onLeave;
+  final QrisCancelStatus cancelStatus;
 
   static final RegExp _technicalErrorPattern = RegExp(
     r'\b(webhook|settlement|intent|gateway)\b',
@@ -64,6 +69,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
     }
     return trimmed;
   }
+
+  bool get _isCancelUnconfirmed => cancelStatus == QrisCancelStatus.unconfirmed;
+
+  bool get _isCancelling =>
+      cancelStatus == QrisCancelStatus.cancelling || cancelStatus == QrisCancelStatus.cancelled;
 
   bool get _isExpired => remainingTtlMs <= 0;
 
@@ -121,21 +131,33 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                 ),
                 SizedBox(height: Spacing.md),
-                PosInsetContainer(
-                  key: ValueKey<String>(_isVirtualAccount ? 'va-details-box' : 'qris-canvas-box'),
-                  hasBorder: true,
-                  tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
-                  child: QrisCredentialContent(
-                    isExpired: _isExpired,
-                    isAuthorizing: isAuthorizing,
-                    isVirtualAccount: _isVirtualAccount,
-                    hasActiveCredential: _hasActiveCredential,
-                    payload: payload,
-                    number: number,
-                    bank: bank,
+                if (!_isCancelUnconfirmed)
+                  PosInsetContainer(
+                    key: ValueKey<String>(_isVirtualAccount ? 'va-details-box' : 'qris-canvas-box'),
+                    hasBorder: true,
+                    tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
+                    child: QrisCredentialContent(
+                      isExpired: _isExpired,
+                      isAuthorizing: isAuthorizing,
+                      isVirtualAccount: _isVirtualAccount,
+                      hasActiveCredential: _hasActiveCredential,
+                      payload: payload,
+                      number: number,
+                      bank: bank,
+                    ),
                   ),
-                ),
-                if (!_isExpired && activeError != null && activeError.isNotEmpty) ...<Widget>[
+                if (_isCancelUnconfirmed)
+                  PosCalloutBanner(
+                    key: const ValueKey<String>('qris-cancel-unconfirmed-banner'),
+                    tone: CalloutTone.warning,
+                    title: context.strings.payment.cancelUnconfirmed,
+                    message: context.strings.payment.codeCancelUnconfirmedHint,
+                    isLiveRegion: true,
+                  ),
+                if (!_isCancelUnconfirmed &&
+                    !_isExpired &&
+                    activeError != null &&
+                    activeError.isNotEmpty) ...<Widget>[
                   SizedBox(height: Spacing.md),
                   PosCalloutBanner(
                     key: const ValueKey<String>('qris-gateway-error-banner'),
@@ -150,7 +172,13 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   animateSize: false,
                   slide: false,
                   crossfade: true,
-                  child: (_isExpired || (!_hasActiveCredential && !isAuthorizing))
+                  child: _isCancelUnconfirmed
+                      ? PosPrimaryButton(
+                          key: const ValueKey<String>('qris-cancel-retry-btn'),
+                          label: context.strings.payment.cancelAgain,
+                          onPressed: onCancel,
+                        )
+                      : (_isExpired || (!_hasActiveCredential && !isAuthorizing))
                       ? PosPrimaryButton(
                           key: const ValueKey<String>('qris-regenerate-btn'),
                           label: _isExpired
@@ -158,7 +186,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                                     ? context.strings.payment.newVa
                                     : context.strings.payment.newQris)
                               : context.strings.common.tryAgain,
-                          onPressed: onGenerateNewQr,
+                          onPressed: _isCancelling ? null : onGenerateNewQr,
                         )
                       : PosPrimaryButton(
                           key: const ValueKey<String>('qris-check-status-btn'),
@@ -169,7 +197,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                               : (canCheckStatus
                                     ? context.strings.payment.checkStatus
                                     : context.strings.payment.checkingCooldown),
-                          onPressed: (!isAuthorizing && _hasActiveCredential && canCheckStatus)
+                          onPressed:
+                              (!isAuthorizing &&
+                                  !_isCancelling &&
+                                  _hasActiveCredential &&
+                                  canCheckStatus)
                               ? onCheckStatus
                               : null,
                         ),
@@ -177,8 +209,12 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                 SizedBox(height: Spacing.sm),
                 PosSecondaryButton(
                   key: const ValueKey<String>('qris-cancel-btn'),
-                  label: context.strings.payment.cancelPayment,
-                  onPressed: onCancel,
+                  label: _isCancelUnconfirmed
+                      ? context.strings.common.backToRegister
+                      : _isCancelling
+                      ? context.strings.payment.cancellingCard
+                      : context.strings.payment.cancelPayment,
+                  onPressed: _isCancelUnconfirmed ? onLeave : (_isCancelling ? null : onCancel),
                 ),
               ],
             ),

@@ -30,6 +30,7 @@ void main() {
     await pumpUntilFound(tester, find.byType(RegisterScreen));
     await settle(tester);
     await reviewPause('QRIS payment cancelled');
+    expect(await tryToPayLatestCode(), 'REVERSED', reason: 'The bank must refuse the old code');
     expect(readCartLines(tester), _basket, reason: 'Basket after cancelling QRIS');
     expect(readCartTotalMinor(tester), _totalMinor);
 

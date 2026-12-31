@@ -73,6 +73,7 @@ import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
 import 'package:pos/features/chaos_console/presentation/screens/staging_chaos_cockpit_screen.dart';
 import 'package:pos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:pos/features/payment_execution/application/qris_cancel_status.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
@@ -2347,6 +2348,30 @@ void main() {
       ),
     );
     await _capture(tester, kQrisErr, 'screenshots/default/payment/qris/qris_execution_error.png');
+
+    final kQrisCancel = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kQrisCancel,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: DynamicQrisExecutionScreen(
+            amountMinor: 108780,
+            remainingTtlMs: 285000,
+            canCheckStatus: true,
+            qrPayload: '00020101021226680016ID.CO.QRIS.WWW0118ID1020034567890001',
+            cancelStatus: QrisCancelStatus.unconfirmed,
+            onCancel: () {},
+            onLeave: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kQrisCancel,
+      'screenshots/default/payment/qris/qris_execution_cancel_unconfirmed.png',
+    );
 
     final kQrisAuth = GlobalKey();
     await tester.pumpWidget(

@@ -205,6 +205,19 @@ Future<List<String>> readRequestLog() async {
   ];
 }
 
+Future<String> tryToPayLatestCode() async {
+  final latest = ((await readSimulatorState())['intents']! as List<Object?>)
+      .cast<Map<String, Object?>>()
+      .firstWhere((intent) => intent['tenderType'] == 'qris');
+  final codeId = latest['gatewayIntentId'];
+  await _simulator.post<Object?>(
+    '/v1/mock/payments/$codeId/trigger',
+    data: const <String, Object?>{'state': 'PAID'},
+  );
+  final status = await _simulator.get<Map<String, Object?>>('/v1/payments/$codeId/status');
+  return status.data!['state']! as String;
+}
+
 Future<void> payQris(WidgetTester tester) async {
   final intents = ((await readSimulatorState())['intents']! as List<Object?>)
       .cast<Map<String, Object?>>();

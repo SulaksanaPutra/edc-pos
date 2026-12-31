@@ -316,6 +316,10 @@ final class PaymentStringsEn extends PaymentStrings {
       'The card was approved before the cancel arrived. Do not charge again. Ask a supervisor to refund it.';
 
   @override
+  String get codeCancelUnconfirmedHint =>
+      'We could not confirm that the payment code was cancelled. Ask the customer not to pay with it. It will be checked again before the day is closed.';
+
+  @override
   String get cancelAgain => 'Try Cancel Again';
 
   @override

@@ -3792,6 +3792,144 @@ final x = const <Booking>[];
       },
       expectPass: false,
     );
+    await runCase(
+      name: 'FIN-13 rejects a cancel that never reaches the bank',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class PayBloc extends Bloc<E, S> {
+  PayBloc(this._pay) { on<PayCancelled>(_onCancelled); }
+  final PaymentGatewayPort _pay;
+  Future<void> run() async { await _pay.authorize(r); }
+  Future<void> _onCancelled(E e, F f) async { emit(s); }
+  Future<void> close() { _pay.voidPayment(id); return super.close(); }
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 rejects leaving the screen without cancelling',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class PayBloc extends Bloc<E, S> {
+  PayBloc(this._pay) { on<PayCancelled>(_onCancelled); }
+  final PaymentGatewayPort _pay;
+  Future<void> run() async { await _pay.authorize(r); }
+  Future<void> _onCancelled(E e, F f) async { await _pay.voidPayment(id); }
+  Future<void> close() {  return super.close(); }
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 rejects a timer cancel as a payment cancel',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class PayBloc extends Bloc<E, S> {
+  PayBloc(this._pay) { on<PayCancelled>(_onCancelled); }
+  final PaymentGatewayPort _pay;
+  Future<void> run() async { await _pay.authorize(r); }
+  Future<void> _onCancelled(E e, F f) async { _timer?.cancel(); }
+  Future<void> close() { _timer?.cancel(); return super.close(); }
+}
+''',
+        'lib/domain/ledger/canceller.dart': r'''
+class Canceller {
+  Canceller(this._gateway);
+  final PaymentGatewayPort _gateway;
+  Future<void> cancel() => _gateway.voidPayment(id);
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 rejects a card sale left open on close',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class CardBloc extends Bloc<E, S> {
+  CardBloc(this._edc) { on<CardCancelled>((e, f) => _edc.cancelActiveSale()); }
+  final EdcDriverPort _edc;
+  void run() { _edc.startSale(r); }
+  Future<void> close() { _timer?.cancel(); return super.close(); }
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 rejects a cancel button that only changes the screen',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/core/routing/hosts/pay_host.dart': r'''
+class H { H(this.p); final PaymentGatewayPort p;
+  Widget build(c) => PayScreen(onCancel: () => c.go(Routes.register));
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 rejects a named cancel function that only changes the screen',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/core/routing/hosts/pay_host.dart': r'''
+class H { H(this.p); final PaymentGatewayPort p;
+  void _leave() { Navigator.of(c).pop(); }
+  Widget build(c) => PayScreen(onCancel: _leave);
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 allows a cancel through a shared helper',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class PayBloc extends Bloc<E, S> {
+  PayBloc(this._pay) { on<PayCancelled>(_onCancelled); }
+  final PaymentGatewayPort _pay;
+  Future<void> run() async { await _pay.authorize(r); }
+  Future<void> _onCancelled(E e, F f) async { await Canceller(_pay).cancel(); }
+  Future<void> close() { Canceller(_pay).cancel(); return super.close(); }
+}
+''',
+        'lib/domain/ledger/canceller.dart': r'''
+class Canceller {
+  Canceller(this._gateway);
+  final PaymentGatewayPort _gateway;
+  Future<void> cancel() => _gateway.voidPayment(id);
+}
+''',
+        'lib/core/routing/hosts/pay_host.dart': r'''
+class H { H(this.p); final PaymentGatewayPort p;
+  Widget build(c) => PayScreen(onCancel: () => bloc.add(const PayCancelled()), onLeave: () => c.go(x));
+}
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'FIN-13 allows a card sale cancelled on the terminal',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class CardBloc extends Bloc<E, S> {
+  CardBloc(this._edc) { on<CardCancelled>((e, f) => _edc.cancelActiveSale()); }
+  final EdcDriverPort _edc;
+  void run() { _edc.startSale(r); }
+  Future<void> close() { _edc.cancelActiveSale(); return super.close(); }
+}
+''',
+      },
+      expectPass: true,
+    );
     for (final (name, path, content, isCompressed, expectPass) in const [
       (
         'rejects compressed chaos code',

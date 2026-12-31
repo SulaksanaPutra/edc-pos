@@ -439,8 +439,16 @@ class _QrisExecutionRoute extends StatelessWidget {
         amountMinor: Money(totalMinor, coordinator.moneySettings.currency),
       )..add(const QrisPaymentExecutionAuthorizationStarted()),
       child: BlocConsumer<QrisPaymentExecutionBloc, QrisPaymentExecutionState>(
-        listenWhen: (previous, current) => !previous.isSettled && current.isSettled,
-        listener: (context, state) => unawaited(onSettled(state)),
+        listenWhen: (previous, current) =>
+            previous.isSettled != current.isSettled ||
+            previous.cancelStatus != current.cancelStatus,
+        listener: (context, state) {
+          if (state.isSettled) {
+            unawaited(onSettled(state));
+          } else if (state.isCancelled) {
+            context.go(Routes.register);
+          }
+        },
         builder: (context, state) {
           final bloc = context.read<QrisPaymentExecutionBloc>();
           return DynamicQrisExecutionScreen(
@@ -460,7 +468,9 @@ class _QrisExecutionRoute extends StatelessWidget {
             onCheckStatus: () =>
                 bloc.add(const QrisPaymentExecutionStatusCheckRequested(isManual: true)),
             onGenerateNewQr: () => bloc.add(const QrisPaymentExecutionAuthorizationStarted()),
-            onCancel: () => context.go(Routes.register),
+            cancelStatus: state.cancelStatus,
+            onCancel: () => bloc.add(const QrisPaymentExecutionCancelled()),
+            onLeave: () => context.go(Routes.register),
           );
         },
       ),

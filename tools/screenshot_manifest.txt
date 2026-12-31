@@ -41,6 +41,7 @@ screenshots/default/payment/edc_card/edc_card_offline_queued.png
 screenshots/default/payment/edc_card/edc_card_reading_chip.png
 screenshots/default/payment/edc_card/edc_card_waiting.png
 screenshots/default/payment/qris/qris_execution_authorizing.png
+screenshots/default/payment/qris/qris_execution_cancel_unconfirmed.png
 screenshots/default/payment/qris/qris_execution_error.png
 screenshots/default/payment/qris/qris_execution_waiting.png
 screenshots/default/payment/split_payment/split_tender_default.png

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
+import 'package:pos/features/payment_execution/application/qris_cancel_status.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/screens/dynamic_qris_execution_screen.dart';
 
@@ -160,5 +161,40 @@ void main() {
         }
       },
     );
+  }
+
+  for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets('an unconfirmed cancel hides the code and offers a way out at $viewport', (
+      tester,
+    ) async {
+      tester.view.physicalSize = viewport;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final taps = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: idrMoneyBuilder,
+          theme: PosTheme.light,
+          home: Scaffold(
+            body: DynamicQrisExecutionScreen(
+              amountMinor: 55000,
+              remainingTtlMs: 240000,
+              canCheckStatus: true,
+              qrPayload: 'QR',
+              cancelStatus: QrisCancelStatus.unconfirmed,
+              onCancel: () => taps.add('cancel'),
+              onLeave: () => taps.add('leave'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('qris-dynamic-qr-canvas')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('qris-check-status-btn')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('qris-cancel-unconfirmed-banner')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('qris-cancel-retry-btn')));
+      await tester.tap(find.byKey(const ValueKey<String>('qris-cancel-btn')));
+      expect(taps, <String>['cancel', 'leave']);
+    });
   }
 }

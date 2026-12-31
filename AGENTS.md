@@ -326,6 +326,11 @@ route to `openRoutes` unless guests may see it.
   suggestions, offline limits, and setting fallbacks in `lib/**`, and currency
   text in `tools/simulator/**`. Requires `StoreSettingsGate` in `PosApp` and
   complete `moneySettings` in every mock terminal config.
+- **FIN-13**
+  (`verifications/tier1/financial/verify_abandoned_payment_cancel.dart`):
+  Requires every Bloc or Cubit that starts a card or code payment to cancel it at
+  the terminal or bank from its cancel handler and from `close()`, and bans
+  `onCancel` callbacks that only change screens in files that use payment ports.
 - **SEC-09** (`flutter test test/widget/tenant_guest_access_test.dart`):
   Requires split payment and cash to be unavailable to self-checkout guests for
   every registered tenant.

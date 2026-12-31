@@ -8,6 +8,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/ledger/single_payment_completer.dart';
+import 'package:pos/domain/ledger/unpaid_code_canceller.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:pos/features/boot_shift/application/set_aside_payment.dart';
@@ -143,10 +144,10 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
       return;
     }
     try {
-      final result = await _paymentGateway.queryStatus(
-        idempotencyKey: leg.idempotencyKey,
-        gatewayIntentId: leg.gatewayIntentId,
-      );
+      final result = await UnpaidCodeCanceller(
+        walRepository: _walRepository,
+        paymentGateway: _paymentGateway,
+      ).checkOrCancel(leg);
       if (isClosed) {
         return;
       }

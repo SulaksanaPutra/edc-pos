@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/value_objects/notice.dart';
+import 'package:pos/features/payment_execution/application/qris_cancel_status.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/application/saved_payment.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -19,6 +22,7 @@ final class QrisPaymentExecutionState extends Equatable {
     this.errorMessage,
     this.settlementResult,
     this.savedPayment,
+    this.cancelStatus = QrisCancelStatus.none,
   });
 
   final int amountMinor;
@@ -34,8 +38,11 @@ final class QrisPaymentExecutionState extends Equatable {
   final Notice? errorMessage;
   final GatewayPaymentResult? settlementResult;
   final SavedPayment? savedPayment;
+  final QrisCancelStatus cancelStatus;
 
   bool get isSettled => settlementResult != null;
+  bool get isCancelling => cancelStatus == QrisCancelStatus.cancelling;
+  bool get isCancelled => cancelStatus == QrisCancelStatus.cancelled;
   bool get isExpired => remainingTtlMs <= 0;
 
   QrisPaymentExecutionState copyWith({
@@ -57,6 +64,7 @@ final class QrisPaymentExecutionState extends Equatable {
     bool clearErrorMessage = false,
     GatewayPaymentResult? settlementResult,
     SavedPayment? savedPayment,
+    QrisCancelStatus? cancelStatus,
   }) {
     return QrisPaymentExecutionState(
       amountMinor: amountMinor ?? this.amountMinor,
@@ -72,6 +80,52 @@ final class QrisPaymentExecutionState extends Equatable {
       errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
       settlementResult: settlementResult ?? this.settlementResult,
       savedPayment: savedPayment ?? this.savedPayment,
+      cancelStatus: cancelStatus ?? this.cancelStatus,
+    );
+  }
+
+  QrisPaymentExecutionState withPaymentCode(
+    GatewayPaymentResult result, {
+    required bool isVirtualAccount,
+  }) {
+    final isPaid = result.state == PaymentLegState.paid || result.state == PaymentLegState.settled;
+    final code = (isVirtualAccount ? result.vaNumber : result.qrPayload)?.trim();
+    final hasCode = code != null && code.isNotEmpty;
+    if (isPaid || !hasCode) {
+      return copyWith(
+        isAuthorizing: false,
+        gatewayIntentId: result.gatewayIntentId,
+        canCheckStatus: false,
+        settlementResult: isPaid ? result : null,
+        errorMessage: isPaid
+            ? null
+            : Notice(isVirtualAccount ? NoticeCode.vaUnavailable : NoticeCode.qrUnavailable),
+      );
+    }
+    return copyWith(
+      isAuthorizing: false,
+      gatewayIntentId: result.gatewayIntentId,
+      qrPayload: isVirtualAccount ? null : code,
+      vaNumber: isVirtualAccount ? code : null,
+      vaBank: isVirtualAccount ? result.vaBank?.trim() : null,
+      remainingTtlMs: QrisExpiryGuard.qrTtlMs,
+      canCheckStatus: true,
+      clearErrorMessage: true,
+    );
+  }
+
+  QrisPaymentExecutionState withCancelResult(GatewayPaymentResult result) {
+    final isPaid = result.state == PaymentLegState.paid || result.state == PaymentLegState.settled;
+    return copyWith(
+      isAuthorizing: false,
+      isPolling: false,
+      settlementResult: isPaid ? result : null,
+      cancelStatus: isPaid
+          ? QrisCancelStatus.none
+          : result.state == PaymentLegState.failed
+          ? QrisCancelStatus.cancelled
+          : QrisCancelStatus.unconfirmed,
+      clearErrorMessage: true,
     );
   }
 
@@ -90,5 +144,6 @@ final class QrisPaymentExecutionState extends Equatable {
     errorMessage,
     settlementResult,
     savedPayment,
+    cancelStatus,
   ];
 }

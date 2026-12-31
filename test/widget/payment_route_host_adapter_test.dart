@@ -62,6 +62,7 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
   final Map<String, String> intentStates = <String, String>{};
   int authorizeCalls = 0;
   int statusCalls = 0;
+  final List<String> cancelledCodes = <String>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -109,6 +110,18 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
       });
     }
 
+    if (options.method == 'POST' && options.path.endsWith('/void')) {
+      final segments = options.path.split('/');
+      final intentId = segments[segments.length - 2];
+      cancelledCodes.add(intentId);
+      intentStates[intentId] = 'REVERSED';
+      return _json(<String, Object?>{
+        'gatewayIntentId': intentId,
+        'state': 'REVERSED',
+        'serverEventSeq': 3,
+      });
+    }
+
     return _json(<String, Object?>{'errorCode': 'NOT_FOUND'}, statusCode: 404);
   }
 
@@ -150,6 +163,11 @@ CartState _cartWithTotal(int totalMinor, {Booking? activeBooking}) {
       hasCashTender: false,
     ),
   );
+}
+
+Future<void> _leavePayment(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pumpAndSettle();
 }
 
 final class _UnusedGateway extends Fake implements PaymentGatewayPort {}
@@ -453,6 +471,7 @@ void main() {
       expect(find.byKey(const ValueKey<String>('qris-gateway-error-banner')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('receipt-marker')), findsNothing);
       expect(h.coordinator.recordedHistory, isEmpty);
+      await _leavePayment(tester);
     },
   );
 
@@ -533,10 +552,11 @@ void main() {
       expect(leg.fsmState, PaymentLegState.inFlight);
       final order = await h.sl<WalRepositoryPort>().getOrderById(leg.orderId);
       expect(order?.status, OrderStatus.locked);
+      await _leavePayment(tester);
     });
   }
 
-  testWidgets('an unpaid QR stays saved after leaving, and the next order gets a new number', (
+  testWidgets('leaving an unpaid QR cancels it, and the next order gets a new number', (
     tester,
   ) async {
     final mockoon = _StatefulMockoonHttpAdapter();
@@ -554,12 +574,16 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    h.router.go(Routes.register);
-    await tester.pumpAndSettle();
-
     final wal = h.sl<WalRepositoryPort>();
     final unpaid = (await wal.getUnresolvedLegs()).single;
     expect(unpaid.gatewayIntentId, 'qris-mock-1');
+    h.router.go(Routes.register);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(mockoon.cancelledCodes, <String>['qris-mock-1']);
+    expect(await wal.getUnresolvedLegs(), isEmpty);
+    expect((await wal.getOrderById(unpaid.orderId))?.status, OrderStatus.cancelled);
 
     h.coordinator.orderCounter = 1;
     await h.coordinator.recordAndPersistPayment(
@@ -571,6 +595,36 @@ void main() {
     );
     expect(h.coordinator.lastOrderId, isNot(unpaid.orderId));
     expect((await wal.getOrderById(h.coordinator.lastOrderId!))?.status, OrderStatus.paid);
+  });
+
+  testWidgets('a cancelled QR returns to the register only once the bank confirms', (tester) async {
+    final mockoon = _StatefulMockoonHttpAdapter();
+    final h = await buildHarness(
+      gateway: _mockGateway(mockoon),
+      edcDriver: _ManualEdc(),
+      tender: TenderType.qris,
+    );
+    addTearDown(() async {
+      h.router.dispose();
+      await h.db.close();
+    });
+    await tester.pumpWidget(
+      MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    mockoon.disconnected = true;
+    await tester.tap(find.byKey(const ValueKey<String>('qris-cancel-btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('REGISTER'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('qris-cancel-unconfirmed-banner')), findsOneWidget);
+
+    mockoon.disconnected = false;
+    await tester.tap(find.byKey(const ValueKey<String>('qris-cancel-retry-btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('REGISTER'), findsOneWidget);
+    expect(mockoon.cancelledCodes, <String>['qris-mock-1']);
   });
 
   testWidgets('a cancelled card payment returns to the register only once confirmed', (

@@ -23,3 +23,7 @@ final class QrisPaymentExecutionStatusCheckRequested extends QrisPaymentExecutio
 final class QrisPaymentExecutionCountdownTicked extends QrisPaymentExecutionEvent {
   const QrisPaymentExecutionCountdownTicked();
 }
+
+final class QrisPaymentExecutionCancelled extends QrisPaymentExecutionEvent {
+  const QrisPaymentExecutionCancelled();
+}

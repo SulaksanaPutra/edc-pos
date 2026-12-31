@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
@@ -6,6 +8,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
+import 'package:pos/features/payment_execution/application/qris_cancel_status.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/application/qris_payment_timers.dart';
 import 'package:pos/features/payment_execution/application/saved_payment.dart';
@@ -48,6 +51,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
     on<QrisPaymentExecutionAuthorizationStarted>(_onAuthorizationStarted);
     on<QrisPaymentExecutionStatusCheckRequested>(_onStatusCheckRequested);
     on<QrisPaymentExecutionCountdownTicked>(_onCountdownTicked);
+    on<QrisPaymentExecutionCancelled>(_onCancelled);
   }
 
   final PaymentGatewayPort _paymentGateway;
@@ -83,6 +87,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
     _timers.stop();
     if (await _isPreviousCodePaid(emit)) return;
     if (isClosed) return;
+    if (state.isCancelling) return _cancelCode(emit);
     final idempotencyKey = _uuid.v7();
     emit(
       state.copyWith(
@@ -113,6 +118,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
     } on Object catch (error, stackTrace) {
       addError(error, stackTrace);
       if (isClosed) return;
+      if (state.isCancelling) return _cancelCode(emit);
       emit(
         state.copyWith(
           isAuthorizing: false,
@@ -121,7 +127,10 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       );
       return;
     }
-    if (_isClosing || isClosed) return _unpaidLeg.closeIfUnpaid(PaymentLegState.failed);
+    if (_isClosing || isClosed || state.isCancelling) {
+      await _unpaidLeg.closeIfUnpaid(PaymentLegState.failed);
+      return _cancelCode(emit);
+    }
 
     final result = await _paymentGateway.authorize(
       GatewayPaymentRequest(
@@ -134,75 +143,64 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
     );
     await _unpaidLeg.saveReference(result.gatewayIntentId);
     await _unpaidLeg.closeIfUnpaid(result.state);
+    if (!_isPaid(result) && (_isClosing || isClosed || state.isCancelling)) {
+      return _cancelCode(emit);
+    }
     if (isClosed) return;
-
-    if (result.state == PaymentLegState.paid || result.state == PaymentLegState.settled) {
-      emit(
-        state.copyWith(
-          isAuthorizing: false,
-          gatewayIntentId: result.gatewayIntentId,
-          qrPayload: result.qrPayload,
-          vaNumber: result.vaNumber,
-          vaBank: result.vaBank,
-          settlementResult: result,
-          clearErrorMessage: true,
-        ),
-      );
-      return;
-    }
-
-    final isVirtualAccount = _tenderType == TenderType.virtualAccount;
-    final paymentCode = (isVirtualAccount ? result.vaNumber : result.qrPayload)?.trim();
-    if (paymentCode == null || paymentCode.isEmpty) {
-      emit(
-        state.copyWith(
-          isAuthorizing: false,
-          gatewayIntentId: result.gatewayIntentId,
-          canCheckStatus: false,
-          errorMessage: Notice(
-            isVirtualAccount ? NoticeCode.vaUnavailable : NoticeCode.qrUnavailable,
-          ),
-        ),
-      );
-      return;
-    }
-
-    _startedMonotonicMs = _clock.monotonicMs;
-    _lastManualPollMonotonicMs = null;
-    emit(
-      state.copyWith(
-        isAuthorizing: false,
-        gatewayIntentId: result.gatewayIntentId,
-        qrPayload: isVirtualAccount ? null : paymentCode,
-        vaNumber: isVirtualAccount ? paymentCode : null,
-        vaBank: isVirtualAccount ? result.vaBank?.trim() : null,
-        remainingTtlMs: QrisExpiryGuard.qrTtlMs,
-        canCheckStatus: true,
-        clearErrorMessage: true,
-      ),
+    final next = state.withPaymentCode(
+      result,
+      isVirtualAccount: _tenderType == TenderType.virtualAccount,
     );
-    _timers.start(
-      onCountdown: () => _addIfOpen(const QrisPaymentExecutionCountdownTicked()),
-      onPoll: () => _addIfOpen(const QrisPaymentExecutionStatusCheckRequested()),
-    );
+    if (next.canCheckStatus) {
+      _startedMonotonicMs = _clock.monotonicMs;
+      _lastManualPollMonotonicMs = null;
+      _startTimers();
+    }
+    emit(next);
   }
+
+  void _startTimers() => _timers.start(
+    onCountdown: () => _addIfOpen(const QrisPaymentExecutionCountdownTicked()),
+    onPoll: () => _addIfOpen(const QrisPaymentExecutionStatusCheckRequested()),
+  );
 
   Future<bool> _isPreviousCodePaid(Emitter<QrisPaymentExecutionState> emit) async {
     final intentId = state.gatewayIntentId;
     if (_unpaidLeg.leg == null || intentId == null || intentId.isEmpty) return false;
     emit(state.copyWith(isAuthorizing: true, canCheckStatus: false, clearErrorMessage: true));
-    final result = await _paymentGateway.queryStatus(
+    var result = await _paymentGateway.queryStatus(
       idempotencyKey: state.idempotencyKey,
       gatewayIntentId: intentId,
     );
-    if (result.state != PaymentLegState.paid && result.state != PaymentLegState.settled) {
+    if (!_isPaid(result)) {
       if (result.serverEventSeq > 0) await _unpaidLeg.closeIfUnpaid(result.state);
-      return false;
+      result = await _unpaidLeg.cancelCode(_paymentGateway);
+      if (!_isPaid(result)) return false;
     }
     if (!isClosed && !state.isSettled) {
       emit(state.copyWith(isAuthorizing: false, settlementResult: result));
     }
     return true;
+  }
+
+  static bool _isPaid(GatewayPaymentResult result) =>
+      result.state == PaymentLegState.paid || result.state == PaymentLegState.settled;
+
+  Future<void> _onCancelled(
+    QrisPaymentExecutionCancelled event,
+    Emitter<QrisPaymentExecutionState> emit,
+  ) async {
+    if (isClosed || state.isSettled || state.isCancelling || state.isCancelled) return;
+    emit(state.copyWith(cancelStatus: QrisCancelStatus.cancelling));
+    if (!state.isAuthorizing) await _cancelCode(emit);
+  }
+
+  Future<void> _cancelCode(Emitter<QrisPaymentExecutionState> emit) async {
+    _timers.stop();
+    final result = await _unpaidLeg.cancelCode(_paymentGateway);
+    if (isClosed || _isClosing) return;
+    emit(state.withCancelResult(result));
+    if (state.cancelStatus == QrisCancelStatus.unconfirmed) _startTimers();
   }
 
   bool _isLateCheckAllowedAt(int nowMs) => QrisExpiryGuard.canCheckAfterExpiry(
@@ -241,13 +239,14 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       idempotencyKey: checkedKey,
       gatewayIntentId: intentId,
     );
+    if (_unpaidLeg.isCancelling(checkedKey)) return;
     final isCurrent = state.idempotencyKey == checkedKey;
     if (isCurrent && result.serverEventSeq > 0) {
       await _unpaidLeg.closeIfUnpaid(result.state);
     }
     if (isClosed) return;
 
-    if (result.state == PaymentLegState.paid || result.state == PaymentLegState.settled) {
+    if (_isPaid(result)) {
       _timers.stop();
       emit(
         state.copyWith(
@@ -319,6 +318,9 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
   Future<void> close() {
     _isClosing = true;
     _timers.stop();
+    if (!state.isSettled && !state.isAuthorizing && !state.isCancelling) {
+      unawaited(_unpaidLeg.cancelCode(_paymentGateway));
+    }
     return super.close();
   }
 }

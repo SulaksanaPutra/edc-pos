@@ -465,7 +465,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000008",
-          "body": "{{#with (getGlobalVar (concat 'state_' (urlParam 'gatewayIntentId'))) as |currentState|}}{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"{{#if currentState}}{{currentState}}{{else}}PENDING{{/if}}\",\n  \"serverEventSeq\": {{#if (eq currentState 'PAID')}}2{{else}}1{{/if}},\n  \"approvalCode\": {{#if (eq currentState 'PAID')}}\"APPR{{faker 'string.numeric' 4}}\"{{else}}null{{/if}},\n  \"rrn\": {{#if (eq currentState 'PAID')}}\"RRN{{faker 'string.numeric' 8}}\"{{else}}null{{/if}},\n  \"errorCode\": {{#if (eq currentState 'FAILED')}}\"MOCK_PAYMENT_FAILED\"{{else}}null{{/if}},\n  \"errorMessage\": {{#if (eq currentState 'FAILED')}}\"Simulated gateway decline via trigger endpoint\"{{else}}null{{/if}}\n}{{/with}}",
+          "body": "{{#with (getGlobalVar (concat 'state_' (urlParam 'gatewayIntentId'))) as |currentState|}}{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"{{#if currentState}}{{currentState}}{{else}}PENDING{{/if}}\",\n  \"serverEventSeq\": {{#if (eq currentState 'PAID')}}2{{else}}{{#if (eq currentState 'REVERSED')}}3{{else}}1{{/if}}{{/if}},\n  \"approvalCode\": {{#if (eq currentState 'PAID')}}\"APPR{{faker 'string.numeric' 4}}\"{{else}}null{{/if}},\n  \"rrn\": {{#if (eq currentState 'PAID')}}\"RRN{{faker 'string.numeric' 8}}\"{{else}}null{{/if}},\n  \"errorCode\": {{#if (eq currentState 'FAILED')}}\"MOCK_PAYMENT_FAILED\"{{else}}null{{/if}},\n  \"errorMessage\": {{#if (eq currentState 'FAILED')}}\"Simulated gateway decline via trigger endpoint\"{{else}}null{{/if}}\n}{{/with}}",
           "latency": 0,
           "statusCode": 200,
           "label": "Dynamic Status From Trigger State",
@@ -501,7 +501,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000012",
-          "body": "{{setGlobalVar (concat 'state_' (urlParam 'gatewayIntentId')) (body 'state' 'PAID')}}{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"{{body 'state' 'PAID'}}\",\n  \"serverEventSeq\": 2\n}",
+          "body": "{{#if (eq (getGlobalVar (concat 'state_' (urlParam 'gatewayIntentId'))) 'REVERSED')}}{{else}}{{setGlobalVar (concat 'state_' (urlParam 'gatewayIntentId')) (body 'state' 'PAID')}}{{/if}}{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"{{getGlobalVar (concat 'state_' (urlParam 'gatewayIntentId'))}}\",\n  \"serverEventSeq\": 2\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "Triggered State Update",
@@ -537,7 +537,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000009",
-          "body": "{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"REVERSED\",\n  \"serverEventSeq\": 3\n}",
+          "body": "{{setGlobalVar (concat 'state_' (urlParam 'gatewayIntentId')) 'REVERSED'}}{\n  \"gatewayIntentId\": \"{{urlParam 'gatewayIntentId'}}\",\n  \"state\": \"REVERSED\",\n  \"serverEventSeq\": 3\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "Voided",
