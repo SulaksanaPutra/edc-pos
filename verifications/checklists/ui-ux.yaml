@@ -60,10 +60,10 @@ criteria:
   - id: UI-06
     constraint: must_have
     tier: 3
-    verifier: verifications/tier3/chaos_e2e_harness_template.dart
-    question: "Do all 19 Spec 00 Failure Modes self-heal deterministically with zero double-charges in staging E2E?"
-    evidence_required: "Pass report from verifications/tier3/chaos_e2e_harness_template.dart"
-    anti_gaming_note: "Release-graduation gate covering hardware disconnect, mid-auth crash, and network partition."
+    verifier: verifications/tier3/run_chaos_scenarios.dart
+    question: "Do the tests for all 19 failure modes pass on the real payment code and a real database file?"
+    evidence_required: "Exit code 0 from dart run verifications/tier3/run_chaos_scenarios.dart"
+    anti_gaming_note: "Fails when a failure mode has no passing test. The tests are in test/integration/, named by FM number."
 
   - id: UI-07
     constraint: must_have

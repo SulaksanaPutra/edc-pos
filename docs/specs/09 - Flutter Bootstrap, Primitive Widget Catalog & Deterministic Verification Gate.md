@@ -561,7 +561,7 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart
 | UI-03 | 1 | test/widget/payment_lock_guard_test.dart | Proves Cancel Transaction and ← Back are hard-disabled on 03A during READING_CHIP/AUTHORIZING, and 03C Timeout Recovery + 01C Boot Recovery are strictly non-dismissible (PopScope(canPop: false)). |
 | UI-04 | 1 | test/widget/printer_decoupling_test.dart | Proves Start New Sale on 04B remains 100% enabled and clickable when ReceiptPrinterPort emits PAPER_OUT, LID_OPEN, or BLUETOOTH_TIMEOUT. |
 | UI-05 | 1 | test/widget/accessibility_semantics_test.dart | Flutter AccessibilityGuideline (androidTapTargetGuideline, textContrastGuideline, labeledTapTargetGuideline) passes with zero violations on all screens and open modals. |
-| UI-06 | 3 | verifications/tier3/chaos_e2e_harness.dart | Automated integration test injects all 19 Failure Modes from Spec 00 via MockHalEdcAdapter & SandboxPaymentGatewayAdapter, verifying deterministic self-healing recovery and zero double-charges before release graduation. |
+| UI-06 | 3 | verifications/tier3/run_chaos_scenarios.dart | Automated integration test injects all 19 Failure Modes from Spec 00 via MockHalEdcAdapter & SandboxPaymentGatewayAdapter, verifying deterministic self-healing recovery and zero double-charges before release graduation. |
 
 # 5.3 Aspect-Routed Checklist Contract Example (verifications/checklists/design-tokens.yaml)
 

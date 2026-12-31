@@ -26,6 +26,9 @@ dart run verifications/tier2/golden_audit_runner.dart
 # 6. Tier 2 Production Binary Chaos-Strip Audit
 flutter build apk --release -t lib/main_production.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
 dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/outputs/flutter-apk/app-release.apk
+
+# 7. Tier 3 failure scenarios (power loss, late QR payments, unplugged terminal, and more)
+dart run verifications/tier3/run_chaos_scenarios.dart
 ```
 
 Tier 1 exit codes: `0` pass, `1` a check failed, `2` bad arguments or checklists
