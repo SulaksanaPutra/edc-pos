@@ -175,6 +175,15 @@ final class ReceiptStringsEn extends ReceiptStrings {
   String get printTotal => 'TOTAL';
 
   @override
+  String get printRounding => 'Rounding';
+
+  @override
+  String get printCashReceived => 'Cash received';
+
+  @override
+  String get printChange => 'Change';
+
+  @override
   String printPaid(String method) => 'PAID: $method';
 
   @override

@@ -281,6 +281,8 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                 clock: clock,
                 amountMinor: journal.cashDebitMinor,
                 tenderType: TenderType.cash,
+                cashTenderedMinor: tenderedMinor,
+                cashRoundingMinor: journal.roundingAdjMinor,
               );
               _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
               if (widget.locator.isRegistered<ReceiptPrinterPort>()) {

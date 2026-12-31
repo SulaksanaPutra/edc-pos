@@ -89,6 +89,10 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       maskedPan: widget.coordinator.lastMaskedPan,
       approvalCode: widget.coordinator.lastApprovalCode,
       depositPaidMinor: Money(widget.coordinator.lastDepositPaidMinor, currency),
+      cashTenderedMinor: switch (widget.coordinator.lastCashTenderedMinor) {
+        final tendered? => Money(tendered, currency),
+        null => null,
+      },
       lineWidth: lineWidth,
     );
     final status = await printer.printReceipt(
@@ -165,6 +169,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
                     widget.coordinator.lastOrderId ??
                     widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
                 amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
+                changeDueMinor: widget.coordinator.lastChangeDueMinor,
                 printCount: state.printCount,
                 isSelfCheckout: widget.coordinator.accessMode.isSelfCheckout,
                 onPrintReceipt: () => unawaited(_printReceipt()),

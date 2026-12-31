@@ -15,6 +15,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
     required this.amountMinor,
     required this.printCount,
     required this.onStartNewSale,
+    this.changeDueMinor = 0,
     this.isSelfCheckout = false,
     this.onPrintReceipt,
     this.onSendDigitalReceipt,
@@ -23,6 +24,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
 
   final String orderId;
   final int amountMinor;
+  final int changeDueMinor;
   final int printCount;
   final bool isSelfCheckout;
   final VoidCallback onStartNewSale;
@@ -63,6 +65,18 @@ class ReceiptConfirmedScreen extends StatelessWidget {
               amountMinor: amountMinor,
               style: PosTypography.displayLg.copyWith(color: PosColors.onSuccessContainer),
             ),
+            if (changeDueMinor > 0) ...<Widget>[
+              const SizedBox(height: Spacing.sm),
+              Text(
+                context.strings.payment.changeDue,
+                style: PosTypography.labelMd.copyWith(color: PosColors.onSuccessContainer),
+              ),
+              PosCurrencyText(
+                key: const ValueKey<String>('receipt-change-due'),
+                amountMinor: changeDueMinor,
+                style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
+              ),
+            ],
             const SizedBox(height: Spacing.sm),
             Text(
               context.strings.common.orderNumber(orderId),

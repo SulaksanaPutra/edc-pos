@@ -174,6 +174,15 @@ final class ReceiptStringsId extends ReceiptStrings {
   String get printTotal => 'TOTAL';
 
   @override
+  String get printRounding => 'Pembulatan';
+
+  @override
+  String get printCashReceived => 'Tunai diterima';
+
+  @override
+  String get printChange => 'Kembalian';
+
+  @override
   String printPaid(String method) => 'DIBAYAR: $method';
 
   @override

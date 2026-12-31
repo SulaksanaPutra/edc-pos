@@ -48,6 +48,7 @@ abstract final class ReceiptPrintFormatter {
     String? maskedPan,
     String? approvalCode,
     Money? depositPaidMinor,
+    Money? cashTenderedMinor,
     DateTime? timestamp,
     int? lineWidth,
   }) {
@@ -101,6 +102,11 @@ abstract final class ReceiptPrintFormatter {
             : '';
         lines.add('${strings.printDeposit}$bookingSuffix | -${depositPaidMinor.format()}');
       }
+      if (!order.cashRoundingMinor.isZero) {
+        lines.add(
+          '${strings.printRounding} | ${order.cashRoundingMinor.format(showPlusSign: true)}',
+        );
+      }
     }
 
     lines
@@ -111,6 +117,11 @@ abstract final class ReceiptPrintFormatter {
     lines.add('${strings.printPaid(railLabel.toUpperCase())}$panSuffix');
     for (final payment in payments) {
       lines.add('${payment.label} | ${payment.amount.format()}');
+    }
+    if (cashTenderedMinor != null) {
+      lines
+        ..add('${strings.printCashReceived} | ${cashTenderedMinor.format()}')
+        ..add('${strings.printChange} | ${(cashTenderedMinor - totalMinor).format()}');
     }
     if (approvalCode != null && approvalCode.trim().isNotEmpty) {
       lines.add(strings.printApproval(approvalCode.trim()));

@@ -56,6 +56,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   bool isSplitCheckout = false;
   String? lastOrderId;
   int? lastPaidAmountMinor;
+  int? lastCashTenderedMinor;
   int lastDepositPaidMinor = 0;
   Booking? lastBooking;
   PaymentMethodKind? lastPaymentMethod;
@@ -68,6 +69,11 @@ class AppRouteCoordinator extends ChangeNotifier {
   int totalSalesMinor = 0;
   int nextBatchNumber = 1;
   final List<TransactionHistoryEntry> recordedHistory = <TransactionHistoryEntry>[];
+
+  int get lastChangeDueMinor {
+    final tendered = lastCashTenderedMinor;
+    return tendered == null ? 0 : tendered - (lastPaidAmountMinor ?? 0);
+  }
 
   ShiftSession? get activeShift => sessionContext.activeShift;
   set activeShift(ShiftSession? value) => sessionContext.setActiveShift(value);
@@ -185,12 +191,15 @@ class AppRouteCoordinator extends ChangeNotifier {
     String? maskedPan,
     String? cardTokenHash,
     bool isChargedAfterCancel = false,
+    int? cashTenderedMinor,
+    int cashRoundingMinor = 0,
   }) async {
     final wallMs = clock.serverSyncedMs;
     final orderId = CartOrderBuilder.formatHeldOrderId(epochMs: wallMs, sequence: orderCounter);
     orderCounter += 1;
     lastOrderId = orderId;
     lastPaidAmountMinor = amountMinor;
+    lastCashTenderedMinor = cashTenderedMinor;
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
     lastPaymentMethod = PaymentMethodKind.fromTender(tenderType);
@@ -212,7 +221,7 @@ class AppRouteCoordinator extends ChangeNotifier {
       netTaxableMinor: pricing?.netTaxableMinor ?? Money(amountMinor, currency),
       tax: pricing?.tax ?? moneySettings.tax,
       taxMinor: pricing?.taxMinor ?? Money.zero(currency),
-      cashRoundingMinor: pricing?.cashRoundingMinor ?? Money.zero(currency),
+      cashRoundingMinor: Money(cashRoundingMinor, currency),
       mdrMinor: pricing?.mdrMinor ?? Money.zero(currency),
       totalMinor: Money(amountMinor, currency),
       refundableRemainingMinor: Money(amountMinor, currency),
@@ -326,6 +335,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     orderCounter += 1;
     lastOrderId = displayOrderId;
     lastPaidAmountMinor = order.totalMinor.minor;
+    lastCashTenderedMinor = null;
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
     lastPaymentMethod = PaymentMethodKind.split;

@@ -56,6 +56,9 @@ abstract class ReceiptStrings {
   String get printStatusPaid;
   String get printDeposit;
   String get printTotal;
+  String get printRounding;
+  String get printCashReceived;
+  String get printChange;
   String printPaid(String method);
   String printApproval(String code);
   String get printThankYou;
