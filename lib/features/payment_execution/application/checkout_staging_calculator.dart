@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/domain/entities/order.dart';
@@ -31,6 +33,51 @@ final class CheckoutStagingCalculator {
       Money(preRoundingTotalMinor, settings.currency),
       settings.cashRoundingStep,
     ).minor;
+  }
+
+  int? resolveLegAmount({
+    required CheckoutStagingState state,
+    required TenderType tenderType,
+    int? requestedMinor,
+  }) {
+    final roundingDelta = computeCashRoundingDelta(
+      preRoundingTotalMinor: state.preRoundingTotalMinor,
+      legs: <StagedTenderLeg>[
+        ...state.legs,
+        StagedTenderLeg(id: '', tenderType: tenderType, amountMinor: 0),
+      ],
+    );
+    final payable = state.preRoundingTotalMinor + roundingDelta - state.allocatedTotalMinor;
+    final remaining = state.remainingToAllocateMinor;
+    if (requestedMinor == null) {
+      return max(0, payable);
+    }
+    if (payable <= 0 || requestedMinor <= 0) {
+      return null;
+    }
+    if (requestedMinor == remaining) {
+      return payable;
+    }
+    if (requestedMinor > max(payable, remaining)) {
+      return null;
+    }
+    return min(requestedMinor, payable);
+  }
+
+  List<StagedTenderLeg> trimToTotal({required List<StagedTenderLeg> legs, required int total}) {
+    var excess = legs.fold<int>(0, (sum, leg) => sum + leg.amountMinor) - total;
+    if (excess <= 0) {
+      return legs;
+    }
+    final trimmed = <StagedTenderLeg>[];
+    for (final leg in legs.reversed) {
+      final reduction = min(excess, leg.amountMinor);
+      excess -= reduction;
+      if (leg.amountMinor > reduction) {
+        trimmed.add(leg.copyWith(amountMinor: leg.amountMinor - reduction));
+      }
+    }
+    return trimmed.reversed.toList(growable: false);
   }
 
   Map<TenderType, TenderRailAvailability> evaluateRailAvailability({

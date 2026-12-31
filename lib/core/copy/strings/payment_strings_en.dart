@@ -73,6 +73,9 @@ final class PaymentStringsEn extends PaymentStrings {
   String get remaining => 'Remaining';
 
   @override
+  String get amountAboveRemaining => 'Enter no more than the remaining amount.';
+
+  @override
   String get orderTotal => 'Order Total';
 
   @override

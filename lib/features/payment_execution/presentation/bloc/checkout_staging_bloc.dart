@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
@@ -94,32 +93,25 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
 
   void _onTenderLegAdded(CheckoutStagingTenderLegAdded event, Emitter<CheckoutStagingState> emit) {
     if (_isFrozen) return;
-    final legId = _idGenerator();
-    final tentative = <StagedTenderLeg>[
+    final resolvedAmount = _calculator.resolveLegAmount(
+      state: state,
+      tenderType: event.tenderType,
+      requestedMinor: event.amountMinor,
+    );
+    if (resolvedAmount == null) return;
+    final updatedLegs = <StagedTenderLeg>[
       ...state.legs,
-      StagedTenderLeg(id: legId, tenderType: event.tenderType, amountMinor: 0),
+      StagedTenderLeg(
+        id: _idGenerator(),
+        tenderType: event.tenderType,
+        amountMinor: resolvedAmount,
+      ),
     ];
     final roundingDelta = _calculator.computeCashRoundingDelta(
       preRoundingTotalMinor: state.preRoundingTotalMinor,
-      legs: tentative,
+      legs: updatedLegs,
     );
-    final updatedTotal = state.preRoundingTotalMinor + roundingDelta;
-    final remaining = max(0, updatedTotal - state.allocatedTotalMinor);
-    final requested = event.amountMinor ?? 0;
-    final resolvedAmount = requested > 0 ? requested : remaining;
-    final updatedLegs = <StagedTenderLeg>[
-      ...state.legs,
-      tentative.last.copyWith(amountMinor: resolvedAmount),
-    ];
-    emit(
-      state.copyWith(
-        legs: List<StagedTenderLeg>.unmodifiable(updatedLegs),
-        cashRoundingMinor: roundingDelta,
-        orderTotalMinor: updatedTotal,
-        railAvailability: _rails(legs: updatedLegs),
-        clearErrorMessage: true,
-      ),
-    );
+    _emitLegs(emit, updatedLegs, roundingDelta: roundingDelta);
   }
 
   void _onTenderLegAmountChanged(
@@ -133,15 +125,10 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     }
     final index = state.legs.indexWhere((leg) => leg.id == event.legId);
     if (index < 0) return;
+    if (event.amountMinor > state.remainingToAllocateMinor + state.legs[index].amountMinor) return;
     final updatedLegs = List<StagedTenderLeg>.of(state.legs);
     updatedLegs[index] = updatedLegs[index].copyWith(amountMinor: event.amountMinor);
-    emit(
-      state.copyWith(
-        legs: List<StagedTenderLeg>.unmodifiable(updatedLegs),
-        railAvailability: _rails(legs: updatedLegs),
-        clearErrorMessage: true,
-      ),
-    );
+    _emitLegs(emit, updatedLegs, roundingDelta: state.cashRoundingMinor);
   }
 
   void _onTenderLegRemoved(
@@ -149,20 +136,16 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     Emitter<CheckoutStagingState> emit,
   ) {
     if (_isFrozen) return;
-    final updatedLegs = state.legs.where((leg) => leg.id != event.legId).toList(growable: false);
+    final keptLegs = state.legs.where((leg) => leg.id != event.legId).toList(growable: false);
     final roundingDelta = _calculator.computeCashRoundingDelta(
       preRoundingTotalMinor: state.preRoundingTotalMinor,
-      legs: updatedLegs,
+      legs: keptLegs,
     );
-    emit(
-      state.copyWith(
-        legs: List<StagedTenderLeg>.unmodifiable(updatedLegs),
-        cashRoundingMinor: roundingDelta,
-        orderTotalMinor: state.preRoundingTotalMinor + roundingDelta,
-        railAvailability: _rails(legs: updatedLegs),
-        clearErrorMessage: true,
-      ),
+    final updatedLegs = _calculator.trimToTotal(
+      legs: keptLegs,
+      total: state.preRoundingTotalMinor + roundingDelta,
     );
+    _emitLegs(emit, updatedLegs, roundingDelta: roundingDelta);
   }
 
   void _onSplitEvenlyRequested(
@@ -171,14 +154,22 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
   ) {
     if (_isFrozen || state.legs.isEmpty) return;
     final updatedLegs = _calculator.splitEvenly(legs: state.legs, total: state.orderTotalMinor);
-    emit(
-      state.copyWith(
-        legs: List<StagedTenderLeg>.unmodifiable(updatedLegs),
-        railAvailability: _rails(legs: updatedLegs),
-        clearErrorMessage: true,
-      ),
-    );
+    _emitLegs(emit, updatedLegs, roundingDelta: state.cashRoundingMinor);
   }
+
+  void _emitLegs(
+    Emitter<CheckoutStagingState> emit,
+    List<StagedTenderLeg> legs, {
+    required int roundingDelta,
+  }) => emit(
+    state.copyWith(
+      legs: List<StagedTenderLeg>.unmodifiable(legs),
+      cashRoundingMinor: roundingDelta,
+      orderTotalMinor: state.preRoundingTotalMinor + roundingDelta,
+      railAvailability: _rails(legs: legs),
+      clearErrorMessage: true,
+    ),
+  );
 
   void _onEdcConnectionStatusChanged(
     CheckoutStagingEdcConnectionStatusChanged event,

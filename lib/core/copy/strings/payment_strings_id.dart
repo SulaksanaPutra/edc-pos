@@ -73,6 +73,9 @@ final class PaymentStringsId extends PaymentStrings {
   String get remaining => 'Sisa';
 
   @override
+  String get amountAboveRemaining => 'Jumlah tidak boleh melebihi sisa tagihan.';
+
+  @override
   String get orderTotal => 'Total Order';
 
   @override

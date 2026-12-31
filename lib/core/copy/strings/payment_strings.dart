@@ -23,6 +23,7 @@ abstract class PaymentStrings {
   String get statusExpired;
   String paymentNumber(int number, String method);
   String get remaining;
+  String get amountAboveRemaining;
   String get orderTotal;
   String get cashRounding;
   String get edcTerminalDisconnected;

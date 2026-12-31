@@ -10,6 +10,7 @@ import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/core/utils/digit_entry.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/money_formatter.dart';
+import 'package:pos/features/payment_execution/application/checkout_staging_calculator.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
 class SplitComposerPane extends StatefulWidget {
@@ -43,6 +44,7 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
   final ValueNotifier<int> _enteredAmount = ValueNotifier<int>(0);
   String _rawDigits = '0';
   int? _lastSyncedRemainingMinor;
+  bool _isPrefilled = false;
 
   @override
   void didChangeDependencies() {
@@ -101,7 +103,7 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
 
   void _appendDigits(String digits) {
     final normalized = DigitEntry.append(
-      current: _rawDigits,
+      current: _isPrefilled ? '0' : _rawDigits,
       digits: digits,
       maxDigits: _maxDigits,
     );
@@ -109,10 +111,12 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
       return;
     }
     _rawDigits = normalized;
+    _isPrefilled = false;
     _syncAmountController();
   }
 
   void _backspace() {
+    _isPrefilled = false;
     _rawDigits = _rawDigits.length <= 1 ? '0' : _rawDigits.substring(0, _rawDigits.length - 1);
     _syncAmountController();
   }
@@ -122,6 +126,7 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
     if (_lastSyncedRemainingMinor != remaining) {
       _lastSyncedRemainingMinor = remaining;
       _setAmountMinor(remaining);
+      _isPrefilled = true;
     }
     if (!_isMethodAvailable(state, _selectedTender.value)) {
       final fallback = _supportedMethods.where((type) => _isMethodAvailable(state, type));
@@ -195,15 +200,36 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
         AnimatedBuilder(
           animation: Listenable.merge(<Listenable>[_selectedTender, _enteredAmount]),
           builder: (context, _) {
+            final entered = _enteredAmount.value;
+            final isTooHigh =
+                entered > 0 &&
+                CheckoutStagingCalculator(context.storeMoney).resolveLegAmount(
+                      state: state,
+                      tenderType: _selectedTender.value,
+                      requestedMinor: entered,
+                    ) ==
+                    null;
             final canAdd =
-                _enteredAmount.value > 0 && _isMethodAvailable(state, _selectedTender.value);
-            return PosSecondaryButton(
-              key: const ValueKey<String>('split-add-btn'),
-              label: context.strings.common.add,
-              isEnabled: canAdd,
-              onPressed: canAdd
-                  ? () => widget.onAddLeg(_selectedTender.value, _enteredAmount.value)
-                  : null,
+                entered > 0 && !isTooHigh && _isMethodAvailable(state, _selectedTender.value);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (isTooHigh) ...<Widget>[
+                  Text(
+                    context.strings.payment.amountAboveRemaining,
+                    key: const ValueKey<String>('split-amount-too-high'),
+                    style: PosTypography.labelMd.copyWith(color: PosColors.error),
+                  ),
+                  const SizedBox(height: Spacing.sm),
+                ],
+                PosSecondaryButton(
+                  key: const ValueKey<String>('split-add-btn'),
+                  label: context.strings.common.add,
+                  isEnabled: canAdd,
+                  onPressed: canAdd ? () => widget.onAddLeg(_selectedTender.value, entered) : null,
+                ),
+              ],
             );
           },
         ),
