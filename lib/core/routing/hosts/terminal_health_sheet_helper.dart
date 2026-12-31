@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -30,30 +31,26 @@ Future<void> _confirmAndHardRepopulateSqlite(
   }
   final confirmed = await PosModalSheet.show<bool>(
     context: context,
-    title: 'Hard Repopulate SQLite',
+    title: context.strings.bootShift.resetData,
     maxWidth: 460,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const Text(
-          'This will wipe all local SQLite tables (shifts, orders, catalog, operators) '
-          'and re-fetch fresh master data from the BFF API. Continue?',
-          style: PosTypography.bodyMd,
-        ),
+        Text(context.strings.bootShift.resetDataMessage, style: PosTypography.bodyMd),
         const SizedBox(height: Spacing.lg),
         Row(
           children: <Widget>[
             Expanded(
               child: PosSecondaryButton(
-                label: 'Cancel',
+                label: context.strings.common.cancel,
                 onPressed: () => Navigator.of(context).pop(false),
               ),
             ),
             const SizedBox(width: Spacing.md),
             Expanded(
               child: PosDestructiveButton(
-                label: 'Hard Repopulate',
+                label: context.strings.bootShift.resetData,
                 onPressed: () => Navigator.of(context).pop(true),
               ),
             ),
@@ -79,8 +76,8 @@ Future<void> _confirmAndHardRepopulateSqlite(
   PosToast.show(
     context,
     message: result.succeeded
-        ? 'SQLite hard repopulated (${result.catalogItemCount} items, ${result.operatorCount} operators).'
-        : (result.errorMessage ?? 'Hard repopulate failed.'),
+        ? context.strings.bootShift.resetDone(result.catalogItemCount, result.operatorCount)
+        : context.strings.bootShift.resetFailed,
     tone: result.succeeded ? PosToastTone.success : PosToastTone.warning,
   );
 
@@ -95,6 +92,7 @@ Future<void> showTerminalHealthSheet(
   GetIt locator,
   AppRouteCoordinator coordinator,
 ) async {
+  final strings = context.strings.bootShift;
   final walRepository = locator<WalRepositoryPort>();
   final attestation = locator<AttestationPort>();
   final edcDriver = locator<EdcDriverPort>();
@@ -135,7 +133,7 @@ Future<void> showTerminalHealthSheet(
     );
     peripheralNotifier.value = PeripheralHealthSnapshot(
       edcStatus: edcConnected ? EdcHealthStatus.connected : EdcHealthStatus.disconnected,
-      edcModelLabel: edcConnected ? 'Connected EDC Terminal' : 'EDC Terminal Offline',
+      edcModelLabel: edcConnected ? strings.edcConnectedModel : strings.edcOfflineModel,
       printerStatus: printerStatus,
       printerModelLabel: activePrinter?.name ?? 'ESC/POS',
     );

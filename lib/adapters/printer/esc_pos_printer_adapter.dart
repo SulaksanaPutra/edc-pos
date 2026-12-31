@@ -141,7 +141,7 @@ class EscPosPrinterAdapter implements ReceiptPrinterPort {
       builder
         ..add(cmdAlignCenter)
         ..add(cmdBoldOn)
-        ..add(utf8.encode(duplicateHeader))
+        ..add(utf8.encode(request.duplicateLabel ?? duplicateHeader))
         ..add(cmdLineFeed)
         ..add(cmdBoldOff)
         ..add(cmdAlignLeft);

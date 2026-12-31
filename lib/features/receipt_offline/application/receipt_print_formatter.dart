@@ -1,3 +1,4 @@
+import 'package:pos/core/copy/strings/receipt_strings.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
@@ -7,12 +8,12 @@ import 'package:pos/domain/financial/idr_formatter.dart';
 class ReceiptPrintFormatter {
   const ReceiptPrintFormatter._();
 
-  static const String duplicateHeader = '*** DUPLICATE COPY / REPRINT ***';
   static const int width58mm = 32;
   static const int width80mm = 48;
   static const String _defaultSeparator = '------------------------';
 
   static List<String> formatReceiptLines({
+    required ReceiptStrings strings,
     required String orderId,
     required int amountMinor,
     required String railLabel,
@@ -21,18 +22,19 @@ class ReceiptPrintFormatter {
   }) {
     final lines = <String>[];
     if (printCountBeforeIncrement >= 1) {
-      lines.add(duplicateHeader);
+      lines.add(strings.printDuplicate);
     }
     lines
-      ..add('POS RECEIPT')
-      ..add('ORDER: $orderId')
-      ..add('RAIL: $railLabel')
-      ..add('TOTAL IDR: $amountMinor')
-      ..add('STATUS: PAID');
+      ..add(strings.printReceiptTitle)
+      ..add(strings.printOrder(orderId))
+      ..add(strings.printRail(railLabel))
+      ..add(strings.printTotalIdr(amountMinor))
+      ..add(strings.printStatusPaid);
     return _applyWidth(lines, lineWidth);
   }
 
   static List<String> formatItemizedReceiptLines({
+    required ReceiptStrings strings,
     required String orderId,
     required int totalMinor,
     required String railLabel,
@@ -50,10 +52,10 @@ class ReceiptPrintFormatter {
     final separator = _separatorFor(lineWidth);
     final lines = <String>[];
     if (printCountBeforeIncrement >= 1) {
-      lines.add(duplicateHeader);
+      lines.add(strings.printDuplicate);
     }
     final storeName = terminalConfig?.storeName.trim() ?? '';
-    lines.add(storeName.isNotEmpty ? storeName.toUpperCase() : 'POS RECEIPT');
+    lines.add(storeName.isNotEmpty ? storeName.toUpperCase() : strings.printReceiptTitle);
 
     final locationParts = <String>[
       if (terminalConfig != null && terminalConfig.registerLabel.trim().isNotEmpty)
@@ -71,11 +73,13 @@ class ReceiptPrintFormatter {
 
     lines
       ..add(separator)
-      ..add('Order #$orderId | $hh:$mm')
+      ..add('${strings.printOrderNumber(orderId)} | $hh:$mm')
       ..add(separator);
 
     for (final item in items) {
-      lines.add('${item.quantity}x ${item.name} | ${item.lineTotalMinor.format()}');
+      lines.add(
+        '${item.quantity}x ${strings.itemName(item.sku, item.name)} | ${item.lineTotalMinor.format()}',
+      );
     }
 
     if (items.isNotEmpty) {
@@ -83,35 +87,38 @@ class ReceiptPrintFormatter {
     }
 
     if (order != null) {
-      lines.add('Subtotal | ${order.subtotalMinor.format()}');
+      lines.add('${strings.printSubtotal} | ${order.subtotalMinor.format()}');
       if (order.discountMinor.isPositive) {
-        lines.add('Discount | -${order.discountMinor.format()}');
+        lines.add('${strings.printDiscount} | -${order.discountMinor.format()}');
       }
       if (order.taxMinor.isPositive) {
-        lines.add('Tax (11%) | ${order.taxMinor.format()}');
+        lines.add('${strings.printTax} | ${order.taxMinor.format()}');
       }
       if (depositPaidMinor > 0) {
         final bookingSuffix = booking != null
             ? ' (${booking.guestName} · ${booking.bookingCode})'
             : '';
-        lines.add('Deposit Paid$bookingSuffix | -${IdrFormatter.format(depositPaidMinor)}');
+        lines.add(
+          '${strings.printDeposit}$bookingSuffix | -${IdrFormatter.format(depositPaidMinor)}',
+        );
       }
     }
 
     lines
-      ..add('TOTAL | ${IdrFormatter.format(totalMinor)}')
+      ..add('${strings.printTotal} | ${IdrFormatter.format(totalMinor)}')
       ..add(separator);
 
     final panSuffix = (maskedPan != null && maskedPan.trim().isNotEmpty) ? ' $maskedPan' : '';
-    lines.add('PAID: ${railLabel.toUpperCase()}$panSuffix');
+    lines.add('${strings.printPaid(railLabel.toUpperCase())}$panSuffix');
     if (approvalCode != null && approvalCode.trim().isNotEmpty) {
-      lines.add('APPROVAL CODE: ${approvalCode.trim()}');
+      lines.add(strings.printApproval(approvalCode.trim()));
     }
-    lines.add('Thank you for visiting!');
+    lines.add(strings.printThankYou);
     return _applyWidth(lines, lineWidth);
   }
 
   static List<String> formatBookingCheckInLines({
+    required ReceiptStrings strings,
     required Booking booking,
     required int printCountBeforeIncrement,
     TerminalConfig? terminalConfig,
@@ -121,10 +128,10 @@ class ReceiptPrintFormatter {
     final separator = _separatorFor(lineWidth);
     final lines = <String>[];
     if (printCountBeforeIncrement >= 1) {
-      lines.add(duplicateHeader);
+      lines.add(strings.printDuplicate);
     }
     final storeName = terminalConfig?.storeName.trim() ?? '';
-    lines.add(storeName.isNotEmpty ? storeName.toUpperCase() : 'CHECK-IN PASS');
+    lines.add(storeName.isNotEmpty ? storeName.toUpperCase() : strings.printCheckInTitle);
 
     final locationParts = <String>[
       if (terminalConfig != null && terminalConfig.registerLabel.trim().isNotEmpty)
@@ -142,33 +149,33 @@ class ReceiptPrintFormatter {
 
     lines
       ..add(separator)
-      ..add('Check-In #${booking.bookingCode} | $hh:$mm')
+      ..add('${strings.printCheckIn(booking.bookingCode)} | $hh:$mm')
       ..add(separator)
-      ..add('Guest | ${booking.guestName}');
+      ..add('${strings.printGuest} | ${booking.guestName}');
 
     final arrival = booking.scheduledTimeLabel?.trim() ?? '';
     if (arrival.isNotEmpty) {
-      lines.add('Scheduled | $arrival');
+      lines.add('${strings.printScheduled} | $arrival');
     }
 
     final note = booking.notes?.trim() ?? '';
     if (note.isNotEmpty) {
-      lines.add('Notes | $note');
+      lines.add('${strings.printNotes} | $note');
     }
 
     lines.add(separator);
 
     if (booking.totalAmountMinor.isPositive) {
       lines
-        ..add('Total | ${booking.totalAmountMinor.format()}')
-        ..add('Paid | ${booking.paidAmountMinor.format()}')
-        ..add('Balance Due | ${booking.remainingBalanceMinor.format()}')
+        ..add('${strings.printTotalLine} | ${booking.totalAmountMinor.format()}')
+        ..add('${strings.printPaidLine} | ${booking.paidAmountMinor.format()}')
+        ..add('${strings.printBalanceDue} | ${booking.remainingBalanceMinor.format()}')
         ..add(separator);
     }
 
     lines
-      ..add('STATUS: CHECKED IN')
-      ..add('Thank you for visiting!');
+      ..add(strings.printCheckedIn)
+      ..add(strings.printThankYou);
     return _applyWidth(lines, lineWidth);
   }
 

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/booking_check_in_session.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/booking_port.dart';
 
@@ -159,8 +160,11 @@ final class BookingBffAdapter implements BookingPort {
   Future<Result<Booking>> lookupBooking({required String code}) async {
     final normalized = normalizeCode(code);
     if (normalized.isEmpty) {
-      return const Err<Booking>(
-        ResultError(message: 'Enter a booking code to look up your reservation.'),
+      return Err<Booking>(
+        ResultError(
+          message: 'Enter a booking code to look up your reservation.',
+          code: NoticeCode.bookingCodeRequired.wireCode,
+        ),
       );
     }
 
@@ -170,8 +174,11 @@ final class BookingBffAdapter implements BookingPort {
       );
       final data = response.data;
       if (data == null) {
-        return const Err<Booking>(
-          ResultError(message: 'Could not load booking details. Please try again.'),
+        return Err<Booking>(
+          ResultError(
+            message: 'Could not load booking details. Please try again.',
+            code: NoticeCode.bookingLoadFailed.wireCode,
+          ),
         );
       }
       return Ok<Booking>(Booking.fromJson(data));
@@ -184,19 +191,34 @@ final class BookingBffAdapter implements BookingPort {
         }
       }
       if (error.response?.statusCode == 404) {
-        return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
-      }
-      if (error.response?.statusCode == 400) {
-        return const Err<Booking>(
-          ResultError(message: 'Invalid booking code. Please check and try again.'),
+        return Err<Booking>(
+          ResultError(
+            message: 'Booking "$normalized" was not found.',
+            code: NoticeCode.bookingNotFound.wireCode,
+            subject: normalized,
+          ),
         );
       }
-      return const Err<Booking>(
-        ResultError(message: 'Unable to verify booking right now. Please try again.'),
+      if (error.response?.statusCode == 400) {
+        return Err<Booking>(
+          ResultError(
+            message: 'Invalid booking code. Please check and try again.',
+            code: NoticeCode.bookingInvalidCode.wireCode,
+          ),
+        );
+      }
+      return Err<Booking>(
+        ResultError(
+          message: 'Unable to verify booking right now. Please try again.',
+          code: NoticeCode.bookingUnreachable.wireCode,
+        ),
       );
     } on FormatException {
-      return const Err<Booking>(
-        ResultError(message: 'Booking details could not be read. Please try again.'),
+      return Err<Booking>(
+        ResultError(
+          message: 'Booking details could not be read. Please try again.',
+          code: NoticeCode.bookingUnreadable.wireCode,
+        ),
       );
     }
   }
@@ -205,7 +227,12 @@ final class BookingBffAdapter implements BookingPort {
   Future<Result<Booking>> confirmCheckIn({required String bookingCode, String? orderId}) async {
     final normalized = normalizeCode(bookingCode);
     if (normalized.isEmpty) {
-      return const Err<Booking>(ResultError(message: 'Missing booking code.'));
+      return Err<Booking>(
+        ResultError(
+          message: 'Missing booking code.',
+          code: NoticeCode.bookingCodeRequired.wireCode,
+        ),
+      );
     }
 
     try {
@@ -215,8 +242,11 @@ final class BookingBffAdapter implements BookingPort {
       );
       final data = response.data;
       if (data == null) {
-        return const Err<Booking>(
-          ResultError(message: 'Could not confirm check-in. Please try again.'),
+        return Err<Booking>(
+          ResultError(
+            message: 'Could not confirm check-in. Please try again.',
+            code: NoticeCode.checkInFailed.wireCode,
+          ),
         );
       }
       return Ok<Booking>(Booking.fromJson(data));
@@ -229,19 +259,34 @@ final class BookingBffAdapter implements BookingPort {
         }
       }
       if (error.response?.statusCode == 404) {
-        return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
-      }
-      if (error.response?.statusCode == 409) {
-        return const Err<Booking>(
-          ResultError(message: 'This booking has already been checked in.'),
+        return Err<Booking>(
+          ResultError(
+            message: 'Booking "$normalized" was not found.',
+            code: NoticeCode.bookingNotFound.wireCode,
+            subject: normalized,
+          ),
         );
       }
-      return const Err<Booking>(
-        ResultError(message: 'Unable to confirm check-in right now. Please try again.'),
+      if (error.response?.statusCode == 409) {
+        return Err<Booking>(
+          ResultError(
+            message: 'This booking has already been checked in.',
+            code: NoticeCode.checkInAlreadyDone.wireCode,
+          ),
+        );
+      }
+      return Err<Booking>(
+        ResultError(
+          message: 'Unable to confirm check-in right now. Please try again.',
+          code: NoticeCode.checkInUnreachable.wireCode,
+        ),
       );
     } on FormatException {
-      return const Err<Booking>(
-        ResultError(message: 'Check-in response could not be read. Please try again.'),
+      return Err<Booking>(
+        ResultError(
+          message: 'Check-in response could not be read. Please try again.',
+          code: NoticeCode.checkInUnreadable.wireCode,
+        ),
       );
     }
   }

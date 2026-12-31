@@ -1,3 +1,4 @@
+import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/features/supervisor_console/application/eod_rail_reconciliation.dart';
 
 class EodReconciliationEngine {
@@ -26,21 +27,21 @@ class EodReconciliationEngine {
 
     return <EodRailReconciliation>[
       EodRailReconciliation(
-        railLabel: 'EDC Card',
+        paymentMethod: PaymentMethodKind.edcCard,
         localWalMinor: cardWalMinor,
         edcBatchMinor: cardEdcMinor,
         acquirerMinor: cardAcquirerMinor,
         missingRrns: missingCardRrns,
       ),
       EodRailReconciliation(
-        railLabel: 'Dynamic QRIS / E-Wallet',
+        paymentMethod: PaymentMethodKind.qris,
         localWalMinor: qrisWalMinor,
         edcBatchMinor: null,
         acquirerMinor: qrisAcquirerMinor,
         missingRrns: missingQrisRrns,
       ),
       EodRailReconciliation(
-        railLabel: 'Cash',
+        paymentMethod: PaymentMethodKind.cash,
         localWalMinor: cashWalMinor,
         edcBatchMinor: null,
         acquirerMinor: null,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/payment_method_labels.dart';
+import 'package:pos/core/copy/strings/payment_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
-import 'package:pos/domain/enums/tender_type.dart';
 
 class SagaStepper extends StatelessWidget {
   const SagaStepper({required this.legs, required this.activeLegIndex, super.key});
@@ -12,27 +14,18 @@ class SagaStepper extends StatelessWidget {
   final List<PaymentLeg> legs;
   final int activeLegIndex;
 
-  String _tenderLabel(TenderType type) {
-    return switch (type) {
-      TenderType.cash => 'Cash',
-      TenderType.qris => 'QRIS',
-      TenderType.virtualAccount => 'Virtual Account',
-      TenderType.edcCard => 'EDC Card',
-    };
-  }
-
-  String _statusLabel(PaymentLegState state) {
+  String _statusLabel(PaymentStrings strings, PaymentLegState state) {
     return switch (state) {
-      PaymentLegState.initiated => 'Pending',
-      PaymentLegState.inFlight => 'Authorizing',
-      PaymentLegState.held => 'Held',
-      PaymentLegState.unknownTimeout => 'Checking',
-      PaymentLegState.compensating => 'Reversing',
-      PaymentLegState.paid => 'Paid',
-      PaymentLegState.settled => 'Settled',
-      PaymentLegState.reversed => 'Reversed',
-      PaymentLegState.failed => 'Declined',
-      PaymentLegState.expired => 'Expired',
+      PaymentLegState.initiated => strings.statusPending,
+      PaymentLegState.inFlight => strings.statusAuthorizing,
+      PaymentLegState.held => strings.statusHeld,
+      PaymentLegState.unknownTimeout => strings.statusChecking,
+      PaymentLegState.compensating => strings.statusReversing,
+      PaymentLegState.paid => strings.statusPaid,
+      PaymentLegState.settled => strings.statusSettled,
+      PaymentLegState.reversed => strings.statusReversed,
+      PaymentLegState.failed => strings.statusDeclined,
+      PaymentLegState.expired => strings.statusExpired,
     };
   }
 
@@ -50,6 +43,7 @@ class SagaStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.payment;
     if (legs.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -70,7 +64,11 @@ class SagaStepper extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                'Leg ${index + 1} · ${_tenderLabel(leg.tenderType)} · ${_statusLabel(leg.fsmState)}',
+                strings.paymentStep(
+                  index + 1,
+                  context.strings.common.tender(leg.tenderType),
+                  _statusLabel(strings, leg.fsmState),
+                ),
                 style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -38,7 +39,10 @@ class CouponRedeemBar extends StatelessWidget {
               children: <Widget>[
                 Flexible(
                   child: Text(
-                    '${context.posCopy.couponLabel} (${coupon.code})',
+                    context.strings.register.couponWithCode(
+                      context.posCopy.couponLabel,
+                      coupon.code,
+                    ),
                     style: PosTypography.bodyMd.copyWith(color: toneColor),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -46,7 +50,7 @@ class CouponRedeemBar extends StatelessWidget {
                 ),
                 PosPressable(
                   key: const ValueKey<String>('cart-coupon-remove-btn'),
-                  semanticLabel: 'Remove coupon ${coupon.code}',
+                  semanticLabel: context.strings.register.removeCoupon(coupon.code),
                   onTap: onRemove,
                   borderRadius: Radii.pillRadius,
                   child: Padding(
@@ -60,7 +64,7 @@ class CouponRedeemBar extends StatelessWidget {
           const SizedBox(width: Spacing.sm),
           if (belowMinimum)
             Text(
-              'Min ${coupon.minSubtotalMinor.format()}',
+              context.strings.register.minSpend(coupon.minSubtotalMinor.format()),
               style: PosTypography.labelMd.copyWith(color: toneColor),
             )
           else
@@ -74,7 +78,7 @@ class CouponRedeemBar extends StatelessWidget {
 
     return PosPressable(
       key: const ValueKey<String>('cart-coupon-open-modal-btn'),
-      semanticLabel: 'Apply coupon',
+      semanticLabel: context.strings.register.applyCouponAction,
       onTap: onOpenModal,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
@@ -85,7 +89,10 @@ class CouponRedeemBar extends StatelessWidget {
               style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
             ),
             const Spacer(),
-            Text('Add', style: PosTypography.labelMd.copyWith(color: context.posColors.primary)),
+            Text(
+              context.strings.common.add,
+              style: PosTypography.labelMd.copyWith(color: context.posColors.primary),
+            ),
             const SizedBox(width: Spacing.xxs),
             Icon(LucideIcons.plus, size: PosIconSize.sm, color: context.posColors.primary),
           ],

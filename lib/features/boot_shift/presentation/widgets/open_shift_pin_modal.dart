@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/notice_text.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
@@ -34,11 +36,11 @@ class OpenShiftPinModal extends StatelessWidget {
       builder: (modalContext, state) {
         final operator = state.selectedOperator;
         return PosModalSheet(
-          title: 'Enter 6-Digit Passcode',
+          title: context.strings.bootShift.enterPasscode,
           onClose: () => unawaited(Navigator.of(modalContext).maybePop()),
           footer: PosPrimaryButton(
             key: const ValueKey<String>('open-shift-cta'),
-            label: 'Open Shift',
+            label: context.strings.bootShift.openShift,
             isEnabled: state.canOpenShift,
             isLoading: state.isSubmitting,
             onPressed: () => bloc.add(const OpenShiftSubmitted()),
@@ -52,7 +54,7 @@ class OpenShiftPinModal extends StatelessWidget {
                   Expanded(
                     child: Text(
                       operator == null
-                          ? 'Enter your passcode to open shift.'
+                          ? context.strings.bootShift.enterPasscodeHint
                           : operator.displayName,
                       style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                       maxLines: 1,
@@ -62,7 +64,9 @@ class OpenShiftPinModal extends StatelessWidget {
                   const SizedBox(width: Spacing.sm),
                   PosSecondaryButton(
                     key: const ValueKey<String>('keypad-shuffle-toggle'),
-                    label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
+                    label: state.randomizeDigits
+                        ? context.strings.bootShift.shuffled
+                        : context.strings.bootShift.shuffle,
                     leadingIcon: LucideIcons.shuffle,
                     onPressed: () => bloc.add(const OpenShiftRandomizeDigitsToggled()),
                   ),
@@ -73,7 +77,7 @@ class OpenShiftPinModal extends StatelessWidget {
                 child: PosPinDots(
                   enteredLength: state.enteredPin.length,
                   hasError: state.pinError != null,
-                  errorMessage: state.pinError,
+                  errorMessage: context.strings.notices.maybeText(state.pinError),
                   shakeKey: state.shakeKey,
                 ),
               ),

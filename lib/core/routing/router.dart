@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/boot_route_host.dart';
 import 'package:pos/core/routing/hosts/payment_route_host.dart';
@@ -10,6 +11,7 @@ import 'package:pos/core/routing/hosts/supervisor_route_host.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/route_fallback_screen.dart';
 import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -32,6 +34,9 @@ GoRouter createPosRouter({
   final coordinator = AppRouteCoordinator(
     initialAccessMode: initialAccessMode,
     sessionContext: sessionContext,
+    languageSession: locator != null && locator.isRegistered<LanguageSession>()
+        ? locator<LanguageSession>()
+        : null,
   );
   final routes = <RouteBase>[
     GoRoute(
@@ -120,8 +125,8 @@ GoRouter createPosRouter({
     routes: routes,
     errorBuilder: (context, state) => RouteFallbackScreen(
       routePath: state.uri.toString(),
-      title: 'Route Not Available',
-      subtitle: 'The requested route is not registered in this build flavor.',
+      title: context.strings.common.routeUnavailable,
+      subtitle: context.strings.common.routeUnavailableMessage,
       environmentLabel: environmentLabel,
       chaosEnabled: chaosEnabled,
       navGuard: navGuard,

@@ -1,16 +1,46 @@
-import 'package:intl/intl.dart';
+import 'package:pos/domain/enums/app_language.dart';
 
 abstract final class DateTimeFormatter {
-  static final DateFormat _dateTimeFormat = DateFormat('d MMM yyyy, HH:mm', 'en_US');
+  static const List<String> _englishMonths = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  static const List<String> _indonesianMonths = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
 
   static String formatServerTimestamp(
     int epochMs, {
+    AppLanguage language = AppLanguage.fallback,
     Duration? offsetOverride,
     String? timeZoneNameOverride,
   }) {
     final utc = DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true);
     return formatDateTime(
       utc,
+      language: language,
       offsetOverride: offsetOverride,
       timeZoneNameOverride: timeZoneNameOverride,
     );
@@ -18,6 +48,7 @@ abstract final class DateTimeFormatter {
 
   static String formatDateTime(
     DateTime dateTime, {
+    AppLanguage language = AppLanguage.fallback,
     Duration? offsetOverride,
     String? timeZoneNameOverride,
   }) {
@@ -36,9 +67,19 @@ abstract final class DateTimeFormatter {
       rawZoneName = timeZoneNameOverride ?? local.timeZoneName;
     }
 
-    final formatted = _dateTimeFormat.format(displayDt);
+    final formatted = _formatLocal(displayDt, language);
     final zoneLabel = resolveTimeZoneLabel(offset, timeZoneName: rawZoneName);
     return '$formatted $zoneLabel';
+  }
+
+  static String _formatLocal(DateTime value, AppLanguage language) {
+    final months = switch (language) {
+      AppLanguage.english => _englishMonths,
+      AppLanguage.indonesian => _indonesianMonths,
+    };
+    final hours = value.hour.toString().padLeft(2, '0');
+    final minutes = value.minute.toString().padLeft(2, '0');
+    return '${value.day} ${months[value.month - 1]} ${value.year}, $hours:$minutes';
   }
 
   static String resolveTimeZoneLabel(Duration offset, {String timeZoneName = ''}) {

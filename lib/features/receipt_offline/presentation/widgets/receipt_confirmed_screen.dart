@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/ports/digital_receipt_port.dart';
 
 class ReceiptConfirmedScreen extends StatelessWidget {
   const ReceiptConfirmedScreen({
     required this.orderId,
     required this.amountMinor,
-    required this.railLabel,
     required this.printCount,
     required this.onStartNewSale,
     this.isSelfCheckout = false,
@@ -22,16 +23,15 @@ class ReceiptConfirmedScreen extends StatelessWidget {
 
   final String orderId;
   final int amountMinor;
-  final String railLabel;
   final int printCount;
   final bool isSelfCheckout;
   final VoidCallback onStartNewSale;
   final VoidCallback? onPrintReceipt;
-  final ValueChanged<String>? onSendDigitalReceipt;
+  final ValueChanged<DigitalReceiptChannel>? onSendDigitalReceipt;
 
   @override
   Widget build(BuildContext context) {
-    const channels = <String>['WhatsApp', 'SMS', 'Email'];
+    const channels = DigitalReceiptChannel.values;
 
     final heroCard = DecoratedBox(
       key: const ValueKey<String>('receipt-confirmed-hero'),
@@ -54,7 +54,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.sm),
             Text(
-              'Payment Confirmed',
+              context.strings.receipt.paymentConfirmed,
               textAlign: TextAlign.center,
               style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
             ),
@@ -65,7 +65,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.sm),
             Text(
-              'Order #$orderId',
+              context.strings.common.orderNumber(orderId),
               textAlign: TextAlign.center,
               style: PosTypography.monoSm.copyWith(color: PosColors.onSuccessContainer),
             ),
@@ -76,7 +76,9 @@ class ReceiptConfirmedScreen extends StatelessWidget {
 
     final printButton = PosSecondaryButton(
       key: const ValueKey<String>('receipt-print-btn'),
-      label: printCount >= 1 ? 'Reprint Receipt' : 'Print Receipt',
+      label: printCount >= 1
+          ? context.strings.receipt.reprintReceipt
+          : context.strings.receipt.printReceipt,
       onPressed: onPrintReceipt,
     );
 
@@ -86,7 +88,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Digital Receipt',
+            context.strings.receipt.digitalReceipt,
             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
           ),
           const SizedBox(height: Spacing.sm),
@@ -96,8 +98,8 @@ class ReceiptConfirmedScreen extends StatelessWidget {
                 if (i > 0) const SizedBox(width: Spacing.sm),
                 Expanded(
                   child: PosSecondaryButton(
-                    key: ValueKey<String>('receipt-dispatch-${channels[i].toLowerCase()}'),
-                    label: channels[i],
+                    key: ValueKey<String>('receipt-dispatch-${channels[i].name}'),
+                    label: channels[i].label,
                     onPressed: onSendDigitalReceipt == null
                         ? null
                         : () => onSendDigitalReceipt?.call(channels[i]),
@@ -112,7 +114,9 @@ class ReceiptConfirmedScreen extends StatelessWidget {
 
     final startNewSaleButton = PosPrimaryButton(
       key: const ValueKey<String>('receipt-start-new-sale-btn'),
-      label: isSelfCheckout ? 'Start New Order' : 'Start New Sale',
+      label: isSelfCheckout
+          ? context.strings.receipt.startNewOrder
+          : context.strings.receipt.startNewSale,
       onPressed: onStartNewSale,
     );
 

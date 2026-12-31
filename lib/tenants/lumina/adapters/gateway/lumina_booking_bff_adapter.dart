@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
@@ -18,16 +19,16 @@ final class LuminaBookingBffAdapter implements LuminaBookingPort {
       }
       return Ok<List<LuminaBooking>>(rawList.map(_parseBooking).toList(growable: false));
     } on DioException {
-      return const Err<List<LuminaBooking>>(
+      return Err<List<LuminaBooking>>(
         ResultError(
-          code: 'NETWORK_ERROR',
+          code: NoticeCode.bookingListUnavailable.wireCode,
           message: 'Unable to load today’s appointments right now. Please try again.',
         ),
       );
     } on FormatException {
-      return const Err<List<LuminaBooking>>(
+      return Err<List<LuminaBooking>>(
         ResultError(
-          code: 'INVALID_RESPONSE',
+          code: NoticeCode.bookingListUnreadable.wireCode,
           message: 'Today’s appointments could not be read. Please try again.',
         ),
       );
@@ -55,16 +56,16 @@ final class LuminaBookingBffAdapter implements LuminaBookingPort {
       if (status is String && LuminaBooking.isCheckedInStatus(status)) {
         return Ok<String>(bookingCode);
       }
-      return const Err<String>(
+      return Err<String>(
         ResultError(
-          code: 'CHECK_IN_FAILED',
+          code: NoticeCode.checkInFailed.wireCode,
           message: 'Could not confirm check-in. Please try again.',
         ),
       );
     } on DioException {
-      return const Err<String>(
+      return Err<String>(
         ResultError(
-          code: 'CHECK_IN_FAILED',
+          code: NoticeCode.checkInFailed.wireCode,
           message: 'Unable to confirm check-in right now. Please try again.',
         ),
       );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -33,7 +34,7 @@ class OpeningFloatCard extends StatelessWidget {
   Future<void> _openCustomFloatSheet(BuildContext context) async {
     final updated = await PosModalSheet.show<int>(
       context: context,
-      title: 'Edit Opening Cash Float',
+      title: context.strings.bootShift.editFloat,
       maxWidth: 480,
       child: _CustomFloatEditorForm(initialAmountMinor: openingFloatMinor),
     );
@@ -56,7 +57,7 @@ class OpeningFloatCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            'OPENING CASH FLOAT',
+            context.strings.bootShift.floatCaption,
             style: PosTypography.labelSm.copyWith(
               color: PosColors.onSurfaceVariant,
               letterSpacing: 0.6,
@@ -65,7 +66,7 @@ class OpeningFloatCard extends StatelessWidget {
           const SizedBox(height: Spacing.sm),
           PosPressable(
             key: const ValueKey<String>('opening-float-edit-tap'),
-            semanticLabel: 'Edit opening cash float amount',
+            semanticLabel: context.strings.bootShift.editFloatAmount,
             borderRadius: Radii.smRadius,
             onTap: () => _openCustomFloatSheet(context),
             child: ConstrainedBox(
@@ -93,14 +94,14 @@ class OpeningFloatCard extends StatelessWidget {
             children: <Widget>[
               PosFilterChip(
                 key: const ValueKey<String>('float-preset-default'),
-                label: 'Default Rp 1.5M',
+                label: context.strings.bootShift.defaultFloat,
                 selected: isDefaultSelected,
                 size: PosFilterChipSize.compact,
                 onSelected: (_) => onSelectDefault(),
               ),
               PosFilterChip(
                 key: const ValueKey<String>('float-preset-prior-drop'),
-                label: 'Prior Drop',
+                label: context.strings.bootShift.priorDrop,
                 selected: isPriorDropSelected,
                 size: PosFilterChipSize.compact,
                 onSelected: hasPriorDrop ? (_) => onSelectPriorDrop() : null,
@@ -165,12 +166,12 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
   void _submit() {
     final raw = _controller.text.trim().replaceAll('.', '');
     if (raw.isEmpty || !RegExp(r'^\d+$').hasMatch(raw)) {
-      _validationError.value = 'Enter a whole non-negative IDR integer amount.';
+      _validationError.value = context.strings.bootShift.floatInvalid;
       return;
     }
     final parsed = int.tryParse(raw);
     if (parsed == null || parsed < 0) {
-      _validationError.value = 'Enter a whole non-negative IDR integer amount.';
+      _validationError.value = context.strings.bootShift.floatInvalid;
       return;
     }
     Navigator.of(context).pop(parsed);
@@ -211,7 +212,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
             PosTextField.currency(
               key: const ValueKey<String>('custom-float-input'),
               controller: _controller,
-              labelText: 'Opening float (IDR)',
+              labelText: context.strings.bootShift.floatField,
               errorText: errorText,
               onSubmitted: (_) => _submit(),
             ),
@@ -227,7 +228,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
               children: <Widget>[
                 Expanded(
                   child: PosSecondaryButton(
-                    label: 'Cancel',
+                    label: context.strings.common.cancel,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
@@ -235,7 +236,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
                 Expanded(
                   child: PosPrimaryButton(
                     key: const ValueKey<String>('custom-float-apply'),
-                    label: 'Apply Float',
+                    label: context.strings.bootShift.applyFloat,
                     enableTapGuard: false,
                     onPressed: _submit,
                   ),

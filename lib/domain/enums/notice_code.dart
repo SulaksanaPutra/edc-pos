@@ -1,0 +1,87 @@
+enum NoticeCode {
+  genericFailure('GENERIC_FAILURE'),
+  couponCodeRequired('COUPON_CODE_REQUIRED'),
+  couponUnavailable('COUPON_UNAVAILABLE'),
+  couponValidateFailed('COUPON_VALIDATE_FAILED'),
+  couponNotFound('COUPON_NOT_FOUND'),
+  couponMinSpend('COUPON_MIN_SPEND'),
+  couponNotApplicable('COUPON_NOT_APPLICABLE'),
+  couponUnreachable('COUPON_UNREACHABLE'),
+  couponInvalidResponse('COUPON_INVALID_RESPONSE'),
+  bookingCodeRequired('BOOKING_CODE_REQUIRED'),
+  bookingLoadFailed('BOOKING_LOAD_FAILED'),
+  bookingNotFound('BOOKING_NOT_FOUND'),
+  bookingInvalidCode('BOOKING_INVALID_CODE'),
+  bookingUnreachable('BOOKING_UNREACHABLE'),
+  bookingUnreadable('BOOKING_UNREADABLE'),
+  checkInFailed('CHECK_IN_FAILED'),
+  checkInAlreadyDone('CHECK_IN_ALREADY_DONE'),
+  checkInUnreachable('CHECK_IN_UNREACHABLE'),
+  checkInUnreadable('CHECK_IN_UNREADABLE'),
+  receiptDestinationRequired('RECEIPT_DESTINATION_REQUIRED'),
+  receiptEmailInvalid('RECEIPT_EMAIL_INVALID'),
+  receiptPhoneInvalid('RECEIPT_PHONE_INVALID'),
+  receiptRecipientInvalid('RECEIPT_RECIPIENT_INVALID'),
+  receiptSendFailed('RECEIPT_SEND_FAILED'),
+  receiptResponseInvalid('RECEIPT_RESPONSE_INVALID'),
+  vaUnavailable('VA_UNAVAILABLE'),
+  qrUnavailable('QR_UNAVAILABLE'),
+  paymentNotCompleted('PAYMENT_NOT_COMPLETED'),
+  paymentExpired('PAYMENT_EXPIRED'),
+  paymentStatusUnavailable('PAYMENT_STATUS_UNAVAILABLE'),
+  splitNotReady('SPLIT_NOT_READY'),
+  splitPaymentFailed('SPLIT_PAYMENT_FAILED'),
+  splitTotalMismatch('SPLIT_TOTAL_MISMATCH'),
+  shiftAlreadyOpen('SHIFT_ALREADY_OPEN'),
+  bootDataFailed('BOOT_DATA_FAILED'),
+  clockResyncFailed('CLOCK_RESYNC_FAILED'),
+  badgeUnknown('BADGE_UNKNOWN'),
+  floatNegative('FLOAT_NEGATIVE'),
+  pinAttemptFailed('PIN_ATTEMPT_FAILED'),
+  shiftOpenFailed('SHIFT_OPEN_FAILED'),
+  lockSaveFailed('LOCK_SAVE_FAILED'),
+  unlockPinRequired('UNLOCK_PIN_REQUIRED'),
+  pinIncorrect('PIN_INCORRECT'),
+  ownerPinInvalid('OWNER_PIN_INVALID'),
+  shiftResumeFailed('SHIFT_RESUME_FAILED'),
+  takeoverRoleRequired('TAKEOVER_ROLE_REQUIRED'),
+  supervisorPinInvalid('SUPERVISOR_PIN_INVALID'),
+  takeoverFailed('TAKEOVER_FAILED'),
+  refundOutOfRange('REFUND_OUT_OF_RANGE'),
+  reasonRequired('REASON_REQUIRED'),
+  refundInvalid('REFUND_INVALID'),
+  cardActivityCheckRequired('CARD_ACTIVITY_CHECK_REQUIRED'),
+  supervisorPinRequired('SUPERVISOR_PIN_REQUIRED'),
+  elevationRoleRequired('ELEVATION_ROLE_REQUIRED'),
+  overrideNotSetUp('OVERRIDE_NOT_SET_UP'),
+  overrideUnreadable('OVERRIDE_UNREADABLE'),
+  overrideOtherTerminal('OVERRIDE_OTHER_TERMINAL'),
+  overrideAlreadyUsed('OVERRIDE_ALREADY_USED'),
+  overrideRejected('OVERRIDE_REJECTED'),
+  recoveryScanning('RECOVERY_SCANNING'),
+  recoveryNone('RECOVERY_NONE'),
+  recoveryDetected('RECOVERY_DETECTED'),
+  recoveryInquiring('RECOVERY_INQUIRING'),
+  recoveryStillPending('RECOVERY_STILL_PENDING'),
+  recoveryStale('RECOVERY_STALE'),
+  recoveryResolvedPaid('RECOVERY_RESOLVED_PAID'),
+  recoveryResolvedUnpaid('RECOVERY_RESOLVED_UNPAID'),
+  recoveryRemaining('RECOVERY_REMAINING'),
+  recoveryUnreachable('RECOVERY_UNREACHABLE'),
+  recoveryDeferred('RECOVERY_DEFERRED'),
+  bookingListUnavailable('BOOKING_LIST_UNAVAILABLE'),
+  bookingListUnreadable('BOOKING_LIST_UNREADABLE');
+
+  const NoticeCode(this.wireCode);
+
+  final String wireCode;
+
+  static NoticeCode? fromWire(String? wireCode) {
+    for (final code in NoticeCode.values) {
+      if (code.wireCode == wireCode) {
+        return code;
+      }
+    }
+    return null;
+  }
+}

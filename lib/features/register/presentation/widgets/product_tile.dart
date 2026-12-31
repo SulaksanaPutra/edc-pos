@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
@@ -30,8 +31,8 @@ class ProductTile extends StatelessWidget {
             onTap(item);
           },
           semanticLabel: item.categoryName.isNotEmpty
-              ? 'Add ${item.name}, ${item.categoryName}'
-              : 'Add ${item.name}',
+              ? context.strings.register.addItemIn(item.name, item.categoryName)
+              : context.strings.register.addItem(item.name),
           child: ClipRRect(
             borderRadius: Radii.cardRadius,
             child: Column(
@@ -50,7 +51,7 @@ class ProductTile extends StatelessWidget {
                             key: ValueKey<String>('product-in-cart-badge-${item.sku}'),
                             label: '×$inCartQuantity',
                             tone: CountBadgeTone.primarySolid,
-                            semanticLabel: '$inCartQuantity in cart',
+                            semanticLabel: context.strings.register.inCart(inCartQuantity),
                           ),
                         ),
                     ],

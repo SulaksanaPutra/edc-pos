@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 
@@ -13,7 +14,7 @@ class PosSlideOverDrawer extends StatelessWidget {
     this.width = defaultWidth,
     this.isBlocking = false,
     this.onClose,
-    this.closeSemanticLabel = 'Close',
+    this.closeSemanticLabel,
     this.padding = const EdgeInsets.all(Spacing.lg),
     this.fillViewport = false,
   });
@@ -32,7 +33,7 @@ class PosSlideOverDrawer extends StatelessWidget {
   final double width;
   final bool isBlocking;
   final VoidCallback? onClose;
-  final String closeSemanticLabel;
+  final String? closeSemanticLabel;
   final EdgeInsetsGeometry padding;
   final bool fillViewport;
 
@@ -56,7 +57,7 @@ class PosSlideOverDrawer extends StatelessWidget {
   static Future<T?> present<T>({
     required BuildContext context,
     required WidgetBuilder builder,
-    String closeSemanticLabel = 'Close',
+    String? closeSemanticLabel,
     bool useRootNavigator = true,
   }) {
     final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
@@ -64,7 +65,7 @@ class PosSlideOverDrawer extends StatelessWidget {
       return showGeneralDialog<T>(
         context: context,
         useRootNavigator: useRootNavigator,
-        barrierLabel: closeSemanticLabel,
+        barrierLabel: closeSemanticLabel ?? context.strings.common.close,
         barrierColor: PosColors.scrim,
         transitionDuration: _enterDuration,
         pageBuilder: (dialogContext, _, _) => builder(dialogContext),
@@ -92,7 +93,7 @@ class PosSlideOverDrawer extends StatelessWidget {
     double width = defaultWidth,
     bool isBlocking = false,
     VoidCallback? onClose,
-    String closeSemanticLabel = 'Close',
+    String? closeSemanticLabel,
     EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.lg),
     bool fillViewport = false,
   }) {
@@ -130,7 +131,7 @@ class PosSlideOverDrawer extends StatelessWidget {
             if (!isTablet && !isBlocking)
               IconButton(
                 onPressed: handleClose,
-                tooltip: closeSemanticLabel,
+                tooltip: closeSemanticLabel ?? context.strings.common.close,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(LucideIcons.arrowLeft, color: PosColors.onSurface),
               ),
@@ -147,7 +148,7 @@ class PosSlideOverDrawer extends StatelessWidget {
             if (isTablet && !isBlocking)
               IconButton(
                 onPressed: handleClose,
-                tooltip: closeSemanticLabel,
+                tooltip: closeSemanticLabel ?? context.strings.common.close,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
               ),

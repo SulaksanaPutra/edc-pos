@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 
 enum LuminaBookingLookupPhase { idle, loading, loaded, checkingIn, checkedIn, error }
@@ -16,7 +17,7 @@ final class LuminaBookingLookupState extends Equatable {
   final List<LuminaBooking> bookings;
   final String? selectedStylist;
   final LuminaBooking? checkedInBooking;
-  final String? errorMessage;
+  final Notice? errorMessage;
 
   List<String> get stylists {
     final seen = <String>{};
@@ -47,7 +48,7 @@ final class LuminaBookingLookupState extends Equatable {
     bool clearSelectedStylist = false,
     LuminaBooking? checkedInBooking,
     bool clearCheckedInBooking = false,
-    String? errorMessage,
+    Notice? errorMessage,
     bool clearErrorMessage = false,
   }) {
     return LuminaBookingLookupState(

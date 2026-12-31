@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_docked_footer.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
@@ -15,6 +16,7 @@ import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_operator_pane.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_pin_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/open_shift_pin_pane.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
 
 class OpenShiftScreen extends StatelessWidget {
   const OpenShiftScreen({
@@ -23,6 +25,7 @@ class OpenShiftScreen extends StatelessWidget {
     this.onScanOperatorBadge,
     this.onAuthenticated,
     this.onGuestSelfCheckout,
+    this.onLanguageTap,
   });
 
   final VoidCallback? onOpenTerminalHealth;
@@ -32,6 +35,7 @@ class OpenShiftScreen extends StatelessWidget {
   final ValueChanged<ShiftSession>? onAuthenticated;
 
   final VoidCallback? onGuestSelfCheckout;
+  final VoidCallback? onLanguageTap;
 
   void _handleHealthTap(BuildContext context, OpenShiftState state) {
     final callback = onOpenTerminalHealth;
@@ -42,7 +46,7 @@ class OpenShiftScreen extends StatelessWidget {
     unawaited(
       PosModalSheet.show<void>(
         context: context,
-        title: 'Terminal Health',
+        title: context.strings.bootShift.terminalHealth,
         maxWidth: 460,
         child: _FallbackHealthSummary(state: state),
       ),
@@ -83,16 +87,16 @@ class OpenShiftScreen extends StatelessWidget {
         final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
 
         final systemLabel = state.preFlight.isAttestationFatal
-            ? 'Integrity Alert'
+            ? context.strings.bootShift.integrityAlert
             : !state.peripherals.edcConnected
-            ? 'EDC Offline'
+            ? context.strings.bootShift.edcOffline
             : state.preFlight.isClockSkewBlocked
-            ? 'Clock Skew'
+            ? context.strings.bootShift.clockSkew
             : state.preFlight.isWalDirty
-            ? 'WAL Recovery'
+            ? context.strings.bootShift.paymentRecovery
             : !state.peripherals.isPrinterReady
-            ? 'Printer Fault'
-            : 'System Ready';
+            ? context.strings.bootShift.printerFault
+            : context.strings.common.systemReady;
         final systemTone = (state.preFlight.isAttestationFatal || !state.peripherals.edcConnected)
             ? StatusTone.critical
             : (state.preFlight.isClockSkewBlocked ||
@@ -108,6 +112,7 @@ class OpenShiftScreen extends StatelessWidget {
           systemStatusLabel: systemLabel,
           systemStatusTone: systemTone,
           onSystemStatusTap: () => _handleHealthTap(context, state),
+          onLanguageTap: onLanguageTap,
         );
 
         final leftPane = OpenShiftOperatorPane(
@@ -122,7 +127,7 @@ class OpenShiftScreen extends StatelessWidget {
 
         final openShiftCta = PosPrimaryButton(
           key: const ValueKey<String>('open-shift-cta'),
-          label: 'Open Shift',
+          label: context.strings.bootShift.openShift,
           isEnabled: state.canOpenShift,
           isLoading: state.isSubmitting,
           onPressed: () => bloc.add(const OpenShiftSubmitted()),
@@ -170,7 +175,7 @@ class OpenShiftScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(Spacing.lg),
                   child: PosPrimaryButton(
                     key: const ValueKey<String>('open-shift-login-cta'),
-                    label: 'Login',
+                    label: context.strings.bootShift.login,
                     isEnabled: state.canProceedToPin,
                     isLoading: state.isSubmitting,
                     onPressed: () => unawaited(_openPasscodeModal(context, bloc)),
@@ -190,37 +195,62 @@ class _FallbackHealthSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pf = state.preFlight;
+    final peripheralHealth = PeripheralHealthSnapshot(
+      edcStatus: state.peripherals.edcConnected
+          ? EdcHealthStatus.connected
+          : EdcHealthStatus.disconnected,
+      printerStatus: state.peripherals.printerStatus,
+      edcModelLabel: state.peripherals.edcModel,
+      printerModelLabel: state.peripherals.printerModel,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         PosSettingsGroup(
-          header: 'CORE INTEGRITY CHECKS',
+          header: context.strings.bootShift.coreChecks.toUpperCase(),
           children: <Widget>[
             KeyValueRow(
-              label: 'Device Integrity',
-              value: pf.deviceTrusted ? 'Verified' : 'Violation',
+              label: context.strings.bootShift.deviceIntegrity,
+              value: pf.deviceTrusted
+                  ? context.strings.bootShift.verified
+                  : context.strings.bootShift.violation,
             ),
             KeyValueRow(
-              label: 'Hardware & SIM Binding',
-              value: pf.simBound ? 'Matched' : 'Mismatch',
+              label: context.strings.bootShift.simBinding,
+              value: pf.simBound
+                  ? context.strings.bootShift.matched
+                  : context.strings.bootShift.mismatch,
             ),
             KeyValueRow(
-              label: 'Server Clock Sync',
-              value: pf.isClockSkewBlocked ? 'Skew > 2.0s' : 'Synced',
+              label: context.strings.bootShift.clockSync,
+              value: pf.isClockSkewBlocked
+                  ? context.strings.bootShift.skewOver
+                  : context.strings.bootShift.synced,
             ),
             KeyValueRow(
-              label: 'Transaction Journal (WAL)',
-              value: pf.isWalDirty ? '${pf.unresolvedWalCount} unresolved' : 'Clean',
+              label: context.strings.bootShift.transactionJournal,
+              value: pf.isWalDirty
+                  ? context.strings.bootShift.unresolved(pf.unresolvedWalCount)
+                  : context.strings.bootShift.clean,
             ),
           ],
         ),
         const SizedBox(height: Spacing.lg),
         PosSettingsGroup(
-          header: 'HARDWARE PERIPHERALS',
+          header: context.strings.bootShift.peripherals.toUpperCase(),
           children: <Widget>[
-            KeyValueRow(label: 'EDC Terminal', value: state.peripherals.edcLabel),
-            KeyValueRow(label: 'Receipt Printer', value: state.peripherals.printerLabel),
+            KeyValueRow(
+              label: context.strings.bootShift.edcTerminal,
+              value: peripheralHealth.edcDisplayLabel(context.strings.bootShift),
+            ),
+            KeyValueRow(
+              label: context.strings.bootShift.receiptPrinter,
+              value: peripheralHealth.printerDisplayLabel(
+                context.strings.bootShift,
+                context.strings.receipt,
+              ),
+            ),
           ],
         ),
       ],

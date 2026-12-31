@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/notice_text.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_icon_button.dart';
@@ -33,7 +35,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = state.selectedOperator;
-    final errorText = state.errorMessage;
+    final errorText = context.strings.notices.maybeText(state.errorMessage);
 
     return PosSurfaceCard(
       padding: const EdgeInsets.all(Spacing.xl),
@@ -41,15 +43,15 @@ class OpenShiftOperatorPane extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Text('Open Shift', style: PosTypography.headlineLg),
+          Text(context.strings.bootShift.openShift, style: PosTypography.headlineLg),
           const SizedBox(height: Spacing.xs),
           Text(
-            'Verify your profile and starting drawer float to begin.',
+            context.strings.bootShift.openShiftSubtitle,
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
           const SizedBox(height: Spacing.section),
           Text(
-            'OPERATOR',
+            context.strings.bootShift.operatorCaption,
             style: PosTypography.labelSm.copyWith(
               color: PosColors.onSurfaceVariant,
               letterSpacing: 0.6,
@@ -72,7 +74,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
                 height: 48,
                 child: PosIconButton(
                   key: const ValueKey<String>('operator-badge-scan-btn'),
-                  tooltip: 'Scan staff badge QR',
+                  tooltip: context.strings.bootShift.scanBadge,
                   backgroundColor: PosColors.primaryContainer,
                   foregroundColor: PosColors.onPrimaryContainer,
                   borderRadius: Radii.controlRadius,
@@ -101,7 +103,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
             const SizedBox(height: Spacing.md),
             PosSecondaryButton(
               key: const ValueKey<String>('guest-self-checkout-cta'),
-              label: 'Continue as Guest',
+              label: context.strings.bootShift.continueAsGuest,
               isExpanded: true,
               onPressed: state.isSubmitting ? null : onGuest,
             ),

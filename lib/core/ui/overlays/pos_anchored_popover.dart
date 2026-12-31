@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 
@@ -12,7 +13,7 @@ class PosAnchoredPopover extends StatelessWidget {
     this.width = defaultWidth,
     this.padding = const EdgeInsets.all(Spacing.lg),
     this.onClose,
-    this.closeSemanticLabel = 'Close',
+    this.closeSemanticLabel,
   });
 
   static const double minPopoverWidth = 310;
@@ -30,12 +31,12 @@ class PosAnchoredPopover extends StatelessWidget {
   final double width;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onClose;
-  final String closeSemanticLabel;
+  final String? closeSemanticLabel;
 
   static Future<T?> present<T>({
     required BuildContext context,
     required WidgetBuilder builder,
-    String closeSemanticLabel = 'Close',
+    String? closeSemanticLabel,
     bool forceDialog = false,
     Alignment scaleAlignment = Alignment.topCenter,
     double beginScale = 0.96,
@@ -44,7 +45,7 @@ class PosAnchoredPopover extends StatelessWidget {
     if (forceDialog || isTablet) {
       return showGeneralDialog<T>(
         context: context,
-        barrierLabel: closeSemanticLabel,
+        barrierLabel: closeSemanticLabel ?? context.strings.common.close,
         barrierColor: Colors.transparent,
         transitionDuration: Motion.surfaceEnter,
         pageBuilder: (dialogContext, _, _) => builder(dialogContext),
@@ -92,7 +93,7 @@ class PosAnchoredPopover extends StatelessWidget {
     double width = defaultWidth,
     EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.lg),
     VoidCallback? onClose,
-    String closeSemanticLabel = 'Close',
+    String? closeSemanticLabel,
   }) {
     return present<T>(
       context: context,
@@ -134,7 +135,7 @@ class PosAnchoredPopover extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: handleClose,
-                  tooltip: closeSemanticLabel,
+                  tooltip: closeSemanticLabel ?? context.strings.common.close,
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
                 ),

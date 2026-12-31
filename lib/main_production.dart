@@ -9,6 +9,7 @@ import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/ui/tenant_setup_required_app.dart';
+import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
@@ -27,6 +28,7 @@ Future<void> main() async {
   }
   final sl = await registerProductionDependencies(tenant: tenant, deferInitialSync: true);
   final masterDataSync = sl<MasterDataSyncPort>();
+  await sl<LanguageSession>().load();
   final router = createPosRouter(
     navGuard: sl<PaymentNavGuard>(),
     environmentLabel: 'PRODUCTION',
@@ -44,6 +46,7 @@ Future<void> main() async {
       title: tenantProfile.appTitle,
       palette: tenantProfile.palette,
       copy: tenantProfile.copy,
+      languageSession: sl<LanguageSession>(),
       bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapBloc>(
         create: (_) =>
             AppBootstrapBloc(masterDataSync: masterDataSync)..add(const AppBootstrapStarted()),

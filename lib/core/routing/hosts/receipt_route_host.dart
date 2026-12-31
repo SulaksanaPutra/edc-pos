@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/copy/payment_method_labels.dart';
+import 'package:pos/core/copy/printer_status_labels.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/routes.dart';
@@ -15,7 +18,9 @@ import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/receipt_offline/presentation/bloc/receipt_host_bloc.dart';
@@ -60,14 +65,17 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
         widget.coordinator.lastOrderId ??
         widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
     final totalMinor = widget.coordinator.lastPaidAmountMinor ?? 0;
-    final railLabel = widget.coordinator.lastRailLabel ?? 'Cash';
+    final strings = PosStrings.forLanguage(widget.coordinator.language);
     final lineWidth = widget.locator.isRegistered<HardwareProfile>()
         ? widget.locator<HardwareProfile>().receiptWidthChars
         : null;
     final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
       orderId: orderId,
       totalMinor: totalMinor,
-      railLabel: railLabel,
+      railLabel: strings.common.paymentMethod(
+        widget.coordinator.lastPaymentMethod ?? PaymentMethodKind.cash,
+      ),
+      strings: strings.receipt,
       printCountBeforeIncrement: _receiptBloc.state.printCount,
       terminalConfig: config,
       order: widget.coordinator.lastOrder,
@@ -84,6 +92,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
         receiptNumber: '#$orderId',
         contentLines: lines,
         printCount: _receiptBloc.state.printCount,
+        duplicateLabel: strings.receipt.printDuplicate,
       ),
     );
     if (!mounted || _receiptBloc.isClosed) {
@@ -95,25 +104,30 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     }
     _receiptBloc.add(ReceiptPrintFaulted(status));
     if (!silentOnError) {
-      PosToast.show(context, message: 'Printer fault: ${status.name}', tone: PosToastTone.warning);
+      PosToast.show(
+        context,
+        message: context.strings.receipt.printerFault(
+          context.strings.receipt.printerStatus(status),
+        ),
+        tone: PosToastTone.warning,
+      );
     }
   }
 
-  Future<void> _sendDigitalReceipt(String channelLabel) async {
-    final channel = DigitalReceiptChannel.fromLabel(channelLabel);
-    if (channel == null || !widget.locator.isRegistered<DigitalReceiptPort>()) {
+  Future<void> _sendDigitalReceipt(DigitalReceiptChannel channel) async {
+    if (!widget.locator.isRegistered<DigitalReceiptPort>()) {
       return;
     }
     final orderId =
         widget.coordinator.lastOrderId ??
         widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
     final totalMinor = widget.coordinator.lastPaidAmountMinor ?? 0;
-    final railLabel = widget.coordinator.lastRailLabel ?? 'Cash';
+    final railLabel = (widget.coordinator.lastPaymentMethod ?? PaymentMethodKind.cash).wireLabel;
     final port = widget.locator<DigitalReceiptPort>();
 
     final sent = await PosModalSheet.show<DigitalReceiptSent>(
       context: context,
-      title: 'Send via ${channel.label}',
+      title: context.strings.receipt.sendVia(channel.label),
       maxWidth: 440,
       child: _DigitalReceiptModalContent(
         channel: channel,
@@ -128,7 +142,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     }
     PosToast.show(
       context,
-      message: 'Receipt sent to ${sent.destination} via ${sent.channel.label}.',
+      message: context.strings.receipt.sentTo(sent.destination, sent.channel.label),
     );
   }
 
@@ -146,7 +160,6 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
                     widget.coordinator.lastOrderId ??
                     widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
                 amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
-                railLabel: widget.coordinator.lastRailLabel ?? 'Cash',
                 printCount: state.printCount,
                 isSelfCheckout: widget.coordinator.accessMode.isSelfCheckout,
                 onPrintReceipt: () => unawaited(_printReceipt()),
@@ -166,6 +179,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
                     );
                     widget.coordinator.activeSelfCheckoutSession = null;
                   }
+                  widget.coordinator.endGuestLanguage();
                   context.go(Routes.register);
                 },
               ),
@@ -200,7 +214,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   bool _isSending = false;
-  String? _errorMessage;
+  Notice? _errorMessage;
 
   bool get _isPhoneChannel =>
       widget.channel == DigitalReceiptChannel.whatsapp ||
@@ -282,13 +296,15 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
       case Err(:final error):
         setState(() {
           _isSending = false;
-          _errorMessage = error.message;
+          _errorMessage = Notice.fromError(error);
         });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.receipt;
+    final errorMessage = _errorMessage;
     final keyboardType = switch (widget.channel) {
       DigitalReceiptChannel.email => TextInputType.emailAddress,
       DigitalReceiptChannel.whatsapp || DigitalReceiptChannel.sms => TextInputType.none,
@@ -301,15 +317,19 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
           key: const ValueKey<String>('digital-receipt-destination-input'),
           controller: _controller,
           focusNode: _focusNode,
-          labelText: widget.channel.recipientLabel,
-          hintText: widget.channel.recipientHint,
+          labelText: switch (widget.channel) {
+            DigitalReceiptChannel.whatsapp => strings.whatsappNumber,
+            DigitalReceiptChannel.sms => strings.mobileNumber,
+            DigitalReceiptChannel.email => strings.emailAddress,
+          },
+          hintText: _isPhoneChannel ? strings.phoneHint : strings.emailHint,
           keyboardType: keyboardType,
           readOnly: _isPhoneChannel,
           autofocus: !_isPhoneChannel,
           showCursor: true,
           enabled: !_isSending,
           textInputAction: TextInputAction.send,
-          errorText: _errorMessage,
+          errorText: errorMessage == null ? null : context.strings.notices.text(errorMessage),
           onSubmitted: (_) => unawaited(_submit()),
         ),
         if (_isPhoneChannel) ...<Widget>[
@@ -327,7 +347,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
           children: <Widget>[
             Expanded(
               child: PosSecondaryButton(
-                label: 'Cancel',
+                label: context.strings.common.cancel,
                 onPressed: _isSending ? null : () => Navigator.of(context).pop(),
               ),
             ),
@@ -335,7 +355,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
             Expanded(
               child: PosPrimaryButton(
                 key: const ValueKey<String>('digital-receipt-send-btn'),
-                label: _isSending ? 'Sending...' : 'Send Receipt',
+                label: _isSending ? strings.sending : strings.sendReceipt,
                 isEnabled: !_isSending,
                 onPressed: _isSending ? null : () => unawaited(_submit()),
               ),

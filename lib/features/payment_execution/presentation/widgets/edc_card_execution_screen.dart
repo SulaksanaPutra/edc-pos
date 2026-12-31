@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/payment_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -62,58 +64,64 @@ class EdcCardExecutionScreen extends StatelessWidget {
     return message != null && message.toUpperCase().startsWith('DECLINED');
   }
 
-  String get _terminalErrorSubtitle {
+  String _terminalErrorSubtitle(PaymentStrings strings) {
     final message = _sanitizedTerminalErrorMessage ?? '';
     final normalized = message.toLowerCase();
     if (_isDeclinedError) {
       if (normalized.contains('insufficient')) {
-        return 'Please try another card or payment method.';
+        return strings.tryAnotherCard;
       }
       if (normalized.contains('expired')) {
-        return 'This card could not be used. Please try another card or payment method.';
+        return strings.cardNotUsable;
       }
       if (normalized.contains('pin')) {
-        return 'Card verification was not completed. Please try again or use another card.';
+        return strings.cardNotVerified;
       }
       if (normalized.contains('limit')) {
-        return 'This transaction could not be approved. Please try another card or payment method.';
+        return strings.cardNotApproved;
       }
       if (normalized.contains('cancel')) {
-        return 'The payment was cancelled on the terminal. You can try again.';
+        return strings.cancelledOnTerminal;
       }
-      return 'The card issuer did not approve this payment. Please try another card or payment method.';
+      return strings.issuerDeclined;
     }
     if (normalized.contains('cancel')) {
-      return 'The payment was cancelled on the terminal. You can try again.';
+      return strings.cancelledOnTerminal;
     }
-    return message.isEmpty ? 'Please try another card or payment method.' : message;
+    if (normalized.contains('disconnect') || normalized.contains('unreachable')) {
+      return strings.terminalDisconnected;
+    }
+    if (normalized.contains('chip pull') || normalized.contains('removed')) {
+      return strings.cardRemovedHint;
+    }
+    return normalized.isEmpty ? strings.tryAnotherCard : strings.terminalProblem;
   }
 
-  String get _headline {
+  String _headline(PaymentStrings strings) {
     if (_showTerminalErrorInMainCard) {
-      return _isDeclinedError ? 'Card Payment Declined' : 'EDC Terminal Attention Required';
+      return _isDeclinedError ? strings.cardDeclined : strings.edcAttention;
     }
     return switch (phase) {
-      EdcCardPhase.waitingForCard => 'Waiting for Card',
-      EdcCardPhase.readingChip => 'Reading Chip: Do Not Remove',
-      EdcCardPhase.authorizing => 'Authorizing with Card Issuer',
-      EdcCardPhase.cardRemovedEarly => 'Card Removed Too Early',
-      EdcCardPhase.multiCardCollision => 'Multiple Cards Detected',
-      EdcCardPhase.offlineQueued => 'Queued for Offline EDC Approval',
+      EdcCardPhase.waitingForCard => strings.waitingForCard,
+      EdcCardPhase.readingChip => strings.readingChip,
+      EdcCardPhase.authorizing => strings.authorizingIssuer,
+      EdcCardPhase.cardRemovedEarly => strings.cardRemovedEarly,
+      EdcCardPhase.multiCardCollision => strings.multipleCards,
+      EdcCardPhase.offlineQueued => strings.offlineQueued,
     };
   }
 
-  String get _subtitle {
+  String _subtitle(PaymentStrings strings) {
     if (_showTerminalErrorInMainCard) {
-      return _terminalErrorSubtitle;
+      return _terminalErrorSubtitle(strings);
     }
     return switch (phase) {
-      EdcCardPhase.waitingForCard => 'Tap, insert, or swipe card on the terminal.',
-      EdcCardPhase.readingChip => 'Keep the card steady. Do not remove.',
-      EdcCardPhase.authorizing => 'Processing payment. Please wait.',
-      EdcCardPhase.cardRemovedEarly => 'Re-insert or tap the card to try again.',
-      EdcCardPhase.multiCardCollision => 'Tap only one card at a time.',
-      EdcCardPhase.offlineQueued => 'Saved offline. Will sync when connected.',
+      EdcCardPhase.waitingForCard => strings.waitingForCardHint,
+      EdcCardPhase.readingChip => strings.readingChipHint,
+      EdcCardPhase.authorizing => strings.authorizingHint,
+      EdcCardPhase.cardRemovedEarly => strings.cardRemovedHint,
+      EdcCardPhase.multiCardCollision => strings.multipleCardsHint,
+      EdcCardPhase.offlineQueued => strings.offlineQueuedHint,
     };
   }
 
@@ -133,6 +141,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.payment;
     return PopScope(
       canPop: !_isHardLocked,
       child: Center(
@@ -148,7 +157,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'EDC Card Payment',
+                          strings.edcCardPayment,
                           style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -156,7 +165,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       ),
                       PosStatusPill(
                         key: const ValueKey<String>('edc-phase-badge'),
-                        label: _isHardLocked ? 'Locked' : 'EMV / NFC',
+                        label: _isHardLocked ? strings.locked : strings.emvNfc,
                         tone: _isFaultState ? StatusTone.warning : StatusTone.neutral,
                         showDot: false,
                       ),
@@ -194,11 +203,11 @@ class EdcCardExecutionScreen extends StatelessWidget {
                           switchInCurve: Motion.surfaceEnterCurve,
                           switchOutCurve: Motion.surfaceExitCurve,
                           child: Column(
-                            key: ValueKey<String>('$_headline|$_subtitle'),
+                            key: ValueKey<String>('${_headline(strings)}|${_subtitle(strings)}'),
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               Text(
-                                _headline,
+                                _headline(strings),
                                 key: const ValueKey<String>('edc-phase-headline'),
                                 style: PosTypography.titleMd.copyWith(
                                   color: _isFaultState
@@ -209,7 +218,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: Spacing.xs),
                               Text(
-                                _subtitle,
+                                _subtitle(strings),
                                 style: PosTypography.bodyMd.copyWith(
                                   color: _isFaultState
                                       ? PosColors.onWarningContainer
@@ -225,11 +234,11 @@ class EdcCardExecutionScreen extends StatelessWidget {
                   ),
                   if (isVelocityLocked) ...<Widget>[
                     const SizedBox(height: Spacing.md),
-                    const PosCalloutBanner(
-                      key: ValueKey<String>('edc-velocity-guard-banner'),
+                    PosCalloutBanner(
+                      key: const ValueKey<String>('edc-velocity-guard-banner'),
                       tone: CalloutTone.warning,
-                      title: 'Card Attempt Limit Reached',
-                      message: 'More than 3 card attempts within 60 seconds. Wait before retrying.',
+                      title: strings.attemptLimit,
+                      message: strings.attemptLimitMessage,
                       isLiveRegion: true,
                     ),
                   ],
@@ -237,7 +246,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                   if (_isFaultState)
                     PosPrimaryButton(
                       key: const ValueKey<String>('edc-idempotent-retry-btn'),
-                      label: 'Retry Card Read',
+                      label: strings.retryCardRead,
                       onPressed: isVelocityLocked || onRetryWithIdempotencyKey == null
                           ? null
                           : () => onRetryWithIdempotencyKey?.call(idempotencyKey),
@@ -245,7 +254,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                   if (_isFaultState) const SizedBox(height: Spacing.sm),
                   PosSecondaryButton(
                     key: const ValueKey<String>('edc-cancel-btn'),
-                    label: 'Cancel Transaction',
+                    label: strings.cancelTransaction,
                     onPressed: _isHardLocked ? null : onCancel,
                   ),
                 ],

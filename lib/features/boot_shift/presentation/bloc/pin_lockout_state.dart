@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 
 final class PinLockoutState extends Equatable {
@@ -22,9 +23,9 @@ final class PinLockoutState extends Equatable {
 
   final int remainingMs;
 
-  final String? inlineWarning;
+  final Notice? inlineWarning;
 
-  final String? overrideError;
+  final Notice? overrideError;
 
   final String? lastClearedBySupervisorId;
   final String? lastClearedNonce;
@@ -47,9 +48,9 @@ final class PinLockoutState extends Equatable {
     int? lockoutUntilMonotonicMs,
     bool clearLockoutUntil = false,
     int? remainingMs,
-    String? inlineWarning,
+    Notice? inlineWarning,
     bool clearInlineWarning = false,
-    String? overrideError,
+    Notice? overrideError,
     bool clearOverrideError = false,
     String? lastClearedBySupervisorId,
     String? lastClearedNonce,

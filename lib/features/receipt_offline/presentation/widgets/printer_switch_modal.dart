@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
@@ -33,24 +34,24 @@ class PrinterSwitchModal extends StatelessWidget {
     final resolvedError = errorMessage;
     return PosModalSheet(
       maxWidth: 480,
-      title: 'Switch Thermal Printer',
+      title: context.strings.receipt.switchThermalPrinter,
       onClose: onClose,
       child: PosSmoothStepSwitcher(
         child: isLoading
-            ? const Padding(
-                key: ValueKey<String>('printer-switch-loading'),
-                padding: EdgeInsets.symmetric(vertical: Spacing.lg),
+            ? Padding(
+                key: const ValueKey<String>('printer-switch-loading'),
+                padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    PosAnimatedIcon(
+                    const PosAnimatedIcon(
                       LucideIcons.loaderCircle,
                       size: PosIconSize.xxl,
                       color: PosColors.primary,
                       loop: true,
                     ),
-                    SizedBox(height: Spacing.sm),
-                    Text('Loading printers...', style: PosTypography.bodyMd),
+                    const SizedBox(height: Spacing.sm),
+                    Text(context.strings.receipt.loadingPrinters, style: PosTypography.bodyMd),
                   ],
                 ),
               )
@@ -63,7 +64,7 @@ class PrinterSwitchModal extends StatelessWidget {
                   PosCalloutBanner(
                     key: const ValueKey<String>('printer-switch-error'),
                     tone: CalloutTone.warning,
-                    title: 'Unable to load printers',
+                    title: context.strings.receipt.printersFailed,
                     message: resolvedError,
                     isLiveRegion: true,
                   ),
@@ -71,7 +72,7 @@ class PrinterSwitchModal extends StatelessWidget {
                     const SizedBox(height: Spacing.md),
                     PosPrimaryButton(
                       key: const ValueKey<String>('printer-switch-retry-btn'),
-                      label: 'Retry',
+                      label: context.strings.common.retry,
                       onPressed: onRetry,
                     ),
                   ],
@@ -82,7 +83,7 @@ class PrinterSwitchModal extends StatelessWidget {
                 key: const ValueKey<String>('printer-switch-empty'),
                 hasBorder: true,
                 child: Text(
-                  'No printers configured',
+                  context.strings.receipt.noPrinters,
                   style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
@@ -120,12 +121,16 @@ class PrinterSwitchModal extends StatelessWidget {
                                     key: ValueKey<String>('printer-select-${printer.id}'),
                                     isExpanded: false,
                                     minHeight: 48,
-                                    label: printer.isActive ? 'Reprint' : 'Switch & Reprint',
+                                    label: printer.isActive
+                                        ? context.strings.receipt.reprint
+                                        : context.strings.receipt.switchAndReprint,
                                     onPressed: () => onSelectAndReprint(printer.id),
                                   )
                                 : PosSecondaryButton(
                                     key: ValueKey<String>('printer-select-${printer.id}'),
-                                    label: !printer.isConnected ? 'Offline' : 'Paper Out',
+                                    label: !printer.isConnected
+                                        ? context.strings.common.offline
+                                        : context.strings.receipt.paperOut,
                                     isEnabled: false,
                                     onPressed: null,
                                   ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/payment_method_labels.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_empty_state.dart';
@@ -7,6 +9,8 @@ import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
 import 'package:pos/core/ui/primitives/pos_search_field.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/transaction_status_labels.dart';
 
 class TransactionHistoryView extends StatefulWidget {
   const TransactionHistoryView({
@@ -22,19 +26,16 @@ class TransactionHistoryView extends StatefulWidget {
 
   static const double _maxContentWidth = 820;
 
-  static const List<String> statuses = <String>[
-    'All',
-    'Unsettled',
-    'Settled',
-    'Partially Refunded',
-    'Voided',
+  static const List<TransactionStatus?> statuses = <TransactionStatus?>[
+    null,
+    ...TransactionStatus.values,
   ];
 
   final List<TransactionHistoryEntry> entries;
   final String searchQuery;
-  final String selectedStatus;
+  final TransactionStatus? selectedStatus;
   final ValueChanged<String> onSearchChanged;
-  final ValueChanged<String> onStatusSelected;
+  final ValueChanged<TransactionStatus?> onStatusSelected;
   final ValueChanged<TransactionHistoryEntry> onSelectEntry;
   final VoidCallback onOpenReceiptQrScan;
 
@@ -78,7 +79,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     if (cleanPan.isNotEmpty && cleanPan != '-') {
       parts.add(cleanPan);
     }
-    parts.add(entry.statusLabel);
+    parts.add(context.strings.supervisor.transactionStatus(entry.status));
     return parts.join(' · ');
   }
 
@@ -101,11 +102,11 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
               PosSearchField(
                 key: const ValueKey<String>('history-search-field'),
                 controller: _searchController,
-                hintText: 'Search Order ID, ref, or card last 4',
+                hintText: context.strings.supervisor.searchHint,
                 onChanged: widget.onSearchChanged,
                 onScanTap: widget.onOpenReceiptQrScan,
                 scanButtonKey: const ValueKey<String>('history-qr-scan-btn'),
-                scanSemanticLabel: 'Scan receipt QR code',
+                scanSemanticLabel: context.strings.supervisor.scanReceiptQr,
               ),
               const SizedBox(height: Spacing.sm),
               Wrap(
@@ -114,8 +115,8 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                 children: <Widget>[
                   for (final status in TransactionHistoryView.statuses)
                     PosFilterChip(
-                      key: ValueKey<String>('history-status-$status'),
-                      label: status,
+                      key: ValueKey<String>('history-status-${status?.keyLabel ?? 'All'}'),
+                      label: context.strings.supervisor.transactionStatus(status),
                       selected: status == widget.selectedStatus,
                       onSelected: (_) => widget.onStatusSelected(status),
                     ),
@@ -124,10 +125,10 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
               const SizedBox(height: Spacing.lg),
               Expanded(
                 child: filtered.isEmpty
-                    ? const PosEmptyState(
+                    ? PosEmptyState(
                         icon: LucideIcons.searchX,
-                        title: 'No matching transactions',
-                        message: 'Try a different order number, search term, or status filter.',
+                        title: context.strings.supervisor.noMatches,
+                        message: context.strings.supervisor.noMatchesMessage,
                       )
                     : ListView.separated(
                         itemCount: filtered.length,
@@ -148,7 +149,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: <Widget>[
                                       Text(
-                                        'Order #${entry.orderId} · ${entry.railLabel}',
+                                        '${context.strings.common.orderNumber(entry.orderId)} · ${context.strings.common.paymentMethod(entry.paymentMethod)}',
                                         style: PosTypography.titleMd.copyWith(
                                           color: PosColors.onSurface,
                                         ),

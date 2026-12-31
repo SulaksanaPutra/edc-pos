@@ -15,7 +15,9 @@ import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
@@ -168,7 +170,7 @@ void main() {
         expect(b.state.consecutiveFailures, 3);
         expect(b.state.tier, PinLockoutTier.inlineWarning);
         expect(b.state.isKeypadLocked, isFalse);
-        expect(b.state.inlineWarning, contains('1 attempt before 30s cooldown'));
+        expect(b.state.inlineWarning, const Notice(NoticeCode.pinIncorrect, count: 1, name: '3/8'));
       },
     );
 
@@ -187,10 +189,7 @@ void main() {
       await pumpEventQueue();
 
       expect(unprovisioned.state.isKeypadLocked, isTrue);
-      expect(
-        unprovisioned.state.overrideError,
-        'Supervisor QR unlock is not set up on this terminal.',
-      );
+      expect(unprovisioned.state.overrideError, const Notice(NoticeCode.overrideNotSetUp));
     });
 
     test('failure 4 enforces 30s monotonic cooldown immune to OS wall-clock jumps', () async {
@@ -272,7 +271,7 @@ void main() {
         );
         await pumpEventQueue();
         expect(bloc.state.isHardLockdown, isTrue);
-        expect(bloc.state.overrideError, contains('signature'));
+        expect(bloc.state.overrideError, const Notice(NoticeCode.overrideRejected));
         expect(wal.savedExceptions, isEmpty);
 
         final signed = PinLockoutPolicy.buildSignedPayload(
@@ -301,7 +300,7 @@ void main() {
         bloc.add(PinLockoutSupervisorOverrideQrSubmitted(signed));
         await pumpEventQueue();
         expect(bloc.state.isHardLockdown, isTrue);
-        expect(bloc.state.overrideError, contains('replay'));
+        expect(bloc.state.overrideError, const Notice(NoticeCode.overrideAlreadyUsed));
         expect(wal.savedExceptions, hasLength(1));
       },
     );

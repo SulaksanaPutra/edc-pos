@@ -20,12 +20,14 @@ class ReceiptPrintRequest {
     required this.receiptNumber,
     required this.contentLines,
     required this.printCount,
+    this.duplicateLabel,
   });
 
   final String orderId;
   final String receiptNumber;
   final List<String> contentLines;
   final int printCount;
+  final String? duplicateLabel;
 }
 
 abstract interface class ReceiptPrinterPort {

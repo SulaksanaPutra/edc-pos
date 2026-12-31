@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -10,6 +11,7 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/register/presentation/widgets/booking_lookup_result_panel.dart';
 import 'package:pos/ports/booking_port.dart';
@@ -85,7 +87,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
   Widget build(BuildContext context) {
     return PosModalSheet(
       maxWidth: 500,
-      title: 'Booking Pass',
+      title: context.strings.register.bookingPass,
       onClose: widget.onClose,
       child: BlocConsumer<BookingLookupBloc, BookingLookupState>(
         listenWhen: (previous, current) =>
@@ -147,7 +149,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                       ),
                       const SizedBox(height: Spacing.sm),
                       Text(
-                        'Scan with your phone to load your booking pass',
+                        context.strings.register.bookingScanHint,
                         style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                         textAlign: TextAlign.center,
                       ),
@@ -156,12 +158,12 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                 ),
                 const SizedBox(height: Spacing.md),
               ],
-              if (state.errorMessage case final String message) ...<Widget>[
+              if (state.errorMessage case final Notice notice) ...<Widget>[
                 PosCalloutBanner(
                   key: const ValueKey<String>('booking-lookup-error-banner'),
                   tone: CalloutTone.warning,
-                  title: 'Booking Lookup Failed',
-                  message: message,
+                  title: context.strings.register.bookingLookupFailed,
+                  message: context.strings.notices.text(notice),
                   isLiveRegion: true,
                 ),
                 const SizedBox(height: Spacing.md),
@@ -185,8 +187,8 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                       child: PosTextField(
                         key: const ValueKey<String>('booking-code-input'),
                         controller: _codeController,
-                        labelText: 'Or enter booking code',
-                        hintText: 'e.g., BK-7F4K-9M2P',
+                        labelText: context.strings.register.orEnterBooking,
+                        hintText: context.strings.register.bookingHint,
                         textInputAction: TextInputAction.done,
                         onSubmitted: _submitCode,
                       ),
@@ -196,7 +198,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                       width: 112,
                       child: PosPrimaryButton(
                         key: const ValueKey<String>('booking-find-btn'),
-                        label: 'Find',
+                        label: context.strings.common.find,
                         isLoading: state.phase == BookingLookupPhase.loading,
                         enableTapGuard: false,
                         onPressed: state.isBusy ? null : () => _submitCode(_codeController.text),
@@ -210,7 +212,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                     Expanded(
                       child: PosSecondaryButton(
                         key: const ValueKey<String>('booking-refresh-qr-btn'),
-                        label: 'Refresh QR',
+                        label: context.strings.register.refreshQr,
                         leadingIcon: LucideIcons.refreshCw,
                         onPressed: state.isCreatingSession
                             ? null
@@ -223,7 +225,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                     Expanded(
                       child: PosSecondaryButton(
                         key: const ValueKey<String>('booking-close-btn'),
-                        label: 'Cancel',
+                        label: context.strings.common.cancel,
                         onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
                       ),
                     ),

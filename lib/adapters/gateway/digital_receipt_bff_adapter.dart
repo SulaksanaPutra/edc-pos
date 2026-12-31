@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
@@ -19,7 +20,7 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
     final trimmed = destination.trim();
     final validationError = validateDestination(channel: channel, destination: trimmed);
     if (validationError != null) {
-      return Err<DigitalReceiptSent>(ResultError(message: validationError));
+      return Err<DigitalReceiptSent>(validationError);
     }
 
     try {
@@ -35,8 +36,11 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
       );
       final data = response.data;
       if (data == null) {
-        return const Err<DigitalReceiptSent>(
-          ResultError(message: 'Could not send digital receipt. Please try again.'),
+        return Err<DigitalReceiptSent>(
+          ResultError(
+            code: NoticeCode.receiptSendFailed.wireCode,
+            message: 'Could not send digital receipt. Please try again.',
+          ),
         );
       }
       final rawDeliveryId = data['deliveryId'];
@@ -47,40 +51,56 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
         DigitalReceiptSent(channel: channel, destination: trimmed, deliveryId: deliveryId),
       );
     } on DioException catch (error) {
-      final body = error.response?.data;
-      if (body is Map<String, Object?>) {
-        final message = body['errorMessage'];
-        if (message is String && message.trim().isNotEmpty) {
-          return Err<DigitalReceiptSent>(ResultError(message: message.trim()));
-        }
-      }
       if (error.response?.statusCode == 400 || error.response?.statusCode == 422) {
-        return const Err<DigitalReceiptSent>(
-          ResultError(message: 'Please check the recipient details and try again.'),
+        return Err<DigitalReceiptSent>(
+          ResultError(
+            code: NoticeCode.receiptRecipientInvalid.wireCode,
+            message: 'Please check the recipient details and try again.',
+          ),
         );
       }
-      return const Err<DigitalReceiptSent>(
-        ResultError(message: 'Unable to send receipt right now. Please try again.'),
+      return Err<DigitalReceiptSent>(
+        ResultError(
+          code: NoticeCode.receiptSendFailed.wireCode,
+          message: 'Unable to send receipt right now. Please try again.',
+        ),
       );
     } on FormatException {
-      return const Err<DigitalReceiptSent>(
-        ResultError(message: 'Invalid server response. Please try again.'),
+      return Err<DigitalReceiptSent>(
+        ResultError(
+          code: NoticeCode.receiptResponseInvalid.wireCode,
+          message: 'Invalid server response. Please try again.',
+        ),
       );
     }
   }
 
-  static String? validateDestination({
+  static ResultError? validateDestination({
     required DigitalReceiptChannel channel,
     required String destination,
   }) {
     if (destination.isEmpty) {
-      return 'Enter a ${channel.recipientLabel.toLowerCase()} to send the receipt.';
+      return ResultError(
+        code: NoticeCode.receiptDestinationRequired.wireCode,
+        message: 'Receipt destination is required.',
+        subject: channel.apiValue,
+      );
     }
     return switch (channel) {
       DigitalReceiptChannel.email =>
-        _isValidEmail(destination) ? null : 'Enter a valid email address.',
+        _isValidEmail(destination)
+            ? null
+            : ResultError(
+                code: NoticeCode.receiptEmailInvalid.wireCode,
+                message: 'Enter a valid email address.',
+              ),
       DigitalReceiptChannel.whatsapp || DigitalReceiptChannel.sms =>
-        _isValidPhone(destination) ? null : 'Enter a valid phone number.',
+        _isValidPhone(destination)
+            ? null
+            : ResultError(
+                code: NoticeCode.receiptPhoneInvalid.wireCode,
+                message: 'Enter a valid phone number.',
+              ),
     };
   }
 

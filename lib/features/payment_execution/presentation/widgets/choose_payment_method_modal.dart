@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/capabilities/context/payment_rail_context.dart';
 import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
@@ -108,18 +109,19 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
   Widget build(BuildContext context) {
     final edcEnabled = widget.isEdcConnected && (widget.isOnline || !widget.isOfflineCapReached);
     final edcSubtitle = !widget.isEdcConnected
-        ? 'PAX A920 Disconnected'
+        ? context.strings.payment.edcDisconnected
         : (!widget.isOnline && widget.isOfflineCapReached
-              ? 'Offline Mode · Offline Cap Reached'
+              ? context.strings.payment.offlineCapReached
               : null);
 
     final qrisEnabled = widget.isOnline;
-    final qrisSubtitle = widget.isOnline ? null : 'Unavailable while offline';
+    final qrisSubtitle = widget.isOnline ? null : context.strings.payment.unavailableOffline;
     final policy = widget.policy;
+    final strings = context.strings.payment;
 
     return PosModalSheet(
       maxWidth: 480,
-      title: policy.modalTitle,
+      title: policy.modalTitle(strings),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -130,7 +132,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  policy.captionForOrder(widget.orderNumber),
+                  policy.captionForOrder(strings, widget.orderNumber),
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                 ),
                 const SizedBox(height: Spacing.xs),
@@ -149,7 +151,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-edc'),
               icon: LucideIcons.creditCard,
-              title: policy.edcCardTitle,
+              title: policy.edcCardTitle(strings),
               subtitle: edcSubtitle,
               enabled: edcEnabled,
               onTap: () => _handleSelect(TenderType.edcCard),
@@ -158,7 +160,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-qris'),
               icon: LucideIcons.qrCode,
-              title: policy.qrisTitle,
+              title: policy.qrisTitle(strings),
               subtitle: qrisSubtitle,
               enabled: qrisEnabled,
               onTap: () => _handleSelect(TenderType.qris),
@@ -167,7 +169,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-va'),
               icon: LucideIcons.landmark,
-              title: 'Virtual Account',
+              title: context.strings.common.virtualAccount,
               subtitle: qrisSubtitle,
               enabled: qrisEnabled,
               onTap: () => _handleSelect(TenderType.virtualAccount),
@@ -177,7 +179,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               _TenderOptionCard(
                 key: const ValueKey<String>('tender-option-cash'),
                 icon: LucideIcons.banknote,
-                title: 'Cash',
+                title: context.strings.common.cash,
                 enabled: true,
                 onTap: () => _handleSelect(TenderType.cash),
               ),
@@ -205,6 +207,8 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
     final railContext = PaymentRailContext(
       accessMode: widget.accessMode,
       copy: context.posCopy,
+      commonStrings: context.strings.common,
+      paymentStrings: context.strings.payment,
       isOnline: widget.isOnline,
       isEdcConnected: widget.isEdcConnected,
       isOfflineCapReached: widget.isOfflineCapReached,

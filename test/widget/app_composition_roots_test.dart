@@ -115,7 +115,7 @@ void main() {
           await tester.pumpAndSettle();
           router.go(Routes.register);
           await tester.pumpAndSettle();
-          expect(find.text('LOCKED: AUTHORIZING'), findsOneWidget);
+          expect(find.text('Payment in progress'), findsOneWidget);
 
           navGuard.unlock();
           await tester.pumpAndSettle();
@@ -189,7 +189,7 @@ void main() {
 
           router.go(Routes.chaos);
           await tester.pumpAndSettle();
-          expect(find.text('Route Not Available'), findsOneWidget);
+          expect(find.text('Page Not Available'), findsOneWidget);
         } finally {
           handle.dispose();
         }

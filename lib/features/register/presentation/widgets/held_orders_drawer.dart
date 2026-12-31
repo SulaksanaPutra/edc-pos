@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 import 'package:pos/core/ui/primitives/pos_empty_state.dart';
@@ -21,7 +22,7 @@ class HeldOrdersDrawer extends StatefulWidget {
   static Future<void> show({required BuildContext context, required CartBloc cartBloc}) {
     return PosSlideOverDrawer.present<void>(
       context: context,
-      closeSemanticLabel: 'Close Held Orders',
+      closeSemanticLabel: context.strings.register.closeHeldOrders,
       builder: (routeContext) => BlocProvider<CartBloc>.value(
         value: cartBloc,
         child: HeldOrdersDrawer(onClose: () => Navigator.of(routeContext).maybePop()),
@@ -75,8 +76,8 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
       builder: (context, state) {
         final bloc = context.read<CartBloc>();
         final title = state.heldOrdersCount > 0
-            ? 'Held Orders (${state.heldOrdersCount})'
-            : 'Held Orders';
+            ? context.strings.register.heldOrdersCount(state.heldOrdersCount)
+            : context.strings.register.heldOrders;
 
         final isEmpty = state.heldOrders.isEmpty;
 
@@ -89,11 +90,11 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
             slide: false,
             alignment: isEmpty ? Alignment.center : Alignment.topCenter,
             child: isEmpty
-                ? const PosEmptyState(
-                    key: ValueKey<String>('held-orders-empty'),
+                ? PosEmptyState(
+                    key: const ValueKey<String>('held-orders-empty'),
                     icon: LucideIcons.circlePause,
-                    title: 'No held orders',
-                    message: 'Use Hold Order on the register to save a cart for later.',
+                    title: context.strings.register.noHeldTitle,
+                    message: context.strings.register.noHeldMessage,
                   )
                 : ValueListenableBuilder<String?>(
                     key: const ValueKey<String>('held-orders-list'),

@@ -25,14 +25,14 @@ final class VirtualAccountRailCapability implements PaymentRailCapability {
   IconData get icon => LucideIcons.landmark;
 
   @override
-  String title(PaymentRailContext context) => 'Virtual Account';
+  String title(PaymentRailContext context) => context.commonStrings.virtualAccount;
 
   @override
   PaymentRailAvailability evaluateAvailability(PaymentRailContext context) {
     return PaymentRailAvailability(
       visible: true,
       enabled: context.isOnline,
-      subtitle: context.isOnline ? null : 'Unavailable while offline',
+      subtitle: context.isOnline ? null : context.paymentStrings.unavailableOffline,
     );
   }
 }

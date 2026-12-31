@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_focus_scoped_keyboard_padding.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
@@ -28,6 +29,7 @@ class CartPanel extends StatelessWidget {
     this.policy,
     this.orderNumber = '',
     this.onHoldOrder,
+    this.onCartCleared,
     this.onOpenHeldOrders,
     this.onOpenCouponModal,
     this.onTaxInfoPressed,
@@ -48,6 +50,7 @@ class CartPanel extends StatelessWidget {
   final List<Widget>? cartFooterActionWidgets;
   final bool? allowSplitPayment;
   final VoidCallback? onHoldOrder;
+  final VoidCallback? onCartCleared;
   final VoidCallback onSplitPayment;
   final VoidCallback onCharge;
 
@@ -78,7 +81,10 @@ class CartPanel extends StatelessWidget {
                   hasItems: hasItems,
                   headerActionWidgets: cartHeaderActionWidgets,
                   onOpenHeldOrders: resolvedPolicy.canHoldOrders ? onOpenHeldOrders : null,
-                  onClearCart: () => bloc.add(const CartCleared()),
+                  onClearCart: () {
+                    bloc.add(const CartCleared());
+                    onCartCleared?.call();
+                  },
                 ),
                 Expanded(
                   child: hasItems
@@ -184,14 +190,14 @@ class _CartPanelHeader extends StatelessWidget {
           else if (policy.canHoldOrders && onOpenHeldOrders != null)
             PosPressable(
               key: const ValueKey<String>('cart-held-badge-trigger'),
-              semanticLabel: 'Open held orders, $heldOrdersCount held',
+              semanticLabel: context.strings.register.openHeldOrders(heldOrdersCount),
               onTap: onOpenHeldOrders,
               borderRadius: Radii.pillRadius,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 child: Center(
                   child: PosCountBadge(
-                    label: 'Held ($heldOrdersCount)',
+                    label: context.strings.register.heldCount(heldOrdersCount),
                     tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
                   ),
                 ),
@@ -199,7 +205,7 @@ class _CartPanelHeader extends StatelessWidget {
             )
           else if (policy.canHoldOrders)
             PosCountBadge(
-              label: 'Held ($heldOrdersCount)',
+              label: context.strings.register.heldCount(heldOrdersCount),
               tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
             ),
           const SizedBox(width: Spacing.xs),

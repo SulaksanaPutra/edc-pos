@@ -1,17 +1,27 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
 final class ResultError extends Equatable {
-  const ResultError({required this.message, this.code, this.retryable = false, this.serverEpochMs});
+  const ResultError({
+    required this.message,
+    this.code,
+    this.retryable = false,
+    this.serverEpochMs,
+    this.amount = Money.zero,
+    this.subject = '',
+  });
 
   final String message;
   final String? code;
   final bool retryable;
   final int? serverEpochMs;
+  final Money amount;
+  final String subject;
 
   @override
-  List<Object?> get props => <Object?>[message, code, retryable, serverEpochMs];
+  List<Object?> get props => <Object?>[message, code, retryable, serverEpochMs, amount, subject];
 }
 
 @immutable

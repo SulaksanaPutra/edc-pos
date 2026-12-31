@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
+import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
@@ -108,7 +110,7 @@ void main() {
           state: const PinLockoutState(
             consecutiveFailures: 8,
             tier: PinLockoutTier.hardLockdown,
-            overrideError: 'Override QR nonce was already used (replay rejected).',
+            overrideError: Notice(NoticeCode.overrideAlreadyUsed),
           ),
           onScan: () => scanTapped++,
         );

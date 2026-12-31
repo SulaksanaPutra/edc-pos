@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:pos/core/copy/strings/boot_shift_strings.dart';
+import 'package:pos/core/copy/strings/receipt_strings.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/edc_health_status.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 
@@ -25,30 +27,30 @@ class PeripheralHealthSnapshot {
   final String printerModelLabel;
   final bool isPinging;
 
-  String get edcDisplayLabel {
+  String edcDisplayLabel(BootShiftStrings strings) {
     final safeModel = sanitizeDiagnosticLabel(edcModelLabel, fallback: 'EDC');
     if (isPinging) {
-      return '$safeModel (Checking...)';
+      return strings.modelChecking(safeModel);
     }
     return switch (edcStatus) {
-      EdcHealthStatus.connected => '$safeModel (Connected)',
-      EdcHealthStatus.reconnecting => '$safeModel (Reconnecting)',
-      EdcHealthStatus.disconnected => 'Disconnected',
-      EdcHealthStatus.checking => '$safeModel (Checking...)',
+      EdcHealthStatus.connected => strings.modelConnected(safeModel),
+      EdcHealthStatus.reconnecting => strings.modelReconnecting(safeModel),
+      EdcHealthStatus.disconnected => strings.disconnected,
+      EdcHealthStatus.checking => strings.modelChecking(safeModel),
     };
   }
 
-  String get printerDisplayLabel {
+  String printerDisplayLabel(BootShiftStrings strings, ReceiptStrings receiptStrings) {
     final safeModel = sanitizeDiagnosticLabel(printerModelLabel, fallback: 'ESC/POS');
     if (isPinging) {
-      return '$safeModel (Checking...)';
+      return strings.modelChecking(safeModel);
     }
     return switch (printerStatus) {
-      PrinterStatus.paperOk => '$safeModel (Paper OK)',
-      PrinterStatus.paperOut => 'Paper Out',
-      PrinterStatus.lidOpen => 'Lid Open',
-      PrinterStatus.lowBattery => 'Low Battery',
-      PrinterStatus.bluetoothTimeout => 'Bluetooth Timeout',
+      PrinterStatus.paperOk => strings.modelPaperOk(safeModel),
+      PrinterStatus.paperOut => receiptStrings.paperOut,
+      PrinterStatus.lidOpen => receiptStrings.lidOpen,
+      PrinterStatus.lowBattery => receiptStrings.lowBattery,
+      PrinterStatus.bluetoothTimeout => receiptStrings.bluetoothTimeout,
     };
   }
 
@@ -83,7 +85,7 @@ final RegExp _keyMaterialPattern = RegExp(
 final RegExp _emptyParensPattern = RegExp(r'\(\s*[,:\-\s]*\)');
 final RegExp _multiSpacePattern = RegExp(r'\s+');
 
-String sanitizeDiagnosticLabel(String raw, {String fallback = 'Unavailable'}) {
+String sanitizeDiagnosticLabel(String raw, {required String fallback}) {
   final cleaned = raw
       .replaceAll(_macPattern, '')
       .replaceAll(_sqliteOffsetPattern, '')

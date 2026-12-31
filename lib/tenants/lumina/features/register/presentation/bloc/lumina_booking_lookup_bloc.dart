@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 import 'package:pos/tenants/lumina/features/register/presentation/bloc/lumina_booking_lookup_event.dart';
@@ -44,7 +45,12 @@ class LuminaBookingLookupBloc extends Bloc<LuminaBookingLookupEvent, LuminaBooki
           ),
         );
       case Err<List<LuminaBooking>>(:final error):
-        emit(state.copyWith(phase: LuminaBookingLookupPhase.error, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            phase: LuminaBookingLookupPhase.error,
+            errorMessage: Notice.fromError(error),
+          ),
+        );
     }
   }
 
@@ -79,7 +85,12 @@ class LuminaBookingLookupBloc extends Bloc<LuminaBookingLookupEvent, LuminaBooki
           ),
         );
       case Err<String>(:final error):
-        emit(state.copyWith(phase: LuminaBookingLookupPhase.error, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            phase: LuminaBookingLookupPhase.error,
+            errorMessage: Notice.fromError(error),
+          ),
+        );
     }
   }
 }

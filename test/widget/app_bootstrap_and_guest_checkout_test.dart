@@ -134,7 +134,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Syncing product catalog...'), findsOneWidget);
+    expect(find.text('Loading product catalog...'), findsOneWidget);
 
     completer.complete(
       const SyncResult(
@@ -289,7 +289,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Wiping and repopulating SQLite tables...'), findsOneWidget);
+    expect(find.text('Saving data to this terminal...'), findsOneWidget);
 
     completer.complete(
       const SyncResult(

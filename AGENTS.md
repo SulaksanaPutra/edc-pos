@@ -38,6 +38,11 @@ rules outside Tier 1.
 Outside CI the gate runs one check at a time at low priority, with two test
 workers. A test file already covered by `ARCH-17` or `ARCH-18` is not run twice.
 
+Do not overload the developer's machine. Run one heavy job at a time: never run
+a gate, the self-test, a test suite, or an app build while another one is
+running, or while a simulator or emulator is running. Shut down the simulator,
+the mock server, and anything else you started before you run a gate.
+
 The gate can run automatically in two places:
 
 - `tools/hooks/pre-push` runs `--strict` on the commits being pushed. Install it
@@ -300,6 +305,12 @@ route to `openRoutes` unless guests may see it.
   `DioException` text in `*_bff_adapter.dart` results.
 - **UI-26** (`verifications/tier1/ui/verify_tender_key_consistency.dart`):
   Requires `tender-option-*` keys in `test_e2e/**` to match real payment rails.
+- **UI-27** (`verifications/tier1/ui/verify_localized_copy.dart`): Bans
+  hardcoded user-facing text in `lib/features/**/presentation/**` (except
+  `chaos_console/`), `lib/core/routing/**`, and `lib/core/ui/**`. Add text to
+  `lib/core/copy/strings/` in English and Indonesian and read it with
+  `context.strings`. Indonesian may keep the English term, see
+  `docs/glossary.md`.
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/copy/sync_stage_labels.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
@@ -9,6 +11,7 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/features/boot_shift/application/bootstrap_failure.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
@@ -34,7 +37,7 @@ class AppBootstrapScreen extends StatelessWidget {
         final progressValue = state.totalSteps <= 0
             ? 0.0
             : (state.completedSteps / state.totalSteps).clamp(0.0, 1.0);
-        final errorMessage = state.errorMessage;
+        final failure = state.failure;
 
         return PosResponsiveScaffold(
           backgroundColor: PosColors.surfaceSubtle,
@@ -58,7 +61,7 @@ class AppBootstrapScreen extends StatelessWidget {
                               children: <Widget>[
                                 const Text('POS', style: PosTypography.headlineLg),
                                 Text(
-                                  'Terminal Provisioning & Sync',
+                                  context.strings.bootShift.provisioning,
                                   style: PosTypography.bodyMd.copyWith(
                                     color: PosColors.onSurfaceVariant,
                                   ),
@@ -81,58 +84,63 @@ class AppBootstrapScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: Spacing.md),
                       Text(
-                        _friendlyStatusMessage(state.message),
+                        failure != null
+                            ? context.strings.bootShift.serverUnreachable
+                            : context.strings.bootShift.syncStage(
+                                state.stage,
+                                items: state.catalogItemCount,
+                                operators: state.operatorCount,
+                              ),
                         key: const ValueKey<String>('bootstrap-status-message'),
                         style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                       ),
                       const SizedBox(height: Spacing.lg),
                       _BootstrapStepRow(
-                        label: 'Encrypted SQLite & WAL Journal',
+                        label: context.strings.bootShift.rowStorage,
                         isDone: state.completedSteps >= 2,
                         isActive: state.stage == SyncStage.openingDatabase,
                       ),
                       const SizedBox(height: Spacing.sm),
                       _BootstrapStepRow(
-                        label: 'Terminal Configuration API',
+                        label: context.strings.bootShift.rowSettings,
                         isDone: state.completedSteps >= 3,
                         isActive: state.stage == SyncStage.fetchingTerminalConfig,
                       ),
                       const SizedBox(height: Spacing.sm),
                       _BootstrapStepRow(
-                        label: 'Active Operators Directory',
+                        label: context.strings.bootShift.rowOperators,
                         isDone: state.completedSteps >= 4,
                         isActive: state.stage == SyncStage.fetchingOperators,
                       ),
                       const SizedBox(height: Spacing.sm),
                       _BootstrapStepRow(
-                        label: 'Product Catalog & SQLite Provisioning',
+                        label: context.strings.bootShift.rowCatalog,
                         isDone: state.stage == SyncStage.completed || state.isReady,
                         isActive:
                             state.stage == SyncStage.fetchingCatalog ||
                             state.stage == SyncStage.provisioningSqlite,
                       ),
-                      if (errorMessage != null) ...<Widget>[
+                      if (failure != null) ...<Widget>[
                         const SizedBox(height: Spacing.lg),
-                        () {
-                          final (warningTitle, warningMessage) = _friendlySyncWarning(errorMessage);
-                          return PosCalloutBanner(
-                            tone: CalloutTone.warning,
-                            title: warningTitle,
-                            message: warningMessage,
-                          );
-                        }(),
+                        PosCalloutBanner(
+                          tone: CalloutTone.warning,
+                          title: failure == BootstrapFailure.timedOut
+                              ? context.strings.bootShift.connectionTimedOut
+                              : context.strings.bootShift.syncUnavailable,
+                          message: context.strings.bootShift.checkConnection,
+                        ),
                       ],
                       if (state.canContinueOffline) ...<Widget>[
                         const SizedBox(height: Spacing.lg),
                         PosPrimaryButton(
                           key: const ValueKey<String>('bootstrap-retry-button'),
-                          label: 'Retry Sync',
+                          label: context.strings.bootShift.retrySync,
                           onPressed: () => bloc.add(const AppBootstrapStarted()),
                         ),
                         const SizedBox(height: Spacing.sm),
                         PosSecondaryButton(
                           key: const ValueKey<String>('bootstrap-continue-offline-button'),
-                          label: 'Continue Offline',
+                          label: context.strings.bootShift.continueOffline,
                           isExpanded: true,
                           onPressed: () => bloc.add(const AppBootstrapOfflineContinued()),
                         ),
@@ -147,29 +155,6 @@ class AppBootstrapScreen extends StatelessWidget {
       },
     );
   }
-}
-
-String _friendlyStatusMessage(String rawMessage) {
-  final normalized = rawMessage.toLowerCase();
-  if (normalized.contains('bff') ||
-      normalized.contains('endpoint') ||
-      normalized.contains('master data') ||
-      normalized.contains('504')) {
-    return "Couldn't connect to the server.";
-  }
-  return rawMessage;
-}
-
-(String, String) _friendlySyncWarning(String rawError) {
-  final normalized = rawError.toLowerCase();
-  final isTimeout =
-      normalized.contains('timeout') ||
-      normalized.contains('timed out') ||
-      normalized.contains('504');
-  return (
-    isTimeout ? 'Connection Timed Out' : 'Sync Unavailable',
-    'Check your internet connection and try again, or continue working offline.',
-  );
 }
 
 class _BootstrapStepRow extends StatelessWidget {

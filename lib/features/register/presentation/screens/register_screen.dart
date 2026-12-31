@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/pos_copy.dart';
-import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
-import 'package:pos/core/ui/primitives/pos_pressable.dart';
-import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/application/register_mode_policy.dart';
@@ -19,6 +15,7 @@ import 'package:pos/features/register/presentation/widgets/bottom_cart_dock.dart
 import 'package:pos/features/register/presentation/widgets/cart_panel.dart';
 import 'package:pos/features/register/presentation/widgets/catalog_workspace.dart';
 import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
+import 'package:pos/features/register/presentation/widgets/self_checkout_welcome_bar.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
@@ -32,7 +29,7 @@ class RegisterScreen extends StatefulWidget {
     this.exceptionCount = 0,
     this.isOffline = false,
     this.offlineQueuedCount = 0,
-    this.systemStatusLabel = 'System Ready',
+    this.systemStatusLabel,
     this.systemStatusTone = StatusTone.neutral,
     this.edcStatusLabel = 'EDC',
     this.edcStatusTone = StatusTone.neutral,
@@ -42,6 +39,8 @@ class RegisterScreen extends StatefulWidget {
     this.onRequestAssistance,
     this.onStaffLogin,
     this.onSessionTap,
+    this.onLanguageTap,
+    this.onCartCleared,
     this.onTitleTap,
     this.onExceptionTap,
     this.onOfflineQueueTap,
@@ -69,7 +68,7 @@ class RegisterScreen extends StatefulWidget {
   final int exceptionCount;
   final bool isOffline;
   final int offlineQueuedCount;
-  final String systemStatusLabel;
+  final String? systemStatusLabel;
   final StatusTone systemStatusTone;
   final String edcStatusLabel;
   final StatusTone edcStatusTone;
@@ -79,6 +78,8 @@ class RegisterScreen extends StatefulWidget {
   final VoidCallback? onRequestAssistance;
   final VoidCallback? onStaffLogin;
   final VoidCallback? onSessionTap;
+  final VoidCallback? onLanguageTap;
+  final VoidCallback? onCartCleared;
   final VoidCallback? onTitleTap;
   final VoidCallback? onExceptionTap;
   final VoidCallback? onOfflineQueueTap;
@@ -154,6 +155,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
             onOpenCouponModal: widget.onOpenCouponModal,
             onTaxInfoPressed: widget.onTaxInfoPressed,
             onHoldOrder: widget.onHoldOrder,
+            onCartCleared: widget.onCartCleared,
             onSplitPayment: widget.onSplitPayment,
             onCharge: widget.onCharge,
           ),
@@ -169,10 +171,11 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
     final policy = _effectivePolicy(context);
 
     final topBar = widget.accessMode.isSelfCheckout
-        ? _SelfCheckoutWelcomeBar(
+        ? SelfCheckoutWelcomeBar(
             storeName: widget.storeName,
             onRequestAssistance: widget.onRequestAssistance,
             onStaffLogin: widget.onStaffLogin ?? widget.onSessionTap,
+            onLanguageTap: widget.onLanguageTap,
           )
         : PosTopStatusBar.activeRegister(
             storeName: widget.storeName,
@@ -194,6 +197,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
             onSystemStatusTap: widget.onSystemStatusTap,
             onEdcStatusTap: widget.onEdcStatusTap,
             onPrinterStatusTap: widget.onPrinterStatusTap,
+            onLanguageTap: widget.onLanguageTap,
           );
 
     return PosResponsiveScaffold(
@@ -232,74 +236,13 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
         onOpenCouponModal: widget.onOpenCouponModal,
         onTaxInfoPressed: widget.onTaxInfoPressed,
         onHoldOrder: widget.onHoldOrder,
+        onCartCleared: widget.onCartCleared,
         onSplitPayment: widget.onSplitPayment,
         onCharge: widget.onCharge,
       ),
       bottomDock: BottomCartDock(
         buttonLabel: policy.mobileDockLabel,
         onReviewCart: () => _openMobileCartSheet(context),
-      ),
-    );
-  }
-}
-
-class _SelfCheckoutWelcomeBar extends StatelessWidget {
-  const _SelfCheckoutWelcomeBar({
-    required this.storeName,
-    this.onRequestAssistance,
-    this.onStaffLogin,
-  });
-
-  final String storeName;
-  final VoidCallback? onRequestAssistance;
-  final VoidCallback? onStaffLogin;
-
-  @override
-  Widget build(BuildContext context) {
-    final resolvedStore = storeName.trim().isEmpty ? 'POS' : storeName.trim();
-    return Container(
-      key: const ValueKey<String>('self-checkout-welcome-bar'),
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
-      decoration: const BoxDecoration(
-        color: PosColors.surfaceContainer,
-        border: Border(bottom: BorderSide(color: PosColors.outlineVariant)),
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: PosPressable(
-              key: const ValueKey<String>('self-checkout-staff-longpress'),
-              onLongPress: onStaffLogin,
-              enableScale: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    'Welcome to $resolvedStore',
-                    style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    context.posCopy.selfCheckoutWelcomeSubtitle,
-                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: Spacing.sm),
-          if (onRequestAssistance != null)
-            PosSecondaryButton(
-              key: const ValueKey<String>('self-checkout-need-help-btn'),
-              label: 'Need Help',
-              leadingIcon: LucideIcons.headset,
-              onPressed: onRequestAssistance,
-            ),
-        ],
       ),
     );
   }

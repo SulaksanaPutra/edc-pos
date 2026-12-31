@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
@@ -41,23 +42,29 @@ class BookingDetailsCard extends StatelessWidget {
           const SizedBox(height: Spacing.sm),
           const Divider(height: 1, color: PosColors.outlineVariant),
           const SizedBox(height: Spacing.sm),
-          _MetaRow(label: 'Booking Code', value: booking.bookingCode),
+          _MetaRow(label: context.strings.register.bookingCode, value: booking.bookingCode),
           if (booking.scheduledTimeLabel case final String timeLabel) ...<Widget>[
             const SizedBox(height: Spacing.xs),
-            _MetaRow(label: 'Arrival Time', value: timeLabel),
+            _MetaRow(label: context.strings.register.arrivalTime, value: timeLabel),
           ],
           if (booking.totalAmountMinor.isPositive) ...<Widget>[
             const SizedBox(height: Spacing.sm),
             const Divider(height: 1, color: PosColors.outlineVariant),
             const SizedBox(height: Spacing.sm),
-            _AmountRow(label: 'Total', amountMinor: booking.totalAmountMinor.minor),
+            _AmountRow(
+              label: context.strings.common.total,
+              amountMinor: booking.totalAmountMinor.minor,
+            ),
             if (booking.paidAmountMinor.isPositive) ...<Widget>[
               const SizedBox(height: Spacing.xs),
-              _AmountRow(label: 'Deposit Paid', amountMinor: booking.paidAmountMinor.minor),
+              _AmountRow(
+                label: context.strings.register.depositPaid,
+                amountMinor: booking.paidAmountMinor.minor,
+              ),
             ],
             const SizedBox(height: Spacing.xs),
             _AmountRow(
-              label: 'Balance Due',
+              label: context.strings.register.balanceDue,
               amountMinor: booking.remainingBalanceMinor.minor,
               emphasize: true,
             ),

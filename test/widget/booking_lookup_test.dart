@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/gateway/booking_bff_adapter.dart';
+import 'package:pos/core/copy/strings/receipt_strings_en.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -15,6 +16,7 @@ import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
@@ -154,7 +156,13 @@ base class _FakeBookingPort implements BookingPort {
     final normalized = BookingBffAdapter.normalizeCode(code);
     final booking = _bookings[normalized];
     if (booking == null) {
-      return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
+      return Err<Booking>(
+        ResultError(
+          code: NoticeCode.bookingNotFound.wireCode,
+          message: 'Booking not found.',
+          subject: normalized,
+        ),
+      );
     }
     return Ok<Booking>(booking);
   }
@@ -164,10 +172,21 @@ base class _FakeBookingPort implements BookingPort {
     final normalized = BookingBffAdapter.normalizeCode(bookingCode);
     final existing = _bookings[normalized];
     if (existing == null) {
-      return Err<Booking>(ResultError(message: 'Booking "$normalized" was not found.'));
+      return Err<Booking>(
+        ResultError(
+          code: NoticeCode.bookingNotFound.wireCode,
+          message: 'Booking not found.',
+          subject: normalized,
+        ),
+      );
     }
     if (existing.status == BookingStatus.checkedIn) {
-      return const Err<Booking>(ResultError(message: 'This booking has already been checked in.'));
+      return Err<Booking>(
+        ResultError(
+          code: NoticeCode.checkInAlreadyDone.wireCode,
+          message: 'This booking has already been checked in.',
+        ),
+      );
     }
     final updated = existing.copyWith(
       status: BookingStatus.checkedIn,
@@ -666,6 +685,7 @@ void main() {
       );
 
       final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
+        strings: const ReceiptStringsEn(),
         booking: booking,
         printCountBeforeIncrement: 0,
         timestamp: DateTime(2026, 12, 29, 21, 55),

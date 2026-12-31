@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/copy/strings/register_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
@@ -39,32 +41,32 @@ class BookingLookupResultPanel extends StatelessWidget {
           PosCalloutBanner(
             key: const ValueKey<String>('booking-checked-in-banner'),
             tone: CalloutTone.success,
-            title: 'Checked In',
+            title: context.strings.register.checkedIn,
             message: '${booking.guestName} · ${booking.bookingCode}',
             isLiveRegion: true,
           ),
           const SizedBox(height: Spacing.md),
           PosPrimaryButton(
             key: const ValueKey<String>('booking-done-btn'),
-            label: 'Done',
+            label: context.strings.common.done,
             onPressed: onDone,
           ),
         ] else if (booking.hasBalanceDue) ...<Widget>[
           PosPrimaryButton(
             key: const ValueKey<String>('booking-proceed-payment-btn'),
-            label: 'Proceed to Payment',
+            label: context.strings.register.proceedToPayment,
             onPressed: onProceedToPayment,
           ),
           const SizedBox(height: Spacing.sm),
           PosSecondaryButton(
             key: const ValueKey<String>('booking-scan-another-btn'),
-            label: 'Scan Another Code',
+            label: context.strings.register.scanAnother,
             onPressed: onScanAnother,
           ),
         ] else if (booking.isReadyForFreeCheckIn) ...<Widget>[
           PosPrimaryButton(
             key: const ValueKey<String>('booking-confirm-checkin-btn'),
-            label: 'Confirm Check-In',
+            label: context.strings.register.confirmCheckIn,
             leadingIcon: LucideIcons.circleCheck,
             isLoading: state.phase == BookingLookupPhase.checkingIn,
             onPressed: state.isBusy ? null : onConfirmFreeCheckIn,
@@ -72,7 +74,7 @@ class BookingLookupResultPanel extends StatelessWidget {
           const SizedBox(height: Spacing.sm),
           PosSecondaryButton(
             key: const ValueKey<String>('booking-scan-another-btn'),
-            label: 'Scan Another Code',
+            label: context.strings.register.scanAnother,
             onPressed: state.isBusy ? null : onScanAnother,
           ),
         ] else ...<Widget>[
@@ -81,14 +83,14 @@ class BookingLookupResultPanel extends StatelessWidget {
             tone: booking.status == BookingStatus.checkedIn
                 ? CalloutTone.info
                 : CalloutTone.warning,
-            title: _inactiveTitle(booking.status),
-            message: _inactiveMessage(booking.status),
+            title: _inactiveTitle(context.strings.register, booking.status),
+            message: _inactiveMessage(context.strings.register, booking.status),
             isLiveRegion: true,
           ),
           const SizedBox(height: Spacing.md),
           PosSecondaryButton(
             key: const ValueKey<String>('booking-scan-another-btn'),
-            label: 'Scan Another Code',
+            label: context.strings.register.scanAnother,
             onPressed: onScanAnother,
           ),
         ],
@@ -96,25 +98,25 @@ class BookingLookupResultPanel extends StatelessWidget {
     );
   }
 
-  static String _inactiveTitle(BookingStatus status) {
+  static String _inactiveTitle(RegisterStrings strings, BookingStatus status) {
     return switch (status) {
-      BookingStatus.checkedIn => 'Already Checked In',
-      BookingStatus.cancelled => 'Booking Cancelled',
-      BookingStatus.expired => 'Booking Expired',
+      BookingStatus.checkedIn => strings.alreadyCheckedIn,
+      BookingStatus.cancelled => strings.bookingCancelled,
+      BookingStatus.expired => strings.bookingExpired,
       BookingStatus.pendingPayment ||
       BookingStatus.depositPaid ||
-      BookingStatus.paid => 'Booking Unavailable',
+      BookingStatus.paid => strings.bookingUnavailable,
     };
   }
 
-  static String _inactiveMessage(BookingStatus status) {
+  static String _inactiveMessage(RegisterStrings strings, BookingStatus status) {
     return switch (status) {
-      BookingStatus.checkedIn => 'This pass has already been redeemed at the door.',
-      BookingStatus.cancelled => 'This booking was cancelled and cannot be redeemed.',
-      BookingStatus.expired => 'This booking has expired. Please ask staff for assistance.',
+      BookingStatus.checkedIn => strings.alreadyCheckedInMessage,
+      BookingStatus.cancelled => strings.bookingCancelledMessage,
+      BookingStatus.expired => strings.bookingExpiredMessage,
       BookingStatus.pendingPayment ||
       BookingStatus.depositPaid ||
-      BookingStatus.paid => 'Please ask staff for assistance.',
+      BookingStatus.paid => strings.askStaff,
     };
   }
 }

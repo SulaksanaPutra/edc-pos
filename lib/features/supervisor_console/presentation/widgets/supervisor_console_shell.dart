@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/copy/strings/supervisor_strings.dart';
 import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
@@ -23,11 +25,11 @@ class SupervisorConsoleShell extends StatelessWidget {
   final VoidCallback onBackToRegister;
   final Widget tabContent;
 
-  String _tabLabel(SupervisorTab tab) {
+  String _tabLabel(SupervisorStrings strings, SupervisorTab tab) {
     return switch (tab) {
-      SupervisorTab.exceptions => 'Exceptions ($openExceptionCount)',
-      SupervisorTab.historyReversals => 'History & Reversals',
-      SupervisorTab.endOfDay => 'End of Day',
+      SupervisorTab.exceptions => strings.exceptionsTab(openExceptionCount),
+      SupervisorTab.historyReversals => strings.historyTab,
+      SupervisorTab.endOfDay => strings.endOfDayTab,
     };
   }
 
@@ -37,7 +39,7 @@ class SupervisorConsoleShell extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         PosTopStatusBar.supervisorConsole(
-          title: 'Supervisor Console',
+          title: context.strings.supervisor.console,
           batchNumber: batchNumber,
           isBatchOpen: !batchSettled,
           tabs: <SegmentOption<String>>[
@@ -45,7 +47,7 @@ class SupervisorConsoleShell extends StatelessWidget {
               SegmentOption<String>(
                 value: tab.name,
                 itemKey: ValueKey<String>('supervisor-tab-${tab.name}'),
-                label: _tabLabel(tab),
+                label: _tabLabel(context.strings.supervisor, tab),
               ),
           ],
           selectedTabValue: activeTab.name,

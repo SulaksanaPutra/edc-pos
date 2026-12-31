@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -25,21 +26,22 @@ class RouteFallbackScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.common;
     final routes = chaosEnabled
-        ? const <(String, String)>[
-            (Routes.boot, 'Boot'),
-            (Routes.register, 'Register'),
-            (Routes.payment, 'Payment'),
-            (Routes.receipt, 'Receipt'),
-            (Routes.supervisor, 'Supervisor'),
+        ? <(String, String)>[
+            (Routes.boot, strings.routeBoot),
+            (Routes.register, strings.routeRegister),
+            (Routes.payment, strings.routePayment),
+            (Routes.receipt, strings.routeReceipt),
+            (Routes.supervisor, strings.routeSupervisor),
             (Routes.chaos, 'Chaos Console'),
           ]
-        : const <(String, String)>[
-            (Routes.boot, 'Boot'),
-            (Routes.register, 'Register'),
-            (Routes.payment, 'Payment'),
-            (Routes.receipt, 'Receipt'),
-            (Routes.supervisor, 'Supervisor'),
+        : <(String, String)>[
+            (Routes.boot, strings.routeBoot),
+            (Routes.register, strings.routeRegister),
+            (Routes.payment, strings.routePayment),
+            (Routes.receipt, strings.routeReceipt),
+            (Routes.supervisor, strings.routeSupervisor),
           ];
 
     return ListenableBuilder(
@@ -70,7 +72,6 @@ class RouteFallbackScreen extends StatelessWidget {
                             title: title,
                             subtitle: subtitle,
                             isLocked: isLocked,
-                            phaseLabel: navGuard.phase.label,
                           ),
                           const SizedBox(height: Spacing.lg),
                           Material(
@@ -85,7 +86,7 @@ class RouteFallbackScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    'Navigation Routes',
+                                    strings.routeList,
                                     style: PosTypography.titleMd.copyWith(
                                       color: PosColors.onSurface,
                                     ),
@@ -128,7 +129,6 @@ class _HeaderCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.isLocked,
-    required this.phaseLabel,
   });
 
   final String environmentLabel;
@@ -136,7 +136,6 @@ class _HeaderCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool isLocked;
-  final String phaseLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +198,7 @@ class _HeaderCard extends StatelessWidget {
                         vertical: Spacing.xs,
                       ),
                       child: Text(
-                        'LOCKED: $phaseLabel',
+                        context.strings.common.routeLocked,
                         style: PosTypography.labelSm.copyWith(color: PosColors.onErrorContainer),
                       ),
                     ),

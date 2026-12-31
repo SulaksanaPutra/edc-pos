@@ -6,9 +6,11 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
@@ -78,12 +80,7 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
       if (isClosed) {
         return;
       }
-      emit(
-        state.copyWith(
-          isBusy: false,
-          errorMessage: 'Unable to persist terminal lock state. Please retry.',
-        ),
-      );
+      emit(state.copyWith(isBusy: false, errorMessage: const Notice(NoticeCode.lockSaveFailed)));
     }
   }
 
@@ -154,7 +151,7 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
       return;
     }
     if (!state.isPinComplete) {
-      emit(state.copyWith(errorMessage: 'Enter a 6-digit passcode to unlock.'));
+      emit(state.copyWith(errorMessage: const Notice(NoticeCode.unlockPinRequired)));
       return;
     }
 
@@ -182,7 +179,7 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
       _lockoutBloc.add(const PinLockoutFailedAttemptRecorded());
       final msg =
           PinLockoutPolicy.inlineWarningForFailures(nextFailures) ??
-          'Invalid passcode for active shift owner. Try again or use Supervisor Takeover.';
+          const Notice(NoticeCode.ownerPinInvalid);
       emit(
         state.copyWith(
           isBusy: false,
@@ -223,7 +220,7 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
         state.copyWith(
           isBusy: false,
           enteredPin: '',
-          errorMessage: 'Unable to resume shift right now. Please retry.',
+          errorMessage: const Notice(NoticeCode.shiftResumeFailed),
         ),
       );
     }
@@ -249,8 +246,9 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
       final nextFailures = _lockoutBloc.state.consecutiveFailures + 1;
       _lockoutBloc.add(const PinLockoutFailedAttemptRecorded());
       final msg = nonSupervisorMatch != null
-          ? 'Supervisor role required for shift takeover.'
-          : (PinLockoutPolicy.inlineWarningForFailures(nextFailures) ?? 'Invalid supervisor PIN.');
+          ? const Notice(NoticeCode.takeoverRoleRequired)
+          : (PinLockoutPolicy.inlineWarningForFailures(nextFailures) ??
+                const Notice(NoticeCode.supervisorPinInvalid));
       emit(
         state.copyWith(
           isBusy: false,
@@ -309,7 +307,7 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
         state.copyWith(
           isBusy: false,
           enteredPin: '',
-          errorMessage: 'Unable to complete supervisor takeover. Please retry.',
+          errorMessage: const Notice(NoticeCode.takeoverFailed),
         ),
       );
     }

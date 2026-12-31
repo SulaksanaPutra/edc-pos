@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -112,7 +113,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              'Cash Payable',
+                              context.strings.payment.cashPayable,
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -121,9 +122,11 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                           if (_roundingDeltaMinor != 0)
                             PosStatusPill(
                               key: const ValueKey<String>('cash-rounding-delta-pill'),
-                              label: _roundingDeltaMinor > 0
-                                  ? 'Rounding +$_roundingDeltaMinor'
-                                  : 'Rounding $_roundingDeltaMinor',
+                              label: context.strings.payment.roundingDelta(
+                                _roundingDeltaMinor > 0
+                                    ? '+$_roundingDeltaMinor'
+                                    : '$_roundingDeltaMinor',
+                              ),
                               showDot: false,
                             ),
                         ],
@@ -166,7 +169,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                           children: <Widget>[
                             Expanded(
                               child: Text(
-                                'Cash Tendered',
+                                context.strings.payment.cashTendered,
                                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -184,7 +187,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                           children: <Widget>[
                             Expanded(
                               child: Text(
-                                'Change Due',
+                                context.strings.payment.changeDue,
                                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -205,7 +208,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
 
                   final completeBtn = PosPrimaryButton(
                     key: const ValueKey<String>('cash-complete-btn'),
-                    label: 'Complete Cash Payment',
+                    label: context.strings.payment.completeCash,
                     onPressed: canPay ? _submit : null,
                   );
 
@@ -213,7 +216,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                       ? null
                       : PosSecondaryButton(
                           key: const ValueKey<String>('cash-back-btn'),
-                          label: 'Back',
+                          label: context.strings.common.back,
                           onPressed: widget.onBack,
                         );
 

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -16,8 +17,10 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
@@ -94,15 +97,10 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
     }
     _hasCommittedSettlement = true;
     final activeBookingCode = widget.coordinator.pendingCartState?.activeBooking?.bookingCode;
-    final railLabel = switch (widget.coordinator.selectedTender) {
-      TenderType.virtualAccount => 'Virtual Account',
-      _ => 'QRIS',
-    };
     await widget.coordinator.recordAndPersistPayment(
       walRepository: widget.locator<WalRepositoryPort>(),
       clock: widget.locator<DualClock>(),
       amountMinor: state.amountMinor,
-      railLabel: railLabel,
       tenderType: widget.coordinator.selectedTender,
       idempotencyKey: state.idempotencyKey,
       gatewayIntentId: settlement.gatewayIntentId ?? state.gatewayIntentId,
@@ -130,7 +128,6 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       walRepository: widget.locator<WalRepositoryPort>(),
       clock: widget.locator<DualClock>(),
       amountMinor: state.amountMinor,
-      railLabel: 'EDC Card',
       tenderType: TenderType.edcCard,
       idempotencyKey: state.idempotencyKey,
       approvalCode: approved.approvalCode,
@@ -154,11 +151,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
     }
     _hasCommittedSettlement = true;
     final activeBookingCode = widget.coordinator.pendingCartState?.activeBooking?.bookingCode;
-    widget.coordinator.recordCompletedSaga(
-      order: order,
-      legs: state.legs,
-      railLabel: 'Split Tender',
-    );
+    widget.coordinator.recordCompletedSaga(order: order, legs: state.legs);
     _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
     if (mounted) {
       context.go(Routes.receipt);
@@ -201,7 +194,6 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                 walRepository: wal,
                 clock: clock,
                 amountMinor: journal.cashDebitMinor,
-                railLabel: 'Cash',
                 tenderType: TenderType.cash,
               );
               _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
@@ -316,7 +308,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        const Text('Executing Split Payment', style: PosTypography.titleMd),
+                        Text(context.strings.payment.executingSplit, style: PosTypography.titleMd),
                         const SizedBox(height: Spacing.md),
                         if (state.legs.isNotEmpty)
                           SagaStepper(legs: state.legs, activeLegIndex: state.activeLegIndex),
@@ -334,21 +326,23 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                           PosCalloutBanner(
                             key: const ValueKey<String>('split-saga-error-banner'),
                             tone: CalloutTone.warning,
-                            title: 'Split Payment Leg Failed',
-                            message: state.errorMessage ?? 'Payment adapter reported a failure.',
+                            title: context.strings.payment.splitNotCompleted,
+                            message: context.strings.notices.text(
+                              state.errorMessage ?? const Notice(NoticeCode.paymentNotCompleted),
+                            ),
                             isLiveRegion: true,
                           ),
                           const SizedBox(height: Spacing.md),
                           PosPrimaryButton(
                             key: const ValueKey<String>('split-saga-retry-btn'),
-                            label: 'Retry Split Execution',
+                            label: context.strings.payment.retrySplit,
                             onPressed: () =>
                                 context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
                           ),
                           const SizedBox(height: Spacing.sm),
                           PosSecondaryButton(
                             key: const ValueKey<String>('split-saga-cancel-btn'),
-                            label: 'Back to Register',
+                            label: context.strings.common.backToRegister,
                             onPressed: () => context.go(Routes.register),
                           ),
                         ],
@@ -390,7 +384,10 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
             vaBank: state.vaBank,
             gatewayIntentId: state.gatewayIntentId,
             isAuthorizing: state.isAuthorizing,
-            errorMessage: state.errorMessage,
+            errorMessage: switch (state.errorMessage) {
+              final notice? => context.strings.notices.text(notice),
+              null => null,
+            },
             onCheckStatus: () =>
                 bloc.add(const QrisPaymentExecutionStatusCheckRequested(isManual: true)),
             onGenerateNewQr: () => bloc.add(const QrisPaymentExecutionAuthorizationStarted()),

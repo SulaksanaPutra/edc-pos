@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -22,7 +23,7 @@ class CalculationDetailsPopover extends StatefulWidget {
     return PosAnchoredPopover.show<void>(
       context: context,
       anchorRect: anchorRect,
-      title: 'Calculation Details',
+      title: context.strings.register.calculationDetails,
       child: BlocProvider<CartBloc>.value(
         value: cartBloc,
         child: const CalculationDetailsPopover(),
@@ -92,22 +93,33 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
         final previewRows = _buildPreviewRows(state);
         const serviceFeeMinor = 0;
         final breakdownRows = <Widget>[
-          _CalcRow(label: 'Subtotal', amountMinor: state.subtotalMinor),
+          _CalcRow(label: context.strings.common.subtotal, amountMinor: state.subtotalMinor),
           if (state.discountMinor != 0) ...<Widget>[
             _CalcRow(
-              label: 'Discount',
+              label: context.strings.register.discount,
               amountMinor: state.discountMinor,
               isNegative: state.discountMinor > 0,
             ),
-            _CalcRow(label: 'After Discount', amountMinor: state.netTaxableMinor),
+            _CalcRow(
+              label: context.strings.register.afterDiscount,
+              amountMinor: state.netTaxableMinor,
+            ),
           ],
-          _CalcRow(label: 'Tax (11%)', amountMinor: state.taxMinor),
+          _CalcRow(label: context.strings.register.tax11, amountMinor: state.taxMinor),
           if (state.depositPaidMinor > 0)
-            _CalcRow(label: 'Deposit Paid', amountMinor: state.depositPaidMinor, isNegative: true),
+            _CalcRow(
+              label: context.strings.register.depositPaid,
+              amountMinor: state.depositPaidMinor,
+              isNegative: true,
+            ),
           if (state.cashRoundingMinor != 0)
-            _CalcRow(label: 'Rounding', amountMinor: state.cashRoundingMinor, showSign: true),
+            _CalcRow(
+              label: context.strings.register.rounding,
+              amountMinor: state.cashRoundingMinor,
+              showSign: true,
+            ),
           if (serviceFeeMinor != 0)
-            const _CalcRow(label: 'Service Fee', amountMinor: serviceFeeMinor),
+            _CalcRow(label: context.strings.register.serviceFee, amountMinor: serviceFeeMinor),
         ];
 
         return SingleChildScrollView(
@@ -140,7 +152,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                         foregroundColor: PosColors.primary,
                         onPressed: () => _showCoaNotifier.value = !expanded,
                         leadingIcon: expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                        label: 'Account Details',
+                        label: context.strings.register.accountDetails,
                       ),
                       if (expanded) ...<Widget>[
                         const SizedBox(height: Spacing.xs),

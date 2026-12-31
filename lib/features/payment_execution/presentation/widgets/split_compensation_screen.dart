@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/payment_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -28,31 +30,31 @@ class SplitCompensationScreen extends StatelessWidget {
 
   bool get _isRollbackCommitted => leg1State == PaymentLegState.reversed && !isCompensationFailed;
 
-  String get _stateLabel {
+  String _stateLabel(PaymentStrings strings) {
     if (isCompensationFailed) {
-      return 'Needs Review';
+      return strings.needsReview;
     }
     return switch (leg1State) {
-      PaymentLegState.held => 'Hold Active',
-      PaymentLegState.compensating => 'Refunding',
-      PaymentLegState.reversed => 'Refunded',
+      PaymentLegState.held => strings.holdActive,
+      PaymentLegState.compensating => strings.refunding,
+      PaymentLegState.reversed => strings.refunded,
       PaymentLegState.initiated ||
       PaymentLegState.inFlight ||
       PaymentLegState.unknownTimeout ||
       PaymentLegState.paid ||
       PaymentLegState.settled ||
       PaymentLegState.failed ||
-      PaymentLegState.expired => leg1State.name.toUpperCase(),
+      PaymentLegState.expired => strings.statusChecking,
     };
   }
 
-  String get _declineMessage {
+  String _declineMessage(PaymentStrings strings) {
     final trimmedReason = leg2DeclineReason.trim();
     final statusMessage = isCompensationFailed
-        ? 'Could not cancel automatically. Please ask a supervisor to review.'
+        ? strings.splitCancelFailed
         : _isRollbackCommitted
-        ? 'The first payment hold has been released.'
-        : 'Cancelling the first payment so the customer is not charged.';
+        ? strings.splitHoldReleased
+        : strings.splitCancelling;
     if (trimmedReason.isEmpty) {
       return statusMessage;
     }
@@ -60,15 +62,16 @@ class SplitCompensationScreen extends StatelessWidget {
     return '$reasonPrefix $statusMessage';
   }
 
-  String get _cardSubtitle {
+  String _cardSubtitle(PaymentStrings strings) {
     if (isCompensationFailed) {
-      return 'Unable to release hold automatically';
+      return strings.releaseFailed;
     }
-    return _isRollbackCommitted ? 'Hold released' : 'Releasing card hold...';
+    return _isRollbackCommitted ? strings.holdReleased : strings.releasingHold;
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.payment;
     return PopScope(
       canPop: _isRollbackCommitted,
       child: Center(
@@ -82,9 +85,9 @@ class SplitCompensationScreen extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Split Payment Cancelled',
+                          strings.splitCancelled,
                           style: PosTypography.titleMd,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -92,7 +95,7 @@ class SplitCompensationScreen extends StatelessWidget {
                       ),
                       PosStatusPill(
                         key: const ValueKey<String>('comp-state-badge'),
-                        label: _stateLabel,
+                        label: _stateLabel(strings),
                         tone: _isRollbackCommitted ? StatusTone.ready : StatusTone.warning,
                         showDot: false,
                       ),
@@ -102,8 +105,8 @@ class SplitCompensationScreen extends StatelessWidget {
                   PosCalloutBanner(
                     key: const ValueKey<String>('comp-decline-banner'),
                     tone: CalloutTone.warning,
-                    title: 'Second Payment Declined',
-                    message: _declineMessage,
+                    title: strings.secondDeclined,
+                    message: _declineMessage(strings),
                     isLiveRegion: true,
                   ),
                   const SizedBox(height: Spacing.md),
@@ -116,14 +119,14 @@ class SplitCompensationScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                'First Payment · $leg1RailLabel',
+                                strings.firstPayment(leg1RailLabel),
                                 style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: Spacing.xs),
                               Text(
-                                _cardSubtitle,
+                                _cardSubtitle(strings),
                                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                               ),
                             ],
@@ -141,7 +144,7 @@ class SplitCompensationScreen extends StatelessWidget {
                   const SizedBox(height: Spacing.md),
                   PosPrimaryButton(
                     key: const ValueKey<String>('comp-return-to-cart-btn'),
-                    label: _isRollbackCommitted ? 'Return to Cart' : 'Releasing Payment...',
+                    label: _isRollbackCommitted ? strings.returnToCart : strings.releasingPayment,
                     onPressed: _isRollbackCommitted ? onReturnToCart : null,
                   ),
                 ],

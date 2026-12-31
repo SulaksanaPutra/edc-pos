@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/booking_check_in_session.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 
 enum BookingLookupPhase { idle, loading, found, checkingIn, checkedIn, error }
 
@@ -18,7 +19,7 @@ final class BookingLookupState extends Equatable {
   final BookingCheckInSession? session;
   final bool isCreatingSession;
   final Booking? booking;
-  final String? errorMessage;
+  final Notice? errorMessage;
   final String? lastQueriedCode;
 
   bool get isBusy => phase == BookingLookupPhase.loading || phase == BookingLookupPhase.checkingIn;
@@ -30,7 +31,7 @@ final class BookingLookupState extends Equatable {
     bool? isCreatingSession,
     Booking? booking,
     bool clearBooking = false,
-    String? errorMessage,
+    Notice? errorMessage,
     bool clearErrorMessage = false,
     String? lastQueriedCode,
     bool clearLastQueriedCode = false,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_countdown_badge.dart';
@@ -25,21 +26,22 @@ class TerminalLockoutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isHardLockdown = state.isHardLockdown;
     final overrideError = state.overrideError;
+    final terminalId = this.terminalId;
     final isCooldown30s = state.tier == PinLockoutTier.cooldown30s;
 
     final title = isHardLockdown
-        ? 'Terminal Locked'
+        ? context.strings.bootShift.terminalLocked
         : isCooldown30s
-        ? 'Too Many Attempts'
-        : 'Terminal Locked';
+        ? context.strings.bootShift.tooManyAttempts
+        : context.strings.bootShift.terminalLocked;
 
     final subtitle = isHardLockdown
         ? (terminalId == null
-              ? 'Supervisor QR required to unlock.'
-              : 'Supervisor QR required to unlock ($terminalId).')
+              ? context.strings.bootShift.supervisorQrRequired
+              : context.strings.bootShift.supervisorQrRequiredFor(terminalId))
         : isCooldown30s
-        ? 'Try again when the timer ends.'
-        : 'Too many wrong PINs. Try again in 5 minutes.';
+        ? context.strings.bootShift.waitForTimer
+        : context.strings.bootShift.wrongPinsWait;
 
     return PosSurfaceCard(
       key: const ValueKey<String>('terminal-lockout-card'),
@@ -75,8 +77,12 @@ class TerminalLockoutCard extends StatelessWidget {
                 variant: CountdownVariant.hero,
                 tone: CountdownTone.critical,
                 showHoursWhenNeeded: false,
-                semanticLabel:
-                    'Lockout time remaining ${PosCountdownBadge.formatRemainingMs(state.remainingMs, showHoursWhenNeeded: false)}',
+                semanticLabel: context.strings.bootShift.lockoutRemaining(
+                  PosCountdownBadge.formatRemainingMs(
+                    state.remainingMs,
+                    showHoursWhenNeeded: false,
+                  ),
+                ),
               ),
             ),
           ] else ...<Widget>[
@@ -84,15 +90,15 @@ class TerminalLockoutCard extends StatelessWidget {
               PosCalloutBanner(
                 key: const ValueKey<String>('override-error-banner'),
                 tone: CalloutTone.critical,
-                title: 'Override Rejected',
-                message: overrideError,
+                title: context.strings.bootShift.overrideRejected,
+                message: context.strings.notices.text(overrideError),
                 isLiveRegion: true,
               ),
               const SizedBox(height: Spacing.lg),
             ],
             PosPrimaryButton(
               key: const ValueKey<String>('scan-supervisor-override-btn'),
-              label: 'Scan Override QR',
+              label: context.strings.bootShift.scanOverrideQr,
               onPressed: onScanSupervisorOverrideQr,
             ),
           ],

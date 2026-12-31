@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
@@ -10,7 +11,7 @@ class PosPinDots extends StatefulWidget {
     this.hasError = false,
     this.errorMessage,
     this.shakeKey = 0,
-    this.semanticContext = 'Passcode',
+    this.semanticContext,
     super.key,
   });
 
@@ -27,7 +28,7 @@ class PosPinDots extends StatefulWidget {
 
   final int shakeKey;
 
-  final String semanticContext;
+  final String? semanticContext;
 
   @override
   State<PosPinDots> createState() => _PinDotsState();
@@ -86,8 +87,11 @@ class _PinDotsState extends State<PosPinDots> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Semantics(
-          label:
-              '${widget.semanticContext}: $clampedLength of ${PosPinDots.pinLength} digits entered',
+          label: context.strings.common.digitsEntered(
+            widget.semanticContext ?? context.strings.common.passcode,
+            clampedLength,
+            PosPinDots.pinLength,
+          ),
           child: ExcludeSemantics(child: animatedDots),
         ),
         if (caption != null && caption.isNotEmpty) ...<Widget>[

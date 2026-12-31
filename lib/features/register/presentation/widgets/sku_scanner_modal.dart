@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -151,7 +152,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
   Widget build(BuildContext context) {
     return PosModalSheet(
       maxWidth: 480,
-      title: 'Scan Product Barcode',
+      title: context.strings.register.scanProductTitle,
       onClose: widget.onDone,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -171,32 +172,32 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                         errorBuilder: (context, error) => ScannerErrorFallback(
                           key: const ValueKey<String>('sku-scanner-error-fallback'),
                           error: error,
-                          fallbackHint: 'Enter SKU manually below.',
+                          fallbackHint: context.strings.register.skuFallback,
                         ),
                       ),
                     ),
                   )
-                : const Padding(
-                    padding: EdgeInsets.symmetric(vertical: Spacing.sm),
+                : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        PosIconBadge(
+                        const PosIconBadge(
                           icon: LucideIcons.scanQrCode,
                           size: IconBadgeSize.xl,
                           shape: IconBadgeShape.circle,
                           animate: true,
                           loop: true,
                         ),
-                        SizedBox(height: Spacing.sm),
+                        const SizedBox(height: Spacing.sm),
                         Text(
-                          'Continuous 1D/2D SKU Scanner Ready',
+                          context.strings.register.scannerReady,
                           style: PosTypography.titleMd,
                           textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: Spacing.xs),
+                        const SizedBox(height: Spacing.xs),
                         Text(
-                          'Scan multiple items back-to-back without closing.',
+                          context.strings.register.scannerHint,
                           style: PosTypography.bodyMd,
                           textAlign: TextAlign.center,
                         ),
@@ -216,8 +217,8 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                 child: PosCalloutBanner(
                   key: const ValueKey<String>('sku-scan-match-banner'),
                   tone: CalloutTone.success,
-                  title: '${matched.name} · +1 Added',
-                  message: 'SKU: ${matched.sku}',
+                  title: context.strings.register.addedOne(matched.name),
+                  message: context.strings.register.skuLine(matched.sku),
                   trailing: PosCurrencyText(
                     amountMinor: matched.unitPriceMinor.minor,
                     style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
@@ -238,8 +239,8 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                 child: PosCalloutBanner(
                   key: const ValueKey<String>('sku-scan-unknown-banner'),
                   tone: CalloutTone.warning,
-                  title: 'SKU not found: $missingSku',
-                  message: 'Check the barcode or enter a valid catalog SKU.',
+                  title: context.strings.register.skuNotFound(missingSku),
+                  message: context.strings.register.skuNotFoundHint,
                   isLiveRegion: true,
                 ),
               );
@@ -265,8 +266,8 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                   child: PosTextField(
                     key: const ValueKey<String>('sku-manual-input'),
                     controller: _skuController,
-                    labelText: 'Manual SKU',
-                    hintText: 'e.g., BEV-001',
+                    labelText: context.strings.register.manualSku,
+                    hintText: context.strings.register.skuHint,
                     textInputAction: TextInputAction.done,
                     onSubmitted: _submitSku,
                   ),
@@ -276,7 +277,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                   width: 96,
                   child: PosPrimaryButton(
                     key: const ValueKey<String>('sku-manual-add-btn'),
-                    label: 'Add',
+                    label: context.strings.common.add,
                     enableTapGuard: false,
                     onPressed: () => _submitSku(_skuController.text),
                   ),
@@ -290,7 +291,9 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
             builder: (context, addedCount, _) {
               return PosSecondaryButton(
                 key: const ValueKey<String>('sku-done-scanning-btn'),
-                label: addedCount > 0 ? 'Done Scanning ($addedCount added)' : 'Done Scanning',
+                label: addedCount > 0
+                    ? context.strings.register.doneScanningCount(addedCount)
+                    : context.strings.scanner.doneScanning,
                 onPressed: widget.onDone ?? () => Navigator.of(context).maybePop(),
               );
             },

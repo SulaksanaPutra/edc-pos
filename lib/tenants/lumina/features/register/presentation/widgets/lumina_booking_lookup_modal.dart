@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/capabilities/context/register_cart_gateway.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
@@ -43,12 +44,18 @@ class LuminaBookingLookupModal extends StatelessWidget {
   void _addToTicket(BuildContext context, LuminaBooking booking) {
     cartGateway.applyBookingCheckIn(booking.toBooking());
     Navigator.of(context).pop();
-    PosToast.show(context, message: 'Added ${booking.serviceName} for ${booking.clientName}');
+    PosToast.show(
+      context,
+      message: context.strings.bookingList.added(booking.serviceName, booking.clientName),
+    );
   }
 
   void _completeFreeCheckIn(BuildContext context, LuminaBooking booking) {
     Navigator.of(context).pop();
-    PosToast.show(context, message: 'Checked in ${booking.clientName} for ${booking.serviceName}');
+    PosToast.show(
+      context,
+      message: context.strings.bookingList.checkedIn(booking.clientName, booking.serviceName),
+    );
   }
 
   @override
@@ -58,7 +65,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
 
     return PosModalSheet(
       maxWidth: 540,
-      title: 'Today’s ${copy.bookingNoun}s',
+      title: context.strings.bookingList.todaysBookings(copy.bookingNoun),
       child: BlocConsumer<LuminaBookingLookupBloc, LuminaBookingLookupState>(
         listenWhen: (previous, current) =>
             previous.phase != current.phase &&
@@ -79,12 +86,12 @@ class LuminaBookingLookupModal extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (state.errorMessage case final String message) ...<Widget>[
+              if (state.errorMessage case final message?) ...<Widget>[
                 PosCalloutBanner(
                   key: const ValueKey<String>('lumina-booking-error-banner'),
                   tone: CalloutTone.warning,
-                  title: 'Could Not Load ${copy.bookingNoun}s',
-                  message: message,
+                  title: context.strings.bookingList.loadFailed(copy.bookingNoun),
+                  message: context.strings.notices.text(message),
                   isLiveRegion: true,
                 ),
                 const SizedBox(height: Spacing.md),
@@ -103,13 +110,13 @@ class LuminaBookingLookupModal extends StatelessWidget {
                     children: <Widget>[
                       PosEmptyState(
                         icon: LucideIcons.calendarHeart,
-                        title: 'No ${copy.bookingNoun}s Scheduled',
-                        message: 'Today’s ${copy.bookingNoun.toLowerCase()} list is empty.',
+                        title: context.strings.bookingList.noneScheduled(copy.bookingNoun),
+                        message: context.strings.bookingList.emptyMessage(copy.bookingNoun),
                       ),
                       const SizedBox(height: Spacing.md),
                       PosSecondaryButton(
                         key: const ValueKey<String>('lumina-booking-retry-btn'),
-                        label: 'Refresh',
+                        label: context.strings.bookingList.refresh,
                         leadingIcon: LucideIcons.refreshCw,
                         onPressed: () => bloc.add(const LuminaBookingLookupLoaded()),
                       ),
@@ -127,7 +134,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                             children: <Widget>[
                               PosFilterChip(
                                 key: const ValueKey<String>('salon-stylist-chip-all'),
-                                label: 'All Stylists',
+                                label: context.strings.bookingList.allStylists,
                                 size: PosFilterChipSize.compact,
                                 selected: state.selectedStylist == null,
                                 onSelected: (_) =>
@@ -159,10 +166,16 @@ class LuminaBookingLookupModal extends StatelessWidget {
                               ? () => _addToTicket(context, item)
                               : () => bloc.add(LuminaBookingLookupFreeCheckInConfirmed(item)),
                           semanticLabel: !item.canCheckIn
-                              ? '${item.clientName}, ${item.serviceName}, ${item.statusLabel}'
+                              ? '${item.clientName}, ${item.serviceName}, ${context.strings.bookingList.statusName(item.statusLabel)}'
                               : item.hasBalanceDue
-                              ? 'Add ${item.serviceName} for ${item.clientName} to ticket'
-                              : 'Check in ${item.clientName} for ${item.serviceName}',
+                              ? context.strings.bookingList.addToTicket(
+                                  item.serviceName,
+                                  item.clientName,
+                                )
+                              : context.strings.bookingList.checkIn(
+                                  item.clientName,
+                                  item.serviceName,
+                                ),
                           child: Row(
                             children: <Widget>[
                               const PosIconBadge(
@@ -184,7 +197,11 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                     ),
                                     const SizedBox(height: Spacing.xxs),
                                     Text(
-                                      '${item.serviceName} with ${item.stylistName} (${item.code})',
+                                      context.strings.bookingList.serviceWith(
+                                        item.serviceName,
+                                        item.stylistName,
+                                        item.code,
+                                      ),
                                       style: PosTypography.bodyMd.copyWith(
                                         color: palette.onSurfaceVariant,
                                       ),
@@ -200,7 +217,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
                                   Text(
-                                    item.statusLabel,
+                                    context.strings.bookingList.statusName(item.statusLabel),
                                     style: PosTypography.labelSm.copyWith(
                                       color: item.statusLabel == 'Arrived'
                                           ? palette.onSuccessContainer

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_empty_state.dart';
@@ -27,7 +28,7 @@ class CatalogWorkspace extends StatefulWidget {
     this.headerActionWidgets = const <Widget>[],
     this.extraWorkspaceTabs,
     this.canUseCustomKeypad = true,
-    this.searchHint = 'Search items or SKU',
+    this.searchHint,
     this.cartQuantitiesBySku = const <String, int>{},
     this.keypadChild,
   });
@@ -39,7 +40,7 @@ class CatalogWorkspace extends StatefulWidget {
   final List<Widget> headerActionWidgets;
   final List<RegisterWorkspaceTabItem>? extraWorkspaceTabs;
   final bool canUseCustomKeypad;
-  final String searchHint;
+  final String? searchHint;
   final Map<String, int> cartQuantitiesBySku;
   final Widget? keypadChild;
 
@@ -166,10 +167,10 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
               Expanded(
                 child:
                     widget.keypadChild ??
-                    const Center(
+                    Center(
                       child: Text(
-                        'Custom Amount Keypad',
-                        key: ValueKey<String>('pos-keypad-slot'),
+                        context.strings.register.customKeypadTitle,
+                        key: const ValueKey<String>('pos-keypad-slot'),
                         style: PosTypography.titleMd,
                       ),
                     ),
@@ -213,15 +214,15 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                               ? PosEmptyState(
                                   icon: LucideIcons.searchX,
                                   title: state.searchQuery.trim().isNotEmpty
-                                      ? 'No matching items found'
-                                      : 'No catalog items available',
+                                      ? context.strings.register.noMatchTitle
+                                      : context.strings.register.noCatalogTitle,
                                   message: state.searchQuery.trim().isNotEmpty
-                                      ? 'Try another name or SKU, or clear the search filter.'
-                                      : 'Check catalog synchronization in System Diagnostics.',
+                                      ? context.strings.register.noMatchMessage
+                                      : context.strings.register.noCatalogMessage,
                                   action: state.searchQuery.trim().isNotEmpty
                                       ? PosSecondaryButton(
                                           key: const ValueKey<String>('pos-clear-search-btn'),
-                                          label: 'Clear Search',
+                                          label: context.strings.register.clearSearch,
                                           onPressed: () => _clearSearch(catalogBloc),
                                         )
                                       : null,

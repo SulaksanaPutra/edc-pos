@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/copy/notice_text.dart';
+import 'package:pos/core/copy/strings/boot_shift_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -130,7 +133,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (state.allowedReasonCodes.isNotEmpty) ...<Widget>[
-          const Text('Reason Code', style: PosTypography.labelLg),
+          Text(context.strings.bootShift.reasonCode, style: PosTypography.labelLg),
           const SizedBox(height: Spacing.xs),
           Wrap(
             spacing: Spacing.sm,
@@ -139,7 +142,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                 .map(
                   (code) => PosFilterChip(
                     key: ValueKey<String>('reason-chip-${code.wireValue}'),
-                    label: _labelForReason(code),
+                    label: _labelForReason(context.strings.bootShift, code),
                     selected: state.selectedReasonCode == code,
                     size: PosFilterChipSize.compact,
                     onSelected: (_) => bloc.add(SupervisorElevationReasonCodeSelected(code)),
@@ -153,7 +156,9 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           _RefundBoundsField(
             bounds: bounds,
             controller: _refundController,
-            errorText: !state.isRefundValid ? state.errorMessage : null,
+            errorText: !state.isRefundValid
+                ? context.strings.notices.maybeText(state.errorMessage)
+                : null,
           ),
           const SizedBox(height: Spacing.sm),
           PosNumericKeypad(
@@ -165,12 +170,11 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
         ],
         if (state.requiresVelocityReauth) ...<Widget>[
           const SizedBox(height: Spacing.md),
-          const PosCalloutBanner(
-            key: ValueKey<String>('velocity-reauth-banner'),
+          PosCalloutBanner(
+            key: const ValueKey<String>('velocity-reauth-banner'),
             tone: CalloutTone.warning,
-            title: 'Velocity Suspicion Re-Authentication',
-            message:
-                'ERR_VELOCITY_SUSPICION detected. Confirm you verified the customer and terminal activity.',
+            title: context.strings.bootShift.cardActivityTitle,
+            message: context.strings.bootShift.cardActivityMessage,
             isLiveRegion: true,
           ),
           const SizedBox(height: Spacing.xs),
@@ -180,16 +184,13 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
             value: state.velocityReauthConfirmed,
             onChanged: (v) =>
                 bloc.add(SupervisorElevationVelocityReauthChanged(confirmed: v ?? false)),
-            title: const Text(
-              'I confirm secondary velocity verification',
-              style: PosTypography.bodyMd,
-            ),
+            title: Text(context.strings.bootShift.cardActivityConfirm, style: PosTypography.bodyMd),
           ),
         ],
         const SizedBox(height: Spacing.md),
         PosPrimaryButton(
           key: const ValueKey<String>('supervisor-continue-pin-btn'),
-          label: 'Continue to PIN',
+          label: context.strings.bootShift.continueToPin,
           isEnabled: canContinue,
           onPressed: () => _step.value = _ElevationStep.pin,
         ),
@@ -213,13 +214,17 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
           _PinStepSummary(selectedReason: selectedReason, refundMinor: refundMinor),
           const SizedBox(height: Spacing.md),
         ],
-        const Center(child: Text('Enter Supervisor PIN', style: PosTypography.labelLg)),
+        Center(
+          child: Text(context.strings.bootShift.enterSupervisorPin, style: PosTypography.labelLg),
+        ),
         const SizedBox(height: Spacing.lg),
         Center(
           child: PosPinDots(
             enteredLength: state.enteredPin.length,
             hasError: state.errorMessage != null || lockoutState.inlineWarning != null,
-            errorMessage: state.errorMessage ?? lockoutState.inlineWarning,
+            errorMessage: context.strings.notices.maybeText(
+              state.errorMessage ?? lockoutState.inlineWarning,
+            ),
             shakeKey: state.shakeKey + lockoutState.shakeKey,
           ),
         ),
@@ -242,7 +247,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                     Expanded(
                       child: PosSecondaryButton(
                         key: const ValueKey<String>('supervisor-back-btn'),
-                        label: 'Back',
+                        label: context.strings.common.back,
                         onPressed: () => _step.value = _ElevationStep.details,
                       ),
                     ),
@@ -251,7 +256,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                       flex: 2,
                       child: PosPrimaryButton(
                         key: const ValueKey<String>('supervisor-authorize-btn'),
-                        label: 'Authorize Action',
+                        label: context.strings.bootShift.authorizeAction,
                         isEnabled: state.canSubmit,
                         onPressed: () => _handleAuthorize(bloc),
                       ),
@@ -260,7 +265,7 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                 )
               : PosPrimaryButton(
                   key: const ValueKey<String>('supervisor-authorize-btn'),
-                  label: 'Authorize Action',
+                  label: context.strings.bootShift.authorizeAction,
                   isEnabled: state.canSubmit,
                   onPressed: () => _handleAuthorize(bloc),
                 ),

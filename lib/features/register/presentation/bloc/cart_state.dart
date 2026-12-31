@@ -6,6 +6,7 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 
 const OrderPricingBreakdown kEmptyCartPricing = OrderPricingBreakdown(
   subtotalMinor: Money.zero,
@@ -87,7 +88,7 @@ final class CartState extends Equatable {
   final AppliedCoupon? appliedCoupon;
   final Booking? activeBooking;
   final bool isApplyingCoupon;
-  final String? couponErrorMessage;
+  final Notice? couponErrorMessage;
   final OrderPricingBreakdown pricing;
   final int mdrBasisPoints;
   final int heldOrdersCount;
@@ -115,7 +116,7 @@ final class CartState extends Equatable {
     Booking? activeBooking,
     bool clearActiveBooking = false,
     bool? isApplyingCoupon,
-    String? couponErrorMessage,
+    Notice? couponErrorMessage,
     bool clearCouponErrorMessage = false,
     OrderPricingBreakdown? pricing,
     int? mdrBasisPoints,

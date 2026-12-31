@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/terminal_lock_mode.dart';
 
 final class TerminalLockState extends Equatable {
@@ -29,7 +30,7 @@ final class TerminalLockState extends Equatable {
   final Operator? unlockedByOperator;
   final bool wasSupervisorTakeover;
   final int heldOrdersCount;
-  final String? errorMessage;
+  final Notice? errorMessage;
   final int shakeKey;
 
   bool get isPinComplete => enteredPin.length == requiredPinLength;
@@ -44,7 +45,7 @@ final class TerminalLockState extends Equatable {
     Operator? unlockedByOperator,
     bool? wasSupervisorTakeover,
     int? heldOrdersCount,
-    String? errorMessage,
+    Notice? errorMessage,
     bool clearErrorMessage = false,
     int? shakeKey,
   }) {

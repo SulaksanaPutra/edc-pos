@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -15,7 +16,7 @@ class PosQrCanvas extends StatelessWidget {
     this.showCenterShieldBadge = false,
     this.isExpired = false,
     this.expiredLabel = '00:00',
-    this.expiredCaption = 'QR Code Expired',
+    this.expiredCaption,
     this.semanticLabel,
   });
 
@@ -33,7 +34,7 @@ class PosQrCanvas extends StatelessWidget {
 
   final String expiredLabel;
 
-  final String expiredCaption;
+  final String? expiredCaption;
 
   final String? semanticLabel;
 
@@ -65,7 +66,10 @@ class PosQrCanvas extends StatelessWidget {
     final resolvedQuietZone = _resolvedQuietZone;
     final errorLevel = showCenterShieldBadge ? QrErrorCorrectLevel.H : QrErrorCorrectLevel.M;
     final resolvedSemanticLabel =
-        semanticLabel ?? (isExpired ? '$expiredCaption ($expiredLabel)' : 'Scannable QR code');
+        semanticLabel ??
+        (isExpired
+            ? '${expiredCaption ?? context.strings.common.qrExpired} ($expiredLabel)'
+            : context.strings.common.scannableQr);
 
     return Semantics(
       container: true,
@@ -134,7 +138,7 @@ class PosQrCanvas extends StatelessWidget {
                           ),
                           const SizedBox(height: Spacing.xs),
                           Text(
-                            expiredCaption,
+                            expiredCaption ?? context.strings.common.qrExpired,
                             textAlign: TextAlign.center,
                             style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                           ),

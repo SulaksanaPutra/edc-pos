@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_docked_footer.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -8,7 +9,7 @@ import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 
 class BottomCartDock extends StatelessWidget {
-  const BottomCartDock({required this.onReviewCart, this.buttonLabel = 'Review Cart', super.key});
+  const BottomCartDock({required this.onReviewCart, required this.buttonLabel, super.key});
 
   final VoidCallback onReviewCart;
   final String buttonLabel;
@@ -18,7 +19,7 @@ class BottomCartDock extends StatelessWidget {
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
         final itemCount = state.totalQuantity;
-        final itemLabel = itemCount == 1 ? '1 item' : '$itemCount items';
+        final itemLabel = context.strings.register.itemCount(itemCount);
 
         return PosDockedFooter(
           key: const ValueKey<String>('pos-bottom-cart-dock'),

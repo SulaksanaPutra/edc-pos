@@ -62,3 +62,27 @@ This glossary defines the canonical domain, accounting, hardware, and resilience
 - **Structured Reason Code**: Mandatory auditable enum (`DEFECTIVE_PRODUCT`, `CUSTOMER_CANCELLATION`, `DUPLICATE_CHARGE`, `FRAUD_DISPUTE`, `EOD_VARIANCE_APPROVED`, `BOOT_RECOVERY_DEFERRED`) required alongside Supervisor PIN on every privileged mutation.
 - **Supervisor Override QR**: A one-time signed emergency unlock payload scanned on Screen `01D` to clear a terminal `Hard Lockdown` after 8 consecutive failed PIN attempts.
 - **WAL-Before-I/O**: Non-negotiable durability invariant requiring every `Order` and `PaymentLeg(INITIATED)` to commit to SQLCipher WAL (`PRAGMA journal_mode = WAL`, `PRAGMA synchronous = FULL`) *before* any external EDC or network call is dispatched.
+
+---
+
+## App Language Terms (English and Indonesian)
+
+The app starts in English. Staff can set the terminal to Indonesian. A guest's choice ends with their session.
+
+Write Indonesian the way local cashiers and shoppers speak. Keep the English term when it is the everyday word, and keep it when unsure. Use each term the same way on every screen and receipt. Identical English and Indonesian text is not a missing translation.
+
+**Kept in English:** Checkout, Scan, Barcode, Voucher, Item, Refund, Void, Shift, Supervisor, Printer, Online, Offline, Split Payment, PIN, SKU, QRIS, EDC, Virtual Account, Subtotal, Total.
+
+| English | Indonesian in the app |
+|---|---|
+| Pay / Payment | Bayar / Pembayaran |
+| Cash | Tunai |
+| Change | Kembalian |
+| Receipt | Struk |
+| Tax | Pajak |
+| Cancel | Batal |
+| Try again | Coba lagi |
+| Search | Cari |
+| Cashier | Kasir |
+| Held Orders | Order Hold |
+| Card terminal | Terminal kartu |

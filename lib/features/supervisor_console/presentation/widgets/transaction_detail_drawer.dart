@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/payment_method_labels.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/copy/strings/supervisor_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/transaction_status_labels.dart';
 
 class TransactionDetailDrawer extends StatelessWidget {
   const TransactionDetailDrawer({
     required this.orderId,
-    required this.statusLabel,
+    required this.status,
     required this.operatorId,
-    required this.timestampLabel,
-    required this.railLabel,
+    required this.paymentMethod,
     required this.maskedPan,
     required this.rrn,
     required this.authCode,
@@ -24,18 +29,19 @@ class TransactionDetailDrawer extends StatelessWidget {
     required this.batchOpen,
     required this.ledgerLines,
     required this.onTriggerReversal,
+    this.timestampLabel,
     this.operatorName,
     this.isEmbeddedInDrawer = false,
     super.key,
   });
 
   final String orderId;
-  final String statusLabel;
+  final TransactionStatus status;
   final String operatorId;
   final String? operatorName;
   final bool isEmbeddedInDrawer;
-  final String timestampLabel;
-  final String railLabel;
+  final String? timestampLabel;
+  final PaymentMethodKind paymentMethod;
   final String maskedPan;
   final String rrn;
   final String authCode;
@@ -47,14 +53,14 @@ class TransactionDetailDrawer extends StatelessWidget {
   final List<CoaLedgerLine> ledgerLines;
   final VoidCallback onTriggerReversal;
 
-  String get _displayOperator {
+  String _displayOperator(SupervisorStrings strings) {
     final explicitName = operatorName?.trim();
     if (explicitName != null && explicitName.isNotEmpty) {
       return explicitName;
     }
     final trimmedId = operatorId.trim();
     if (trimmedId.isEmpty) {
-      return 'Unknown Operator';
+      return strings.unknownOperator;
     }
     if (trimmedId.startsWith('op-')) {
       return trimmedId
@@ -70,14 +76,11 @@ class TransactionDetailDrawer extends StatelessWidget {
   }
 
   StatusTone get _statusTone {
-    final normalized = statusLabel.toLowerCase();
-    if (normalized == 'settled') {
-      return StatusTone.ready;
-    }
-    if (normalized.contains('refund') || normalized == 'unsettled') {
-      return StatusTone.warning;
-    }
-    return StatusTone.neutral;
+    return switch (status) {
+      TransactionStatus.settled => StatusTone.ready,
+      TransactionStatus.partiallyRefunded || TransactionStatus.unsettled => StatusTone.warning,
+      TransactionStatus.voided => StatusTone.neutral,
+    };
   }
 
   bool _hasValue(String value) {
@@ -87,31 +90,33 @@ class TransactionDetailDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.supervisor;
+    final displayTime = timestampLabel ?? strings.justNow;
     final totalDebit = ledgerLines.fold<int>(0, (sum, line) => sum + line.debitMinor);
     final totalCredit = ledgerLines.fold<int>(0, (sum, line) => sum + line.creditMinor);
     final balanced = totalDebit == totalCredit;
     final hasRefundActivity = refundedMinor > 0;
 
     final detailRows = <(String, String, bool)>[
-      if (_hasValue(_displayOperator)) ('Cashier', _displayOperator, false),
-      if (_hasValue(timestampLabel)) ('Time', timestampLabel, true),
-      if (_hasValue(railLabel)) ('Method', railLabel, false),
-      if (_hasValue(maskedPan)) ('Card', maskedPan, true),
-      if (_hasValue(rrn)) ('Reference', rrn, true),
-      if (_hasValue(authCode)) ('Auth Code', authCode, true),
-      if (_hasValue(tid)) ('Terminal', tid, true),
+      if (_hasValue(_displayOperator(strings))) (strings.cashier, _displayOperator(strings), false),
+      if (_hasValue(displayTime)) (strings.time, displayTime, true),
+      (strings.method, context.strings.common.paymentMethod(paymentMethod), false),
+      if (_hasValue(maskedPan)) (strings.card, maskedPan, true),
+      if (_hasValue(rrn)) (strings.reference, rrn, true),
+      if (_hasValue(authCode)) (strings.authCode, authCode, true),
+      if (_hasValue(tid)) (context.strings.common.terminalLabel, tid, true),
     ];
 
     final summaryHeader = Row(
       children: <Widget>[
         Expanded(
           child: Text(
-            'Order $orderId',
+            context.strings.common.order(orderId),
             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
           ),
         ),
         const SizedBox(width: Spacing.sm),
-        PosStatusPill(label: statusLabel, tone: _statusTone, showDot: false),
+        PosStatusPill(label: strings.transactionStatus(status), tone: _statusTone, showDot: false),
       ],
     );
 
@@ -131,7 +136,7 @@ class TransactionDetailDrawer extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: _RefundMetric(
-                    label: 'Refunded',
+                    label: strings.refunded,
                     amountMinor: refundedMinor,
                     foregroundColor: PosColors.onWarningContainer,
                   ),
@@ -139,7 +144,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                 const SizedBox(width: Spacing.md),
                 Expanded(
                   child: _RefundMetric(
-                    label: 'Available',
+                    label: strings.available,
                     amountMinor: availableMinor,
                     foregroundColor: PosColors.onWarningContainer,
                     alignEnd: true,
@@ -160,7 +165,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
                   Text(
-                    'Amount',
+                    context.strings.common.amount,
                     style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                   ),
                   const SizedBox(width: Spacing.md),
@@ -191,7 +196,7 @@ class TransactionDetailDrawer extends StatelessWidget {
             shape: const Border(),
             collapsedShape: const Border(),
             title: Text(
-              balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',
+              balanced ? strings.ledgerBalanced : strings.ledgerUnbalanced,
               style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
             ),
             children: <Widget>[
@@ -220,7 +225,7 @@ class TransactionDetailDrawer extends StatelessWidget {
         const SizedBox(height: Spacing.lg),
         PosPrimaryButton(
           key: const ValueKey<String>('drawer-reversal-cta'),
-          label: batchOpen ? 'Void Transaction' : 'Issue Refund',
+          label: batchOpen ? strings.voidTransaction : strings.issueRefund,
           onPressed: availableMinor > 0 ? onTriggerReversal : null,
         ),
       ],

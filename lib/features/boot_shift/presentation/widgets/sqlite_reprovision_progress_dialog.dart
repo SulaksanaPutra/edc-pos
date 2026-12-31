@@ -2,26 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/copy/sync_stage_labels.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 class SqliteReprovisionProgressDialog extends StatelessWidget {
-  const SqliteReprovisionProgressDialog({
-    required this.progressStream,
-    this.title = 'Reprovisioning SQLite Database',
-    super.key,
-  });
+  const SqliteReprovisionProgressDialog({required this.progressStream, this.title, super.key});
 
   final Stream<SyncProgressSnapshot> progressStream;
-  final String title;
+  final String? title;
 
   static Future<SyncResult> runWithProgress({
     required BuildContext context,
     required MasterDataSyncPort masterDataSync,
     required Future<SyncResult> Function() action,
-    String title = 'Reprovisioning SQLite Database',
+    String? title,
   }) async {
     final navigator = Navigator.of(context, rootNavigator: true);
     unawaited(
@@ -47,7 +45,7 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     const initialSnapshot = SyncProgressSnapshot(
       stage: SyncStage.fetchingTerminalConfig,
-      message: 'Fetching fresh master data from BFF API...',
+      message: '',
       completedSteps: 1,
       totalSteps: 5,
     );
@@ -80,7 +78,7 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
                   const SizedBox(width: Spacing.md),
                   Expanded(
                     child: Text(
-                      title,
+                      title ?? context.strings.bootShift.resettingData,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     ),
                   ),
@@ -96,31 +94,35 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
               ),
               const SizedBox(height: Spacing.md),
               Text(
-                snapshot.message,
+                context.strings.bootShift.syncStage(
+                  snapshot.stage,
+                  items: snapshot.catalogItemCount,
+                  operators: snapshot.operatorCount,
+                ),
                 key: const ValueKey<String>('reprovision-status-message'),
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
               ),
               const SizedBox(height: Spacing.lg),
               _ReprovisionStepRow(
-                label: 'Fetch Terminal Configuration',
+                label: context.strings.bootShift.stepSettings,
                 isDone: snapshot.completedSteps >= 3,
                 isActive: snapshot.stage == SyncStage.fetchingTerminalConfig,
               ),
               const SizedBox(height: Spacing.xs),
               _ReprovisionStepRow(
-                label: 'Fetch Active Operators',
+                label: context.strings.bootShift.stepOperators,
                 isDone: snapshot.completedSteps >= 4,
                 isActive: snapshot.stage == SyncStage.fetchingOperators,
               ),
               const SizedBox(height: Spacing.xs),
               _ReprovisionStepRow(
-                label: 'Fetch Product Catalog',
+                label: context.strings.bootShift.stepCatalog,
                 isDone: snapshot.completedSteps >= 5,
                 isActive: snapshot.stage == SyncStage.fetchingCatalog,
               ),
               const SizedBox(height: Spacing.xs),
               _ReprovisionStepRow(
-                label: 'Wipe & Repopulate SQLite Tables',
+                label: context.strings.bootShift.stepSave,
                 isDone: snapshot.stage == SyncStage.completed,
                 isActive: snapshot.stage == SyncStage.provisioningSqlite,
               ),

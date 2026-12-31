@@ -10,6 +10,7 @@ import 'package:pos/domain/entities/coupon_scan_session.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
@@ -108,7 +109,9 @@ final class _FakeQrCouponPort implements CouponPort {
         ),
       );
     }
-    return const Err<AppliedCoupon>(ResultError(message: 'Coupon code not found.'));
+    return Err<AppliedCoupon>(
+      ResultError(code: NoticeCode.couponNotFound.wireCode, message: 'Coupon code not found.'),
+    );
   }
 
   @override
@@ -251,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey<String>('coupon-redeem-error-banner')), findsOneWidget);
-    expect(find.text('Coupon code not found.'), findsOneWidget);
+    expect(find.text('Coupon code not found. Please check and try again.'), findsOneWidget);
     expect(find.byType(CouponRedeemModal), findsOneWidget);
   });
 }

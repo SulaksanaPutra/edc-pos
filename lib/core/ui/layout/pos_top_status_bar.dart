@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/common_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 
@@ -21,7 +24,7 @@ class PosTopStatusBar extends StatelessWidget {
     required this.branchCode,
     required this.terminalId,
     super.key,
-    this.systemStatusLabel = 'System Ready',
+    this.systemStatusLabel,
     this.systemStatusTone = StatusTone.neutral,
     this.onSystemStatusTap,
     this.edcStatusLabel = 'EDC',
@@ -30,6 +33,7 @@ class PosTopStatusBar extends StatelessWidget {
     this.printerStatusLabel = 'Printer',
     this.printerStatusTone = StatusTone.neutral,
     this.onPrinterStatusTap,
+    this.onLanguageTap,
   }) : variant = TopStatusBarVariant.preShift,
        registerLabel = '',
        cashierShortName = '',
@@ -62,7 +66,7 @@ class PosTopStatusBar extends StatelessWidget {
     this.exceptionCount = 0,
     this.isOffline = false,
     this.offlineQueuedCount = 0,
-    this.systemStatusLabel = 'System Ready',
+    this.systemStatusLabel,
     this.systemStatusTone = StatusTone.neutral,
     this.edcStatusLabel = 'EDC',
     this.edcStatusTone = StatusTone.neutral,
@@ -75,6 +79,7 @@ class PosTopStatusBar extends StatelessWidget {
     this.onSystemStatusTap,
     this.onEdcStatusTap,
     this.onPrinterStatusTap,
+    this.onLanguageTap,
   }) : variant = TopStatusBarVariant.activeRegister,
        branchCode = '',
        terminalId = '',
@@ -128,7 +133,8 @@ class PosTopStatusBar extends StatelessWidget {
        onEdcStatusTap = null,
        onPrinterStatusTap = null,
        onBackToRegister = null,
-       onTabChanged = null;
+       onTabChanged = null,
+       onLanguageTap = null;
 
   const PosTopStatusBar.receiptPostAuth({
     required this.terminalId,
@@ -166,7 +172,8 @@ class PosTopStatusBar extends StatelessWidget {
        onPrinterStatusTap = null,
        onBack = null,
        onBackToRegister = null,
-       onTabChanged = null;
+       onTabChanged = null,
+       onLanguageTap = null;
 
   const PosTopStatusBar.supervisorConsole({
     required this.title,
@@ -204,7 +211,8 @@ class PosTopStatusBar extends StatelessWidget {
        onSystemStatusTap = null,
        onEdcStatusTap = null,
        onPrinterStatusTap = null,
-       onBack = null;
+       onBack = null,
+       onLanguageTap = null;
 
   const PosTopStatusBar.chaosStagingGuard({
     required this.onBackToRegister,
@@ -242,7 +250,8 @@ class PosTopStatusBar extends StatelessWidget {
        onEdcStatusTap = null,
        onPrinterStatusTap = null,
        onBack = null,
-       onTabChanged = null;
+       onTabChanged = null,
+       onLanguageTap = null;
 
   final TopStatusBarVariant variant;
   final String storeName;
@@ -253,7 +262,7 @@ class PosTopStatusBar extends StatelessWidget {
   final int exceptionCount;
   final bool isOffline;
   final int offlineQueuedCount;
-  final String systemStatusLabel;
+  final String? systemStatusLabel;
   final StatusTone systemStatusTone;
   final String edcStatusLabel;
   final StatusTone edcStatusTone;
@@ -280,9 +289,11 @@ class PosTopStatusBar extends StatelessWidget {
   final VoidCallback? onBack;
   final VoidCallback? onBackToRegister;
   final ValueChanged<String>? onTabChanged;
+  final VoidCallback? onLanguageTap;
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.common;
     final isChaos = variant == TopStatusBarVariant.chaosStagingGuard;
     final background = isChaos ? PosColors.warningContainer : PosColors.surfaceContainer;
     final borderColor = isChaos ? PosColors.warning : PosColors.outlineVariant;
@@ -293,12 +304,21 @@ class PosTopStatusBar extends StatelessWidget {
         final horizontalPadding = isCompact ? Spacing.pageMarginMobile : Spacing.pageMargin;
 
         final content = switch (variant) {
-          TopStatusBarVariant.preShift => _buildPreShift(isCompact: isCompact),
-          TopStatusBarVariant.activeRegister => _buildActiveRegister(isCompact: isCompact),
-          TopStatusBarVariant.paymentExecution => _buildPaymentExecution(),
-          TopStatusBarVariant.receiptPostAuth => _buildReceiptPostAuth(isCompact: isCompact),
-          TopStatusBarVariant.supervisorConsole => _buildSupervisorConsole(isCompact: isCompact),
-          TopStatusBarVariant.chaosStagingGuard => _buildChaosStagingGuard(isCompact: isCompact),
+          TopStatusBarVariant.preShift => _buildPreShift(strings, isCompact: isCompact),
+          TopStatusBarVariant.activeRegister => _buildActiveRegister(strings, isCompact: isCompact),
+          TopStatusBarVariant.paymentExecution => _buildPaymentExecution(strings),
+          TopStatusBarVariant.receiptPostAuth => _buildReceiptPostAuth(
+            strings,
+            isCompact: isCompact,
+          ),
+          TopStatusBarVariant.supervisorConsole => _buildSupervisorConsole(
+            strings,
+            isCompact: isCompact,
+          ),
+          TopStatusBarVariant.chaosStagingGuard => _buildChaosStagingGuard(
+            strings,
+            isCompact: isCompact,
+          ),
         };
 
         return DecoratedBox(
@@ -318,7 +338,7 @@ class PosTopStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _buildPreShift({required bool isCompact}) {
+  Widget _buildPreShift(CommonStrings strings, {required bool isCompact}) {
     final identity = Semantics(
       label: storeName,
       container: true,
@@ -334,7 +354,7 @@ class PosTopStatusBar extends StatelessWidget {
     final mergedTone = _highestHealthAlertTone() ?? systemStatusTone;
     final mergedTap = onSystemStatusTap ?? onEdcStatusTap ?? onPrinterStatusTap;
     final statusPill = PosStatusPill(
-      label: systemStatusLabel,
+      label: systemStatusLabel ?? strings.systemReady,
       tone: mergedTone,
       showDot: false,
       showChevron: mergedTap != null,
@@ -345,11 +365,28 @@ class PosTopStatusBar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        Flexible(child: identity),
+        Expanded(child: identity),
         const SizedBox(width: Spacing.md),
         statusPill,
+        ..._languageAction(strings),
       ],
     );
+  }
+
+  List<Widget> _languageAction(CommonStrings strings) {
+    if (onLanguageTap == null) {
+      return const <Widget>[];
+    }
+    return <Widget>[
+      const SizedBox(width: Spacing.xs),
+      PosIconButton(
+        key: const ValueKey<String>('change-language-button'),
+        icon: LucideIcons.languages,
+        color: PosColors.onSurfaceVariant,
+        tooltip: strings.changeLanguage,
+        onPressed: onLanguageTap,
+      ),
+    ];
   }
 
   StatusTone? _highestHealthAlertTone() {
@@ -363,14 +400,13 @@ class PosTopStatusBar extends StatelessWidget {
     return null;
   }
 
-  Widget _buildActiveRegister({required bool isCompact}) {
+  Widget _buildActiveRegister(CommonStrings strings, {required bool isCompact}) {
     final healthAlertTone = _highestHealthAlertTone();
+    final cashierLine = strings.cashierLine(registerLabel, cashierShortName);
     final sessionLabel = switch (healthAlertTone) {
-      StatusTone.critical =>
-        '$storeName · $registerLabel · Cashier: $cashierShortName · System fault',
-      StatusTone.warning =>
-        '$storeName · $registerLabel · Cashier: $cashierShortName · System alert',
-      _ => '$storeName · $registerLabel · Cashier: $cashierShortName',
+      StatusTone.critical => '$storeName · $cashierLine · ${strings.systemFault}',
+      StatusTone.warning => '$storeName · $cashierLine · ${strings.systemAlert}',
+      _ => '$storeName · $cashierLine',
     };
     final tapSession = onSessionTap;
     final tapTitle = onTitleTap;
@@ -417,7 +453,7 @@ class PosTopStatusBar extends StatelessWidget {
           ],
         ),
         Text(
-          '$registerLabel · Cashier: $cashierShortName',
+          cashierLine,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: PosTypography.labelSm.copyWith(
@@ -490,13 +526,13 @@ class PosTopStatusBar extends StatelessWidget {
     final statusEntries = <_StatusMenuEntry>[
       if (exceptionCount > 0)
         _StatusMenuEntry(
-          label: exceptionCount == 1 ? '1 Exception' : '$exceptionCount Exceptions',
+          label: strings.exceptions(exceptionCount),
           tone: StatusTone.warning,
           onTap: onExceptionTap,
         ),
       if (isOffline || offlineQueuedCount > 0)
         _StatusMenuEntry(
-          label: 'Offline · $offlineQueuedCount Queued',
+          label: strings.offlineQueued(offlineQueuedCount),
           tone: StatusTone.neutral,
           onTap: onOfflineQueueTap,
         ),
@@ -510,6 +546,7 @@ class PosTopStatusBar extends StatelessWidget {
             const SizedBox(width: Spacing.sm),
             _StatusDropdownButton(entries: statusEntries),
           ],
+          ..._languageAction(strings),
         ],
       );
     }
@@ -534,26 +571,35 @@ class PosTopStatusBar extends StatelessWidget {
       children: statusPills,
     );
 
+    final hasActions = statusPills.isNotEmpty || onLanguageTap != null;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Flexible(child: identityTrigger),
-        if (statusPills.isNotEmpty) ...<Widget>[
+        if (hasActions) ...<Widget>[
           const SizedBox(width: Spacing.md),
-          Flexible(child: wrappedPills),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (statusPills.isNotEmpty) Flexible(child: wrappedPills),
+                ..._languageAction(strings),
+              ],
+            ),
+          ),
         ],
       ],
     );
   }
 
-  Widget _buildPaymentExecution() {
+  Widget _buildPaymentExecution(CommonStrings strings) {
     final backEnabled = !isBackLocked && onBack != null;
 
     return Row(
       children: <Widget>[
         _HeaderBackButton(
-          label: 'Back',
-          semanticLabel: backEnabled ? 'Back' : 'Back locked during payment',
+          label: strings.back,
+          semanticLabel: backEnabled ? strings.back : strings.backLocked,
           isLocked: isBackLocked,
           onPressed: backEnabled ? onBack : null,
         ),
@@ -569,17 +615,17 @@ class PosTopStatusBar extends StatelessWidget {
         ),
         const SizedBox(width: Spacing.sm),
         PosCountBadge(
-          label: 'Step $currentStep of $totalSteps',
+          label: strings.stepOf(currentStep, totalSteps),
           tone: CountBadgeTone.neutral,
-          semanticLabel: 'Step $currentStep of $totalSteps',
+          semanticLabel: strings.stepOf(currentStep, totalSteps),
         ),
       ],
     );
   }
 
-  Widget _buildReceiptPostAuth({required bool isCompact}) {
+  Widget _buildReceiptPostAuth(CommonStrings strings, {required bool isCompact}) {
     final identity = Text(
-      'Terminal $terminalId · Cashier: $cashierShortName',
+      strings.terminalCashierLine(terminalId, cashierShortName),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
@@ -587,14 +633,14 @@ class PosTopStatusBar extends StatelessWidget {
 
     final connectivityPill = isOffline || offlineQueuedCount > 0
         ? PosStatusPill(
-            label: 'Offline · $offlineQueuedCount Queued',
+            label: strings.offlineQueued(offlineQueuedCount),
             tone: StatusTone.offline,
             isLive: true,
             showChevron: onOfflineQueueTap != null,
             onTap: onOfflineQueueTap,
           )
         : PosStatusPill(
-            label: 'Online',
+            label: strings.online,
             tone: StatusTone.ready,
             isLive: true,
             showChevron: onOfflineQueueTap != null,
@@ -622,8 +668,8 @@ class PosTopStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _buildSupervisorConsole({required bool isCompact}) {
-    final batchLabel = isBatchOpen ? 'Batch #$batchNumber · Open' : 'Batch #$batchNumber · Settled';
+  Widget _buildSupervisorConsole(CommonStrings strings, {required bool isCompact}) {
+    final batchLabel = strings.batchLabel(batchNumber, isOpen: isBatchOpen);
     final batchMeta = Row(
       key: const ValueKey<String>('supervisor-batch-pill'),
       mainAxisSize: MainAxisSize.min,
@@ -646,8 +692,8 @@ class PosTopStatusBar extends StatelessWidget {
 
     final backButton = _HeaderBackButton(
       key: const ValueKey<String>('supervisor-back-register-btn'),
-      label: 'Register',
-      semanticLabel: 'Back to Register',
+      label: strings.register,
+      semanticLabel: strings.backToRegister,
       onPressed: onBackToRegister,
     );
 
@@ -658,7 +704,7 @@ class PosTopStatusBar extends StatelessWidget {
             options: tabs,
             selectedValue: selectedTabValue,
             onChanged: tabChanged,
-            semanticLabel: '$title navigation tabs',
+            semanticLabel: strings.navigationTabs(title),
           );
 
     if (isCompact) {
@@ -691,10 +737,10 @@ class PosTopStatusBar extends StatelessWidget {
     );
   }
 
-  Widget _buildChaosStagingGuard({required bool isCompact}) {
+  Widget _buildChaosStagingGuard(CommonStrings strings, {required bool isCompact}) {
     final backButton = _HeaderBackButton(
-      label: 'Register',
-      semanticLabel: 'Back to Register',
+      label: strings.register,
+      semanticLabel: strings.backToRegister,
       foregroundColor: PosColors.onWarningContainer,
       onPressed: onBackToRegister,
     );
@@ -845,11 +891,12 @@ class _StatusDropdownButton extends StatelessWidget {
         highest.tone == StatusTone.critical ||
         highest.tone == StatusTone.warning ||
         highest.tone == StatusTone.offline;
-    final triggerLabel = entries.length == 1 || isAlert ? highest.label : 'Status';
+    final strings = context.strings.common;
+    final triggerLabel = entries.length == 1 || isAlert ? highest.label : strings.status;
     final (background, border, foreground) = _colorsForTone(highest.tone);
     final semanticLabel = entries.length == 1
-        ? '${highest.label}, open status menu'
-        : '$triggerLabel, ${entries.length} status items, open status menu';
+        ? strings.openStatusMenu(highest.label)
+        : strings.openStatusMenuCount(triggerLabel, entries.length);
 
     return Semantics(
       label: semanticLabel,

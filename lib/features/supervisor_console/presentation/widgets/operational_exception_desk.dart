@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/copy/strings/supervisor_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -18,19 +20,24 @@ class OperationalExceptionDesk extends StatelessWidget {
   final List<ExceptionDeskItem> items;
   final ValueChanged<ExceptionDeskItem> onRequestSupervisorAction;
 
-  String _displayTitle(String rawType) {
+  String _displayTitle(SupervisorStrings strings, String rawType) {
     final normalized = rawType.toLowerCase().replaceAll('_', '');
     if (normalized == 'lateqris' || normalized == 'latewebhookcapture') {
-      return 'Late QRIS Capture';
+      return strings.lateQris;
     }
-    if (normalized == 'stuckcompensation') {
-      return 'Pending Split Reversal';
+    if (normalized == 'stuckcompensation' || normalized == 'pendingautoreversal') {
+      return strings.pendingSplitReversal;
     }
-    if (normalized == 'offlinedeclined' || normalized == 'offlinecapturedeclined') {
-      return 'Offline Capture Declined';
+    if (normalized == 'offlinedeclined' ||
+        normalized == 'offlinecapturedeclined' ||
+        normalized == 'declinedofflinereplay') {
+      return strings.offlineDeclined;
+    }
+    if (normalized == 'eodmismatch') {
+      return strings.dayTotalsMismatch;
     }
     if (normalized == 'unresolvedtimeout') {
-      return 'Unresolved Timeout';
+      return strings.unresolvedTimeout;
     }
     return rawType
         .replaceAll('_', ' ')
@@ -40,20 +47,28 @@ class OperationalExceptionDesk extends StatelessWidget {
         .join(' ');
   }
 
-  String _displaySummary(String rawSummary) {
+  String _displaySummary(SupervisorStrings strings, String rawSummary) {
     return rawSummary
         .replaceAll(
           RegExp('Split Leg 2 declined; Leg 1 reversal awaiting ack', caseSensitive: false),
-          'Second payment declined; refund of first payment pending confirmation',
+          strings.splitDeclinedSummary,
         )
-        .replaceAll(RegExp(r'\bwebhook\b', caseSensitive: false), 'payment notice')
-        .replaceAll(RegExp('post-expiry', caseSensitive: false), 'after expiry')
-        .replaceAll(RegExp('awaiting ack', caseSensitive: false), 'pending confirmation')
-        .replaceAll(RegExp(r'\bLeg 1\b', caseSensitive: false), 'first payment')
-        .replaceAll(RegExp(r'\bLeg 2\b', caseSensitive: false), 'second payment');
+        .replaceAll(RegExp(r'\bwebhook\b', caseSensitive: false), strings.summaryPaymentNotice)
+        .replaceAll(RegExp('post-expiry', caseSensitive: false), strings.summaryAfterExpiry)
+        .replaceAll(
+          RegExp('awaiting ack', caseSensitive: false),
+          strings.summaryPendingConfirmation,
+        )
+        .replaceAll(RegExp(r'\bLeg 1\b', caseSensitive: false), strings.summaryFirstPayment)
+        .replaceAll(RegExp(r'\bLeg 2\b', caseSensitive: false), strings.summarySecondPayment);
   }
 
-  Widget _buildExceptionCard(ExceptionDeskItem item, {required bool stretchActionToBottom}) {
+  Widget _buildExceptionCard(
+    BuildContext context,
+    ExceptionDeskItem item, {
+    required bool stretchActionToBottom,
+  }) {
+    final strings = context.strings.supervisor;
     return PosSurfaceCard(
       key: ValueKey<String>('exception-card-${item.exceptionId}'),
       child: Column(
@@ -67,12 +82,12 @@ class OperationalExceptionDesk extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      _displayTitle(item.exceptionType),
+                      _displayTitle(strings, item.exceptionType),
                       style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     ),
                     const SizedBox(height: Spacing.xxs),
                     Text(
-                      'Order ${item.orderId}',
+                      context.strings.common.order(item.orderId),
                       style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
                     ),
                   ],
@@ -87,22 +102,22 @@ class OperationalExceptionDesk extends StatelessWidget {
           ),
           const SizedBox(height: Spacing.sm),
           Text(
-            _displaySummary(item.summary),
+            _displaySummary(strings, item.summary),
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
           if (item.exceptionType == 'lateQris' && item.targetOrderAlreadyPaid) ...<Widget>[
             const SizedBox(height: Spacing.md),
-            const PosCalloutBanner(
+            PosCalloutBanner(
               tone: CalloutTone.warning,
-              title: 'Double-Payment Guard Active',
-              message: 'Order is already paid. Use Auto-Refund with Supervisor PIN.',
+              title: strings.doublePaymentGuard,
+              message: strings.doublePaymentMessage,
             ),
           ],
           if (stretchActionToBottom) const Spacer(),
           const SizedBox(height: Spacing.lg),
           PosPrimaryButton(
             key: ValueKey<String>('exception-cta-${item.exceptionId}'),
-            label: item.primaryActionLabel,
+            label: item.primaryActionLabel(strings),
             onPressed: () => onRequestSupervisorAction(item),
           ),
         ],
@@ -120,10 +135,10 @@ class OperationalExceptionDesk extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (items.isEmpty) {
-                return const PosCalloutBanner(
+                return PosCalloutBanner(
                   tone: CalloutTone.success,
-                  title: 'All Exceptions Resolved',
-                  message: 'No open anomalies remain for this shift.',
+                  title: context.strings.supervisor.allResolved,
+                  message: context.strings.supervisor.allResolvedMessage,
                 );
               }
 
@@ -141,12 +156,14 @@ class OperationalExceptionDesk extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Expanded(child: _buildExceptionCard(first, stretchActionToBottom: true)),
+                          Expanded(
+                            child: _buildExceptionCard(context, first, stretchActionToBottom: true),
+                          ),
                           const SizedBox(width: Spacing.md),
                           Expanded(
                             child: second == null
                                 ? const SizedBox.shrink()
-                                : _buildExceptionCard(second, stretchActionToBottom: true),
+                                : _buildExceptionCard(context, second, stretchActionToBottom: true),
                           ),
                         ],
                       ),
@@ -161,7 +178,7 @@ class OperationalExceptionDesk extends StatelessWidget {
                 children: <Widget>[
                   for (var i = 0; i < items.length; i++) ...<Widget>[
                     if (i > 0) const SizedBox(height: Spacing.md),
-                    _buildExceptionCard(items[i], stretchActionToBottom: false),
+                    _buildExceptionCard(context, items[i], stretchActionToBottom: false),
                   ],
                 ],
               );

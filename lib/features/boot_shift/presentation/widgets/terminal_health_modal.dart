@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/boot_shift_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
@@ -60,11 +62,12 @@ class TerminalHealthModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings.bootShift;
     final isBusy = integrity.isChecking || peripherals.isPinging;
     final handleDone = onDone ?? () => Navigator.of(context).maybePop();
 
     return PosModalSheet(
-      title: 'Terminal Health',
+      title: strings.terminalHealth,
       maxWidth: targetDialogWidth,
       onClose: handleDone,
       footer: TerminalHealthModalFooter(
@@ -77,56 +80,60 @@ class TerminalHealthModal extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           PosSettingsGroup(
-            header: 'Core Integrity Checks',
+            header: strings.coreChecks,
             useSubtleSurface: true,
             children: <Widget>[
               _buildIntegrityRow(
-                label: 'Device Integrity',
+                strings: strings,
+                label: strings.deviceIntegrity,
                 status: integrity.isChecking
                     ? IntegrityCheckStatus.checking
                     : integrity.deviceIntegrity,
-                verifiedText: 'Verified',
-                warningText: 'Attention Required',
-                failedText: 'Security Violation',
+                verifiedText: strings.verified,
+                warningText: strings.attentionRequired,
+                failedText: strings.securityViolation,
               ),
               _buildIntegrityRow(
-                label: 'Hardware & SIM Binding',
+                strings: strings,
+                label: strings.simBinding,
                 status: integrity.isChecking
                     ? IntegrityCheckStatus.checking
                     : integrity.hardwareSimBinding,
-                verifiedText: 'Matched',
-                warningText: 'Re-verify Binding',
-                failedText: 'Mismatch',
+                verifiedText: strings.matched,
+                warningText: strings.reverify,
+                failedText: strings.mismatch,
               ),
               _buildIntegrityRow(
-                label: 'Server Clock Sync',
+                strings: strings,
+                label: strings.clockSync,
                 status: integrity.clockSyncStatus,
-                verifiedText: integrity.clockSyncLabel,
-                warningText: integrity.clockSyncLabel,
-                failedText: integrity.clockSyncLabel,
+                verifiedText: integrity.clockSyncLabel(strings),
+                warningText: integrity.clockSyncLabel(strings),
+                failedText: integrity.clockSyncLabel(strings),
               ),
               _buildIntegrityRow(
-                label: 'Transaction Journal (WAL)',
+                strings: strings,
+                label: strings.transactionJournal,
                 status: integrity.walStatus,
-                verifiedText: integrity.walLabel,
-                warningText: integrity.walLabel,
-                failedText: integrity.walLabel,
+                verifiedText: integrity.walLabel(strings),
+                warningText: integrity.walLabel(strings),
+                failedText: integrity.walLabel(strings),
               ),
             ],
           ),
           const SizedBox(height: Spacing.lg),
           PosSettingsGroup(
-            header: 'Hardware Peripherals',
+            header: strings.peripherals,
             useSubtleSurface: true,
             children: <Widget>[
               _buildPeripheralRow(
-                label: 'EDC Terminal',
-                value: peripherals.edcDisplayLabel,
+                label: strings.edcTerminal,
+                value: peripherals.edcDisplayLabel(strings),
                 toneColor: _edcToneColor(peripherals),
               ),
               _buildPeripheralRow(
-                label: 'Receipt Printer',
-                value: peripherals.printerDisplayLabel,
+                label: strings.receiptPrinter,
+                value: peripherals.printerDisplayLabel(strings, context.strings.receipt),
                 toneColor: _printerToneColor(peripherals),
               ),
             ],
@@ -137,7 +144,7 @@ class TerminalHealthModal extends StatelessWidget {
           ],
           const SizedBox(height: Spacing.md),
           Text(
-            integrity.attestationTtlLabel,
+            integrity.attestationTtlLabel(strings),
             textAlign: TextAlign.center,
             style: PosTypography.labelSm.copyWith(
               fontWeight: FontWeight.w400,
@@ -150,6 +157,7 @@ class TerminalHealthModal extends StatelessWidget {
   }
 
   Widget _buildIntegrityRow({
+    required BootShiftStrings strings,
     required String label,
     required IntegrityCheckStatus status,
     required String verifiedText,
@@ -160,7 +168,7 @@ class TerminalHealthModal extends StatelessWidget {
       IntegrityCheckStatus.verified => verifiedText,
       IntegrityCheckStatus.warning => warningText,
       IntegrityCheckStatus.failed => failedText,
-      IntegrityCheckStatus.checking => 'Checking...',
+      IntegrityCheckStatus.checking => strings.checking,
     };
     final toneColor = switch (status) {
       IntegrityCheckStatus.verified => PosColors.onSuccessContainer,

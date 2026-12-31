@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -9,6 +10,7 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
@@ -106,7 +108,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
       ],
       child: PosModalSheet(
         maxWidth: 500,
-        title: 'Apply Coupon',
+        title: context.strings.register.applyCoupon,
         onClose: widget.onClose,
         child: BlocBuilder<CouponRedeemBloc, CouponRedeemState>(
           builder: (context, redeemState) {
@@ -163,7 +165,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                             ),
                             const SizedBox(height: Spacing.sm),
                             Text(
-                              'Scan with your phone to apply a coupon',
+                              context.strings.register.couponScanHint,
                               style: PosTypography.bodyMd.copyWith(
                                 color: PosColors.onSurfaceVariant,
                               ),
@@ -174,12 +176,12 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                       ),
                       const SizedBox(height: Spacing.md),
                     ],
-                    if (cartState.couponErrorMessage case final String message) ...<Widget>[
+                    if (cartState.couponErrorMessage case final Notice notice) ...<Widget>[
                       PosCalloutBanner(
                         key: const ValueKey<String>('coupon-redeem-error-banner'),
                         tone: CalloutTone.warning,
-                        title: 'Coupon Not Applied',
-                        message: message,
+                        title: context.strings.register.couponNotApplied,
+                        message: context.strings.notices.text(notice),
                         isLiveRegion: true,
                       ),
                       const SizedBox(height: Spacing.md),
@@ -191,8 +193,10 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                           child: PosTextField(
                             key: const ValueKey<String>('cart-coupon-input'),
                             controller: _codeController,
-                            labelText: showQrSection ? 'Or enter coupon code' : 'Coupon code',
-                            hintText: 'e.g., MEMBER10',
+                            labelText: showQrSection
+                                ? context.strings.register.orEnterCoupon
+                                : context.strings.register.couponCode,
+                            hintText: context.strings.register.couponHint,
                             isMonospace: true,
                             enabled: !cartState.isApplyingCoupon,
                             textInputAction: TextInputAction.done,
@@ -204,7 +208,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                           width: 112,
                           child: PosPrimaryButton(
                             key: const ValueKey<String>('cart-coupon-apply-btn'),
-                            label: 'Apply',
+                            label: context.strings.common.apply,
                             isLoading: cartState.isApplyingCoupon,
                             enableTapGuard: false,
                             onPressed: cartState.isApplyingCoupon
@@ -221,7 +225,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                           Expanded(
                             child: PosSecondaryButton(
                               key: const ValueKey<String>('coupon-refresh-qr-btn'),
-                              label: 'Refresh QR',
+                              label: context.strings.register.refreshQr,
                               leadingIcon: LucideIcons.refreshCw,
                               onPressed: redeemState.isCreatingSession
                                   ? null
@@ -235,7 +239,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                         Expanded(
                           child: PosSecondaryButton(
                             key: const ValueKey<String>('coupon-close-btn'),
-                            label: 'Cancel',
+                            label: context.strings.common.cancel,
                             onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
                           ),
                         ),

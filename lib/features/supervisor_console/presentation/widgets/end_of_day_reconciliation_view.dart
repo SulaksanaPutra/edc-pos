@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -56,23 +57,38 @@ class EndOfDayReconciliationView extends StatelessWidget {
                   PosResponsiveScaffold.isTabletWidth(constraints.maxWidth) ||
                   constraints.maxWidth >= 600;
               final kpiCards = <Widget>[
-                _SourceSummaryCard(label: 'Register Total', amountMinor: localWalTotalMinor),
-                _SourceSummaryCard(label: 'Card Terminal Total', amountMinor: edcBatchTotalMinor),
-                _SourceSummaryCard(label: 'Bank Settlement Total', amountMinor: acquirerTotalMinor),
+                _SourceSummaryCard(
+                  label: context.strings.supervisor.registerTotal,
+                  amountMinor: localWalTotalMinor,
+                ),
+                _SourceSummaryCard(
+                  label: context.strings.supervisor.cardTerminalTotal,
+                  amountMinor: edcBatchTotalMinor,
+                ),
+                _SourceSummaryCard(
+                  label: context.strings.supervisor.bankTotal,
+                  amountMinor: acquirerTotalMinor,
+                ),
               ];
 
               final matchBanner = PosCalloutBanner(
                 key: const ValueKey<String>('eod-reconciliation-banner'),
                 tone: cleanMatch ? CalloutTone.success : CalloutTone.warning,
-                title: cleanMatch ? 'Totals Match' : 'Totals Do Not Match',
+                title: cleanMatch
+                    ? context.strings.supervisor.totalsMatch
+                    : context.strings.supervisor.totalsMismatch,
                 message: cleanMatch
-                    ? 'Register, card terminal, and bank settlement totals match.'
-                    : 'Missing references: ${missingRrns.isEmpty ? 'None' : missingRrns.join(', ')}. Supervisor approval required.',
+                    ? context.strings.supervisor.totalsMatchMessage
+                    : context.strings.supervisor.missingReferences(
+                        missingRrns.isEmpty
+                            ? context.strings.supervisor.none
+                            : missingRrns.join(', '),
+                      ),
               );
 
               final settleButton = PosPrimaryButton(
                 key: const ValueKey<String>('eod-settle-batch-btn'),
-                label: 'Close Batch #$batchNumber & End Shift',
+                label: context.strings.supervisor.closeBatch(batchNumber),
                 isExpanded: !isTablet,
                 onPressed: canSettleBatch ? onSettleBatch : null,
               );
@@ -83,13 +99,19 @@ class EndOfDayReconciliationView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Text(
-                      'Cash Drawer Verification',
+                      context.strings.supervisor.cashDrawer,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     ),
                     const SizedBox(height: Spacing.lg),
-                    _CashDrawerRow(label: 'Expected Cash', amountMinor: expectedCashMinor),
+                    _CashDrawerRow(
+                      label: context.strings.supervisor.expectedCash,
+                      amountMinor: expectedCashMinor,
+                    ),
                     const Divider(color: PosColors.outlineVariant, height: Spacing.section),
-                    _CashDrawerRow(label: 'Counted Cash', amountMinor: countedCashMinor),
+                    _CashDrawerRow(
+                      label: context.strings.supervisor.countedCash,
+                      amountMinor: countedCashMinor,
+                    ),
                     const SizedBox(height: Spacing.md),
                     PosInsetContainer(
                       tone: differenceTone,
@@ -101,7 +123,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
                           Text(
-                            'Difference',
+                            context.strings.supervisor.difference,
                             style: PosTypography.labelLg.copyWith(color: differenceColor),
                           ),
                           PosCurrencyText(

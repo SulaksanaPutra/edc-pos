@@ -5,7 +5,9 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/register/application/cart_held_order_service.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
@@ -160,13 +162,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onCouponRedeemed(CartCouponRedeemed event, Emitter<CartState> emit) async {
     final normalized = event.code.trim().toUpperCase();
     if (normalized.isEmpty) {
-      return emit(state.copyWith(couponErrorMessage: 'Enter a coupon code to apply.'));
+      return emit(state.copyWith(couponErrorMessage: const Notice(NoticeCode.couponCodeRequired)));
     }
     final couponPort = _couponPort;
     if (couponPort == null) {
-      return emit(
-        state.copyWith(couponErrorMessage: 'Coupon validation is not available right now.'),
-      );
+      return emit(state.copyWith(couponErrorMessage: const Notice(NoticeCode.couponUnavailable)));
     }
     emit(state.copyWith(isApplyingCoupon: true, clearCouponErrorMessage: true));
     final result = await couponPort.validateCoupon(
@@ -179,7 +179,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         emit(state.copyWith(isApplyingCoupon: false, clearCouponErrorMessage: true));
         _emitRecalculated(emit, discountMode: DiscountMode.none, appliedCoupon: value);
       case Err(:final error):
-        emit(state.copyWith(isApplyingCoupon: false, couponErrorMessage: error.message));
+        emit(state.copyWith(isApplyingCoupon: false, couponErrorMessage: Notice.fromError(error)));
     }
   }
 

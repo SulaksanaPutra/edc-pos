@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -77,24 +78,24 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
         final bloc = context.read<CartBloc>();
         final hasItems = !state.isEmpty;
         final itemCount = state.totalQuantity;
-        final itemCountLabel = itemCount == 1 ? '1 item' : '$itemCount items';
+        final itemCountLabel = context.strings.register.itemCount(itemCount);
 
         return PosModalSheet(
           maxWidth: 480,
-          title: 'Hold Order',
+          title: context.strings.register.holdOrder,
           onClose: widget.onClose,
           footer: Row(
             children: <Widget>[
               PosSecondaryButton(
                 key: const ValueKey<String>('hold-order-cancel-btn'),
-                label: 'Cancel',
+                label: context.strings.common.cancel,
                 onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
               ),
               const SizedBox(width: Spacing.sm),
               Expanded(
                 child: PosPrimaryButton(
                   key: const ValueKey<String>('hold-order-confirm-btn'),
-                  label: 'Hold Order',
+                  label: context.strings.register.holdOrder,
                   isEnabled: hasItems,
                   enableTapGuard: false,
                   onPressed: hasItems ? () => _confirmHold(bloc) : null,
@@ -107,10 +108,10 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (!hasItems)
-                const PosEmptyState(
+                PosEmptyState(
                   icon: LucideIcons.shoppingBag,
-                  title: 'Cart is empty',
-                  message: 'Add items to the current order before placing it on hold.',
+                  title: context.strings.register.cartEmptyTitle,
+                  message: context.strings.register.cartEmptyMessage,
                 )
               else ...<Widget>[
                 PosInsetContainer(
@@ -145,7 +146,10 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                       for (var index = 0; index < state.items.length; index++) ...<Widget>[
                         if (index > 0) const Divider(height: 1, color: PosColors.outlineVariant),
                         OrderLineSummaryRow(
-                          name: state.items[index].name,
+                          name: context.strings.register.itemName(
+                            state.items[index].sku,
+                            state.items[index].name,
+                          ),
                           unitPriceMinor: state.items[index].unitPriceMinor,
                           quantity: state.items[index].quantity,
                           lineTotalMinor: state.items[index].lineTotalMinor,
@@ -158,7 +162,7 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
                           Text(
-                            'Total',
+                            context.strings.common.total,
                             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                           ),
                           PosCurrencyText(
@@ -174,8 +178,8 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                 PosTextField(
                   key: const ValueKey<String>('hold-order-note-field'),
                   controller: _noteController,
-                  labelText: 'Optional note',
-                  hintText: 'e.g., Table 4 waiting for friend',
+                  labelText: context.strings.register.optionalNote,
+                  hintText: context.strings.register.holdNoteHint,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _confirmHold(bloc),
                 ),

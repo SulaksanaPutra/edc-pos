@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/common_strings.dart';
+import 'package:pos/core/copy/strings/common_strings_en.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 enum CountdownVariant { pill, hero }
@@ -46,7 +49,11 @@ class PosCountdownBadge extends StatelessWidget {
 
   final String? semanticLabel;
 
-  static String formatRemainingMs(int remainingMs, {bool showHoursWhenNeeded = true}) {
+  static String formatRemainingMs(
+    int remainingMs, {
+    bool showHoursWhenNeeded = true,
+    CommonStrings strings = const CommonStringsEn(),
+  }) {
     final clampedMs = remainingMs < 0 ? 0 : remainingMs;
     final totalSeconds = (clampedMs + 999) ~/ 1000;
     final hours = totalSeconds ~/ 3600;
@@ -55,7 +62,7 @@ class PosCountdownBadge extends StatelessWidget {
 
     if (showHoursWhenNeeded && hours > 0) {
       final paddedMinutes = minutes.toString().padLeft(2, '0');
-      return '${hours}h ${paddedMinutes}m';
+      return strings.hoursMinutes(hours, paddedMinutes);
     }
 
     final totalMinutes = totalSeconds ~/ 60;
@@ -94,6 +101,7 @@ class PosCountdownBadge extends StatelessWidget {
     final formattedDuration = formatRemainingMs(
       remainingMs,
       showHoursWhenNeeded: showHoursWhenNeeded,
+      strings: context.strings.common,
     );
     final label = '${prefix ?? ''}$formattedDuration${suffix ?? ''}';
     final toneStyle = _styleFor(tone);

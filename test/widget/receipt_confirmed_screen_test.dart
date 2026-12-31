@@ -1,28 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/core/copy/strings/receipt_strings_en.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/ports/digital_receipt_port.dart';
 
 void main() {
   test('ReceiptPrintFormatter injects DUPLICATE header when WAL printCount >= 1', () {
     final original = ReceiptPrintFormatter.formatReceiptLines(
+      strings: const ReceiptStringsEn(),
       orderId: '20261201001',
       amountMinor: 111000,
       railLabel: 'EDC Card',
       printCountBeforeIncrement: 0,
     );
-    expect(original.contains(ReceiptPrintFormatter.duplicateHeader), isFalse);
+    expect(original.contains(const ReceiptStringsEn().printDuplicate), isFalse);
 
     final reprint = ReceiptPrintFormatter.formatReceiptLines(
+      strings: const ReceiptStringsEn(),
       orderId: '20261201001',
       amountMinor: 111000,
       railLabel: 'EDC Card',
       printCountBeforeIncrement: 1,
     );
-    expect(reprint.first, ReceiptPrintFormatter.duplicateHeader);
+    expect(reprint.first, const ReceiptStringsEn().printDuplicate);
   });
 
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -34,7 +38,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        String? dispatchedChannel;
+        DigitalReceiptChannel? dispatchedChannel;
         var startedNewSale = false;
 
         await tester.pumpWidget(
@@ -44,7 +48,6 @@ void main() {
               body: ReceiptConfirmedScreen(
                 orderId: '202612011042',
                 amountMinor: 111000,
-                railLabel: 'QRIS',
                 printCount: 1,
                 onPrintReceipt: () {},
                 onSendDigitalReceipt: (channel) => dispatchedChannel = channel,
@@ -102,7 +105,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(waBtn);
         await tester.pumpAndSettle();
-        expect(dispatchedChannel, 'WhatsApp');
+        expect(dispatchedChannel, DigitalReceiptChannel.whatsapp);
 
         await tester.ensureVisible(newSaleBtn);
         await tester.pumpAndSettle();
@@ -129,7 +132,6 @@ void main() {
           body: ReceiptConfirmedScreen(
             orderId: '202612012001',
             amountMinor: 50000,
-            railLabel: 'Cash',
             printCount: 0,
             onPrintReceipt: () {},
             onStartNewSale: () {},
@@ -148,7 +150,6 @@ void main() {
           body: ReceiptConfirmedScreen(
             orderId: '202612012001',
             amountMinor: 50000,
-            railLabel: 'Cash',
             printCount: 3,
             onPrintReceipt: () {},
             onStartNewSale: () {},
@@ -171,7 +172,6 @@ void main() {
           body: ReceiptConfirmedScreen(
             orderId: '20261229003',
             amountMinor: 195360,
-            railLabel: 'QRIS',
             printCount: 1,
             isSelfCheckout: true,
             onPrintReceipt: () {},

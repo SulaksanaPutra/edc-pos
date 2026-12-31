@@ -3,8 +3,10 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/features/boot_shift/application/staff_badge_parser.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_event.dart';
@@ -111,7 +113,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
           priorDropMinor: state.priorDropMinor ?? latestEod?.countedCashMinor.minor,
           openingFloatMinor: defaultFloat,
           hasExistingActiveShift: hasActiveShift,
-          errorMessage: hasActiveShift ? 'An active shift is already open on this terminal.' : null,
+          errorMessage: hasActiveShift ? const Notice(NoticeCode.shiftAlreadyOpen) : null,
           clearErrorMessage: !hasActiveShift,
           isLoading: false,
           preFlight: state.preFlight.copyWith(
@@ -129,7 +131,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: 'Unable to load terminal boot data. Please retry.',
+          errorMessage: const Notice(NoticeCode.bootDataFailed),
           preFlight: state.preFlight.copyWith(isChecking: false),
         ),
       );
@@ -168,7 +170,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
       if (isClosed) return;
       emit(
         state.copyWith(
-          errorMessage: 'Unable to resync server clock. Please retry.',
+          errorMessage: const Notice(NoticeCode.clockResyncFailed),
           preFlight: state.preFlight.copyWith(isChecking: false),
         ),
       );
@@ -196,7 +198,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
       _selectOperator(matched, emit);
       return;
     }
-    emit(state.copyWith(errorMessage: 'Staff badge not recognized for this terminal.'));
+    emit(state.copyWith(errorMessage: const Notice(NoticeCode.badgeUnknown)));
   }
 
   void _onDefaultFloatSelected(OpenShiftDefaultFloatSelected event, Emitter<OpenShiftState> emit) {
@@ -212,7 +214,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
 
   void _onOpeningFloatChanged(OpenShiftOpeningFloatChanged event, Emitter<OpenShiftState> emit) {
     if (event.amountMinor < 0) {
-      emit(state.copyWith(errorMessage: 'Opening cash float cannot be negative.'));
+      emit(state.copyWith(errorMessage: const Notice(NoticeCode.floatNegative)));
       return;
     }
     emit(state.copyWith(openingFloatMinor: event.amountMinor, clearErrorMessage: true));
@@ -265,7 +267,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
           enteredPin: '',
           pinAttemptsFailed: attempts,
           shakeKey: state.shakeKey + 1,
-          pinError: 'Invalid passcode. Attempt $attempts failed.',
+          pinError: Notice(NoticeCode.pinAttemptFailed, count: attempts),
         ),
       );
       return;
@@ -279,7 +281,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
           state.copyWith(
             isSubmitting: false,
             hasExistingActiveShift: true,
-            errorMessage: 'An active shift is already open on this terminal.',
+            errorMessage: const Notice(NoticeCode.shiftAlreadyOpen),
           ),
         );
         return;
@@ -314,10 +316,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
     } on Object {
       if (isClosed) return;
       emit(
-        state.copyWith(
-          isSubmitting: false,
-          errorMessage: 'Unable to open shift right now. Please retry.',
-        ),
+        state.copyWith(isSubmitting: false, errorMessage: const Notice(NoticeCode.shiftOpenFailed)),
       );
     }
   }

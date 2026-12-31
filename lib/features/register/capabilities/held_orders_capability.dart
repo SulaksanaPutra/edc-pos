@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/capabilities/context/register_capability_context.dart';
 import 'package:pos/core/capabilities/contracts/cart_footer_action_capability.dart';
 import 'package:pos/core/capabilities/contracts/cart_header_action_capability.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_count_badge.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
@@ -34,7 +35,7 @@ final class HeldOrdersCapability implements CartHeaderActionCapability, CartFoot
       builder: (context, heldOrdersCount) {
         return PosPressable(
           key: const ValueKey<String>('cart-held-badge-trigger'),
-          semanticLabel: 'Open held orders, $heldOrdersCount held',
+          semanticLabel: context.strings.register.openHeldOrders(heldOrdersCount),
           onTap: () => unawaited(
             HeldOrdersDrawer.show(context: context, cartBloc: context.read<CartBloc>()),
           ),
@@ -43,7 +44,7 @@ final class HeldOrdersCapability implements CartHeaderActionCapability, CartFoot
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Center(
               child: PosCountBadge(
-                label: 'Held ($heldOrdersCount)',
+                label: context.strings.register.heldCount(heldOrdersCount),
                 tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
               ),
             ),

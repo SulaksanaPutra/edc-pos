@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 
 final class BootRecoveryState extends Equatable {
@@ -10,7 +12,7 @@ final class BootRecoveryState extends Equatable {
     this.resolvedCount = 0,
     this.elapsedMonotonicMs = 0,
     this.bypassThresholdMs = defaultBypassThresholdMs,
-    this.statusMessage = 'Scanning local WAL for unresolved payments.',
+    this.statusMessage = const Notice(NoticeCode.recoveryScanning),
     this.errorMessage,
     this.deferredExceptionId,
   });
@@ -23,8 +25,8 @@ final class BootRecoveryState extends Equatable {
   final int resolvedCount;
   final int elapsedMonotonicMs;
   final int bypassThresholdMs;
-  final String statusMessage;
-  final String? errorMessage;
+  final Notice statusMessage;
+  final Notice? errorMessage;
   final String? deferredExceptionId;
 
   bool get hasUnresolvedLegs => unresolvedLegs.isNotEmpty;
@@ -59,8 +61,8 @@ final class BootRecoveryState extends Equatable {
     int? resolvedCount,
     int? elapsedMonotonicMs,
     int? bypassThresholdMs,
-    String? statusMessage,
-    String? errorMessage,
+    Notice? statusMessage,
+    Notice? errorMessage,
     bool clearErrorMessage = false,
     String? deferredExceptionId,
   }) {

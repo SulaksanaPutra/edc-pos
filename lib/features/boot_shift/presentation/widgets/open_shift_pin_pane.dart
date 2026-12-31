@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/notice_text.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
@@ -54,15 +56,13 @@ class OpenShiftPinPane extends StatelessWidget {
                 ),
                 const SizedBox(height: Spacing.sm),
                 Text(
-                  'Security Violation: Tampered Device',
+                  context.strings.bootShift.tampered,
                   style: PosTypography.titleMd.copyWith(color: PosColors.onErrorContainer),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: Spacing.xs),
                 Text(
-                  state.preFlight.failureReason ??
-                      'Hardware attestation or SIM binding failed. '
-                          'Defensive zeroization is active and this terminal is locked.',
+                  context.strings.bootShift.tamperedMessage,
                   style: PosTypography.bodyMd.copyWith(color: PosColors.onErrorContainer),
                   textAlign: TextAlign.center,
                 ),
@@ -99,14 +99,13 @@ class OpenShiftPinPane extends StatelessWidget {
                     ),
                     const SizedBox(height: Spacing.sm),
                     Text(
-                      'Clock Skew Exceeds Policy (>2.0s)',
+                      context.strings.bootShift.clockSkewTitle,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onErrorContainer),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: Spacing.xs),
                     Text(
-                      'Terminal clock drift is ${state.preFlight.clockDriftMs}ms. '
-                      'Resync server clock to unlock authentication.',
+                      context.strings.bootShift.clockSkewMessage(state.preFlight.clockDriftMs),
                       style: PosTypography.bodyMd.copyWith(color: PosColors.onErrorContainer),
                       textAlign: TextAlign.center,
                     ),
@@ -117,7 +116,7 @@ class OpenShiftPinPane extends StatelessWidget {
             const SizedBox(height: Spacing.md),
             PosSecondaryButton(
               key: const ValueKey<String>('resync-clock-btn'),
-              label: 'Resync Server Clock',
+              label: context.strings.bootShift.resyncClock,
               onPressed: onResyncClock,
             ),
           ],
@@ -127,10 +126,14 @@ class OpenShiftPinPane extends StatelessWidget {
 
     final header = Row(
       children: <Widget>[
-        const Expanded(child: Text('Enter 6-Digit Passcode', style: PosTypography.titleMd)),
+        Expanded(
+          child: Text(context.strings.bootShift.enterPasscode, style: PosTypography.titleMd),
+        ),
         PosSecondaryButton(
           key: const ValueKey<String>('keypad-shuffle-toggle'),
-          label: state.randomizeDigits ? 'Shuffled' : 'Shuffle',
+          label: state.randomizeDigits
+              ? context.strings.bootShift.shuffled
+              : context.strings.bootShift.shuffle,
           leadingIcon: LucideIcons.shuffle,
           onPressed: onToggleRandomize,
         ),
@@ -144,7 +147,7 @@ class OpenShiftPinPane extends StatelessWidget {
           child: PosPinDots(
             enteredLength: state.enteredPin.length,
             hasError: state.pinError != null,
-            errorMessage: state.pinError,
+            errorMessage: context.strings.notices.maybeText(state.pinError),
             shakeKey: state.shakeKey,
           ),
         ),

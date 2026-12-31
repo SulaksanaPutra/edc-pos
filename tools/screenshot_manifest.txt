@@ -31,6 +31,7 @@ screenshots/default/chaos_console/ledger/ledger_live_viewer_default.png
 screenshots/default/chaos_console/ledger/ledger_live_viewer_empty.png
 screenshots/default/payment/cash/cash_tender_active_input.png
 screenshots/default/payment/cash/cash_tender_default.png
+screenshots/default/payment/choose_method/choose_method_indonesian.png
 screenshots/default/payment/choose_method/choose_method_modal.png
 screenshots/default/payment/edc_card/edc_card_authorizing.png
 screenshots/default/payment/edc_card/edc_card_declined.png
@@ -52,6 +53,7 @@ screenshots/default/payment/virtual_account/virtual_account_authorizing.png
 screenshots/default/payment/virtual_account/virtual_account_error.png
 screenshots/default/payment/virtual_account/virtual_account_waiting.png
 screenshots/default/receipt/confirmed/receipt_confirmed_default.png
+screenshots/default/receipt/confirmed/receipt_confirmed_indonesian.png
 screenshots/default/receipt/offline_queue/offline_queue_modal.png
 screenshots/default/receipt/printer/printer_fault_recovery.png
 screenshots/default/receipt/printer/printer_switch_modal.png
@@ -70,6 +72,8 @@ screenshots/default/register/held_orders/hold_order_modal_default.png
 screenshots/default/register/held_orders/hold_order_modal_keyboard_open.png
 screenshots/default/register/keypad/register_keypad_note_keyboard_open.png
 screenshots/default/register/keypad/register_keypad_tab.png
+screenshots/default/register/language/language_picker_default.png
+screenshots/default/register/language/register_indonesian.png
 screenshots/default/register/search/register_search_focused.png
 screenshots/default/register/search/register_search_keyboard_open.png
 screenshots/default/register/session_menu/cashier_session_popover.png

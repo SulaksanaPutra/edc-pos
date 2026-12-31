@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_docked_footer.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -95,7 +96,7 @@ class CartSummaryFooter extends StatelessWidget {
           if (state.appliedCoupon == null && state.discountMinor > 0) ...<Widget>[
             const SizedBox(height: Spacing.xs),
             _SummaryRow(
-              label: 'Discount (10%)',
+              label: context.strings.register.discount10,
               amountMinor: -state.discountMinor,
               valueColor: PosColors.onSuccessContainer,
             ),
@@ -104,16 +105,16 @@ class CartSummaryFooter extends StatelessWidget {
           Row(
             children: <Widget>[
               Text(
-                'PPN 11%',
+                context.strings.register.ppn,
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               if (onTaxInfoPressed != null) ...<Widget>[
                 const SizedBox(width: Spacing.xs),
                 Tooltip(
-                  message: 'PPN 11% tax breakdown',
+                  message: context.strings.register.ppnTooltip,
                   child: PosPressable(
                     key: const ValueKey<String>('cart-tax-info-trigger'),
-                    semanticLabel: 'PPN 11% tax breakdown info',
+                    semanticLabel: context.strings.register.ppnInfo,
                     onTap: onTaxInfoPressed,
                     borderRadius: Radii.pillRadius,
                     child: const Padding(
@@ -139,7 +140,7 @@ class CartSummaryFooter extends StatelessWidget {
           Row(
             children: <Widget>[
               Text(
-                state.depositPaidMinor > 0 ? 'Balance Due' : copy.totalLabel,
+                state.depositPaidMinor > 0 ? context.strings.register.balanceDue : copy.totalLabel,
                 style: PosTypography.titleMd,
                 softWrap: false,
               ),
@@ -208,7 +209,7 @@ class _DepositPaidRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                'Deposit Paid',
+                context.strings.register.depositPaid,
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               if (activeBooking != null) ...<Widget>[

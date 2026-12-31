@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
@@ -119,10 +121,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
             clearVaNumber: true,
             clearVaBank: true,
             canCheckStatus: false,
-            errorMessage:
-                result.errorMessage ??
-                result.errorCode ??
-                'Unable to generate a Virtual Account number right now.',
+            errorMessage: const Notice(NoticeCode.vaUnavailable),
           ),
         );
         return;
@@ -153,10 +152,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
           gatewayIntentId: result.gatewayIntentId,
           clearQrPayload: true,
           canCheckStatus: false,
-          errorMessage:
-              result.errorMessage ??
-              result.errorCode ??
-              'Payment gateway did not return a dynamic QRIS payload.',
+          errorMessage: const Notice(NoticeCode.qrUnavailable),
         ),
       );
       return;
@@ -221,10 +217,11 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
         state.copyWith(
           isPolling: false,
           remainingTtlMs: result.state == PaymentLegState.expired ? 0 : state.remainingTtlMs,
-          errorMessage:
-              result.errorMessage ??
-              result.errorCode ??
-              'Payment ${result.state.wireValue} by gateway.',
+          errorMessage: Notice(
+            result.state == PaymentLegState.expired
+                ? NoticeCode.paymentExpired
+                : NoticeCode.paymentNotCompleted,
+          ),
         ),
       );
       return;
@@ -235,10 +232,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
         state.copyWith(
           isPolling: false,
           canCheckStatus: _canManualPollAt(_clock.monotonicMs),
-          errorMessage:
-              result.errorMessage ??
-              result.errorCode ??
-              'Gateway unreachable while checking payment status.',
+          errorMessage: const Notice(NoticeCode.paymentStatusUnavailable),
         ),
       );
       return;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -43,7 +44,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
   Widget build(BuildContext context) {
     return PosModalSheet(
       maxWidth: 580,
-      title: 'Offline Payment Queue',
+      title: context.strings.receipt.offlineQueue,
       onClose: widget.onClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -58,7 +59,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Waiting to Sync',
+                        context.strings.receipt.waitingToSync,
                         style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -81,7 +82,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Total Amount',
+                        context.strings.receipt.totalAmount,
                         style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -112,7 +113,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                       Expanded(
                         child: PosSecondaryButton(
                           key: const ValueKey<String>('offline-tab-all-queued'),
-                          label: 'Queued (${widget.queuedCount})',
+                          label: context.strings.receipt.queuedTab(widget.queuedCount),
                           onPressed: () => _showDeclinedTab.value = false,
                         ),
                       ),
@@ -120,7 +121,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                       Expanded(
                         child: PosSecondaryButton(
                           key: const ValueKey<String>('offline-tab-declined'),
-                          label: 'Declined (${widget.declinedCount})',
+                          label: context.strings.receipt.declinedTab(widget.declinedCount),
                           onPressed: () => _showDeclinedTab.value = true,
                         ),
                       ),
@@ -135,24 +136,19 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                                 ? CalloutTone.warning
                                 : CalloutTone.success,
                             title: widget.declinedCount > 0
-                                ? widget.declinedCount == 1
-                                      ? '1 Declined Payment Needs Review'
-                                      : '${widget.declinedCount} Declined Payments Need Review'
-                                : 'No Declined Payments',
+                                ? context.strings.receipt.declinedTitle(widget.declinedCount)
+                                : context.strings.receipt.noDeclined,
                             message: widget.declinedCount > 0
-                                ? 'Ask a supervisor to review declined payments.'
-                                : 'All synced payments went through.',
+                                ? context.strings.receipt.declinedMessage
+                                : context.strings.receipt.allSynced,
                           )
                         : PosInsetContainer(
                             key: const ValueKey<String>('offline-queued-panel'),
                             hasBorder: true,
                             child: Text(
                               widget.queuedCount > 0
-                                  ? widget.queuedCount == 1
-                                        ? '1 payment waiting to sync. It expires after 4 hours.'
-                                        : '${widget.queuedCount} payments waiting to sync. '
-                                              'They expire after 4 hours.'
-                                  : 'No payments waiting to sync.',
+                                  ? context.strings.receipt.queuedMessage(widget.queuedCount)
+                                  : context.strings.receipt.noQueued,
                               key: const ValueKey<String>('offline-queued-summary'),
                               style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                             ),
@@ -165,7 +161,9 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
           const SizedBox(height: Spacing.md),
           PosPrimaryButton(
             key: const ValueKey<String>('offline-sync-now-btn'),
-            label: widget.isOnline ? 'Sync Now' : 'Offline',
+            label: widget.isOnline
+                ? context.strings.receipt.syncNow
+                : context.strings.common.offline,
             onPressed: widget.isOnline && widget.queuedCount > 0 ? widget.onSyncNow : null,
           ),
         ],

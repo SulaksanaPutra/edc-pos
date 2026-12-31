@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/core/copy/strings/receipt_strings_en.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/production_di_registrar.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
@@ -74,6 +75,7 @@ void main() {
   group('ReceiptPrintFormatter width wrapping', () {
     test('wraps itemized receipt lines to 58mm (32 chars) width', () {
       final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
+        strings: const ReceiptStringsEn(),
         orderId: 'ORD-1001',
         totalMinor: 150000,
         railLabel: 'EDC Card',
@@ -120,6 +122,7 @@ void main() {
 
     test('wraps booking check-in lines to 80mm (48 chars) width', () {
       final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
+        strings: const ReceiptStringsEn(),
         booking: const Booking(
           bookingCode: 'BK-9001',
           guestName: 'Guest With A Very Long Reservation Party Name',

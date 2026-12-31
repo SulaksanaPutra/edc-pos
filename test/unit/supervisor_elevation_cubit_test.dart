@@ -13,10 +13,12 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
@@ -165,7 +167,7 @@ void main() {
         bloc.add(const SupervisorElevationSubmitted());
         await pumpEventQueue();
         expect(bloc.state.authorizedResult, isNull);
-        expect(bloc.state.errorMessage, contains('reason code'));
+        expect(bloc.state.errorMessage, const Notice(NoticeCode.reasonRequired));
 
         bloc
           ..add(const SupervisorElevationReasonCodeSelected(StructuredReasonCode.defectiveProduct))
@@ -182,7 +184,7 @@ void main() {
         bloc.add(const SupervisorElevationSubmitted());
         await pumpEventQueue();
         expect(bloc.state.authorizedResult, isNull);
-        expect(bloc.state.errorMessage, contains('velocity'));
+        expect(bloc.state.errorMessage, const Notice(NoticeCode.cardActivityCheckRequired));
 
         bloc
           ..add(const SupervisorElevationVelocityReauthChanged(confirmed: true))
@@ -193,7 +195,7 @@ void main() {
         bloc.add(const SupervisorElevationSubmitted());
         await pumpEventQueue();
         expect(bloc.state.authorizedResult, isNull);
-        expect(bloc.state.errorMessage, contains('Supervisor role required'));
+        expect(bloc.state.errorMessage, const Notice(NoticeCode.elevationRoleRequired));
         expect(lockout.state.consecutiveFailures, 1);
 
         for (final d in '222222'.split('')) {

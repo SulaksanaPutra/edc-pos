@@ -5,11 +5,14 @@ import 'package:pos/adapters/database/daos/held_order_dao.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/contracts/pos_capability.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/fsm/idempotency_guard.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
@@ -36,6 +39,7 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
   ReceiptPrinterPort? receiptPrinterPort,
   WalRepositoryPort? walRepository,
   HardwareProfile? hardwareProfile,
+  LanguageSession? languageSession,
 }) {
   final tenantProfile = tenant.profile;
   Future<void> printBookingCheckInReceipt(Booking booking) async {
@@ -44,6 +48,7 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
     }
     final config = walRepository != null ? await walRepository.getTerminalConfig() : null;
     final lines = ReceiptPrintFormatter.formatBookingCheckInLines(
+      strings: PosStrings.forLanguage(languageSession?.language ?? AppLanguage.fallback).receipt,
       booking: booking,
       printCountBeforeIncrement: 0,
       terminalConfig: config,
@@ -95,6 +100,7 @@ void registerSharedDependencies(
   required PosDatabase database,
   required DualClock clock,
   required WalRepositoryPort walRepository,
+  required LanguageSession languageSession,
 }) {
   sl
     ..registerSingleton<PosDatabase>(database)
@@ -103,5 +109,6 @@ void registerSharedDependencies(
     ..registerSingleton<HeldOrderRepositoryPort>(HeldOrderDao(database))
     ..registerSingleton<IdempotencyGuard>(IdempotencyGuard(clock: clock))
     ..registerSingleton<LedgerJournalEngine>(const LedgerJournalEngine())
-    ..registerSingleton<PaymentNavGuard>(PaymentNavGuard());
+    ..registerSingleton<PaymentNavGuard>(PaymentNavGuard())
+    ..registerSingleton<LanguageSession>(languageSession);
 }

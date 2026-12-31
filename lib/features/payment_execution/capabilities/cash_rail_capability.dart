@@ -22,7 +22,7 @@ final class CashRailCapability implements PaymentRailCapability {
   IconData get icon => LucideIcons.banknote;
 
   @override
-  String title(PaymentRailContext context) => 'Cash';
+  String title(PaymentRailContext context) => context.commonStrings.cash;
 
   @override
   PaymentRailAvailability evaluateAvailability(PaymentRailContext context) {

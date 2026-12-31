@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/notice_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -11,7 +13,9 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/virtual_account_details_card.dart';
 
@@ -54,12 +58,12 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
 
   bool get _isVirtualAccount => tenderType == TenderType.virtualAccount;
 
-  String _friendlyErrorMessage(String raw) {
+  String _friendlyErrorMessage(NoticeStrings strings, String raw) {
     final trimmed = raw.trim();
     if (_technicalErrorPattern.hasMatch(trimmed)) {
       return _isVirtualAccount
-          ? 'Unable to generate a Virtual Account right now. Please try again.'
-          : 'Unable to generate a QR code right now. Please try again.';
+          ? strings.text(const Notice(NoticeCode.vaUnavailable))
+          : strings.text(const Notice(NoticeCode.qrUnavailable));
     }
     return trimmed;
   }
@@ -96,7 +100,9 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        _isVirtualAccount ? 'Virtual Account' : 'Dynamic QRIS',
+                        _isVirtualAccount
+                            ? context.strings.common.virtualAccount
+                            : context.strings.payment.dynamicQris,
                         style: PosTypography.titleMd,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -104,7 +110,9 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     ),
                     PosStatusPill(
                       key: const ValueKey<String>('qris-ttl-badge'),
-                      label: _isExpired ? 'Expired 00:00' : 'Expires $countdown',
+                      label: _isExpired
+                          ? context.strings.payment.expiredBadge
+                          : context.strings.payment.expiresIn(countdown),
                       tone: _isExpired ? StatusTone.warning : StatusTone.neutral,
                       showDot: false,
                     ),
@@ -133,8 +141,8 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   PosCalloutBanner(
                     key: const ValueKey<String>('qris-gateway-error-banner'),
                     tone: CalloutTone.warning,
-                    title: 'Payment Temporarily Unavailable',
-                    message: _friendlyErrorMessage(activeError),
+                    title: context.strings.payment.temporarilyUnavailable,
+                    message: _friendlyErrorMessage(context.strings.notices, activeError),
                     isLiveRegion: true,
                   ),
                 ],
@@ -147,19 +155,21 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                       ? PosPrimaryButton(
                           key: const ValueKey<String>('qris-regenerate-btn'),
                           label: _isExpired
-                              ? (_isVirtualAccount ? 'Generate New VA' : 'Generate New QRIS')
-                              : 'Try Again',
+                              ? (_isVirtualAccount
+                                    ? context.strings.payment.newVa
+                                    : context.strings.payment.newQris)
+                              : context.strings.common.tryAgain,
                           onPressed: onGenerateNewQr,
                         )
                       : PosPrimaryButton(
                           key: const ValueKey<String>('qris-check-status-btn'),
                           label: isAuthorizing
                               ? (_isVirtualAccount
-                                    ? 'Generating Virtual Account...'
-                                    : 'Requesting Dynamic QRIS...')
+                                    ? context.strings.payment.generatingVa
+                                    : context.strings.payment.requestingQris)
                               : (canCheckStatus
-                                    ? 'Check Payment Status'
-                                    : 'Checking Status (5s Cooldown)'),
+                                    ? context.strings.payment.checkStatus
+                                    : context.strings.payment.checkingCooldown),
                           onPressed: (!isAuthorizing && _hasActiveCredential && canCheckStatus)
                               ? onCheckStatus
                               : null,
@@ -168,7 +178,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                 const SizedBox(height: Spacing.sm),
                 PosSecondaryButton(
                   key: const ValueKey<String>('qris-cancel-btn'),
-                  label: 'Cancel Payment',
+                  label: context.strings.payment.cancelPayment,
                   onPressed: onCancel,
                 ),
               ],
@@ -202,7 +212,9 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: Spacing.sm),
                 Text(
-                  _isVirtualAccount ? 'Virtual Account Expired' : 'QR Code Expired',
+                  _isVirtualAccount
+                      ? context.strings.payment.vaExpired
+                      : context.strings.common.qrExpired,
                   key: const ValueKey<String>('qris-expired-mask'),
                   style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
                   textAlign: TextAlign.center,
@@ -210,8 +222,8 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                 const SizedBox(height: Spacing.xs),
                 Text(
                   _isVirtualAccount
-                      ? 'Generate a new Virtual Account number.'
-                      : 'Generate a new QR code.',
+                      ? context.strings.payment.newVaHint
+                      : context.strings.payment.newQrHint,
                   style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
                   textAlign: TextAlign.center,
                 ),
@@ -238,7 +250,9 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
               ),
               const SizedBox(height: Spacing.sm),
               Text(
-                _isVirtualAccount ? 'Generating Virtual Account...' : 'Requesting QR Code...',
+                _isVirtualAccount
+                    ? context.strings.payment.generatingVa
+                    : context.strings.payment.requestingQr,
                 style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                 textAlign: TextAlign.center,
               ),
@@ -264,7 +278,9 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
               ),
               const SizedBox(height: Spacing.xs),
               Text(
-                _isVirtualAccount ? 'Awaiting Virtual Account Number' : 'Awaiting QR Code',
+                _isVirtualAccount
+                    ? context.strings.payment.awaitingVa
+                    : context.strings.payment.awaitingQr,
                 style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                 textAlign: TextAlign.center,
               ),
@@ -284,7 +300,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
         data: payload ?? '',
         qrSize: 184,
         quietZonePadding: Spacing.sm,
-        semanticLabel: 'Dynamic QRIS code for ${payload ?? ''}',
+        semanticLabel: context.strings.payment.qrisCodeFor(payload ?? ''),
       ),
     );
   }

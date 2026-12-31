@@ -18,11 +18,13 @@ import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/adapters/security/secure_language_preference_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/booking_port.dart';
@@ -30,6 +32,7 @@ import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/language_preference_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
@@ -56,6 +59,7 @@ Future<GetIt> registerProductionDependencies({
   DualClock? clockOverride,
   HardwareProfile? hardwareProfileOverride,
   String databasePath = 'pos_production.sqlite',
+  LanguagePreferencePort? languagePreferenceOverride,
   bool resetExisting = false,
   bool deferInitialSync = false,
 }) async {
@@ -95,6 +99,9 @@ Future<GetIt> registerProductionDependencies({
   final couponAdapter = CouponBffAdapter(dio: dio);
   final bookingAdapter = BookingBffAdapter(dio: dio);
   final printerAdapter = EscPosPrinterAdapter();
+  final languageSession = LanguageSession(
+    preferences: languagePreferenceOverride ?? const SecureLanguagePreferenceAdapter(),
+  );
   final activeCapabilities = buildActiveTenantCapabilities(
     tenant: activeTenant,
     locator: sl,
@@ -104,6 +111,7 @@ Future<GetIt> registerProductionDependencies({
     receiptPrinterPort: printerAdapter,
     walRepository: walRepository,
     hardwareProfile: hardwareProfile,
+    languageSession: languageSession,
   );
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
@@ -118,7 +126,13 @@ Future<GetIt> registerProductionDependencies({
     )
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: dio));
 
-  registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
+  registerSharedDependencies(
+    sl,
+    database: database,
+    clock: clock,
+    walRepository: walRepository,
+    languageSession: languageSession,
+  );
 
   sl
     ..registerSingleton<PaymentGatewayPort>(CloudBffGatewayAdapter(dio: dio, clock: clock))

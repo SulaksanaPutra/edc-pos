@@ -8,9 +8,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pos/core/copy/localized_pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
+import 'package:pos/core/ui/overlays/pos_language_picker.dart';
 import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
@@ -27,20 +31,25 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:pos/features/boot_shift/application/bootstrap_failure.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
@@ -102,6 +111,7 @@ import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart
 import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
@@ -249,6 +259,11 @@ const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
 const Size _defaultSize = _isPortrait ? _mobileSize : _tabletSize;
 const double _keyboardHeight = 300;
+final ThemeData _indonesianTheme = PosTheme.fromPalette(
+  PosPalette.defaults,
+  copy: LocalizedPosCopy.defaults.indonesian,
+  strings: PosStrings.indonesian,
+);
 
 final List<String> _qaFindings = <String>[];
 final List<String> _capturedFiles = <String>[];
@@ -689,7 +704,6 @@ void main() {
     cubit.emit(
       const AppBootstrapState(
         stage: SyncStage.fetchingCatalog,
-        message: 'Downloading catalog & operator directory...',
         completedSteps: 3,
         operatorCount: 4,
         catalogItemCount: 38,
@@ -700,9 +714,8 @@ void main() {
     cubit.emit(
       const AppBootstrapState(
         stage: SyncStage.failed,
-        message: 'Unable to reach BFF endpoint.',
         completedSteps: 2,
-        errorMessage: 'Connection timed out while fetching master data (BFF 504).',
+        failure: BootstrapFailure.timedOut,
       ),
     );
     await _capture(tester, key1, 'screenshots/default/boot_shift/startup/bootstrap_error.png');
@@ -904,7 +917,7 @@ void main() {
             phase: BootRecoveryPhase.unresolved,
             unresolvedLegs: <PaymentLeg>[unresolvedLeg],
             elapsedMonotonicMs: 8000,
-            statusMessage: 'Unresolved payment detected. Inquiry required before continuing.',
+            statusMessage: Notice(NoticeCode.recoveryDetected),
           ),
         );
     final kRec = GlobalKey();
@@ -935,7 +948,7 @@ void main() {
         phase: BootRecoveryPhase.inquiring,
         unresolvedLegs: <PaymentLeg>[unresolvedLeg],
         elapsedMonotonicMs: 12000,
-        statusMessage: 'Checking latest payment status with the gateway...',
+        statusMessage: Notice(NoticeCode.recoveryInquiring),
       ),
     );
     await _capture(
@@ -950,7 +963,7 @@ void main() {
         phase: BootRecoveryPhase.inquiryFailed,
         unresolvedLegs: <PaymentLeg>[unresolvedLeg],
         elapsedMonotonicMs: 18000,
-        errorMessage: 'Gateway did not respond. Retry inquiry or request supervisor bypass.',
+        errorMessage: Notice(NoticeCode.recoveryUnreachable),
       ),
     );
     await _capture(
@@ -964,7 +977,7 @@ void main() {
         terminalId: 'AGT-9942',
         phase: BootRecoveryPhase.resolved,
         elapsedMonotonicMs: 22000,
-        statusMessage: 'All unresolved payments have been reconciled. You may open a shift.',
+        statusMessage: Notice(NoticeCode.recoveryResolvedPaid),
       ),
     );
     await _capture(
@@ -1476,6 +1489,7 @@ void main() {
         required List<CatalogItem> catalog,
         required bool addCartItems,
         double keyboardHeight = 0,
+        ThemeData? theme,
         Future<void> Function(CartBloc cart, CatalogBloc cat)? afterPump,
       }) async {
         _setViewport(tester, size);
@@ -1510,6 +1524,7 @@ void main() {
           _wrapScreen(
             boundaryKey: key,
             keyboardHeight: keyboardHeight,
+            theme: theme,
             child: MultiBlocProvider(
               providers: <BlocProvider<dynamic>>[
                 BlocProvider<CatalogBloc>.value(value: catalogBloc),
@@ -1524,6 +1539,7 @@ void main() {
                 exceptionCount: 2,
                 offlineQueuedCount: 1,
                 onSessionTap: () {},
+                onLanguageTap: () {},
                 onScanBarcode: () {},
                 onOpenHeldOrders: () {},
                 onTaxInfoPressed: () {},
@@ -1549,6 +1565,38 @@ void main() {
       final kDefault = GlobalKey();
       await pumpRegister(kDefault, size: _defaultSize, catalog: _seedCatalog, addCartItems: true);
       await _capture(tester, kDefault, 'screenshots/default/register/catalog/register_default.png');
+
+      final kIndonesian = GlobalKey();
+      await pumpRegister(
+        kIndonesian,
+        size: _defaultSize,
+        catalog: _seedCatalog,
+        addCartItems: true,
+        theme: _indonesianTheme,
+      );
+      await _capture(
+        tester,
+        kIndonesian,
+        'screenshots/default/register/language/register_indonesian.png',
+      );
+
+      final kLanguage = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kLanguage,
+          child: Scaffold(
+            backgroundColor: PosColors.scrim,
+            body: Center(
+              child: PosLanguagePicker(selected: AppLanguage.english, onSelected: (_) {}),
+            ),
+          ),
+        ),
+      );
+      await _capture(
+        tester,
+        kLanguage,
+        'screenshots/default/register/language/language_picker_default.png',
+      );
 
       final kEmpty = GlobalKey();
       await pumpRegister(
@@ -1989,7 +2037,7 @@ void main() {
             boundaryKey: kLumina,
             theme: PosTheme.fromPalette(
               LuminaProfile.profile.palette,
-              copy: LuminaProfile.profile.copy,
+              copy: LuminaProfile.profile.copy.english,
             ),
             child: Scaffold(
               backgroundColor: PosColors.scrim,
@@ -2134,6 +2182,35 @@ void main() {
       tester,
       kChoose,
       'screenshots/default/payment/choose_method/choose_method_modal.png',
+    );
+
+    final kChooseIndonesian = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kChooseIndonesian,
+        theme: _indonesianTheme,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: Center(
+            child: ChoosePaymentMethodModal(
+              orderNumber: '20261201042',
+              totalDueMinor: 108780,
+              cashRoundingDeltaMinor: 20,
+              dualClock: FakeDualClock(
+                initialMonotonicMs: 1000,
+                initialServerSyncedMs: 1735000005000,
+              ),
+              onTenderSelected: (_) {},
+              onOpenSplitPayment: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kChooseIndonesian,
+      'screenshots/default/payment/choose_method/choose_method_indonesian.png',
     );
 
     final kCash = GlobalKey();
@@ -2663,7 +2740,6 @@ void main() {
           body: ReceiptConfirmedScreen(
             orderId: '20261201042',
             amountMinor: 108780,
-            railLabel: 'QRIS',
             printCount: 1,
             onPrintReceipt: () {},
             onStartNewSale: () {},
@@ -2675,6 +2751,29 @@ void main() {
       tester,
       kReceipt,
       'screenshots/default/receipt/confirmed/receipt_confirmed_default.png',
+    );
+
+    final kReceiptIndonesian = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kReceiptIndonesian,
+        theme: _indonesianTheme,
+        child: Scaffold(
+          backgroundColor: PosColors.surface,
+          body: ReceiptConfirmedScreen(
+            orderId: '20261201042',
+            amountMinor: 108780,
+            printCount: 1,
+            onPrintReceipt: () {},
+            onStartNewSale: () {},
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kReceiptIndonesian,
+      'screenshots/default/receipt/confirmed/receipt_confirmed_indonesian.png',
     );
 
     final kFault = GlobalKey();
@@ -2793,8 +2892,8 @@ void main() {
         rrn: 'RRN-261227-0042',
         authCode: 'AUTH92',
         maskedPan: '4532 •••• •••• 1188',
-        railLabel: 'EDC Card',
-        statusLabel: 'Settled',
+        paymentMethod: PaymentMethodKind.edcCard,
+        status: TransactionStatus.settled,
         amountMinor: 108780,
         timestampLabel: '14:22',
       ),
@@ -2803,8 +2902,8 @@ void main() {
         rrn: 'QR-9921-4410',
         authCode: 'QRIS81',
         maskedPan: '-',
-        railLabel: 'QRIS',
-        statusLabel: 'Partially Refunded',
+        paymentMethod: PaymentMethodKind.qris,
+        status: TransactionStatus.partiallyRefunded,
         amountMinor: 225000,
         timestampLabel: '13:55',
       ),
@@ -2813,8 +2912,8 @@ void main() {
         rrn: '-',
         authCode: '-',
         maskedPan: '-',
-        railLabel: 'Cash',
-        statusLabel: 'Settled',
+        paymentMethod: PaymentMethodKind.cash,
+        status: TransactionStatus.settled,
         amountMinor: 56000,
         timestampLabel: '13:18',
       ),
@@ -2890,7 +2989,7 @@ void main() {
             tabContent: TransactionHistoryView(
               entries: history,
               searchQuery: '',
-              selectedStatus: 'All',
+              selectedStatus: null,
               onSearchChanged: (_) {},
               onStatusSelected: (_) {},
               onSelectEntry: (_) {},
@@ -2922,7 +3021,7 @@ void main() {
             tabContent: TransactionHistoryView(
               entries: const <TransactionHistoryEntry>[],
               searchQuery: '',
-              selectedStatus: 'All',
+              selectedStatus: null,
               onSearchChanged: (_) {},
               onStatusSelected: (_) {},
               onSelectEntry: (_) {},
@@ -2955,7 +3054,7 @@ void main() {
             tabContent: TransactionHistoryView(
               entries: history,
               searchQuery: '2026120104',
-              selectedStatus: 'All',
+              selectedStatus: null,
               onSearchChanged: (_) {},
               onStatusSelected: (_) {},
               onSelectEntry: (_) {},
@@ -2987,11 +3086,11 @@ void main() {
             onClose: () {},
             child: TransactionDetailDrawer(
               orderId: '20261201042',
-              statusLabel: 'Settled',
+              status: TransactionStatus.settled,
               operatorId: 'op-cashier-01',
               operatorName: 'Ayu P.',
               timestampLabel: '27 Dec 2026 · 14:22',
-              railLabel: 'EDC Card',
+              paymentMethod: PaymentMethodKind.edcCard,
               maskedPan: '4532 •••• •••• 1188',
               rrn: 'RRN-261227-0042',
               authCode: 'AUTH92',

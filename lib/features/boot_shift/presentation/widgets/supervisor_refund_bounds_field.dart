@@ -1,13 +1,13 @@
 part of 'supervisor_elevation_modal.dart';
 
-String _labelForReason(StructuredReasonCode code) {
+String _labelForReason(BootShiftStrings strings, StructuredReasonCode code) {
   return switch (code) {
-    StructuredReasonCode.defectiveProduct => 'Defective Product',
-    StructuredReasonCode.customerCancellation => 'Customer Cancellation',
-    StructuredReasonCode.duplicateCharge => 'Duplicate Charge',
-    StructuredReasonCode.fraudDispute => 'Fraud Dispute',
-    StructuredReasonCode.eodVarianceApproved => 'EOD Variance Approved',
-    StructuredReasonCode.bootRecoveryDeferred => 'Boot Recovery Deferred',
+    StructuredReasonCode.defectiveProduct => strings.reasonDefective,
+    StructuredReasonCode.customerCancellation => strings.reasonCancellation,
+    StructuredReasonCode.duplicateCharge => strings.reasonDuplicate,
+    StructuredReasonCode.fraudDispute => strings.reasonFraud,
+    StructuredReasonCode.eodVarianceApproved => strings.reasonVariance,
+    StructuredReasonCode.bootRecoveryDeferred => strings.reasonDeferred,
   };
 }
 
@@ -31,7 +31,7 @@ class _PinStepSummary extends StatelessWidget {
         children: <Widget>[
           if (selectedReason case final reason?)
             Text(
-              _labelForReason(reason),
+              _labelForReason(context.strings.bootShift, reason),
               style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
             ),
           if (refundMinor case final amount?)
@@ -57,7 +57,9 @@ class _RefundBoundsField extends StatelessWidget {
     return PosTextField.currency(
       key: const ValueKey<String>('supervisor-refund-input'),
       controller: controller,
-      labelText: 'Refund amount (Max ${IdrFormatter.format(bounds.maxRefundableMinor)})',
+      labelText: context.strings.bootShift.refundField(
+        IdrFormatter.format(bounds.maxRefundableMinor),
+      ),
       errorText: errorText,
     );
   }

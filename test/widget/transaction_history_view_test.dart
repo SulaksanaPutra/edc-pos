@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 
 void main() {
@@ -23,8 +25,8 @@ void main() {
             rrn: '900112233445',
             authCode: 'A12345',
             maskedPan: '**** 4242',
-            railLabel: 'EDC Card',
-            statusLabel: 'Settled',
+            paymentMethod: PaymentMethodKind.edcCard,
+            status: TransactionStatus.settled,
             amountMinor: 125000,
             timestampLabel: '14:22 WITA',
           ),
@@ -33,8 +35,8 @@ void main() {
             rrn: '-',
             authCode: '-',
             maskedPan: '-',
-            railLabel: 'Cash',
-            statusLabel: 'Settled',
+            paymentMethod: PaymentMethodKind.cash,
+            status: TransactionStatus.settled,
             amountMinor: 42000,
             timestampLabel: '14:25 WITA',
           ),
@@ -47,7 +49,7 @@ void main() {
               body: TransactionHistoryView(
                 entries: entries,
                 searchQuery: '',
-                selectedStatus: 'Settled',
+                selectedStatus: TransactionStatus.settled,
                 onSearchChanged: (_) {},
                 onStatusSelected: (_) {},
                 onSelectEntry: (entry) => selected = entry,

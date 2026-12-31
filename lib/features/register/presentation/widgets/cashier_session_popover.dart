@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 import 'package:pos/core/ui/primitives/pos_count_badge.dart';
@@ -27,7 +28,7 @@ class CashierSessionPopover extends StatelessWidget {
     super.key,
     this.uptimeLabel,
     this.exceptionCount = 0,
-    this.systemStatusLabel = 'System Ready',
+    this.systemStatusLabel = '',
     this.systemStatusTone = StatusTone.neutral,
     this.edcStatusLabel = 'EDC',
     this.edcStatusTone = StatusTone.neutral,
@@ -99,7 +100,7 @@ class CashierSessionPopover extends StatelessWidget {
 
     return PosAnchoredPopover(
       anchorRect: anchorRect,
-      title: 'Cashier Session',
+      title: context.strings.register.cashierSession,
       onClose: onClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,8 +141,12 @@ class CashierSessionPopover extends StatelessWidget {
                           ),
                           Text(
                             uptimeLabel != null
-                                ? '$roleDisplay · $uptimeLabel uptime'
-                                : '$roleDisplay · Shift $shiftLabel (since $shiftStartedTimeLabel)',
+                                ? context.strings.register.uptime(roleDisplay, uptimeLabel ?? '')
+                                : context.strings.register.shiftSince(
+                                    roleDisplay,
+                                    shiftLabel,
+                                    shiftStartedTimeLabel,
+                                  ),
                             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -158,7 +163,7 @@ class CashierSessionPopover extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'Opening Float',
+                        context.strings.register.openingFloat,
                         style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -183,27 +188,27 @@ class CashierSessionPopover extends StatelessWidget {
                 ? _SessionActionTile(
                     key: const ValueKey<String>('session-action-exit-guest'),
                     icon: LucideIcons.logOut,
-                    label: 'Exit Self-Checkout (Staff Login)',
+                    label: context.strings.register.exitSelfCheckout,
                     onTap: exitGuestCallback,
                   )
                 : _SessionActionTile(
                     key: const ValueKey<String>('session-action-lock'),
                     icon: LucideIcons.lock,
-                    label: 'Lock / Switch Cashier',
+                    label: context.strings.register.lockTerminal,
                     onTap: onLockTerminal,
                   ),
           ),
           _SessionActionTile(
             key: const ValueKey<String>('session-action-supervisor'),
             icon: LucideIcons.userCog,
-            label: 'Supervisor & EOD',
+            label: context.strings.register.supervisorEod,
             badgeCount: exceptionCount,
             onTap: onOpenSupervisorConsole,
           ),
           _SessionActionTile(
             key: const ValueKey<String>('session-action-diagnostics'),
             icon: LucideIcons.heartPulse,
-            label: 'System Diagnostics',
+            label: context.strings.register.systemDiagnostics,
             onTap: onOpenDiagnostics,
           ),
           if (showChaosEntry) ...<Widget>[

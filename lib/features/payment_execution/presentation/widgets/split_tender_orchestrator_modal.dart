@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/payment_method_labels.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
@@ -30,15 +32,6 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
   final VoidCallback? onLocked;
   final ValueChanged<String>? onLockedOrder;
 
-  String _labelForTender(TenderType type) {
-    return switch (type) {
-      TenderType.cash => 'Cash',
-      TenderType.qris => 'QRIS',
-      TenderType.virtualAccount => 'Virtual Account',
-      TenderType.edcCard => 'EDC Card',
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<CheckoutStagingBloc, CheckoutStagingState>(
@@ -66,7 +59,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
-                'Remaining',
+                context.strings.payment.remaining,
                 style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               const SizedBox(height: Spacing.xs),
@@ -80,7 +73,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      'Order Total',
+                      context.strings.payment.orderTotal,
                       style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -99,7 +92,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'Cash Rounding (50 IDR)',
+                        context.strings.payment.cashRounding,
                         style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -119,11 +112,11 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
         );
 
         final edcOfflineBanner = hasUnavailableEdcLeg
-            ? const PosCalloutBanner(
-                key: ValueKey<String>('split-edc-offline-guard'),
+            ? PosCalloutBanner(
+                key: const ValueKey<String>('split-edc-offline-guard'),
                 tone: CalloutTone.warning,
-                title: 'EDC Terminal Disconnected',
-                message: 'Remove the EDC card payment or reconnect the terminal to continue.',
+                title: context.strings.payment.edcTerminalDisconnected,
+                message: context.strings.payment.edcTerminalDisconnectedMessage,
                 isLiveRegion: true,
               )
             : null;
@@ -139,16 +132,16 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
-              child: Text('Added Payments', style: PosTypography.labelMd),
+              child: Text(context.strings.payment.addedPayments, style: PosTypography.labelMd),
             ),
             const SizedBox(height: Spacing.xs),
             if (state.legs.isEmpty)
               PosInsetContainer(
                 hasBorder: true,
                 child: Text(
-                  'No payments added yet.',
+                  context.strings.payment.noPayments,
                   style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                 ),
               )
@@ -157,7 +150,10 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 if (index > 0) const SizedBox(height: Spacing.xs),
                 _SplitLegCard(
                   leg: state.legs[index],
-                  title: 'Payment ${index + 1} · ${_labelForTender(state.legs[index].tenderType)}',
+                  title: context.strings.payment.paymentNumber(
+                    index + 1,
+                    context.strings.common.tender(state.legs[index].tenderType),
+                  ),
                   isUnavailable:
                       !(state.railAvailability[state.legs[index].tenderType]?.isAvailable ?? true),
                   onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
@@ -171,14 +167,16 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 const SizedBox(height: Spacing.sm),
                 PosSecondaryButton(
                   key: const ValueKey<String>('split-evenly-btn'),
-                  label: 'Split Evenly',
+                  label: context.strings.payment.splitEvenly,
                   onPressed: () => bloc.add(const SplitEvenlyRequested()),
                 ),
               ],
               const SizedBox(height: Spacing.md),
               PosPrimaryButton(
                 key: const ValueKey<String>('split-lock-and-pay-btn'),
-                label: 'Pay ${IdrFormatter.format(state.orderTotalMinor)}',
+                label: context.strings.payment.payAmount(
+                  IdrFormatter.format(state.orderTotalMinor),
+                ),
                 isEnabled: canLockSplit,
                 enableTapGuard: false,
                 onPressed: canLockSplit
@@ -191,7 +189,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
 
         return PosModalSheet(
           maxWidth: 820,
-          title: 'Split Payment',
+          title: context.strings.payment.splitPayment,
           onClose: onClose,
           child: PosSmoothStepSwitcher(
             slide: false,

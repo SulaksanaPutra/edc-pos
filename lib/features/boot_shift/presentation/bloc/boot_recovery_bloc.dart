@@ -6,9 +6,11 @@ import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
@@ -58,7 +60,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
     emit(
       state.copyWith(
         phase: BootRecoveryPhase.scanning,
-        statusMessage: 'Scanning local WAL for unresolved payments.',
+        statusMessage: const Notice(NoticeCode.recoveryScanning),
         clearErrorMessage: true,
       ),
     );
@@ -75,7 +77,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
         state.copyWith(
           phase: BootRecoveryPhase.resolved,
           unresolvedLegs: const <PaymentLeg>[],
-          statusMessage: 'No unresolved payments found in local WAL.',
+          statusMessage: const Notice(NoticeCode.recoveryNone),
           clearErrorMessage: true,
         ),
       );
@@ -88,7 +90,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
         phase: BootRecoveryPhase.unresolved,
         unresolvedLegs: List<PaymentLeg>.unmodifiable(dirtyLegs),
         elapsedMonotonicMs: 0,
-        statusMessage: 'Unresolved payment detected. Inquiry required before continuing.',
+        statusMessage: const Notice(NoticeCode.recoveryDetected),
         clearErrorMessage: true,
       ),
     );
@@ -125,7 +127,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
       state.copyWith(
         phase: BootRecoveryPhase.inquiring,
         elapsedMonotonicMs: _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs,
-        statusMessage: 'Querying gateway status with persisted idempotency key.',
+        statusMessage: const Notice(NoticeCode.recoveryInquiring),
         clearErrorMessage: true,
       ),
     );
@@ -149,9 +151,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
           state.copyWith(
             phase: BootRecoveryPhase.inquiryFailed,
             elapsedMonotonicMs: elapsed,
-            statusMessage: 'Payment is still pending remote settlement.',
-            errorMessage:
-                'Remote status remains ${nextState.wireValue}. Retry inquiry or wait for bypass.',
+            errorMessage: const Notice(NoticeCode.recoveryStillPending),
           ),
         );
         return;
@@ -161,9 +161,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
           state.copyWith(
             phase: BootRecoveryPhase.inquiryFailed,
             elapsedMonotonicMs: elapsed,
-            statusMessage: 'Stale gateway status response ignored.',
-            errorMessage:
-                'Gateway event sequence ${result.serverEventSeq} is not newer than local sequence ${leg.serverEventSeq}.',
+            errorMessage: const Notice(NoticeCode.recoveryStale),
           ),
         );
         return;
@@ -193,7 +191,11 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
             unresolvedLegs: const <PaymentLeg>[],
             resolvedCount: nextResolvedCount,
             elapsedMonotonicMs: elapsed,
-            statusMessage: 'Payment reconciled as ${nextState.wireValue} in local WAL.',
+            statusMessage: Notice(
+              nextState == PaymentLegState.paid
+                  ? NoticeCode.recoveryResolvedPaid
+                  : NoticeCode.recoveryResolvedUnpaid,
+            ),
             clearErrorMessage: true,
           ),
         );
@@ -204,8 +206,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
             unresolvedLegs: List<PaymentLeg>.unmodifiable(remaining),
             resolvedCount: nextResolvedCount,
             elapsedMonotonicMs: elapsed,
-            statusMessage:
-                'Leg reconciled as ${nextState.wireValue}. ${remaining.length} remaining.',
+            statusMessage: Notice(NoticeCode.recoveryRemaining, count: remaining.length),
             clearErrorMessage: true,
           ),
         );
@@ -218,9 +219,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
         state.copyWith(
           phase: BootRecoveryPhase.inquiryFailed,
           elapsedMonotonicMs: _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs,
-          statusMessage: 'Unable to reach payment gateway for status inquiry.',
-          errorMessage:
-              'Gateway inquiry failed. Retry or use Supervisor Exception Bypass after 15s.',
+          errorMessage: const Notice(NoticeCode.recoveryUnreachable),
         ),
       );
     }
@@ -269,7 +268,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
     emit(
       state.copyWith(
         phase: BootRecoveryPhase.bypassed,
-        statusMessage: 'Deferred to Exception Queue by ${elevation.supervisorName}.',
+        statusMessage: Notice(NoticeCode.recoveryDeferred, name: elevation.supervisorName),
         deferredExceptionId: eventId,
         clearErrorMessage: true,
       ),

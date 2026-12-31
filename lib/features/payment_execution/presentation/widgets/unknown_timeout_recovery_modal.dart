@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
@@ -34,15 +35,15 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
     final safeMax = maxAttempts <= 0 ? 1 : maxAttempts;
     final progress = (attemptNumber / safeMax).clamp(0.0, 1.0);
     final statusLine = canForceReversalInquiry
-        ? 'Still no response after $attemptNumber attempts.'
-        : 'Checking… Attempt $attemptNumber of $safeMax (retry in ${retryingInSeconds}s)';
+        ? context.strings.payment.stillNoResponse(attemptNumber)
+        : context.strings.payment.checkingAttempt(attemptNumber, safeMax, retryingInSeconds);
 
     return PopScope(
       canPop: false,
       child: PosModalSheet(
         maxWidth: 480,
         isBlocking: true,
-        title: 'Payment Status Unknown',
+        title: context.strings.payment.statusUnknown,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -66,13 +67,13 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                     ),
                     const SizedBox(height: Spacing.sm),
                     Text(
-                      'Do not charge again',
+                      context.strings.payment.doNotChargeAgain,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: Spacing.xs),
                     Text(
-                      'Checking if the payment went through.',
+                      context.strings.payment.checkingWentThrough,
                       style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
                       textAlign: TextAlign.center,
                     ),
@@ -100,15 +101,15 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  _ReferenceRow(label: 'Order Ref', value: orderReference),
+                  _ReferenceRow(label: context.strings.payment.orderRef, value: orderReference),
                   const SizedBox(height: Spacing.xs),
-                  _ReferenceRow(label: 'Method', value: paymentMethodLabel),
+                  _ReferenceRow(label: context.strings.payment.method, value: paymentMethodLabel),
                   const SizedBox(height: Spacing.xs),
                   Row(
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Amount',
+                          context.strings.common.amount,
                           style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -127,7 +128,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
             const SizedBox(height: Spacing.md),
             PosSecondaryButton(
               key: const ValueKey<String>('timeout-force-reversal-btn'),
-              label: 'Cancel & Check Reversal',
+              label: context.strings.payment.cancelCheckReversal,
               onPressed: canForceReversalInquiry ? onForceReversalInquiry : null,
             ),
           ],

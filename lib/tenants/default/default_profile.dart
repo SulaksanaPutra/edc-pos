@@ -1,4 +1,4 @@
-import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/localized_pos_copy.dart';
 import 'package:pos/core/tenants/pos_tenant_profile.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 
@@ -9,7 +9,7 @@ final class DefaultProfile {
     id: 'default',
     appTitle: 'POS',
     palette: PosPalette.defaults,
-    copy: PosCopy.defaults,
+    copy: LocalizedPosCopy.defaults,
     enabledCapabilities: <String>[
       'sku_scanner',
       'booking_lookup',

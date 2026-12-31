@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/boot_shift_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/pos_destructive_button.dart';
@@ -22,12 +24,12 @@ class DatabaseSyncHealthSection extends StatelessWidget {
   final VoidCallback onHardRepopulateSqlite;
   final bool isHardRepopulating;
 
-  String _transportLabel(RealtimeSyncStatus status) {
+  String _transportLabel(BootShiftStrings strings, RealtimeSyncStatus status) {
     return switch (status.transport) {
-      RealtimeSyncTransport.sse => 'SSE Live',
-      RealtimeSyncTransport.polling => 'Auto-Poll (${status.pollIntervalSeconds}s)',
-      RealtimeSyncTransport.offline => 'Offline Sandbox',
-      RealtimeSyncTransport.idle => 'Standby',
+      RealtimeSyncTransport.sse => strings.live,
+      RealtimeSyncTransport.polling => strings.autoCheck(status.pollIntervalSeconds),
+      RealtimeSyncTransport.offline => strings.offlineTransport,
+      RealtimeSyncTransport.idle => strings.standby,
     };
   }
 
@@ -46,7 +48,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
       valueListenable: statusListenable,
       builder: (context, status, _) {
         final isBusy = status.isSyncing || isHardRepopulating;
-        final transportLabel = _transportLabel(status);
+        final transportLabel = _transportLabel(context.strings.bootShift, status);
         final transportColor = _transportColor(status);
         final lastError = status.lastError;
 
@@ -55,23 +57,24 @@ class DatabaseSyncHealthSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             PosSettingsGroup(
-              header: 'Database & Realtime Sync',
+              header: context.strings.bootShift.databaseSync,
               useSubtleSurface: true,
               children: <Widget>[
                 KeyValueRow(
-                  label: 'Realtime Transport',
+                  label: context.strings.bootShift.connectionType,
                   leadingIcon: LucideIcons.refreshCw,
                   leadingIconColor: transportColor,
-                  semanticLabel: 'Realtime Transport: $transportLabel',
+                  semanticLabel: '${context.strings.bootShift.connectionType}: $transportLabel',
                   trailing: Text(
                     transportLabel,
                     style: PosTypography.labelSm.copyWith(color: transportColor),
                   ),
                 ),
                 KeyValueRow(
-                  label: 'Sync Status',
+                  label: context.strings.bootShift.syncStatus,
                   leadingIcon: LucideIcons.cloudCheck,
-                  semanticLabel: 'Sync Status: ${status.syncCount} completed',
+                  semanticLabel:
+                      '${context.strings.bootShift.syncStatus}: ${context.strings.bootShift.syncCompleted(status.syncCount)}',
                   trailing: status.isSyncing
                       ? const PosAnimatedIcon(
                           LucideIcons.loaderCircle,
@@ -80,7 +83,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                           loop: true,
                         )
                       : Text(
-                          '${status.syncCount} synced',
+                          context.strings.bootShift.syncedCount(status.syncCount),
                           style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
                         ),
                 ),
@@ -89,7 +92,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
             if (lastError != null) ...<Widget>[
               const SizedBox(height: Spacing.xs),
               Text(
-                lastError,
+                context.strings.bootShift.serverUnreachable,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: PosTypography.labelSm.copyWith(color: PosColors.onWarningContainer),
@@ -101,7 +104,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                 Expanded(
                   child: PosSecondaryButton(
                     key: const ValueKey<String>('health-sync-now-button'),
-                    label: 'Sync Now',
+                    label: context.strings.bootShift.syncNow,
                     leadingIcon: LucideIcons.refreshCw,
                     isLoading: status.isSyncing,
                     isExpanded: true,
@@ -112,7 +115,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                 Expanded(
                   child: PosDestructiveButton(
                     key: const ValueKey<String>('health-hard-repopulate-button'),
-                    label: 'Hard Repopulate',
+                    label: context.strings.bootShift.resetData,
                     variant: DestructiveVariant.outlined,
                     leadingIcon: LucideIcons.database,
                     isLoading: isHardRepopulating,

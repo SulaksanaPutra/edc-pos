@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -17,6 +18,7 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
@@ -76,20 +78,20 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
     final operatorId = widget.coordinator.operatorId;
     final operatorName = widget.coordinator.activeOperator?.shortName;
     final terminalId = widget.coordinator.terminalConfig?.terminalId ?? '-';
-    final isVoided = entry.statusLabel == 'Voided';
+    final isVoided = entry.status == TransactionStatus.voided;
     final refundedMinor = isVoided ? entry.amountMinor : 0;
     final availableMinor = entry.amountMinor - refundedMinor;
 
     await PosSlideOverDrawer.show<void>(
       context: context,
-      title: 'Transaction Details',
+      title: context.strings.supervisor.transactionDetails,
       child: TransactionDetailDrawer(
         orderId: entry.orderId,
-        statusLabel: entry.statusLabel,
+        status: entry.status,
         operatorId: operatorId,
         operatorName: operatorName,
         timestampLabel: entry.timestampLabel,
-        railLabel: entry.railLabel,
+        paymentMethod: entry.paymentMethod,
         maskedPan: entry.maskedPan,
         rrn: entry.rrn,
         authCode: entry.authCode,

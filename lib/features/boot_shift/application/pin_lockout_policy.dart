@@ -1,4 +1,6 @@
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/override_verification_result.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/application/supervisor_override_payload.dart';
@@ -41,14 +43,15 @@ abstract final class PinLockoutPolicy {
     };
   }
 
-  static String? inlineWarningForFailures(int consecutiveFailures) {
+  static Notice? inlineWarningForFailures(int consecutiveFailures) {
     if (consecutiveFailures <= 0 || consecutiveFailures > inlineWarningMaxFailures) {
       return null;
     }
-    final remainingBeforeCooldown = cooldown30sFailureThreshold - consecutiveFailures;
-    final attemptWord = remainingBeforeCooldown == 1 ? 'attempt' : 'attempts';
-    return 'Incorrect PIN ($consecutiveFailures/$hardLockdownThreshold). '
-        '$remainingBeforeCooldown $attemptWord before 30s cooldown.';
+    return Notice(
+      NoticeCode.pinIncorrect,
+      count: cooldown30sFailureThreshold - consecutiveFailures,
+      name: '$consecutiveFailures/$hardLockdownThreshold',
+    );
   }
 
   static String signOverride({
@@ -89,7 +92,7 @@ abstract final class PinLockoutPolicy {
     if (!trimmed.startsWith(payloadPrefix)) {
       return const OverrideVerificationResult(
         isValid: false,
-        failureReason: 'Unrecognized Supervisor Override QR format.',
+        failureReason: NoticeCode.overrideUnreadable,
       );
     }
 
@@ -98,7 +101,7 @@ abstract final class PinLockoutPolicy {
     if (parts.length != 5) {
       return const OverrideVerificationResult(
         isValid: false,
-        failureReason: 'Malformed Supervisor Override QR payload.',
+        failureReason: NoticeCode.overrideUnreadable,
       );
     }
 
@@ -115,21 +118,21 @@ abstract final class PinLockoutPolicy {
         providedSig.length != 64) {
       return const OverrideVerificationResult(
         isValid: false,
-        failureReason: 'Incomplete Supervisor Override QR fields.',
+        failureReason: NoticeCode.overrideUnreadable,
       );
     }
 
     if (terminalId != expectedTerminalId) {
       return const OverrideVerificationResult(
         isValid: false,
-        failureReason: 'Override QR is bound to a different terminal.',
+        failureReason: NoticeCode.overrideOtherTerminal,
       );
     }
 
     if (usedNonces.contains(nonce)) {
       return const OverrideVerificationResult(
         isValid: false,
-        failureReason: 'Override QR nonce was already used (replay rejected).',
+        failureReason: NoticeCode.overrideAlreadyUsed,
       );
     }
 
@@ -144,7 +147,7 @@ abstract final class PinLockoutPolicy {
     if (!_constantTimeEquals(providedSig, expectedSig)) {
       return const OverrideVerificationResult(
         isValid: false,
-        failureReason: 'Invalid Supervisor Override QR cryptographic signature.',
+        failureReason: NoticeCode.overrideRejected,
       );
     }
 

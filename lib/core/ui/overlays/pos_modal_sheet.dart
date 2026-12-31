@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 
@@ -15,7 +16,7 @@ class PosModalSheet extends StatelessWidget {
     this.maxWidth = defaultMaxWidth,
     this.padding = const EdgeInsets.all(Spacing.xl),
     this.onClose,
-    this.closeSemanticLabel = 'Close',
+    this.closeSemanticLabel,
   });
 
   static const double minDialogWidth = 480;
@@ -32,7 +33,7 @@ class PosModalSheet extends StatelessWidget {
   final double maxWidth;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onClose;
-  final String closeSemanticLabel;
+  final String? closeSemanticLabel;
 
   static const AnimationStyle _sheetAnimationStyle = AnimationStyle(
     duration: Motion.surfaceEnter,
@@ -66,7 +67,7 @@ class PosModalSheet extends StatelessWidget {
     required WidgetBuilder builder,
     bool isBlocking = false,
     bool barrierDismissible = false,
-    String closeSemanticLabel = 'Close',
+    String? closeSemanticLabel,
   }) {
     final allowBarrierDismiss = !isBlocking && barrierDismissible;
     final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
@@ -74,7 +75,7 @@ class PosModalSheet extends StatelessWidget {
       return showGeneralDialog<T>(
         context: context,
         barrierDismissible: allowBarrierDismiss,
-        barrierLabel: closeSemanticLabel,
+        barrierLabel: closeSemanticLabel ?? context.strings.common.close,
         barrierColor: PosColors.scrim,
         transitionDuration: Motion.surfaceEnter,
         pageBuilder: (dialogContext, _, _) => builder(dialogContext),
@@ -107,7 +108,7 @@ class PosModalSheet extends StatelessWidget {
     double maxWidth = defaultMaxWidth,
     EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.xl),
     VoidCallback? onClose,
-    String closeSemanticLabel = 'Close',
+    String? closeSemanticLabel,
   }) {
     return present<T>(
       context: context,
@@ -163,7 +164,7 @@ class PosModalSheet extends StatelessWidget {
                 if (canShowClose)
                   IconButton(
                     onPressed: onClose ?? () => Navigator.of(context).maybePop(),
-                    tooltip: closeSemanticLabel,
+                    tooltip: closeSemanticLabel ?? context.strings.common.close,
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                     icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
                   ),

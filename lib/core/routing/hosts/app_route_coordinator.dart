@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
@@ -15,28 +16,34 @@ import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/account_code.dart';
+import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 class AppRouteCoordinator extends ChangeNotifier {
   AppRouteCoordinator({
     AccessMode initialAccessMode = AccessMode.cashierAdmin,
     SessionContext? sessionContext,
+    LanguageSession? languageSession,
   }) : _accessMode = initialAccessMode,
-       sessionContext = sessionContext ?? SessionContext() {
+       sessionContext = sessionContext ?? SessionContext(),
+       _languageSession = languageSession ?? LanguageSession() {
     this.sessionContext.addListener(notifyListeners);
   }
 
   final SessionContext sessionContext;
+  final LanguageSession _languageSession;
   AccessMode _accessMode;
   bool _hasSupervisorPinGrant = false;
   SelfCheckoutSession? _activeSelfCheckoutSession;
@@ -47,7 +54,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   int? lastPaidAmountMinor;
   int lastDepositPaidMinor = 0;
   Booking? lastBooking;
-  String? lastRailLabel;
+  PaymentMethodKind? lastPaymentMethod;
   Order? lastOrder;
   List<OrderLineItem> lastOrderItems = const <OrderLineItem>[];
   String? lastApprovalCode;
@@ -72,8 +79,21 @@ class AppRouteCoordinator extends ChangeNotifier {
       return;
     }
     _accessMode = value;
+    endGuestLanguage();
     notifyListeners();
   }
+
+  AppLanguage get language => _languageSession.language;
+
+  Future<bool> selectLanguage(AppLanguage language) async {
+    if (isGuestSelfCheckout) {
+      _languageSession.selectForGuest(language);
+      return true;
+    }
+    return _languageSession.selectForTerminal(language);
+  }
+
+  void endGuestLanguage() => _languageSession.endGuestSession();
 
   SelfCheckoutSession? get activeSelfCheckoutSession => _activeSelfCheckoutSession;
   set activeSelfCheckoutSession(SelfCheckoutSession? value) {
@@ -109,6 +129,7 @@ class AppRouteCoordinator extends ChangeNotifier {
 
   void clearSession() {
     revokeSupervisorAccess();
+    endGuestLanguage();
     _accessMode = AccessMode.cashierAdmin;
     _activeSelfCheckoutSession = null;
     pendingCartState = null;
@@ -137,7 +158,6 @@ class AppRouteCoordinator extends ChangeNotifier {
     required WalRepositoryPort walRepository,
     required DualClock clock,
     required int amountMinor,
-    required String railLabel,
     required TenderType tenderType,
     String? idempotencyKey,
     String? gatewayIntentId,
@@ -153,7 +173,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     lastPaidAmountMinor = amountMinor;
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
-    lastRailLabel = railLabel;
+    lastPaymentMethod = PaymentMethodKind.fromTender(tenderType);
     totalSalesMinor += amountMinor;
 
     final nowMs = clock.monotonicMs;
@@ -254,28 +274,23 @@ class AppRouteCoordinator extends ChangeNotifier {
         rrn: rrn ?? gatewayIntentId ?? '-',
         authCode: approvalCode ?? '-',
         maskedPan: maskedPan ?? '-',
-        railLabel: railLabel,
-        statusLabel: 'Settled',
+        paymentMethod: PaymentMethodKind.fromTender(tenderType),
+        status: TransactionStatus.settled,
         amountMinor: amountMinor,
-        timestampLabel: 'Just now',
       ),
     );
     pendingCartState = null;
     notifyListeners();
   }
 
-  void recordCompletedSaga({
-    required Order order,
-    required List<PaymentLeg> legs,
-    required String railLabel,
-  }) {
+  void recordCompletedSaga({required Order order, required List<PaymentLeg> legs}) {
     final displayOrderId = peekNextOrderId();
     orderCounter += 1;
     lastOrderId = displayOrderId;
     lastPaidAmountMinor = order.totalMinor.minor;
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
-    lastRailLabel = railLabel;
+    lastPaymentMethod = PaymentMethodKind.split;
     totalSalesMinor += order.totalMinor.minor;
 
     String? firstApproval;
@@ -313,10 +328,9 @@ class AppRouteCoordinator extends ChangeNotifier {
         rrn: firstIntent ?? '-',
         authCode: firstApproval ?? '-',
         maskedPan: firstPan ?? '-',
-        railLabel: railLabel,
-        statusLabel: 'Settled',
+        paymentMethod: PaymentMethodKind.split,
+        status: TransactionStatus.settled,
         amountMinor: order.totalMinor.minor,
-        timestampLabel: 'Just now',
       ),
     );
     pendingCartState = null;

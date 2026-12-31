@@ -51,15 +51,6 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
     super.dispose();
   }
 
-  String _labelForTender(TenderType type) {
-    return switch (type) {
-      TenderType.cash => 'Cash',
-      TenderType.qris => 'QRIS',
-      TenderType.virtualAccount => 'Virtual Account',
-      TenderType.edcCard => 'EDC Card',
-    };
-  }
-
   bool _isMethodAvailable(CheckoutStagingState state, TenderType type) {
     final railAvailable = state.railAvailability[type]?.isAvailable ?? true;
     return switch (type) {
@@ -144,15 +135,17 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
                 : TenderType.cash;
             return PosSelectField<TenderType>(
               key: ValueKey<String>('split-method-select-${selectedValue.name}'),
-              labelText: 'Payment Method',
+              labelText: context.strings.payment.paymentMethod,
               value: selectedValue,
-              closeSemanticLabel: 'Close payment method list',
+              closeSemanticLabel: context.strings.payment.closeMethodList,
               options: <PosSelectOption<TenderType>>[
                 for (final method in _supportedMethods)
                   PosSelectOption<TenderType>(
                     value: method,
-                    label: _labelForTender(method),
-                    subtitle: _isMethodAvailable(state, method) ? null : 'Unavailable offline',
+                    label: context.strings.common.tender(method),
+                    subtitle: _isMethodAvailable(state, method)
+                        ? null
+                        : context.strings.payment.unavailableOfflineShort,
                     enabled: _isMethodAvailable(state, method),
                   ),
               ],
@@ -167,7 +160,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
         if (!state.isOnline) ...<Widget>[
           const SizedBox(height: Spacing.xs),
           Text(
-            'Offline Mode: QRIS and Virtual Account are unavailable.',
+            context.strings.payment.offlineModeCaption,
             key: const ValueKey<String>('split-offline-caption'),
             style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
           ),
@@ -176,7 +169,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
         PosTextField.currency(
           key: const ValueKey<String>('split-composer-amount'),
           controller: _amountController,
-          labelText: 'Amount',
+          labelText: context.strings.common.amount,
         ),
         const SizedBox(height: Spacing.sm),
         PosNumericKeypad(
@@ -193,7 +186,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
                 _enteredAmount.value > 0 && _isMethodAvailable(state, _selectedTender.value);
             return PosSecondaryButton(
               key: const ValueKey<String>('split-add-btn'),
-              label: 'Add',
+              label: context.strings.common.add,
               isEnabled: canAdd,
               onPressed: canAdd
                   ? () => widget.onAddLeg(_selectedTender.value, _enteredAmount.value)

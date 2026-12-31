@@ -13,6 +13,7 @@ import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
 import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/remote_http_printer_adapter.dart';
+import 'package:pos/adapters/security/secure_language_preference_adapter.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
@@ -21,6 +22,7 @@ import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
@@ -29,6 +31,7 @@ import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/language_preference_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
@@ -47,6 +50,7 @@ Future<GetIt> registerStagingDependencies({
   DualClock? clockOverride,
   FaultInjectionRegistry? faultRegistryOverride,
   HardwareProfile? hardwareProfileOverride,
+  LanguagePreferencePort? languagePreferenceOverride,
   bool resetExisting = false,
   bool deferInitialSync = false,
 }) async {
@@ -98,6 +102,9 @@ Future<GetIt> registerStagingDependencies({
   final couponAdapter = CouponBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
   final bookingAdapter = BookingBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
   final printerAdapter = RemoteHttpPrinterAdapter(dio: hardwareSimDio);
+  final languageSession = LanguageSession(
+    preferences: languagePreferenceOverride ?? const SecureLanguagePreferenceAdapter(),
+  );
   final activeCapabilities = buildActiveTenantCapabilities(
     tenant: activeTenant,
     locator: sl,
@@ -107,6 +114,7 @@ Future<GetIt> registerStagingDependencies({
     receiptPrinterPort: printerAdapter,
     walRepository: walRepository,
     hardwareProfile: hardwareProfile,
+    languageSession: languageSession,
   );
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
@@ -121,7 +129,13 @@ Future<GetIt> registerStagingDependencies({
     )
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: bffDio));
 
-  registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);
+  registerSharedDependencies(
+    sl,
+    database: database,
+    clock: clock,
+    walRepository: walRepository,
+    languageSession: languageSession,
+  );
 
   sl
     ..registerSingleton<FaultInjectionRegistry>(faultRegistry)

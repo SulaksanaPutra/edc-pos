@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_icon_button.dart';
@@ -44,6 +45,7 @@ class _CartLineRowState extends State<CartLineRow> {
   @override
   Widget build(BuildContext context) {
     final lineItem = widget.lineItem;
+    final itemName = context.strings.register.itemName(lineItem.sku, lineItem.name);
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final row = Padding(
@@ -55,7 +57,7 @@ class _CartLineRowState extends State<CartLineRow> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  lineItem.name,
+                  itemName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: PosTypography.labelLg,
@@ -74,7 +76,7 @@ class _CartLineRowState extends State<CartLineRow> {
           PosQtyStepper(
             key: ValueKey<String>('cart-qty-stepper-${lineItem.id}'),
             quantity: lineItem.quantity,
-            itemName: lineItem.name,
+            itemName: itemName,
             onDecrement: widget.onDecrement,
             onIncrement: widget.onIncrement,
           ),
@@ -100,10 +102,10 @@ class _CartLineRowState extends State<CartLineRow> {
             const SizedBox(width: Spacing.xs),
             Semantics(
               button: true,
-              label: 'Remove Item ${lineItem.name}',
+              label: context.strings.register.removeItemNamed(itemName),
               child: PosIconButton(
                 key: ValueKey<String>('cart-remove-item-${lineItem.id}'),
-                tooltip: 'Remove Item',
+                tooltip: context.strings.register.removeItem,
                 onPressed: widget.onRemove,
                 icon: LucideIcons.trash2,
                 color: PosColors.onErrorContainer,

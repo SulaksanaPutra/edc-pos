@@ -1,26 +1,29 @@
+import 'package:pos/domain/enums/payment_method_kind.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
+
 class TransactionHistoryEntry {
   const TransactionHistoryEntry({
     required this.orderId,
     required this.rrn,
     required this.authCode,
     required this.maskedPan,
-    required this.railLabel,
-    required this.statusLabel,
+    required this.paymentMethod,
+    required this.status,
     required this.amountMinor,
-    required this.timestampLabel,
+    this.timestampLabel,
   });
 
   final String orderId;
   final String rrn;
   final String authCode;
   final String maskedPan;
-  final String railLabel;
-  final String statusLabel;
+  final PaymentMethodKind paymentMethod;
+  final TransactionStatus status;
   final int amountMinor;
-  final String timestampLabel;
+  final String? timestampLabel;
 
-  bool matches({required String query, required String statusFilter}) {
-    if (statusFilter != 'All' && statusLabel != statusFilter) {
+  bool matches({required String query, TransactionStatus? statusFilter}) {
+    if (statusFilter != null && status != statusFilter) {
       return false;
     }
     final normalized = query.trim().toLowerCase();

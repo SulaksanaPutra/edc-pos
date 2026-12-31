@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
@@ -10,26 +11,26 @@ class PosSearchField extends StatefulWidget {
     super.key,
     this.controller,
     this.focusNode,
-    this.hintText = 'Search items or SKU',
+    this.hintText,
     this.onChanged,
     this.onSubmitted,
     this.onClear,
     this.onScanTap,
     this.scanButtonKey = const ValueKey<String>('pos-search-field-scan'),
-    this.scanSemanticLabel = 'Scan barcode or QR code',
+    this.scanSemanticLabel,
     this.height = 52,
     this.enabled = true,
   });
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
-  final String hintText;
+  final String? hintText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
   final VoidCallback? onScanTap;
   final Key scanButtonKey;
-  final String scanSemanticLabel;
+  final String? scanSemanticLabel;
   final double height;
   final bool enabled;
 
@@ -127,7 +128,7 @@ class _SearchFieldState extends State<PosSearchField> {
               onSubmitted: widget.onSubmitted,
               style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
               decoration: InputDecoration(
-                hintText: widget.hintText,
+                hintText: widget.hintText ?? context.strings.common.searchItemsHint,
                 hintStyle: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                 filled: true,
                 fillColor: PosColors.surfaceContainer,
@@ -152,7 +153,7 @@ class _SearchFieldState extends State<PosSearchField> {
                     }
                     return Semantics(
                       button: true,
-                      label: 'Clear search',
+                      label: context.strings.common.clearSearch,
                       excludeSemantics: true,
                       child: IconButton(
                         key: const ValueKey<String>('pos-search-field-clear'),
@@ -176,7 +177,7 @@ class _SearchFieldState extends State<PosSearchField> {
           Semantics(
             button: true,
             enabled: widget.enabled,
-            label: widget.scanSemanticLabel,
+            label: widget.scanSemanticLabel ?? context.strings.common.scanCode,
             excludeSemantics: true,
             child: Material(
               color: widget.enabled ? palette.primary : palette.primary.withValues(alpha: 0.4),

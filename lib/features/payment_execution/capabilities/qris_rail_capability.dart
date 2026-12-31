@@ -26,8 +26,8 @@ final class QrisRailCapability implements PaymentRailCapability {
 
   @override
   String title(PaymentRailContext context) => switch (context.accessMode) {
-    AccessMode.cashierAdmin => 'Dynamic QRIS',
-    AccessMode.selfCheckout => 'QRIS',
+    AccessMode.cashierAdmin => context.paymentStrings.dynamicQris,
+    AccessMode.selfCheckout => context.commonStrings.qris,
   };
 
   @override
@@ -35,7 +35,7 @@ final class QrisRailCapability implements PaymentRailCapability {
     return PaymentRailAvailability(
       visible: true,
       enabled: context.isOnline,
-      subtitle: context.isOnline ? null : 'Unavailable while offline',
+      subtitle: context.isOnline ? null : context.paymentStrings.unavailableOffline,
     );
   }
 }

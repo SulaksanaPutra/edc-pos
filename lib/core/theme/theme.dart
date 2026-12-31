@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
@@ -20,7 +21,11 @@ final class PosTheme {
 
   static ThemeData get light => fromPalette(PosPalette.defaults);
 
-  static ThemeData fromPalette(PosPalette palette, {PosCopy copy = PosCopy.defaults}) {
+  static ThemeData fromPalette(
+    PosPalette palette, {
+    PosCopy copy = PosCopy.defaults,
+    PosStrings strings = PosStrings.english,
+  }) {
     final colorScheme = ColorScheme.fromSeed(seedColor: palette.primary).copyWith(
       primary: palette.primary,
       onPrimary: palette.onPrimary,
@@ -52,7 +57,7 @@ final class PosTheme {
       fontFamily: PosTypography.sansFontFamily,
       fontFamilyFallback: PosTypography.sansFontFallback,
       textTheme: _textTheme,
-      extensions: <ThemeExtension<dynamic>>[palette, copy],
+      extensions: <ThemeExtension<dynamic>>[palette, copy, strings],
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -117,4 +122,14 @@ final class PosTheme {
       ),
     );
   }
+}
+
+extension PosThemeStrings on ThemeData {
+  ThemeData withStrings(PosStrings strings) => copyWith(
+    extensions: <ThemeExtension<dynamic>>[
+      extension<PosPalette>() ?? PosPalette.defaults,
+      extension<PosCopy>() ?? PosCopy.defaults,
+      strings,
+    ],
+  );
 }

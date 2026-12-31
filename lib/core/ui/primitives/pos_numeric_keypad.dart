@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 import 'package:pos/core/ui/primitives/pos_press_scale.dart';
@@ -72,8 +73,8 @@ class PosNumericKeypad extends StatelessWidget {
     final bottomLeft = switch (mode) {
       KeypadMode.pinCircular => _ActionKey(
         key: const ValueKey<String>('keypad-clear'),
-        label: 'Clear',
-        semanticLabel: 'Clear passcode',
+        label: context.strings.common.clear,
+        semanticLabel: context.strings.common.clearPasscode,
         mode: mode,
         enabled: enabled && onClear != null,
         onTap: onClear,
@@ -81,7 +82,7 @@ class PosNumericKeypad extends StatelessWidget {
       KeypadMode.currencyGrid => _DigitKey(
         key: const ValueKey<String>('keypad-triple-zero'),
         label: '000',
-        semanticLabel: 'Triple zero',
+        semanticLabel: context.strings.common.tripleZero,
         mode: mode,
         enabled: enabled,
         onTap: () => onDigitPressed('000'),
@@ -89,7 +90,7 @@ class PosNumericKeypad extends StatelessWidget {
       KeypadMode.phoneGrid => _DigitKey(
         key: const ValueKey<String>('keypad-plus'),
         label: '+',
-        semanticLabel: 'Plus',
+        semanticLabel: context.strings.common.plus,
         mode: mode,
         enabled: enabled,
         onTap: () => onDigitPressed('+'),
@@ -108,7 +109,7 @@ class PosNumericKeypad extends StatelessWidget {
     final bottomRight = _ActionKey(
       key: const ValueKey<String>('keypad-backspace'),
       icon: LucideIcons.delete,
-      semanticLabel: 'Backspace',
+      semanticLabel: context.strings.common.backspace,
       mode: mode,
       enabled: enabled,
       onTap: onBackspace,

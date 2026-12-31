@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 
 final class OpenShiftTerminalIdentity extends Equatable {
@@ -81,20 +82,20 @@ final class OpenShiftPreFlightSnapshot extends Equatable {
 final class OpenShiftPeripheralSnapshot extends Equatable {
   const OpenShiftPeripheralSnapshot({
     this.edcConnected = true,
-    this.edcLabel = 'PAX A920 (Connected)',
+    this.edcModel = 'PAX A920',
     this.printerStatus = PrinterStatus.paperOk,
-    this.printerLabel = 'ESC/POS (Paper OK)',
+    this.printerModel = 'ESC/POS',
   });
 
   final bool edcConnected;
-  final String edcLabel;
+  final String edcModel;
   final PrinterStatus printerStatus;
-  final String printerLabel;
+  final String printerModel;
 
   bool get isPrinterReady => printerStatus == PrinterStatus.paperOk;
 
   @override
-  List<Object?> get props => <Object?>[edcConnected, edcLabel, printerStatus, printerLabel];
+  List<Object?> get props => <Object?>[edcConnected, edcModel, printerStatus, printerModel];
 }
 
 final class OpenShiftState extends Equatable {
@@ -131,14 +132,14 @@ final class OpenShiftState extends Equatable {
   final int? priorDropMinor;
   final int openingFloatMinor;
   final String enteredPin;
-  final String? pinError;
+  final Notice? pinError;
   final int pinAttemptsFailed;
   final int shakeKey;
   final bool randomizeDigits;
   final int shuffleSeed;
   final bool isLoading;
   final bool isSubmitting;
-  final String? errorMessage;
+  final Notice? errorMessage;
   final ShiftSession? committedShift;
   final bool hasExistingActiveShift;
 
@@ -164,14 +165,14 @@ final class OpenShiftState extends Equatable {
     int? priorDropMinor,
     int? openingFloatMinor,
     String? enteredPin,
-    String? pinError,
+    Notice? pinError,
     int? pinAttemptsFailed,
     int? shakeKey,
     bool? randomizeDigits,
     int? shuffleSeed,
     bool? isLoading,
     bool? isSubmitting,
-    String? errorMessage,
+    Notice? errorMessage,
     ShiftSession? committedShift,
     bool? hasExistingActiveShift,
     bool clearPinError = false,

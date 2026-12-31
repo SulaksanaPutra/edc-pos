@@ -26,7 +26,7 @@ class _SplitLegCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  isUnavailable ? '$title · Unavailable' : title,
+                  isUnavailable ? context.strings.payment.unavailableTitle(title) : title,
                   style: PosTypography.labelMd.copyWith(
                     color: isUnavailable
                         ? PosColors.onWarningContainer
@@ -46,7 +46,7 @@ class _SplitLegCard extends StatelessWidget {
           ),
           PosIconButton(
             key: ValueKey<String>('remove-leg-${leg.id}'),
-            tooltip: 'Remove $title',
+            tooltip: context.strings.payment.removeNamed(title),
             onPressed: onRemove,
             icon: LucideIcons.trash2,
             color: PosColors.onSurface,

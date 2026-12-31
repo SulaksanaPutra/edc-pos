@@ -1,7 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
@@ -67,7 +70,10 @@ class SupervisorElevationBloc extends Bloc<SupervisorElevationEvent, SupervisorE
       emit(
         state.copyWith(
           refundAmountMinor: event.amountMinor,
-          errorMessage: 'Refund amount must be between Rp 1 and Rp ${bounds.maxRefundableMinor}.',
+          errorMessage: Notice(
+            NoticeCode.refundOutOfRange,
+            amount: Money(bounds.maxRefundableMinor),
+          ),
         ),
       );
       return;
@@ -125,27 +131,19 @@ class SupervisorElevationBloc extends Bloc<SupervisorElevationEvent, SupervisorE
     }
     final reasonCode = state.selectedReasonCode;
     if (state.allowedReasonCodes.isNotEmpty && reasonCode == null) {
-      emit(state.copyWith(errorMessage: 'Select a structured reason code to continue.'));
+      emit(state.copyWith(errorMessage: const Notice(NoticeCode.reasonRequired)));
       return;
     }
     if (!state.isRefundValid) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Refund amount must be greater than 0 and within the refundable limit.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: const Notice(NoticeCode.refundInvalid)));
       return;
     }
     if (!state.isVelocitySatisfied) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Confirm velocity suspicion re-authentication before authorizing.',
-        ),
-      );
+      emit(state.copyWith(errorMessage: const Notice(NoticeCode.cardActivityCheckRequired)));
       return;
     }
     if (!state.isPinComplete) {
-      emit(state.copyWith(errorMessage: 'Enter a 6-digit supervisor PIN.'));
+      emit(state.copyWith(errorMessage: const Notice(NoticeCode.supervisorPinRequired)));
       return;
     }
 
@@ -168,8 +166,9 @@ class SupervisorElevationBloc extends Bloc<SupervisorElevationEvent, SupervisorE
       final nextFailures = _lockoutBloc.state.consecutiveFailures + 1;
       _lockoutBloc.add(const PinLockoutFailedAttemptRecorded());
       final msg = matchedNonSupervisor != null
-          ? 'Supervisor role required. Staff credentials cannot authorize this action.'
-          : (PinLockoutPolicy.inlineWarningForFailures(nextFailures) ?? 'Invalid supervisor PIN.');
+          ? const Notice(NoticeCode.elevationRoleRequired)
+          : (PinLockoutPolicy.inlineWarningForFailures(nextFailures) ??
+                const Notice(NoticeCode.supervisorPinInvalid));
       emit(state.copyWith(enteredPin: '', errorMessage: msg, shakeKey: state.shakeKey + 1));
       return;
     }

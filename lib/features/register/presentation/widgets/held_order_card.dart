@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
@@ -38,6 +39,9 @@ class HeldOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final note = order.note?.trim();
+    final displayNote = note == 'Auto-parked on resume'
+        ? context.strings.register.autoParkedNote
+        : note;
     final hasCustomNote = note != null && note.isNotEmpty && note != 'Held Order';
     final displayReceiptNumber = order.receiptNumber.startsWith('#')
         ? order.receiptNumber.substring(1)
@@ -64,7 +68,7 @@ class HeldOrderCard extends StatelessWidget {
                     ),
                     const SizedBox(height: Spacing.xxs),
                     Text(
-                      'Held ${_formatTime(order.createdAtServerMs)}',
+                      context.strings.register.heldAt(_formatTime(order.createdAtServerMs)),
                       style: PosTypography.labelMd.copyWith(
                         color: PosColors.onSurfaceVariant,
                         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
@@ -79,7 +83,10 @@ class HeldOrderCard extends StatelessWidget {
           ),
           if (hasCustomNote) ...<Widget>[
             const SizedBox(height: Spacing.xs),
-            Text(note, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
+            Text(
+              displayNote ?? note,
+              style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+            ),
           ],
           if (items.isNotEmpty) ...<Widget>[
             const SizedBox(height: Spacing.sm),
@@ -87,7 +94,7 @@ class HeldOrderCard extends StatelessWidget {
             for (var index = 0; index < items.length; index++) ...<Widget>[
               if (index > 0) const Divider(height: 1, color: PosColors.outlineVariant),
               OrderLineSummaryRow(
-                name: items[index].name,
+                name: context.strings.register.itemName(items[index].sku, items[index].name),
                 unitPriceMinor: items[index].unitPriceMinor.minor,
                 quantity: items[index].quantity,
                 lineTotalMinor: items[index].lineTotalMinor.minor,
@@ -118,7 +125,9 @@ class HeldOrderCard extends StatelessWidget {
                       children: <Widget>[
                         PosSecondaryButton(
                           isExpanded: true,
-                          label: isConfirmingDiscard ? 'Keep' : 'Discard',
+                          label: isConfirmingDiscard
+                              ? context.strings.register.keep
+                              : context.strings.register.discard,
                           onPressed: isConfirmingDiscard ? onCancelDiscard : onRequestDiscard,
                         ),
                         Positioned.fill(
@@ -143,7 +152,9 @@ class HeldOrderCard extends StatelessWidget {
                     child: Stack(
                       children: <Widget>[
                         PosPrimaryButton(
-                          label: isConfirmingDiscard ? 'Confirm Discard' : 'Resume Order',
+                          label: isConfirmingDiscard
+                              ? context.strings.register.confirmDiscard
+                              : context.strings.register.resumeOrder,
                           enableTapGuard: false,
                           onPressed: isConfirmingDiscard ? onConfirmDiscard : onResume,
                         ),

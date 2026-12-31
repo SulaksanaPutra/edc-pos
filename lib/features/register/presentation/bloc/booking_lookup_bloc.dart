@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/register/presentation/bloc/booking_lookup_event.dart';
 import 'package:pos/features/register/presentation/bloc/booking_lookup_state.dart';
@@ -140,7 +142,7 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
         state.copyWith(
           phase: BookingLookupPhase.error,
           clearBooking: true,
-          errorMessage: 'Enter a booking code or scan the QR with your phone.',
+          errorMessage: const Notice(NoticeCode.bookingCodeRequired),
         ),
       );
       return;
@@ -173,7 +175,7 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
           state.copyWith(
             phase: BookingLookupPhase.error,
             clearBooking: true,
-            errorMessage: error.message,
+            errorMessage: Notice.fromError(error),
           ),
         );
     }
@@ -210,7 +212,9 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
           ),
         );
       case Err(:final error):
-        emit(state.copyWith(phase: BookingLookupPhase.error, errorMessage: error.message));
+        emit(
+          state.copyWith(phase: BookingLookupPhase.error, errorMessage: Notice.fromError(error)),
+        );
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
 import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
@@ -18,10 +19,13 @@ void main() {
       MaterialApp(
         theme: PosTheme.fromPalette(
           LuminaProfile.profile.palette,
-          copy: LuminaProfile.profile.copy,
+          copy: LuminaProfile.profile.copy.english,
         ),
         home: Scaffold(
-          body: PosPrimaryButton(label: LuminaProfile.profile.copy.chargeLabel, onPressed: () {}),
+          body: PosPrimaryButton(
+            label: LuminaProfile.profile.copy.english.chargeLabel,
+            onPressed: () {},
+          ),
         ),
       ),
     );
@@ -42,7 +46,7 @@ void main() {
       MaterialApp(
         theme: PosTheme.fromPalette(
           LuminaProfile.profile.palette,
-          copy: LuminaProfile.profile.copy,
+          copy: LuminaProfile.profile.copy.english,
         ),
         home: Scaffold(
           body: ChoosePaymentMethodModal(
@@ -52,12 +56,10 @@ void main() {
             dualClock: clock,
             paymentRails: rails,
             policy: const PaymentMethodPolicy(
+              accessMode: AccessMode.selfCheckout,
               allowCash: false,
               allowSplitPayment: false,
               showOrderNumberCaption: true,
-              modalTitle: 'Settle Payment',
-              edcCardTitle: 'Card',
-              qrisTitle: 'QRIS',
             ),
             onTenderSelected: (_) {},
             onOpenSplitPayment: () {},

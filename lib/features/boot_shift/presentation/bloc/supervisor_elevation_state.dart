@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 
@@ -26,7 +27,7 @@ final class SupervisorElevationState extends Equatable {
   final bool requiresVelocityReauth;
   final bool velocityReauthConfirmed;
   final String enteredPin;
-  final String? errorMessage;
+  final Notice? errorMessage;
   final int shakeKey;
   final SupervisorElevationResult? authorizedResult;
 
@@ -52,7 +53,7 @@ final class SupervisorElevationState extends Equatable {
     int? refundAmountMinor,
     bool? velocityReauthConfirmed,
     String? enteredPin,
-    String? errorMessage,
+    Notice? errorMessage,
     bool clearErrorMessage = false,
     int? shakeKey,
     SupervisorElevationResult? authorizedResult,

@@ -4,6 +4,7 @@ import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
 
 final class CheckoutSagaState extends Equatable {
@@ -25,7 +26,7 @@ final class CheckoutSagaState extends Equatable {
   final List<LedgerEntry> ledgerEntries;
   final String lastLedgerHash;
   final int rejectedEventCount;
-  final String? errorMessage;
+  final Notice? errorMessage;
 
   int get paidTotalMinor => legs
       .where((leg) => leg.fsmState == PaymentLegState.paid)
@@ -48,7 +49,7 @@ final class CheckoutSagaState extends Equatable {
     List<LedgerEntry>? ledgerEntries,
     String? lastLedgerHash,
     int? rejectedEventCount,
-    String? errorMessage,
+    Notice? errorMessage,
     bool clearErrorMessage = false,
   }) {
     return CheckoutSagaState(

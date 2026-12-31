@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/core/capabilities/context/payment_rail_context.dart';
+import 'package:pos/core/copy/strings/common_strings_en.dart';
+import 'package:pos/core/copy/strings/payment_strings_en.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
@@ -57,7 +59,9 @@ void main() {
       final capabilities = buildActiveTenantCapabilities(tenant: module);
       final context = PaymentRailContext(
         accessMode: AccessMode.selfCheckout,
-        copy: profile.copy,
+        copy: profile.copy.english,
+        commonStrings: const CommonStringsEn(),
+        paymentStrings: const PaymentStringsEn(),
         isOnline: true,
         isEdcConnected: true,
         isOfflineCapReached: false,

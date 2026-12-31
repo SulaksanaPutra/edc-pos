@@ -58,6 +58,6 @@ class SupervisorConsoleBloc extends Bloc<SupervisorConsoleEvent, SupervisorConso
     SupervisorConsoleHistoryStatusSelected event,
     Emitter<SupervisorConsoleState> emit,
   ) {
-    emit(state.copyWith(historyStatus: event.status));
+    emit(state.copyWith(historyStatus: event.status, clearHistoryStatus: event.status == null));
   }
 }

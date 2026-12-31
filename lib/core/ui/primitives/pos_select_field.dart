@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 
@@ -27,10 +28,10 @@ class PosSelectField<T> extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
-    this.placeholder = 'Select an option',
+    this.placeholder,
     this.enabled = true,
     this.semanticLabel,
-    this.closeSemanticLabel = 'Close options',
+    this.closeSemanticLabel,
     this.maxMenuHeight = 320,
     super.key,
   });
@@ -39,10 +40,10 @@ class PosSelectField<T> extends StatefulWidget {
   final T? value;
   final ValueChanged<T>? onChanged;
   final String? labelText;
-  final String placeholder;
+  final String? placeholder;
   final bool enabled;
   final String? semanticLabel;
-  final String closeSemanticLabel;
+  final String? closeSemanticLabel;
   final double maxMenuHeight;
 
   @override
@@ -87,7 +88,7 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
     final picked = await PosAnchoredPopover.present<T>(
       context: context,
       forceDialog: true,
-      closeSemanticLabel: widget.closeSemanticLabel,
+      closeSemanticLabel: widget.closeSemanticLabel ?? context.strings.common.closeOptions,
       scaleAlignment: openAbove ? Alignment.bottomCenter : Alignment.topCenter,
       beginScale: 0.97,
       builder: (dialogContext) => _PosSelectMenu<T>(
@@ -116,7 +117,7 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
     final resolvedSemanticLabel =
         widget.semanticLabel ??
         (active == null
-            ? (labelText ?? widget.placeholder)
+            ? (labelText ?? widget.placeholder ?? context.strings.common.selectAnOption)
             : (active.subtitle != null ? '${active.label}, ${active.subtitle}' : active.label));
 
     final trigger = Semantics(
@@ -182,7 +183,7 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
                   ] else
                     Expanded(
                       child: Text(
-                        widget.placeholder,
+                        widget.placeholder ?? context.strings.common.selectAnOption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),

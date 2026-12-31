@@ -26,17 +26,17 @@ final class EdcCardRailCapability implements PaymentRailCapability {
 
   @override
   String title(PaymentRailContext context) => switch (context.accessMode) {
-    AccessMode.cashierAdmin => 'EDC Card (Chip or Tap)',
-    AccessMode.selfCheckout => 'Card',
+    AccessMode.cashierAdmin => context.paymentStrings.edcCardChipOrTap,
+    AccessMode.selfCheckout => context.paymentStrings.card,
   };
 
   @override
   PaymentRailAvailability evaluateAvailability(PaymentRailContext context) {
     final enabled = context.isEdcConnected && (context.isOnline || !context.isOfflineCapReached);
     final subtitle = !context.isEdcConnected
-        ? 'PAX A920 Disconnected'
+        ? context.paymentStrings.edcDisconnected
         : (!context.isOnline && context.isOfflineCapReached
-              ? 'Offline Mode · Offline Cap Reached'
+              ? context.paymentStrings.offlineCapReached
               : null);
     return PaymentRailAvailability(visible: true, enabled: enabled, subtitle: subtitle);
   }

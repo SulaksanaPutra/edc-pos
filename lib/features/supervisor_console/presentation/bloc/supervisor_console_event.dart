@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
+import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 
 sealed class SupervisorConsoleEvent extends Equatable {
   const SupervisorConsoleEvent();
@@ -33,7 +34,7 @@ final class SupervisorConsoleHistoryQueryChanged extends SupervisorConsoleEvent 
 final class SupervisorConsoleHistoryStatusSelected extends SupervisorConsoleEvent {
   const SupervisorConsoleHistoryStatusSelected(this.status);
 
-  final String status;
+  final TransactionStatus? status;
 
   @override
   List<Object?> get props => <Object?>[status];

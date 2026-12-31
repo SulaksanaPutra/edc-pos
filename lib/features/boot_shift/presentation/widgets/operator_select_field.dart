@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/boot_shift_strings.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/domain/entities/operator.dart';
@@ -21,17 +23,20 @@ class OperatorSelectField extends StatelessWidget {
     final active = selected;
     return PosSelectField<String>(
       value: active?.id,
-      placeholder: 'Select operator',
+      placeholder: context.strings.bootShift.selectOperator,
       semanticLabel: active == null
-          ? 'Select operator'
-          : 'Operator ${active.displayName}, ${_operatorRoleLabel(active.role)}',
-      closeSemanticLabel: 'Close operator list',
+          ? context.strings.bootShift.selectOperator
+          : context.strings.bootShift.operatorNamed(
+              active.displayName,
+              _operatorRoleLabel(context.strings.bootShift, active.role),
+            ),
+      closeSemanticLabel: context.strings.bootShift.closeOperatorList,
       options: <PosSelectOption<String>>[
         for (final operator in operators)
           PosSelectOption<String>(
             value: operator.id,
             label: operator.displayName,
-            subtitle: _operatorRoleLabel(operator.role),
+            subtitle: _operatorRoleLabel(context.strings.bootShift, operator.role),
             leading: _OperatorAvatar(
               name: operator.displayName,
               backgroundColor: operator.id == active?.id
@@ -96,10 +101,10 @@ String _operatorInitials(String name) {
   return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
 }
 
-String _operatorRoleLabel(OperatorRole role) {
+String _operatorRoleLabel(BootShiftStrings strings, OperatorRole role) {
   return switch (role) {
-    OperatorRole.staff => 'Staff',
-    OperatorRole.supervisor => 'Supervisor',
-    OperatorRole.guest => 'Guest',
+    OperatorRole.staff => strings.roleStaff,
+    OperatorRole.supervisor => strings.roleSupervisor,
+    OperatorRole.guest => strings.roleGuest,
   };
 }

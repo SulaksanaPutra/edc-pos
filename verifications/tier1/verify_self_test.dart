@@ -803,6 +803,50 @@ class CartState {
       expectPass: true,
     );
     await runCase(
+      name: 'UI-16 rejects an uncaptured elevation title read from strings',
+      verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
+      files: {
+        'tools/screenshots.sh':
+            '#!/usr/bin/env bash\n'
+            'TEST_FILE="test/qa_screenshot_capture_test.dart"\n'
+            'MANIFEST_FILE="tools/screenshot_manifest.txt"\n'
+            'if [[ ! -s "\$rel_path" ]]; then exit 1; fi\n',
+        'tools/screenshot_manifest.txt': 'screenshots/default/boot/main/a.png\n',
+        'test/qa_screenshot_capture_test.dart':
+            "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
+            "final title = 'Unlock Staff Controls';\n"
+            "final p = 'screenshots/default/boot/main/a.png';\n",
+        'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
+        'lib/core/routing/app_route_hosts.dart':
+            'final m = SupervisorElevationModal(title: context.strings.bootShift.unlockTitle);',
+        'lib/core/copy/strings/boot_shift_strings_en.dart':
+            "String get unlockTitle => 'Never Captured';\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-16 allows a captured elevation title read from strings',
+      verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
+      files: {
+        'tools/screenshots.sh':
+            '#!/usr/bin/env bash\n'
+            'TEST_FILE="test/qa_screenshot_capture_test.dart"\n'
+            'MANIFEST_FILE="tools/screenshot_manifest.txt"\n'
+            'if [[ ! -s "\$rel_path" ]]; then exit 1; fi\n',
+        'tools/screenshot_manifest.txt': 'screenshots/default/boot/main/a.png\n',
+        'test/qa_screenshot_capture_test.dart':
+            "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
+            "final title = 'Unlock Staff Controls';\n"
+            "final p = 'screenshots/default/boot/main/a.png';\n",
+        'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
+        'lib/core/routing/app_route_hosts.dart':
+            'final m = SupervisorElevationModal(title: context.strings.bootShift.unlockTitle);',
+        'lib/core/copy/strings/boot_shift_strings_en.dart':
+            "String get unlockTitle => 'Unlock Staff Controls';\n",
+      },
+      expectPass: true,
+    );
+    await runCase(
       name: 'UI-16 rejects a screenshot outside tenant/area/screen folders',
       verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
       files: {
@@ -2369,6 +2413,34 @@ class CartState {
 """,
         'test_e2e/a_test.dart': r"""final k = 'tender-option-rail_cash';
 """,
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'UI-27 rejects hardcoded text in feature presentation',
+      verifier: 'verifications/tier1/ui/verify_localized_copy.dart',
+      files: {
+        'lib/features/register/presentation/widgets/a.dart':
+            "Widget w() => const Text('Add to cart');\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-27 rejects a hardcoded label with an interpolated value in routing',
+      verifier: 'verifications/tier1/ui/verify_localized_copy.dart',
+      files: {'lib/core/routing/hosts/a.dart': "String f(int n) => 'Items: \$n';\n"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-27 allows strings, keys, brand terms, and the staging console',
+      verifier: 'verifications/tier1/ui/verify_localized_copy.dart',
+      files: {
+        'lib/features/register/presentation/widgets/a.dart':
+            "Widget w(c) => Text(c.strings.register.add, key: const ValueKey<String>('Add Key'));\n"
+            "const rail = 'QRIS';\n",
+        'lib/features/chaos_console/presentation/widgets/b.dart':
+            "Widget w() => const Text('Inject Fault Now');\n",
       },
       expectPass: true,
     );

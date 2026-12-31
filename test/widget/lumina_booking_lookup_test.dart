@@ -102,7 +102,7 @@ void main() {
       MaterialApp(
         theme: PosTheme.fromPalette(
           LuminaProfile.profile.palette,
-          copy: LuminaProfile.profile.copy,
+          copy: LuminaProfile.profile.copy.english,
         ),
         home: Scaffold(
           body: Builder(

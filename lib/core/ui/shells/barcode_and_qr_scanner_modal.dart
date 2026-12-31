@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/copy/strings/scanner_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
@@ -188,38 +190,38 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
   }
 
   String get _modalTitle => switch (widget.mode) {
-    ScannerMode.operatorBadgeScan => 'Scan Staff Badge',
-    ScannerMode.supervisorOverrideQr => 'Scan Supervisor Override QR',
-    ScannerMode.skuScan => 'Scan Item Barcode',
-    ScannerMode.receiptLookupScan => 'Scan Receipt QR',
+    ScannerMode.operatorBadgeScan => context.strings.scanner.badgeTitle,
+    ScannerMode.supervisorOverrideQr => context.strings.scanner.overrideTitle,
+    ScannerMode.skuScan => context.strings.scanner.skuTitle,
+    ScannerMode.receiptLookupScan => context.strings.scanner.receiptTitle,
   };
 
   String get _guideLabel => switch (widget.mode) {
-    ScannerMode.operatorBadgeScan => 'Align staff badge QR inside frame',
-    ScannerMode.supervisorOverrideQr => 'Align signed override QR inside frame',
-    ScannerMode.skuScan => 'Align 1D barcode or SKU QR inside frame',
-    ScannerMode.receiptLookupScan => 'Align receipt QR inside frame',
+    ScannerMode.operatorBadgeScan => context.strings.scanner.badgeGuide,
+    ScannerMode.supervisorOverrideQr => context.strings.scanner.overrideGuide,
+    ScannerMode.skuScan => context.strings.scanner.skuGuide,
+    ScannerMode.receiptLookupScan => context.strings.scanner.receiptGuide,
   };
 
   String get _manualLabel => switch (widget.mode) {
-    ScannerMode.operatorBadgeScan => 'Operator badge ID',
-    ScannerMode.supervisorOverrideQr => 'Override token payload',
-    ScannerMode.skuScan => 'SKU or barcode',
-    ScannerMode.receiptLookupScan => 'Order ID or RRN',
+    ScannerMode.operatorBadgeScan => context.strings.scanner.badgeField,
+    ScannerMode.supervisorOverrideQr => context.strings.scanner.overrideField,
+    ScannerMode.skuScan => context.strings.scanner.skuField,
+    ScannerMode.receiptLookupScan => context.strings.scanner.receiptField,
   };
 
   String get _submitLabel => switch (widget.mode) {
-    ScannerMode.operatorBadgeScan => 'Apply',
-    ScannerMode.supervisorOverrideQr => 'Apply',
-    ScannerMode.skuScan => 'Add',
-    ScannerMode.receiptLookupScan => 'Find',
+    ScannerMode.operatorBadgeScan => context.strings.common.apply,
+    ScannerMode.supervisorOverrideQr => context.strings.common.apply,
+    ScannerMode.skuScan => context.strings.common.add,
+    ScannerMode.receiptLookupScan => context.strings.common.find,
   };
 
   String get _cameraErrorFallbackHint => switch (widget.mode) {
-    ScannerMode.operatorBadgeScan => 'Enter the badge ID manually below.',
-    ScannerMode.supervisorOverrideQr => 'Paste the override token manually below.',
-    ScannerMode.skuScan => 'Enter the SKU or barcode manually below.',
-    ScannerMode.receiptLookupScan => 'Enter the Order ID or RRN manually below.',
+    ScannerMode.operatorBadgeScan => context.strings.scanner.badgeFallback,
+    ScannerMode.supervisorOverrideQr => context.strings.scanner.overrideFallback,
+    ScannerMode.skuScan => context.strings.scanner.skuFallback,
+    ScannerMode.receiptLookupScan => context.strings.scanner.receiptFallback,
   };
 
   void _toggleTorch() {
@@ -251,10 +253,10 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     final trimmed = rawInput.trim();
     if (trimmed.isEmpty) {
       setState(() {
-        _feedback = const _ScanFeedback(
+        _feedback = _ScanFeedback(
           tone: CalloutTone.warning,
-          title: 'Code required',
-          message: 'Scan a code or enter a value manually before submitting.',
+          title: (strings) => strings.codeRequiredTitle,
+          message: (strings) => strings.codeRequiredMessage,
         );
       });
       return;
@@ -266,9 +268,9 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       case ScannerMode.supervisorOverrideQr:
         _handleOverridePayload(trimmed);
       case ScannerMode.skuScan:
-        _handleRawPayload(trimmed, title: 'Code captured');
+        _handleRawPayload(trimmed, title: (strings) => strings.codeCaptured);
       case ScannerMode.receiptLookupScan:
-        _handleRawPayload(trimmed, title: 'Receipt code captured');
+        _handleRawPayload(trimmed, title: (strings) => strings.receiptCaptured);
     }
   }
 
@@ -278,8 +280,8 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       setState(() {
         _feedback = _ScanFeedback(
           tone: CalloutTone.warning,
-          title: 'Badge not recognized',
-          message: 'No active operator matches "$rawPayload".',
+          title: (strings) => strings.badgeUnknownTitle,
+          message: (strings) => strings.badgeUnknownMessage(rawPayload),
         );
       });
       return;
@@ -294,8 +296,8 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       _lastResult = result;
       _feedback = _ScanFeedback(
         tone: CalloutTone.success,
-        title: operator.displayName,
-        message: '${operator.role.wireValue} · ${operator.id}',
+        title: (_) => operator.displayName,
+        message: (_) => '${operator.role.wireValue} · ${operator.id}',
       );
     });
     _manualController.clear();
@@ -307,10 +309,10 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     final normalized = BarcodeAndQrScannerModal.normalizeOverridePayload(rawPayload);
     if (normalized == null) {
       setState(() {
-        _feedback = const _ScanFeedback(
+        _feedback = _ScanFeedback(
           tone: CalloutTone.warning,
-          title: 'Override payload required',
-          message: 'Scan or paste a signed supervisor override QR payload.',
+          title: (strings) => strings.overrideRequiredTitle,
+          message: (strings) => strings.overrideRequiredMessage,
         );
       });
       return;
@@ -322,8 +324,8 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       _lastResult = result;
       _feedback = _ScanFeedback(
         tone: CalloutTone.success,
-        title: 'Override payload captured',
-        message: preview,
+        title: (strings) => strings.overrideCaptured,
+        message: (_) => preview,
       );
     });
     _manualController.clear();
@@ -331,11 +333,18 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
     widget.onScanResult?.call(result);
   }
 
-  void _handleRawPayload(String rawPayload, {required String title}) {
+  void _handleRawPayload(
+    String rawPayload, {
+    required String Function(ScannerStrings strings) title,
+  }) {
     final result = ScannerResult(mode: widget.mode, rawPayload: rawPayload);
     setState(() {
       _lastResult = result;
-      _feedback = _ScanFeedback(tone: CalloutTone.success, title: title, message: rawPayload);
+      _feedback = _ScanFeedback(
+        tone: CalloutTone.success,
+        title: title,
+        message: (_) => rawPayload,
+      );
     });
     _manualController.clear();
     widget.onRawCodeSubmitted?.call(rawPayload);
@@ -386,15 +395,18 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                   const SizedBox(height: Spacing.md),
                   PosCalloutBanner(
                     tone: feedback.tone,
-                    title: feedback.title,
-                    message: feedback.message,
+                    title: feedback.title(context.strings.scanner),
+                    message: feedback.message(context.strings.scanner),
                     isLiveRegion: true,
                   ),
                 ],
                 const SizedBox(height: Spacing.md),
                 _buildManualInputRow(),
                 const SizedBox(height: Spacing.lg),
-                PosPrimaryButton(label: 'Done Scanning', onPressed: _handleDone),
+                PosPrimaryButton(
+                  label: context.strings.scanner.doneScanning,
+                  onPressed: _handleDone,
+                ),
               ],
             ),
           ),
@@ -418,11 +430,11 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
           ),
           Semantics(
             toggled: _torchEnabled,
-            label: 'Toggle flashlight',
+            label: context.strings.scanner.toggleFlashlight,
             button: true,
             child: IconButton(
               onPressed: _toggleTorch,
-              tooltip: 'Toggle flashlight',
+              tooltip: context.strings.scanner.toggleFlashlight,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               style: IconButton.styleFrom(
                 backgroundColor: _torchEnabled
@@ -440,7 +452,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
             const SizedBox(width: Spacing.xs),
             IconButton(
               onPressed: _handleClose,
-              tooltip: 'Close scanner',
+              tooltip: context.strings.scanner.closeScanner,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
             ),
@@ -490,7 +502,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                   bottom: Spacing.sm,
                   child: Semantics(
                     button: true,
-                    label: 'Simulate scan',
+                    label: context.strings.scanner.simulateScanLabel,
                     child: Material(
                       color: PosColors.primaryContainer,
                       shape: const RoundedRectangleBorder(borderRadius: Radii.pillRadius),
@@ -506,7 +518,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                             ),
                             child: Center(
                               child: Text(
-                                'Simulate Scan',
+                                context.strings.scanner.simulateScan,
                                 style: PosTypography.labelSm.copyWith(
                                   color: PosColors.onPrimaryContainer,
                                 ),
@@ -590,22 +602,19 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
 }
 
 class ScannerErrorFallback extends StatelessWidget {
-  const ScannerErrorFallback({
-    required this.error,
-    this.fallbackHint = 'Enter the code manually below.',
-    super.key,
-  });
+  const ScannerErrorFallback({required this.error, this.fallbackHint, super.key});
 
   final MobileScannerException error;
-  final String fallbackHint;
+  final String? fallbackHint;
 
   @override
   Widget build(BuildContext context) {
+    final hint = fallbackHint ?? context.strings.scanner.codeFallback;
     final isPermissionDenied = error.errorCode == MobileScannerErrorCode.permissionDenied;
-    final title = isPermissionDenied ? 'Camera Permission Needed' : 'Camera Unavailable';
-    final message = isPermissionDenied
-        ? 'Allow camera access in settings. $fallbackHint'
-        : fallbackHint;
+    final title = isPermissionDenied
+        ? context.strings.scanner.permissionTitle
+        : context.strings.scanner.unavailableTitle;
+    final message = isPermissionDenied ? context.strings.scanner.permissionMessage(hint) : hint;
 
     return ColoredBox(
       color: PosColors.onSurface,
@@ -645,8 +654,8 @@ final class _ScanFeedback {
   const _ScanFeedback({required this.tone, required this.title, required this.message});
 
   final CalloutTone tone;
-  final String title;
-  final String message;
+  final String Function(ScannerStrings strings) title;
+  final String Function(ScannerStrings strings) message;
 }
 
 final class _ReticlePainter extends CustomPainter {

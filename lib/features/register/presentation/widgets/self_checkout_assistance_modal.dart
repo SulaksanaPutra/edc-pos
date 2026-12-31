@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -10,6 +11,7 @@ import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
+import 'package:pos/features/register/application/self_checkout_help_reasons.dart';
 
 class SelfCheckoutAssistanceModal extends StatefulWidget {
   const SelfCheckoutAssistanceModal({
@@ -27,19 +29,13 @@ class SelfCheckoutAssistanceModal extends StatefulWidget {
   final int recallCooldownSeconds;
   final VoidCallback? onCancel;
 
-  static const List<String> customerReasons = <String>[
-    "Item Won't Scan",
-    'Payment Help',
-    'Anything Else',
-  ];
-
   @override
   State<SelfCheckoutAssistanceModal> createState() => _SelfCheckoutAssistanceModalState();
 }
 
 class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModal> {
   final ValueNotifier<String> _selectedReason = ValueNotifier<String>(
-    SelfCheckoutAssistanceModal.customerReasons.first,
+    selfCheckoutHelpReasons.first,
   );
   final ValueNotifier<bool> _helpSent = ValueNotifier<bool>(false);
   final ValueNotifier<int> _remainingSeconds = ValueNotifier<int>(0);
@@ -85,6 +81,17 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
     });
   }
 
+  String _reasonLabel(BuildContext context, String reason) {
+    final strings = context.strings.register;
+    if (reason == selfCheckoutHelpReasons[0]) {
+      return strings.helpItemWontScan;
+    }
+    if (reason == selfCheckoutHelpReasons[1]) {
+      return strings.helpPayment;
+    }
+    return strings.helpOther;
+  }
+
   void _sendRequest() {
     widget.onRequestHelp(_selectedReason.value);
     _helpSent.value = true;
@@ -94,7 +101,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
   @override
   Widget build(BuildContext context) {
     return PosModalSheet(
-      title: 'Attendant Assistance Needed',
+      title: context.strings.register.assistanceTitle,
       maxWidth: 500,
       onClose: widget.onCancel,
       child: Column(
@@ -119,11 +126,11 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const PosCalloutBanner(
-                      key: ValueKey<String>('assistance-notified-banner'),
+                    PosCalloutBanner(
+                      key: const ValueKey<String>('assistance-notified-banner'),
                       tone: CalloutTone.success,
-                      title: 'Help Is on the Way',
-                      message: 'An attendant has been notified. Please wait here.',
+                      title: context.strings.register.helpComingTitle,
+                      message: context.strings.register.helpComingMessage,
                       isLiveRegion: true,
                     ),
                     const SizedBox(height: Spacing.md),
@@ -134,8 +141,8 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                         return PosPrimaryButton(
                           key: const ValueKey<String>('assistance-recall-btn'),
                           label: canRecall
-                              ? 'Call Store Attendant Again'
-                              : 'Call Again in ${remaining}s',
+                              ? context.strings.register.callAgain
+                              : context.strings.register.callAgainIn(remaining),
                           isEnabled: canRecall,
                           onPressed: canRecall ? _sendRequest : null,
                         );
@@ -149,7 +156,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    'Tell us what you need help with.',
+                    context.strings.register.helpPrompt,
                     style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                     textAlign: TextAlign.center,
                   ),
@@ -162,10 +169,10 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                         spacing: Spacing.sm,
                         runSpacing: Spacing.xs,
                         children: <Widget>[
-                          for (final reason in SelfCheckoutAssistanceModal.customerReasons)
+                          for (final reason in selfCheckoutHelpReasons)
                             PosFilterChip(
                               key: ValueKey<String>('assistance-reason-$reason'),
-                              label: reason,
+                              label: _reasonLabel(context, reason),
                               selected: selectedReason == reason,
                               size: PosFilterChipSize.compact,
                               onSelected: (_) => _selectedReason.value = reason,
@@ -177,7 +184,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                   const SizedBox(height: Spacing.lg),
                   PosPrimaryButton(
                     key: const ValueKey<String>('assistance-notify-btn'),
-                    label: 'Call Store Attendant',
+                    label: context.strings.register.callAttendant,
                     onPressed: _sendRequest,
                   ),
                 ],
@@ -189,7 +196,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
           const SizedBox(height: Spacing.md),
           PosSecondaryButton(
             key: const ValueKey<String>('assistance-attendant-unlock-btn'),
-            label: 'Staff Login',
+            label: context.strings.register.staffLogin,
             leadingIcon: LucideIcons.lockOpen,
             onPressed: widget.onAttendantUnlock,
           ),
@@ -199,7 +206,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
               key: const ValueKey<String>('assistance-cancel-btn'),
               foregroundColor: PosColors.onSurfaceVariant,
               onPressed: widget.onCancel,
-              label: 'Return to Basket',
+              label: context.strings.register.returnToBasket,
             ),
           ],
         ],

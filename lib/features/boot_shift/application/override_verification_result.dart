@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/features/boot_shift/application/supervisor_override_payload.dart';
 
 final class OverrideVerificationResult extends Equatable {
@@ -6,7 +7,7 @@ final class OverrideVerificationResult extends Equatable {
 
   final bool isValid;
   final SupervisorOverridePayload? payload;
-  final String? failureReason;
+  final NoticeCode? failureReason;
 
   @override
   List<Object?> get props => <Object?>[isValid, payload, failureReason];

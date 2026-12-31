@@ -2,6 +2,17 @@ import 'dart:io';
 
 import '../lib/gate_utils.dart';
 
+String? _englishString(String root, String area, String getter) {
+  final fileName = area.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m.group(0)!.toLowerCase()}');
+  final file = File('$root/lib/core/copy/strings/${fileName}_strings_en.dart');
+  if (!file.existsSync()) {
+    return null;
+  }
+  return RegExp(
+    "String get $getter =>\\s*'([^']+)';",
+  ).firstMatch(file.readAsStringSync())?.group(1);
+}
+
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
@@ -175,16 +186,32 @@ void main(List<String> args) {
     }
   }
 
+  final titleStringRx = RegExp(r'title\s*:\s*(?:context\.)?strings\.(\w+)\.(\w+)');
   final titleRx = RegExp(r"""title\s*:\s*['"]([^'"]+)['"]""");
   for (final hostsFile in listDartFiles(root, 'lib/core/routing')) {
     final hostsRel = toRelativePath(root, hostsFile.path);
     final hostsSource = hostsFile.readAsStringSync();
     for (final span in findBalancedConstructorSpans(hostsSource, 'SupervisorElevationModal')) {
-      final titleMatch = titleRx.firstMatch(span.body);
+      final titleMatch = titleRx.firstMatch(span.body) ?? titleStringRx.firstMatch(span.body);
       if (titleMatch == null) {
         continue;
       }
-      final title = titleMatch.group(1)!;
+      final title = titleMatch.groupCount == 1
+          ? titleMatch.group(1)!
+          : _englishString(root, titleMatch.group(1)!, titleMatch.group(2)!);
+      if (title == null) {
+        violations.add(
+          GateViolation(
+            ruleId: 'UI-16',
+            file: hostsRel,
+            line: lineNumberAtOffset(hostsSource, span.offset + titleMatch.start),
+            message:
+                'SupervisorElevationModal title "${titleMatch.group(2)}" has no plain English text in '
+                'lib/core/copy/strings/, so its screenshot coverage cannot be checked.',
+          ),
+        );
+        continue;
+      }
       if (!testSource.contains("'$title'") && !testSource.contains('"$title"')) {
         violations.add(
           GateViolation(

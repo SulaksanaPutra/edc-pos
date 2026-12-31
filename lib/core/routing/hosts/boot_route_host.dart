@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/language_picker_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -84,7 +86,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
         if (context.mounted) {
           PosToast.show(
             context,
-            message: 'Terminal is not provisioned for self-checkout yet.',
+            message: context.strings.bootShift.selfCheckoutNotReady,
             tone: PosToastTone.warning,
           );
         }
@@ -126,7 +128,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
       if (context.mounted) {
         PosToast.show(
           context,
-          message: 'Could not open self-checkout. Please try again.',
+          message: context.strings.bootShift.selfCheckoutFailed,
           tone: PosToastTone.warning,
         );
       }
@@ -140,6 +142,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
       child: OpenShiftScreen(
         onOpenTerminalHealth: () =>
             unawaited(showTerminalHealthSheet(context, widget.locator, widget.coordinator)),
+        onLanguageTap: () => unawaited(showLanguagePicker(context, widget.coordinator)),
         onGuestSelfCheckout: () => unawaited(_enterGuestSelfCheckout(context)),
         onScanOperatorBadge: (scanContext) async {
           final operators = await widget.locator<WalRepositoryPort>().getActiveOperators();

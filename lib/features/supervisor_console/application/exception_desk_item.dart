@@ -1,3 +1,5 @@
+import 'package:pos/core/copy/strings/supervisor_strings.dart';
+
 class ExceptionDeskItem {
   const ExceptionDeskItem({
     required this.exceptionId,
@@ -15,16 +17,16 @@ class ExceptionDeskItem {
   final int amountMinor;
   final bool targetOrderAlreadyPaid;
 
-  String get primaryActionLabel {
+  String primaryActionLabel(SupervisorStrings strings) {
     if (exceptionType == 'lateQris') {
-      return targetOrderAlreadyPaid ? 'Auto-Refund' : 'Attach to Order';
+      return targetOrderAlreadyPaid ? strings.actionAutoRefund : strings.actionAttach;
     }
     if (exceptionType == 'pendingAutoReversal' || exceptionType == 'stuckCompensation') {
-      return 'Retry Reversal';
+      return strings.actionRetryReversal;
     }
     if (exceptionType == 'declinedOfflineReplay') {
-      return 'Void & Refund';
+      return strings.actionVoidRefund;
     }
-    return 'Acknowledge & Reconcile';
+    return strings.actionAcknowledge;
   }
 }

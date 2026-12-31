@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
@@ -52,7 +53,9 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
       return;
     }
     final trimmedNote = state.note.trim();
-    final itemName = trimmedNote.isEmpty ? 'Custom Item' : _toTitleCase(trimmedNote);
+    final itemName = trimmedNote.isEmpty
+        ? context.strings.register.customItem
+        : _toTitleCase(trimmedNote);
     context.read<CartBloc>().add(
       CartCustomItemAdded(name: itemName, unitPriceMinor: state.amountMinor),
     );
@@ -66,8 +69,8 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
       builder: (context, state) {
         final bloc = context.read<CustomAmountKeypadBloc>();
         final addLabel = state.canSubmit
-            ? 'Add ${IdrFormatter.format(state.amountMinor)} to Order'
-            : 'Add to Order';
+            ? context.strings.register.addAmount(IdrFormatter.format(state.amountMinor))
+            : context.strings.register.addToOrder;
 
         return Center(
           child: SingleChildScrollView(
@@ -84,9 +87,12 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: <Widget>[
-                          const Align(
+                          Align(
                             alignment: Alignment.centerLeft,
-                            child: Text('Custom Item Amount (IDR)', style: PosTypography.labelMd),
+                            child: Text(
+                              context.strings.register.customAmountTitle,
+                              style: PosTypography.labelMd,
+                            ),
                           ),
                           const SizedBox(height: Spacing.xs),
                           PosCurrencyText(
@@ -101,8 +107,8 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                     PosTextField(
                       key: const ValueKey<String>('custom-keypad-note'),
                       controller: _noteController,
-                      labelText: 'Custom item note (optional)',
-                      hintText: 'e.g., Catering Deposit',
+                      labelText: context.strings.register.customNote,
+                      hintText: context.strings.register.customNoteHint,
                       onChanged: (value) => bloc.add(CustomAmountNoteChanged(value)),
                     ),
                     const SizedBox(height: Spacing.sm),
@@ -146,7 +152,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       children: <Widget>[
                         PosSecondaryButton(
                           key: const ValueKey<String>('custom-keypad-clear-btn'),
-                          label: 'Clear',
+                          label: context.strings.common.clear,
                           onPressed: () => _handleClear(bloc),
                         ),
                         const SizedBox(width: Spacing.sm),

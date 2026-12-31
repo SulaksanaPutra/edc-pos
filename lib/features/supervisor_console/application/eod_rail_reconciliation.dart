@@ -1,13 +1,15 @@
+import 'package:pos/domain/enums/payment_method_kind.dart';
+
 class EodRailReconciliation {
   const EodRailReconciliation({
-    required this.railLabel,
+    required this.paymentMethod,
     required this.localWalMinor,
     required this.edcBatchMinor,
     required this.acquirerMinor,
     required this.missingRrns,
   });
 
-  final String railLabel;
+  final PaymentMethodKind paymentMethod;
   final int localWalMinor;
   final int? edcBatchMinor;
   final int? acquirerMinor;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/notice_text.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
@@ -104,14 +106,14 @@ class TerminalLockModal extends StatelessWidget {
                         ),
                         const SizedBox(height: Spacing.xs),
                         Text(
-                          'Choose how to unlock this register.',
+                          context.strings.bootShift.chooseUnlock,
                           textAlign: TextAlign.center,
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                         ),
                         const SizedBox(height: Spacing.xl),
                         PosPrimaryButton(
                           key: const ValueKey<String>('lock-mode-owner'),
-                          label: 'Owner Unlock',
+                          label: context.strings.bootShift.ownerUnlock,
                           onPressed: () => bloc.add(
                             const TerminalLockModeSelected(TerminalLockMode.ownerUnlock),
                           ),
@@ -119,7 +121,7 @@ class TerminalLockModal extends StatelessWidget {
                         const SizedBox(height: Spacing.sm),
                         PosSecondaryButton(
                           key: const ValueKey<String>('lock-mode-supervisor'),
-                          label: 'Supervisor Takeover',
+                          label: context.strings.bootShift.supervisorTakeover,
                           leadingIcon: LucideIcons.shieldCheck,
                           isExpanded: true,
                           onPressed: () => bloc.add(
@@ -140,7 +142,7 @@ class TerminalLockModal extends StatelessWidget {
                               onPressed: state.isBusy
                                   ? null
                                   : () => bloc.add(const TerminalLockKeypadHidden()),
-                              tooltip: 'Back',
+                              tooltip: context.strings.common.back,
                               icon: LucideIcons.arrowLeft,
                               color: PosColors.onSurfaceVariant,
                             ),
@@ -148,8 +150,8 @@ class TerminalLockModal extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 state.mode == TerminalLockMode.ownerUnlock
-                                    ? 'Owner Unlock'
-                                    : 'Supervisor Takeover',
+                                    ? context.strings.bootShift.ownerUnlock
+                                    : context.strings.bootShift.supervisorTakeover,
                                 style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -159,13 +161,11 @@ class TerminalLockModal extends StatelessWidget {
                         ),
                         if (state.mode == TerminalLockMode.supervisorTakeover) ...<Widget>[
                           const SizedBox(height: Spacing.sm),
-                          const PosCalloutBanner(
-                            key: ValueKey<String>('takeover-audit-banner'),
+                          PosCalloutBanner(
+                            key: const ValueKey<String>('takeover-audit-banner'),
                             tone: CalloutTone.warning,
-                            title: 'Supervisor Takeover',
-                            message:
-                                'Reassigns active shift operator and records an '
-                                'audit entry for this takeover.',
+                            title: context.strings.bootShift.supervisorTakeover,
+                            message: context.strings.bootShift.takeoverMessage,
                           ),
                         ],
                         const SizedBox(height: Spacing.md),
@@ -173,7 +173,7 @@ class TerminalLockModal extends StatelessWidget {
                           child: PosPinDots(
                             enteredLength: state.enteredPin.length,
                             hasError: state.errorMessage != null,
-                            errorMessage: state.errorMessage,
+                            errorMessage: context.strings.notices.maybeText(state.errorMessage),
                             shakeKey: state.shakeKey,
                           ),
                         ),
@@ -189,8 +189,8 @@ class TerminalLockModal extends StatelessWidget {
                         PosPrimaryButton(
                           key: const ValueKey<String>('terminal-unlock-submit'),
                           label: state.mode == TerminalLockMode.ownerUnlock
-                              ? 'Unlock Terminal'
-                              : 'Authorize Takeover',
+                              ? context.strings.bootShift.unlockTerminal
+                              : context.strings.bootShift.authorizeTakeover,
                           isLoading: state.isBusy,
                           onPressed: state.isPinComplete && !state.isBusy
                               ? () => bloc.add(const TerminalLockPinSubmitted())
@@ -200,7 +200,7 @@ class TerminalLockModal extends StatelessWidget {
                     );
 
               return PosModalSheet(
-                title: 'Terminal Locked',
+                title: context.strings.bootShift.terminalLocked,
                 isBlocking: true,
                 showCloseButton: false,
                 maxWidth: 480,

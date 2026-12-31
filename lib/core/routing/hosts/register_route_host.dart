@@ -13,7 +13,9 @@ import 'package:pos/core/capabilities/contracts/register_header_action_capabilit
 import 'package:pos/core/capabilities/contracts/register_search_action_capability.dart';
 import 'package:pos/core/capabilities/contracts/register_workspace_tab_capability.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/language_picker_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -138,17 +140,18 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   }
 
   String _formatUptime(int elapsedMs) {
+    final strings = context.strings.common;
     final totalSeconds = (elapsedMs < 0 ? 0 : elapsedMs) ~/ 1000;
     final hours = totalSeconds ~/ 3600;
     final minutes = (totalSeconds % 3600) ~/ 60;
     final seconds = totalSeconds % 60;
     if (hours > 0) {
-      return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
+      return strings.hoursMinutes(hours, minutes.toString().padLeft(2, '0'));
     }
     if (minutes > 0) {
-      return '${minutes}m ${seconds.toString().padLeft(2, '0')}s';
+      return strings.minutesSeconds(minutes, seconds.toString().padLeft(2, '0'));
     }
-    return '${seconds}s';
+    return strings.secondsShort(seconds);
   }
 
   Future<void> _ensureSelfCheckoutSession() async {
@@ -167,7 +170,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         if (mounted) {
           PosToast.show(
             context,
-            message: 'Terminal is not provisioned for self-checkout yet.',
+            message: context.strings.register.notProvisioned,
             tone: PosToastTone.warning,
           );
         }
@@ -282,8 +285,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           BlocProvider<PinLockoutBloc>.value(value: lockoutBloc),
         ],
         child: SupervisorElevationModal(
-          title: 'Attendant Assistance Needed',
-          actionSummary: 'Enter a Supervisor PIN to unlock staff controls.',
+          title: context.strings.register.assistanceTitle,
+          actionSummary: context.strings.register.unlockStaffSummary,
           terminalId: _terminalId,
           onScanSupervisorOverrideQr: () {},
           onAuthorized: () => Navigator.of(dialogContext).pop(true),
@@ -324,13 +327,13 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     try {
       await PosAnchoredPopover.present<void>(
         context: context,
-        closeSemanticLabel: 'Close session menu',
+        closeSemanticLabel: context.strings.register.closeSessionMenu,
         builder: (dialogContext) => CashierSessionPopover(
           anchorRect: anchorRect,
           operatorName: operator?.displayName ?? '-',
           operatorRole: operator?.role.name.toUpperCase() ?? '-',
           shiftLabel: '#${shift?.batchNumber ?? 1}',
-          shiftStartedTimeLabel: 'Boot',
+          shiftStartedTimeLabel: context.strings.register.boot,
           uptimeLabel: uptime,
           openingFloatMinor: shift?.openingFloatMinor.minor ?? 1500000,
           exceptionCount: _exceptionCount,
@@ -481,8 +484,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           BlocProvider<PinLockoutBloc>.value(value: lockoutBloc),
         ],
         child: SupervisorElevationModal(
-          title: 'Supervisor Elevation Required',
-          actionSummary: 'Enter a Supervisor PIN to access Supervisor Console & EOD.',
+          title: context.strings.register.elevationTitle,
+          actionSummary: context.strings.register.elevationSummary,
           terminalId: _terminalId,
           onScanSupervisorOverrideQr: () {},
           onAuthorized: () => Navigator.of(dialogContext).pop(true),
@@ -592,9 +595,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           return RegisterScreen(
             accessMode: widget.coordinator.accessMode,
             storeName: _storeName,
-            registerLabel: isGuest ? 'Self-Checkout' : _registerLabel,
+            registerLabel: isGuest ? context.strings.register.selfCheckout : _registerLabel,
             cashierShortName: isGuest
-                ? 'Guest'
+                ? context.strings.register.guest
                 : (widget.coordinator.activeOperator?.shortName ?? '-'),
             orderNumber: nextOrderNumber,
             exceptionCount: _exceptionCount,
@@ -607,6 +610,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             allowSplitPayment: tenantCaps?.allowSplitPayment,
             onRequestAssistance: () => unawaited(_openAssistanceModal(innerContext)),
             onStaffLogin: () => unawaited(_openStaffOverrideUnlock(innerContext)),
+            onLanguageTap: () => unawaited(showLanguagePicker(innerContext, widget.coordinator)),
+            onCartCleared: widget.coordinator.endGuestLanguage,
             onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
             onTitleTap: widget.chaosEnabled && !isGuest
                 ? () => innerContext.go(Routes.chaos)
@@ -668,12 +673,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final effectivePolicy = tenantCaps == null
         ? basePolicy
         : PaymentMethodPolicy(
+            accessMode: basePolicy.accessMode,
             allowCash: basePolicy.allowCash,
             allowSplitPayment: basePolicy.allowSplitPayment && tenantCaps.allowSplitPayment,
             showOrderNumberCaption: basePolicy.showOrderNumberCaption,
-            modalTitle: basePolicy.modalTitle,
-            edcCardTitle: basePolicy.edcCardTitle,
-            qrisTitle: basePolicy.qrisTitle,
           );
     unawaited(
       ChoosePaymentMethodModal.show(

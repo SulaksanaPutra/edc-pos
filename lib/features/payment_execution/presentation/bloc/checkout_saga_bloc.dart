@@ -3,11 +3,13 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_ledger_writer.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_leg_executor.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
@@ -50,7 +52,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
 
   void _emitFailed(
     Emitter<CheckoutSagaState> emit,
-    String message, {
+    Notice message, {
     List<PaymentLeg>? legs,
     List<LedgerEntry>? entries,
     String? lastLedgerHash,
@@ -71,14 +73,14 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     final order = await _walRepository.getOrderById(event.orderId);
     if (isClosed) return;
     if (order == null || order.status != OrderStatus.locked) {
-      _emitFailed(emit, 'Order must be locked before starting payment.');
+      _emitFailed(emit, const Notice(NoticeCode.splitNotReady));
       return;
     }
     final legs = List<PaymentLeg>.of(await _walRepository.getLegsForOrder(event.orderId))
       ..sort((a, b) => a.legIndex.compareTo(b.legIndex));
     if (isClosed) return;
     if (legs.isEmpty) {
-      _emitFailed(emit, 'No staged payment legs found for order.');
+      _emitFailed(emit, const Notice(NoticeCode.splitNotReady));
       return;
     }
     final existingEntries = await _walRepository.getLedgerEntriesForOrder(event.orderId);
@@ -142,7 +144,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         if (isClosed) return;
         workingLegs[i] = leg;
         if (leg.fsmState != PaymentLegState.held) {
-          _emitFailed(emit, 'Split-tender hold failed for leg ${i + 1}.', legs: workingLegs);
+          _emitFailed(emit, Notice(NoticeCode.splitPaymentFailed, count: i + 1), legs: workingLegs);
           return;
         }
         final batch = await _ledgerWriter.recordHoldReserve(
@@ -169,7 +171,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       workingLegs[i] = leg;
       if (isClosed) return;
       if (leg.fsmState != PaymentLegState.paid) {
-        _emitFailed(emit, 'Payment leg ${i + 1} did not reach PAID.', legs: workingLegs);
+        _emitFailed(emit, Notice(NoticeCode.splitPaymentFailed, count: i + 1), legs: workingLegs);
         return;
       }
       final legMdr = (!mdrApplied && leg.tenderType != TenderType.cash) ? order.mdrMinor.minor : 0;
@@ -201,7 +203,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       if (isClosed) return;
       workingLegs[i] = leg;
       if (leg.fsmState != PaymentLegState.paid) {
-        _emitFailed(emit, 'Failed to commit held leg ${i + 1}.', legs: workingLegs);
+        _emitFailed(emit, Notice(NoticeCode.splitPaymentFailed, count: i + 1), legs: workingLegs);
         return;
       }
       final legMdr = !mdrApplied ? order.mdrMinor.minor : 0;
@@ -226,7 +228,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         paidSum != order.totalMinor.minor) {
       _emitFailed(
         emit,
-        'Paid leg sum ($paidSum) does not match order total (${order.totalMinor}).',
+        const Notice(NoticeCode.splitTotalMismatch),
         legs: workingLegs,
         entries: allEntries,
         lastLedgerHash: hash,

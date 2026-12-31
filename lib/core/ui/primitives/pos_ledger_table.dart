@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 
@@ -48,9 +49,9 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
     required this.entries,
     super.key,
     this.netDeltaMinor = 0,
-    this.emptyMessage = 'No ledger entries recorded yet.',
-    this.balancedLabel = 'Balanced',
-    this.unbalancedLabel = 'Unbalanced Ledger Alert',
+    this.emptyMessage,
+    this.balancedLabel,
+    this.unbalancedLabel,
     this.scrollController,
   });
 
@@ -58,11 +59,11 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
 
   final int netDeltaMinor;
 
-  final String emptyMessage;
+  final String? emptyMessage;
 
-  final String balancedLabel;
+  final String? balancedLabel;
 
-  final String unbalancedLabel;
+  final String? unbalancedLabel;
 
   final ScrollController? scrollController;
 
@@ -115,7 +116,7 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.all(Spacing.xl),
                         child: Text(
-                          emptyMessage,
+                          emptyMessage ?? context.strings.common.ledgerEmpty,
                           style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
                         ),
                       )
@@ -140,7 +141,9 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
                     const SizedBox(width: Spacing.sm),
                     Expanded(
                       child: Text(
-                        isBalanced ? balancedLabel : unbalancedLabel,
+                        isBalanced
+                            ? (balancedLabel ?? context.strings.common.ledgerBalanced)
+                            : (unbalancedLabel ?? context.strings.common.ledgerUnbalanced),
                         style: PosTypography.labelMd.copyWith(
                           color: footerFg,
                           fontWeight: FontWeight.w600,
@@ -155,7 +158,10 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
                       style: PosTypography.monoSm.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(width: Spacing.xs),
-                    Text('Net Delta', style: PosTypography.labelSm.copyWith(color: footerFg)),
+                    Text(
+                      context.strings.common.ledgerNetDelta,
+                      style: PosTypography.labelSm.copyWith(color: footerFg),
+                    ),
                   ],
                 ),
               ),
@@ -183,23 +189,27 @@ class _LedgerHeaderRow extends StatelessWidget {
         children: <Widget>[
           _LedgerCell(
             width: PosDoubleEntryLedgerTable.seqColumnWidth,
-            child: Text('Seq', style: headerStyle),
+            child: Text(context.strings.common.ledgerSeq, style: headerStyle),
           ),
           _LedgerCell(
             width: PosDoubleEntryLedgerTable.accountColumnWidth,
-            child: Text('Account (DR -> CR)', style: headerStyle),
+            child: Text(context.strings.common.ledgerAccount, style: headerStyle),
           ),
           _LedgerCell(
             width: PosDoubleEntryLedgerTable.valueColumnWidth,
-            child: Text('Amount (IDR)', style: headerStyle, textAlign: TextAlign.end),
+            child: Text(
+              context.strings.common.ledgerAmount,
+              style: headerStyle,
+              textAlign: TextAlign.end,
+            ),
           ),
           _LedgerCell(
             width: PosDoubleEntryLedgerTable.statusColumnWidth,
-            child: Text('Status', style: headerStyle),
+            child: Text(context.strings.common.status, style: headerStyle),
           ),
           _LedgerCell(
             width: PosDoubleEntryLedgerTable.hashColumnWidth,
-            child: Text('Cryptographic Hash', style: headerStyle),
+            child: Text(context.strings.common.ledgerHash, style: headerStyle),
           ),
         ],
       ),

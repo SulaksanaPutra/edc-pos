@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/coupon_scan_session.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/coupon_port.dart';
@@ -167,7 +168,12 @@ final class CouponBffAdapter implements CouponPort {
   }) async {
     final normalized = normalizeCode(code);
     if (normalized.isEmpty) {
-      return const Err<AppliedCoupon>(ResultError(message: 'Enter a coupon code to apply.'));
+      return Err<AppliedCoupon>(
+        ResultError(
+          message: 'Enter a coupon code to apply.',
+          code: NoticeCode.couponCodeRequired.wireCode,
+        ),
+      );
     }
 
     try {
@@ -177,8 +183,11 @@ final class CouponBffAdapter implements CouponPort {
       );
       final data = response.data;
       if (data == null) {
-        return const Err<AppliedCoupon>(
-          ResultError(message: 'Could not validate coupon. Please try again.'),
+        return Err<AppliedCoupon>(
+          ResultError(
+            message: 'Could not validate coupon. Please try again.',
+            code: NoticeCode.couponValidateFailed.wireCode,
+          ),
         );
       }
       final coupon = AppliedCoupon.fromJson(data);
@@ -187,6 +196,9 @@ final class CouponBffAdapter implements CouponPort {
           ResultError(
             message:
                 'Minimum order ${coupon.minSubtotalMinor.format()} required for ${coupon.code}.',
+            code: NoticeCode.couponMinSpend.wireCode,
+            amount: coupon.minSubtotalMinor,
+            subject: coupon.code,
           ),
         );
       }
@@ -200,21 +212,33 @@ final class CouponBffAdapter implements CouponPort {
         }
       }
       if (error.response?.statusCode == 404) {
-        return const Err<AppliedCoupon>(
-          ResultError(message: 'Coupon code not found. Please check and try again.'),
+        return Err<AppliedCoupon>(
+          ResultError(
+            message: 'Coupon code not found. Please check and try again.',
+            code: NoticeCode.couponNotFound.wireCode,
+          ),
         );
       }
       if (error.response?.statusCode == 400) {
-        return const Err<AppliedCoupon>(
-          ResultError(message: 'This coupon cannot be applied to your order.'),
+        return Err<AppliedCoupon>(
+          ResultError(
+            message: 'This coupon cannot be applied to your order.',
+            code: NoticeCode.couponNotApplicable.wireCode,
+          ),
         );
       }
-      return const Err<AppliedCoupon>(
-        ResultError(message: 'Unable to verify coupon right now. Please try again.'),
+      return Err<AppliedCoupon>(
+        ResultError(
+          message: 'Unable to verify coupon right now. Please try again.',
+          code: NoticeCode.couponUnreachable.wireCode,
+        ),
       );
     } on FormatException {
-      return const Err<AppliedCoupon>(
-        ResultError(message: 'Invalid coupon response. Please try again.'),
+      return Err<AppliedCoupon>(
+        ResultError(
+          message: 'Invalid coupon response. Please try again.',
+          code: NoticeCode.couponInvalidResponse.wireCode,
+        ),
       );
     }
   }

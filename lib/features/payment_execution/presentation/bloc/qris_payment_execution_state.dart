@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 
@@ -28,7 +29,7 @@ final class QrisPaymentExecutionState extends Equatable {
   final bool isAuthorizing;
   final bool isPolling;
   final bool canCheckStatus;
-  final String? errorMessage;
+  final Notice? errorMessage;
   final GatewayPaymentResult? settlementResult;
 
   bool get isSettled => settlementResult != null;
@@ -49,7 +50,7 @@ final class QrisPaymentExecutionState extends Equatable {
     bool? isAuthorizing,
     bool? isPolling,
     bool? canCheckStatus,
-    String? errorMessage,
+    Notice? errorMessage,
     bool clearErrorMessage = false,
     GatewayPaymentResult? settlementResult,
   }) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
@@ -39,11 +40,11 @@ class PosQtyStepper extends StatelessWidget {
           _StepperButton(
             key: const ValueKey<String>('qty-stepper-decrement'),
             icon: LucideIcons.minus,
-            semanticLabel: 'Decrease quantity for $itemName',
+            semanticLabel: context.strings.common.decreaseQuantity(itemName),
             onPressed: canDecrement ? onDecrement : null,
           ),
           Semantics(
-            label: 'Quantity for $itemName: $quantity',
+            label: context.strings.common.quantityOf(itemName, quantity),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 32),
               child: Text(
@@ -59,7 +60,7 @@ class PosQtyStepper extends StatelessWidget {
           _StepperButton(
             key: const ValueKey<String>('qty-stepper-increment'),
             icon: LucideIcons.plus,
-            semanticLabel: 'Increase quantity for $itemName',
+            semanticLabel: context.strings.common.increaseQuantity(itemName),
             onPressed: canIncrement ? onIncrement : null,
           ),
         ],

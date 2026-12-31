@@ -5,7 +5,9 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_event.dart';
@@ -151,7 +153,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
   ) async {
     final signingSecret = _overrideSigningSecret;
     if (signingSecret == null || signingSecret.isEmpty) {
-      emit(state.copyWith(overrideError: 'Supervisor QR unlock is not set up on this terminal.'));
+      emit(state.copyWith(overrideError: const Notice(NoticeCode.overrideNotSetUp)));
       return;
     }
     final verification = PinLockoutPolicy.verifySignedPayload(
@@ -165,7 +167,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
     if (!verification.isValid || payload == null) {
       emit(
         state.copyWith(
-          overrideError: verification.failureReason ?? 'Supervisor Override QR rejected.',
+          overrideError: Notice(verification.failureReason ?? NoticeCode.overrideRejected),
         ),
       );
       return;

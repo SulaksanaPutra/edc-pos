@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/gateway/digital_receipt_bff_adapter.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
@@ -100,13 +101,11 @@ void main() {
     );
   });
 
-  test('maps server errorMessage on 400 to Err', () async {
+  test('maps a 400 response to a coded error instead of server text', () async {
     final dio = Dio()
       ..httpClientAdapter = _StubHttpAdapter((_) {
         return ResponseBody.fromString(
-          jsonEncode(<String, Object?>{
-            'errorMessage': 'Please check the recipient details and try again.',
-          }),
+          jsonEncode(<String, Object?>{'errorMessage': 'internal validator failure'}),
           400,
           headers: <String, List<String>>{
             Headers.contentTypeHeader: <String>['application/json'],
@@ -125,8 +124,11 @@ void main() {
 
     expect(
       result,
-      const Err<DigitalReceiptSent>(
-        ResultError(message: 'Please check the recipient details and try again.'),
+      Err<DigitalReceiptSent>(
+        ResultError(
+          code: NoticeCode.receiptRecipientInvalid.wireCode,
+          message: 'Please check the recipient details and try again.',
+        ),
       ),
     );
   });

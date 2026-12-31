@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:pos/core/copy/strings/boot_shift_strings.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/integrity_check_status.dart';
 
 export 'package:pos/features/boot_shift/presentation/widgets/edc_health_status.dart';
@@ -53,36 +54,35 @@ class TerminalIntegritySnapshot {
         : IntegrityCheckStatus.warning;
   }
 
-  String get clockSyncLabel {
+  String clockSyncLabel(BootShiftStrings strings) {
     if (isChecking) {
-      return 'Checking...';
+      return strings.checking;
     }
     final absMs = serverClockDriftMs.abs();
     if (absMs > kMaxClockDriftMs) {
-      return 'Skew Exceeds 2.0s';
+      return strings.skewExceeds;
     }
     final seconds = absMs ~/ 1000;
     final tenths = (absMs % 1000) ~/ 100;
-    return 'Synced · +/-$seconds.${tenths}s';
+    return strings.syncedWithin('$seconds.$tenths');
   }
 
-  String get walLabel {
+  String walLabel(BootShiftStrings strings) {
     if (isChecking) {
-      return 'Checking...';
+      return strings.checking;
     }
     final pending = safeWalUnresolvedCount;
     if (pending == 0) {
-      return 'Clean · 0 pending';
+      return strings.cleanPending;
     }
-    return '$pending unresolved';
+    return strings.unresolved(pending);
   }
 
-  String get attestationTtlLabel {
+  String attestationTtlLabel(BootShiftStrings strings) {
     if (attestationTtlHours <= 0) {
-      return 'Attestation token expired';
+      return strings.securityCheckExpired;
     }
-    final unit = attestationTtlHours == 1 ? 'hour' : 'hours';
-    return 'Attestation token valid for $attestationTtlHours $unit';
+    return strings.securityCheckValid(attestationTtlHours);
   }
 
   @override
