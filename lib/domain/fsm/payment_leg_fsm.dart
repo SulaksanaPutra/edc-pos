@@ -3,9 +3,7 @@ import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/fsm/fsm_transition_exception.dart';
 
-final class PaymentLegFsm {
-  const PaymentLegFsm._();
-
+abstract final class PaymentLegFsm {
   static Set<PaymentLegState> permittedNextStates(PaymentLegState state) {
     return switch (state) {
       PaymentLegState.initiated => const <PaymentLegState>{

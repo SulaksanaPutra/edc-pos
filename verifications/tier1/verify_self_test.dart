@@ -2405,6 +2405,19 @@ class CartState {
     );
 
     await runCase(
+      name: 'STY-21 rejects private-constructor static class',
+      verifier: 'verifications/tier1/style/verify_static_only_class_declaration.dart',
+      files: {'lib/a.dart': 'final class A {\n  const A._();\n\n  static const int b = 1;\n}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-21 allows abstract final static class',
+      verifier: 'verifications/tier1/style/verify_static_only_class_declaration.dart',
+      files: {'lib/a.dart': 'abstract final class A {\n  static const int b = 1;\n}\n'},
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

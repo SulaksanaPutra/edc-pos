@@ -1,6 +1,4 @@
-final class Routes {
-  const Routes._();
-
+abstract final class Routes {
   static const String boot = '/boot';
   static const String register = '/register';
   static const String payment = '/payment';

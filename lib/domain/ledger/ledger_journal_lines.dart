@@ -6,9 +6,7 @@ import 'package:pos/domain/ledger/ledger_hash_chain.dart';
 import 'package:pos/domain/ledger/ledger_line_spec.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-final class LedgerJournalLines {
-  const LedgerJournalLines._();
-
+abstract final class LedgerJournalLines {
   static List<LedgerLineSpec> capture({
     required TenderType tenderType,
     required Money amountMinor,

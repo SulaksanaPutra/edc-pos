@@ -11,9 +11,7 @@ import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-final class LedgerHashChain {
-  const LedgerHashChain._();
-
+abstract final class LedgerHashChain {
   static const String genesisHash =
       '0000000000000000000000000000000000000000000000000000000000000000';
 

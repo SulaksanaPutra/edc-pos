@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-final class PosHaptics {
-  const PosHaptics._();
-
+abstract final class PosHaptics {
   static void tap() {
     unawaited(HapticFeedback.selectionClick());
   }

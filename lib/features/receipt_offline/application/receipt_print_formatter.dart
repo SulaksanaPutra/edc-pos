@@ -5,9 +5,7 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
-class ReceiptPrintFormatter {
-  const ReceiptPrintFormatter._();
-
+abstract final class ReceiptPrintFormatter {
   static const int width58mm = 32;
   static const int width80mm = 48;
   static const String _defaultSeparator = '------------------------';

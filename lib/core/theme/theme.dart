@@ -4,9 +4,7 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
-final class PosTheme {
-  const PosTheme._();
-
+abstract final class PosTheme {
   static const TextTheme _textTheme = TextTheme(
     displayLarge: PosTypography.displayLg,
     displayMedium: PosTypography.displayLgMobile,

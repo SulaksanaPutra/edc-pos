@@ -1,6 +1,4 @@
-class QrisExpiryGuard {
-  const QrisExpiryGuard._();
-
+abstract final class QrisExpiryGuard {
   static const int qrTtlMs = 300000;
   static const int pollDebounceMs = 5000;
   static const int lateWebhookGraceMs = 60000;

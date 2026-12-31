@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-final class PosColors {
-  const PosColors._();
-
+abstract final class PosColors {
   static const Color surface = Color(0xFFF5F5F7);
   static const Color surfaceContainer = Color(0xFFFFFFFF);
   static const Color surfaceSubtle = Color(0xFFEFEFF4);
@@ -37,9 +35,7 @@ final class PosColors {
   static const Color scrim = Color(0x661D1D1F);
 }
 
-final class PosTypography {
-  const PosTypography._();
-
+abstract final class PosTypography {
   static const String displayFontFamily = 'PosDisplay';
   static const List<String> displayFontFallback = <String>['Alata'];
 
@@ -165,9 +161,7 @@ final class PosTypography {
   );
 }
 
-final class Spacing {
-  const Spacing._();
-
+abstract final class Spacing {
   static const double xxs = 2;
   static const double xs = 4;
   static const double sm = 8;
@@ -180,9 +174,7 @@ final class Spacing {
   static const double tabletBreakpoint = 900;
 }
 
-final class PosIconSize {
-  const PosIconSize._();
-
+abstract final class PosIconSize {
   static const double xs = 14;
   static const double sm = 16;
   static const double md = 18;
@@ -192,9 +184,7 @@ final class PosIconSize {
   static const double hero = 48;
 }
 
-final class Radii {
-  const Radii._();
-
+abstract final class Radii {
   static const double sm = 8;
   static const double control = 12;
   static const double card = 16;
@@ -210,9 +200,7 @@ final class Radii {
   static const BorderRadius pillRadius = BorderRadius.all(Radius.circular(pill));
 }
 
-final class Motion {
-  const Motion._();
-
+abstract final class Motion {
   static const Duration stateChange = Duration(milliseconds: 100);
   static const Duration surfaceEnter = Duration(milliseconds: 220);
   static const Duration surfaceExit = Duration(milliseconds: 150);

@@ -11,9 +11,7 @@ import 'package:pos/domain/value_objects/money.dart';
 export 'package:pos/domain/fsm/reversal_action.dart';
 export 'package:pos/domain/fsm/reversal_validation_result.dart';
 
-final class RefundVoidGuard {
-  const RefundVoidGuard._();
-
+abstract final class RefundVoidGuard {
   static ReversalAction allowedActionForBatch(BatchStatus batchStatus) {
     return switch (batchStatus) {
       BatchStatus.open => ReversalAction.voidTransaction,

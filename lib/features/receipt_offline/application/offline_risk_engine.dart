@@ -2,9 +2,7 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/receipt_offline/application/offline_queue_entry.dart';
 import 'package:pos/features/receipt_offline/application/offline_queue_entry_status.dart';
 
-class OfflineRiskEngine {
-  const OfflineRiskEngine._();
-
+abstract final class OfflineRiskEngine {
   static const int maxPerTxnMinor = 500000;
 
   static const int maxAggregateExposureMinor = 2500000;

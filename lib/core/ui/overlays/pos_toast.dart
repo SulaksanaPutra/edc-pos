@@ -8,9 +8,7 @@ import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 
 enum PosToastTone { success, info, warning }
 
-final class PosToast {
-  const PosToast._();
-
+abstract final class PosToast {
   static OverlayEntry? _activeEntry;
   static Timer? _dismissTimer;
 

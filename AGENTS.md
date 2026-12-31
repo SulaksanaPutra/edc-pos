@@ -324,6 +324,7 @@ route to `openRoutes` unless guests may see it.
 - **ARCH-20** (`verifications/tier1/arch/verify_di_port_registration.dart`): Bans concrete `*Adapter` registration types and port implementations declared in `lib/core/di/**`.
 - **STY-19** (`verifications/tier1/style/verify_enum_wire_serialization.dart`): Requires every enum in `lib/domain/enums/**` to declare `wireValue` and `static fromWireValue`.
 - **STY-20** (`verifications/tier1/style/verify_bloc_event_naming.dart`): Requires every BLoC event subclass in `*_event.dart` to start with the first word of its sealed base class.
+- **STY-21** (`verifications/tier1/style/verify_static_only_class_declaration.dart`): Requires every static-only class in `lib/**` to be `abstract final class` with no private constructor.
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through

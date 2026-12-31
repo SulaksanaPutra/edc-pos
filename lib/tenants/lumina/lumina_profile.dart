@@ -4,9 +4,7 @@ import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/tenants/pos_tenant_profile.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 
-final class LuminaProfile {
-  const LuminaProfile._();
-
+abstract final class LuminaProfile {
   static final PosPalette _palette = PosPalette.defaults.copyWith(
     primary: const Color(0xFF0F766E),
     onPrimary: const Color(0xFFFFFFFF),

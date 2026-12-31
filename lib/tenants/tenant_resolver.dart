@@ -2,9 +2,7 @@ import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/tenants/default/default_module.dart';
 import 'package:pos/tenants/lumina/lumina_module.dart';
 
-final class TenantResolver {
-  const TenantResolver._();
-
+abstract final class TenantResolver {
   static const String activeTenantId = String.fromEnvironment('TENANT_ID');
 
   static final Map<String, PosTenantModule> _tenants = <String, PosTenantModule>{

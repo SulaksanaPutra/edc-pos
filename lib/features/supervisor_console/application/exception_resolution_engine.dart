@@ -1,9 +1,7 @@
 import 'package:pos/features/supervisor_console/application/exception_resolution_result.dart';
 import 'package:pos/features/supervisor_console/application/exception_resolution_type.dart';
 
-class ExceptionResolutionEngine {
-  const ExceptionResolutionEngine._();
-
+abstract final class ExceptionResolutionEngine {
   static ExceptionResolutionResult evaluateResolution({
     required ExceptionResolutionType type,
     required String supervisorOperatorId,
