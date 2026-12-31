@@ -21,7 +21,7 @@ class OrderLineSummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+      padding: EdgeInsets.symmetric(vertical: Spacing.sm),
       child: Row(
         children: <Widget>[
           Expanded(
@@ -34,7 +34,7 @@ class OrderLineSummaryRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: PosTypography.labelLg,
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 PosCurrencyText(
                   amountMinor: unitPriceMinor,
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
@@ -44,7 +44,7 @@ class OrderLineSummaryRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Text(
             '$quantity×',
             style: PosTypography.labelLg.copyWith(
@@ -52,7 +52,7 @@ class OrderLineSummaryRow extends StatelessWidget {
               fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           SizedBox(
             width: 112,
             child: Align(

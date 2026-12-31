@@ -30,12 +30,12 @@ class PaymentHeroCard extends StatelessWidget {
           child: Material(
             color: PosColors.surfaceContainer,
             surfaceTintColor: Colors.transparent,
-            shape: const RoundedRectangleBorder(
+            shape: RoundedRectangleBorder(
               borderRadius: Radii.heroCardRadius,
               side: BorderSide(color: PosColors.outlineVariant),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Padding(padding: const EdgeInsets.all(Spacing.lg), child: child),
+            child: Padding(padding: EdgeInsets.all(Spacing.lg), child: child),
           ),
         ),
       ),

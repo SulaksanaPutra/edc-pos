@@ -82,9 +82,9 @@ class CartSummaryFooter extends StatelessWidget {
         children: <Widget>[
           _SummaryRow(label: copy.subtotalLabel, amountMinor: state.subtotalMinor),
           if (cartAddonWidgets case final addons?)
-            for (final addon in addons) ...<Widget>[const SizedBox(height: Spacing.xs), addon]
+            for (final addon in addons) ...<Widget>[SizedBox(height: Spacing.xs), addon]
           else if (onOpenCouponModal case final openCouponModal?) ...<Widget>[
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             CouponRedeemBar(
               appliedCoupon: state.appliedCoupon,
               subtotalMinor: state.subtotalMinor,
@@ -94,14 +94,14 @@ class CartSummaryFooter extends StatelessWidget {
             ),
           ],
           if (state.appliedCoupon == null && state.discountMinor > 0) ...<Widget>[
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             _SummaryRow(
               label: context.strings.register.discount10,
               amountMinor: -state.discountMinor,
               valueColor: PosColors.onSuccessContainer,
             ),
           ],
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           Row(
             children: <Widget>[
               Text(
@@ -109,7 +109,7 @@ class CartSummaryFooter extends StatelessWidget {
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               if (onTaxInfoPressed != null) ...<Widget>[
-                const SizedBox(width: Spacing.xs),
+                SizedBox(width: Spacing.xs),
                 Tooltip(
                   message: context.strings.register.taxTooltip(state.pricing.tax.displayLabel),
                   child: PosPressable(
@@ -117,7 +117,7 @@ class CartSummaryFooter extends StatelessWidget {
                     semanticLabel: context.strings.register.taxInfo(state.pricing.tax.displayLabel),
                     onTap: onTaxInfoPressed,
                     borderRadius: Radii.pillRadius,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(Spacing.xxs),
                       child: Icon(
                         LucideIcons.info,
@@ -133,10 +133,10 @@ class CartSummaryFooter extends StatelessWidget {
             ],
           ),
           if (state.depositPaidMinor > 0) ...<Widget>[
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             _DepositPaidRow(amountMinor: state.depositPaidMinor, booking: state.activeBooking),
           ],
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           Row(
             children: <Widget>[
               Text(
@@ -144,7 +144,7 @@ class CartSummaryFooter extends StatelessWidget {
                 style: PosTypography.titleMd,
                 softWrap: false,
               ),
-              const SizedBox(width: Spacing.md),
+              SizedBox(width: Spacing.md),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
@@ -165,17 +165,17 @@ class CartSummaryFooter extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           if (secondaryActions.isNotEmpty) ...<Widget>[
             Row(
               children: <Widget>[
                 for (var i = 0; i < secondaryActions.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(width: Spacing.sm),
+                  if (i > 0) SizedBox(width: Spacing.sm),
                   Expanded(child: secondaryActions[i]),
                 ],
               ],
             ),
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
           ],
           PosPrimaryButton(
             key: const ValueKey<String>('cart-charge-btn'),
@@ -213,7 +213,7 @@ class _DepositPaidRow extends StatelessWidget {
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               if (activeBooking != null) ...<Widget>[
-                const SizedBox(height: Spacing.xxs),
+                SizedBox(height: Spacing.xxs),
                 Text(
                   '${activeBooking.guestName} · ${activeBooking.bookingCode}',
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
@@ -224,7 +224,7 @@ class _DepositPaidRow extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         PosCurrencyText(
           amountMinor: -amountMinor,
           style: PosTypography.bodyMd.copyWith(color: PosColors.onSuccessContainer),

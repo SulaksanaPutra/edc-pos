@@ -63,7 +63,7 @@ void main() {
           MaterialApp(
             builder: idrMoneyBuilder,
             theme: PosTheme.light,
-            home: const Scaffold(
+            home: Scaffold(
               body: Center(
                 child: Card(
                   child: Padding(

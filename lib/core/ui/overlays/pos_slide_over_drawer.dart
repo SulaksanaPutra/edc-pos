@@ -15,7 +15,7 @@ class PosSlideOverDrawer extends StatelessWidget {
     this.isBlocking = false,
     this.onClose,
     this.closeSemanticLabel,
-    this.padding = const EdgeInsets.all(Spacing.lg),
+    this.padding,
     this.fillViewport = false,
   });
 
@@ -32,7 +32,7 @@ class PosSlideOverDrawer extends StatelessWidget {
   final bool isBlocking;
   final VoidCallback? onClose;
   final String? closeSemanticLabel;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
   final bool fillViewport;
 
   static Widget _buildSlideTransition(
@@ -92,7 +92,7 @@ class PosSlideOverDrawer extends StatelessWidget {
     bool isBlocking = false,
     VoidCallback? onClose,
     String? closeSemanticLabel,
-    EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.lg),
+    EdgeInsetsGeometry? padding,
     bool fillViewport = false,
   }) {
     return present<T>(
@@ -113,6 +113,8 @@ class PosSlideOverDrawer extends StatelessWidget {
     );
   }
 
+  EdgeInsetsGeometry get _padding => padding ?? EdgeInsets.all(Spacing.lg);
+
   @override
   Widget build(BuildContext context) {
     final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
@@ -123,7 +125,7 @@ class PosSlideOverDrawer extends StatelessWidget {
     final header = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: mobileHeaderMinHeight),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.xs),
+        padding: EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.xs),
         child: Row(
           children: [
             if (!isTablet && !isBlocking)
@@ -131,9 +133,9 @@ class PosSlideOverDrawer extends StatelessWidget {
                 onPressed: handleClose,
                 tooltip: closeSemanticLabel ?? context.strings.common.close,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: const Icon(LucideIcons.arrowLeft, color: PosColors.onSurface),
+                icon: Icon(LucideIcons.arrowLeft, color: PosColors.onSurface),
               ),
-            if (isTablet) const SizedBox(width: Spacing.sm),
+            if (isTablet) SizedBox(width: Spacing.sm),
             Expanded(
               child: Text(
                 title ?? '',
@@ -148,7 +150,7 @@ class PosSlideOverDrawer extends StatelessWidget {
                 onPressed: handleClose,
                 tooltip: closeSemanticLabel ?? context.strings.common.close,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
+                icon: Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
               ),
           ],
         ),
@@ -159,12 +161,12 @@ class PosSlideOverDrawer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
-        const Divider(height: 1, color: PosColors.outlineVariant),
+        Divider(height: 1, color: PosColors.outlineVariant),
         Expanded(
           child: fillViewport
               ? LayoutBuilder(
                   builder: (context, constraints) {
-                    final resolvedPadding = padding.resolve(Directionality.of(context));
+                    final resolvedPadding = _padding.resolve(Directionality.of(context));
                     final minHeight = (constraints.maxHeight - resolvedPadding.vertical).clamp(
                       0.0,
                       double.infinity,
@@ -178,11 +180,11 @@ class PosSlideOverDrawer extends StatelessWidget {
                     );
                   },
                 )
-              : SingleChildScrollView(padding: padding, child: child),
+              : SingleChildScrollView(padding: _padding, child: child),
         ),
         if (footerWidget != null) ...[
-          const Divider(height: 1, color: PosColors.outlineVariant),
-          Padding(padding: const EdgeInsets.all(Spacing.lg), child: footerWidget),
+          Divider(height: 1, color: PosColors.outlineVariant),
+          Padding(padding: EdgeInsets.all(Spacing.lg), child: footerWidget),
         ],
       ],
     );
@@ -206,7 +208,7 @@ class PosSlideOverDrawer extends StatelessWidget {
                 child: Material(
                   color: PosColors.surfaceContainer,
                   surfaceTintColor: Colors.transparent,
-                  shape: const RoundedRectangleBorder(
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.horizontal(left: Radius.circular(Radii.sheet)),
                     side: BorderSide(color: PosColors.outlineVariant),
                   ),

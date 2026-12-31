@@ -121,7 +121,7 @@ class TerminalHealthModal extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.lg),
+          SizedBox(height: Spacing.lg),
           PosSettingsGroup(
             header: strings.peripherals,
             useSubtleSurface: true,
@@ -139,10 +139,10 @@ class TerminalHealthModal extends StatelessWidget {
             ],
           ),
           if (extraSection case final Widget section) ...<Widget>[
-            const SizedBox(height: Spacing.lg),
+            SizedBox(height: Spacing.lg),
             section,
           ],
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           Text(
             integrity.attestationTtlLabel(strings),
             textAlign: TextAlign.center,
@@ -209,17 +209,17 @@ class _IntegrityRow extends StatelessWidget {
     };
     final trailingWidget = switch (status) {
       IntegrityCheckStatus.verified => null,
-      IntegrityCheckStatus.warning => const PosAnimatedIcon(
+      IntegrityCheckStatus.warning => PosAnimatedIcon(
         LucideIcons.triangleAlert,
         size: PosIconSize.md,
         color: PosColors.onWarningContainer,
       ),
-      IntegrityCheckStatus.failed => const PosAnimatedIcon(
+      IntegrityCheckStatus.failed => PosAnimatedIcon(
         LucideIcons.circleAlert,
         size: PosIconSize.md,
         color: PosColors.onErrorContainer,
       ),
-      IntegrityCheckStatus.checking => const PosAnimatedIcon(
+      IntegrityCheckStatus.checking => PosAnimatedIcon(
         LucideIcons.loaderCircle,
         size: PosIconSize.sm,
         color: PosColors.primary,
@@ -241,10 +241,7 @@ class _IntegrityRow extends StatelessWidget {
               style: PosTypography.labelMd.copyWith(color: toneColor),
             ),
           ),
-          if (trailingWidget != null) ...<Widget>[
-            const SizedBox(width: Spacing.xs),
-            trailingWidget,
-          ],
+          if (trailingWidget != null) ...<Widget>[SizedBox(width: Spacing.xs), trailingWidget],
         ],
       ),
       labelMaxLines: 1,

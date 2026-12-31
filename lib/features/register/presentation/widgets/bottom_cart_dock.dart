@@ -24,7 +24,7 @@ class BottomCartDock extends StatelessWidget {
         return PosDockedFooter(
           key: const ValueKey<String>('pos-bottom-cart-dock'),
           constraints: const BoxConstraints(minHeight: 68),
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+          padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -36,7 +36,7 @@ class BottomCartDock extends StatelessWidget {
                       itemLabel,
                       style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                     ),
-                    const SizedBox(height: Spacing.xs),
+                    SizedBox(height: Spacing.xs),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: PosCurrencyText(
@@ -47,7 +47,7 @@ class BottomCartDock extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: Spacing.md),
+              SizedBox(width: Spacing.md),
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 156),
                 child: PosPrimaryButton(

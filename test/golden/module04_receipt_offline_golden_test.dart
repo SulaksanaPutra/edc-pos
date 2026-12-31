@@ -32,7 +32,7 @@ void main() {
               body: RepaintBoundary(
                 key: boundaryKey,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Spacing.md),
+                  padding: EdgeInsets.all(Spacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -44,22 +44,19 @@ void main() {
                               'Module 04 Receipt & Offline Queue',
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
-                            const SizedBox(height: Spacing.xs),
-                            const PosCurrencyText(
-                              amountMinor: 111000,
-                              style: PosTypography.displayLg,
-                            ),
+                            SizedBox(height: Spacing.xs),
+                            PosCurrencyText(amountMinor: 111000, style: PosTypography.displayLg),
                           ],
                         ),
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       const PosCalloutBanner(
                         tone: CalloutTone.success,
                         title: 'Decoupled Printer & Offline Surfaces Verified',
                         message:
                             'Covers 04A Receipt Confirmed, 04B Printer Fault Recovery, PrinterSwitchModal, and 04C Offline Queue.',
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       PosInsetContainer(
                         hasBorder: true,
                         child: Text(
@@ -67,7 +64,7 @@ void main() {
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                         ),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       PosPrimaryButton(
                         key: const ValueKey<String>('module04_receipt_offline-primary-cta'),
                         label: 'Start New Sale',

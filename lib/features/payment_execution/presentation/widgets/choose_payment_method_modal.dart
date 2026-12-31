@@ -135,7 +135,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
                   policy.captionForOrder(strings, widget.orderNumber),
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 PosCurrencyText(
                   key: const ValueKey<String>('payment-method-total-due'),
                   amountMinor: widget.totalDueMinor,
@@ -144,7 +144,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               ],
             ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           if (widget.paymentRails case final rails?)
             ..._buildConfiguredRails(context, rails)
           else ...<Widget>[
@@ -156,7 +156,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               enabled: edcEnabled,
               onTap: () => _handleSelect(TenderType.edcCard),
             ),
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-qris'),
               icon: LucideIcons.qrCode,
@@ -165,7 +165,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               enabled: qrisEnabled,
               onTap: () => _handleSelect(TenderType.qris),
             ),
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
             _TenderOptionCard(
               key: const ValueKey<String>('tender-option-va'),
               icon: LucideIcons.landmark,
@@ -175,7 +175,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
               onTap: () => _handleSelect(TenderType.virtualAccount),
             ),
             if (policy.allowCash) ...<Widget>[
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               _TenderOptionCard(
                 key: const ValueKey<String>('tender-option-cash'),
                 icon: LucideIcons.banknote,
@@ -186,7 +186,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
             ],
           ],
           if (policy.allowSplitPayment) ...<Widget>[
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             PosTextButton(
               key: const ValueKey<String>('payment-method-split-btn'),
               onPressed: () {
@@ -220,7 +220,7 @@ class _ChoosePaymentMethodModalState extends State<ChoosePaymentMethodModal> {
         continue;
       }
       if (widgets.isNotEmpty) {
-        widgets.add(const SizedBox(height: Spacing.sm));
+        widgets.add(SizedBox(height: Spacing.sm));
       }
       widgets.add(
         _TenderOptionCard(
@@ -262,7 +262,7 @@ class _TenderOptionCard extends StatelessWidget {
       label: activeSubtitle == null ? title : '$title, $activeSubtitle',
       child: Material(
         color: enabled ? PosColors.surfaceContainer : PosColors.surfaceSubtle,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: Radii.controlRadius,
           side: BorderSide(color: PosColors.outlineVariant),
         ),
@@ -272,14 +272,14 @@ class _TenderOptionCard extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 68),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+              padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
               child: Row(
                 children: <Widget>[
                   PosIconBadge(
                     icon: icon,
                     tone: enabled ? IconBadgeTone.primarySoft : IconBadgeTone.neutralSubtle,
                   ),
-                  const SizedBox(width: Spacing.md),
+                  SizedBox(width: Spacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +290,7 @@ class _TenderOptionCard extends StatelessWidget {
                           style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                         ),
                         if (activeSubtitle != null) ...<Widget>[
-                          const SizedBox(height: Spacing.xs),
+                          SizedBox(height: Spacing.xs),
                           Text(
                             activeSubtitle,
                             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),

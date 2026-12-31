@@ -12,9 +12,9 @@ class TenantSetupRequiredApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: PosTheme.light,
-      home: const Scaffold(
+      home: Scaffold(
         backgroundColor: PosColors.surface,
-        body: SafeArea(
+        body: const SafeArea(
           child: PosEmptyState(
             icon: LucideIcons.store,
             title: 'This App Is Not Set Up',

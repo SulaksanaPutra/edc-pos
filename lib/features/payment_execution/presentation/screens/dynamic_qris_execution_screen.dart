@@ -115,13 +115,13 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 PosCurrencyText(
                   key: const ValueKey<String>('qris-amount-text'),
                   amountMinor: amountMinor,
                   style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosInsetContainer(
                   key: ValueKey<String>(_isVirtualAccount ? 'va-details-box' : 'qris-canvas-box'),
                   hasBorder: true,
@@ -137,7 +137,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   ),
                 ),
                 if (!_isExpired && activeError != null && activeError.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   PosCalloutBanner(
                     key: const ValueKey<String>('qris-gateway-error-banner'),
                     tone: CalloutTone.warning,
@@ -146,7 +146,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                     isLiveRegion: true,
                   ),
                 ],
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosSmoothStepSwitcher(
                   animateSize: false,
                   slide: false,
@@ -175,7 +175,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                               : null,
                         ),
                 ),
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
                 PosSecondaryButton(
                   key: const ValueKey<String>('qris-cancel-btn'),
                   label: context.strings.payment.cancelPayment,

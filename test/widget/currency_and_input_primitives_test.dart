@@ -16,7 +16,7 @@ void main() {
       theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
+          child: SingleChildScrollView(padding: EdgeInsets.all(Spacing.lg), child: child),
         ),
       ),
     );
@@ -176,16 +176,16 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 const PosCurrencyText(amountMinor: 163836),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosQtyStepper(
                   quantity: 2,
                   itemName: 'Kopi Susu',
                   onDecrement: () {},
                   onIncrement: () {},
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosSearchField(onChanged: (_) {}, onScanTap: () {}),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosIosSwitch(
                   value: true,
                   tone: SwitchTone.warning,

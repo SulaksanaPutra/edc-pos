@@ -21,7 +21,7 @@ class SupervisorPinStepSummary extends StatelessWidget {
     return PosInsetContainer(
       key: const ValueKey<String>('supervisor-pin-summary'),
       hasBorder: true,
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+      padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,

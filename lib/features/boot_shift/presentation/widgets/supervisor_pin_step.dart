@@ -40,12 +40,12 @@ class SupervisorPinStep extends StatelessWidget {
       children: <Widget>[
         if (selectedReason != null || refundMinor != null) ...<Widget>[
           SupervisorPinStepSummary(selectedReason: selectedReason, refundMinor: refundMinor),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
         ],
         Center(
           child: Text(context.strings.bootShift.enterSupervisorPin, style: PosTypography.labelLg),
         ),
-        const SizedBox(height: Spacing.lg),
+        SizedBox(height: Spacing.lg),
         Center(
           child: PosPinDots(
             enteredLength: state.enteredPin.length,
@@ -56,7 +56,7 @@ class SupervisorPinStep extends StatelessWidget {
             shakeKey: state.shakeKey + lockoutState.shakeKey,
           ),
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         Center(
           child: PosNumericKeypad(
             onDigitPressed: (digit) => bloc.add(SupervisorElevationPinDigitPressed(digit)),
@@ -64,7 +64,7 @@ class SupervisorPinStep extends StatelessWidget {
             onClear: () => bloc.add(const SupervisorElevationPinCleared()),
           ),
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosSmoothStepSwitcher(
           animateSize: false,
           slide: false,
@@ -79,7 +79,7 @@ class SupervisorPinStep extends StatelessWidget {
                         onPressed: onBack,
                       ),
                     ),
-                    const SizedBox(width: Spacing.md),
+                    SizedBox(width: Spacing.md),
                     Expanded(
                       flex: 2,
                       child: PosPrimaryButton(

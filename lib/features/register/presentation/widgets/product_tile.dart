@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 import 'package:pos/core/ui/primitives/pos_count_badge.dart';
@@ -58,7 +57,7 @@ class ProductTile extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(Spacing.md),
+                  padding: EdgeInsets.all(Spacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -70,7 +69,7 @@ class ProductTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
                         ),
-                        const SizedBox(height: Spacing.xxs),
+                        SizedBox(height: Spacing.xxs),
                       ],
                       Text(
                         item.name,
@@ -78,10 +77,10 @@ class ProductTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                       ),
-                      const SizedBox(height: Spacing.xs),
+                      SizedBox(height: Spacing.xs),
                       PosCurrencyText(
                         amountMinor: item.unitPriceMinor.minor,
-                        style: PosTypography.titleMd.copyWith(color: context.posColors.primary),
+                        style: PosTypography.titleMd.copyWith(color: PosColors.primary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -130,7 +129,7 @@ class _DefaultThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
+    return ColoredBox(
       color: PosColors.surfaceSubtle,
       child: Center(
         child: Icon(LucideIcons.image, size: PosIconSize.xl, color: PosColors.onSurfaceVariant),

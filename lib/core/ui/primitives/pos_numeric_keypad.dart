@@ -19,7 +19,7 @@ class PosNumericKeypad extends StatelessWidget {
     this.randomizeDigits = false,
     this.shuffleSeed,
     this.enabled = true,
-    this.spacing = Spacing.md,
+    this.spacing,
     super.key,
   });
 
@@ -47,7 +47,7 @@ class PosNumericKeypad extends StatelessWidget {
   final bool randomizeDigits;
   final int? shuffleSeed;
   final bool enabled;
-  final double spacing;
+  final double? spacing;
 
   static List<String> buildDigitOrder({bool randomizeDigits = false, int? shuffleSeed}) {
     final digits = List<String>.from(_standardDigits);
@@ -63,6 +63,8 @@ class PosNumericKeypad extends StatelessWidget {
     }
     return digits;
   }
+
+  double get _spacing => spacing ?? Spacing.md;
 
   @override
   Widget build(BuildContext context) {
@@ -129,34 +131,34 @@ class PosNumericKeypad extends StatelessWidget {
       children: <Widget>[
         _DigitRow(
           digits: digits.sublist(0, 3),
-          spacing: spacing,
+          spacing: _spacing,
           mode: mode,
           enabled: enabled,
           onDigitPressed: onDigitPressed,
         ),
-        SizedBox(height: spacing),
+        SizedBox(height: _spacing),
         _DigitRow(
           digits: digits.sublist(3, 6),
-          spacing: spacing,
+          spacing: _spacing,
           mode: mode,
           enabled: enabled,
           onDigitPressed: onDigitPressed,
         ),
-        SizedBox(height: spacing),
+        SizedBox(height: _spacing),
         _DigitRow(
           digits: digits.sublist(6, 9),
-          spacing: spacing,
+          spacing: _spacing,
           mode: mode,
           enabled: enabled,
           onDigitPressed: onDigitPressed,
         ),
-        SizedBox(height: spacing),
+        SizedBox(height: _spacing),
         Row(
           children: <Widget>[
             Expanded(child: bottomLeft),
-            SizedBox(width: spacing),
+            SizedBox(width: _spacing),
             Expanded(child: bottomCenter),
-            SizedBox(width: spacing),
+            SizedBox(width: _spacing),
             Expanded(child: bottomRight),
           ],
         ),
@@ -307,7 +309,7 @@ class _KeypadKeyShell extends StatelessWidget {
     required this.enabled,
     required this.onTap,
     required this.child,
-    this.backgroundColor = PosColors.surfaceSubtle,
+    this.backgroundColor,
     this.showBorder = false,
   });
 
@@ -317,8 +319,10 @@ class _KeypadKeyShell extends StatelessWidget {
   final bool enabled;
   final VoidCallback? onTap;
   final Widget child;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final bool showBorder;
+
+  Color get _backgroundColor => backgroundColor ?? PosColors.surfaceSubtle;
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +330,7 @@ class _KeypadKeyShell extends StatelessWidget {
         ? const CircleBorder()
         : RoundedRectangleBorder(
             borderRadius: Radii.controlRadius,
-            side: showBorder ? const BorderSide(color: PosColors.outlineVariant) : BorderSide.none,
+            side: showBorder ? BorderSide(color: PosColors.outlineVariant) : BorderSide.none,
           );
 
     return Semantics(
@@ -343,7 +347,7 @@ class _KeypadKeyShell extends StatelessWidget {
             child: PosPressScale(
               enabled: enabled && onTap != null,
               child: Material(
-                color: backgroundColor,
+                color: _backgroundColor,
                 shape: shape,
                 child: InkWell(
                   customBorder: shape,

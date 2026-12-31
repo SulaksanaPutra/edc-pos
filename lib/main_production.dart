@@ -7,6 +7,7 @@ import 'package:pos/core/di/production_di_registrar.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/ui/tenant_setup_required_app.dart';
 import 'package:pos/core/utils/language_session.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
     locator: sl,
   );
   final tenantProfile = tenant.profile;
+  PosTokenResolver.activate(tenantProfile.tokens);
   runApp(
     PosApp(
       router: router,
@@ -47,7 +49,6 @@ Future<void> main() async {
       sessionContext: sl<SessionContext>(),
       masterDataSync: masterDataSync,
       title: tenantProfile.appTitle,
-      palette: tenantProfile.palette,
       copy: tenantProfile.copy,
       languageSession: sl<LanguageSession>(),
       bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapBloc>(

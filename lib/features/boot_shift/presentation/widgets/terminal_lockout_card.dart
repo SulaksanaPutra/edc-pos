@@ -45,7 +45,7 @@ class TerminalLockoutCard extends StatelessWidget {
 
     return PosSurfaceCard(
       key: const ValueKey<String>('terminal-lockout-card'),
-      padding: const EdgeInsets.all(Spacing.xl),
+      padding: EdgeInsets.all(Spacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,15 +60,15 @@ class TerminalLockoutCard extends StatelessWidget {
               loop: !isHardLockdown,
             ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           Text(title, style: PosTypography.headlineMd, textAlign: TextAlign.center),
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           Text(
             subtitle,
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: Spacing.lg),
+          SizedBox(height: Spacing.lg),
           if (!isHardLockdown) ...<Widget>[
             Center(
               child: PosCountdownBadge(
@@ -94,7 +94,7 @@ class TerminalLockoutCard extends StatelessWidget {
                 message: context.strings.notices.text(overrideError),
                 isLiveRegion: true,
               ),
-              const SizedBox(height: Spacing.lg),
+              SizedBox(height: Spacing.lg),
             ],
             PosPrimaryButton(
               key: const ValueKey<String>('scan-supervisor-override-btn'),

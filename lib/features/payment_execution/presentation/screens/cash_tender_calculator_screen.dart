@@ -98,7 +98,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: isTablet ? 920 : 540),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Spacing.md),
+              padding: EdgeInsets.all(Spacing.md),
               child: ValueListenableBuilder<int>(
                 valueListenable: _tenderedMinor,
                 builder: (context, tendered, _) {
@@ -128,13 +128,13 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                             ),
                         ],
                       ),
-                      const SizedBox(height: Spacing.xs),
+                      SizedBox(height: Spacing.xs),
                       PosCurrencyText(
                         key: const ValueKey<String>('cash-payable-amount'),
                         amountMinor: _payableMinor,
                         style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       Wrap(
                         spacing: Spacing.xs,
                         runSpacing: Spacing.xs,
@@ -179,7 +179,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                             ),
                           ],
                         ),
-                        const SizedBox(height: Spacing.xs),
+                        SizedBox(height: Spacing.xs),
                         Row(
                           children: <Widget>[
                             Expanded(
@@ -229,17 +229,17 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 headerSummary,
-                                const SizedBox(height: Spacing.md),
+                                SizedBox(height: Spacing.md),
                                 readout,
                                 if (backBtn != null) ...<Widget>[
-                                  const SizedBox(height: Spacing.md),
+                                  SizedBox(height: Spacing.md),
                                   backBtn,
                                 ],
                               ],
                             ),
                           ),
                         ),
-                        const SizedBox(width: Spacing.lg),
+                        SizedBox(width: Spacing.lg),
                         Expanded(
                           flex: 5,
                           child: PosSurfaceCard(
@@ -248,7 +248,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 keypad,
-                                const SizedBox(height: Spacing.md),
+                                SizedBox(height: Spacing.md),
                                 completeBtn,
                               ],
                             ),
@@ -264,16 +264,13 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         headerSummary,
-                        const SizedBox(height: Spacing.md),
+                        SizedBox(height: Spacing.md),
                         readout,
-                        const SizedBox(height: Spacing.md),
+                        SizedBox(height: Spacing.md),
                         keypad,
-                        const SizedBox(height: Spacing.md),
+                        SizedBox(height: Spacing.md),
                         completeBtn,
-                        if (backBtn != null) ...<Widget>[
-                          const SizedBox(height: Spacing.sm),
-                          backBtn,
-                        ],
+                        if (backBtn != null) ...<Widget>[SizedBox(height: Spacing.sm), backBtn],
                       ],
                     ),
                   );

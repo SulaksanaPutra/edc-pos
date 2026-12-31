@@ -57,13 +57,13 @@ class ReplaceBookingModal extends StatelessWidget {
             strings.replaceMessage(currentGuestName, noun),
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
-          const SizedBox(height: Spacing.lg),
+          SizedBox(height: Spacing.lg),
           PosPrimaryButton(
             key: const ValueKey<String>('booking-replace-keep-btn'),
             label: strings.keepCurrent(currentGuestName),
             onPressed: onKeep,
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           PosSecondaryButton(
             key: const ValueKey<String>('booking-replace-confirm-btn'),
             label: strings.replaceWith(nextGuestName),

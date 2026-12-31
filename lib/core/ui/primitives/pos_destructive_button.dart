@@ -13,7 +13,7 @@ class PosDestructiveButton extends StatelessWidget {
     this.isLoading = false,
     this.isExpanded = false,
     this.minHeight = 48,
-    this.borderRadius = Radii.controlRadius,
+    this.borderRadius,
     this.leadingIcon,
     this.semanticLabel,
   });
@@ -27,9 +27,11 @@ class PosDestructiveButton extends StatelessWidget {
   final bool isLoading;
   final bool isExpanded;
   final double minHeight;
-  final BorderRadius borderRadius;
+  final BorderRadius? borderRadius;
   final IconData? leadingIcon;
   final String? semanticLabel;
+
+  BorderRadius get _borderRadius => borderRadius ?? Radii.controlRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +50,7 @@ class PosDestructiveButton extends StatelessWidget {
       case DestructiveVariant.outlined:
         backgroundColor = PosColors.surfaceContainer;
         foregroundColor = PosColors.error;
-        side = const BorderSide(color: PosColors.error);
+        side = BorderSide(color: PosColors.error);
       case DestructiveVariant.tonal:
         backgroundColor = PosColors.errorContainer;
         foregroundColor = PosColors.onErrorContainer;
@@ -78,7 +80,7 @@ class PosDestructiveButton extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -90,7 +92,7 @@ class PosDestructiveButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(leadingIcon, size: PosIconSize.md, color: foregroundColor),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -112,18 +114,18 @@ class PosDestructiveButton extends StatelessWidget {
         child: Material(
           color: backgroundColor,
           surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: borderRadius, side: side),
+          shape: RoundedRectangleBorder(borderRadius: _borderRadius, side: side),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: canInteract ? onPressed : null,
-            borderRadius: borderRadius,
+            borderRadius: _borderRadius,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: effectiveMinHeight,
                 minWidth: isExpanded ? double.infinity : 48,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+                padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
                 child: Center(widthFactor: isExpanded ? null : 1, child: content),
               ),
             ),

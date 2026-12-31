@@ -101,7 +101,7 @@ class SplitCompensationScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   PosCalloutBanner(
                     key: const ValueKey<String>('comp-decline-banner'),
                     tone: CalloutTone.warning,
@@ -109,7 +109,7 @@ class SplitCompensationScreen extends StatelessWidget {
                     message: _declineMessage(strings),
                     isLiveRegion: true,
                   ),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   PosInsetContainer(
                     hasBorder: true,
                     child: Row(
@@ -124,7 +124,7 @@ class SplitCompensationScreen extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(height: Spacing.xs),
+                              SizedBox(height: Spacing.xs),
                               Text(
                                 _cardSubtitle(strings),
                                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
@@ -132,7 +132,7 @@ class SplitCompensationScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: Spacing.sm),
+                        SizedBox(width: Spacing.sm),
                         PosCurrencyText(
                           key: const ValueKey<String>('comp-leg1-amount'),
                           amountMinor: leg1AmountMinor,
@@ -141,7 +141,7 @@ class SplitCompensationScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   PosPrimaryButton(
                     key: const ValueKey<String>('comp-return-to-cart-btn'),
                     label: _isRollbackCommitted ? strings.returnToCart : strings.releasingPayment,

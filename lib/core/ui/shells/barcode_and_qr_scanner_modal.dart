@@ -389,9 +389,9 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
             onToggleTorch: _toggleTorch,
             onClose: _handleClose,
           ),
-          const Divider(height: 1, color: PosColors.outlineVariant),
+          Divider(height: 1, color: PosColors.outlineVariant),
           Padding(
-            padding: const EdgeInsets.all(Spacing.xl),
+            padding: EdgeInsets.all(Spacing.xl),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -406,7 +406,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                   onPayload: _handlePayload,
                 ),
                 if (feedback != null) ...<Widget>[
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   PosCalloutBanner(
                     tone: feedback.tone,
                     title: feedback.title(context.strings.scanner),
@@ -414,14 +414,14 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                     isLiveRegion: true,
                   ),
                 ],
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 _ManualInputRow(
                   controller: _manualController,
                   label: _manualLabel,
                   submitLabel: _submitLabel,
                   onSubmit: _submitManualInput,
                 ),
-                const SizedBox(height: Spacing.lg),
+                SizedBox(height: Spacing.lg),
                 PosPrimaryButton(
                   label: context.strings.scanner.doneScanning,
                   onPressed: _handleDone,
@@ -453,7 +453,7 @@ class _ScannerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Spacing.xl, Spacing.md, Spacing.sm, Spacing.md),
+      padding: EdgeInsets.fromLTRB(Spacing.xl, Spacing.md, Spacing.sm, Spacing.md),
       child: Row(
         children: <Widget>[
           Expanded(
@@ -485,12 +485,12 @@ class _ScannerHeader extends StatelessWidget {
             ),
           ),
           if (!isBlocking) ...<Widget>[
-            const SizedBox(width: Spacing.xs),
+            SizedBox(width: Spacing.xs),
             IconButton(
               onPressed: onClose,
               tooltip: context.strings.scanner.closeScanner,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
+              icon: Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
             ),
           ],
         ],
@@ -528,7 +528,7 @@ class _ScannerViewfinder extends StatelessWidget {
       child: ClipRRect(
         borderRadius: Radii.controlRadius,
         child: DecoratedBox(
-          decoration: const BoxDecoration(color: PosColors.onSurface),
+          decoration: BoxDecoration(color: PosColors.onSurface),
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -540,7 +540,7 @@ class _ScannerViewfinder extends StatelessWidget {
                       ScannerErrorFallback(error: error, fallbackHint: fallbackHint),
                 )
               else
-                const ColoredBox(color: PosColors.onSurface),
+                ColoredBox(color: PosColors.onSurface),
               if (useMockViewfinder || controller == null)
                 _ReticleOverlay(useMockViewfinder: useMockViewfinder, guideLabel: guideLabel)
               else
@@ -565,14 +565,14 @@ class _ScannerViewfinder extends StatelessWidget {
                     label: context.strings.scanner.simulateScanLabel,
                     child: Material(
                       color: PosColors.primaryContainer,
-                      shape: const RoundedRectangleBorder(borderRadius: Radii.pillRadius),
+                      shape: RoundedRectangleBorder(borderRadius: Radii.pillRadius),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () => onPayload(mockPayload),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                               horizontal: Spacing.md,
                               vertical: Spacing.sm,
                             ),
@@ -608,7 +608,7 @@ class _ReticleOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Spacing.lg),
+        padding: EdgeInsets.all(Spacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -616,10 +616,10 @@ class _ReticleOverlay extends StatelessWidget {
               width: 220,
               height: 108,
               child: CustomPaint(
-                painter: const _ReticlePainter(color: PosColors.primary),
+                painter: _ReticlePainter(color: PosColors.primary),
                 child: Center(
                   child: useMockViewfinder
-                      ? const PosAnimatedIcon(
+                      ? PosAnimatedIcon(
                           LucideIcons.scanQrCode,
                           size: PosIconSize.xxl,
                           color: PosColors.surfaceSubtle,
@@ -629,14 +629,11 @@ class _ReticleOverlay extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             DecoratedBox(
-              decoration: const BoxDecoration(
-                color: PosColors.scrim,
-                borderRadius: Radii.pillRadius,
-              ),
+              decoration: BoxDecoration(color: PosColors.scrim, borderRadius: Radii.pillRadius),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
+                padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
                 child: Text(
                   guideLabel,
                   textAlign: TextAlign.center,
@@ -677,7 +674,7 @@ class _ManualInputRow extends StatelessWidget {
             onSubmitted: (_) => onSubmit(),
           ),
         ),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         PosSecondaryButton(label: submitLabel, onPressed: onSubmit),
       ],
     );
@@ -703,7 +700,7 @@ class ScannerErrorFallback extends StatelessWidget {
       color: PosColors.onSurface,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(Spacing.lg),
+          padding: EdgeInsets.all(Spacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -712,13 +709,13 @@ class ScannerErrorFallback extends StatelessWidget {
                 size: PosIconSize.xxl,
                 color: PosColors.surfaceSubtle,
               ),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: PosTypography.titleMd.copyWith(color: PosColors.onPrimary),
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               Text(
                 message,
                 textAlign: TextAlign.center,

@@ -38,18 +38,18 @@ class OpenShiftOperatorPane extends StatelessWidget {
     final errorText = context.strings.notices.maybeText(state.errorMessage);
 
     return PosSurfaceCard(
-      padding: const EdgeInsets.all(Spacing.xl),
+      padding: EdgeInsets.all(Spacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(context.strings.bootShift.openShift, style: PosTypography.headlineLg),
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           Text(
             context.strings.bootShift.openShiftSubtitle,
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
-          const SizedBox(height: Spacing.section),
+          SizedBox(height: Spacing.section),
           Text(
             context.strings.bootShift.operatorCaption,
             style: PosTypography.labelSm.copyWith(
@@ -57,7 +57,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
               letterSpacing: 0.6,
             ),
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           Row(
             children: <Widget>[
               Expanded(
@@ -68,7 +68,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
                   onSelected: onSelectOperator,
                 ),
               ),
-              const SizedBox(width: Spacing.sm),
+              SizedBox(width: Spacing.sm),
               SizedBox(
                 width: 48,
                 height: 48,
@@ -84,7 +84,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.xl),
+          SizedBox(height: Spacing.xl),
           OpeningFloatCard(
             openingFloatMinor: state.openingFloatMinor,
             defaultFloatMinor: state.defaultFloatMinor,
@@ -94,13 +94,13 @@ class OpenShiftOperatorPane extends StatelessWidget {
             onCustomFloatChanged: onCustomFloatChanged,
           ),
           if (errorText != null) ...<Widget>[
-            const SizedBox(height: Spacing.lg),
+            SizedBox(height: Spacing.lg),
             PosCalloutBanner(tone: CalloutTone.critical, title: errorText, isLiveRegion: true),
           ],
           if (onGuestSelfCheckout case final VoidCallback onGuest) ...<Widget>[
-            const SizedBox(height: Spacing.lg),
-            const Divider(height: 1, color: PosColors.outlineVariant),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.lg),
+            Divider(height: 1, color: PosColors.outlineVariant),
+            SizedBox(height: Spacing.md),
             PosSecondaryButton(
               key: const ValueKey<String>('guest-self-checkout-cta'),
               label: context.strings.bootShift.continueAsGuest,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -16,14 +17,13 @@ import 'package:pos/tenants/lumina/lumina_profile.dart';
 import '../unit/support/store_money_fixtures.dart';
 
 void main() {
-  testWidgets('PosPrimaryButton renders tenant PosPalette.primary color', (tester) async {
+  testWidgets('PosPrimaryButton renders the active tenant primary color', (tester) async {
+    PosTokenResolver.activate(LuminaProfile.profile.tokens);
+    addTearDown(() => PosTokenResolver.activate(PosTokenResolver.defaults));
     await tester.pumpWidget(
       MaterialApp(
         builder: idrMoneyBuilder,
-        theme: PosTheme.fromPalette(
-          LuminaProfile.profile.palette,
-          copy: LuminaProfile.profile.copy.english,
-        ),
+        theme: PosTheme.build(copy: LuminaProfile.profile.copy.english),
         home: Scaffold(
           body: PosPrimaryButton(
             label: LuminaProfile.profile.copy.english.chargeLabel,
@@ -36,22 +36,21 @@ void main() {
     final material = tester.widget<Material>(
       find.descendant(of: find.byType(PosPrimaryButton), matching: find.byType(Material)),
     );
-    expect(material.color, LuminaProfile.profile.palette.primary);
-    expect(material.color, isNot(DefaultProfile.profile.palette.primary));
+    expect(material.color, LuminaProfile.profile.tokens.palette.primary);
+    expect(material.color, isNot(DefaultProfile.profile.tokens.palette.primary));
     expect(find.text('Settle Ticket'), findsOneWidget);
   });
 
   testWidgets('ChoosePaymentMethodModal renders only enabled tenant payment rails', (tester) async {
+    PosTokenResolver.activate(LuminaProfile.profile.tokens);
+    addTearDown(() => PosTokenResolver.activate(PosTokenResolver.defaults));
     final clock = FakeDualClock();
     const rails = <PaymentRailCapability>[QrisRailCapability(), EdcCardRailCapability()];
 
     await tester.pumpWidget(
       MaterialApp(
         builder: idrMoneyBuilder,
-        theme: PosTheme.fromPalette(
-          LuminaProfile.profile.palette,
-          copy: LuminaProfile.profile.copy.english,
-        ),
+        theme: PosTheme.build(copy: LuminaProfile.profile.copy.english),
         home: Scaffold(
           body: ChoosePaymentMethodModal(
             orderNumber: 'ORD-101',

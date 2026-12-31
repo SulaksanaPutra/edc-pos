@@ -3,20 +3,33 @@ import 'package:pos/core/copy/localized_pos_copy.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/tenants/pos_tenant_profile.dart';
 import 'package:pos/core/theme/pos_palette.dart';
+import 'package:pos/core/theme/tokens.dart';
 
 abstract final class LuminaProfile {
-  static final PosPalette _palette = PosPalette.defaults.copyWith(
-    primary: const Color(0xFF0F766E),
-    onPrimary: const Color(0xFFFFFFFF),
-    primaryContainer: const Color(0xFFCCFBF1),
-    onPrimaryContainer: const Color(0xFF134E4A),
+  static const PosTokenSet _tokens = PosTokenSet(
+    palette: PosPalette(
+      primary: Color(0xFF7B3F6B),
+      primaryContainer: Color(0xFFF5E6F0),
+      onPrimaryContainer: Color(0xFF47203C),
+      surface: Color(0xFFFAF7F2),
+      surfaceSubtle: Color(0xFFF1ECE4),
+      outline: Color(0xFFC9C1B6),
+      outlineVariant: Color(0xFFE6DFD5),
+    ),
+    typography: PosTypeScale(
+      displayFontFamily: 'LuminaDisplay',
+      displayFontFallback: <String>['PosDisplay'],
+      sansFontFamily: 'LuminaSans',
+      sansFontFallback: <String>['PosSans'],
+    ),
+    radii: PosRadiusScale(sm: 10, control: 16, card: 22, sheet: 28, heroCard: 32),
   );
 
-  static final PosTenantProfile profile = PosTenantProfile(
+  static const PosTenantProfile profile = PosTenantProfile(
     id: 'lumina',
     appTitle: 'Salon Desk',
-    palette: _palette,
-    copy: const LocalizedPosCopy(
+    tokens: _tokens,
+    copy: LocalizedPosCopy(
       english: PosCopy(
         registerTitle: 'Front Desk',
         cartTitle: 'Service Ticket',
@@ -73,7 +86,7 @@ abstract final class LuminaProfile {
         selfCheckoutWelcomeSubtitle: 'Tap treatment atau layanan untuk mulai',
       ),
     ),
-    enabledCapabilities: const <String>[
+    enabledCapabilities: <String>[
       'lumina_booking_lookup',
       'coupon_redeem',
       'rail_qris',

@@ -47,7 +47,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
         : PosColors.onWarningContainer;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Spacing.xl),
+      padding: EdgeInsets.all(Spacing.xl),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxContentWidth),
@@ -94,7 +94,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
               );
 
               final cashDrawerCard = PosSurfaceCard(
-                padding: const EdgeInsets.all(Spacing.xl),
+                padding: EdgeInsets.all(Spacing.xl),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
@@ -102,23 +102,20 @@ class EndOfDayReconciliationView extends StatelessWidget {
                       context.strings.supervisor.cashDrawer,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                     ),
-                    const SizedBox(height: Spacing.lg),
+                    SizedBox(height: Spacing.lg),
                     _CashDrawerRow(
                       label: context.strings.supervisor.expectedCash,
                       amountMinor: expectedCashMinor,
                     ),
-                    const Divider(color: PosColors.outlineVariant, height: Spacing.section),
+                    Divider(color: PosColors.outlineVariant, height: Spacing.section),
                     _CashDrawerRow(
                       label: context.strings.supervisor.countedCash,
                       amountMinor: countedCashMinor,
                     ),
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     PosInsetContainer(
                       tone: differenceTone,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.lg,
-                        vertical: Spacing.md,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
@@ -133,7 +130,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: Spacing.lg),
+                    SizedBox(height: Spacing.lg),
                     if (isTablet)
                       Align(alignment: Alignment.centerRight, child: settleButton)
                     else
@@ -146,14 +143,14 @@ class EndOfDayReconciliationView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   matchBanner,
-                  const SizedBox(height: Spacing.lg),
+                  SizedBox(height: Spacing.lg),
                   if (isTablet)
                     Row(
                       children: <Widget>[
                         Expanded(child: kpiCards[0]),
-                        const SizedBox(width: Spacing.md),
+                        SizedBox(width: Spacing.md),
                         Expanded(child: kpiCards[1]),
-                        const SizedBox(width: Spacing.md),
+                        SizedBox(width: Spacing.md),
                         Expanded(child: kpiCards[2]),
                       ],
                     )
@@ -162,13 +159,13 @@ class EndOfDayReconciliationView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         kpiCards[0],
-                        const SizedBox(height: Spacing.sm),
+                        SizedBox(height: Spacing.sm),
                         kpiCards[1],
-                        const SizedBox(height: Spacing.sm),
+                        SizedBox(height: Spacing.sm),
                         kpiCards[2],
                       ],
                     ),
-                  const SizedBox(height: Spacing.lg),
+                  SizedBox(height: Spacing.lg),
                   cashDrawerCard,
                 ],
               );
@@ -214,7 +211,7 @@ class _SourceSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           PosCurrencyText(
             amountMinor: amountMinor,
             style: PosTypography.headlineMd.copyWith(color: PosColors.onSurface),

@@ -178,7 +178,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                     ),
                   )
                 : Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+                    padding: EdgeInsets.symmetric(vertical: Spacing.sm),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
@@ -189,13 +189,13 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                           animate: true,
                           loop: true,
                         ),
-                        const SizedBox(height: Spacing.sm),
+                        SizedBox(height: Spacing.sm),
                         Text(
                           context.strings.register.scannerReady,
                           style: PosTypography.titleMd,
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: Spacing.xs),
+                        SizedBox(height: Spacing.xs),
                         Text(
                           context.strings.register.scannerHint,
                           style: PosTypography.bodyMd,
@@ -205,7 +205,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                     ),
                   ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           ValueListenableBuilder<CatalogItem?>(
             valueListenable: _lastAddedItem,
             builder: (context, matched, _) {
@@ -213,7 +213,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                 return const SizedBox.shrink();
               }
               return Padding(
-                padding: const EdgeInsets.only(bottom: Spacing.sm),
+                padding: EdgeInsets.only(bottom: Spacing.sm),
                 child: PosCalloutBanner(
                   key: const ValueKey<String>('sku-scan-match-banner'),
                   tone: CalloutTone.success,
@@ -235,7 +235,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                 return const SizedBox.shrink();
               }
               return Padding(
-                padding: const EdgeInsets.only(bottom: Spacing.sm),
+                padding: EdgeInsets.only(bottom: Spacing.sm),
                 child: PosCalloutBanner(
                   key: const ValueKey<String>('sku-scan-unknown-banner'),
                   tone: CalloutTone.warning,
@@ -272,7 +272,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
                     onSubmitted: _submitSku,
                   ),
                 ),
-                const SizedBox(width: Spacing.sm),
+                SizedBox(width: Spacing.sm),
                 SizedBox(
                   width: 96,
                   child: PosPrimaryButton(
@@ -285,7 +285,7 @@ class _SkuScannerModalState extends State<SkuScannerModal> {
               ],
             ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           ValueListenableBuilder<int>(
             valueListenable: _sessionAddedCount,
             builder: (context, addedCount, _) {

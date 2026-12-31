@@ -25,7 +25,7 @@ class VirtualAccountDetailsCard extends StatelessWidget {
           key: const ValueKey<String>('va-bank-label'),
           style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
         ),
-        const SizedBox(height: Spacing.sm),
+        SizedBox(height: Spacing.sm),
         Row(
           children: <Widget>[
             Expanded(
@@ -51,7 +51,7 @@ class VirtualAccountDetailsCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: Spacing.xs),
+        SizedBox(height: Spacing.xs),
         Text(
           context.strings.payment.vaInstructions,
           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),

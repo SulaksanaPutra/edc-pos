@@ -111,11 +111,11 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                   ),
                 ),
                 for (final action in widget.headerActionWidgets) ...<Widget>[
-                  const SizedBox(width: Spacing.sm),
+                  SizedBox(width: Spacing.sm),
                   action,
                 ],
                 if (isTablet && showTabSwitcher) ...<Widget>[
-                  const SizedBox(width: Spacing.md),
+                  SizedBox(width: Spacing.md),
                   SizedBox(
                     width: 240,
                     child: _TabSwitcher(
@@ -132,7 +132,7 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
               ],
             ),
             if (!isTablet && showTabSwitcher) ...<Widget>[
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               _TabSwitcher(
                 copy: copy,
                 extraTabs: extraTabs,
@@ -143,7 +143,7 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                 onTabSelected: (next) => _selectedTabIdNotifier.value = next,
               ),
             ],
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
             if (activeExtraTab != null)
               Expanded(child: activeExtraTab.child)
             else if (extraTabs == null && widget.mode == RegisterWorkspaceMode.keypad)
@@ -178,7 +178,7 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                                       catalogBloc.add(const CatalogCategorySelected(null)),
                                 ),
                                 for (final category in state.categories) ...<Widget>[
-                                  const SizedBox(width: Spacing.xs),
+                                  SizedBox(width: Spacing.xs),
                                   PosFilterChip(
                                     key: ValueKey<String>('pos-category-${category.id}'),
                                     label: category.name,
@@ -190,7 +190,7 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: Spacing.md),
+                          SizedBox(height: Spacing.md),
                         ],
                         Expanded(
                           child: state.filteredItems.isEmpty

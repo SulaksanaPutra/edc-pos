@@ -57,6 +57,17 @@ sources govern in this exact order:
 
 ### 1.3 Canonical Design Token Reference (`lib/core/theme/tokens.dart`)
 
+These are the default tenant's values. A tenant overrides only the tokens it
+needs through `PosTenantProfile.tokens` (`PosTokenSet`): `palette`, `typography`,
+`spacing`, `iconSizes`, `radii`, `motion`, and `shadows`. `PosTokenResolver`
+serves the active tenant's values to `PosColors`, `PosTypography`, `Spacing`,
+`PosIconSize`, `Radii`, `Motion`, and `PosShadows`.
+
+Lumina uses `DM Sans` (`LuminaSans`) and `Fraunces` (`LuminaDisplay`), bundled in
+`assets/fonts/` with their OFL licenses. `PosCurrencyText` applies
+`tabularFigures()` to digits only, because some fonts, such as `DM Sans`, also
+widen the dot and space.
+
 - **Color Tokens (`PosColors`):**
   - Surfaces & Borders: `surface` / canvas `#F5F5F7`, `surfaceContainer`
     `#FFFFFF`, `surfaceSubtle` `#EFEFF4`, `outline` `#C7C7CC`, `outlineVariant`

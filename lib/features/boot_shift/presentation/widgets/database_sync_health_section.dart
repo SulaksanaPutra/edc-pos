@@ -76,7 +76,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                   semanticLabel:
                       '${context.strings.bootShift.syncStatus}: ${context.strings.bootShift.syncCompleted(status.syncCount)}',
                   trailing: status.isSyncing
-                      ? const PosAnimatedIcon(
+                      ? PosAnimatedIcon(
                           LucideIcons.loaderCircle,
                           size: PosIconSize.sm,
                           color: PosColors.primary,
@@ -90,7 +90,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
               ],
             ),
             if (lastError != null) ...<Widget>[
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               Text(
                 context.strings.bootShift.serverUnreachable,
                 maxLines: 2,
@@ -98,7 +98,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                 style: PosTypography.labelSm.copyWith(color: PosColors.onWarningContainer),
               ),
             ],
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
             Row(
               children: <Widget>[
                 Expanded(
@@ -111,7 +111,7 @@ class DatabaseSyncHealthSection extends StatelessWidget {
                     onPressed: isBusy ? null : onSyncNow,
                   ),
                 ),
-                const SizedBox(width: Spacing.sm),
+                SizedBox(width: Spacing.sm),
                 Expanded(
                   child: PosDestructiveButton(
                     key: const ValueKey<String>('health-hard-repopulate-button'),

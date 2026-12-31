@@ -358,7 +358,7 @@ List<Widget> _languageAction(PosTopStatusBar bar, CommonStrings strings) {
     return const <Widget>[];
   }
   return <Widget>[
-    const SizedBox(width: Spacing.xs),
+    SizedBox(width: Spacing.xs),
     PosIconButton(
       key: const ValueKey<String>('change-language-button'),
       icon: LucideIcons.languages,
@@ -416,7 +416,7 @@ class _PreShiftContent extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Expanded(child: identity),
-        const SizedBox(width: Spacing.md),
+        SizedBox(width: Spacing.md),
         statusPill,
         ..._languageAction(bar, strings),
       ],
@@ -459,7 +459,7 @@ class _ActiveRegisterContent extends StatelessWidget {
               ),
             ),
             if (healthAlertTone != null) ...<Widget>[
-              const SizedBox(width: Spacing.xs),
+              SizedBox(width: Spacing.xs),
               SizedBox(
                 key: const ValueKey<String>('session-health-alert-indicator'),
                 width: 8,
@@ -475,8 +475,8 @@ class _ActiveRegisterContent extends StatelessWidget {
               ),
             ],
             if (tapSession != null) ...<Widget>[
-              const SizedBox(width: Spacing.xs),
-              const Icon(
+              SizedBox(width: Spacing.xs),
+              Icon(
                 LucideIcons.chevronDown,
                 size: PosIconSize.lg,
                 color: PosColors.onSurfaceVariant,
@@ -511,7 +511,7 @@ class _ActiveRegisterContent extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.xs, vertical: Spacing.xs),
+                padding: EdgeInsets.symmetric(horizontal: Spacing.xs, vertical: Spacing.xs),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   widthFactor: 1,
@@ -536,7 +536,7 @@ class _ActiveRegisterContent extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.xs, vertical: Spacing.xs),
+                padding: EdgeInsets.symmetric(horizontal: Spacing.xs, vertical: Spacing.xs),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   widthFactor: 1,
@@ -575,7 +575,7 @@ class _ActiveRegisterContent extends StatelessWidget {
         children: <Widget>[
           Expanded(child: identityTrigger),
           if (statusEntries.isNotEmpty) ...<Widget>[
-            const SizedBox(width: Spacing.sm),
+            SizedBox(width: Spacing.sm),
             _StatusDropdownButton(entries: statusEntries),
           ],
           ..._languageAction(bar, strings),
@@ -609,7 +609,7 @@ class _ActiveRegisterContent extends StatelessWidget {
       children: <Widget>[
         Flexible(child: identityTrigger),
         if (hasActions) ...<Widget>[
-          const SizedBox(width: Spacing.md),
+          SizedBox(width: Spacing.md),
           Flexible(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -643,7 +643,7 @@ class _PaymentExecutionContent extends StatelessWidget {
           isLocked: bar.isBackLocked,
           onPressed: backEnabled ? bar.onBack : null,
         ),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         Expanded(
           child: Text(
             bar.title,
@@ -653,7 +653,7 @@ class _PaymentExecutionContent extends StatelessWidget {
             style: PosTypography.titleMd,
           ),
         ),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         PosCountBadge(
           label: strings.stepOf(bar.currentStep, bar.totalSteps),
           tone: CountBadgeTone.neutral,
@@ -706,7 +706,7 @@ class _ReceiptPostAuthContent extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           identity,
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           Align(alignment: Alignment.centerLeft, child: connectivityPill),
         ],
       );
@@ -715,7 +715,7 @@ class _ReceiptPostAuthContent extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(child: identity),
-        const SizedBox(width: Spacing.md),
+        SizedBox(width: Spacing.md),
         connectivityPill,
       ],
     );
@@ -740,11 +740,11 @@ class _SupervisorConsoleContent extends StatelessWidget {
       key: const ValueKey<String>('supervisor-batch-pill'),
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const SizedBox(
+        SizedBox(
           height: Spacing.lg,
           child: VerticalDivider(width: Spacing.xs, thickness: 1, color: PosColors.outlineVariant),
         ),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         Flexible(
           child: Text(
             batchLabel,
@@ -781,11 +781,11 @@ class _SupervisorConsoleContent extends StatelessWidget {
           Row(
             children: <Widget>[
               backButton,
-              const SizedBox(width: Spacing.xs),
+              SizedBox(width: Spacing.xs),
               Flexible(child: batchMeta),
             ],
           ),
-          if (bar.tabs.isNotEmpty) ...<Widget>[const SizedBox(height: Spacing.xs), tabControl],
+          if (bar.tabs.isNotEmpty) ...<Widget>[SizedBox(height: Spacing.xs), tabControl],
         ],
       );
     }
@@ -793,10 +793,10 @@ class _SupervisorConsoleContent extends StatelessWidget {
     return Row(
       children: <Widget>[
         backButton,
-        const SizedBox(width: Spacing.xs),
+        SizedBox(width: Spacing.xs),
         Expanded(child: batchMeta),
         if (bar.tabs.isNotEmpty) ...<Widget>[
-          const SizedBox(width: Spacing.md),
+          SizedBox(width: Spacing.md),
           ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: tabControl),
         ],
       ],
@@ -827,12 +827,8 @@ class _ChaosStagingGuardContent extends StatelessWidget {
     final warningText = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const Icon(
-          LucideIcons.flaskConical,
-          size: PosIconSize.md,
-          color: PosColors.onWarningContainer,
-        ),
-        const SizedBox(width: Spacing.xs),
+        Icon(LucideIcons.flaskConical, size: PosIconSize.md, color: PosColors.onWarningContainer),
+        SizedBox(width: Spacing.xs),
         Flexible(
           child: Text(
             bar.warningMessage,
@@ -854,7 +850,7 @@ class _ChaosStagingGuardContent extends StatelessWidget {
         border: Border.all(color: PosColors.warning),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
+        padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
         child: Text(
           bar.buildBadge,
           maxLines: 1,
@@ -872,11 +868,11 @@ class _ChaosStagingGuardContent extends StatelessWidget {
           Row(
             children: <Widget>[
               backButton,
-              const SizedBox(width: Spacing.sm),
+              SizedBox(width: Spacing.sm),
               Expanded(child: warningText),
             ],
           ),
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           Align(alignment: Alignment.centerLeft, child: badge),
         ],
       );
@@ -885,9 +881,9 @@ class _ChaosStagingGuardContent extends StatelessWidget {
     return Row(
       children: <Widget>[
         backButton,
-        const SizedBox(width: Spacing.md),
+        SizedBox(width: Spacing.md),
         Expanded(child: warningText),
-        const SizedBox(width: Spacing.md),
+        SizedBox(width: Spacing.md),
         badge,
       ],
     );
@@ -986,7 +982,7 @@ class _StatusDropdownButton extends StatelessWidget {
         key: const ValueKey<String>('status-bar-dropdown-trigger'),
         tooltip: '',
         color: PosColors.surfaceContainer,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: Radii.smRadius,
           side: BorderSide(color: PosColors.outlineVariant),
         ),
@@ -1022,7 +1018,7 @@ class _StatusDropdownButton extends StatelessWidget {
                   border: Border.all(color: border),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.only(
+                  padding: EdgeInsets.only(
                     left: Spacing.md,
                     right: Spacing.xs,
                     top: Spacing.xs,
@@ -1058,21 +1054,23 @@ class _HeaderBackButton extends StatelessWidget {
     required this.semanticLabel,
     super.key,
     this.isLocked = false,
-    this.foregroundColor = PosColors.onSurface,
+    this.foregroundColor,
     this.onPressed,
   });
 
   final String label;
   final String semanticLabel;
   final bool isLocked;
-  final Color foregroundColor;
+  final Color? foregroundColor;
   final VoidCallback? onPressed;
+
+  Color get _foregroundColor => foregroundColor ?? PosColors.onSurface;
 
   @override
   Widget build(BuildContext context) {
     final callback = onPressed;
     final enabled = !isLocked && callback != null;
-    final effectiveColor = enabled ? foregroundColor : PosColors.onSurfaceVariant;
+    final effectiveColor = enabled ? _foregroundColor : PosColors.onSurfaceVariant;
 
     return Semantics(
       label: semanticLabel,
@@ -1087,7 +1085,7 @@ class _HeaderBackButton extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
+              padding: EdgeInsets.symmetric(horizontal: Spacing.sm),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
@@ -1096,7 +1094,7 @@ class _HeaderBackButton extends StatelessWidget {
                     size: PosIconSize.md,
                     color: effectiveColor,
                   ),
-                  const SizedBox(width: Spacing.xs),
+                  SizedBox(width: Spacing.xs),
                   Text(
                     label,
                     style: PosTypography.labelMd.copyWith(

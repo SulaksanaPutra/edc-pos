@@ -70,13 +70,13 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
             child: PosCurrencyText(amountMinor: 150000),
           ),
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosPrimaryButton(label: 'Charge Order', onPressed: onAction),
-        const SizedBox(height: Spacing.sm),
+        SizedBox(height: Spacing.sm),
         PosSecondaryButton(label: 'Hold Order', isExpanded: true, onPressed: onAction),
-        const SizedBox(height: Spacing.sm),
+        SizedBox(height: Spacing.sm),
         PosDestructiveButton(label: 'Void Sale', isExpanded: true, onPressed: onAction),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         Wrap(
           spacing: Spacing.sm,
           runSpacing: Spacing.sm,
@@ -92,7 +92,7 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
             ),
           ],
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosSegmentedControl<String>(
           size: SegmentedSize.cashier,
           selectedValue: 'none',
@@ -102,41 +102,44 @@ Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {
             SegmentOption<String>(value: 'member', label: 'Member 10%'),
           ],
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosIosSwitch(
           value: true,
           semanticLabel: 'Enable Printer Backup',
           onChanged: (_) => onAction(),
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosQtyStepper(quantity: 2, itemName: 'Latte', onDecrement: onAction, onIncrement: onAction),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosSearchField(onScanTap: onAction, onClear: onAction),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         const PosCalloutBanner(
           tone: CalloutTone.warning,
           title: 'Printer Paper Low',
           message: 'Switch to backup printer before next shift.',
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         const PosPinDots(enteredLength: 3),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosNumericKeypad(onDigitPressed: (_) => onAction(), onBackspace: onAction),
-        const SizedBox(height: Spacing.md),
-        const PosSettingsGroup(
+        SizedBox(height: Spacing.md),
+        PosSettingsGroup(
           header: 'CHECKS',
           children: [
-            Padding(padding: EdgeInsets.all(Spacing.md), child: Text('Device Integrity: Verified')),
+            Padding(
+              padding: EdgeInsets.all(Spacing.md),
+              child: const Text('Device Integrity: Verified'),
+            ),
           ],
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         const PosCountdownBadge(remainingMs: 90000, prefix: 'Expires in'),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         const PosQrCanvas(
           data: '00020101021226680016ID.CO.QRIS.WWW',
           semanticLabel: 'QRIS Payment Code',
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         const PosDoubleEntryLedgerTable(
           entries: [
             LedgerEntryRow(
@@ -248,7 +251,7 @@ void main() {
                 primaryPane: _buildAllPrimitivesShowcase(onAction: () => taps++),
                 secondaryPane: const PosSurfaceCard(child: Text('Cart Panel')),
                 bottomDock: Padding(
-                  padding: const EdgeInsets.all(Spacing.md),
+                  padding: EdgeInsets.all(Spacing.md),
                   child: PosPrimaryButton(label: 'Review Cart', onPressed: () => taps++),
                 ),
               ),
@@ -283,7 +286,7 @@ void main() {
                           );
                         },
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       PosSecondaryButton(
                         label: 'Open Drawer',
                         isExpanded: true,
@@ -295,7 +298,7 @@ void main() {
                           );
                         },
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       PosSecondaryButton(
                         label: 'Open Popover',
                         isExpanded: true,

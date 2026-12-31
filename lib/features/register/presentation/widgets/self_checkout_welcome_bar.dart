@@ -26,8 +26,8 @@ class SelfCheckoutWelcomeBar extends StatelessWidget {
     final resolvedStore = storeName.trim().isEmpty ? 'POS' : storeName.trim();
     return Container(
       key: const ValueKey<String>('self-checkout-welcome-bar'),
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
+      decoration: BoxDecoration(
         color: PosColors.surfaceContainer,
         border: Border(bottom: BorderSide(color: PosColors.outlineVariant)),
       ),
@@ -58,7 +58,7 @@ class SelfCheckoutWelcomeBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           if (onLanguageTap != null) ...<Widget>[
             PosIconButton(
               key: const ValueKey<String>('change-language-button'),
@@ -67,7 +67,7 @@ class SelfCheckoutWelcomeBar extends StatelessWidget {
               tooltip: context.strings.common.changeLanguage,
               onPressed: onLanguageTap,
             ),
-            const SizedBox(width: Spacing.xs),
+            SizedBox(width: Spacing.xs),
           ],
           if (onRequestAssistance != null)
             PosSecondaryButton(

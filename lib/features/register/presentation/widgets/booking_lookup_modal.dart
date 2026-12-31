@@ -119,22 +119,22 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                         child: session != null && !state.isCreatingSession
                             ? DecoratedBox(
                                 key: const ValueKey<String>('booking-qr-ready'),
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: PosColors.surface,
                                   borderRadius: Radii.cardRadius,
                                 ),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(Spacing.sm),
+                                  padding: EdgeInsets.all(Spacing.sm),
                                   child: QrImageView(
                                     key: const ValueKey<String>('booking-session-qr-code'),
                                     data: session.qrPayload,
                                     size: 164,
                                     backgroundColor: PosColors.surface,
-                                    eyeStyle: const QrEyeStyle(
+                                    eyeStyle: QrEyeStyle(
                                       eyeShape: QrEyeShape.square,
                                       color: PosColors.onSurface,
                                     ),
-                                    dataModuleStyle: const QrDataModuleStyle(
+                                    dataModuleStyle: QrDataModuleStyle(
                                       dataModuleShape: QrDataModuleShape.square,
                                       color: PosColors.onSurface,
                                     ),
@@ -147,7 +147,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                                 child: Center(child: CircularProgressIndicator()),
                               ),
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       Text(
                         context.strings.register.bookingScanHint,
                         style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
@@ -156,7 +156,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                     ],
                   ),
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
               ],
               if (state.errorMessage case final Notice notice) ...<Widget>[
                 PosCalloutBanner(
@@ -166,7 +166,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                   message: context.strings.notices.text(notice),
                   isLiveRegion: true,
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
               ],
               if (booking != null)
                 BookingLookupResultPanel(
@@ -193,7 +193,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                         onSubmitted: _submitCode,
                       ),
                     ),
-                    const SizedBox(width: Spacing.sm),
+                    SizedBox(width: Spacing.sm),
                     SizedBox(
                       width: 112,
                       child: PosPrimaryButton(
@@ -206,7 +206,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                     ),
                   ],
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -221,7 +221,7 @@ class _BookingLookupModalState extends State<BookingLookupModal> {
                               ),
                       ),
                     ),
-                    const SizedBox(width: Spacing.sm),
+                    SizedBox(width: Spacing.sm),
                     Expanded(
                       child: PosSecondaryButton(
                         key: const ValueKey<String>('booking-close-btn'),

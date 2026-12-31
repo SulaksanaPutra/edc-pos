@@ -43,7 +43,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
         border: Border.all(color: PosColors.success),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(Spacing.xl),
+        padding: EdgeInsets.all(Spacing.xl),
         child: Column(
           children: <Widget>[
             const PosIconBadge(
@@ -54,19 +54,19 @@ class ReceiptConfirmedScreen extends StatelessWidget {
               animate: true,
               pulseRing: true,
             ),
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
             Text(
               context.strings.receipt.paymentConfirmed,
               textAlign: TextAlign.center,
               style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
             ),
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             PosCurrencyText(
               amountMinor: amountMinor,
               style: PosTypography.displayLg.copyWith(color: PosColors.onSuccessContainer),
             ),
             if (changeDueMinor > 0) ...<Widget>[
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               Text(
                 context.strings.payment.changeDue,
                 style: PosTypography.labelMd.copyWith(color: PosColors.onSuccessContainer),
@@ -77,7 +77,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
                 style: PosTypography.titleMd.copyWith(color: PosColors.onSuccessContainer),
               ),
             ],
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
             Text(
               context.strings.common.orderNumber(orderId),
               textAlign: TextAlign.center,
@@ -105,11 +105,11 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             context.strings.receipt.digitalReceipt,
             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           Row(
             children: <Widget>[
               for (var i = 0; i < channels.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: Spacing.sm),
+                if (i > 0) SizedBox(width: Spacing.sm),
                 Expanded(
                   child: PosSecondaryButton(
                     key: ValueKey<String>('receipt-dispatch-${channels[i].name}'),
@@ -138,16 +138,16 @@ class ReceiptConfirmedScreen extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Spacing.pageMargin),
+          padding: EdgeInsets.all(Spacing.pageMargin),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               heroCard,
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               digitalCard,
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               startNewSaleButton,
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               printButton,
             ],
           ),

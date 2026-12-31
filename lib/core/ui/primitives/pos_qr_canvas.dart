@@ -77,7 +77,7 @@ class PosQrCanvas extends StatelessWidget {
       label: resolvedSemanticLabel,
       child: DecoratedBox(
         key: const ValueKey<String>('pos-qr-quiet-zone'),
-        decoration: const BoxDecoration(color: PosColors.surface, borderRadius: Radii.cardRadius),
+        decoration: BoxDecoration(color: PosColors.surface, borderRadius: Radii.cardRadius),
         child: Padding(
           padding: EdgeInsets.all(resolvedQuietZone),
           child: SizedBox(
@@ -92,11 +92,8 @@ class PosQrCanvas extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   backgroundColor: PosColors.surface,
                   errorCorrectionLevel: errorLevel,
-                  eyeStyle: const QrEyeStyle(
-                    eyeShape: QrEyeShape.square,
-                    color: PosColors.onSurface,
-                  ),
-                  dataModuleStyle: const QrDataModuleStyle(
+                  eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PosColors.onSurface),
+                  dataModuleStyle: QrDataModuleStyle(
                     dataModuleShape: QrDataModuleShape.square,
                     color: PosColors.onSurface,
                   ),
@@ -109,7 +106,7 @@ class PosQrCanvas extends StatelessWidget {
                       borderRadius: Radii.smRadius,
                       border: Border.all(color: PosColors.outlineVariant),
                     ),
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(Spacing.xs),
                       child: Icon(
                         LucideIcons.shield,
@@ -136,7 +133,7 @@ class PosQrCanvas extends StatelessWidget {
                               fontFeatures: PosTypography.tabularFeatures,
                             ),
                           ),
-                          const SizedBox(height: Spacing.xs),
+                          SizedBox(height: Spacing.xs),
                           Text(
                             expiredCaption ?? context.strings.common.qrExpired,
                             textAlign: TextAlign.center,

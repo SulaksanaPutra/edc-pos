@@ -32,7 +32,7 @@ void main() {
               body: RepaintBoundary(
                 key: boundaryKey,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Spacing.md),
+                  padding: EdgeInsets.all(Spacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -44,22 +44,19 @@ void main() {
                               'Supervisor Console 05A-05C Surfaces',
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
-                            const SizedBox(height: Spacing.xs),
-                            const PosCurrencyText(
-                              amountMinor: 125000,
-                              style: PosTypography.displayLg,
-                            ),
+                            SizedBox(height: Spacing.xs),
+                            PosCurrencyText(amountMinor: 125000, style: PosTypography.displayLg),
                           ],
                         ),
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       const PosCalloutBanner(
                         tone: CalloutTone.success,
                         title: 'Exception Desk, History & CoA Drawer Verified',
                         message:
                             'Covers 05A Exception Desk, 05B Transaction History, and 05C Void/Refund CoA Drawer.',
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       PosInsetContainer(
                         hasBorder: true,
                         child: Text(
@@ -67,7 +64,7 @@ void main() {
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                         ),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       PosPrimaryButton(
                         key: const ValueKey<String>('module05_supervisor_abc-primary-cta'),
                         label: 'Review Exceptions',

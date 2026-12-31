@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pos/core/copy/localized_pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
@@ -262,8 +261,7 @@ const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
 const Size _defaultSize = _isPortrait ? _mobileSize : _tabletSize;
 const double _keyboardHeight = 300;
-final ThemeData _indonesianTheme = PosTheme.fromPalette(
-  PosPalette.defaults,
+final ThemeData _indonesianTheme = PosTheme.build(
   copy: LocalizedPosCopy.defaults.indonesian,
   strings: PosStrings.indonesian,
 );
@@ -1001,7 +999,7 @@ void main() {
         child: Scaffold(
           backgroundColor: PosColors.surfaceSubtle,
           body: Padding(
-            padding: const EdgeInsets.all(Spacing.xl),
+            padding: EdgeInsets.all(Spacing.xl),
             child: Align(
               alignment: Alignment.topLeft,
               child: SizedBox(
@@ -2049,6 +2047,7 @@ void main() {
           statusLabel: 'Checked In',
         ),
       ];
+      PosTokenResolver.activate(LuminaProfile.profile.tokens);
       for (final (bookings, path) in <(List<LuminaBooking>, String)>[
         (
           luminaBookings,
@@ -2073,10 +2072,7 @@ void main() {
         await tester.pumpWidget(
           _wrapScreen(
             boundaryKey: kLumina,
-            theme: PosTheme.fromPalette(
-              LuminaProfile.profile.palette,
-              copy: LuminaProfile.profile.copy.english,
-            ),
+            theme: PosTheme.build(copy: LuminaProfile.profile.copy.english),
             child: Scaffold(
               backgroundColor: PosColors.scrim,
               body: BlocProvider<LuminaBookingLookupBloc>.value(
@@ -2094,6 +2090,7 @@ void main() {
         });
       }
 
+      PosTokenResolver.activate(PosTokenResolver.defaults);
       final couponRedeemCubit = CouponRedeemBloc(terminalId: 'POS-TERM-01');
       final kCouponModal = GlobalKey();
       await tester.pumpWidget(
@@ -2163,12 +2160,12 @@ void main() {
                 width: 360,
                 child: BlocProvider<CartBloc>.value(
                   value: cartSku,
-                  child: const Material(
+                  child: Material(
                     color: PosColors.surfaceContainer,
                     borderRadius: Radii.cardRadius,
                     child: Padding(
                       padding: EdgeInsets.all(Spacing.md),
-                      child: CalculationDetailsPopover(),
+                      child: const CalculationDetailsPopover(),
                     ),
                   ),
                 ),
@@ -2676,9 +2673,9 @@ void main() {
     await tester.pumpWidget(
       _wrapScreen(
         boundaryKey: kComp,
-        child: const Scaffold(
+        child: Scaffold(
           backgroundColor: PosColors.surfaceSubtle,
-          body: SplitCompensationScreen(
+          body: const SplitCompensationScreen(
             leg1AmountMinor: 100000,
             leg1RailLabel: 'EDC Card',
             leg2DeclineReason: 'Insufficient wallet balance.',

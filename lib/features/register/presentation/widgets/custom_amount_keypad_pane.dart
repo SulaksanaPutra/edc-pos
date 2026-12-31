@@ -73,7 +73,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
 
         return Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+            padding: EdgeInsets.symmetric(vertical: Spacing.sm),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 540),
               child: PosSurfaceCard(
@@ -93,7 +93,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                               style: PosTypography.labelMd,
                             ),
                           ),
-                          const SizedBox(height: Spacing.xs),
+                          SizedBox(height: Spacing.xs),
                           PosCurrencyText(
                             key: const ValueKey<String>('custom-keypad-amount'),
                             amountMinor: state.amountMinor,
@@ -102,7 +102,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: Spacing.sm),
+                    SizedBox(height: Spacing.sm),
                     PosTextField(
                       key: const ValueKey<String>('custom-keypad-note'),
                       controller: _noteController,
@@ -110,14 +110,14 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       hintText: context.strings.register.customNoteHint,
                       onChanged: (value) => bloc.add(CustomAmountNoteChanged(value)),
                     ),
-                    const SizedBox(height: Spacing.sm),
+                    SizedBox(height: Spacing.sm),
                     SingleChildScrollView(
                       key: const ValueKey<String>('custom-keypad-presets-scroll'),
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: <Widget>[
                           for (var i = 0; i < presets.length; i++) ...<Widget>[
-                            if (i > 0) const SizedBox(width: Spacing.xs),
+                            if (i > 0) SizedBox(width: Spacing.xs),
                             PosFilterChip(
                               key: ValueKey<String>('custom-keypad-preset-${presets[i].minor}'),
                               label: '+${presets[i].format()}',
@@ -130,13 +130,13 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     PosNumericKeypad(
                       mode: KeypadMode.currencyGrid,
                       onDigitPressed: (token) => bloc.add(CustomAmountDigitAppended(token)),
                       onBackspace: () => bloc.add(const CustomAmountBackspacePressed()),
                     ),
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     Row(
                       children: <Widget>[
                         PosSecondaryButton(
@@ -144,7 +144,7 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                           label: context.strings.common.clear,
                           onPressed: () => _handleClear(bloc),
                         ),
-                        const SizedBox(width: Spacing.sm),
+                        SizedBox(width: Spacing.sm),
                         Expanded(
                           child: PosPrimaryButton(
                             key: const ValueKey<String>('custom-keypad-add-btn'),

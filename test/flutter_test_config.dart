@@ -40,6 +40,17 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   await _loadFontFamilyIfPresent('PosMono', monoPaths);
   await _loadFontFamilyIfPresent('Source Code Pro', monoPaths);
 
+  await _loadFontFamilyIfPresent('LuminaDisplay', const <String>[
+    'assets/fonts/Fraunces72pt-SemiBold.ttf',
+    'assets/fonts/Fraunces72pt-Bold.ttf',
+  ]);
+  await _loadFontFamilyIfPresent('LuminaSans', const <String>[
+    'assets/fonts/DMSans-Regular.ttf',
+    'assets/fonts/DMSans-Medium.ttf',
+    'assets/fonts/DMSans-SemiBold.ttf',
+    'assets/fonts/DMSans-Bold.ttf',
+  ]);
+
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   if (flutterRoot != null && flutterRoot.isNotEmpty) {
     await _loadFontFamilyIfPresent('MaterialIcons', <String>[

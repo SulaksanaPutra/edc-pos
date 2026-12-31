@@ -36,7 +36,7 @@ class TerminalHealthModalFooter extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               quickCheckButton,
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               doneButton,
             ],
           );
@@ -44,7 +44,7 @@ class TerminalHealthModalFooter extends StatelessWidget {
         return Row(
           children: <Widget>[
             Expanded(child: quickCheckButton),
-            const SizedBox(width: Spacing.md),
+            SizedBox(width: Spacing.md),
             Expanded(child: doneButton),
           ],
         );

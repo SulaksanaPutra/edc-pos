@@ -11,7 +11,7 @@ class PosAnimatedIcon extends StatefulWidget {
   const PosAnimatedIcon(
     this.icon, {
     super.key,
-    this.size = PosIconSize.xl,
+    this.size,
     this.color,
     this.strokeWidth = 2,
     this.loop = false,
@@ -22,7 +22,7 @@ class PosAnimatedIcon extends StatefulWidget {
   });
 
   final IconData icon;
-  final double size;
+  final double? size;
   final Color? color;
   final double strokeWidth;
   final bool loop;
@@ -30,6 +30,8 @@ class PosAnimatedIcon extends StatefulWidget {
   final bool idleNudge;
   final Duration? entranceDelay;
   final String? semanticLabel;
+
+  double get _size => size ?? PosIconSize.xl;
 
   @override
   State<PosAnimatedIcon> createState() => _PosAnimatedIconState();
@@ -171,7 +173,7 @@ class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProv
       switchOutCurve: Motion.stateChangeCurve,
       child: _AnimatedVector(
         icon: widget.icon,
-        size: widget.size,
+        size: widget._size,
         strokeWidth: widget.strokeWidth,
         color: resolvedColor,
         loop: effectiveLoop,

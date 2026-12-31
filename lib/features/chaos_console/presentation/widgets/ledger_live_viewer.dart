@@ -28,7 +28,7 @@ class LedgerLiveViewer extends StatelessWidget {
     final balanced = deltaMinor == 0;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Spacing.md),
+      padding: EdgeInsets.all(Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -50,14 +50,11 @@ class LedgerLiveViewer extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosSurfaceCard(
             child: rows.isEmpty
                 ? Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Spacing.md,
-                      vertical: Spacing.lg,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.lg),
                     child: Text(
                       'No ledger entries yet. Complete a transaction to see entries here.',
                       key: const ValueKey<String>('ledger-empty-state-text'),
@@ -90,7 +87,7 @@ class LedgerLiveViewer extends StatelessWidget {
                     ),
                   ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosCalloutBanner(
             key: const ValueKey<String>('ledger-conservation-banner'),
             tone: balanced ? CalloutTone.success : CalloutTone.warning,

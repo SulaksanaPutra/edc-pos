@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 class PosSearchField extends StatefulWidget {
@@ -102,14 +101,13 @@ class _SearchFieldState extends State<PosSearchField> {
     final onScanTap = widget.onScanTap;
     final effectiveHeight = math.max<double>(48, widget.height);
 
-    final palette = context.posColors;
-    const fieldBorder = OutlineInputBorder(
+    final fieldBorder = OutlineInputBorder(
       borderRadius: Radii.controlRadius,
       borderSide: BorderSide(color: PosColors.outlineVariant),
     );
     final focusedBorder = OutlineInputBorder(
       borderRadius: Radii.controlRadius,
-      borderSide: BorderSide(color: palette.primary, width: 1.5),
+      borderSide: BorderSide(color: PosColors.primary, width: 1.5),
     );
 
     return Row(
@@ -132,15 +130,12 @@ class _SearchFieldState extends State<PosSearchField> {
                 hintStyle: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                 filled: true,
                 fillColor: PosColors.surfaceContainer,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: Spacing.md,
-                  vertical: Spacing.sm,
-                ),
+                contentPadding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
                 border: fieldBorder,
                 enabledBorder: fieldBorder,
                 disabledBorder: fieldBorder,
                 focusedBorder: focusedBorder,
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   LucideIcons.search,
                   size: PosIconSize.lg,
                   color: PosColors.onSurfaceVariant,
@@ -159,7 +154,7 @@ class _SearchFieldState extends State<PosSearchField> {
                         key: const ValueKey<String>('pos-search-field-clear'),
                         onPressed: widget.enabled ? _handleClear : null,
                         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                        icon: const Icon(
+                        icon: Icon(
                           LucideIcons.x,
                           size: PosIconSize.md,
                           color: PosColors.onSurfaceVariant,
@@ -173,14 +168,14 @@ class _SearchFieldState extends State<PosSearchField> {
           ),
         ),
         if (onScanTap != null) ...<Widget>[
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Semantics(
             button: true,
             enabled: widget.enabled,
             label: widget.scanSemanticLabel ?? context.strings.common.scanCode,
             excludeSemantics: true,
             child: Material(
-              color: widget.enabled ? palette.primary : palette.primary.withValues(alpha: 0.4),
+              color: widget.enabled ? PosColors.primary : PosColors.primary.withValues(alpha: 0.4),
               borderRadius: Radii.controlRadius,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -194,7 +189,7 @@ class _SearchFieldState extends State<PosSearchField> {
                     child: Icon(
                       LucideIcons.scanQrCode,
                       size: PosIconSize.xl,
-                      color: palette.onPrimary,
+                      color: PosColors.onPrimary,
                     ),
                   ),
                 ),

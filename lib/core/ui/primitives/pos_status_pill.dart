@@ -43,37 +43,37 @@ class PosStatusPill extends StatelessWidget {
 
   _StatusPalette _paletteForTone(StatusTone value) {
     return switch (value) {
-      StatusTone.ready => const _StatusPalette(
+      StatusTone.ready => _StatusPalette(
         background: PosColors.successContainer,
         border: PosColors.success,
         dot: PosColors.success,
         foreground: PosColors.onSuccessContainer,
       ),
-      StatusTone.warning => const _StatusPalette(
+      StatusTone.warning => _StatusPalette(
         background: PosColors.warningContainer,
         border: PosColors.warning,
         dot: PosColors.warning,
         foreground: PosColors.onWarningContainer,
       ),
-      StatusTone.critical => const _StatusPalette(
+      StatusTone.critical => _StatusPalette(
         background: PosColors.errorContainer,
         border: PosColors.error,
         dot: PosColors.error,
         foreground: PosColors.onErrorContainer,
       ),
-      StatusTone.offline => const _StatusPalette(
+      StatusTone.offline => _StatusPalette(
         background: PosColors.warningContainer,
         border: PosColors.outline,
         dot: PosColors.warning,
         foreground: PosColors.onWarning,
       ),
-      StatusTone.info => const _StatusPalette(
+      StatusTone.info => _StatusPalette(
         background: PosColors.primaryContainer,
         border: PosColors.primary,
         dot: PosColors.primary,
         foreground: PosColors.onPrimaryContainer,
       ),
-      StatusTone.neutral => const _StatusPalette(
+      StatusTone.neutral => _StatusPalette(
         background: PosColors.surfaceSubtle,
         border: PosColors.outlineVariant,
         dot: PosColors.onSurfaceVariant,
@@ -96,13 +96,13 @@ class PosStatusPill extends StatelessWidget {
           border: Border.all(color: palette.border),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
+          padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (leadingIcon != null) ...<Widget>[
                 Icon(leadingIcon, size: PosIconSize.xs, color: palette.foreground),
-                const SizedBox(width: Spacing.xs),
+                SizedBox(width: Spacing.xs),
               ] else if (showDot) ...<Widget>[
                 SizedBox(
                   width: 8,
@@ -111,7 +111,7 @@ class PosStatusPill extends StatelessWidget {
                     decoration: BoxDecoration(color: palette.dot, borderRadius: Radii.pillRadius),
                   ),
                 ),
-                const SizedBox(width: Spacing.sm),
+                SizedBox(width: Spacing.sm),
               ],
               Flexible(
                 child: Text(
@@ -122,7 +122,7 @@ class PosStatusPill extends StatelessWidget {
                 ),
               ),
               if (showChevron) ...<Widget>[
-                const SizedBox(width: Spacing.xs),
+                SizedBox(width: Spacing.xs),
                 Icon(LucideIcons.chevronRight, size: PosIconSize.sm, color: palette.foreground),
               ],
             ],

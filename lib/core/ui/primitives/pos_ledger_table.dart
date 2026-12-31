@@ -72,8 +72,8 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
   static const double valueColumnWidth = 148;
   static const double statusColumnWidth = 128;
   static const double hashColumnWidth = 540;
-  static const double _cellPadding = Spacing.md;
-  static const double _combinedTableWidth =
+  static double get _cellPadding => Spacing.md;
+  static double get _combinedTableWidth =>
       seqColumnWidth +
       accountColumnWidth +
       valueColumnWidth +
@@ -114,7 +114,7 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
                     const _LedgerHeaderRow(),
                     if (entries.isEmpty)
                       Padding(
-                        padding: const EdgeInsets.all(Spacing.xl),
+                        padding: EdgeInsets.all(Spacing.xl),
                         child: Text(
                           emptyMessage ?? context.strings.common.ledgerEmpty,
                           style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
@@ -134,11 +134,11 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
                 border: Border(top: BorderSide(color: footerBorder)),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+                padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
                 child: Row(
                   children: <Widget>[
                     Icon(footerIcon, size: PosIconSize.md, color: footerFg),
-                    const SizedBox(width: Spacing.sm),
+                    SizedBox(width: Spacing.sm),
                     Expanded(
                       child: Text(
                         isBalanced
@@ -150,14 +150,14 @@ class PosDoubleEntryLedgerTable extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: Spacing.md),
+                    SizedBox(width: Spacing.md),
                     PosCurrencyText(
                       amountMinor: netDeltaMinor,
                       showPlusSign: !isBalanced,
                       color: footerFg,
                       style: PosTypography.monoSm.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(width: Spacing.xs),
+                    SizedBox(width: Spacing.xs),
                     Text(
                       context.strings.common.ledgerNetDelta,
                       style: PosTypography.labelSm.copyWith(color: footerFg),
@@ -181,7 +181,7 @@ class _LedgerHeaderRow extends StatelessWidget {
     final headerStyle = PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant);
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: PosColors.surfaceSubtle,
         border: Border(bottom: BorderSide(color: PosColors.outlineVariant)),
       ),
@@ -225,9 +225,7 @@ class _LedgerDataRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = showDivider
-        ? const Border(bottom: BorderSide(color: PosColors.outlineVariant))
-        : null;
+    final border = showDivider ? Border(bottom: BorderSide(color: PosColors.outlineVariant)) : null;
 
     return DecoratedBox(
       decoration: BoxDecoration(border: border),
@@ -287,7 +285,7 @@ class _LedgerCell extends StatelessWidget {
     return SizedBox(
       width: width + (Spacing.md * 2),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.md),
+        padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.md),
         child: child,
       ),
     );

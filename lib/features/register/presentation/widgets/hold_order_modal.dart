@@ -91,7 +91,7 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                 label: context.strings.common.cancel,
                 onPressed: widget.onClose ?? () => Navigator.of(context).maybePop(),
               ),
-              const SizedBox(width: Spacing.sm),
+              SizedBox(width: Spacing.sm),
               Expanded(
                 child: PosPrimaryButton(
                   key: const ValueKey<String>('hold-order-confirm-btn'),
@@ -131,7 +131,7 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: Spacing.sm),
+                          SizedBox(width: Spacing.sm),
                           Text(
                             itemCountLabel,
                             style: PosTypography.labelMd.copyWith(
@@ -141,10 +141,10 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: Spacing.sm),
-                      const Divider(height: 1, color: PosColors.outlineVariant),
+                      SizedBox(height: Spacing.sm),
+                      Divider(height: 1, color: PosColors.outlineVariant),
                       for (var index = 0; index < state.items.length; index++) ...<Widget>[
-                        if (index > 0) const Divider(height: 1, color: PosColors.outlineVariant),
+                        if (index > 0) Divider(height: 1, color: PosColors.outlineVariant),
                         OrderLineSummaryRow(
                           name: context.strings.register.itemName(
                             state.items[index].sku,
@@ -156,8 +156,8 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                           customNote: state.items[index].customNote,
                         ),
                       ],
-                      const Divider(height: 1, color: PosColors.outlineVariant),
-                      const SizedBox(height: Spacing.sm),
+                      Divider(height: 1, color: PosColors.outlineVariant),
+                      SizedBox(height: Spacing.sm),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
@@ -174,7 +174,7 @@ class _HoldOrderModalState extends State<HoldOrderModal> {
                     ],
                   ),
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosTextField(
                   key: const ValueKey<String>('hold-order-note-field'),
                   controller: _noteController,

@@ -28,6 +28,22 @@ class PosCurrencyText extends StatelessWidget {
   final bool? softWrap;
   final String? semanticLabel;
 
+  static final RegExp _digitRuns = RegExp(r'\d+|\D+');
+  static final RegExp _digit = RegExp(r'\d');
+  static const TextStyle _separatorStyle = TextStyle(
+    fontFeatures: <FontFeature>[FontFeature.disable('tnum')],
+  );
+
+  static TextSpan _amountSpan(String formatted) => TextSpan(
+    children: <InlineSpan>[
+      for (final run in _digitRuns.allMatches(formatted))
+        TextSpan(
+          text: run.group(0),
+          style: _digit.hasMatch(run.group(0)!) ? null : _separatorStyle,
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final baseStyle = style ?? PosTypography.bodyMd;
@@ -43,8 +59,8 @@ class PosCurrencyText extends StatelessWidget {
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
     if (!animate || animationsDisabled) {
       final formatted = context.formatMoney(amountMinor, showPlusSign: showPlusSign);
-      return Text(
-        formatted,
+      return Text.rich(
+        _amountSpan(formatted),
         style: effectiveStyle,
         textAlign: textAlign,
         maxLines: maxLines,
@@ -60,8 +76,8 @@ class PosCurrencyText extends StatelessWidget {
       curve: Motion.surfaceEnterCurve,
       builder: (context, animatedValue, _) {
         final formatted = context.formatMoney(animatedValue.round(), showPlusSign: showPlusSign);
-        return Text(
-          formatted,
+        return Text.rich(
+          _amountSpan(formatted),
           style: effectiveStyle,
           textAlign: textAlign,
           maxLines: maxLines,

@@ -34,16 +34,16 @@ class QrisCredentialContent extends StatelessWidget {
         liveRegion: true,
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
+            padding: EdgeInsets.symmetric(vertical: Spacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const PosAnimatedIcon(
+                PosAnimatedIcon(
                   LucideIcons.timerOff,
                   size: PosIconSize.hero,
                   color: PosColors.onWarningContainer,
                 ),
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
                 Text(
                   isVirtualAccount
                       ? context.strings.payment.vaExpired
@@ -52,7 +52,7 @@ class QrisCredentialContent extends StatelessWidget {
                   style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 Text(
                   isVirtualAccount
                       ? context.strings.payment.newVaHint
@@ -71,17 +71,17 @@ class QrisCredentialContent extends StatelessWidget {
       return Center(
         key: const ValueKey<String>('qris-authorizing-spinner'),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
+          padding: EdgeInsets.symmetric(vertical: Spacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const PosAnimatedIcon(
+              PosAnimatedIcon(
                 LucideIcons.loaderCircle,
                 size: PosIconSize.xxl,
                 color: PosColors.primary,
                 loop: true,
               ),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               Text(
                 isVirtualAccount
                     ? context.strings.payment.generatingVa
@@ -99,17 +99,17 @@ class QrisCredentialContent extends StatelessWidget {
       return Center(
         key: const ValueKey<String>('qris-awaiting-gateway'),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
+          padding: EdgeInsets.symmetric(vertical: Spacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const PosAnimatedIcon(
+              PosAnimatedIcon(
                 LucideIcons.cloudOff,
                 size: PosIconSize.hero,
                 color: PosColors.onWarningContainer,
                 loop: true,
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               Text(
                 isVirtualAccount
                     ? context.strings.payment.awaitingVa

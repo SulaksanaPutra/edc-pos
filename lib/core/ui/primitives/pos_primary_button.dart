@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
@@ -18,7 +17,7 @@ class PosPrimaryButton extends StatefulWidget {
     this.enableTapGuard = true,
     this.tapGuardDuration = defaultTapGuardDuration,
     this.minHeight = 52,
-    this.borderRadius = Radii.controlRadius,
+    this.borderRadius,
     this.leadingIcon,
     this.semanticLabel,
   });
@@ -35,9 +34,11 @@ class PosPrimaryButton extends StatefulWidget {
   final bool enableTapGuard;
   final Duration tapGuardDuration;
   final double minHeight;
-  final BorderRadius borderRadius;
+  final BorderRadius? borderRadius;
   final IconData? leadingIcon;
   final String? semanticLabel;
+
+  BorderRadius get _borderRadius => borderRadius ?? Radii.controlRadius;
 
   @override
   State<PosPrimaryButton> createState() => _PrimaryButtonState();
@@ -85,8 +86,7 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
         ? PosPrimaryButton.defaultMinHeight
         : widget.minHeight;
 
-    final palette = context.posColors;
-    final textStyle = PosTypography.labelLg.copyWith(color: palette.onPrimary);
+    final textStyle = PosTypography.labelLg.copyWith(color: PosColors.onPrimary);
 
     final Widget content;
     if (widget.isLoading) {
@@ -99,10 +99,10 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
             height: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(palette.onPrimary),
+              valueColor: AlwaysStoppedAnimation<Color>(PosColors.onPrimary),
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(
               widget.label,
@@ -118,8 +118,8 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(LucideIcons.lock, size: PosIconSize.md, color: palette.onPrimary),
-          const SizedBox(width: Spacing.sm),
+          Icon(LucideIcons.lock, size: PosIconSize.md, color: PosColors.onPrimary),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(
               widget.label,
@@ -135,8 +135,8 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(widget.leadingIcon, size: PosIconSize.md, color: palette.onPrimary),
-          const SizedBox(width: Spacing.sm),
+          Icon(widget.leadingIcon, size: PosIconSize.md, color: PosColors.onPrimary),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(
               widget.label,
@@ -160,8 +160,8 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
     final animatedContent = AnimatedSwitcher(
       duration: labelDuration,
       reverseDuration: labelDuration,
-      switchInCurve: const Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
-      switchOutCurve: const Interval(0.65, 1, curve: Motion.surfaceExitCurve),
+      switchInCurve: Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
+      switchOutCurve: Interval(0.65, 1, curve: Motion.surfaceExitCurve),
       child: KeyedSubtree(key: contentKey, child: content),
     );
 
@@ -173,20 +173,20 @@ class _PrimaryButtonState extends State<PosPrimaryButton> {
       child: Opacity(
         opacity: isVisuallyMuted && !widget.isLoading ? 0.4 : 1,
         child: Material(
-          color: palette.primary,
+          color: PosColors.primary,
           surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: widget.borderRadius),
+          shape: RoundedRectangleBorder(borderRadius: widget._borderRadius),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: canInteract ? _handleTap : null,
-            borderRadius: widget.borderRadius,
+            borderRadius: widget._borderRadius,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: effectiveMinHeight,
                 minWidth: widget.isExpanded ? double.infinity : 48,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+                padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
                 child: Center(widthFactor: widget.isExpanded ? null : 1, child: animatedContent),
               ),
             ),

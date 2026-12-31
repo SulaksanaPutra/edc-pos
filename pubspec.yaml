@@ -48,6 +48,22 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
+    - family: LuminaDisplay
+      fonts:
+        - asset: assets/fonts/Fraunces72pt-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Fraunces72pt-Bold.ttf
+          weight: 700
+    - family: LuminaSans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700
     - family: PosDisplay
       fonts:
         - asset: assets/fonts/Alata-Regular.ttf

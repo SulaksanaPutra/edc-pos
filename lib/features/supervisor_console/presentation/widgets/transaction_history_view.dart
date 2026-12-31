@@ -92,7 +92,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
         .toList(growable: false);
 
     return Padding(
-      padding: const EdgeInsets.all(Spacing.xl),
+      padding: EdgeInsets.all(Spacing.xl),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: TransactionHistoryView._maxContentWidth),
@@ -108,7 +108,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                 scanButtonKey: const ValueKey<String>('history-qr-scan-btn'),
                 scanSemanticLabel: context.strings.supervisor.scanReceiptQr,
               ),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               Wrap(
                 spacing: Spacing.sm,
                 runSpacing: Spacing.xs,
@@ -122,7 +122,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                     ),
                 ],
               ),
-              const SizedBox(height: Spacing.lg),
+              SizedBox(height: Spacing.lg),
               Expanded(
                 child: filtered.isEmpty
                     ? PosEmptyState(
@@ -132,12 +132,12 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                       )
                     : ListView.separated(
                         itemCount: filtered.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: Spacing.sm),
+                        separatorBuilder: (context, index) => SizedBox(height: Spacing.sm),
                         itemBuilder: (context, index) {
                           final entry = filtered[index];
                           return PosSurfaceCard(
                             key: ValueKey<String>('history-row-${entry.orderId}'),
-                            padding: const EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                               horizontal: Spacing.lg,
                               vertical: Spacing.md,
                             ),
@@ -154,7 +154,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                                           color: PosColors.onSurface,
                                         ),
                                       ),
-                                      const SizedBox(height: Spacing.xxs),
+                                      SizedBox(height: Spacing.xxs),
                                       Text(
                                         _subtitleFor(entry),
                                         style: PosTypography.monoSm.copyWith(
@@ -164,7 +164,7 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: Spacing.md),
+                                SizedBox(width: Spacing.md),
                                 PosCurrencyText(
                                   amountMinor: entry.amountMinor,
                                   style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),

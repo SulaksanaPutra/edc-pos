@@ -40,17 +40,17 @@ class PrinterSwitchModal extends StatelessWidget {
         child: isLoading
             ? Padding(
                 key: const ValueKey<String>('printer-switch-loading'),
-                padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
+                padding: EdgeInsets.symmetric(vertical: Spacing.lg),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const PosAnimatedIcon(
+                    PosAnimatedIcon(
                       LucideIcons.loaderCircle,
                       size: PosIconSize.xxl,
                       color: PosColors.primary,
                       loop: true,
                     ),
-                    const SizedBox(height: Spacing.sm),
+                    SizedBox(height: Spacing.sm),
                     Text(context.strings.receipt.loadingPrinters, style: PosTypography.bodyMd),
                   ],
                 ),
@@ -69,7 +69,7 @@ class PrinterSwitchModal extends StatelessWidget {
                     isLiveRegion: true,
                   ),
                   if (onRetry != null) ...<Widget>[
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     PosPrimaryButton(
                       key: const ValueKey<String>('printer-switch-retry-btn'),
                       label: context.strings.common.retry,
@@ -97,10 +97,7 @@ class PrinterSwitchModal extends StatelessWidget {
                     PosInsetContainer(
                       key: ValueKey<String>('printer-row-${printer.id}'),
                       hasBorder: true,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.md,
-                        vertical: Spacing.sm,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
                       child: Row(
                         children: <Widget>[
                           Expanded(
@@ -111,7 +108,7 @@ class PrinterSwitchModal extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: Spacing.sm),
+                          SizedBox(width: Spacing.sm),
                           PosSmoothStepSwitcher(
                             animateSize: false,
                             slide: false,
@@ -138,7 +135,7 @@ class PrinterSwitchModal extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: Spacing.sm),
+                    SizedBox(height: Spacing.sm),
                   ],
                 ],
               ),

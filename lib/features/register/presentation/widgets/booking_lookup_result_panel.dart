@@ -36,7 +36,7 @@ class BookingLookupResultPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         BookingDetailsCard(booking: booking),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         if (state.phase == BookingLookupPhase.checkedIn) ...<Widget>[
           PosCalloutBanner(
             key: const ValueKey<String>('booking-checked-in-banner'),
@@ -45,7 +45,7 @@ class BookingLookupResultPanel extends StatelessWidget {
             message: '${booking.guestName} · ${booking.bookingCode}',
             isLiveRegion: true,
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosPrimaryButton(
             key: const ValueKey<String>('booking-done-btn'),
             label: context.strings.common.done,
@@ -57,7 +57,7 @@ class BookingLookupResultPanel extends StatelessWidget {
             label: context.strings.register.proceedToPayment,
             onPressed: onProceedToPayment,
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           PosSecondaryButton(
             key: const ValueKey<String>('booking-scan-another-btn'),
             label: context.strings.register.scanAnother,
@@ -71,7 +71,7 @@ class BookingLookupResultPanel extends StatelessWidget {
             isLoading: state.phase == BookingLookupPhase.checkingIn,
             onPressed: state.isBusy ? null : onConfirmFreeCheckIn,
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           PosSecondaryButton(
             key: const ValueKey<String>('booking-scan-another-btn'),
             label: context.strings.register.scanAnother,
@@ -87,7 +87,7 @@ class BookingLookupResultPanel extends StatelessWidget {
             message: _inactiveMessage(context.strings.register, booking.status),
             isLiveRegion: true,
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosSecondaryButton(
             key: const ValueKey<String>('booking-scan-another-btn'),
             label: context.strings.register.scanAnother,

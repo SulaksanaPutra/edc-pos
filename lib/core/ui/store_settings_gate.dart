@@ -73,7 +73,7 @@ class _StoreSettingsGateState extends State<StoreSettingsGate> {
           return StoreMoneyScope(settings: config.moneySettings, child: widget.child);
         }
         if (_isLoading) {
-          return const ColoredBox(color: PosColors.surface);
+          return ColoredBox(color: PosColors.surface);
         }
         final strings = context.strings.common;
         return Scaffold(

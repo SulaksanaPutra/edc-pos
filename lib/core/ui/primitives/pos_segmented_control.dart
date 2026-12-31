@@ -77,12 +77,12 @@ class PosSegmentedControl<T> extends StatelessWidget {
         child: SizedBox(
           height: trackHeight,
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: PosColors.surfaceSubtle,
               borderRadius: Radii.controlRadius,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(Spacing.xs),
+              padding: EdgeInsets.all(Spacing.xs),
               child: Row(
                 children: options
                     .map((option) {
@@ -116,7 +116,7 @@ class PosSegmentedControl<T> extends StatelessWidget {
                                       ? Border.all(color: PosColors.outlineVariant)
                                       : null,
                                 ),
-                                padding: const EdgeInsets.symmetric(horizontal: Spacing.sm),
+                                padding: EdgeInsets.symmetric(horizontal: Spacing.sm),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -127,7 +127,7 @@ class PosSegmentedControl<T> extends StatelessWidget {
                                         size: PosIconSize.sm,
                                         color: PosColors.onSurface,
                                       ),
-                                      const SizedBox(width: Spacing.xs),
+                                      SizedBox(width: Spacing.xs),
                                     ],
                                     Flexible(
                                       child: Text(
@@ -143,7 +143,7 @@ class PosSegmentedControl<T> extends StatelessWidget {
                                       ),
                                     ),
                                     if (optionBadge != null) ...<Widget>[
-                                      const SizedBox(width: Spacing.xs),
+                                      SizedBox(width: Spacing.xs),
                                       PosCountBadge(
                                         label: optionBadge,
                                         tone: isSelected

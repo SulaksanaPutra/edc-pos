@@ -75,17 +75,17 @@ class PosTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  static const OutlineInputBorder _defaultBorder = OutlineInputBorder(
+  static OutlineInputBorder get _defaultBorder => OutlineInputBorder(
     borderRadius: Radii.controlRadius,
     borderSide: BorderSide(color: PosColors.outlineVariant),
   );
 
-  static const OutlineInputBorder _focusedBorder = OutlineInputBorder(
+  static OutlineInputBorder get _focusedBorder => OutlineInputBorder(
     borderRadius: Radii.controlRadius,
     borderSide: BorderSide(color: PosColors.primary, width: 1.5),
   );
 
-  static const OutlineInputBorder _errorBorder = OutlineInputBorder(
+  static OutlineInputBorder get _errorBorder => OutlineInputBorder(
     borderRadius: Radii.controlRadius,
     borderSide: BorderSide(color: PosColors.error, width: 1.5),
   );
@@ -109,7 +109,7 @@ class PosTextField extends StatelessWidget {
           : prefixText,
       filled: true,
       fillColor: PosColors.surfaceContainer,
-      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.md),
+      contentPadding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.md),
       constraints: const BoxConstraints(minHeight: 48),
       border: _defaultBorder,
       enabledBorder: _defaultBorder,

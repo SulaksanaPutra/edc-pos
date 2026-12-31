@@ -343,7 +343,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
           onSubmitted: (_) => unawaited(_submit()),
         ),
         if (_isPhoneChannel) ...<Widget>[
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosNumericKeypad(
             mode: KeypadMode.phoneGrid,
             spacing: Spacing.sm,
@@ -352,7 +352,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
             onBackspace: _backspace,
           ),
         ],
-        const SizedBox(height: Spacing.lg),
+        SizedBox(height: Spacing.lg),
         Row(
           children: <Widget>[
             Expanded(
@@ -361,7 +361,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
                 onPressed: _isSending ? null : () => Navigator.of(context).pop(),
               ),
             ),
-            const SizedBox(width: Spacing.md),
+            SizedBox(width: Spacing.md),
             Expanded(
               child: PosPrimaryButton(
                 key: const ValueKey<String>('digital-receipt-send-btn'),

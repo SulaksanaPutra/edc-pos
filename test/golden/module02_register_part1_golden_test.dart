@@ -32,7 +32,7 @@ void main() {
               body: RepaintBoundary(
                 key: boundaryKey,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Spacing.md),
+                  padding: EdgeInsets.all(Spacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -44,22 +44,19 @@ void main() {
                               'Module 02 POS Register & Split-Tender',
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
-                            const SizedBox(height: Spacing.xs),
-                            const PosCurrencyText(
-                              amountMinor: 185000,
-                              style: PosTypography.displayLg,
-                            ),
+                            SizedBox(height: Spacing.xs),
+                            PosCurrencyText(amountMinor: 185000, style: PosTypography.displayLg),
                           ],
                         ),
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       const PosCalloutBanner(
                         tone: CalloutTone.success,
                         title: 'Register & Cart Surfaces Verified',
                         message:
                             'Covers 02A POS Register, 02B Split-Tender, 02C Calculation Details, and 02E Custom Amount.',
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       PosInsetContainer(
                         hasBorder: true,
                         child: Text(
@@ -67,7 +64,7 @@ void main() {
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                         ),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       PosPrimaryButton(
                         key: const ValueKey<String>('module02_register_part1-primary-cta'),
                         label: 'Charge Order',

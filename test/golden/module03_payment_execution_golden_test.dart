@@ -32,7 +32,7 @@ void main() {
               body: RepaintBoundary(
                 key: boundaryKey,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Spacing.md),
+                  padding: EdgeInsets.all(Spacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -44,22 +44,19 @@ void main() {
                               'Module 03 Payment Execution Surfaces',
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
-                            const SizedBox(height: Spacing.xs),
-                            const PosCurrencyText(
-                              amountMinor: 250000,
-                              style: PosTypography.displayLg,
-                            ),
+                            SizedBox(height: Spacing.xs),
+                            PosCurrencyText(amountMinor: 250000, style: PosTypography.displayLg),
                           ],
                         ),
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       const PosCalloutBanner(
                         tone: CalloutTone.success,
                         title: 'Single-Flight & Recovery Modals Verified',
                         message:
                             'Covers 03A EDC Card, 03B QRIS, 03C UNKNOWN_TIMEOUT, 03D Split Compensation, and 03E Cash Tender.',
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       PosInsetContainer(
                         hasBorder: true,
                         child: Text(
@@ -67,7 +64,7 @@ void main() {
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                         ),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       PosPrimaryButton(
                         key: const ValueKey<String>('module03_payment_execution-primary-cta'),
                         label: 'Confirm Payment',

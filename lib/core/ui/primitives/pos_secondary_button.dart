@@ -12,7 +12,7 @@ class PosSecondaryButton extends StatelessWidget {
     this.isLocked = false,
     this.isExpanded = false,
     this.minHeight = 48,
-    this.borderRadius = Radii.controlRadius,
+    this.borderRadius,
     this.leadingIcon,
     this.semanticLabel,
   });
@@ -27,9 +27,11 @@ class PosSecondaryButton extends StatelessWidget {
   final bool isLocked;
   final bool isExpanded;
   final double minHeight;
-  final BorderRadius borderRadius;
+  final BorderRadius? borderRadius;
   final IconData? leadingIcon;
   final String? semanticLabel;
+
+  BorderRadius get _borderRadius => borderRadius ?? Radii.controlRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +56,7 @@ class PosSecondaryButton extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -66,7 +68,7 @@ class PosSecondaryButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(LucideIcons.lock, size: PosIconSize.md, color: foregroundColor),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -78,7 +80,7 @@ class PosSecondaryButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(leadingIcon, size: PosIconSize.md, color: foregroundColor),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           Flexible(
             child: Text(label, style: textStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -95,8 +97,8 @@ class PosSecondaryButton extends StatelessWidget {
     final animatedContent = AnimatedSwitcher(
       duration: labelDuration,
       reverseDuration: labelDuration,
-      switchInCurve: const Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
-      switchOutCurve: const Interval(0.65, 1, curve: Motion.surfaceExitCurve),
+      switchInCurve: Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
+      switchOutCurve: Interval(0.65, 1, curve: Motion.surfaceExitCurve),
       child: KeyedSubtree(key: contentKey, child: content),
     );
 
@@ -111,13 +113,13 @@ class PosSecondaryButton extends StatelessWidget {
           color: backgroundColor,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: borderRadius,
-            side: const BorderSide(color: PosColors.outlineVariant),
+            borderRadius: _borderRadius,
+            side: BorderSide(color: PosColors.outlineVariant),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: canInteract ? onPressed : null,
-            borderRadius: borderRadius,
+            borderRadius: _borderRadius,
             splashColor: PosColors.surfaceSubtle,
             highlightColor: PosColors.surfaceSubtle,
             child: ConstrainedBox(
@@ -126,7 +128,7 @@ class PosSecondaryButton extends StatelessWidget {
                 minWidth: isExpanded ? double.infinity : 48,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+                padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
                 child: Center(widthFactor: isExpanded ? null : 1, child: animatedContent),
               ),
             ),

@@ -54,7 +54,7 @@ class SagaStepper extends StatelessWidget {
       final isActive = index == activeLegIndex;
       return Container(
         key: ValueKey<String>('saga-step-capsule-$index'),
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+        padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
         decoration: BoxDecoration(
           color: PosColors.surfaceContainer,
           borderRadius: Radii.cardRadius,
@@ -78,7 +78,7 @@ class SagaStepper extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: Spacing.xs),
+            SizedBox(width: Spacing.xs),
             PosCurrencyText(
               amountMinor: leg.amountMinor.minor,
               style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
@@ -92,7 +92,7 @@ class SagaStepper extends StatelessWidget {
       return Row(
         children: <Widget>[
           for (var i = 0; i < legs.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(width: Spacing.sm),
+            if (i > 0) SizedBox(width: Spacing.sm),
             Expanded(child: buildCapsule(i)),
           ],
         ],
@@ -104,7 +104,7 @@ class SagaStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         for (var i = 0; i < legs.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: Spacing.xs),
+          if (i > 0) SizedBox(height: Spacing.xs),
           buildCapsule(i),
         ],
       ],

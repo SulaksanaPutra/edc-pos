@@ -12,10 +12,10 @@ class PosResponsiveScaffold extends StatelessWidget {
     this.showBottomDockOnTablet = false,
     this.primaryFlex = 3,
     this.secondaryFlex = 2,
-    this.paneGap = Spacing.lg,
+    this.paneGap,
     this.applyContentPadding = true,
     this.resizeToAvoidBottomInset,
-    this.backgroundColor = PosColors.surface,
+    this.backgroundColor,
   });
 
   final Widget? topBar;
@@ -34,23 +34,27 @@ class PosResponsiveScaffold extends StatelessWidget {
 
   final int secondaryFlex;
 
-  final double paneGap;
+  final double? paneGap;
 
   final bool applyContentPadding;
 
   final bool? resizeToAvoidBottomInset;
 
-  final Color backgroundColor;
+  final Color? backgroundColor;
 
   static bool isTabletWidth(double width) => width >= Spacing.tabletBreakpoint;
 
   static double pageMarginForWidth(double width) =>
       isTabletWidth(width) ? Spacing.pageMargin : Spacing.pageMarginMobile;
 
+  double get _paneGap => paneGap ?? Spacing.lg;
+
+  Color get _backgroundColor => backgroundColor ?? PosColors.surface;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: _backgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: SafeArea(
         child: LayoutBuilder(
@@ -66,7 +70,7 @@ class PosResponsiveScaffold extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(flex: primaryFlex, child: leftPane),
-                  SizedBox(width: paneGap),
+                  SizedBox(width: _paneGap),
                   Expanded(flex: secondaryFlex, child: rightPane),
                 ],
               );

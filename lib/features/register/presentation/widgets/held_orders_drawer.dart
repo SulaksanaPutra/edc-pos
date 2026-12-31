@@ -188,7 +188,7 @@ class _AnimatedHeldOrderItem extends StatelessWidget {
             child: IgnorePointer(
               ignoring: isExiting,
               child: Padding(
-                padding: hasTopGap ? const EdgeInsets.only(top: Spacing.sm) : EdgeInsets.zero,
+                padding: hasTopGap ? EdgeInsets.only(top: Spacing.sm) : EdgeInsets.zero,
                 child: child,
               ),
             ),

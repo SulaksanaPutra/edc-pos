@@ -70,12 +70,8 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  const PosAnimatedIcon(
-                    LucideIcons.loaderCircle,
-                    color: PosColors.primary,
-                    loop: true,
-                  ),
-                  const SizedBox(width: Spacing.md),
+                  PosAnimatedIcon(LucideIcons.loaderCircle, color: PosColors.primary, loop: true),
+                  SizedBox(width: Spacing.md),
                   Expanded(
                     child: Text(
                       title ?? context.strings.bootShift.resettingData,
@@ -84,15 +80,15 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Spacing.lg),
+              SizedBox(height: Spacing.lg),
               LinearProgressIndicator(
                 key: const ValueKey<String>('reprovision-progress-bar'),
                 value: progress,
                 minHeight: 6,
                 backgroundColor: PosColors.surfaceSubtle,
-                valueColor: const AlwaysStoppedAnimation<Color>(PosColors.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(PosColors.primary),
               ),
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               Text(
                 context.strings.bootShift.syncStage(
                   snapshot.stage,
@@ -102,25 +98,25 @@ class SqliteReprovisionProgressDialog extends StatelessWidget {
                 key: const ValueKey<String>('reprovision-status-message'),
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
               ),
-              const SizedBox(height: Spacing.lg),
+              SizedBox(height: Spacing.lg),
               _ReprovisionStepRow(
                 label: context.strings.bootShift.stepSettings,
                 isDone: snapshot.completedSteps >= 3,
                 isActive: snapshot.stage == SyncStage.fetchingTerminalConfig,
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               _ReprovisionStepRow(
                 label: context.strings.bootShift.stepOperators,
                 isDone: snapshot.completedSteps >= 4,
                 isActive: snapshot.stage == SyncStage.fetchingOperators,
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               _ReprovisionStepRow(
                 label: context.strings.bootShift.stepCatalog,
                 isDone: snapshot.completedSteps >= 5,
                 isActive: snapshot.stage == SyncStage.fetchingCatalog,
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               _ReprovisionStepRow(
                 label: context.strings.bootShift.stepSave,
                 isDone: snapshot.stage == SyncStage.completed,
@@ -144,24 +140,24 @@ class _ReprovisionStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leading = isDone
-        ? const PosAnimatedIcon(
+        ? PosAnimatedIcon(
             LucideIcons.circleCheck,
             size: PosIconSize.sm,
             color: PosColors.onSuccessContainer,
           )
         : isActive
-        ? const PosAnimatedIcon(
+        ? PosAnimatedIcon(
             LucideIcons.loaderCircle,
             size: PosIconSize.xs,
             color: PosColors.primary,
             loop: true,
           )
-        : const Icon(LucideIcons.circle, size: PosIconSize.sm, color: PosColors.outline);
+        : Icon(LucideIcons.circle, size: PosIconSize.sm, color: PosColors.outline);
 
     return Row(
       children: <Widget>[
         SizedBox(width: 20, child: Center(child: leading)),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         Expanded(
           child: Text(
             label,

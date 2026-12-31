@@ -98,12 +98,12 @@ void main() {
             theme: PosTheme.light,
             home: Scaffold(
               body: SingleChildScrollView(
-                padding: const EdgeInsets.all(Spacing.md),
+                padding: EdgeInsets.all(Spacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     const SagaStepper(legs: _sampleLegs, activeLegIndex: 1),
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     PaymentHeroCard(
                       isNavigationLocked: true,
                       child: Column(

@@ -8,7 +8,8 @@ void main(List<String> args) {
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    if (rel == 'lib/core/theme/tokens.dart') {
+    if (rel == 'lib/core/theme/tokens.dart' ||
+        (rel.startsWith('lib/tenants/') && rel.endsWith('_profile.dart'))) {
       continue;
     }
     final clean = stripCommentsAndStrings(file.readAsStringSync());

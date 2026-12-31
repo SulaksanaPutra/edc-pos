@@ -54,6 +54,7 @@ Future<void> main() async {
         : null,
   );
   final tenantProfile = tenant.profile;
+  PosTokenResolver.activate(tenantProfile.tokens);
   runApp(
     PosApp(
       router: router,
@@ -62,7 +63,6 @@ Future<void> main() async {
       sessionContext: sl<SessionContext>(),
       masterDataSync: masterDataSync,
       title: tenantProfile.appTitle,
-      palette: tenantProfile.palette,
       copy: tenantProfile.copy,
       languageSession: sl<LanguageSession>(),
       bootstrapBuilder: (context, onReady) => BlocProvider<AppBootstrapBloc>(

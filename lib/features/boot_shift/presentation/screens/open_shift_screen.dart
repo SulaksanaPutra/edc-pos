@@ -162,17 +162,14 @@ class OpenShiftScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 leftPane,
-                if (state.isPinPadLocked) ...<Widget>[
-                  const SizedBox(height: Spacing.lg),
-                  rightPane,
-                ],
+                if (state.isPinPadLocked) ...<Widget>[SizedBox(height: Spacing.lg), rightPane],
               ],
             ),
           ),
           bottomDock: isTablet
               ? null
               : PosDockedFooter(
-                  padding: const EdgeInsets.all(Spacing.lg),
+                  padding: EdgeInsets.all(Spacing.lg),
                   child: PosPrimaryButton(
                     key: const ValueKey<String>('open-shift-login-cta'),
                     label: context.strings.bootShift.login,
@@ -236,7 +233,7 @@ class _FallbackHealthSummary extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: Spacing.lg),
+        SizedBox(height: Spacing.lg),
         PosSettingsGroup(
           header: context.strings.bootShift.peripherals.toUpperCase(),
           children: <Widget>[

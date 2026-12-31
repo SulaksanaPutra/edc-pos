@@ -14,7 +14,7 @@ class PosModalSheet extends StatelessWidget {
     this.isBlocking = false,
     this.showCloseButton = true,
     this.maxWidth = defaultMaxWidth,
-    this.padding = const EdgeInsets.all(Spacing.xl),
+    this.padding,
     this.onClose,
     this.closeSemanticLabel,
   });
@@ -31,11 +31,11 @@ class PosModalSheet extends StatelessWidget {
   final bool isBlocking;
   final bool showCloseButton;
   final double maxWidth;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
   final VoidCallback? onClose;
   final String? closeSemanticLabel;
 
-  static const AnimationStyle _sheetAnimationStyle = AnimationStyle(
+  static AnimationStyle get _sheetAnimationStyle => AnimationStyle(
     duration: Motion.surfaceEnter,
     reverseDuration: Motion.surfaceExit,
     curve: Motion.surfaceEnterCurve,
@@ -106,7 +106,7 @@ class PosModalSheet extends StatelessWidget {
     bool barrierDismissible = false,
     bool showCloseButton = true,
     double maxWidth = defaultMaxWidth,
-    EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.xl),
+    EdgeInsetsGeometry? padding,
     VoidCallback? onClose,
     String? closeSemanticLabel,
   }) {
@@ -130,6 +130,8 @@ class PosModalSheet extends StatelessWidget {
     );
   }
 
+  EdgeInsetsGeometry get _padding => padding ?? EdgeInsets.all(Spacing.xl);
+
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
@@ -146,12 +148,12 @@ class PosModalSheet extends StatelessWidget {
       children: [
         if (hasHeader)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Spacing.xl, Spacing.lg, Spacing.sm, Spacing.md),
+            padding: EdgeInsets.fromLTRB(Spacing.xl, Spacing.lg, Spacing.sm, Spacing.md),
             child: Row(
               children: [
                 if (leading != null) ...[
                   leading ?? const SizedBox.shrink(),
-                  const SizedBox(width: Spacing.md),
+                  SizedBox(width: Spacing.md),
                 ],
                 Expanded(
                   child: Text(
@@ -166,18 +168,18 @@ class PosModalSheet extends StatelessWidget {
                     onPressed: onClose ?? () => Navigator.of(context).maybePop(),
                     tooltip: closeSemanticLabel ?? context.strings.common.close,
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                    icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
+                    icon: Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
                   ),
               ],
             ),
           ),
-        if (hasHeader) const Divider(height: 1, color: PosColors.outlineVariant),
+        if (hasHeader) Divider(height: 1, color: PosColors.outlineVariant),
         Flexible(
-          child: SingleChildScrollView(padding: padding, child: child),
+          child: SingleChildScrollView(padding: _padding, child: child),
         ),
         if (footerWidget != null) ...[
-          const Divider(height: 1, color: PosColors.outlineVariant),
-          Padding(padding: const EdgeInsets.all(Spacing.lg), child: footerWidget),
+          Divider(height: 1, color: PosColors.outlineVariant),
+          Padding(padding: EdgeInsets.all(Spacing.lg), child: footerWidget),
         ],
       ],
     );
@@ -198,11 +200,11 @@ class PosModalSheet extends StatelessWidget {
                 maxHeight: availableHeight * mobileMaxHeightFactor,
               ),
               child: Padding(
-                padding: const EdgeInsets.all(Spacing.xl),
+                padding: EdgeInsets.all(Spacing.xl),
                 child: Material(
                   color: PosColors.surfaceContainer,
                   surfaceTintColor: Colors.transparent,
-                  shape: const RoundedRectangleBorder(
+                  shape: RoundedRectangleBorder(
                     borderRadius: Radii.sheetRadius,
                     side: BorderSide(color: PosColors.outlineVariant),
                   ),
@@ -232,7 +234,7 @@ class PosModalSheet extends StatelessWidget {
             child: Material(
               color: PosColors.surfaceContainer,
               surfaceTintColor: Colors.transparent,
-              shape: const RoundedRectangleBorder(
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
                 side: BorderSide(color: PosColors.outlineVariant),
               ),

@@ -64,7 +64,7 @@ class _PinDotsState extends State<PosPinDots> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
         for (var i = 0; i < PosPinDots.pinLength; i++) ...<Widget>[
-          if (i > 0) const SizedBox(width: Spacing.lg),
+          if (i > 0) SizedBox(width: Spacing.lg),
           _PinDot(isFilled: i < clampedLength, hasError: hasError),
         ],
       ],
@@ -95,7 +95,7 @@ class _PinDotsState extends State<PosPinDots> {
           child: ExcludeSemantics(child: animatedDots),
         ),
         if (caption != null && caption.isNotEmpty) ...<Widget>[
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           Semantics(
             liveRegion: true,
             child: Text(

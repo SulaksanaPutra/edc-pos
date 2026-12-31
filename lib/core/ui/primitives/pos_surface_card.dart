@@ -5,32 +5,40 @@ class PosSurfaceCard extends StatelessWidget {
   const PosSurfaceCard({
     required this.child,
     super.key,
-    this.padding = const EdgeInsets.all(Spacing.lg),
+    this.padding,
     this.margin,
-    this.borderRadius = Radii.cardRadius,
-    this.borderColor = PosColors.outlineVariant,
-    this.backgroundColor = PosColors.surfaceContainer,
+    this.borderRadius,
+    this.borderColor,
+    this.backgroundColor,
     this.onTap,
     this.semanticLabel,
   });
 
   final Widget child;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
-  final BorderRadius borderRadius;
-  final Color borderColor;
-  final Color backgroundColor;
+  final BorderRadius? borderRadius;
+  final Color? borderColor;
+  final Color? backgroundColor;
   final VoidCallback? onTap;
   final String? semanticLabel;
+
+  EdgeInsetsGeometry get _padding => padding ?? EdgeInsets.all(Spacing.lg);
+
+  BorderRadius get _borderRadius => borderRadius ?? Radii.cardRadius;
+
+  Color get _borderColor => borderColor ?? PosColors.outlineVariant;
+
+  Color get _backgroundColor => backgroundColor ?? PosColors.surfaceContainer;
 
   @override
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
-      borderRadius: borderRadius,
-      side: BorderSide(color: borderColor),
+      borderRadius: _borderRadius,
+      side: BorderSide(color: _borderColor),
     );
 
-    final innerContent = Padding(padding: padding, child: child);
+    final innerContent = Padding(padding: _padding, child: child);
 
     final surfaceBody = onTap != null
         ? Semantics(
@@ -39,13 +47,13 @@ class PosSurfaceCard extends StatelessWidget {
             label: semanticLabel,
             excludeSemantics: semanticLabel != null,
             child: Material(
-              color: backgroundColor,
+              color: _backgroundColor,
               surfaceTintColor: Colors.transparent,
               shape: shape,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onTap,
-                borderRadius: borderRadius,
+                borderRadius: _borderRadius,
                 splashColor: PosColors.surfaceSubtle,
                 highlightColor: PosColors.surfaceSubtle,
                 hoverColor: PosColors.surface,
@@ -54,7 +62,7 @@ class PosSurfaceCard extends StatelessWidget {
             ),
           )
         : Material(
-            color: backgroundColor,
+            color: _backgroundColor,
             surfaceTintColor: Colors.transparent,
             shape: shape,
             clipBehavior: Clip.antiAlias,

@@ -74,7 +74,7 @@ void main() {
         child: MaterialApp(
           builder: idrMoneyBuilder,
           theme: PosTheme.light,
-          home: const Scaffold(
+          home: Scaffold(
             body: Center(
               child: PosAnimatedIcon(
                 LucideIcons.loaderCircle,
@@ -125,7 +125,7 @@ void main() {
       MaterialApp(
         builder: idrMoneyBuilder,
         theme: PosTheme.light,
-        home: const Scaffold(
+        home: Scaffold(
           body: Center(
             child: PosAnimatedIcon(
               LucideIcons.shoppingCart,

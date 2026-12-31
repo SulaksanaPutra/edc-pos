@@ -32,7 +32,7 @@ void main() {
               body: RepaintBoundary(
                 key: boundaryKey,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Spacing.md),
+                  padding: EdgeInsets.all(Spacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
@@ -44,22 +44,19 @@ void main() {
                               'Module 02 Held Orders, Scanner & Session',
                               style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                             ),
-                            const SizedBox(height: Spacing.xs),
-                            const PosCurrencyText(
-                              amountMinor: 95000,
-                              style: PosTypography.displayLg,
-                            ),
+                            SizedBox(height: Spacing.xs),
+                            PosCurrencyText(amountMinor: 95000, style: PosTypography.displayLg),
                           ],
                         ),
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       const PosCalloutBanner(
                         tone: CalloutTone.success,
                         title: 'Register Modals Verified',
                         message:
                             'Covers 02F Held Orders, 02G SKU Scanner, 02H Choose Payment Method, and 02I Cashier Session.',
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       PosInsetContainer(
                         hasBorder: true,
                         child: Text(
@@ -67,7 +64,7 @@ void main() {
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                         ),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       PosPrimaryButton(
                         key: const ValueKey<String>('module02_register_part2-primary-cta'),
                         label: 'Select Payment Method',

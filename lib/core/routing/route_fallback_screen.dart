@@ -73,15 +73,15 @@ class RouteFallbackScreen extends StatelessWidget {
                             subtitle: subtitle,
                             isLocked: isLocked,
                           ),
-                          const SizedBox(height: Spacing.lg),
+                          SizedBox(height: Spacing.lg),
                           Material(
                             color: PosColors.surfaceContainer,
-                            shape: const RoundedRectangleBorder(
+                            shape: RoundedRectangleBorder(
                               borderRadius: Radii.cardRadius,
                               side: BorderSide(color: PosColors.outlineVariant),
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.all(Spacing.lg),
+                              padding: EdgeInsets.all(Spacing.lg),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
@@ -91,7 +91,7 @@ class RouteFallbackScreen extends StatelessWidget {
                                       color: PosColors.onSurface,
                                     ),
                                   ),
-                                  const SizedBox(height: Spacing.md),
+                                  SizedBox(height: Spacing.md),
                                   Wrap(
                                     spacing: Spacing.sm,
                                     runSpacing: Spacing.sm,
@@ -144,12 +144,12 @@ class _HeaderCard extends StatelessWidget {
 
     return Material(
       color: PosColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: Radii.cardRadius,
         side: BorderSide(color: PosColors.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(Spacing.xl),
+        padding: EdgeInsets.all(Spacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -160,10 +160,7 @@ class _HeaderCard extends StatelessWidget {
                 DecoratedBox(
                   decoration: BoxDecoration(color: badgeBg, borderRadius: Radii.pillRadius),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Spacing.md,
-                      vertical: Spacing.xs,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
                     child: Text(
                       environmentLabel,
                       style: PosTypography.labelSm.copyWith(color: badgeFg),
@@ -171,15 +168,12 @@ class _HeaderCard extends StatelessWidget {
                   ),
                 ),
                 DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: PosColors.surfaceSubtle,
                     borderRadius: Radii.pillRadius,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Spacing.md,
-                      vertical: Spacing.xs,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
                     child: Text(
                       routePath,
                       style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceSubtle),
@@ -188,15 +182,12 @@ class _HeaderCard extends StatelessWidget {
                 ),
                 if (isLocked)
                   DecoratedBox(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: PosColors.errorContainer,
                       borderRadius: Radii.pillRadius,
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.md,
-                        vertical: Spacing.xs,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
                       child: Text(
                         context.strings.common.routeLocked,
                         style: PosTypography.labelSm.copyWith(color: PosColors.onErrorContainer),
@@ -205,9 +196,9 @@ class _HeaderCard extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             Text(title, style: PosTypography.headlineLg.copyWith(color: PosColors.onSurface)),
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             Text(subtitle, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
           ],
         ),
@@ -232,7 +223,7 @@ class _RouteButton extends StatelessWidget {
           backgroundColor: PosColors.primary,
           foregroundColor: PosColors.onPrimary,
           minimumSize: const Size(48, 48),
-          shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+          shape: RoundedRectangleBorder(borderRadius: Radii.controlRadius),
         ),
         child: Text(label),
       );
@@ -242,8 +233,8 @@ class _RouteButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         foregroundColor: PosColors.onSurface,
         minimumSize: const Size(48, 48),
-        side: const BorderSide(color: PosColors.outline),
-        shape: const RoundedRectangleBorder(borderRadius: Radii.controlRadius),
+        side: BorderSide(color: PosColors.outline),
+        shape: RoundedRectangleBorder(borderRadius: Radii.controlRadius),
       ),
       child: Text(label),
     );

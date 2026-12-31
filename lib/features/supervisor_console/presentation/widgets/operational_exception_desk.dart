@@ -69,7 +69,7 @@ class OperationalExceptionDesk extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Spacing.xl),
+      padding: EdgeInsets.all(Spacing.xl),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxContentWidth),
@@ -90,7 +90,7 @@ class OperationalExceptionDesk extends StatelessWidget {
                   final first = items[i];
                   final second = i + 1 < items.length ? items[i + 1] : null;
                   if (i > 0) {
-                    rows.add(const SizedBox(height: Spacing.md));
+                    rows.add(SizedBox(height: Spacing.md));
                   }
                   rows.add(
                     IntrinsicHeight(
@@ -106,7 +106,7 @@ class OperationalExceptionDesk extends StatelessWidget {
                               stretchActionToBottom: true,
                             ),
                           ),
-                          const SizedBox(width: Spacing.md),
+                          SizedBox(width: Spacing.md),
                           Expanded(
                             child: second == null
                                 ? const SizedBox.shrink()
@@ -136,7 +136,7 @@ class OperationalExceptionDesk extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   for (var i = 0; i < items.length; i++) ...<Widget>[
-                    if (i > 0) const SizedBox(height: Spacing.md),
+                    if (i > 0) SizedBox(height: Spacing.md),
                     _ExceptionCard(
                       item: items[i],
                       title: _displayTitle(context.strings.supervisor, items[i].exceptionType),
@@ -186,7 +186,7 @@ class _ExceptionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(title, style: PosTypography.titleMd.copyWith(color: PosColors.onSurface)),
-                    const SizedBox(height: Spacing.xxs),
+                    SizedBox(height: Spacing.xxs),
                     Text(
                       context.strings.common.order(item.orderId),
                       style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
@@ -194,17 +194,17 @@ class _ExceptionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: Spacing.md),
+              SizedBox(width: Spacing.md),
               PosCurrencyText(
                 amountMinor: item.amountMinor,
                 style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
               ),
             ],
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           Text(summary, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
           if (item.exceptionType == 'lateQris' && item.targetOrderAlreadyPaid) ...<Widget>[
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             PosCalloutBanner(
               tone: CalloutTone.warning,
               title: strings.doublePaymentGuard,
@@ -212,7 +212,7 @@ class _ExceptionCard extends StatelessWidget {
             ),
           ],
           if (stretchActionToBottom) const Spacer(),
-          const SizedBox(height: Spacing.lg),
+          SizedBox(height: Spacing.lg),
           PosPrimaryButton(
             key: ValueKey<String>('exception-cta-${item.exceptionId}'),
             label: item.primaryActionLabel(strings),

@@ -37,7 +37,7 @@ class OpenShiftPinPane extends StatelessWidget {
   Widget build(BuildContext context) {
     if (state.preFlight.isAttestationFatal) {
       return PosSurfaceCard(
-        padding: const EdgeInsets.all(Spacing.xl),
+        padding: EdgeInsets.all(Spacing.xl),
         child: Semantics(
           key: const ValueKey<String>('fatal-attestation-banner'),
           liveRegion: true,
@@ -54,13 +54,13 @@ class OpenShiftPinPane extends StatelessWidget {
                   shape: IconBadgeShape.circle,
                   animate: true,
                 ),
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
                 Text(
                   context.strings.bootShift.tampered,
                   style: PosTypography.titleMd.copyWith(color: PosColors.onErrorContainer),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 Text(
                   context.strings.bootShift.tamperedMessage,
                   style: PosTypography.bodyMd.copyWith(color: PosColors.onErrorContainer),
@@ -75,7 +75,7 @@ class OpenShiftPinPane extends StatelessWidget {
 
     if (state.preFlight.isClockSkewBlocked) {
       return PosSurfaceCard(
-        padding: const EdgeInsets.all(Spacing.xl),
+        padding: EdgeInsets.all(Spacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,13 +97,13 @@ class OpenShiftPinPane extends StatelessWidget {
                       animate: true,
                       loop: true,
                     ),
-                    const SizedBox(height: Spacing.sm),
+                    SizedBox(height: Spacing.sm),
                     Text(
                       context.strings.bootShift.clockSkewTitle,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onErrorContainer),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: Spacing.xs),
+                    SizedBox(height: Spacing.xs),
                     Text(
                       context.strings.bootShift.clockSkewMessage(state.preFlight.clockDriftMs),
                       style: PosTypography.bodyMd.copyWith(color: PosColors.onErrorContainer),
@@ -113,7 +113,7 @@ class OpenShiftPinPane extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             PosSecondaryButton(
               key: const ValueKey<String>('resync-clock-btn'),
               label: context.strings.bootShift.resyncClock,
@@ -151,7 +151,7 @@ class OpenShiftPinPane extends StatelessWidget {
             shakeKey: state.shakeKey,
           ),
         ),
-        const SizedBox(height: Spacing.xl),
+        SizedBox(height: Spacing.xl),
         Center(
           child: PosNumericKeypad(
             randomizeDigits: state.randomizeDigits,
@@ -165,16 +165,16 @@ class OpenShiftPinPane extends StatelessWidget {
     );
 
     return PosSurfaceCard(
-      padding: const EdgeInsets.all(Spacing.xl),
+      padding: EdgeInsets.all(Spacing.xl),
       child: showCtaInsideCard
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 header,
-                const SizedBox(height: Spacing.xl),
+                SizedBox(height: Spacing.xl),
                 pinEntryContent,
                 const Spacer(),
-                const SizedBox(height: Spacing.xl),
+                SizedBox(height: Spacing.xl),
                 openShiftCta,
               ],
             )
@@ -183,7 +183,7 @@ class OpenShiftPinPane extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 header,
-                const SizedBox(height: Spacing.xl),
+                SizedBox(height: Spacing.xl),
                 pinEntryContent,
               ],
             ),

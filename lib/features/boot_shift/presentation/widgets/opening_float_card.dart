@@ -65,7 +65,7 @@ class OpeningFloatCard extends StatelessWidget {
               letterSpacing: 0.6,
             ),
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           PosPressable(
             key: const ValueKey<String>('opening-float-edit-tap'),
             semanticLabel: context.strings.bootShift.editFloatAmount,
@@ -74,7 +74,7 @@ class OpeningFloatCard extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                padding: EdgeInsets.symmetric(vertical: Spacing.xs),
                 child: Row(
                   children: <Widget>[
                     Expanded(
@@ -83,13 +83,13 @@ class OpeningFloatCard extends StatelessWidget {
                         style: PosTypography.headlineLg,
                       ),
                     ),
-                    const Icon(LucideIcons.pencil, size: PosIconSize.md, color: PosColors.primary),
+                    Icon(LucideIcons.pencil, size: PosIconSize.md, color: PosColors.primary),
                   ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           Wrap(
             spacing: Spacing.sm,
             runSpacing: Spacing.sm,
@@ -220,14 +220,14 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
               errorText: errorText,
               onSubmitted: (_) => _submit(),
             ),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             PosNumericKeypad(
               mode: KeypadMode.currencyGrid,
               spacing: Spacing.sm,
               onDigitPressed: _appendDigits,
               onBackspace: _backspace,
             ),
-            const SizedBox(height: Spacing.lg),
+            SizedBox(height: Spacing.lg),
             Row(
               children: <Widget>[
                 Expanded(
@@ -236,7 +236,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
-                const SizedBox(width: Spacing.md),
+                SizedBox(width: Spacing.md),
                 Expanded(
                   child: PosPrimaryButton(
                     key: const ValueKey<String>('custom-float-apply'),

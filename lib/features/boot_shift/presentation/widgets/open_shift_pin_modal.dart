@@ -61,7 +61,7 @@ class OpenShiftPinModal extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: Spacing.sm),
+                  SizedBox(width: Spacing.sm),
                   PosSecondaryButton(
                     key: const ValueKey<String>('keypad-shuffle-toggle'),
                     label: state.randomizeDigits
@@ -72,7 +72,7 @@ class OpenShiftPinModal extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Spacing.xl),
+              SizedBox(height: Spacing.xl),
               Center(
                 child: PosPinDots(
                   enteredLength: state.enteredPin.length,
@@ -81,7 +81,7 @@ class OpenShiftPinModal extends StatelessWidget {
                   shakeKey: state.shakeKey,
                 ),
               ),
-              const SizedBox(height: Spacing.xl),
+              SizedBox(height: Spacing.xl),
               Center(
                 child: PosNumericKeypad(
                   randomizeDigits: state.randomizeDigits,

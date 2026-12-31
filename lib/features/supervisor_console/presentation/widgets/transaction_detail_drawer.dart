@@ -115,7 +115,7 @@ class TransactionDetailDrawer extends StatelessWidget {
             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
           ),
         ),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         PosStatusPill(label: strings.transactionStatus(status), tone: _statusTone, showDot: false),
       ],
     );
@@ -126,12 +126,12 @@ class TransactionDetailDrawer extends StatelessWidget {
         if (isEmbeddedInDrawer)
           summaryHeader
         else
-          PosSurfaceCard(padding: const EdgeInsets.all(Spacing.xl), child: summaryHeader),
+          PosSurfaceCard(padding: EdgeInsets.all(Spacing.xl), child: summaryHeader),
         if (hasRefundActivity) ...<Widget>[
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosInsetContainer(
             tone: InsetContainerTone.warning,
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+            padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
             child: Row(
               children: <Widget>[
                 Expanded(
@@ -141,7 +141,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                     foregroundColor: PosColors.onWarningContainer,
                   ),
                 ),
-                const SizedBox(width: Spacing.md),
+                SizedBox(width: Spacing.md),
                 Expanded(
                   child: _RefundMetric(
                     label: strings.available,
@@ -154,10 +154,10 @@ class TransactionDetailDrawer extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: Spacing.lg),
+        SizedBox(height: Spacing.lg),
         PosInsetContainer(
           hasBorder: true,
-          padding: const EdgeInsets.all(Spacing.lg),
+          padding: EdgeInsets.all(Spacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -168,7 +168,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                     context.strings.common.amount,
                     style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                   ),
-                  const SizedBox(width: Spacing.md),
+                  SizedBox(width: Spacing.md),
                   PosCurrencyText(
                     amountMinor: originalMinor,
                     style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
@@ -176,7 +176,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                 ],
               ),
               for (var i = 0; i < detailRows.length; i++) ...<Widget>[
-                const Divider(color: PosColors.outlineVariant, height: Spacing.lg),
+                Divider(color: PosColors.outlineVariant, height: Spacing.lg),
                 _DetailRow(
                   label: detailRows[i].$1,
                   value: detailRows[i].$2,
@@ -186,13 +186,13 @@ class TransactionDetailDrawer extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosSurfaceCard(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
+          padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.xs),
           child: ExpansionTile(
             key: const ValueKey<String>('drawer-coa-disclosure'),
             tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(bottom: Spacing.md),
+            childrenPadding: EdgeInsets.only(bottom: Spacing.md),
             shape: const Border(),
             collapsedShape: const Border(),
             title: Text(
@@ -202,7 +202,7 @@ class TransactionDetailDrawer extends StatelessWidget {
             children: <Widget>[
               for (final line in ledgerLines)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                  padding: EdgeInsets.symmetric(vertical: Spacing.xs),
                   child: Row(
                     children: <Widget>[
                       Expanded(
@@ -211,7 +211,7 @@ class TransactionDetailDrawer extends StatelessWidget {
                           style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                         ),
                       ),
-                      const SizedBox(width: Spacing.sm),
+                      SizedBox(width: Spacing.sm),
                       PosCurrencyText(
                         amountMinor: line.debitMinor > 0 ? line.debitMinor : line.creditMinor,
                         style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
@@ -222,7 +222,7 @@ class TransactionDetailDrawer extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: Spacing.lg),
+        SizedBox(height: Spacing.lg),
         PosPrimaryButton(
           key: const ValueKey<String>('drawer-reversal-cta'),
           label: batchOpen ? strings.voidTransaction : strings.issueRefund,
@@ -238,7 +238,7 @@ class TransactionDetailDrawer extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
-        child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.xl), child: content),
+        child: SingleChildScrollView(padding: EdgeInsets.all(Spacing.xl), child: content),
       ),
     );
   }
@@ -258,7 +258,7 @@ class _DetailRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
-        const SizedBox(width: Spacing.md),
+        SizedBox(width: Spacing.md),
         Expanded(
           child: Text(
             value,
@@ -294,7 +294,7 @@ class _RefundMetric extends StatelessWidget {
       crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: <Widget>[
         Text(label, style: PosTypography.labelSm.copyWith(color: foregroundColor)),
-        const SizedBox(height: Spacing.xxs),
+        SizedBox(height: Spacing.xxs),
         PosCurrencyText(
           amountMinor: amountMinor,
           style: PosTypography.labelLg.copyWith(color: foregroundColor),

@@ -65,7 +65,7 @@ class CartPanel extends StatelessWidget {
         final hasItems = !state.isEmpty;
 
         return DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: PosColors.surfaceContainer,
             border: Border(left: BorderSide(color: PosColors.outlineVariant)),
           ),
@@ -89,13 +89,13 @@ class CartPanel extends StatelessWidget {
                 Expanded(
                   child: hasItems
                       ? ListView.separated(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: Spacing.md,
                             vertical: Spacing.xs,
                           ),
                           itemCount: state.items.length,
                           separatorBuilder: (context, index) =>
-                              const Divider(height: 1, color: PosColors.outlineVariant),
+                              Divider(height: 1, color: PosColors.outlineVariant),
                           itemBuilder: (context, index) {
                             final line = state.items[index];
                             return CartLineRow(
@@ -163,8 +163,8 @@ class _CartPanelHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+      decoration: BoxDecoration(
         color: PosColors.surfaceContainer,
         border: Border(bottom: BorderSide(color: PosColors.outlineVariant)),
       ),
@@ -176,7 +176,7 @@ class _CartPanelHeader extends StatelessWidget {
               children: <Widget>[
                 Text(policy.cartTitle, style: PosTypography.titleMd),
                 if (policy.showOrderNumber && orderNumber.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: Spacing.xs),
+                  SizedBox(height: Spacing.xs),
                   Text(
                     orderNumber,
                     style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
@@ -208,7 +208,7 @@ class _CartPanelHeader extends StatelessWidget {
               label: context.strings.register.heldCount(heldOrdersCount),
               tone: heldOrdersCount > 0 ? CountBadgeTone.warning : CountBadgeTone.neutral,
             ),
-          const SizedBox(width: Spacing.xs),
+          SizedBox(width: Spacing.xs),
           PosTextButton(
             key: const ValueKey<String>('cart-clear-btn'),
             onPressed: hasItems ? onClearCart : null,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
@@ -54,14 +53,14 @@ class CouponRedeemBar extends StatelessWidget {
                   onTap: onRemove,
                   borderRadius: Radii.pillRadius,
                   child: Padding(
-                    padding: const EdgeInsets.all(Spacing.xs),
+                    padding: EdgeInsets.all(Spacing.xs),
                     child: Icon(LucideIcons.x, size: PosIconSize.sm, color: toneColor),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           if (belowMinimum)
             Text(
               context.strings.register.minSpend(coupon.minSubtotalMinor.format()),
@@ -91,10 +90,10 @@ class CouponRedeemBar extends StatelessWidget {
             const Spacer(),
             Text(
               context.strings.common.add,
-              style: PosTypography.labelMd.copyWith(color: context.posColors.primary),
+              style: PosTypography.labelMd.copyWith(color: PosColors.primary),
             ),
-            const SizedBox(width: Spacing.xxs),
-            Icon(LucideIcons.plus, size: PosIconSize.sm, color: context.posColors.primary),
+            SizedBox(width: Spacing.xxs),
+            Icon(LucideIcons.plus, size: PosIconSize.sm, color: PosColors.primary),
           ],
         ),
       ),

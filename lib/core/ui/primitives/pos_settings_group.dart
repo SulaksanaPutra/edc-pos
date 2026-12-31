@@ -29,7 +29,7 @@ class PosSettingsGroup extends StatelessWidget {
       children: <Widget>[
         if (sectionHeader != null && sectionHeader.isNotEmpty) ...<Widget>[
           Padding(
-            padding: const EdgeInsets.only(left: Spacing.md, right: Spacing.md, bottom: Spacing.sm),
+            padding: EdgeInsets.only(left: Spacing.md, right: Spacing.md, bottom: Spacing.sm),
             child: Semantics(
               header: true,
               child: Text(sectionHeader.toUpperCase(), style: PosTypography.overline),
@@ -50,8 +50,7 @@ class PosSettingsGroup extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   for (var i = 0; i < children.length; i++) ...<Widget>[
-                    if (i > 0)
-                      const Divider(height: 1, thickness: 1, color: PosColors.outlineVariant),
+                    if (i > 0) Divider(height: 1, thickness: 1, color: PosColors.outlineVariant),
                     children[i],
                   ],
                 ],
@@ -61,7 +60,7 @@ class PosSettingsGroup extends StatelessWidget {
         ),
         if (sectionFooter != null && sectionFooter.isNotEmpty) ...<Widget>[
           Padding(
-            padding: const EdgeInsets.only(left: Spacing.md, right: Spacing.md, top: Spacing.sm),
+            padding: EdgeInsets.only(left: Spacing.md, right: Spacing.md, top: Spacing.sm),
             child: Text(
               sectionFooter,
               style: PosTypography.labelSm.copyWith(
@@ -94,7 +93,7 @@ class KeyValueRow extends StatelessWidget {
     this.semanticLabel,
     this.labelMaxLines = 2,
     this.labelSoftWrap = true,
-    this.padding = const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+    this.padding,
     super.key,
   });
 
@@ -110,7 +109,10 @@ class KeyValueRow extends StatelessWidget {
   final String? semanticLabel;
   final int labelMaxLines;
   final bool labelSoftWrap;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
+
+  EdgeInsetsGeometry get _padding =>
+      padding ?? EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md);
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +129,7 @@ class KeyValueRow extends StatelessWidget {
     final rowBody = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minRowHeight),
       child: Padding(
-        padding: padding,
+        padding: _padding,
         child: Row(
           children: <Widget>[
             if (iconData != null) ...<Widget>[
@@ -136,7 +138,7 @@ class KeyValueRow extends StatelessWidget {
                 size: PosIconSize.lg,
                 color: leadingIconColor ?? PosColors.onSurfaceVariant,
               ),
-              const SizedBox(width: Spacing.md),
+              SizedBox(width: Spacing.md),
             ],
             Expanded(
               child: Text(
@@ -148,7 +150,7 @@ class KeyValueRow extends StatelessWidget {
               ),
             ),
             if (rowValue != null) ...<Widget>[
-              const SizedBox(width: Spacing.md),
+              SizedBox(width: Spacing.md),
               Flexible(
                 child: Text(
                   rowValue,
@@ -159,10 +161,7 @@ class KeyValueRow extends StatelessWidget {
                 ),
               ),
             ],
-            if (trailingWidget != null) ...<Widget>[
-              const SizedBox(width: Spacing.sm),
-              trailingWidget,
-            ],
+            if (trailingWidget != null) ...<Widget>[SizedBox(width: Spacing.sm), trailingWidget],
           ],
         ),
       ),

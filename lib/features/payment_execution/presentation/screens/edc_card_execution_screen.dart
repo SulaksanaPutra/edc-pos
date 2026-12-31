@@ -214,13 +214,13 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: Spacing.xs),
+                  SizedBox(height: Spacing.xs),
                   PosCurrencyText(
                     key: const ValueKey<String>('edc-amount-text'),
                     amountMinor: amountMinor,
                     style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
                   ),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   PosInsetContainer(
                     hasBorder: true,
                     tone: _isFaultState ? InsetContainerTone.warning : InsetContainerTone.neutral,
@@ -238,7 +238,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                           loop: !_isFaultState,
                           pulseRing: !_isFaultState,
                         ),
-                        const SizedBox(height: Spacing.sm),
+                        SizedBox(height: Spacing.sm),
                         AnimatedSwitcher(
                           duration: MediaQuery.disableAnimationsOf(context)
                               ? Duration.zero
@@ -259,7 +259,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                                 ),
                                 textAlign: TextAlign.center,
                               ),
-                              const SizedBox(height: Spacing.xs),
+                              SizedBox(height: Spacing.xs),
                               Text(
                                 _subtitle(strings),
                                 style: PosTypography.bodyMd.copyWith(
@@ -276,7 +276,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                     ),
                   ),
                   if (isVelocityLocked) ...<Widget>[
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     PosCalloutBanner(
                       key: const ValueKey<String>('edc-velocity-guard-banner'),
                       tone: CalloutTone.warning,
@@ -285,7 +285,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                       isLiveRegion: true,
                     ),
                   ],
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   EdcPaymentActions(
                     cancelStatus: cancelStatus,
                     onRetry: !_isFaultState || _needsReview

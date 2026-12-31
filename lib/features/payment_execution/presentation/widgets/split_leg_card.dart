@@ -25,7 +25,7 @@ class SplitLegCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return PosInsetContainer(
       hasBorder: true,
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+      padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
       child: Row(
         children: <Widget>[
           Expanded(
@@ -43,7 +43,7 @@ class SplitLegCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 PosCurrencyText(
                   key: ValueKey<String>('leg-amount-${leg.id}'),
                   amountMinor: leg.amountMinor,

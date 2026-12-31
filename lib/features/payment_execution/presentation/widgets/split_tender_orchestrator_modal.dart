@@ -56,13 +56,13 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 context.strings.payment.remaining,
                 style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               PosCurrencyText(
                 key: const ValueKey<String>('split-remaining-amount'),
                 amountMinor: state.remainingToAllocateMinor,
                 style: PosTypography.displayLg.copyWith(color: PosColors.onSurface),
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               Row(
                 children: <Widget>[
                   Expanded(
@@ -73,7 +73,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: Spacing.xs),
+                  SizedBox(width: Spacing.xs),
                   PosCurrencyText(
                     amountMinor: state.orderTotalMinor,
                     style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
@@ -81,7 +81,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 ],
               ),
               if (state.cashRoundingMinor != 0) ...<Widget>[
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -92,7 +92,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: Spacing.xs),
+                    SizedBox(width: Spacing.xs),
                     PosCurrencyText(
                       amountMinor: state.cashRoundingMinor,
                       showPlusSign: true,
@@ -130,7 +130,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(context.strings.payment.addedPayments, style: PosTypography.labelMd),
             ),
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             if (state.legs.isEmpty)
               PosInsetContainer(
                 hasBorder: true,
@@ -141,7 +141,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               )
             else ...<Widget>[
               for (var index = 0; index < state.legs.length; index++) ...<Widget>[
-                if (index > 0) const SizedBox(height: Spacing.xs),
+                if (index > 0) SizedBox(height: Spacing.xs),
                 SplitLegCard(
                   leg: state.legs[index],
                   title: context.strings.payment.paymentNumber(
@@ -154,18 +154,18 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 ),
               ],
               if (edcOfflineBanner != null) ...<Widget>[
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
                 edcOfflineBanner,
               ],
               if (state.legs.length >= 2) ...<Widget>[
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
                 PosSecondaryButton(
                   key: const ValueKey<String>('split-evenly-btn'),
                   label: context.strings.payment.splitEvenly,
                   onPressed: () => bloc.add(const CheckoutStagingSplitEvenlyRequested()),
                 ),
               ],
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               PosPrimaryButton(
                 key: const ValueKey<String>('split-lock-and-pay-btn'),
                 label: context.strings.payment.payAmount(
@@ -193,7 +193,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Expanded(flex: 5, child: paymentListSection),
-                      const SizedBox(width: Spacing.xl),
+                      SizedBox(width: Spacing.xl),
                       Expanded(flex: 6, child: composerSection),
                     ],
                   )
@@ -203,7 +203,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       composerSection,
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       paymentListSection,
                     ],
                   ),

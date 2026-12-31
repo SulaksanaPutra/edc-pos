@@ -11,6 +11,7 @@ import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -102,13 +103,12 @@ void main() {
 
     final port = _FakeLuminaBookingPort(<LuminaBooking>[booking]);
     final cart = _FakeCartGateway();
+    PosTokenResolver.activate(LuminaProfile.profile.tokens);
+    addTearDown(() => PosTokenResolver.activate(PosTokenResolver.defaults));
     await tester.pumpWidget(
       MaterialApp(
         builder: idrMoneyBuilder,
-        theme: PosTheme.fromPalette(
-          LuminaProfile.profile.palette,
-          copy: LuminaProfile.profile.copy.english,
-        ),
+        theme: PosTheme.build(copy: LuminaProfile.profile.copy.english),
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -190,7 +190,6 @@ void main() {
           chaosEnabled: false,
           sessionContext: sl<SessionContext>(),
           masterDataSync: sl<MasterDataSyncPort>(),
-          palette: LuminaProfile.profile.palette,
           copy: LuminaProfile.profile.copy,
         ),
       );

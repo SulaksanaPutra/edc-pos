@@ -49,7 +49,7 @@ class _CartLineRowState extends State<CartLineRow> {
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+      padding: EdgeInsets.symmetric(vertical: Spacing.sm),
       child: Row(
         children: <Widget>[
           Expanded(
@@ -62,7 +62,7 @@ class _CartLineRowState extends State<CartLineRow> {
                   overflow: TextOverflow.ellipsis,
                   style: PosTypography.labelLg,
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 PosCurrencyText(
                   amountMinor: lineItem.unitPriceMinor,
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
@@ -72,7 +72,7 @@ class _CartLineRowState extends State<CartLineRow> {
               ],
             ),
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           PosQtyStepper(
             key: ValueKey<String>('cart-qty-stepper-${lineItem.id}'),
             quantity: lineItem.quantity,
@@ -80,7 +80,7 @@ class _CartLineRowState extends State<CartLineRow> {
             onDecrement: widget.onDecrement,
             onIncrement: widget.onIncrement,
           ),
-          const SizedBox(width: Spacing.sm),
+          SizedBox(width: Spacing.sm),
           SizedBox(
             width: 112,
             child: Align(
@@ -99,7 +99,7 @@ class _CartLineRowState extends State<CartLineRow> {
             ),
           ),
           if (widget.onRemove != null) ...<Widget>[
-            const SizedBox(width: Spacing.xs),
+            SizedBox(width: Spacing.xs),
             Semantics(
               button: true,
               label: context.strings.register.removeItemNamed(itemName),

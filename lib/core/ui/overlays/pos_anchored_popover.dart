@@ -11,7 +11,7 @@ class PosAnchoredPopover extends StatelessWidget {
     super.key,
     this.title,
     this.width = defaultWidth,
-    this.padding = const EdgeInsets.all(Spacing.lg),
+    this.padding,
     this.onClose,
     this.closeSemanticLabel,
   });
@@ -29,7 +29,7 @@ class PosAnchoredPopover extends StatelessWidget {
   final Widget child;
   final String? title;
   final double width;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
   final VoidCallback? onClose;
   final String? closeSemanticLabel;
 
@@ -75,7 +75,7 @@ class PosAnchoredPopover extends StatelessWidget {
       backgroundColor: Colors.transparent,
       barrierColor: PosColors.scrim,
       elevation: 0,
-      sheetAnimationStyle: const AnimationStyle(
+      sheetAnimationStyle: AnimationStyle(
         duration: Motion.surfaceEnter,
         reverseDuration: Motion.surfaceExit,
         curve: Motion.surfaceEnterCurve,
@@ -91,7 +91,7 @@ class PosAnchoredPopover extends StatelessWidget {
     required Widget child,
     String? title,
     double width = defaultWidth,
-    EdgeInsetsGeometry padding = const EdgeInsets.all(Spacing.lg),
+    EdgeInsetsGeometry? padding,
     VoidCallback? onClose,
     String? closeSemanticLabel,
   }) {
@@ -110,6 +110,8 @@ class PosAnchoredPopover extends StatelessWidget {
     );
   }
 
+  EdgeInsetsGeometry get _padding => padding ?? EdgeInsets.all(Spacing.lg);
+
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
@@ -122,7 +124,7 @@ class PosAnchoredPopover extends StatelessWidget {
       children: [
         if (title != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Spacing.lg, Spacing.sm, Spacing.xs, Spacing.sm),
+            padding: EdgeInsets.fromLTRB(Spacing.lg, Spacing.sm, Spacing.xs, Spacing.sm),
             child: Row(
               children: [
                 Expanded(
@@ -137,21 +139,21 @@ class PosAnchoredPopover extends StatelessWidget {
                   onPressed: handleClose,
                   tooltip: closeSemanticLabel ?? context.strings.common.close,
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
+                  icon: Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
                 ),
               ],
             ),
           ),
-        if (title != null) const Divider(height: 1, color: PosColors.outlineVariant),
+        if (title != null) Divider(height: 1, color: PosColors.outlineVariant),
         Flexible(
-          child: SingleChildScrollView(padding: padding, child: child),
+          child: SingleChildScrollView(padding: _padding, child: child),
         ),
       ],
     );
 
     if (isTablet) {
       final clampedWidth = width.clamp(minPopoverWidth, maxPopoverWidth);
-      const edgeMargin = Spacing.lg;
+      final edgeMargin = Spacing.lg;
       final maxLeft = (viewport.width - clampedWidth - edgeMargin).clamp(
         edgeMargin,
         viewport.width,
@@ -229,7 +231,7 @@ class PosAnchoredPopover extends StatelessWidget {
         child: Material(
           color: PosColors.surfaceContainer,
           surfaceTintColor: Colors.transparent,
-          shape: const RoundedRectangleBorder(
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
             side: BorderSide(color: PosColors.outlineVariant),
           ),

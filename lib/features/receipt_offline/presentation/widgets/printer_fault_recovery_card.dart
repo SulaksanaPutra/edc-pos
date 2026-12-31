@@ -40,7 +40,7 @@ class PrinterFaultRecoveryCard extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Spacing.md),
+          padding: EdgeInsets.all(Spacing.md),
           child: PosSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,25 +53,25 @@ class PrinterFaultRecoveryCard extends StatelessWidget {
                   message: strings.paymentSaved,
                   isLiveRegion: true,
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosSecondaryButton(
                   key: const ValueKey<String>('printer-retry-btn'),
                   label: strings.retryPrint,
                   onPressed: onRetryPrint,
                 ),
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
                 PosSecondaryButton(
                   key: const ValueKey<String>('printer-switch-btn'),
                   label: strings.switchPrinter,
                   onPressed: onSwitchPrinter,
                 ),
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
                 PosSecondaryButton(
                   key: const ValueKey<String>('printer-queue-later-btn'),
                   label: strings.queueForLater,
                   onPressed: onQueueForLater,
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
                 PosPrimaryButton(
                   key: const ValueKey<String>('printer-fault-start-new-sale-btn'),
                   label: strings.startNewSale,

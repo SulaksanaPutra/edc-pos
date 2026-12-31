@@ -65,13 +65,13 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                       animate: true,
                       loop: true,
                     ),
-                    const SizedBox(height: Spacing.sm),
+                    SizedBox(height: Spacing.sm),
                     Text(
                       context.strings.payment.doNotChargeAgain,
                       style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: Spacing.xs),
+                    SizedBox(height: Spacing.xs),
                     Text(
                       context.strings.payment.checkingWentThrough,
                       style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
@@ -81,20 +81,20 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             LinearProgressIndicator(
               key: const ValueKey<String>('timeout-inquiry-progress'),
               value: progress,
               color: PosColors.warning,
               backgroundColor: PosColors.outlineVariant,
             ),
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             Text(
               statusLine,
               key: const ValueKey<String>('timeout-status-line'),
               style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
             ),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             PosInsetContainer(
               hasBorder: true,
               child: Column(
@@ -102,9 +102,9 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   _ReferenceRow(label: context.strings.payment.orderRef, value: orderReference),
-                  const SizedBox(height: Spacing.xs),
+                  SizedBox(height: Spacing.xs),
                   _ReferenceRow(label: context.strings.payment.method, value: paymentMethodLabel),
-                  const SizedBox(height: Spacing.xs),
+                  SizedBox(height: Spacing.xs),
                   Row(
                     children: <Widget>[
                       Expanded(
@@ -115,7 +115,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: Spacing.xs),
+                      SizedBox(width: Spacing.xs),
                       PosCurrencyText(
                         amountMinor: amountMinor,
                         style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
@@ -125,7 +125,7 @@ class UnknownTimeoutRecoveryModal extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: Spacing.md),
+            SizedBox(height: Spacing.md),
             PosSecondaryButton(
               key: const ValueKey<String>('timeout-force-reversal-btn'),
               label: context.strings.payment.cancelCheckReversal,
@@ -156,7 +156,7 @@ class _ReferenceRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: Spacing.xs),
+        SizedBox(width: Spacing.xs),
         Text(value, style: PosTypography.monoSm.copyWith(color: PosColors.onSurface)),
       ],
     );

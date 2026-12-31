@@ -41,7 +41,7 @@ class EdcPaymentActions extends StatelessWidget {
               label: strings.cancelAgain,
               onPressed: onCancel,
             ),
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
           ],
           if (onRetry != null) ...<Widget>[
             PosPrimaryButton(
@@ -49,7 +49,7 @@ class EdcPaymentActions extends StatelessWidget {
               label: strings.retryCardRead,
               onPressed: isRetryEnabled ? onRetry : null,
             ),
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
           ],
           PosSecondaryButton(
             key: ValueKey<String>(canLeave ? 'edc-leave-btn' : 'edc-cancel-btn'),

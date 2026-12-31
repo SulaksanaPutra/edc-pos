@@ -228,6 +228,7 @@ Future<void> main() async {
       verifier: 'verifications/tier1/tokens/verify_typography_tokens.dart',
       files: {
         'lib/core/theme/tokens.dart': 'final s = const TextStyle(fontSize: 11);',
+        'lib/tenants/lumina/lumina_profile.dart': 'const s = PosTypeStyle(fontSize: 18);',
         'lib/core/ui/primitives/a.dart': 'final s = PosTypography.overline;',
       },
       expectPass: true,

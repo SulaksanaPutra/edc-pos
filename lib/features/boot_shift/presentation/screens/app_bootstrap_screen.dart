@@ -44,11 +44,11 @@ class AppBootstrapScreen extends StatelessWidget {
           applyContentPadding: false,
           body: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Spacing.xl),
+              padding: EdgeInsets.all(Spacing.xl),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: PosSurfaceCard(
-                  padding: const EdgeInsets.all(Spacing.xl),
+                  padding: EdgeInsets.all(Spacing.xl),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +59,7 @@ class AppBootstrapScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                const Text('POS', style: PosTypography.headlineLg),
+                                Text('POS', style: PosTypography.headlineLg),
                                 Text(
                                   context.strings.bootShift.provisioning,
                                   style: PosTypography.bodyMd.copyWith(
@@ -72,7 +72,7 @@ class AppBootstrapScreen extends StatelessWidget {
                           PosStatusPill(label: environmentLabel),
                         ],
                       ),
-                      const SizedBox(height: Spacing.xl),
+                      SizedBox(height: Spacing.xl),
                       LinearProgressIndicator(
                         key: const ValueKey<String>('bootstrap-progress-bar'),
                         value: state.isInProgress ? progressValue : 1.0,
@@ -82,7 +82,7 @@ class AppBootstrapScreen extends StatelessWidget {
                           state.canContinueOffline ? PosColors.warning : PosColors.primary,
                         ),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       Text(
                         failure != null
                             ? context.strings.bootShift.serverUnreachable
@@ -94,25 +94,25 @@ class AppBootstrapScreen extends StatelessWidget {
                         key: const ValueKey<String>('bootstrap-status-message'),
                         style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
                       ),
-                      const SizedBox(height: Spacing.lg),
+                      SizedBox(height: Spacing.lg),
                       _BootstrapStepRow(
                         label: context.strings.bootShift.rowStorage,
                         isDone: state.completedSteps >= 2,
                         isActive: state.stage == SyncStage.openingDatabase,
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       _BootstrapStepRow(
                         label: context.strings.bootShift.rowSettings,
                         isDone: state.completedSteps >= 3,
                         isActive: state.stage == SyncStage.fetchingTerminalConfig,
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       _BootstrapStepRow(
                         label: context.strings.bootShift.rowOperators,
                         isDone: state.completedSteps >= 4,
                         isActive: state.stage == SyncStage.fetchingOperators,
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                       _BootstrapStepRow(
                         label: context.strings.bootShift.rowCatalog,
                         isDone: state.stage == SyncStage.completed || state.isReady,
@@ -121,7 +121,7 @@ class AppBootstrapScreen extends StatelessWidget {
                             state.stage == SyncStage.provisioningSqlite,
                       ),
                       if (failure != null) ...<Widget>[
-                        const SizedBox(height: Spacing.lg),
+                        SizedBox(height: Spacing.lg),
                         PosCalloutBanner(
                           tone: CalloutTone.warning,
                           title: failure == BootstrapFailure.timedOut
@@ -131,13 +131,13 @@ class AppBootstrapScreen extends StatelessWidget {
                         ),
                       ],
                       if (state.canContinueOffline) ...<Widget>[
-                        const SizedBox(height: Spacing.lg),
+                        SizedBox(height: Spacing.lg),
                         PosPrimaryButton(
                           key: const ValueKey<String>('bootstrap-retry-button'),
                           label: context.strings.bootShift.retrySync,
                           onPressed: () => bloc.add(const AppBootstrapStarted()),
                         ),
-                        const SizedBox(height: Spacing.sm),
+                        SizedBox(height: Spacing.sm),
                         PosSecondaryButton(
                           key: const ValueKey<String>('bootstrap-continue-offline-button'),
                           label: context.strings.bootShift.continueOffline,
@@ -167,24 +167,24 @@ class _BootstrapStepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leading = isDone
-        ? const PosAnimatedIcon(
+        ? PosAnimatedIcon(
             LucideIcons.circleCheck,
             size: PosIconSize.md,
             color: PosColors.onSuccessContainer,
           )
         : isActive
-        ? const PosAnimatedIcon(
+        ? PosAnimatedIcon(
             LucideIcons.loaderCircle,
             size: PosIconSize.sm,
             color: PosColors.primary,
             loop: true,
           )
-        : const Icon(LucideIcons.circle, size: PosIconSize.md, color: PosColors.outline);
+        : Icon(LucideIcons.circle, size: PosIconSize.md, color: PosColors.outline);
 
     return Row(
       children: <Widget>[
         SizedBox(width: 22, child: Center(child: leading)),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         Expanded(
           child: Text(
             label,

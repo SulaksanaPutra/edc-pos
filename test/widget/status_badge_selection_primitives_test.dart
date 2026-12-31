@@ -18,7 +18,7 @@ Widget _wrap(Widget child) {
     home: Scaffold(
       backgroundColor: PosColors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
+        child: SingleChildScrollView(padding: EdgeInsets.all(Spacing.lg), child: child),
       ),
     ),
   );
@@ -58,11 +58,11 @@ void main() {
     testWidgets('PosCountBadge enforces tabular figures across tones', (tester) async {
       await tester.pumpWidget(
         _wrap(
-          const Row(
+          Row(
             children: <Widget>[
-              PosCountBadge(label: '12'),
+              const PosCountBadge(label: '12'),
               SizedBox(width: Spacing.sm),
-              PosCountBadge(label: '3', tone: CountBadgeTone.warning),
+              const PosCountBadge(label: '3', tone: CountBadgeTone.warning),
             ],
           ),
         ),
@@ -77,11 +77,11 @@ void main() {
     testWidgets('PosIconBadge renders icon and initials at exact sizes', (tester) async {
       await tester.pumpWidget(
         _wrap(
-          const Row(
+          Row(
             children: <Widget>[
-              PosIconBadge(icon: LucideIcons.store, size: IconBadgeSize.lg),
+              const PosIconBadge(icon: LucideIcons.store, size: IconBadgeSize.lg),
               SizedBox(width: Spacing.sm),
-              PosIconBadge(
+              const PosIconBadge(
                 initials: 'SP',
                 shape: IconBadgeShape.circle,
                 size: IconBadgeSize.xl,

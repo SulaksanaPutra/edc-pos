@@ -7,23 +7,27 @@ class PosInsetContainer extends StatelessWidget {
   const PosInsetContainer({
     required this.child,
     super.key,
-    this.padding = const EdgeInsets.all(Spacing.md),
+    this.padding,
     this.margin,
     this.width,
     this.alignment,
-    this.borderRadius = Radii.controlRadius,
+    this.borderRadius,
     this.hasBorder = false,
     this.tone = InsetContainerTone.neutral,
   });
 
   final Widget child;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
   final double? width;
   final AlignmentGeometry? alignment;
-  final BorderRadius borderRadius;
+  final BorderRadius? borderRadius;
   final bool hasBorder;
   final InsetContainerTone tone;
+
+  EdgeInsetsGeometry get _padding => padding ?? EdgeInsets.all(Spacing.md);
+
+  BorderRadius get _borderRadius => borderRadius ?? Radii.controlRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +43,13 @@ class PosInsetContainer extends StatelessWidget {
     return Container(
       width: width,
       margin: margin,
-      padding: padding,
+      padding: _padding,
       alignment: alignment,
-      decoration: BoxDecoration(color: backgroundColor, borderRadius: borderRadius, border: border),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: _borderRadius,
+        border: border,
+      ),
       child: child,
     );
   }

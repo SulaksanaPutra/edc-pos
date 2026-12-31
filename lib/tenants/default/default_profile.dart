@@ -1,12 +1,10 @@
 import 'package:pos/core/copy/localized_pos_copy.dart';
 import 'package:pos/core/tenants/pos_tenant_profile.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 
 abstract final class DefaultProfile {
   static const PosTenantProfile profile = PosTenantProfile(
     id: 'default',
     appTitle: 'POS',
-    palette: PosPalette.defaults,
     copy: LocalizedPosCopy.defaults,
     enabledCapabilities: <String>[
       'sku_scanner',

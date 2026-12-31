@@ -117,7 +117,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
               loop: true,
             ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           ValueListenableBuilder<bool>(
             valueListenable: _helpSent,
             builder: (context, helpSent, _) {
@@ -133,7 +133,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                       message: context.strings.register.helpComingMessage,
                       isLiveRegion: true,
                     ),
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     ValueListenableBuilder<int>(
                       valueListenable: _remainingSeconds,
                       builder: (context, remaining, _) {
@@ -160,7 +160,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                     style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   ValueListenableBuilder<String>(
                     valueListenable: _selectedReason,
                     builder: (context, selectedReason, _) {
@@ -181,7 +181,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
                       );
                     },
                   ),
-                  const SizedBox(height: Spacing.lg),
+                  SizedBox(height: Spacing.lg),
                   PosPrimaryButton(
                     key: const ValueKey<String>('assistance-notify-btn'),
                     label: context.strings.register.callAttendant,
@@ -191,9 +191,9 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
               );
             },
           ),
-          const SizedBox(height: Spacing.md),
-          const Divider(height: 1, color: PosColors.outlineVariant),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
+          Divider(height: 1, color: PosColors.outlineVariant),
+          SizedBox(height: Spacing.md),
           PosSecondaryButton(
             key: const ValueKey<String>('assistance-attendant-unlock-btn'),
             label: context.strings.register.staffLogin,
@@ -201,7 +201,7 @@ class _SelfCheckoutAssistanceModalState extends State<SelfCheckoutAssistanceModa
             onPressed: widget.onAttendantUnlock,
           ),
           if (widget.onCancel != null) ...<Widget>[
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
             PosTextButton(
               key: const ValueKey<String>('assistance-cancel-btn'),
               foregroundColor: PosColors.onSurfaceVariant,

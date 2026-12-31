@@ -39,7 +39,7 @@ class SupervisorDetailsStep extends StatelessWidget {
       children: <Widget>[
         if (state.allowedReasonCodes.isNotEmpty) ...<Widget>[
           Text(context.strings.bootShift.reasonCode, style: PosTypography.labelLg),
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           Wrap(
             spacing: Spacing.sm,
             runSpacing: Spacing.xs,
@@ -57,7 +57,7 @@ class SupervisorDetailsStep extends StatelessWidget {
           ),
         ],
         if (state.refundBounds case final bounds?) ...<Widget>[
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           SupervisorRefundBoundsField(
             bounds: bounds,
             controller: refundController,
@@ -65,7 +65,7 @@ class SupervisorDetailsStep extends StatelessWidget {
                 ? context.strings.notices.maybeText(state.errorMessage)
                 : null,
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           PosNumericKeypad(
             mode: KeypadMode.currencyGrid,
             spacing: Spacing.sm,
@@ -74,7 +74,7 @@ class SupervisorDetailsStep extends StatelessWidget {
           ),
         ],
         if (state.requiresVelocityReauth) ...<Widget>[
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosCalloutBanner(
             key: const ValueKey<String>('velocity-reauth-banner'),
             tone: CalloutTone.warning,
@@ -82,7 +82,7 @@ class SupervisorDetailsStep extends StatelessWidget {
             message: context.strings.bootShift.cardActivityMessage,
             isLiveRegion: true,
           ),
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           CheckboxListTile(
             key: const ValueKey<String>('velocity-reauth-checkbox'),
             contentPadding: EdgeInsets.zero,
@@ -92,7 +92,7 @@ class SupervisorDetailsStep extends StatelessWidget {
             title: Text(context.strings.bootShift.cardActivityConfirm, style: PosTypography.bodyMd),
           ),
         ],
-        const SizedBox(height: Spacing.md),
+        SizedBox(height: Spacing.md),
         PosPrimaryButton(
           key: const ValueKey<String>('supervisor-continue-pin-btn'),
           label: context.strings.bootShift.continueToPin,

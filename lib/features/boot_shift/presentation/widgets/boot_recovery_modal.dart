@@ -71,7 +71,7 @@ class BootRecoveryModal extends StatelessWidget {
                 context.strings.bootShift.unresolvedPaymentMessage,
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               PosInsetContainer(
                 hasBorder: true,
                 child: Column(
@@ -87,7 +87,7 @@ class BootRecoveryModal extends StatelessWidget {
                             )
                           : Text(context.strings.bootShift.cleared, style: PosTypography.labelLg),
                     ),
-                    const Divider(height: Spacing.md, color: PosColors.outlineVariant),
+                    Divider(height: Spacing.md, color: PosColors.outlineVariant),
                     _MetadataRow(
                       label: context.strings.bootShift.timestamp,
                       valueWidget: Text(
@@ -100,7 +100,7 @@ class BootRecoveryModal extends StatelessWidget {
                         style: PosTypography.monoSm,
                       ),
                     ),
-                    const Divider(height: Spacing.md, color: PosColors.outlineVariant),
+                    Divider(height: Spacing.md, color: PosColors.outlineVariant),
                     _MetadataRow(
                       label: context.strings.bootShift.internalReference,
                       valueWidget: Text(
@@ -111,7 +111,7 @@ class BootRecoveryModal extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const Divider(height: Spacing.md, color: PosColors.outlineVariant),
+                    Divider(height: Spacing.md, color: PosColors.outlineVariant),
                     _MetadataRow(
                       label: context.strings.bootShift.terminalId,
                       valueWidget: Text(state.terminalId, style: PosTypography.monoSm),
@@ -119,7 +119,7 @@ class BootRecoveryModal extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               PosCalloutBanner(
                 title: state.errorMessage != null
                     ? context.strings.bootShift.inquiryDelayed
@@ -127,7 +127,7 @@ class BootRecoveryModal extends StatelessWidget {
                 tone: state.errorMessage != null ? CalloutTone.warning : CalloutTone.info,
                 message: context.strings.notices.text(state.errorMessage ?? state.statusMessage),
               ),
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               if (!state.canAcknowledge) ...<Widget>[
                 PosSecondaryButton(
                   key: const ValueKey<String>('boot-recovery-retry-btn'),
@@ -141,7 +141,7 @@ class BootRecoveryModal extends StatelessWidget {
                       ? null
                       : () => bloc.add(const BootRecoveryLegReconciliationRequested()),
                 ),
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
               ],
               PosPrimaryButton(
                 key: const ValueKey<String>('boot-recovery-acknowledge-btn'),
@@ -150,7 +150,7 @@ class BootRecoveryModal extends StatelessWidget {
                 enableTapGuard: false,
                 onPressed: state.canAcknowledge ? onAcknowledgeAndContinue : null,
               ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               PosTextButton(
                 key: const ValueKey<String>('boot-recovery-bypass-btn'),
                 foregroundColor: PosColors.onWarningContainer,
@@ -186,7 +186,7 @@ class _MetadataRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurface)),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         Flexible(child: valueWidget),
       ],
     );

@@ -29,7 +29,7 @@ class PosQtyStepper extends StatelessWidget {
     final canIncrement = onIncrement != null && (maxQty == null || quantity < maxQty);
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: PosColors.surfaceSubtle,
         borderRadius: Radii.controlRadius,
         border: Border.fromBorderSide(BorderSide(color: PosColors.outlineVariant)),

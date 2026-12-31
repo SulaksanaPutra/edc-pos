@@ -346,12 +346,12 @@ class _SplitSagaView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(context.strings.payment.executingSplit, style: PosTypography.titleMd),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   if (state.legs.isNotEmpty)
                     SagaStepper(legs: state.legs, activeLegIndex: state.activeLegIndex),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   if (!isFailed)
-                    const Center(
+                    Center(
                       child: PosAnimatedIcon(
                         LucideIcons.loaderCircle,
                         size: PosIconSize.xxl,
@@ -371,7 +371,7 @@ class _SplitSagaView extends StatelessWidget {
                       ),
                       isLiveRegion: true,
                     ),
-                    const SizedBox(height: Spacing.md),
+                    SizedBox(height: Spacing.md),
                     if (state.canStart) ...<Widget>[
                       PosPrimaryButton(
                         key: const ValueKey<String>('split-saga-retry-btn'),
@@ -381,7 +381,7 @@ class _SplitSagaView extends StatelessWidget {
                         onPressed: () =>
                             context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
                       ),
-                      const SizedBox(height: Spacing.sm),
+                      SizedBox(height: Spacing.sm),
                     ],
                     PosSecondaryButton(
                       key: const ValueKey<String>('split-saga-cancel-btn'),

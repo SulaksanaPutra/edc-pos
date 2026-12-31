@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos/core/copy/localized_pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/store_settings_gate.dart';
 import 'package:pos/core/utils/language_session.dart';
@@ -19,7 +18,6 @@ class PosApp extends StatefulWidget {
     required this.sessionContext,
     required this.masterDataSync,
     this.title = 'POS',
-    this.palette = PosPalette.defaults,
     this.copy = LocalizedPosCopy.defaults,
     this.languageSession,
     this.bootstrapBuilder,
@@ -32,7 +30,6 @@ class PosApp extends StatefulWidget {
   final SessionContext sessionContext;
   final MasterDataSyncPort masterDataSync;
   final String title;
-  final PosPalette palette;
   final LocalizedPosCopy copy;
   final LanguageSession? languageSession;
   final Widget Function(BuildContext context, VoidCallback onReady)? bootstrapBuilder;
@@ -105,8 +102,7 @@ class _LocalizedApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = PosTheme.fromPalette(
-      app.palette,
+    final theme = PosTheme.build(
       copy: app.copy.forLanguage(language),
       strings: PosStrings.forLanguage(language),
     );

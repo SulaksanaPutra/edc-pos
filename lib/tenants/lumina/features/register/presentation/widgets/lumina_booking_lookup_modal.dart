@@ -6,7 +6,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/capabilities/context/register_cart_gateway.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/overlays/pos_toast.dart';
@@ -77,7 +76,6 @@ class LuminaBookingLookupModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = context.posCopy;
-    final palette = context.posColors;
 
     return PosModalSheet(
       maxWidth: 540,
@@ -110,14 +108,14 @@ class LuminaBookingLookupModal extends StatelessWidget {
                   message: context.strings.notices.text(message),
                   isLiveRegion: true,
                 ),
-                const SizedBox(height: Spacing.md),
+                SizedBox(height: Spacing.md),
               ],
               PosSmoothStepSwitcher(
                 child: switch ((bookings.isEmpty, state.phase)) {
-                  (true, LuminaBookingLookupPhase.loading) => const Padding(
-                    key: ValueKey<String>('lumina-booking-loading'),
+                  (true, LuminaBookingLookupPhase.loading) => Padding(
+                    key: const ValueKey<String>('lumina-booking-loading'),
                     padding: EdgeInsets.symmetric(vertical: Spacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: const Center(child: CircularProgressIndicator()),
                   ),
                   (true, _) => Column(
                     key: const ValueKey<String>('lumina-booking-empty'),
@@ -129,7 +127,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                         title: context.strings.bookingList.noneScheduled(copy.bookingNoun),
                         message: context.strings.bookingList.emptyMessage(copy.bookingNoun),
                       ),
-                      const SizedBox(height: Spacing.md),
+                      SizedBox(height: Spacing.md),
                       PosSecondaryButton(
                         key: const ValueKey<String>('lumina-booking-retry-btn'),
                         label: context.strings.bookingList.refresh,
@@ -156,7 +154,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                 onSelected: (_) =>
                                     bloc.add(const LuminaBookingLookupStylistSelected(null)),
                               ),
-                              const SizedBox(width: Spacing.xs),
+                              SizedBox(width: Spacing.xs),
                               for (final stylist in stylists) ...<Widget>[
                                 PosFilterChip(
                                   key: ValueKey<String>('salon-stylist-chip-$stylist'),
@@ -166,12 +164,12 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                   onSelected: (_) =>
                                       bloc.add(LuminaBookingLookupStylistSelected(stylist)),
                                 ),
-                                const SizedBox(width: Spacing.xs),
+                                SizedBox(width: Spacing.xs),
                               ],
                             ],
                           ),
                         ),
-                        const SizedBox(height: Spacing.md),
+                        SizedBox(height: Spacing.md),
                       ],
                       for (final item in bookings) ...<Widget>[
                         PosSurfaceCard(
@@ -198,7 +196,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                 icon: LucideIcons.sparkles,
                                 size: IconBadgeSize.lg,
                               ),
-                              const SizedBox(width: Spacing.md),
+                              SizedBox(width: Spacing.md),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,12 +204,12 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                     Text(
                                       '${item.clientName} · ${item.timeSlot}',
                                       style: PosTypography.titleMd.copyWith(
-                                        color: palette.onSurface,
+                                        color: PosColors.onSurface,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
-                                    const SizedBox(height: Spacing.xxs),
+                                    SizedBox(height: Spacing.xxs),
                                     Text(
                                       context.strings.bookingList.serviceWith(
                                         item.serviceName,
@@ -219,7 +217,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                         item.code,
                                       ),
                                       style: PosTypography.bodyMd.copyWith(
-                                        color: palette.onSurfaceVariant,
+                                        color: PosColors.onSurfaceVariant,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -227,7 +225,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: Spacing.md),
+                              SizedBox(width: Spacing.md),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 mainAxisSize: MainAxisSize.min,
@@ -236,21 +234,21 @@ class LuminaBookingLookupModal extends StatelessWidget {
                                     context.strings.bookingList.statusName(item.statusLabel),
                                     style: PosTypography.labelSm.copyWith(
                                       color: item.statusLabel == 'Arrived'
-                                          ? palette.onSuccessContainer
-                                          : palette.onPrimaryContainer,
+                                          ? PosColors.onSuccessContainer
+                                          : PosColors.onPrimaryContainer,
                                     ),
                                   ),
-                                  const SizedBox(height: Spacing.xxs),
+                                  SizedBox(height: Spacing.xxs),
                                   PosCurrencyText(
                                     amountMinor: item.price.minor,
-                                    style: PosTypography.titleMd.copyWith(color: palette.primary),
+                                    style: PosTypography.titleMd.copyWith(color: PosColors.primary),
                                   ),
                                 ],
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: Spacing.sm),
+                        SizedBox(height: Spacing.sm),
                       ],
                     ],
                   ),

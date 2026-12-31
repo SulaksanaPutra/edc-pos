@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 
 abstract final class PosTheme {
-  static const TextTheme _textTheme = TextTheme(
+  static TextTheme get _textTheme => TextTheme(
     displayLarge: PosTypography.displayLg,
     displayMedium: PosTypography.displayLgMobile,
     headlineLarge: PosTypography.headlineLg,
@@ -17,13 +16,13 @@ abstract final class PosTheme {
     labelSmall: PosTypography.labelSm,
   );
 
-  static ThemeData get light => fromPalette(PosPalette.defaults);
+  static ThemeData get light => build();
 
-  static ThemeData fromPalette(
-    PosPalette palette, {
+  static ThemeData build({
     PosCopy copy = PosCopy.defaults,
     PosStrings strings = PosStrings.english,
   }) {
+    final palette = PosTokenResolver.active.palette;
     final colorScheme = ColorScheme.fromSeed(seedColor: palette.primary).copyWith(
       primary: palette.primary,
       onPrimary: palette.onPrimary,
@@ -55,7 +54,7 @@ abstract final class PosTheme {
       fontFamily: PosTypography.sansFontFamily,
       fontFamilyFallback: PosTypography.sansFontFallback,
       textTheme: _textTheme,
-      extensions: <ThemeExtension<dynamic>>[palette, copy, strings],
+      extensions: <ThemeExtension<dynamic>>[copy, strings],
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -92,7 +91,7 @@ abstract final class PosTheme {
         surfaceTintColor: Colors.transparent,
         backgroundColor: palette.surfaceContainer,
         modalBackgroundColor: palette.surfaceContainer,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
         ),
       ),
@@ -100,7 +99,7 @@ abstract final class PosTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: palette.surfaceContainer,
-        contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+        contentPadding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
         border: OutlineInputBorder(
           borderRadius: Radii.controlRadius,
           borderSide: BorderSide(color: palette.outlineVariant),
@@ -124,10 +123,6 @@ abstract final class PosTheme {
 
 extension PosThemeStrings on ThemeData {
   ThemeData withStrings(PosStrings strings) => copyWith(
-    extensions: <ThemeExtension<dynamic>>[
-      extension<PosPalette>() ?? PosPalette.defaults,
-      extension<PosCopy>() ?? PosCopy.defaults,
-      strings,
-    ],
+    extensions: <ThemeExtension<dynamic>>[extension<PosCopy>() ?? PosCopy.defaults, strings],
   );
 }

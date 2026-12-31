@@ -69,7 +69,7 @@ class StagingChaosCockpitScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Spacing.md),
+      padding: EdgeInsets.all(Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -79,7 +79,7 @@ class StagingChaosCockpitScreen extends StatelessWidget {
             title: 'STAGING / CHAOS MODE ONLY · DISABLED IN PRODUCTION',
             message: 'Simulated test environment · No real charges',
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           Wrap(
             spacing: Spacing.sm,
             runSpacing: Spacing.sm,
@@ -102,7 +102,7 @@ class StagingChaosCockpitScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosSurfaceCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,10 +111,10 @@ class StagingChaosCockpitScreen extends StatelessWidget {
                   'Simulated Faults (${armedFaults.length}/15 Active)',
                   style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 for (final fault in faultCatalog)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                    padding: EdgeInsets.symmetric(vertical: Spacing.xs),
                     child: Row(
                       children: <Widget>[
                         Expanded(
@@ -128,7 +128,7 @@ class StagingChaosCockpitScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(height: Spacing.xxs),
+                              SizedBox(height: Spacing.xxs),
                               Text(
                                 faultDescriptions[fault] ?? '',
                                 style: PosTypography.labelMd.copyWith(
@@ -138,7 +138,7 @@ class StagingChaosCockpitScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: Spacing.sm),
+                        SizedBox(width: Spacing.sm),
                         PosIosSwitch(
                           key: ValueKey<String>('chaos-toggle-$fault'),
                           value: armedFaults.contains(fault),
@@ -152,7 +152,7 @@ class StagingChaosCockpitScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosInsetContainer(
             hasBorder: true,
             child: Column(
@@ -162,7 +162,7 @@ class StagingChaosCockpitScreen extends StatelessWidget {
                   'Event Log',
                   style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
                 ),
-                const SizedBox(height: Spacing.xs),
+                SizedBox(height: Spacing.xs),
                 if (fsmLogLines.isEmpty)
                   Text(
                     'No events recorded yet.',

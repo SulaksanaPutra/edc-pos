@@ -25,11 +25,11 @@ class CashierSessionActionTile extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.xs),
+          padding: EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: Spacing.xs),
           child: Row(
             children: <Widget>[
               Icon(icon, size: PosIconSize.lg, color: PosColors.onSurface),
-              const SizedBox(width: Spacing.sm),
+              SizedBox(width: Spacing.sm),
               Expanded(
                 child: Text(
                   label,
@@ -39,7 +39,7 @@ class CashierSessionActionTile extends StatelessWidget {
                 ),
               ),
               if (badgeCount > 0) ...<Widget>[
-                const SizedBox(width: Spacing.xs),
+                SizedBox(width: Spacing.xs),
                 PosCountBadge(
                   key: const ValueKey<String>('supervisor-exception-badge'),
                   label: context.strings.register.openCount(badgeCount),

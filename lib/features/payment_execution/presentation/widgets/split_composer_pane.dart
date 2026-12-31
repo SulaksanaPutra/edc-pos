@@ -144,7 +144,7 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         widget.totalsSummary,
-        const SizedBox(height: Spacing.sm),
+        SizedBox(height: Spacing.sm),
         ValueListenableBuilder<TenderType>(
           valueListenable: _selectedTender,
           builder: (context, selectedTender, _) {
@@ -176,27 +176,27 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
           },
         ),
         if (!state.isOnline) ...<Widget>[
-          const SizedBox(height: Spacing.xs),
+          SizedBox(height: Spacing.xs),
           Text(
             context.strings.payment.offlineModeCaption,
             key: const ValueKey<String>('split-offline-caption'),
             style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
           ),
         ],
-        const SizedBox(height: Spacing.sm),
+        SizedBox(height: Spacing.sm),
         PosTextField.currency(
           key: const ValueKey<String>('split-composer-amount'),
           controller: _amountController,
           labelText: context.strings.common.amount,
         ),
-        const SizedBox(height: Spacing.sm),
+        SizedBox(height: Spacing.sm),
         PosNumericKeypad(
           mode: KeypadMode.currencyGrid,
           spacing: Spacing.sm,
           onDigitPressed: _appendDigits,
           onBackspace: _backspace,
         ),
-        const SizedBox(height: Spacing.sm),
+        SizedBox(height: Spacing.sm),
         AnimatedBuilder(
           animation: Listenable.merge(<Listenable>[_selectedTender, _enteredAmount]),
           builder: (context, _) {
@@ -221,7 +221,7 @@ class _SplitComposerPaneState extends State<SplitComposerPane> {
                     key: const ValueKey<String>('split-amount-too-high'),
                     style: PosTypography.labelMd.copyWith(color: PosColors.error),
                   ),
-                  const SizedBox(height: Spacing.sm),
+                  SizedBox(height: Spacing.sm),
                 ],
                 PosSecondaryButton(
                   key: const ValueKey<String>('split-add-btn'),

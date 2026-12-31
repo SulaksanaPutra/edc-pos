@@ -27,10 +27,10 @@ class PosSmoothStepSwitcher extends StatelessWidget {
       reverseDuration: duration,
       switchInCurve: crossfade
           ? Motion.surfaceEnterCurve
-          : const Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
+          : Interval(0.4, 1, curve: Motion.surfaceEnterCurve),
       switchOutCurve: crossfade
           ? Motion.surfaceExitCurve
-          : const Interval(0.65, 1, curve: Motion.surfaceExitCurve),
+          : Interval(0.65, 1, curve: Motion.surfaceExitCurve),
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: alignment,
         children: <Widget>[

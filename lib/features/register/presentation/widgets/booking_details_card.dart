@@ -29,7 +29,7 @@ class BookingDetailsCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               if (booking.notes case final String note when note.trim().isNotEmpty) ...<Widget>[
-                const SizedBox(height: Spacing.xxs),
+                SizedBox(height: Spacing.xxs),
                 Text(
                   note,
                   style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
@@ -39,30 +39,30 @@ class BookingDetailsCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: Spacing.sm),
-          const Divider(height: 1, color: PosColors.outlineVariant),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
+          Divider(height: 1, color: PosColors.outlineVariant),
+          SizedBox(height: Spacing.sm),
           _MetaRow(label: context.strings.register.bookingCode, value: booking.bookingCode),
           if (booking.scheduledTimeLabel case final String timeLabel) ...<Widget>[
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             _MetaRow(label: context.strings.register.arrivalTime, value: timeLabel),
           ],
           if (booking.totalAmountMinor.isPositive) ...<Widget>[
-            const SizedBox(height: Spacing.sm),
-            const Divider(height: 1, color: PosColors.outlineVariant),
-            const SizedBox(height: Spacing.sm),
+            SizedBox(height: Spacing.sm),
+            Divider(height: 1, color: PosColors.outlineVariant),
+            SizedBox(height: Spacing.sm),
             _AmountRow(
               label: context.strings.common.total,
               amountMinor: booking.totalAmountMinor.minor,
             ),
             if (booking.paidAmountMinor.isPositive) ...<Widget>[
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: Spacing.xs),
               _AmountRow(
                 label: context.strings.register.depositPaid,
                 amountMinor: booking.paidAmountMinor.minor,
               ),
             ],
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             _AmountRow(
               label: context.strings.register.balanceDue,
               amountMinor: booking.remainingBalanceMinor.minor,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 
@@ -50,31 +49,31 @@ class PosIconBadge extends StatelessWidget {
   final bool pulseRing;
   final String? semanticLabel;
 
-  _IconBadgePalette _paletteForTone(IconBadgeTone value, PosPalette posColors) {
+  _IconBadgePalette _paletteForTone(IconBadgeTone value) {
     return switch (value) {
       IconBadgeTone.primarySoft => _IconBadgePalette(
-        background: posColors.primaryContainer,
-        foreground: posColors.onPrimaryContainer,
+        background: PosColors.primaryContainer,
+        foreground: PosColors.onPrimaryContainer,
       ),
       IconBadgeTone.neutralSubtle => _IconBadgePalette(
-        background: posColors.surfaceSubtle,
-        foreground: posColors.onSurface,
+        background: PosColors.surfaceSubtle,
+        foreground: PosColors.onSurface,
       ),
       IconBadgeTone.successSoft => _IconBadgePalette(
-        background: posColors.successContainer,
-        foreground: posColors.onSuccessContainer,
+        background: PosColors.successContainer,
+        foreground: PosColors.onSuccessContainer,
       ),
       IconBadgeTone.warningSoft => _IconBadgePalette(
-        background: posColors.warningContainer,
-        foreground: posColors.onWarningContainer,
+        background: PosColors.warningContainer,
+        foreground: PosColors.onWarningContainer,
       ),
       IconBadgeTone.criticalSoft => _IconBadgePalette(
-        background: posColors.errorContainer,
-        foreground: posColors.onErrorContainer,
+        background: PosColors.errorContainer,
+        foreground: PosColors.onErrorContainer,
       ),
       IconBadgeTone.solidPrimary => _IconBadgePalette(
-        background: posColors.primary,
-        foreground: posColors.onPrimary,
+        background: PosColors.primary,
+        foreground: PosColors.onPrimary,
       ),
     };
   }
@@ -111,7 +110,7 @@ class PosIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _paletteForTone(tone, context.posColors);
+    final palette = _paletteForTone(tone);
     final dimension = _dimensionForSize(size);
     final borderRadius = switch (shape) {
       IconBadgeShape.rounded => Radii.controlRadius,

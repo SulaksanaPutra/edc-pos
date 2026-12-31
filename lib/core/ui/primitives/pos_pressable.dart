@@ -8,7 +8,7 @@ class PosPressable extends StatelessWidget {
     super.key,
     this.onTap,
     this.onLongPress,
-    this.borderRadius = Radii.controlRadius,
+    this.borderRadius,
     this.semanticLabel,
     this.enableScale = true,
   });
@@ -16,9 +16,11 @@ class PosPressable extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
-  final BorderRadius borderRadius;
+  final BorderRadius? borderRadius;
   final String? semanticLabel;
   final bool enableScale;
+
+  BorderRadius get _borderRadius => borderRadius ?? Radii.controlRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class PosPressable extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        borderRadius: borderRadius,
+        borderRadius: _borderRadius,
         child: child,
       ),
     );

@@ -60,7 +60,7 @@ class HeldOrderCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: Spacing.xxs),
+                    SizedBox(height: Spacing.xxs),
                     Text(
                       context.strings.register.heldAt(
                         DateTimeFormatter.formatTime(
@@ -78,22 +78,22 @@ class HeldOrderCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: Spacing.sm),
+              SizedBox(width: Spacing.sm),
               PosCurrencyText(amountMinor: order.totalMinor.minor, style: PosTypography.titleMd),
             ],
           ),
           if (hasCustomNote) ...<Widget>[
-            const SizedBox(height: Spacing.xs),
+            SizedBox(height: Spacing.xs),
             Text(
               displayNote ?? note,
               style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
             ),
           ],
           if (items.isNotEmpty) ...<Widget>[
-            const SizedBox(height: Spacing.sm),
-            const Divider(height: 1, color: PosColors.outlineVariant),
+            SizedBox(height: Spacing.sm),
+            Divider(height: 1, color: PosColors.outlineVariant),
             for (var index = 0; index < items.length; index++) ...<Widget>[
-              if (index > 0) const Divider(height: 1, color: PosColors.outlineVariant),
+              if (index > 0) Divider(height: 1, color: PosColors.outlineVariant),
               OrderLineSummaryRow(
                 name: context.strings.register.itemName(items[index].sku, items[index].name),
                 unitPriceMinor: items[index].unitPriceMinor.minor,
@@ -102,9 +102,9 @@ class HeldOrderCard extends StatelessWidget {
                 customNote: items[index].customNote,
               ),
             ],
-            const Divider(height: 1, color: PosColors.outlineVariant),
+            Divider(height: 1, color: PosColors.outlineVariant),
           ],
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           LayoutBuilder(
             builder: (context, constraints) {
               final animationsDisabled = MediaQuery.disableAnimationsOf(context);

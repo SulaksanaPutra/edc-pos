@@ -37,7 +37,7 @@ void main() {
       theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
+          child: SingleChildScrollView(padding: EdgeInsets.all(Spacing.lg), child: child),
         ),
       ),
     );
@@ -54,11 +54,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         wrap(
-          const Column(
+          Column(
             children: <Widget>[
-              PosQrCanvas(data: '00020101021226590014COM.POS', showCenterShieldBadge: true),
+              const PosQrCanvas(data: '00020101021226590014COM.POS', showCenterShieldBadge: true),
               SizedBox(height: Spacing.lg),
-              PosQrCanvas(
+              const PosQrCanvas(
                 data: 'https://receipt.pos.id/r/202612011001',
                 sizeVariant: QrSizeVariant.receipt,
                 isExpired: true,
@@ -81,23 +81,23 @@ void main() {
     ) async {
       await tester.pumpWidget(
         wrap(
-          const Column(
+          Column(
             children: <Widget>[
-              PosCountdownBadge(
+              const PosCountdownBadge(
                 remainingMs: 282000,
                 prefix: 'Expires in ',
                 tone: CountdownTone.warning,
                 icon: LucideIcons.clock,
               ),
               SizedBox(height: Spacing.md),
-              PosCountdownBadge(
+              const PosCountdownBadge(
                 remainingMs: 13320000,
                 prefix: 'TTL: ',
                 suffix: ' left',
                 tone: CountdownTone.info,
               ),
               SizedBox(height: Spacing.md),
-              PosCountdownBadge(
+              const PosCountdownBadge(
                 remainingMs: 30000,
                 variant: CountdownVariant.hero,
                 tone: CountdownTone.critical,

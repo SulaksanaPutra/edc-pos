@@ -38,7 +38,7 @@ Future<void> _confirmAndHardRepopulateSqlite(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(context.strings.bootShift.resetDataMessage, style: PosTypography.bodyMd),
-        const SizedBox(height: Spacing.lg),
+        SizedBox(height: Spacing.lg),
         Row(
           children: <Widget>[
             Expanded(
@@ -47,7 +47,7 @@ Future<void> _confirmAndHardRepopulateSqlite(
                 onPressed: () => Navigator.of(context).pop(false),
               ),
             ),
-            const SizedBox(width: Spacing.md),
+            SizedBox(width: Spacing.md),
             Expanded(
               child: PosDestructiveButton(
                 label: context.strings.bootShift.resetData,

@@ -51,7 +51,6 @@ void main() {
           chaosEnabled: false,
           sessionContext: sl<SessionContext>(),
           masterDataSync: sl<MasterDataSyncPort>(),
-          palette: profile.palette,
           copy: profile.copy,
         ),
       );

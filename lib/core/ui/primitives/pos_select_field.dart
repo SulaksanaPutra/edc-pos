@@ -145,13 +145,13 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+              padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
               child: Row(
                 children: <Widget>[
                   if (active != null) ...<Widget>[
                     if (active.leading != null) ...<Widget>[
                       active.leading!,
-                      const SizedBox(width: Spacing.sm),
+                      SizedBox(width: Spacing.sm),
                     ],
                     Expanded(
                       child: Column(
@@ -189,12 +189,12 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
                         style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
                       ),
                     ),
-                  const SizedBox(width: Spacing.sm),
+                  SizedBox(width: Spacing.sm),
                   AnimatedRotation(
                     turns: _isOpen ? 0.5 : 0,
                     duration: Motion.stateChange,
                     curve: Motion.stateChangeCurve,
-                    child: const Icon(
+                    child: Icon(
                       LucideIcons.chevronDown,
                       size: PosIconSize.md,
                       color: PosColors.onSurfaceVariant,
@@ -225,7 +225,7 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
             style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
           ),
         ),
-        const SizedBox(height: Spacing.xs),
+        SizedBox(height: Spacing.xs),
         trigger,
       ],
     );
@@ -254,7 +254,7 @@ class _PosSelectMenu<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
-    const edgeMargin = Spacing.lg;
+    final edgeMargin = Spacing.lg;
     final maxAllowedWidth = (viewport.width - (edgeMargin * 2)).clamp(0.0, viewport.width);
     final menuWidth = anchorRect.width.clamp(0.0, maxAllowedWidth);
     final maxLeft = (viewport.width - menuWidth - edgeMargin).clamp(edgeMargin, viewport.width);
@@ -284,13 +284,13 @@ class _PosSelectMenu<T> extends StatelessWidget {
               color: PosColors.surfaceContainer,
               surfaceTintColor: Colors.transparent,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Spacing.sm),
+                padding: EdgeInsets.all(Spacing.sm),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     for (var i = 0; i < options.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: Spacing.xs),
+                      if (i > 0) SizedBox(height: Spacing.xs),
                       _PosSelectOptionRow<T>(
                         option: options[i],
                         isSelected: options[i].value == selectedValue,
@@ -370,10 +370,10 @@ class _PosSelectOptionRow<T> extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
+              padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
               child: Row(
                 children: <Widget>[
-                  if (leading != null) ...<Widget>[leading, const SizedBox(width: Spacing.sm)],
+                  if (leading != null) ...<Widget>[leading, SizedBox(width: Spacing.sm)],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,8 +396,8 @@ class _PosSelectOptionRow<T> extends StatelessWidget {
                     ),
                   ),
                   if (isSelected) ...<Widget>[
-                    const SizedBox(width: Spacing.sm),
-                    const Icon(
+                    SizedBox(width: Spacing.sm),
+                    Icon(
                       LucideIcons.check,
                       size: PosIconSize.md,
                       color: PosColors.onPrimaryContainer,

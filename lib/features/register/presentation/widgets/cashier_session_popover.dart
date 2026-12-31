@@ -116,16 +116,13 @@ class CashierSessionPopover extends StatelessWidget {
                       width: 40,
                       height: 40,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: PosColors.primary,
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: BoxDecoration(color: PosColors.primary, shape: BoxShape.circle),
                       child: Text(
                         _initials,
                         style: PosTypography.titleMd.copyWith(color: PosColors.onPrimary),
                       ),
                     ),
-                    const SizedBox(width: Spacing.sm),
+                    SizedBox(width: Spacing.sm),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,9 +150,9 @@ class CashierSessionPopover extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: Spacing.sm),
-                const Divider(height: 1, color: PosColors.outlineVariant),
-                const SizedBox(height: Spacing.sm),
+                SizedBox(height: Spacing.sm),
+                Divider(height: 1, color: PosColors.outlineVariant),
+                SizedBox(height: Spacing.sm),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -166,7 +163,7 @@ class CashierSessionPopover extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: Spacing.xs),
+                    SizedBox(width: Spacing.xs),
                     PosCurrencyText(
                       key: const ValueKey<String>('cashier-opening-float'),
                       amountMinor: openingFloatMinor,
@@ -177,7 +174,7 @@ class CashierSessionPopover extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: Spacing.sm),
+          SizedBox(height: Spacing.sm),
           PosSmoothStepSwitcher(
             animateSize: false,
             slide: false,
@@ -209,7 +206,7 @@ class CashierSessionPopover extends StatelessWidget {
             onTap: onOpenDiagnostics,
           ),
           if (showChaosEntry) ...<Widget>[
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: Spacing.xs),
               child: Divider(height: 1, color: PosColors.outlineVariant),
             ),

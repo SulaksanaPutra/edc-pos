@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 
@@ -42,28 +41,28 @@ class PosFilterChip extends StatelessWidget {
   final IconData? leadingIcon;
   final String? semanticLabel;
 
-  _FilterChipPalette _paletteForState(PosPalette posColors) {
+  _FilterChipPalette _paletteForState() {
     if (!selected) {
       return _FilterChipPalette(
-        background: posColors.surfaceContainer,
-        border: posColors.outlineVariant,
+        background: PosColors.surfaceContainer,
+        border: PosColors.outlineVariant,
         borderWidth: 1,
-        foreground: posColors.onSurface,
+        foreground: PosColors.onSurface,
       );
     }
 
     return switch (style) {
       PosFilterChipStyle.primarySoft => _FilterChipPalette(
-        background: posColors.primaryContainer,
-        border: posColors.primary,
+        background: PosColors.primaryContainer,
+        border: PosColors.primary,
         borderWidth: 1.5,
-        foreground: posColors.onPrimaryContainer,
+        foreground: PosColors.onPrimaryContainer,
       ),
       PosFilterChipStyle.highContrastInk => _FilterChipPalette(
-        background: posColors.onSurface,
-        border: posColors.onSurface,
+        background: PosColors.onSurface,
+        border: PosColors.onSurface,
         borderWidth: 1,
-        foreground: posColors.surfaceContainer,
+        foreground: PosColors.surfaceContainer,
       ),
     };
   }
@@ -77,7 +76,7 @@ class PosFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _paletteForState(context.posColors);
+    final palette = _paletteForState();
     final visualHeight = _visualHeightForSize(size);
     final callback = onSelected;
     final resolvedIcon = leadingIcon;
@@ -92,14 +91,14 @@ class PosFilterChip extends StatelessWidget {
           borderRadius: Radii.pillRadius,
           border: Border.all(color: palette.border, width: palette.borderWidth),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
+        padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             if (resolvedIcon != null) ...<Widget>[
               Icon(resolvedIcon, size: PosIconSize.sm, color: palette.foreground),
-              const SizedBox(width: Spacing.xs),
+              SizedBox(width: Spacing.xs),
             ],
             Flexible(
               child: Text(

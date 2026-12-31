@@ -70,22 +70,22 @@ class PosCountdownBadge extends StatelessWidget {
 
   static _CountdownToneStyle _styleFor(CountdownTone tone) {
     return switch (tone) {
-      CountdownTone.neutral => const _CountdownToneStyle(
+      CountdownTone.neutral => _CountdownToneStyle(
         background: PosColors.surfaceSubtle,
         border: PosColors.outlineVariant,
         foreground: PosColors.onSurface,
       ),
-      CountdownTone.warning => const _CountdownToneStyle(
+      CountdownTone.warning => _CountdownToneStyle(
         background: PosColors.warningContainer,
         border: PosColors.warning,
         foreground: PosColors.onWarningContainer,
       ),
-      CountdownTone.critical => const _CountdownToneStyle(
+      CountdownTone.critical => _CountdownToneStyle(
         background: PosColors.errorContainer,
         border: PosColors.error,
         foreground: PosColors.onErrorContainer,
       ),
-      CountdownTone.info => const _CountdownToneStyle(
+      CountdownTone.info => _CountdownToneStyle(
         background: PosColors.primaryContainer,
         border: PosColors.primary,
         foreground: PosColors.onPrimaryContainer,
@@ -121,13 +121,13 @@ class PosCountdownBadge extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
+            padding: EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 if (leadingIcon != null) ...<Widget>[
                   Icon(leadingIcon, size: PosIconSize.xs, color: toneStyle.foreground),
-                  const SizedBox(width: Spacing.xs),
+                  SizedBox(width: Spacing.xs),
                 ],
                 Text(
                   label,

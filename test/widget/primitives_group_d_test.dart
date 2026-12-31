@@ -16,7 +16,7 @@ void main() {
       theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(
-          child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
+          child: SingleChildScrollView(padding: EdgeInsets.all(Spacing.lg), child: child),
         ),
       ),
     );
@@ -142,7 +142,7 @@ void main() {
             children: <Widget>[
               for (final tone in CalloutTone.values)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: Spacing.sm),
+                  padding: EdgeInsets.only(bottom: Spacing.sm),
                   child: PosCalloutBanner(
                     tone: tone,
                     title: 'Alert ${tone.name}',

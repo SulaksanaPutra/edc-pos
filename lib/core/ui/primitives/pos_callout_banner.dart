@@ -27,7 +27,7 @@ class PosCalloutBanner extends StatelessWidget {
     this.icon,
     this.trailing,
     this.action,
-    this.borderRadius = Radii.cardRadius,
+    this.borderRadius,
     this.semanticLabel,
     this.isLiveRegion = false,
     super.key,
@@ -39,31 +39,31 @@ class PosCalloutBanner extends StatelessWidget {
   final IconData? icon;
   final Widget? trailing;
   final Widget? action;
-  final BorderRadiusGeometry borderRadius;
+  final BorderRadiusGeometry? borderRadius;
   final String? semanticLabel;
   final bool isLiveRegion;
 
   static _CalloutToneTokens _tokensFor(CalloutTone tone) {
     return switch (tone) {
-      CalloutTone.warning => const _CalloutToneTokens(
+      CalloutTone.warning => _CalloutToneTokens(
         background: PosColors.warningContainer,
         border: PosColors.warning,
         foreground: PosColors.onWarningContainer,
         defaultIcon: LucideIcons.triangleAlert,
       ),
-      CalloutTone.success => const _CalloutToneTokens(
+      CalloutTone.success => _CalloutToneTokens(
         background: PosColors.successContainer,
         border: PosColors.success,
         foreground: PosColors.onSuccessContainer,
         defaultIcon: LucideIcons.circleCheck,
       ),
-      CalloutTone.critical => const _CalloutToneTokens(
+      CalloutTone.critical => _CalloutToneTokens(
         background: PosColors.errorContainer,
         border: PosColors.error,
         foreground: PosColors.onErrorContainer,
         defaultIcon: LucideIcons.circleAlert,
       ),
-      CalloutTone.info => const _CalloutToneTokens(
+      CalloutTone.info => _CalloutToneTokens(
         background: PosColors.primaryContainer,
         border: PosColors.primary,
         foreground: PosColors.onPrimaryContainer,
@@ -71,6 +71,8 @@ class PosCalloutBanner extends StatelessWidget {
       ),
     };
   }
+
+  BorderRadiusGeometry get _borderRadius => borderRadius ?? Radii.cardRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -86,11 +88,11 @@ class PosCalloutBanner extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: tokens.background,
-          borderRadius: borderRadius,
+          borderRadius: _borderRadius,
           border: Border.all(color: tokens.border),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(Spacing.lg),
+          padding: EdgeInsets.all(Spacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -103,7 +105,7 @@ class PosCalloutBanner extends StatelessWidget {
                     size: PosIconSize.lg,
                     color: tokens.foreground,
                   ),
-                  const SizedBox(width: Spacing.md),
+                  SizedBox(width: Spacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,7 +119,7 @@ class PosCalloutBanner extends StatelessWidget {
                           ),
                         ),
                         if (bannerMessage != null && bannerMessage.isNotEmpty) ...<Widget>[
-                          const SizedBox(height: Spacing.xs),
+                          SizedBox(height: Spacing.xs),
                           Text(
                             bannerMessage,
                             style: PosTypography.labelSm.copyWith(
@@ -130,15 +132,12 @@ class PosCalloutBanner extends StatelessWidget {
                     ),
                   ),
                   if (trailingWidget != null) ...<Widget>[
-                    const SizedBox(width: Spacing.sm),
+                    SizedBox(width: Spacing.sm),
                     trailingWidget,
                   ],
                 ],
               ),
-              if (actionWidget != null) ...<Widget>[
-                const SizedBox(height: Spacing.md),
-                actionWidget,
-              ],
+              if (actionWidget != null) ...<Widget>[SizedBox(height: Spacing.md), actionWidget],
             ],
           ),
         ),

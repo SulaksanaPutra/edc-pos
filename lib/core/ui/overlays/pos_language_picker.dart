@@ -61,7 +61,7 @@ class _LanguageRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
+            padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
             child: Row(
               children: <Widget>[
                 Expanded(

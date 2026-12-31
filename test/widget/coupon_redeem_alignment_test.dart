@@ -127,8 +127,8 @@ Widget _simulatedKeyboard({required double height}) {
     bottom: 0,
     height: height,
     child: DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Color(0xFFD1D5DB),
+      decoration: BoxDecoration(
+        color: const Color(0xFFD1D5DB),
         border: Border(top: BorderSide(color: PosColors.outlineVariant)),
       ),
       child: Column(
@@ -216,12 +216,12 @@ void main() {
                     children: <Widget>[
                       Container(
                         height: 64,
-                        padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
-                        decoration: const BoxDecoration(
+                        padding: EdgeInsets.symmetric(horizontal: Spacing.lg),
+                        decoration: BoxDecoration(
                           color: PosColors.surfaceContainer,
                           border: Border(bottom: BorderSide(color: PosColors.outlineVariant)),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: <Widget>[
                             Text('Welcome to Dummy Store', style: PosTypography.titleMd),
                           ],

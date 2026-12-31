@@ -56,7 +56,11 @@ The gate can run automatically in two places:
 1. **Hexagonal + Feature-First + BLoC**: `lib/domain/` and `lib/ports/` are 100%
    pure Dart (zero Flutter, Drift, Dio, or Adapter imports).
 2. **Design Tokens Only**: All colors, radii, spacing, and typography live in
-   `lib/core/theme/tokens.dart` and `lib/core/theme/theme.dart`.
+   `lib/core/theme/tokens.dart`, `lib/core/theme/pos_palette.dart`, and
+   `lib/core/theme/theme.dart`. A tenant overrides any of them with a
+   `PosTokenSet` in its `*_profile.dart`. The app entrypoint activates it once
+   with `PosTokenResolver.activate` before `runApp`, so token values are not
+   `const`.
 3. **Intentional Light-Mode Console (Screen 06)**: `lib/features/chaos_console/`
    MUST use light-mode surfaces (`PosColors.surface` /
    `PosColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B

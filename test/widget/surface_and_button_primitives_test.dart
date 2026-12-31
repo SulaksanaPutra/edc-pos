@@ -18,7 +18,7 @@ Widget _wrap(Widget child) {
     home: Scaffold(
       backgroundColor: PosColors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(padding: const EdgeInsets.all(Spacing.lg), child: child),
+        child: SingleChildScrollView(padding: EdgeInsets.all(Spacing.lg), child: child),
       ),
     ),
   );
@@ -101,9 +101,9 @@ void main() {
           Column(
             children: [
               PosPrimaryButton(label: 'Disabled', isEnabled: false, onPressed: () => taps++),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               PosPrimaryButton(label: 'Loading', isLoading: true, onPressed: () => taps++),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               PosPrimaryButton(label: 'Locked', isLocked: true, onPressed: () => taps++),
             ],
           ),
@@ -129,7 +129,7 @@ void main() {
           Column(
             children: [
               PosSecondaryButton(label: 'Hold Order', onPressed: () => taps++),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               PosSecondaryButton(label: 'Void Locked', isLocked: true, onPressed: () => taps++),
             ],
           ),
@@ -152,19 +152,19 @@ void main() {
           Column(
             children: [
               PosDestructiveButton(label: 'Void Solid', onPressed: () => taps++),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               PosDestructiveButton(
                 label: 'Void Outlined',
                 variant: DestructiveVariant.outlined,
                 onPressed: () => taps++,
               ),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               PosDestructiveButton(
                 label: 'Void Tonal',
                 variant: DestructiveVariant.tonal,
                 onPressed: () => taps++,
               ),
-              const SizedBox(height: Spacing.sm),
+              SizedBox(height: Spacing.sm),
               PosDestructiveButton(
                 label: 'Void Text',
                 variant: DestructiveVariant.textOnly,

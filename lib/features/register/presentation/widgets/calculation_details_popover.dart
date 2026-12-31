@@ -133,13 +133,13 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     for (var i = 0; i < breakdownRows.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: Spacing.sm),
+                      if (i > 0) SizedBox(height: Spacing.sm),
                       breakdownRows[i],
                     ],
                   ],
                 ),
               ),
-              const SizedBox(height: Spacing.md),
+              SizedBox(height: Spacing.md),
               ValueListenableBuilder<bool>(
                 valueListenable: _showCoaNotifier,
                 builder: (context, expanded, _) {
@@ -155,7 +155,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
                         label: context.strings.register.accountDetails,
                       ),
                       if (expanded) ...<Widget>[
-                        const SizedBox(height: Spacing.xs),
+                        SizedBox(height: Spacing.xs),
                         PosDoubleEntryLedgerTable(
                           key: const ValueKey<String>('calc-details-coa-table'),
                           entries: previewRows,
@@ -196,7 +196,7 @@ class _CalcRow extends StatelessWidget {
         Flexible(
           child: Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurface)),
         ),
-        const SizedBox(width: Spacing.sm),
+        SizedBox(width: Spacing.sm),
         PosCurrencyText(
           amountMinor: signedAmount,
           showPlusSign: showSign,

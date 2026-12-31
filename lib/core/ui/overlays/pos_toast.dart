@@ -112,10 +112,7 @@ class _PosToastOverlay extends StatelessWidget {
                       border: Border.all(color: border),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.lg,
-                        vertical: Spacing.sm,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.sm),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
@@ -125,7 +122,7 @@ class _PosToastOverlay extends StatelessWidget {
                             color: foreground,
                             entranceDelay: Duration.zero,
                           ),
-                          const SizedBox(width: Spacing.sm),
+                          SizedBox(width: Spacing.sm),
                           Flexible(
                             child: Text(
                               message,

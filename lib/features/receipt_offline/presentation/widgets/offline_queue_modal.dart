@@ -64,7 +64,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: Spacing.xs),
+                      SizedBox(height: Spacing.xs),
                       Text(
                         '${widget.queuedCount} / 10',
                         key: const ValueKey<String>('offline-kpi-count'),
@@ -74,7 +74,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                   ),
                 ),
               ),
-              const SizedBox(width: Spacing.sm),
+              SizedBox(width: Spacing.sm),
               Expanded(
                 child: PosInsetContainer(
                   hasBorder: true,
@@ -87,7 +87,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: Spacing.xs),
+                      SizedBox(height: Spacing.xs),
                       PosCurrencyText(
                         key: const ValueKey<String>('offline-kpi-exposure'),
                         amountMinor: widget.aggregateExposureMinor,
@@ -101,7 +101,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
               ),
             ],
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           ValueListenableBuilder<bool>(
             valueListenable: _showDeclinedTab,
             builder: (context, showDeclined, _) {
@@ -117,7 +117,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                           onPressed: () => _showDeclinedTab.value = false,
                         ),
                       ),
-                      const SizedBox(width: Spacing.sm),
+                      SizedBox(width: Spacing.sm),
                       Expanded(
                         child: PosSecondaryButton(
                           key: const ValueKey<String>('offline-tab-declined'),
@@ -127,7 +127,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: Spacing.md),
+                  SizedBox(height: Spacing.md),
                   PosSmoothStepSwitcher(
                     child: showDeclined
                         ? PosCalloutBanner(
@@ -158,7 +158,7 @@ class _OfflineQueueModalState extends State<OfflineQueueModal> {
               );
             },
           ),
-          const SizedBox(height: Spacing.md),
+          SizedBox(height: Spacing.md),
           PosPrimaryButton(
             key: const ValueKey<String>('offline-sync-now-btn'),
             label: widget.isOnline
