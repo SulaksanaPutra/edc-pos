@@ -97,6 +97,12 @@ final class _FakeWalRepo implements WalRepositoryPort {
   Future<ShiftSession?> getActiveShift() async => null;
 
   @override
+  Future<void> cancelLockedOrder(Order order) async {}
+
+  @override
+  Future<List<String>> getOpenSplitOrderIds() async => const <String>[];
+
+  @override
   Future<List<Order>> getCompletedOrders(String shiftId) async => const <Order>[];
 
   @override
@@ -226,6 +232,7 @@ void main() {
       paymentGateway: gw,
       dualClock: clock,
       terminalId: 'TERM-01',
+      closeSplitPayment: (_) async => false,
       autoStartTicker: false,
     )..add(const BootRecoveryWalScanned());
     await pumpEventQueue();
@@ -253,6 +260,7 @@ void main() {
         paymentGateway: gw,
         dualClock: clock,
         terminalId: 'TERM-01',
+        closeSplitPayment: (_) async => false,
         autoStartTicker: false,
       )..add(const BootRecoveryWalScanned());
       await pumpEventQueue();

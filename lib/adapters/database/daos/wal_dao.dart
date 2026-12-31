@@ -294,7 +294,13 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   }
 
   @override
-  Future<void> markOrderPaid(domain.Order order) async {
+  Future<void> markOrderPaid(domain.Order order) => _finishLockedOrder(order, OrderStatus.paid);
+
+  @override
+  Future<void> cancelLockedOrder(domain.Order order) =>
+      _finishLockedOrder(order, OrderStatus.cancelled);
+
+  Future<void> _finishLockedOrder(domain.Order order, OrderStatus status) async {
     final updatedRows =
         await (_db.update(_db.orders)..where(
               (t) =>
@@ -304,7 +310,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
             ))
             .write(
               OrdersCompanion(
-                status: const Value<OrderStatus>(OrderStatus.paid),
+                status: Value<OrderStatus>(status),
                 version: Value<int>(order.version),
                 updatedAtServerMs: Value<int>(order.updatedAtServerMs),
               ),
@@ -314,6 +320,24 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
         'Order ${order.id} is not locked at version ${order.version - 1}.',
       );
     }
+  }
+
+  @override
+  Future<List<String>> getOpenSplitOrderIds() async {
+    final legCount = _db.paymentLegs.id.count();
+    final rows =
+        await (_db.selectOnly(_db.orders).join(<Join<HasResultSet, dynamic>>[
+                innerJoin(
+                  _db.paymentLegs,
+                  _db.paymentLegs.orderId.equalsExp(_db.orders.id),
+                  useColumns: false,
+                ),
+              ])
+              ..addColumns(<Expression<Object>>[_db.orders.id])
+              ..where(_db.orders.status.equalsValue(OrderStatus.locked))
+              ..groupBy(<Expression<Object>>[_db.orders.id], having: legCount.isBiggerThanValue(1)))
+            .get();
+    return rows.map((row) => row.read(_db.orders.id)).nonNulls.toList(growable: false);
   }
 
   @override

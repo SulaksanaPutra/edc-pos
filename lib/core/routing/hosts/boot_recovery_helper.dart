@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/routing/hosts/split_payment_helper.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
@@ -14,6 +15,7 @@ import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_b
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_result_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
+import 'package:pos/features/payment_execution/application/split_payment_closure.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -32,6 +34,8 @@ Future<bool> showBootRecoveryIfNeeded(
     paymentGateway: locator<PaymentGatewayPort>(),
     dualClock: locator<DualClock>(),
     terminalId: terminalId,
+    closeSplitPayment: (orderId) async =>
+        await closeSplitPayment(locator, orderId) != SplitPaymentClosure.unconfirmed,
   )..add(const BootRecoveryWalScanned());
   final navigator = Navigator.of(context, rootNavigator: true);
   await BootRecoveryModal.show(

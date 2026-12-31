@@ -75,6 +75,12 @@ final class _InMemoryWal implements WalRepositoryPort {
   }
 
   @override
+  Future<void> cancelLockedOrder(Order order) async {}
+
+  @override
+  Future<List<String>> getOpenSplitOrderIds() async => const <String>[];
+
+  @override
   Future<List<Order>> getCompletedOrders(String shiftId) async => const <Order>[];
 
   @override

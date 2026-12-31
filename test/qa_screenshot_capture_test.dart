@@ -914,6 +914,7 @@ void main() {
           paymentGateway: gwRec,
           dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
           terminalId: 'AGT-9942',
+          closeSplitPayment: (_) async => false,
         )..emit(
           const BootRecoveryState(
             terminalId: 'AGT-9942',

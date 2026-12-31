@@ -9,6 +9,7 @@ import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/boot_recovery_helper.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
 import 'package:pos/core/routing/hosts/shift_resume_helper.dart';
+import 'package:pos/core/routing/hosts/split_payment_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -78,19 +79,31 @@ class _BootRouteHostState extends State<BootRouteHost> {
       return;
     }
     _isStartupDialogOpen = true;
+    try {
+      await _recoverPreviousSession(context, state);
+    } finally {
+      _isStartupDialogOpen = false;
+    }
+  }
+
+  Future<void> _recoverPreviousSession(BuildContext context, OpenShiftState state) async {
+    final hasClosedSplit = await closeOpenSplitPayments(widget.locator);
     final wasRecoveryShown =
         state.preFlight.isWalDirty &&
+        context.mounted &&
         await showBootRecoveryIfNeeded(
           context,
           widget.locator,
           terminalId: state.identity.terminalId,
         );
-    if (!wasRecoveryShown && state.canResumeShift && context.mounted) {
-      await resumeOpenShift(context, widget.locator, widget.coordinator);
+    if (hasClosedSplit || wasRecoveryShown) {
+      if (mounted && !_openShiftBloc.isClosed) {
+        _openShiftBloc.add(const OpenShiftInitialized());
+      }
+      return;
     }
-    _isStartupDialogOpen = false;
-    if (wasRecoveryShown && mounted && !_openShiftBloc.isClosed) {
-      _openShiftBloc.add(const OpenShiftInitialized());
+    if (state.canResumeShift && context.mounted) {
+      await resumeOpenShift(context, widget.locator, widget.coordinator);
     }
   }
 

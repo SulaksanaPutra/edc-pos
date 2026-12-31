@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/split_payment_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -167,6 +168,10 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
   void _leaveSplitSaga(CheckoutSagaState state) {
     if (!state.isSafeToStartOver) {
       widget.coordinator.takePendingCart();
+    }
+    final orderId = state.order?.id;
+    if (orderId != null) {
+      unawaited(closeAbandonedSplit(widget.locator, widget.coordinator, orderId));
     }
     context.go(Routes.register);
   }

@@ -10,6 +10,7 @@ import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:pos/features/boot_shift/application/set_aside_payment.dart';
 import 'package:pos/features/boot_shift/application/unresolved_payment_review.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
@@ -26,11 +27,13 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
     required PaymentGatewayPort paymentGateway,
     required DualClock dualClock,
     required String terminalId,
+    required Future<bool> Function(String orderId) closeSplitPayment,
     Uuid uuid = const Uuid(),
     bool autoStartTicker = true,
   }) : _walRepository = walRepository,
        _paymentGateway = paymentGateway,
        _dualClock = dualClock,
+       _closeSplitPayment = closeSplitPayment,
        _uuid = uuid,
        _autoStartTicker = autoStartTicker,
        super(BootRecoveryState(terminalId: terminalId)) {
@@ -43,6 +46,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
   final WalRepositoryPort _walRepository;
   final PaymentGatewayPort _paymentGateway;
   final DualClock _dualClock;
+  final Future<bool> Function(String orderId) _closeSplitPayment;
   final Uuid _uuid;
   final bool _autoStartTicker;
 
@@ -52,7 +56,8 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
   static bool isDirtyBootState(PaymentLegState state) {
     return state == PaymentLegState.inFlight ||
         state == PaymentLegState.unknownTimeout ||
-        state == PaymentLegState.compensating;
+        state == PaymentLegState.compensating ||
+        state == PaymentLegState.held;
   }
 
   Future<void> _onWalScanned(BootRecoveryWalScanned event, Emitter<BootRecoveryState> emit) async {
@@ -87,7 +92,10 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
     emit(
       state.copyWith(
         phase: BootRecoveryPhase.unresolved,
-        unresolvedLegs: List<PaymentLeg>.unmodifiable(dirtyLegs),
+        unresolvedLegs: List<PaymentLeg>.unmodifiable(<PaymentLeg>[
+          ...dirtyLegs.where((leg) => leg.fsmState != PaymentLegState.held),
+          ...dirtyLegs.where((leg) => leg.fsmState == PaymentLegState.held),
+        ]),
         elapsedMonotonicMs: 0,
         statusMessage: const Notice(NoticeCode.recoveryDetected),
         clearErrorMessage: true,
@@ -130,6 +138,10 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
         clearErrorMessage: true,
       ),
     );
+    if (leg.fsmState == PaymentLegState.held) {
+      await _retryHeldSplit(leg, emit);
+      return;
+    }
     try {
       final result = await _paymentGateway.queryStatus(
         idempotencyKey: leg.idempotencyKey,
@@ -138,7 +150,6 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
       if (isClosed) {
         return;
       }
-      final elapsed = _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs;
       final nextState = result.state == PaymentLegState.settled
           ? PaymentLegState.paid
           : result.state;
@@ -148,23 +159,11 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
           nextState == PaymentLegState.failed ||
           nextState == PaymentLegState.expired;
       if (!isCommitReady) {
-        emit(
-          state.copyWith(
-            phase: BootRecoveryPhase.inquiryFailed,
-            elapsedMonotonicMs: elapsed,
-            errorMessage: const Notice(NoticeCode.recoveryStillPending),
-          ),
-        );
+        _emitInquiryFailed(emit, NoticeCode.recoveryStillPending);
         return;
       }
       if (result.serverEventSeq <= leg.serverEventSeq) {
-        emit(
-          state.copyWith(
-            phase: BootRecoveryPhase.inquiryFailed,
-            elapsedMonotonicMs: elapsed,
-            errorMessage: const Notice(NoticeCode.recoveryStale),
-          ),
-        );
+        _emitInquiryFailed(emit, NoticeCode.recoveryStale);
         return;
       }
       final transitioned =
@@ -179,60 +178,64 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
           );
       if (nextState != PaymentLegState.paid) {
         await _walRepository.updatePaymentLeg(transitioned);
-      } else if (!await SinglePaymentCompleter(_walRepository).completePaidLeg(transitioned)) {
-        await _walRepository.saveExceptionEvent(
-          unresolvedPaymentReview(
-            id: _uuid.v7(),
-            leg: transitioned,
-            createdAtServerMs: _dualClock.serverSyncedMs,
-          ),
-        );
+      } else {
+        await SinglePaymentCompleter(_walRepository).completePaidLeg(transitioned);
       }
       if (isClosed) {
         return;
       }
-      final remaining = state.unresolvedLegs.skip(1).toList(growable: false);
-      final nextResolvedCount = state.resolvedCount + 1;
-      if (remaining.isEmpty) {
-        _stopTicker();
-        emit(
-          state.copyWith(
-            phase: BootRecoveryPhase.resolved,
-            unresolvedLegs: const <PaymentLeg>[],
-            resolvedCount: nextResolvedCount,
-            elapsedMonotonicMs: elapsed,
-            statusMessage: Notice(
-              nextState == PaymentLegState.paid
-                  ? NoticeCode.recoveryResolvedPaid
-                  : NoticeCode.recoveryResolvedUnpaid,
-            ),
-            clearErrorMessage: true,
-          ),
-        );
-      } else {
-        emit(
-          state.copyWith(
-            phase: BootRecoveryPhase.unresolved,
-            unresolvedLegs: List<PaymentLeg>.unmodifiable(remaining),
-            resolvedCount: nextResolvedCount,
-            elapsedMonotonicMs: elapsed,
-            statusMessage: Notice(NoticeCode.recoveryRemaining, count: remaining.length),
-            clearErrorMessage: true,
-          ),
-        );
-      }
+      _emitLegResolved(
+        emit,
+        nextState == PaymentLegState.paid
+            ? NoticeCode.recoveryResolvedPaid
+            : NoticeCode.recoveryResolvedUnpaid,
+      );
     } on Exception {
       if (isClosed) {
         return;
       }
-      emit(
-        state.copyWith(
-          phase: BootRecoveryPhase.inquiryFailed,
-          elapsedMonotonicMs: _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs,
-          errorMessage: const Notice(NoticeCode.recoveryUnreachable),
-        ),
-      );
+      _emitInquiryFailed(emit, NoticeCode.recoveryUnreachable);
     }
+  }
+
+  Future<void> _retryHeldSplit(PaymentLeg leg, Emitter<BootRecoveryState> emit) async {
+    final isClosedOut = await _closeSplitPayment(leg.orderId);
+    if (isClosed) {
+      return;
+    }
+    if (isClosedOut) {
+      _emitLegResolved(emit, NoticeCode.recoveryNone);
+      return;
+    }
+    _emitInquiryFailed(emit, NoticeCode.recoveryUnreachable);
+  }
+
+  void _emitInquiryFailed(Emitter<BootRecoveryState> emit, NoticeCode code) => emit(
+    state.copyWith(
+      phase: BootRecoveryPhase.inquiryFailed,
+      elapsedMonotonicMs: _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs,
+      errorMessage: Notice(code),
+    ),
+  );
+
+  void _emitLegResolved(Emitter<BootRecoveryState> emit, NoticeCode doneMessage) {
+    final remaining = state.unresolvedLegs.skip(1).toList(growable: false);
+    final isDone = remaining.isEmpty;
+    if (isDone) {
+      _stopTicker();
+    }
+    emit(
+      state.copyWith(
+        phase: isDone ? BootRecoveryPhase.resolved : BootRecoveryPhase.unresolved,
+        unresolvedLegs: List<PaymentLeg>.unmodifiable(remaining),
+        resolvedCount: state.resolvedCount + 1,
+        elapsedMonotonicMs: _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs,
+        statusMessage: isDone
+            ? Notice(doneMessage)
+            : Notice(NoticeCode.recoveryRemaining, count: remaining.length),
+        clearErrorMessage: true,
+      ),
+    );
   }
 
   Future<void> _onSupervisorBypassConfirmed(
@@ -265,14 +268,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
       ),
     );
     await _walRepository.updatePaymentLeg(
-      PaymentLegFsm.applyTransition(
-        leg: leg,
-        next: leg.fsmState == PaymentLegState.compensating
-            ? PaymentLegState.failed
-            : PaymentLegState.expired,
-        incomingSeq: leg.serverEventSeq + 1,
-        updatedAtServerMs: _dualClock.serverSyncedMs,
-      ),
+      setAsidePayment(leg, updatedAtServerMs: _dualClock.serverSyncedMs),
     );
     if (isClosed) {
       return;

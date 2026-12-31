@@ -96,6 +96,12 @@ final class _TestWal implements WalRepositoryPort {
   @override
   Future<ShiftSession?> getActiveShift() async => null;
   @override
+  Future<void> cancelLockedOrder(Order order) async {}
+
+  @override
+  Future<List<String>> getOpenSplitOrderIds() async => const <String>[];
+
+  @override
   Future<List<Order>> getCompletedOrders(String shiftId) async => const <Order>[];
 
   @override
@@ -187,6 +193,7 @@ void main() {
           paymentGateway: _TestGateway(),
           dualClock: clock,
           terminalId: 'POS-TERM-07',
+          closeSplitPayment: (_) async => false,
           autoStartTicker: false,
         );
         addTearDown(bloc.close);

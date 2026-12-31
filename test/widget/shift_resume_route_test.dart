@@ -220,6 +220,50 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('a split payment cut off by a crash does not block the shift', (tester) async {
+    final beforeCrash = AppRouteCoordinator(
+      sessionContext: SessionContext()..setTerminalConfig(idrTerminalConfig),
+    )..activeShift = await wal.getActiveShift();
+    final payment = await beforeCrash.buildPendingPayment(
+      walRepository: wal,
+      clock: clock,
+      amountMinor: 32000,
+      tenderType: TenderType.cash,
+      idempotencyKey: 'key-cash',
+    );
+    beforeCrash.dispose();
+    const half = Money(16000, idr);
+    await wal.commitOrderAndLegs(
+      order: payment.order,
+      lineItems: payment.lineItems,
+      legs: [
+        payment.leg.copyWith(
+          amountMinor: half,
+          fsmState: PaymentLegState.paid,
+          fsmRank: PaymentLegState.paid.rank,
+        ),
+        payment.leg.copyWith(
+          id: 'leg-second',
+          legIndex: 2,
+          idempotencyKey: 'key-card',
+          tenderType: TenderType.edcCard,
+          amountMinor: half,
+          fsmState: PaymentLegState.initiated,
+          fsmRank: PaymentLegState.initiated.rank,
+        ),
+      ],
+    );
+
+    await restartApp(tester);
+    await enterPin(tester, 'lock-mode-owner', '123456');
+
+    expect(find.text('register-open'), findsOneWidget);
+    expect(coordinator.totalSalesMinor, 68000);
+    expect(await wal.getUnresolvedLegs(), isEmpty);
+    expect((await wal.getOpenExceptions()).single.amountMinor, half);
+    await closeApp(tester);
+  });
+
   testWidgets('a supervisor can take over the shift', (tester) async {
     await restartApp(tester);
     await enterPin(tester, 'lock-mode-supervisor', '654321');

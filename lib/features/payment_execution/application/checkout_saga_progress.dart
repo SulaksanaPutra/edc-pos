@@ -76,6 +76,16 @@ final class CheckoutSagaProgress {
         createdAtServerMs: createdAtServerMs,
       );
     }
+    if (leg.fsmState == PaymentLegState.reversed &&
+        hasHold &&
+        !_hasEntry(LedgerEntryType.releaseHold, leg.id)) {
+      return _ledgerWriter.recordHoldRelease(
+        order: order,
+        leg: leg,
+        previousHash: lastHash,
+        createdAtServerMs: createdAtServerMs,
+      );
+    }
     if (leg.fsmState != PaymentLegState.paid || _hasEntry(LedgerEntryType.capture, leg.id)) {
       return null;
     }

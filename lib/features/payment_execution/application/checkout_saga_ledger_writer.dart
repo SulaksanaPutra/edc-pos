@@ -41,6 +41,24 @@ final class CheckoutSagaLedgerWriter {
     return batch;
   }
 
+  Future<LedgerBatchResult> recordHoldRelease({
+    required Order order,
+    required PaymentLeg leg,
+    required String previousHash,
+    required int createdAtServerMs,
+  }) async {
+    final batch = _engine.buildReleaseHoldBatch(
+      journalBatchId: _uuid.v7(),
+      orderId: order.id,
+      paymentLegId: leg.id,
+      amountMinor: leg.amountMinor,
+      previousHash: previousHash,
+      createdAtServerMs: createdAtServerMs,
+    );
+    await _walRepository.appendLedgerBatch(batch.entries);
+    return batch;
+  }
+
   Future<LedgerBatchResult> recordHoldCommit({
     required Order order,
     required PaymentLeg leg,
