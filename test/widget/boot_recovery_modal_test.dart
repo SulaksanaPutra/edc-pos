@@ -76,6 +76,9 @@ final class _TestWal implements WalRepositoryPort {
   @override
   Future<void> checkpointWalTruncate() async {}
   @override
+  Future<void> markOrderPaid(Order order) async {}
+
+  @override
   Future<void> commitOrderAndLegs({
     required Order order,
     required List<OrderLineItem> lineItems,

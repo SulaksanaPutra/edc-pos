@@ -81,6 +81,10 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       terminalConfig: config,
       order: widget.coordinator.lastOrder,
       items: widget.coordinator.lastOrderItems,
+      payments: <ReceiptPayment>[
+        for (final leg in widget.coordinator.lastSplitLegs)
+          (label: strings.common.tender(leg.tenderType), amount: leg.amountMinor),
+      ],
       booking: widget.coordinator.lastBooking,
       maskedPan: widget.coordinator.lastMaskedPan,
       approvalCode: widget.coordinator.lastApprovalCode,

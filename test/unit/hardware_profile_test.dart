@@ -74,6 +74,21 @@ void main() {
     });
   });
 
+  test('split payment receipt lists every payment with its amount', () {
+    final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
+      strings: const ReceiptStringsEn(),
+      orderId: 'ORD-1002',
+      totalMinor: const Money(1405, usd),
+      railLabel: 'Split Payment',
+      printCountBeforeIncrement: 0,
+      payments: const <ReceiptPayment>[
+        (label: 'Cash', amount: Money(500, usd)),
+        (label: 'EDC Card', amount: Money(905, usd)),
+      ],
+    );
+    expect(lines, containsAllInOrder(<String>[r'Cash | $5.00', r'EDC Card | $9.05']));
+  });
+
   group('ReceiptPrintFormatter width wrapping', () {
     test('wraps itemized receipt lines to 58mm (32 chars) width', () {
       final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(

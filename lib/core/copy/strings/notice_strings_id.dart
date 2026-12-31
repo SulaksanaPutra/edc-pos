@@ -47,6 +47,12 @@ final class NoticeStringsId extends NoticeStrings {
     NoticeCode.splitPaymentFailed => 'Pembayaran ${notice.count} tidak berhasil.',
     NoticeCode.splitTotalMismatch =>
       'Jumlah pembayaran tidak sama dengan total order. Minta supervisor untuk cek.',
+    NoticeCode.splitSaveFailed =>
+      'Pelanggan sudah membayar, tapi order belum tersimpan. '
+          'Jangan tagih lagi. Coba simpan lagi.',
+    NoticeCode.splitPaymentUnconfirmed =>
+      'Pembayaran ${notice.count} mungkin sudah terpotong. '
+          'Cek ke pelanggan atau supervisor sebelum menagih lagi.',
     NoticeCode.shiftAlreadyOpen => 'Masih ada shift aktif di terminal ini.',
     NoticeCode.bootDataFailed => 'Data terminal gagal dimuat. Coba lagi.',
     NoticeCode.clockResyncFailed => 'Jam server gagal disinkronkan. Coba lagi.',

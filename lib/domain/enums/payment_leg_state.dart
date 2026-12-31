@@ -17,6 +17,8 @@ enum PaymentLegState {
 
   bool get isTerminal => rank >= 100;
 
+  bool get isCollected => this == PaymentLegState.held || this == PaymentLegState.paid;
+
   static PaymentLegState fromWireValue(String value) {
     return PaymentLegState.values.firstWhere(
       (entry) => entry.wireValue == value,

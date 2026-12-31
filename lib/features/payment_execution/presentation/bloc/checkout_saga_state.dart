@@ -32,6 +32,11 @@ final class CheckoutSagaState extends Equatable {
       .where((leg) => leg.fsmState == PaymentLegState.paid)
       .fold<int>(0, (sum, leg) => sum + leg.amountMinor.minor);
 
+  bool get canStart =>
+      (status == CheckoutSagaStatus.ready || status == CheckoutSagaStatus.failed) &&
+      legs.isNotEmpty &&
+      legs.every((leg) => leg.fsmState == PaymentLegState.initiated || leg.fsmState.isCollected);
+
   bool get isFullyPaid {
     final currentOrder = order;
     if (currentOrder == null || legs.isEmpty) {

@@ -63,15 +63,19 @@ class SagaStepper extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Expanded(
-              child: Text(
-                strings.paymentStep(
-                  index + 1,
-                  context.strings.common.tender(leg.tenderType),
-                  _statusLabel(strings, leg.fsmState),
-                ),
-                style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    strings.paymentNumber(index + 1, context.strings.common.tender(leg.tenderType)),
+                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
+                  ),
+                  Text(
+                    _statusLabel(strings, leg.fsmState),
+                    style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: Spacing.xs),

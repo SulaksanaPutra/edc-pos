@@ -67,10 +67,6 @@ final class PaymentStringsEn extends PaymentStrings {
   String get statusExpired => 'Expired';
 
   @override
-  String paymentStep(int number, String method, String status) =>
-      'Payment $number · $method · $status';
-
-  @override
   String paymentNumber(int number, String method) => 'Payment $number · $method';
 
   @override
@@ -370,4 +366,10 @@ final class PaymentStringsEn extends PaymentStrings {
 
   @override
   String get retrySplit => 'Retry Split Payment';
+
+  @override
+  String get orderNotSaved => 'Payment Received, Order Not Saved';
+
+  @override
+  String get saveOrderAgain => 'Save Again';
 }

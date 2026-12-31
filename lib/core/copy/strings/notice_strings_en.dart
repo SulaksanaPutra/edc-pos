@@ -47,6 +47,12 @@ final class NoticeStringsEn extends NoticeStrings {
     NoticeCode.splitPaymentFailed => 'Payment ${notice.count} did not go through.',
     NoticeCode.splitTotalMismatch =>
       'The payments do not match the order total. Ask a supervisor to review.',
+    NoticeCode.splitSaveFailed =>
+      'The customer has already been charged, but the order is not saved yet. '
+          'Do not charge them again. Try saving again.',
+    NoticeCode.splitPaymentUnconfirmed =>
+      'Payment ${notice.count} may have been charged. '
+          'Check with the customer or a supervisor before charging again.',
     NoticeCode.shiftAlreadyOpen => 'An active shift is already open on this terminal.',
     NoticeCode.bootDataFailed => 'Unable to load terminal boot data. Please retry.',
     NoticeCode.clockResyncFailed => 'Unable to resync server clock. Please retry.',

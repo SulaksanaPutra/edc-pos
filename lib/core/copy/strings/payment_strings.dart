@@ -21,7 +21,6 @@ abstract class PaymentStrings {
   String get statusReversed;
   String get statusDeclined;
   String get statusExpired;
-  String paymentStep(int number, String method, String status);
   String paymentNumber(int number, String method);
   String get remaining;
   String get orderTotal;
@@ -119,4 +118,6 @@ abstract class PaymentStrings {
   String get executingSplit;
   String get splitNotCompleted;
   String get retrySplit;
+  String get orderNotSaved;
+  String get saveOrderAgain;
 }

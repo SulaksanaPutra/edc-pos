@@ -37,6 +37,7 @@ abstract interface class WalRepositoryPort {
     required List<OrderLineItem> lineItems,
     required List<PaymentLeg> legs,
   });
+  Future<void> markOrderPaid(Order order);
   Future<Order?> getOrderById(String orderId);
   Future<List<Order>> getHeldOrders(String shiftId);
   Future<List<PaymentLeg>> getLegsForOrder(String orderId);

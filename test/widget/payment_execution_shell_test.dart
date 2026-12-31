@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -124,6 +125,15 @@ void main() {
 
         expect(find.byKey(const ValueKey<String>('saga-step-capsule-0')), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('saga-step-capsule-1')), findsOneWidget);
+        for (final text in tester.renderObjectList<RenderParagraph>(
+          find.descendant(of: find.byType(SagaStepper), matching: find.byType(RichText)),
+        )) {
+          expect(text.didExceedMaxLines, isFalse, reason: text.text.toPlainText());
+        }
+        expect(
+          find.descendant(of: find.byType(SagaStepper), matching: find.text('Authorizing')),
+          findsOneWidget,
+        );
         expect(
           find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
           findsWidgets,

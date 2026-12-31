@@ -6,6 +6,8 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
+typedef ReceiptPayment = ({String label, Money amount});
+
 abstract final class ReceiptPrintFormatter {
   static const int width58mm = 32;
   static const int width80mm = 48;
@@ -41,6 +43,7 @@ abstract final class ReceiptPrintFormatter {
     TerminalConfig? terminalConfig,
     Order? order,
     List<OrderLineItem> items = const <OrderLineItem>[],
+    List<ReceiptPayment> payments = const <ReceiptPayment>[],
     Booking? booking,
     String? maskedPan,
     String? approvalCode,
@@ -106,6 +109,9 @@ abstract final class ReceiptPrintFormatter {
 
     final panSuffix = (maskedPan != null && maskedPan.trim().isNotEmpty) ? ' $maskedPan' : '';
     lines.add('${strings.printPaid(railLabel.toUpperCase())}$panSuffix');
+    for (final payment in payments) {
+      lines.add('${payment.label} | ${payment.amount.format()}');
+    }
     if (approvalCode != null && approvalCode.trim().isNotEmpty) {
       lines.add(strings.printApproval(approvalCode.trim()));
     }

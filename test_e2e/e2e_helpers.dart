@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
@@ -7,6 +8,15 @@ import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 import 'package:pos/main_staging.dart' as app;
 
 const String kBffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
+
+const String kSimulatorUrl = String.fromEnvironment(
+  'HARDWARE_SIM_URL',
+  defaultValue: 'http://localhost:3002',
+);
+
+const String kDemoPin = '123456';
+
+final Dio _simulator = Dio(BaseOptions(baseUrl: kSimulatorUrl));
 
 const bool kHumanReview = bool.fromEnvironment('HUMAN_REVIEW');
 
@@ -53,9 +63,85 @@ Future<void> enterPin(WidgetTester tester, String pin) async {
   await tester.pumpAndSettle();
 }
 
+Future<Map<String, Object?>> readSimulatorState() async {
+  final response = await _simulator.get<Map<String, Object?>>('/__sim/state');
+  return response.data!;
+}
+
+Future<Map<String, Object?>> readCardTerminal() async =>
+    (await readSimulatorState())['edc']! as Map<String, Object?>;
+
+Future<int> readCardBalanceMinor() async {
+  final controls = (await readSimulatorState())['controls']! as Map<String, Object?>;
+  return controls['cardBalanceMinor']! as int;
+}
+
+Future<List<String>> readLastPrintedReceipt() async {
+  final printer = (await readSimulatorState())['printer']! as Map<String, Object?>;
+  final receipts = printer['receipts']! as List<Object?>;
+  if (receipts.isEmpty) {
+    return const <String>[];
+  }
+  final receipt = receipts.first! as Map<String, Object?>;
+  return (receipt['contentLines']! as List<Object?>).cast<String>();
+}
+
+Future<void> resetSimulator({required int cardBalanceMinor}) async {
+  await _simulator.post<Object?>(
+    '/__sim/controls',
+    data: <String, Object?>{
+      'bffOnline': true,
+      'bffLatencyMs': 0,
+      'bffForceError': '',
+      'edcOnline': true,
+      'edcAutoMode': 'manual',
+      'cardBalanceMinor': cardBalanceMinor,
+      'cardUnlimited': false,
+      'cardStatus': 'active',
+      'cardTapBehavior': 'normal',
+      'printerOnline': true,
+      'printerStatus': 'PAPER_OK',
+    },
+  );
+  await _simulator.post<Object?>(
+    '/__sim/edc/action',
+    data: const <String, Object?>{'action': 'reset'},
+  );
+  await _simulator.post<Object?>('/__sim/printer/clear');
+}
+
+Future<void> tapCardOnTerminal(WidgetTester tester, {required int amountMinor}) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  while (DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 200));
+    final sale = (await readCardTerminal())['activeSale'] as Map<String, Object?>?;
+    if (sale != null) {
+      expect(sale['amountMinor'], amountMinor, reason: 'Amount asked by the card terminal');
+      await _simulator.post<Object?>(
+        '/__sim/edc/action',
+        data: const <String, Object?>{'action': 'tap_card'},
+      );
+      return;
+    }
+  }
+  throw TestFailure('The card terminal never asked for a card');
+}
+
+Future<void> signInAsStaff(WidgetTester tester) async {
+  final storeName = find.byKey(const ValueKey<String>('self-checkout-staff-longpress'));
+  await pumpUntilFound(tester, storeName, timeout: const Duration(seconds: 30));
+  await tester.pumpAndSettle();
+  await tester.longPress(storeName);
+  final authorize = find.byKey(const ValueKey<String>('supervisor-authorize-btn'));
+  await pumpUntilFound(tester, authorize);
+  await tester.pumpAndSettle();
+  await enterPin(tester, kDemoPin);
+  await tapVisible(tester, authorize);
+}
+
 Future<void> launchAndOpenShift(WidgetTester tester, {bool inspectHealthModal = false}) async {
   await app.main();
-  await tester.pumpAndSettle();
+  await signInAsStaff(tester);
 
   await pumpUntilFound(tester, find.byType(OpenShiftScreen));
   await pumpUntilFound(tester, find.byKey(const ValueKey<String>('operator-dropdown')));
@@ -73,7 +159,12 @@ Future<void> launchAndOpenShift(WidgetTester tester, {bool inspectHealthModal = 
     }
   }
 
-  await enterPin(tester, '123456');
+  final loginButton = find.byKey(const ValueKey<String>('open-shift-login-cta'));
+  if (loginButton.evaluate().isNotEmpty) {
+    await tapVisible(tester, loginButton);
+  }
+  await pumpUntilFound(tester, find.byKey(const ValueKey<String>('keypad-digit-1')));
+  await enterPin(tester, kDemoPin);
   await reviewPause('Entered 6-digit operator passcode');
 
   await tapVisible(tester, find.byKey(const ValueKey<String>('open-shift-cta')));

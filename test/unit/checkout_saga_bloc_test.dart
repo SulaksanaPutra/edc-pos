@@ -47,6 +47,9 @@ final class _InMemoryWal implements WalRepositoryPort {
   int updateLegCalls = 0;
 
   @override
+  Future<void> markOrderPaid(Order order) async => orders[order.id] = order;
+
+  @override
   Future<void> commitOrderAndLegs({
     required Order order,
     required List<OrderLineItem> lineItems,

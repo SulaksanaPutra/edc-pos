@@ -294,6 +294,29 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   }
 
   @override
+  Future<void> markOrderPaid(domain.Order order) async {
+    final updatedRows =
+        await (_db.update(_db.orders)..where(
+              (t) =>
+                  t.id.equals(order.id) &
+                  t.status.equalsValue(OrderStatus.locked) &
+                  t.version.equals(order.version - 1),
+            ))
+            .write(
+              OrdersCompanion(
+                status: const Value<OrderStatus>(OrderStatus.paid),
+                version: Value<int>(order.version),
+                updatedAtServerMs: Value<int>(order.updatedAtServerMs),
+              ),
+            );
+    if (updatedRows == 0) {
+      throw OrderNotLockedException(
+        'Order ${order.id} is not locked at version ${order.version - 1}.',
+      );
+    }
+  }
+
+  @override
   Future<domain.Order?> getOrderById(String orderId) async {
     final row =
         await (_db.select(_db.orders)

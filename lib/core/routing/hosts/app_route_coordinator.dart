@@ -58,6 +58,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   PaymentMethodKind? lastPaymentMethod;
   Order? lastOrder;
   List<OrderLineItem> lastOrderItems = const <OrderLineItem>[];
+  List<PaymentLeg> lastSplitLegs = const <PaymentLeg>[];
   String? lastApprovalCode;
   String? lastMaskedPan;
   int orderCounter = 1;
@@ -183,6 +184,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
     lastPaymentMethod = PaymentMethodKind.fromTender(tenderType);
+    lastSplitLegs = const <PaymentLeg>[];
     totalSalesMinor += amountMinor;
 
     final nowMs = clock.monotonicMs;
@@ -303,6 +305,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
     lastPaymentMethod = PaymentMethodKind.split;
+    lastSplitLegs = List<PaymentLeg>.unmodifiable(legs);
     totalSalesMinor += order.totalMinor.minor;
 
     String? firstApproval;

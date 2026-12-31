@@ -26,6 +26,11 @@ final class ConcurrentRefundException extends WalException {
     : super(code: 'ERR_CONCURRENT_REFUND_ATTEMPT', message: message);
 }
 
+final class OrderNotLockedException extends WalException {
+  const OrderNotLockedException(String message)
+    : super(code: 'ERR_ORDER_NOT_LOCKED', message: message);
+}
+
 final class OfflineCapExceededException extends WalException {
   const OfflineCapExceededException(String message)
     : super(code: 'ERR_OFFLINE_CAP_EXCEEDED', message: message);

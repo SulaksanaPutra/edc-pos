@@ -318,6 +318,7 @@ class _SplitSagaView extends StatelessWidget {
       },
       builder: (context, state) {
         final isFailed = state.status == CheckoutSagaStatus.failed;
+        final isSaveFailure = state.errorMessage?.code == NoticeCode.splitSaveFailed;
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 540),
@@ -344,20 +345,26 @@ class _SplitSagaView extends StatelessWidget {
                     PosCalloutBanner(
                       key: const ValueKey<String>('split-saga-error-banner'),
                       tone: CalloutTone.warning,
-                      title: context.strings.payment.splitNotCompleted,
+                      title: isSaveFailure
+                          ? context.strings.payment.orderNotSaved
+                          : context.strings.payment.splitNotCompleted,
                       message: context.strings.notices.text(
                         state.errorMessage ?? const Notice(NoticeCode.paymentNotCompleted),
                       ),
                       isLiveRegion: true,
                     ),
                     const SizedBox(height: Spacing.md),
-                    PosPrimaryButton(
-                      key: const ValueKey<String>('split-saga-retry-btn'),
-                      label: context.strings.payment.retrySplit,
-                      onPressed: () =>
-                          context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
-                    ),
-                    const SizedBox(height: Spacing.sm),
+                    if (state.canStart) ...<Widget>[
+                      PosPrimaryButton(
+                        key: const ValueKey<String>('split-saga-retry-btn'),
+                        label: isSaveFailure
+                            ? context.strings.payment.saveOrderAgain
+                            : context.strings.payment.retrySplit,
+                        onPressed: () =>
+                            context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
+                      ),
+                      const SizedBox(height: Spacing.sm),
+                    ],
                     PosSecondaryButton(
                       key: const ValueKey<String>('split-saga-cancel-btn'),
                       label: context.strings.common.backToRegister,
