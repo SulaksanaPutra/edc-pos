@@ -63,6 +63,10 @@ final class _FakeConnectivity implements ConnectivityPort {
 }
 
 final class _FakeWal implements WalRepositoryPort {
+  _FakeWal({this.failSave = false});
+
+  final bool failSave;
+
   @override
   Future<void> appendLedgerBatch(List<LedgerEntry> entries) async {}
   @override
@@ -81,7 +85,12 @@ final class _FakeWal implements WalRepositoryPort {
     required Order order,
     required List<OrderLineItem> lineItems,
     required List<PaymentLeg> legs,
-  }) async {}
+  }) async {
+    if (failSave) {
+      throw StateError('disk full');
+    }
+  }
+
   @override
   Future<void> enqueueOfflineItem(OfflineQueueItem item) async {}
   @override
@@ -304,4 +313,53 @@ void main() {
       },
     );
   }
+
+  testWidgets('tells the cashier when the split order cannot be saved', (tester) async {
+    tester.view.physicalSize = const Size(1180, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final conn = _FakeConnectivity();
+    var nextId = 1;
+    final bloc =
+        CheckoutStagingBloc(
+          settings: idrStoreMoney,
+          connectivityPort: conn,
+          walRepository: _FakeWal(failSave: true),
+          clock: _FakeClock(),
+          idGenerator: () => 'leg-${nextId++}',
+        )..add(
+          CheckoutStagingStarted(
+            cartSnapshot: _sampleSnapshot(),
+            shiftId: 'shift-1',
+            operatorId: 'op-1',
+            isEdcConnected: true,
+          ),
+        );
+    addTearDown(() async {
+      await bloc.close();
+      await conn.dispose();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: idrMoneyBuilder,
+        theme: PosTheme.light,
+        home: BlocProvider<CheckoutStagingBloc>.value(
+          value: bloc,
+          child: const Scaffold(body: Center(child: SplitTenderOrchestratorModal())),
+        ),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pumpAndSettle();
+    bloc
+      ..add(const CheckoutStagingTenderLegAdded(TenderType.cash, amountMinor: 50000))
+      ..add(const CheckoutStagingTenderLegAdded(TenderType.edcCard, amountMinor: 61000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('split-lock-and-pay-btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<String>('split-save-failed-banner')), findsOneWidget);
+    expect(find.textContaining('was not charged'), findsOneWidget);
+    expect(find.textContaining('disk full'), findsNothing);
+  });
 }

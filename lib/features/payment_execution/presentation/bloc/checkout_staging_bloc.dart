@@ -274,9 +274,9 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
         ),
         legs: paymentLegs,
       );
-    } on Object catch (error) {
+    } on Object {
       if (isClosed) return;
-      emit(state.copyWith(isLocking: false, errorMessage: 'Failed to lock order: $error'));
+      emit(state.copyWith(isLocking: false, hasSaveFailed: true));
       return;
     }
 

@@ -59,6 +59,7 @@ final class CheckoutStagingState extends Equatable {
     this.lockedLegs = const <PaymentLeg>[],
     this.targetRoute,
     this.errorMessage,
+    this.hasSaveFailed = false,
   });
 
   final CheckoutCartSnapshot cartSnapshot;
@@ -80,6 +81,7 @@ final class CheckoutStagingState extends Equatable {
   final List<PaymentLeg> lockedLegs;
   final String? targetRoute;
   final String? errorMessage;
+  final bool hasSaveFailed;
 
   int get allocatedTotalMinor => legs.fold<int>(0, (sum, leg) => sum + leg.amountMinor);
 
@@ -120,6 +122,7 @@ final class CheckoutStagingState extends Equatable {
     String? targetRoute,
     bool clearTargetRoute = false,
     String? errorMessage,
+    bool? hasSaveFailed,
     bool clearErrorMessage = false,
   }) {
     return CheckoutStagingState(
@@ -143,6 +146,7 @@ final class CheckoutStagingState extends Equatable {
       lockedLegs: lockedLegs ?? this.lockedLegs,
       targetRoute: clearTargetRoute ? null : (targetRoute ?? this.targetRoute),
       errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+      hasSaveFailed: hasSaveFailed ?? (!clearErrorMessage && this.hasSaveFailed),
     );
   }
 
@@ -167,5 +171,6 @@ final class CheckoutStagingState extends Equatable {
     lockedLegs,
     targetRoute,
     errorMessage,
+    hasSaveFailed,
   ];
 }
