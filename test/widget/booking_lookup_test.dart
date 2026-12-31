@@ -68,7 +68,17 @@ ResponseBody _jsonResponse(Map<String, Object?> body, {int statusCode = 200}) {
   );
 }
 
-final class _FakeBookingPort implements BookingPort {
+final class _SlowLookupBookingPort extends _FakeBookingPort {
+  final Completer<void> releaseLookup = Completer<void>();
+
+  @override
+  Future<Result<Booking>> lookupBooking({required String code}) async {
+    await releaseLookup.future;
+    return super.lookupBooking(code: code);
+  }
+}
+
+base class _FakeBookingPort implements BookingPort {
   int _sessionCounter = 0;
   final StreamController<Booking> _claimController = StreamController<Booking>.broadcast();
   final Map<String, Booking> _bookings = <String, Booking>{
@@ -288,13 +298,13 @@ void main() {
       final depositResult = await bffAdapter.lookupBooking(code: 'BK-7F4K-9M2P');
       expect(depositResult, isA<Ok<Booking>>());
       final vip = (depositResult as Ok<Booking>).value;
-      expect(vip.remainingBalanceMinor, 1500000);
+      expect(vip.remainingBalanceMinor, const Money(1500000));
       expect(vip.hasBalanceDue, isTrue);
 
       final guestListResult = await bffAdapter.lookupBooking(code: 'BK-9D2V-4H7T');
       expect(guestListResult, isA<Ok<Booking>>());
       final gl = (guestListResult as Ok<Booking>).value;
-      expect(gl.remainingBalanceMinor, 0);
+      expect(gl.remainingBalanceMinor, Money.zero);
       expect(gl.isReadyForFreeCheckIn, isTrue);
 
       final checkInResult = await bffAdapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
@@ -555,7 +565,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(selectedBooking?.bookingCode, 'BK-7F4K-9M2P');
-      expect(selectedBooking?.remainingBalanceMinor, 1500000);
+      expect(selectedBooking?.remainingBalanceMinor, const Money(1500000));
 
       await port.dispose();
     });
@@ -726,6 +736,30 @@ void main() {
 
       await bloc.close();
       await port.dispose();
+    });
+
+    test('keeps the found booking when QR rotation fires during a slow lookup', () async {
+      final port = _SlowLookupBookingPort();
+      final bloc = BookingLookupBloc(
+        bookingPort: port,
+        terminalId: 'POS-TERM-01',
+        refreshInterval: const Duration(milliseconds: 20),
+      )..add(const BookingLookupSessionStarted());
+      addTearDown(() async {
+        await bloc.close();
+        await port.dispose();
+      });
+      await bloc.stream.firstWhere((s) => s.session != null && !s.isCreatingSession);
+
+      bloc.add(const BookingLookupCodeSubmitted('BK-9D2V-4H7T'));
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(bloc.state.phase, BookingLookupPhase.loading);
+
+      port.releaseLookup.complete();
+      await bloc.stream.firstWhere((s) => s.phase == BookingLookupPhase.found);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(bloc.state.phase, BookingLookupPhase.found);
+      expect(bloc.state.booking?.bookingCode, 'BK-9D2V-4H7T');
     });
 
     test('refreshes QR session promptly while previous BFF SSE stream is open and idle', () async {

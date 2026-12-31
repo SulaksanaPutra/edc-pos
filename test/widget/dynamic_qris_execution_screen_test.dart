@@ -39,6 +39,10 @@ void main() {
     testWidgets(
       'renders active QRIS canvas, 00:00 expiry mask, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
       (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+          disableAnimations: true,
+        );
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
         tester.view.physicalSize = viewport;
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
@@ -129,7 +133,7 @@ void main() {
         expect(find.byKey(const ValueKey<String>('qris-expired-mask')), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('qris-expired-banner')), findsOneWidget);
         expect(find.byKey(const ValueKey<String>('qris-gateway-error-banner')), findsNothing);
-        expect(find.text('Generate a new QR code to let the customer pay.'), findsOneWidget);
+        expect(find.text('Generate a new QR code.'), findsOneWidget);
         expect(find.text('Generate New QRIS'), findsOneWidget);
         expect(find.textContaining('Intent:'), findsNothing);
         expect(find.textContaining('webhook'), findsNothing);

@@ -30,47 +30,52 @@ Widget _harness(Widget child) {
 
 void main() {
   group('PosModalSheet', () {
-    testWidgets('renders centered 480-600dp dialog at 1180x820 and dismisses on backdrop', (
-      tester,
-    ) async {
-      await _setViewport(tester, _tabletSize);
-      await tester.pumpWidget(
-        _harness(
-          Builder(
-            builder: (context) => Center(
-              child: ElevatedButton(
-                onPressed: () => PosModalSheet.show<void>(
-                  context: context,
-                  title: 'Terminal Health',
-                  child: const Text('All checks green'),
+    testWidgets(
+      'renders centered 480-600dp dialog at 1180x820 and closes only from the close button',
+      (tester) async {
+        await _setViewport(tester, _tabletSize);
+        await tester.pumpWidget(
+          _harness(
+            Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () => PosModalSheet.show<void>(
+                    context: context,
+                    title: 'Terminal Health',
+                    child: const Text('All checks green'),
+                  ),
+                  child: const Text('Open Modal'),
                 ),
-                child: const Text('Open Modal'),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Open Modal'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Modal'));
+        await tester.pumpAndSettle();
 
-      final material = tester.widget<Material>(
-        find.descendant(of: find.byType(PosModalSheet), matching: find.byType(Material)).first,
-      );
-      expect(material.color, PosColors.surfaceContainer);
-      expect(material.surfaceTintColor, Colors.transparent);
-      expect(material.elevation, 0);
+        final material = tester.widget<Material>(
+          find.descendant(of: find.byType(PosModalSheet), matching: find.byType(Material)).first,
+        );
+        expect(material.color, PosColors.surfaceContainer);
+        expect(material.surfaceTintColor, Colors.transparent);
+        expect(material.elevation, 0);
 
-      final dialogSize = tester.getSize(
-        find.descendant(of: find.byType(PosModalSheet), matching: find.byType(Material)).first,
-      );
-      expect(dialogSize.width, inInclusiveRange(480, 600));
-      expect(find.text('All checks green'), findsOneWidget);
+        final dialogSize = tester.getSize(
+          find.descendant(of: find.byType(PosModalSheet), matching: find.byType(Material)).first,
+        );
+        expect(dialogSize.width, inInclusiveRange(480, 600));
+        expect(find.text('All checks green'), findsOneWidget);
 
-      await tester.tapAt(const Offset(20, 20));
-      await tester.pumpAndSettle();
-      expect(find.text('All checks green'), findsNothing);
-    });
+        await tester.tapAt(const Offset(20, 20));
+        await tester.pumpAndSettle();
+        expect(find.text('All checks green'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+        expect(find.text('All checks green'), findsNothing);
+      },
+    );
 
     testWidgets('enforces PopScope and blocks backdrop dismissal when isBlocking is true', (
       tester,

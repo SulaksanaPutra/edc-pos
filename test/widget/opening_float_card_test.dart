@@ -38,7 +38,12 @@ void main() {
   }
 
   TextField findFloatField(WidgetTester tester) {
-    return tester.widget<TextField>(find.byKey(const ValueKey<String>('custom-float-input')));
+    return tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('custom-float-input')),
+        matching: find.byType(TextField),
+      ),
+    );
   }
 
   testWidgets('disables soft keyboard, cursor, and selection handles on float input', (

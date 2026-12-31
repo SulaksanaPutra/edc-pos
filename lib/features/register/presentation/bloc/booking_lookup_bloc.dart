@@ -34,6 +34,13 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
     BookingLookupSessionStarted event,
     Emitter<BookingLookupState> emit,
   ) async {
+    if (state.booking != null) {
+      return;
+    }
+    if (state.phase == BookingLookupPhase.loading) {
+      _startRefreshTimer(refreshInterval);
+      return;
+    }
     await _startSession(emit);
   }
 
@@ -47,11 +54,8 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
   Future<void> _startSession(Emitter<BookingLookupState> emit) async {
     _refreshTimer?.cancel();
     _refreshTimer = null;
-    await _sessionSubscription?.cancel();
+    unawaited(_sessionSubscription?.cancel());
     _sessionSubscription = null;
-    if (isClosed) {
-      return;
-    }
 
     emit(
       state.copyWith(
@@ -97,6 +101,11 @@ class BookingLookupBloc extends Bloc<BookingLookupEvent, BookingLookupState> {
         delay = ttl;
       }
     }
+    _startRefreshTimer(delay);
+  }
+
+  void _startRefreshTimer(Duration delay) {
+    _refreshTimer?.cancel();
     _refreshTimer = Timer(delay, () {
       if (isClosed || state.booking != null) {
         return;

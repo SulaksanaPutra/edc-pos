@@ -29,7 +29,10 @@ void main() {
                 activeTab: selectedTab,
                 onSelectTab: (tab) => selectedTab = tab,
                 onBackToRegister: () => wentBack = true,
-                tabContent: const Text('Active Exception Queue'),
+                tabContent: const Align(
+                  alignment: Alignment.topLeft,
+                  child: Text('Active Exception Queue'),
+                ),
               ),
             ),
           ),

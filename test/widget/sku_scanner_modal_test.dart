@@ -156,6 +156,10 @@ void main() {
     testWidgets(
       'supports continuous multi-SKU scan, unknown SKU banner, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
       (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+          disableAnimations: true,
+        );
+        addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
         tester.view.physicalSize = viewport;
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);

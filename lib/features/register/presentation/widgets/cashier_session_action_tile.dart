@@ -18,7 +18,6 @@ class _SessionActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return PosPressable(
       onTap: onTap,
-      borderRadius: Radii.controlRadius,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(

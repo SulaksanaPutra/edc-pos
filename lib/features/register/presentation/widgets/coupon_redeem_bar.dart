@@ -76,9 +76,8 @@ class CouponRedeemBar extends StatelessWidget {
       key: const ValueKey<String>('cart-coupon-open-modal-btn'),
       semanticLabel: 'Apply coupon',
       onTap: onOpenModal,
-      borderRadius: Radii.controlRadius,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Spacing.xxs),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: <Widget>[
             Text(

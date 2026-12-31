@@ -85,7 +85,6 @@ class BarcodeAndQrScannerModal extends StatefulWidget {
     return PosModalSheet.present<ScannerResult>(
       context: context,
       isBlocking: isBlocking,
-      closeSemanticLabel: 'Close',
       builder: (sheetContext) => BarcodeAndQrScannerModal(
         mode: mode,
         operators: operators,

@@ -66,11 +66,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MediaQuery(
-        data: MediaQueryData(disableAnimations: true),
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
         child: MaterialApp(
           theme: PosTheme.light,
-          home: Scaffold(
+          home: const Scaffold(
             body: Center(
               child: PosAnimatedIcon(
                 LucideIcons.loaderCircle,
@@ -96,7 +96,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
-        home: Scaffold(
+        home: const Scaffold(
           body: Column(
             children: <Widget>[
               PosIconBadge(icon: LucideIcons.circleCheck, animate: true),
@@ -119,7 +119,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: PosTheme.light,
-        home: Scaffold(
+        home: const Scaffold(
           body: Center(
             child: PosAnimatedIcon(
               LucideIcons.shoppingCart,

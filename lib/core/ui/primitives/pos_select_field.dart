@@ -215,11 +215,14 @@ class _PosSelectFieldState<T> extends State<PosSelectField<T>> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(
-          labelText,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            labelText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: PosTypography.labelSm.copyWith(color: PosColors.onSurfaceVariant),
+          ),
         ),
         const SizedBox(height: Spacing.xs),
         trigger,

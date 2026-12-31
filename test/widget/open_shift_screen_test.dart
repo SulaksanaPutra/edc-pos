@@ -181,6 +181,10 @@ void main() {
   });
 
   testWidgets('renders clock skew banner when drift exceeds 2.0s', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await pumpScreen(tester, viewport: const Size(1180, 820), driftMs: 3200);
     expect(find.byKey(const ValueKey<String>('clock-skew-banner')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('resync-clock-btn')), findsOneWidget);

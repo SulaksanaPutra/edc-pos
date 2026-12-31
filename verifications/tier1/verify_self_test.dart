@@ -2,6 +2,30 @@ import 'dart:io';
 
 import 'lib/gate_utils.dart';
 
+const String _runnerChecklist = '''
+aspect: demo
+path_triggers:
+  - "lib/**"
+criteria:
+  - id: DEMO-01
+    tier: 1
+    verifier: verifications/scan.dart
+  - id: DEMO-02
+    tier: 1
+    verifier: "cmd:git --version"
+''';
+
+const String _runnerScan = '''
+import 'dart:io';
+
+void main(List<String> args) {
+  final root = args.single.substring('--root='.length);
+  stdout.writeln('scan stdout detail');
+  stderr.writeln('scan stderr noise');
+  exit(File('\$root/lib/a.dart').readAsStringSync().contains('BAD') ? 1 : 0);
+}
+''';
+
 Future<void> main() async {
   final repoRoot = normalizePath(Directory.current.path);
   final tmp = Directory('$repoRoot/.tmp_self_test');
@@ -42,7 +66,132 @@ Future<void> main() async {
     }
   }
 
+  Future<void> runGateCase({
+    required String name,
+    required List<String> args,
+    required int expectedExitCode,
+    String checklist = _runnerChecklist,
+    Map<String, String> committed = const <String, String>{},
+    Map<String, String> uncommitted = const <String, String>{},
+    String expectedOutput = '',
+  }) async {
+    final caseDir = Directory('${tmp.path}/case_${passed + failed}')..createSync(recursive: true);
+    void write(Map<String, String> files) {
+      for (final entry in files.entries) {
+        final file = File('${caseDir.path}/${entry.key}');
+        file.parent.createSync(recursive: true);
+        file.writeAsStringSync(entry.value);
+      }
+    }
+
+    void git(List<String> gitArgs) {
+      final res = Process.runSync('git', [
+        '-c',
+        'user.name=self-test',
+        '-c',
+        'user.email=self-test@localhost',
+        '-c',
+        'commit.gpgsign=false',
+        '-c',
+        'core.hooksPath=/dev/null',
+        ...gitArgs,
+      ], workingDirectory: caseDir.path);
+      if (res.exitCode != 0) throw StateError('git ${gitArgs.join(' ')}: ${res.stderr}');
+    }
+
+    write({
+      '.gitignore': 'build/\n',
+      'README.md': 'demo\n',
+      'lib/a.dart': 'final a = 1;\n',
+      'verifications/checklists/demo.yaml': checklist,
+      'verifications/scan.dart': _runnerScan,
+    });
+    git(['init', '-q', '-b', 'main']);
+    git(['add', '-A']);
+    git(['commit', '-q', '-m', 'base']);
+    git(['checkout', '-q', '-b', 'work']);
+    if (committed.isNotEmpty) {
+      write(committed);
+      git(['add', '-A']);
+      git(['commit', '-q', '-m', 'work']);
+    }
+    write(uncommitted);
+
+    final res = await Process.run(Platform.resolvedExecutable, [
+      'run',
+      '$repoRoot/verifications/tier1/run_tier1_local.dart',
+      '--root=${caseDir.path}',
+      ...args,
+    ], workingDirectory: repoRoot);
+    final output = '${res.stdout}${res.stderr}';
+    if (res.exitCode == expectedExitCode && output.contains(expectedOutput)) {
+      passed++;
+      stdout.writeln('  [OK] $name');
+    } else {
+      failed++;
+      stderr.writeln('  [MISMATCH] $name (expected $expectedExitCode, got exit=${res.exitCode})');
+      stderr.writeln(output);
+    }
+  }
+
   try {
+    await runGateCase(
+      name: 'RUNNER passes clean code',
+      args: ['--strict'],
+      expectedExitCode: 0,
+      expectedOutput: 'GATE PASSED: all 2 checks',
+    );
+    await runGateCase(
+      name: 'RUNNER catches a committed fault when only README is dirty',
+      args: ['--aspect=changed'],
+      committed: {'lib/a.dart': "final a = 'BAD';\n"},
+      uncommitted: {'README.md': 'edited\n'},
+      expectedExitCode: 1,
+    );
+    await runGateCase(
+      name: 'RUNNER runs every check when no checklist covers the change',
+      args: ['--aspect=changed'],
+      uncommitted: {'README.md': 'edited\n'},
+      expectedExitCode: 0,
+      expectedOutput: 'GATE PASSED: all 2 checks',
+    );
+    await runGateCase(
+      name: 'RUNNER rejects a rule demoted out of tier 1',
+      args: ['--strict'],
+      checklist: _runnerChecklist.replaceFirst('tier: 1', 'tier: 2'),
+      expectedExitCode: 2,
+      expectedOutput: 'must stay at tier 1',
+    );
+    await runGateCase(
+      name: 'RUNNER rejects a rule without a verifier',
+      args: ['--strict'],
+      checklist: _runnerChecklist.replaceFirst('verifier:', 'verifer:'),
+      expectedExitCode: 2,
+    );
+    await runGateCase(
+      name: 'RUNNER rejects an unknown argument',
+      args: ['--strcit'],
+      expectedExitCode: 2,
+    );
+    await runGateCase(
+      name: 'RUNNER rejects a missing base branch',
+      args: ['--aspect=changed', '--base=no-such-branch'],
+      expectedExitCode: 2,
+    );
+    await runGateCase(
+      name: 'RUNNER reports --static-only as partial',
+      args: ['--static-only'],
+      expectedExitCode: 3,
+      expectedOutput: 'NOT RUN: DEMO-02',
+    );
+    await runGateCase(
+      name: 'RUNNER prints stdout and stderr of a failed check',
+      args: ['--strict'],
+      uncommitted: {'lib/a.dart': "final a = 'BAD';\n"},
+      expectedExitCode: 1,
+      expectedOutput: 'scan stdout detail',
+    );
+
     await runCase(
       name: 'TOK-01 rejects hardcoded Color(0xFF0071E3) in feature screen',
       verifier: 'verifications/tier1/tokens/verify_no_hardcoded_colors.dart',
@@ -947,7 +1096,7 @@ class CartState {
       files: {
         'AGENTS.md': 'Rule ARCH-99 at verifications/tier1/arch/missing.dart',
         'verifications/checklists/arch.yaml':
-            'aspect: arch\ncriteria:\n'
+            'aspect: arch\npath_triggers:\n  - "lib/**"\ncriteria:\n'
             '  - id: ARCH-01\n'
             '    tier: 1\n'
             '    verifier: verifications/tier1/arch/missing.dart\n',
@@ -961,7 +1110,7 @@ class CartState {
         'AGENTS.md': 'Rule ARCH-01 at verifications/tier1/arch/gate.dart',
         'verifications/tier1/arch/gate.dart': 'void main() {}',
         'verifications/checklists/arch.yaml':
-            'aspect: arch\ncriteria:\n'
+            'aspect: arch\npath_triggers:\n  - "lib/**"\ncriteria:\n'
             '  - id: ARCH-01\n'
             '    tier: 1\n'
             '    verifier: verifications/tier1/arch/gate.dart\n',

@@ -16,7 +16,7 @@ set -euo pipefail
 #   ./run.sh e2e                # Full E2E test (fast, no pauses)
 #   ./run.sh test               # flutter analyze + flutter test
 #   ./run.sh tier1              # Tier 1 changed-files gate
-#   ./run.sh tier1-strict       # Tier 1 full strict gate (mirrors CI)
+#   ./run.sh tier1-strict       # Tier 1 full strict gate (run before a PR)
 #   ./run.sh self-test          # Tier 1 self-test (synthetic violations)
 #   ./run.sh golden             # Tier 2 visual golden audit
 #   ./run.sh build-apk          # Build release APK + chaos-strip audit

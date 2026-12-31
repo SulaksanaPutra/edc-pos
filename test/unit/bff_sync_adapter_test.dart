@@ -60,8 +60,8 @@ List<Map<String, Object?>> _sampleOperators() {
       'id': '11111111-1111-1111-1111-111111111111',
       'displayName': 'Budi Santoso',
       'shortName': 'Budi',
-      'role': 'cashier',
-      'pinHash': 'sha256:cashier_demo',
+      'role': 'staff',
+      'pinHash': 'sha256:staff_demo',
       'isActive': true,
     },
   ];
@@ -137,7 +137,7 @@ void main() {
       final items = await wal.getActiveCatalogItems();
       expect(config?.storeName, 'Kopi Nusantara');
       expect(ops.length, 1);
-      expect(items.single.unitPriceMinor, 35000);
+      expect(items.single.unitPriceMinor, const Money(35000));
     });
 
     test(
@@ -195,7 +195,7 @@ void main() {
         expect(repopulated.wasHardRepopulate, isTrue);
         expect(await wal.getActiveShift(), isNull);
         final items = await wal.getActiveCatalogItems();
-        expect(items.single.unitPriceMinor, 42000);
+        expect(items.single.unitPriceMinor, const Money(42000));
       },
     );
 
@@ -253,7 +253,7 @@ void main() {
       final syncResult = await dataChangedCompleter.future.timeout(const Duration(seconds: 2));
       expect(syncResult.succeeded, isTrue);
       final items = await wal.getActiveCatalogItems();
-      expect(items.single.unitPriceMinor, 48000);
+      expect(items.single.unitPriceMinor, const Money(48000));
     });
 
     test('realtime sync falls back to auto-polling when SSE endpoint returns 404', () async {
@@ -296,7 +296,7 @@ void main() {
 
       expect(adapter.currentRealtimeStatus.transport, RealtimeSyncTransport.polling);
       final items = await wal.getActiveCatalogItems();
-      expect(items.single.unitPriceMinor, 51000);
+      expect(items.single.unitPriceMinor, const Money(51000));
     });
 
     test(

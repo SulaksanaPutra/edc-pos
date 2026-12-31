@@ -161,6 +161,10 @@ void main() {
     }
     await tester.tap(find.byKey(const ValueKey<String>('supervisor-authorize-btn')));
     await tester.pumpAndSettle();
+    for (var i = 0; i < 10 && find.byType(OpenShiftScreen).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
 
     expect(find.byType(OpenShiftScreen), findsOneWidget);
   });

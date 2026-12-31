@@ -30,7 +30,7 @@ void main() {
   final dartBin = _resolveDartExecutable();
 
   group('ADR-0005 deterministic doc generators', () {
-    test('ERD generator extracts 12 Drift tables with zero-byte repeat diff', () {
+    test('ERD generator extracts 13 Drift tables with zero-byte repeat diff', () {
       final tmp = Directory.systemTemp.createTempSync('erd_test_');
       addTearDown(() => tmp.deleteSync(recursive: true));
       final snap = '${tmp.path}/drift_schema_v1.json';
@@ -60,7 +60,7 @@ void main() {
 
       final decoded = jsonDecode(snap1) as Map<String, dynamic>;
       final tables = decoded['tables'] as List<dynamic>;
-      expect(tables.length, 12);
+      expect(tables.length, 13);
       final names = tables.map((t) => (t as Map<String, dynamic>)['name'] as String).toList();
       expect(names, List<String>.of(names)..sort());
       expect(erd1, contains('erDiagram'));

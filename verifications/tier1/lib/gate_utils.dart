@@ -403,6 +403,8 @@ Never finishGate(String ruleLabel, List<GateViolation> violations) {
   exit(1);
 }
 
+const Map<String, int> lowerTierRuleIds = <String, int>{'UI-01': 2, 'UI-02': 2, 'UI-06': 3};
+
 class ChecklistCriterion {
   ChecklistCriterion({required this.id, required this.tier, required this.verifier});
 
@@ -430,7 +432,14 @@ ChecklistSpec parseChecklistYaml(String content) {
   String? curVerifier;
 
   void flushCriterion() {
-    if (curId != null && curTier != null && curVerifier != null) {
+    if (curId != null) {
+      if (curTier == null || (curVerifier ?? '').isEmpty) {
+        throw FormatException('Rule $curId needs a numeric tier and a verifier.');
+      }
+      final expectedTier = lowerTierRuleIds[curId] ?? 1;
+      if (curTier != expectedTier) {
+        throw FormatException('Rule $curId must stay at tier $expectedTier, found $curTier.');
+      }
       criteria.add(ChecklistCriterion(id: curId!, tier: curTier!, verifier: curVerifier!));
     }
     curId = null;
@@ -475,13 +484,16 @@ ChecklistSpec parseChecklistYaml(String content) {
         flushCriterion();
         curId = unquote(trimmed.substring('- id:'.length));
       } else if (trimmed.startsWith('tier:')) {
-        curTier = int.tryParse(unquote(trimmed.substring('tier:'.length))) ?? 1;
+        curTier = int.tryParse(unquote(trimmed.substring('tier:'.length)));
       } else if (trimmed.startsWith('verifier:')) {
         curVerifier = unquote(trimmed.substring('verifier:'.length));
       }
     }
   }
   flushCriterion();
+  if (aspect.isEmpty || triggers.isEmpty || criteria.isEmpty) {
+    throw const FormatException('Checklist needs an aspect, path_triggers, and criteria.');
+  }
 
   return ChecklistSpec(aspect: aspect, pathTriggers: triggers, criteria: criteria);
 }

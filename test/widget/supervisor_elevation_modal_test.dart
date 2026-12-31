@@ -121,6 +121,10 @@ void main() {
     required SupervisorElevationBloc bloc,
     VoidCallback? onAuthorized,
   }) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     tester.view.physicalSize = viewport;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -186,7 +190,10 @@ void main() {
       expect(find.byType(PosPinDots), findsNothing);
 
       final field = tester.widget<TextField>(
-        find.byKey(const ValueKey<String>('supervisor-refund-input')),
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('supervisor-refund-input')),
+          matching: find.byType(TextField),
+        ),
       );
       expect(field.readOnly, isTrue);
       expect(field.keyboardType, TextInputType.none);
@@ -238,8 +245,12 @@ void main() {
           onAuthorized: () => authorizedCount++,
         );
 
-        TextField refundField() =>
-            tester.widget<TextField>(find.byKey(const ValueKey<String>('supervisor-refund-input')));
+        TextField refundField() => tester.widget<TextField>(
+          find.descendant(
+            of: find.byKey(const ValueKey<String>('supervisor-refund-input')),
+            matching: find.byType(TextField),
+          ),
+        );
 
         expect(refundField().controller?.text, '100.000');
 

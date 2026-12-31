@@ -201,10 +201,14 @@ void main() {
       }
 
       await tester.tap(find.byKey(const ValueKey<String>('lock-mode-owner')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey<String>('terminal-unlock-submit')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey<String>('lock-back-button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey<String>('terminal-unlock-submit')), findsNothing);
       expect(find.byKey(const ValueKey<String>('terminal-lock-icon')), findsOneWidget);

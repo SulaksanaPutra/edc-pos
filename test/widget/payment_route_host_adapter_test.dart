@@ -16,6 +16,7 @@ import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/payment_route_host.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
@@ -414,6 +415,8 @@ void main() {
       await tester.pumpWidget(MaterialApp.router(theme: PosTheme.light, routerConfig: h.router));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(Motion.surfaceEnter);
+      await tester.pump(Motion.surfaceEnter);
 
       expect(find.byKey(const ValueKey<String>('edc-fault-banner')), findsNothing);
       expect(find.text('Waiting for Card'), findsNothing);

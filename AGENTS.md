@@ -8,13 +8,13 @@ command, and rule ID below is verified by `ARCH-08`
 ## Mandatory Verification Commands
 
 ```bash
-# 1. Fast inner loop (routes only changed files via verifications/checklists/*.yaml)
+# 1. Inner loop (checks for files changed since main; files no checklist covers run everything)
 dart run verifications/tier1/run_tier1_local.dart --aspect=changed
 
 # 2. Targeted aspect run: architecture | coding-style | design-tokens | financial-invariants | db-hal | security | ui-ux
 dart run verifications/tier1/run_tier1_local.dart --aspect=design-tokens
 
-# 3. Full pre-PR Tier 1 deterministic gate (mirrors CI; zero warnings allowed)
+# 3. Full pre-PR Tier 1 deterministic gate (run by hand; zero warnings allowed)
 dart run verifications/tier1/run_tier1_local.dart --strict
 
 # 4. Self-test proving every deterministic gate catches synthetic violations
@@ -27,6 +27,13 @@ dart run verifications/tier2/golden_audit_runner.dart
 flutter build apk --release -t lib/main_production.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
 dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/outputs/flutter-apk/app-release.apk
 ```
+
+Tier 1 exit codes: `0` pass, `1` a check failed, `2` bad arguments or checklists
+(including zero checks selected), `3` partial `--static-only` run. Do not report
+a pass without exit code `0`. Do not treat exit code `3` as a pass. Raw output of
+every check is in `build/tier1/tier1_raw.log`. Do not lower a rule's tier to skip
+it; `lowerTierRuleIds` in `verifications/tier1/lib/gate_utils.dart` lists the only
+rules outside Tier 1.
 
 ## Non-Negotiable Architecture & Product Invariants
 
@@ -260,6 +267,10 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   enforce it.
 - **ARCH-16** (`verifications/tier1/arch/verify_tenant_id_required.dart`): Bans
   any default tenant fallback for `TENANT_ID` in `lib/**` and `tools/run.sh`.
+- **ARCH-17** (`flutter test test/unit`): Do not merge with any failing unit
+  test. The whole directory runs, not a hand-picked list.
+- **ARCH-18** (`flutter test test/widget`): Do not merge with any failing widget
+  test. The whole directory runs, not a hand-picked list.
 - **FIN-11**
   (`verifications/tier1/financial/verify_strict_payload_parsing.dart`): Bans
   turning negative `*Minor` amounts into `0` and dropping malformed entries with
