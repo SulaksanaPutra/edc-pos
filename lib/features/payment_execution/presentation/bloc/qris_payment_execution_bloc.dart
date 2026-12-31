@@ -79,7 +79,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
     QrisPaymentExecutionAuthorizationStarted event,
     Emitter<QrisPaymentExecutionState> emit,
   ) async {
-    if (isClosed || state.isSettled) return;
+    if (isClosed || state.isSettled || state.isAuthorizing) return;
     _timers.stop();
     if (await _isPreviousCodePaid(emit)) return;
     if (isClosed) return;

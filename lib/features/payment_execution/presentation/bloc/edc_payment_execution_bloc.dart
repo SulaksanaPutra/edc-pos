@@ -62,11 +62,32 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
   StreamSubscription<EdcFrame>? _saleSubscription;
   Timer? _cancelTimer;
   bool _isSaleOpen = false;
+  bool _isStarting = false;
   bool _hasTerminalStarted = false;
   bool _isListening = false;
   bool _isClosing = false;
 
+  bool get _isSaleRunning =>
+      _isStarting ||
+      (_isSaleOpen &&
+          state.terminalErrorMessage == null &&
+          state.phase != EdcCardPhase.cardRemovedEarly &&
+          state.phase != EdcCardPhase.multiCardCollision);
+
   Future<void> _onSaleStarted(
+    EdcPaymentExecutionSaleStarted event,
+    Emitter<EdcPaymentExecutionState> emit,
+  ) async {
+    if (_isSaleRunning) return;
+    _isStarting = true;
+    try {
+      await _startSale(event, emit);
+    } finally {
+      _isStarting = false;
+    }
+  }
+
+  Future<void> _startSale(
     EdcPaymentExecutionSaleStarted event,
     Emitter<EdcPaymentExecutionState> emit,
   ) async {
@@ -82,9 +103,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
 
     await _saleSubscription?.cancel();
     _saleSubscription = null;
-    if (isClosed) {
-      return;
-    }
+    if (isClosed) return;
 
     final reuseKey = event.reuseIdempotencyKey;
     final key = (reuseKey != null && reuseKey.trim().isNotEmpty) ? reuseKey.trim() : _uuid.v7();
@@ -113,9 +132,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
         }
       } on Object catch (error, stackTrace) {
         addError(error, stackTrace);
-        if (isClosed) {
-          return;
-        }
+        if (isClosed) return;
         emit(state.copyWith(isSaveFailed: true));
         return;
       }
@@ -158,9 +175,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     EdcPaymentExecutionFrameReceived event,
     Emitter<EdcPaymentExecutionState> emit,
   ) async {
-    if (isClosed) {
-      return;
-    }
+    if (isClosed) return;
     final frame = event.frame;
     _hasTerminalStarted |= frame.phase != EdcTerminalPhase.disconnected;
     if (state.isCancelPending) {
@@ -239,9 +254,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     EdcPaymentExecutionStreamErrorReceived event,
     Emitter<EdcPaymentExecutionState> emit,
   ) {
-    if (isClosed) {
-      return;
-    }
+    if (isClosed) return;
     if (state.isCancelPending) {
       _emitUnconfirmed(emit);
       return;
@@ -273,9 +286,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
       await _edcDriver.cancelActiveSale();
     } on Object catch (error, stackTrace) {
       addError(error, stackTrace);
-      if (isClosed) {
-        return;
-      }
+      if (isClosed) return;
       _emitUnconfirmed(emit);
       return;
     }

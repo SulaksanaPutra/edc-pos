@@ -181,6 +181,19 @@ void main() {
       expect(wal.saved, hasLength(1));
     });
 
+    test('a second start while the terminal is busy is ignored', () async {
+      bloc
+        ..add(const EdcPaymentExecutionSaleStarted())
+        ..add(const EdcPaymentExecutionSaleStarted());
+      await pumpEventQueue();
+      edc.send(EdcTerminalPhase.waitingForCard);
+      await pumpEventQueue();
+      bloc.add(const EdcPaymentExecutionSaleStarted());
+      await pumpEventQueue();
+      expect(edc.startCount, 1);
+      expect(wal.saved, hasLength(1));
+    });
+
     test('a retry after a decline keeps the same saved payment', () async {
       await startWaiting();
       edc.send(EdcTerminalPhase.declined);
