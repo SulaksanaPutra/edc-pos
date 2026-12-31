@@ -1254,6 +1254,18 @@ globalThis.tailwind.config = {
       updateStatusClock();
       setInterval(updateStatusClock, 30000);
 
+      function readQrisFields(text) {
+        const fields = new Map();
+        let idx = 0;
+        while (idx + 4 <= text.length) {
+          const len = Number(text.slice(idx + 2, idx + 4));
+          if (!Number.isInteger(len) || idx + 4 + len > text.length) break;
+          fields.set(text.slice(idx, idx + 2), text.slice(idx + 4, idx + 4 + len));
+          idx += 4 + len;
+        }
+        return fields;
+      }
+
       /**
        * Parses EMVCo QRIS TLV tags:
        * - Tag 01: Point of Initiation Method ('11' = Static, '12' = Dynamic)
@@ -1271,45 +1283,23 @@ globalThis.tailwind.config = {
         };
         if (!payload || typeof payload !== 'string') return result;
 
-        let idx = 0;
-        let hasAmountTag = false;
-        try {
-          while (idx + 4 <= payload.length) {
-            const tag = payload.slice(idx, idx + 2);
-            const len = parseInt(payload.slice(idx + 2, idx + 4), 10);
-            if (Number.isNaN(len) || len < 0 || idx + 4 + len > payload.length) break;
-            const value = payload.slice(idx + 4, idx + 4 + len);
-            idx += 4 + len;
-
-            if (tag === '01') {
-              if (value === '11') {
-                result.type = 'Static QRIS';
-                result.isStatic = true;
-              } else if (value === '12') {
-                result.type = 'Dynamic QRIS';
-                result.isStatic = false;
-              }
-            } else if (tag === '54') {
-              const parsedAmount = simMoney.fromMajor(value);
-              if (!Number.isNaN(parsedAmount) && parsedAmount > 0) {
-                result.amount = parsedAmount;
-                hasAmountTag = true;
-              }
-            } else if (tag === '59' && value.trim()) {
-              result.merchant = value.trim();
-            } else if (tag === '60' && value.trim()) {
-              result.city = value.trim();
-            }
-          }
-        } catch (err) {
-          console.warn('QRIS TLV parse warning:', err);
+        const fields = readQrisFields(payload);
+        const method = fields.get('01');
+        if (method === '11') {
+          result.type = 'Static QRIS';
+          result.isStatic = true;
         }
+        const amount = simMoney.fromMajor(fields.get('54'));
+        const hasAmountTag = amount > 0;
+        if (hasAmountTag) result.amount = amount;
+        result.merchant = fields.get('59')?.trim() || result.merchant;
+        result.city = fields.get('60')?.trim() || result.city;
 
-        // Check if payload matches a live POS Mockoon intent (exact qrPayload or intentId token)
-        const idMatch = payload.match(/qris-[A-Za-z0-9]+/);
+        // Match the scanned code to a live POS payment (exact text or the ID inside tag 26)
+        const intentId = readQrisFields(fields.get('26') ?? '').get('02');
         const matchedIntent =
           Array.from(state.liveIntents.values()).find((i) => i.qrPayload === payload) ||
-          (idMatch ? state.liveIntents.get(idMatch[0]) : null);
+          (intentId ? state.liveIntents.get(intentId) : null);
 
         if (matchedIntent) {
           result.intentId = matchedIntent.gatewayIntentId;
@@ -1319,18 +1309,8 @@ globalThis.tailwind.config = {
             result.type = 'Dynamic QRIS';
             return result;
           }
-        } else if (idMatch) {
-          result.intentId = idMatch[0];
-        }
-
-        // Mockoon fallback: 54<amount>5802ID (when length prefix is omitted)
-        const mockoonAmt = payload.match(/530336054(\d+)5802ID/);
-        if (mockoonAmt && !hasAmountTag) {
-          const parsedAmt = parseInt(mockoonAmt[1], 10);
-          if (!Number.isNaN(parsedAmt) && parsedAmt > 0) {
-            result.amount = parsedAmt;
-            hasAmountTag = true;
-          }
+        } else if (intentId) {
+          result.intentId = intentId;
         }
 
         // If static QRIS without an embedded amount, allow user to edit amount on Confirm screen

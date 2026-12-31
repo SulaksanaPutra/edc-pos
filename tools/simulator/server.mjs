@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import './public/money.js';
+import { buildQrisPayload } from './qris.mjs';
 
 const { simMoney } = globalThis;
 
@@ -803,6 +804,25 @@ async function triggerMockoonIntent(intentId, nextState) {
   return { statusCode: resp.statusCode, body: json ?? text };
 }
 
+function addQrisPayload(method, pathname, reqJson, resJson) {
+  if (
+    method !== 'POST' ||
+    pathname !== '/v1/payments/authorize' ||
+    reqJson?.tenderType !== 'qris' ||
+    !resJson?.gatewayIntentId ||
+    !state.store
+  ) {
+    return false;
+  }
+  resJson.qrPayload = buildQrisPayload({
+    storeConfig: state.store.config,
+    intentId: resJson.gatewayIntentId,
+    orderId: reqJson.orderId || resJson.gatewayIntentId,
+    amountMinor: Number(reqJson.amountMinor || 0),
+  });
+  return true;
+}
+
 function capturePaymentIntent(method, pathname, reqJson, resJson) {
   if (!resJson || typeof resJson !== 'object') return;
 
@@ -1427,6 +1447,7 @@ async function handleProxy(req, res, url) {
     const resText = upstream.bodyBuffer.toString('utf8');
     const resJson = parseJsonSafe(resText);
 
+    const hasQrisPayload = addQrisPayload(method, url.pathname, reqJson, resJson);
     capturePaymentIntent(method, url.pathname, reqJson, resJson);
     pushLog({
       source: 'pos-bff',
@@ -1446,7 +1467,7 @@ async function handleProxy(req, res, url) {
     };
     delete responseHeaders['content-length'];
     res.writeHead(upstream.statusCode, responseHeaders);
-    res.end(upstream.bodyBuffer);
+    res.end(hasQrisPayload ? JSON.stringify(resJson) : upstream.bodyBuffer);
   } catch (err) {
     const body = {
       errorCode: 'MOCKOON_UNREACHABLE',

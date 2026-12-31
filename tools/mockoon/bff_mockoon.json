@@ -17,7 +17,7 @@
       "responses": [
         {
           "uuid": "375fb452-a6a5-470c-aa38-992682e48fd3",
-          "body": "{\n  \"terminalId\": \"Salon-001\",\n  \"storeName\": \"Lumina Salon & Spa\",\n  \"branchCode\": \"salon-001\",\n  \"registerLabel\": \"Front Desk 01\",\n  \"defaultFloatMinor\": 1000000,\n  \"inventoryTrackingEnabled\": false,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"IDR\",\n      \"symbol\": \"Rp\",\n      \"decimalDigits\": 0,\n      \"groupSeparator\": \".\",\n      \"decimalSeparator\": \",\"\n    },\n    \"tax\": {\n      \"label\": \"PPN\",\n      \"basisPoints\": 1100\n    },\n    \"cashRoundingStepMinor\": 50,\n    \"quickCashMinor\": [\n      50000,\n      100000,\n      200000\n    ],\n    \"customAmountPresetsMinor\": [\n      5000,\n      10000,\n      25000,\n      50000\n    ],\n    \"offlineMaxSingleTicketMinor\": 500000,\n    \"offlineMaxCumulativeExposureMinor\": 2000000\n  }\n}",
+          "body": "{\n  \"terminalId\": \"Salon-001\",\n  \"storeName\": \"Lumina Salon & Spa\",\n  \"branchCode\": \"salon-001\",\n  \"registerLabel\": \"Front Desk 01\",\n  \"defaultFloatMinor\": 1000000,\n  \"inventoryTrackingEnabled\": false,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"IDR\",\n      \"numericCode\": \"360\",\n      \"symbol\": \"Rp\",\n      \"decimalDigits\": 0,\n      \"groupSeparator\": \".\",\n      \"decimalSeparator\": \",\"\n    },\n    \"tax\": {\n      \"label\": \"PPN\",\n      \"basisPoints\": 1100\n    },\n    \"cashRoundingStepMinor\": 50,\n    \"quickCashMinor\": [\n      50000,\n      100000,\n      200000\n    ],\n    \"customAmountPresetsMinor\": [\n      5000,\n      10000,\n      25000,\n      50000\n    ],\n    \"offlineMaxSingleTicketMinor\": 500000,\n    \"offlineMaxCumulativeExposureMinor\": 2000000\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "TerminalConfig (lumina)",
@@ -49,7 +49,7 @@
         },
         {
           "uuid": "20000001-0000-4000-8000-000000000001",
-          "body": "{\n  \"terminalId\": \"Test-001\",\n  \"storeName\": \"Dummy Store\",\n  \"branchCode\": \"test-001\",\n  \"registerLabel\": \"Register 01\",\n  \"defaultFloatMinor\": 20000,\n  \"inventoryTrackingEnabled\": true,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"USD\",\n      \"symbol\": \"$\",\n      \"decimalDigits\": 2,\n      \"groupSeparator\": \",\",\n      \"decimalSeparator\": \".\"\n    },\n    \"tax\": {\n      \"label\": \"Sales tax\",\n      \"basisPoints\": 825\n    },\n    \"cashRoundingStepMinor\": 5,\n    \"quickCashMinor\": [\n      1000,\n      2000,\n      5000,\n      10000\n    ],\n    \"customAmountPresetsMinor\": [\n      100,\n      500,\n      1000,\n      2000\n    ],\n    \"offlineMaxSingleTicketMinor\": 5000,\n    \"offlineMaxCumulativeExposureMinor\": 20000\n  }\n}",
+          "body": "{\n  \"terminalId\": \"Test-001\",\n  \"storeName\": \"Dummy Store\",\n  \"branchCode\": \"test-001\",\n  \"registerLabel\": \"Register 01\",\n  \"defaultFloatMinor\": 20000,\n  \"inventoryTrackingEnabled\": true,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"USD\",\n      \"numericCode\": \"840\",\n      \"symbol\": \"$\",\n      \"decimalDigits\": 2,\n      \"groupSeparator\": \",\",\n      \"decimalSeparator\": \".\"\n    },\n    \"tax\": {\n      \"label\": \"Sales tax\",\n      \"basisPoints\": 825\n    },\n    \"cashRoundingStepMinor\": 5,\n    \"quickCashMinor\": [\n      1000,\n      2000,\n      5000,\n      10000\n    ],\n    \"customAmountPresetsMinor\": [\n      100,\n      500,\n      1000,\n      2000\n    ],\n    \"offlineMaxSingleTicketMinor\": 5000,\n    \"offlineMaxCumulativeExposureMinor\": 20000\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "TerminalConfig",
@@ -257,7 +257,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000014",
-          "body": "{{#with (concat 'qris-' (faker 'string.alphanumeric' 10)) as |intentId|}}{{setGlobalVar (concat 'state_' intentId) 'PENDING'}}{\n  \"gatewayIntentId\": \"{{intentId}}\",\n  \"state\": \"PENDING\",\n  \"serverEventSeq\": 1,\n  \"qrPayload\": \"00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210{{intentId}}0303UMI52045812530336054{{body 'amountMinor'}}5802ID5903POS6008Denpasar62180114{{body 'orderId'}}6304A1B2\",\n  \"vaNumber\": null,\n  \"vaBank\": null,\n  \"approvalCode\": null,\n  \"rrn\": null,\n  \"maskedPan\": null,\n  \"errorCode\": null,\n  \"errorMessage\": null\n}{{/with}}",
+          "body": "{{#with (concat 'qris-' (faker 'string.alphanumeric' 10)) as |intentId|}}{{setGlobalVar (concat 'state_' intentId) 'PENDING'}}{\n  \"gatewayIntentId\": \"{{intentId}}\",\n  \"state\": \"PENDING\",\n  \"serverEventSeq\": 1,\n  \"qrPayload\": null,\n  \"vaNumber\": null,\n  \"vaBank\": null,\n  \"approvalCode\": null,\n  \"rrn\": null,\n  \"maskedPan\": null,\n  \"errorCode\": null,\n  \"errorMessage\": null\n}{{/with}}",
           "latency": 0,
           "statusCode": 200,
           "label": "QRIS PENDING with Dynamic QR",
