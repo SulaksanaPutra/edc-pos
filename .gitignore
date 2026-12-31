@@ -47,3 +47,6 @@ ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
 macos/Pods/
 macos/Flutter/ephemeral/
+
+# Golden test failure diffs
+test/golden/failures/
