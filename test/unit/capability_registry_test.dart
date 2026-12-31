@@ -8,9 +8,11 @@ import 'package:pos/features/payment_execution/capabilities/cash_rail_capability
 import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/virtual_account_rail_capability.dart';
+import 'package:pos/features/register/capabilities/product_card_capability.dart';
 import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
 import 'package:pos/tenants/default/default_module.dart';
 import 'package:pos/tenants/default/default_profile.dart';
+import 'package:pos/tenants/lumina/features/register/capabilities/lumina_product_card_capability.dart';
 import 'package:pos/tenants/lumina/lumina_module.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
@@ -133,6 +135,7 @@ void main() {
     expect(caps.cartHeaderActions.map((c) => c.id).toList(), <String>['held_orders']);
     expect(caps.cartAddons.map((c) => c.id).toList(), <String>['coupon_redeem']);
     expect(caps.cartFooterActions.map((c) => c.id).toList(), <String>['held_orders']);
+    expect(caps.catalogCard?.id, 'product_card');
     expect(caps.allowSplitPayment, isTrue);
   });
 
@@ -150,9 +153,24 @@ void main() {
       expect(caps.cartHeaderActions, isEmpty);
       expect(caps.cartAddons.map((c) => c.id).toList(), <String>['coupon_redeem']);
       expect(caps.cartFooterActions, isEmpty);
+      for (final mode in AccessMode.values) {
+        expect(caps.forAccessMode(mode).catalogCard?.id, 'lumina_product_card');
+      }
       expect(caps.allowSplitPayment, isFalse);
     },
   );
+
+  test('CapabilityRegistry rejects two enabled catalog cards', () {
+    final cards = CapabilityRegistry.fromCapabilities(const <PosCapability>[
+      ProductCardCapability(),
+      LuminaProductCardCapability(),
+    ]);
+    expect(
+      () => cards.resolveCatalogCard(const <String>['product_card', 'lumina_product_card']),
+      throwsA(isA<StateError>()),
+    );
+    expect(cards.resolveCatalogCard(const <String>[]), isNull);
+  });
 
   test('every registered tenant module resolves valid active capabilities', () {
     for (final module in TenantResolver.registeredModules) {

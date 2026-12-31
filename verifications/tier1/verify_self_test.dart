@@ -2370,6 +2370,171 @@ class CartState {
       expectPass: true,
     );
 
+    String mutated(String rel, String from, String to) {
+      final source = File(rel).readAsStringSync();
+      if (!source.contains(from)) {
+        throw StateError('Self-test fixture text not found in $rel: $from');
+      }
+      return source.replaceFirst(from, to);
+    }
+
+    String original(String rel) => File(rel).readAsStringSync();
+
+    const tokenGate = 'verifications/tier1/tokens/verify_token_resolver.dart';
+    const tokensPath = 'lib/core/theme/tokens.dart';
+    const palettePath = 'lib/core/theme/pos_palette.dart';
+    const demoProfile = 'lib/tenants/demo/demo_profile.dart';
+    const demoWidget = 'lib/tenants/demo/features/a/presentation/widgets/demo_a.dart';
+    final tokenFiles = <String, String>{
+      tokensPath: original(tokensPath),
+      palettePath: original(palettePath),
+    };
+    await runCase(
+      name: 'TOK-14 allows a tenant overriding existing tokens',
+      verifier: tokenGate,
+      files: {
+        ...tokenFiles,
+        'lib/main_a.dart':
+            'void main() { PosTokenResolver.activate(p.tokens); runApp(PosApp()); }\n',
+        demoProfile:
+            'abstract final class DemoProfile {\n'
+            '  static const PosTokenSet _tokens = PosTokenSet(\n'
+            '    palette: PosPalette(primary: Color(0xFF112233)), spacing: PosSpacingScale(lg: 18));\n'
+            '}\n',
+        demoWidget: 'class DemoA { double get gap => Spacing.lg; }\n',
+      },
+      expectPass: true,
+    );
+    for (final (label, files) in <(String, Map<String, String>)>[
+      (
+        'a token fixed as const',
+        {
+          tokensPath: mutated(
+            tokensPath,
+            'static double get lg => PosTokenResolver.active.spacing.lg;',
+            'static const double lg = 16;',
+          ),
+        },
+      ),
+      (
+        'a token getter with its own value',
+        {
+          tokensPath: mutated(
+            tokensPath,
+            'static double get card => PosTokenResolver.active.radii.card;',
+            'static double get card => 16;',
+          ),
+        },
+      ),
+      (
+        'a token no class reads',
+        {
+          palettePath: mutated(
+            palettePath,
+            '  final Color primary;',
+            '  final Color primary;\n  final Color accent;',
+          ),
+        },
+      ),
+      (
+        'an entrypoint without activation',
+        {'lib/main_a.dart': 'void main() => runApp(PosApp());\n'},
+      ),
+      (
+        'activation after PosApp',
+        {
+          'lib/main_a.dart':
+              'void main() { runApp(PosApp()); PosTokenResolver.activate(p.tokens); }\n',
+        },
+      ),
+      (
+        'activation outside entrypoints',
+        {'lib/features/a.dart': 'void f() => PosTokenResolver.activate(t);\n'},
+      ),
+      ('overrides outside a tenant profile', {'lib/features/a.dart': 'const p = PosPalette();\n'}),
+      (
+        'a stored token value',
+        {'lib/features/a.dart': 'class A { static final double gap = Spacing.lg; }\n'},
+      ),
+      (
+        'a tenant color that is not a token',
+        {demoProfile: 'class P {\n  static const Color accent = Color(0xFF112233);\n}\n'},
+      ),
+      (
+        'a tenant size that is not a token',
+        {demoWidget: 'class DemoA {\n  static const double cardGap = 18;\n}\n'},
+      ),
+      ('an untyped tenant token', {demoWidget: 'const slowFade = Duration(milliseconds: 900);\n'}),
+      ('a tenant token class', {demoWidget: 'abstract final class DemoTokens {}\n'}),
+      (
+        'a tenant theme extension',
+        {demoWidget: 'class DemoLook extends ThemeExtension<DemoLook> {}\n'},
+      ),
+    ]) {
+      await runCase(
+        name: 'TOK-14 rejects $label',
+        verifier: tokenGate,
+        files: {...tokenFiles, ...files},
+        expectPass: false,
+      );
+    }
+
+    const componentGate = 'verifications/tier1/arch/verify_tenant_component_interface.dart';
+    const defaultCapability = 'lib/features/a/capabilities/badge_capability.dart';
+    const defaultWidget = 'lib/features/a/presentation/widgets/badge_view.dart';
+    const demoCapability = 'lib/tenants/demo/features/a/capabilities/demo_badge_capability.dart';
+    const demoView = 'lib/tenants/demo/features/a/presentation/widgets/demo_badge_view.dart';
+    const componentFiles = <String, String>{
+      defaultCapability:
+          "import 'package:pos/features/a/presentation/widgets/badge_view.dart';\n"
+          'final class BadgeCapability implements BadgeSlot {\n'
+          '  Widget buildBadge(BuildContext c, String label) => BadgeView(label: label);\n}\n',
+      defaultWidget:
+          'class BadgeView extends StatelessWidget {\n'
+          '  const BadgeView({required this.label, super.key, this.count});\n'
+          '  final String label;\n  final int? count;\n}\n',
+      demoCapability:
+          "import 'package:pos/tenants/demo/features/a/presentation/widgets/demo_badge_view.dart';\n"
+          'final class DemoBadgeCapability implements BadgeSlot {\n'
+          '  Widget buildBadge(BuildContext c, String label) => DemoBadgeView(label: label);\n}\n',
+      demoView:
+          'class DemoBadgeView extends StatelessWidget {\n'
+          '  const DemoBadgeView({required this.label, super.key, this.count});\n'
+          '  final String label;\n  final int? count;\n}\n',
+    };
+    await runCase(
+      name: 'ARCH-21 allows a tenant component with the default interface',
+      verifier: componentGate,
+      files: componentFiles,
+      expectPass: true,
+    );
+    for (final (label, rel, from, to) in const <(String, String, String, String)>[
+      ('another contract', demoCapability, 'BadgeSlot', 'OtherSlot'),
+      ('an extra contract', demoCapability, 'BadgeSlot', 'BadgeSlot, OtherSlot'),
+      ('a missing input', demoView, ', this.count', ''),
+      ('an extra input', demoView, 'this.count', 'this.count, this.accent'),
+      ('a changed input type', demoView, 'int? count', 'String? count'),
+      ('a changed required input', demoView, 'required this.label', 'this.label'),
+      ('a widget with no default', demoView, 'DemoBadgeView', 'DemoRibbon'),
+    ]) {
+      final files = {...componentFiles}..update(rel, (source) => source.replaceAll(from, to));
+      if (label == 'a widget with no default') {
+        files.update(demoCapability, (source) => source.replaceAll(from, to));
+      }
+      await runCase(
+        name: 'ARCH-21 rejects $label',
+        verifier: componentGate,
+        files: files,
+        expectPass: false,
+      );
+    }
+    await runCase(
+      name: 'ARCH-21 rejects a tenant component with no default',
+      verifier: componentGate,
+      files: {...componentFiles}..remove(defaultCapability),
+      expectPass: false,
+    );
+
     await runCase(
       name: 'STY-19 rejects enum without fromWireValue',
       verifier: 'verifications/tier1/style/verify_enum_wire_serialization.dart',

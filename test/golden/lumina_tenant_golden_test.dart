@@ -24,6 +24,7 @@ import 'package:pos/features/register/presentation/screens/register_screen.dart'
 import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+import 'package:pos/tenants/lumina/features/register/capabilities/lumina_product_card_capability.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 
 import '../unit/support/store_money_fixtures.dart';
@@ -144,6 +145,7 @@ void main() {
             cashierShortName: 'Ayu P.',
             orderNumber: '20261201042',
             allowSplitPayment: false,
+            catalogCard: const LuminaProductCardCapability(),
             extraWorkspaceTabs: const <RegisterWorkspaceTabItem>[],
             cartHeaderActionWidgets: const <Widget>[],
             headerActionWidgets: <Widget>[

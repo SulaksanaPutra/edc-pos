@@ -68,6 +68,15 @@ Lumina uses `DM Sans` (`LuminaSans`) and `Fraunces` (`LuminaDisplay`), bundled i
 `tabularFigures()` to digits only, because some fonts, such as `DM Sans`, also
 widen the dot and space.
 
+A tenant can also replace the content of the catalog card. Implement
+`CatalogCardCapability` in
+`lib/tenants/<tenant>/features/register/capabilities/<tenant>_product_card_capability.dart`,
+register it in the tenant module, and list its id in `enabledCapabilities` in
+place of `product_card`. `ProductTile` keeps the tap, haptics, size, and screen
+reader label for every tenant. Every tenant component must follow the interface
+of the default one it replaces (`ARCH-21`), and a tenant can only override
+tokens that already exist (`TOK-14`).
+
 - **Color Tokens (`PosColors`):**
   - Surfaces & Borders: `surface` / canvas `#F5F5F7`, `surfaceContainer`
     `#FFFFFF`, `surfaceSubtle` `#EFEFF4`, `outline` `#C7C7CC`, `outlineVariant`

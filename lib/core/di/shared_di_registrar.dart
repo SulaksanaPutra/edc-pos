@@ -25,6 +25,7 @@ import 'package:pos/features/register/capabilities/booking_lookup_capability.dar
 import 'package:pos/features/register/capabilities/coupon_redeem_capability.dart';
 import 'package:pos/features/register/capabilities/custom_keypad_capability.dart';
 import 'package:pos/features/register/capabilities/held_orders_capability.dart';
+import 'package:pos/features/register/capabilities/product_card_capability.dart';
 import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/coupon_port.dart';
@@ -76,6 +77,7 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
     const CustomKeypadCapability(),
     const HeldOrdersCapability(),
     CouponRedeemCapability(couponPort: couponPort),
+    const ProductCardCapability(),
     const EdcCardRailCapability(),
     const QrisRailCapability(),
     const VirtualAccountRailCapability(),

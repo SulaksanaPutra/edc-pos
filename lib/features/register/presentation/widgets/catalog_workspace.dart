@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/capabilities/contracts/catalog_card_capability.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -12,6 +13,7 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/features/register/application/register_workspace_mode.dart';
+import 'package:pos/features/register/capabilities/product_card_capability.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
@@ -31,6 +33,7 @@ class CatalogWorkspace extends StatefulWidget {
     this.searchHint,
     this.cartQuantitiesBySku = const <String, int>{},
     this.keypadChild,
+    this.catalogCard,
   });
 
   final RegisterWorkspaceMode mode;
@@ -43,6 +46,7 @@ class CatalogWorkspace extends StatefulWidget {
   final String? searchHint;
   final Map<String, int> cartQuantitiesBySku;
   final Widget? keypadChild;
+  final CatalogCardCapability? catalogCard;
 
   @override
   State<CatalogWorkspace> createState() => _PosCatalogWorkspaceState();
@@ -226,6 +230,7 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                                       item: item,
                                       inCartQuantity: widget.cartQuantitiesBySku[item.sku] ?? 0,
                                       onTap: widget.onProductSelected,
+                                      card: widget.catalogCard ?? const ProductCardCapability(),
                                     );
                                   },
                                 ),

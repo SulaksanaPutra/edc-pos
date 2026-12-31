@@ -334,6 +334,8 @@ route to `openRoutes` unless guests may see it.
 - **STY-23** (`verifications/tier1/style/verify_shared_formatting.dart`): Bans two-digit `padLeft` and hand-rolled leading-zero stripping outside `lib/core/utils/`.
 - **UI-28** (`verifications/tier1/ui/verify_screen_file_placement.dart`): Requires `*_screen.dart` files in `presentation/screens/` (and only those there) and bans `*_shell.dart`/`*_cockpit.dart` in features.
 - **STY-24** (`verifications/tier1/style/verify_widget_decomposition.dart`): Bans `_build*` widget helper methods (transition builders excepted) and hand-written `part` files in `lib/**`.
+- **TOK-14** (`verifications/tier1/tokens/verify_token_resolver.dart`): Tenants only override design tokens that exist in `PosTokenSet`, inside their `*_profile.dart`. Bans tenant-made tokens. To add a token, add it to `lib/core/theme/tokens.dart` for every tenant first. Every token must read `PosTokenResolver`, and `lib/main*.dart` must activate the tenant's tokens before `PosApp`.
+- **ARCH-21** (`verifications/tier1/arch/verify_tenant_component_interface.dart`): Every tenant component must follow the interface of the default component it replaces: the same contracts, and the same inputs for the widget it draws. A tenant cannot add a component that has no default.
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through

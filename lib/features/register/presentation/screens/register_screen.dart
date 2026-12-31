@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/capabilities/contracts/catalog_card_capability.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
@@ -59,6 +60,7 @@ class RegisterScreen extends StatefulWidget {
     this.cartAddonWidgets,
     this.cartFooterActionWidgets,
     this.allowSplitPayment,
+    this.catalogCard,
   });
 
   final String storeName;
@@ -100,6 +102,7 @@ class RegisterScreen extends StatefulWidget {
   final List<Widget>? cartAddonWidgets;
   final List<Widget>? cartFooterActionWidgets;
   final bool? allowSplitPayment;
+  final CatalogCardCapability? catalogCard;
 
   @override
   State<RegisterScreen> createState() => _PosRegisterScreenState();
@@ -220,6 +223,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
               searchHint: policy.searchHint,
               cartQuantitiesBySku: cartQuantities,
               keypadChild: widget.keypadChild,
+              catalogCard: widget.catalogCard,
             ),
           );
         },
