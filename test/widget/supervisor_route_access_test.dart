@@ -5,15 +5,20 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -49,6 +54,7 @@ Future<GoRouter> _pumpRegister(
   WidgetTester tester, {
   required Operator? operator,
   AccessMode accessMode = AccessMode.cashierAdmin,
+  PosDatabase? database,
 }) async {
   tester.view.physicalSize = const Size(1180, 820);
   tester.view.devicePixelRatio = 1;
@@ -59,7 +65,7 @@ Future<GoRouter> _pumpRegister(
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
   final sl = GetIt.asNewInstance();
-  final db = PosDatabase(NativeDatabase.memory());
+  final db = database ?? PosDatabase(NativeDatabase.memory());
   addTearDown(db.close);
   await seedStore(db, operators: <Operator>[_operator(OperatorRole.supervisor)]);
   await registerStagingDependencies(
@@ -144,7 +150,22 @@ void main() {
   });
 
   testWidgets('a supervisor PIN opens the console for staff once', (tester) async {
-    final router = await _pumpRegister(tester, operator: _operator(OperatorRole.staff));
+    final db = PosDatabase(NativeDatabase.memory());
+    final router = await _pumpRegister(
+      tester,
+      operator: _operator(OperatorRole.staff),
+      database: db,
+    );
+    await WalDao(db).saveExceptionEvent(
+      const ExceptionEvent(
+        id: 'review-1',
+        type: ExceptionType.chargedAfterCancel,
+        gatewayRef: 'ref-1',
+        amountMinor: Money(48000, idr),
+        status: ExceptionStatus.open,
+        createdAtServerMs: 1,
+      ),
+    );
     await tester.tap(find.byIcon(LucideIcons.chevronDown).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('session-action-supervisor')));
@@ -160,6 +181,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(find.byType(SupervisorConsoleScreen), findsOneWidget);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('exception-cta-review-1')));
+    await tester.pumpAndSettle();
+    final review = await db.select(db.exceptionEvents).getSingle();
+    expect(review.status, isNot(ExceptionStatus.open));
+    expect(review.resolvedBySupervisorId, _operator(OperatorRole.supervisor).id);
 
     await _go(tester, router, Routes.register);
     await _go(tester, router, Routes.supervisor);

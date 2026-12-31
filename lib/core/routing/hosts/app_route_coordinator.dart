@@ -52,7 +52,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   final SessionContext sessionContext;
   final LanguageSession _languageSession;
   AccessMode _accessMode;
-  bool _hasSupervisorPinGrant = false;
+  String? _approvedBySupervisorId;
   SelfCheckoutSession? _activeSelfCheckoutSession;
   CartState? pendingCartState;
   TenderType selectedTender = TenderType.cash;
@@ -134,12 +134,14 @@ class AppRouteCoordinator extends ChangeNotifier {
   String get operatorId => activeOperator?.id ?? activeShift?.activeOperatorId ?? '';
 
   bool get canOpenSupervisorConsole =>
-      _hasSupervisorPinGrant ||
+      _approvedBySupervisorId != null ||
       (!isGuestSelfCheckout && activeOperator?.role == OperatorRole.supervisor);
 
-  void grantSupervisorAccess() => _hasSupervisorPinGrant = true;
+  String get approvingSupervisorId => _approvedBySupervisorId ?? operatorId;
 
-  void revokeSupervisorAccess() => _hasSupervisorPinGrant = false;
+  set approvingSupervisorId(String supervisorId) => _approvedBySupervisorId = supervisorId;
+
+  void revokeSupervisorAccess() => _approvedBySupervisorId = null;
 
   String? evaluateAccessRedirect(String targetLocation) {
     if (Routes.openRoutes.contains(targetLocation) || canOpenSupervisorConsole) {

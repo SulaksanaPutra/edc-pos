@@ -300,7 +300,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return;
     }
 
-    final authorized = await PosModalSheet.present<bool>(
+    final supervisorId = await PosModalSheet.present<String>(
       context: context,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
@@ -312,7 +312,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           actionSummary: context.strings.register.unlockStaffSummary,
           terminalId: _terminalId,
           onScanSupervisorOverrideQr: () {},
-          onAuthorized: () => Navigator.of(dialogContext).pop(true),
+          onAuthorized: () =>
+              Navigator.of(dialogContext).pop(elevationBloc.state.authorizedResult?.supervisorId),
         ),
       ),
     );
@@ -320,12 +321,12 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     await elevationBloc.close();
     await lockoutBloc.close();
 
-    if ((authorized ?? false) && context.mounted) {
+    if (supervisorId != null && context.mounted) {
       final session = widget.coordinator.activeSelfCheckoutSession;
       if (session != null && widget.locator.isRegistered<SelfCheckoutSessionPort>()) {
         await widget.locator<SelfCheckoutSessionPort>().resolveAssistance(
           sessionId: session.sessionId,
-          supervisorId: 'supervisor-override',
+          supervisorId: supervisorId,
         );
       }
       widget.coordinator.clearSession();
@@ -462,7 +463,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       return;
     }
 
-    final authorized = await PosModalSheet.present<bool>(
+    final supervisorId = await PosModalSheet.present<String>(
       context: context,
       builder: (dialogContext) => MultiBlocProvider(
         providers: <BlocProvider<dynamic>>[
@@ -474,7 +475,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           actionSummary: context.strings.register.elevationSummary,
           terminalId: _terminalId,
           onScanSupervisorOverrideQr: () {},
-          onAuthorized: () => Navigator.of(dialogContext).pop(true),
+          onAuthorized: () =>
+              Navigator.of(dialogContext).pop(elevationBloc.state.authorizedResult?.supervisorId),
         ),
       ),
     );
@@ -482,8 +484,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     await elevationBloc.close();
     await lockoutBloc.close();
 
-    if ((authorized ?? false) && context.mounted) {
-      widget.coordinator.grantSupervisorAccess();
+    if (supervisorId != null && context.mounted) {
+      widget.coordinator.approvingSupervisorId = supervisorId;
       context.go(Routes.supervisor);
     }
   }

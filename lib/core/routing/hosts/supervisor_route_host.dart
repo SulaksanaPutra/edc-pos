@@ -121,7 +121,7 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
                   _supervisorBloc.add(
                     SupervisorConsoleExceptionResolved(
                       exceptionId: item.exceptionId,
-                      supervisorId: widget.coordinator.operatorId,
+                      supervisorId: widget.coordinator.approvingSupervisorId,
                       resolvedAtServerMs: widget.locator<DualClock>().serverSyncedMs,
                       isRefunded: item.isChargedAfterCancel,
                     ),
