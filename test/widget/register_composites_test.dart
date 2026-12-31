@@ -22,6 +22,7 @@ import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 final class _FakeCouponPort implements CouponPort {
   @override
@@ -288,7 +289,7 @@ void main() {
 
         final semantics = tester.ensureSemantics();
         try {
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }
@@ -386,7 +387,7 @@ void main() {
 
         final semantics = tester.ensureSemantics();
         try {
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }

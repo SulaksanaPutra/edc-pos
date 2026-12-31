@@ -7,6 +7,7 @@ import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_sna
 import 'package:pos/ports/receipt_printer_port.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   Future<void> pumpModalHost(
@@ -107,7 +108,7 @@ void main() {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semanticsHandle.dispose();
         }

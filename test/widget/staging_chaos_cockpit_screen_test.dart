@@ -4,6 +4,7 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/features/chaos_console/presentation/screens/staging_chaos_cockpit_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -66,7 +67,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         try {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }

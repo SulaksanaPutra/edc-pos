@@ -6,6 +6,7 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 final class _FakeClock implements DualClock {
   int _mono = 1000;
@@ -81,7 +82,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(posTextContrastGuideline));
       } finally {
         semantics.dispose();
       }
@@ -131,7 +132,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(posTextContrastGuideline));
     } finally {
       semantics.dispose();
     }

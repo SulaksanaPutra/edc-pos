@@ -31,6 +31,7 @@ import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
@@ -49,7 +50,7 @@ Future<void> _expectGuidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-  await expectLater(tester, meetsGuideline(textContrastGuideline));
+  await expectLater(tester, meetsGuideline(posTextContrastGuideline));
 }
 
 Widget _harness(Widget child) {

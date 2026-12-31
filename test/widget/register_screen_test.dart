@@ -28,6 +28,7 @@ import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 final class _FakeClock implements DualClock {
   @override
@@ -227,7 +228,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await expectLater(tester, meetsGuideline(posTextContrastGuideline));
     } finally {
       semantics.dispose();
     }

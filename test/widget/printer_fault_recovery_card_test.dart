@@ -5,6 +5,7 @@ import 'package:pos/features/receipt_offline/application/printer_fault_code.dart
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -57,7 +58,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         try {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }

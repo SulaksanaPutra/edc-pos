@@ -37,6 +37,7 @@ import 'package:pos/ports/wal_repository_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   const viewports = <Size>[Size(1180, 820), Size(390, 844)];
@@ -116,7 +117,7 @@ void main() {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
 
           router.go(Routes.chaos);
           await tester.pumpAndSettle();
@@ -206,7 +207,7 @@ void main() {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
 
           router.go(Routes.chaos);
           await tester.pumpAndSettle();

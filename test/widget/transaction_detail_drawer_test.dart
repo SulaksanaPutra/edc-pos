@@ -7,6 +7,7 @@ import 'package:pos/features/supervisor_console/application/transaction_status.d
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
@@ -82,7 +83,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         try {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }

@@ -11,6 +11,7 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 const List<Operator> _testOperators = <Operator>[
   Operator(
@@ -304,7 +305,7 @@ void main() {
             await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
             await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
             await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-            await expectLater(tester, meetsGuideline(textContrastGuideline));
+            await expectLater(tester, meetsGuideline(posTextContrastGuideline));
           } finally {
             handle.dispose();
           }

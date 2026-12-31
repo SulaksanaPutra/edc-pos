@@ -6,6 +6,7 @@ import 'package:pos/features/payment_execution/application/split_compensation_jo
 import 'package:pos/features/payment_execution/presentation/screens/split_compensation_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   test('SplitCompensationJournal posts balanced offsetting lines or logs stuckCompensation', () {
@@ -119,7 +120,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         try {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }

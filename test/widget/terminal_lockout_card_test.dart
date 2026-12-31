@@ -9,6 +9,7 @@ import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   Future<void> pumpCard(
@@ -74,7 +75,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(posTextContrastGuideline));
       } finally {
         semantics.dispose();
       }
@@ -134,7 +135,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         try {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }

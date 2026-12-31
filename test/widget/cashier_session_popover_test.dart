@@ -7,6 +7,7 @@ import 'package:pos/features/register/application/staging_chaos_tap_detector.dar
 import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 final class _SteppableClock implements DualClock {
   int _mono = 1000;
@@ -132,7 +133,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         try {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }

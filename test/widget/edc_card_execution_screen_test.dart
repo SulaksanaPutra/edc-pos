@@ -7,6 +7,7 @@ import 'package:pos/features/payment_execution/application/edc_card_velocity_gua
 import 'package:pos/features/payment_execution/presentation/screens/edc_card_execution_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
+import 'support/text_contrast_guideline.dart';
 
 void main() {
   test('EdcCardVelocityGuard enforces >3 attempts per 60s monotonic window', () {
@@ -83,7 +84,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         try {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(posTextContrastGuideline));
         } finally {
           semantics.dispose();
         }
