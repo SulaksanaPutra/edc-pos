@@ -18,10 +18,12 @@ import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
+import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
@@ -38,6 +40,7 @@ import 'package:sqlite3/open.dart';
 
 Future<GetIt> registerStagingDependencies({
   GetIt? locator,
+  PosTenantModule? tenant,
   PosDatabase? databaseOverride,
   Dio? bffDioOverride,
   Dio? hardwareSimDioOverride,
@@ -64,8 +67,8 @@ Future<GetIt> registerStagingDependencies({
   const rawBffUrl = String.fromEnvironment('BFF_BASE_URL');
   const rawHardwareSimUrl = String.fromEnvironment('HARDWARE_SIM_URL');
   const defaultLocalSimUrl = 'http://localhost:3002';
-  final tenant = TenantResolver.resolve();
-  final tenantProfile = tenant.profile;
+  final activeTenant = tenant ?? TenantResolver.resolve();
+  final tenantProfile = activeTenant.profile;
   final resolvedBffUrl = rawBffUrl.isEmpty ? defaultLocalSimUrl : rawBffUrl;
   final resolvedHardwareUrl = rawHardwareSimUrl.isEmpty ? resolvedBffUrl : rawHardwareSimUrl;
 
@@ -96,7 +99,7 @@ Future<GetIt> registerStagingDependencies({
   final bookingAdapter = BookingBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
   final printerAdapter = RemoteHttpPrinterAdapter(dio: hardwareSimDio);
   final activeCapabilities = buildActiveTenantCapabilities(
-    tenant: tenant,
+    tenant: activeTenant,
     locator: sl,
     bffDio: bffDio,
     bookingPort: bookingAdapter,
@@ -113,6 +116,9 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: bffDio))
     ..registerSingleton<CouponPort>(couponAdapter)
     ..registerSingleton<BookingPort>(bookingAdapter)
+    ..registerSingleton<BookingCheckInPort>(
+      activeTenant.createBookingCheckInPort(bffDio: bffDio) ?? bookingAdapter,
+    )
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: bffDio));
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);

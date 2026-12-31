@@ -14,7 +14,7 @@ class LuminaBookingLookupBloc extends Bloc<LuminaBookingLookupEvent, LuminaBooki
       super(const LuminaBookingLookupState()) {
     on<LuminaBookingLookupLoaded>(_onLoaded);
     on<LuminaBookingLookupStylistSelected>(_onStylistSelected);
-    on<LuminaBookingLookupCheckInRequested>(_onCheckInRequested);
+    on<LuminaBookingLookupFreeCheckInConfirmed>(_onFreeCheckInConfirmed);
   }
 
   final LuminaBookingPort _bookingPort;
@@ -57,28 +57,28 @@ class LuminaBookingLookupBloc extends Bloc<LuminaBookingLookupEvent, LuminaBooki
     );
   }
 
-  Future<void> _onCheckInRequested(
-    LuminaBookingLookupCheckInRequested event,
+  Future<void> _onFreeCheckInConfirmed(
+    LuminaBookingLookupFreeCheckInConfirmed event,
     Emitter<LuminaBookingLookupState> emit,
   ) async {
-    if (state.isBusy) {
+    if (state.isBusy || !event.booking.isReadyForFreeCheckIn) {
       return;
     }
     emit(state.copyWith(phase: LuminaBookingLookupPhase.checkingIn, clearErrorMessage: true));
-    final result = await _bookingPort.checkInBooking(booking: event.booking);
+    final result = await _bookingPort.confirmCheckIn(bookingCode: event.booking.code);
     if (isClosed) {
       return;
     }
     switch (result) {
-      case Ok<LuminaBooking>(:final value):
+      case Ok<String>():
         emit(
           state.copyWith(
             phase: LuminaBookingLookupPhase.checkedIn,
-            checkedInBooking: value,
+            checkedInBooking: event.booking,
             clearErrorMessage: true,
           ),
         );
-      case Err<LuminaBooking>(:final error):
+      case Err<String>(:final error):
         emit(state.copyWith(phase: LuminaBookingLookupPhase.error, errorMessage: error.message));
     }
   }

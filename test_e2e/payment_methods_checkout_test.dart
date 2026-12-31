@@ -28,8 +28,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
       await tester.pumpAndSettle();
 
-      await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-cash')));
-      await tester.tap(find.byKey(const ValueKey<String>('tender-option-cash')));
+      await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-rail_cash')));
+      await tester.tap(find.byKey(const ValueKey<String>('tender-option-rail_cash')));
       await tester.pumpAndSettle();
 
       await pumpUntilFound(tester, find.byType(CashTenderCalculatorScreen));
@@ -51,8 +51,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
       await tester.pumpAndSettle();
 
-      await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-qris')));
-      await tester.tap(find.byKey(const ValueKey<String>('tender-option-qris')));
+      await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-rail_qris')));
+      await tester.tap(find.byKey(const ValueKey<String>('tender-option-rail_qris')));
       await tester.pumpAndSettle();
 
       await pumpUntilFound(tester, find.byType(DynamicQrisExecutionScreen));
@@ -93,8 +93,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
       await tester.pumpAndSettle();
 
-      await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-edc')));
-      await tester.tap(find.byKey(const ValueKey<String>('tender-option-edc')));
+      await pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey<String>('tender-option-rail_edc_card')),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('tender-option-rail_edc_card')));
       await tester.pump();
 
       await pumpUntilFound(tester, find.byType(EdcCardExecutionScreen));

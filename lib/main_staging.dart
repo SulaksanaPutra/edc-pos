@@ -10,6 +10,7 @@ import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/ui/tenant_setup_required_app.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
@@ -24,7 +25,13 @@ const bool kEnableChaos = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS', 
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final sl = await registerStagingDependencies(deferInitialSync: true);
+  final tenant = TenantResolver.tryResolve();
+  if (tenant == null) {
+    debugPrint('TENANT_ID is missing or unknown: "${TenantResolver.activeTenantId}"');
+    runApp(const TenantSetupRequiredApp());
+    return;
+  }
+  final sl = await registerStagingDependencies(tenant: tenant, deferInitialSync: true);
   final navGuard = sl<PaymentNavGuard>();
   final masterDataSync = sl<MasterDataSyncPort>();
   final router = createPosRouter(
@@ -41,7 +48,7 @@ Future<void> main() async {
           )
         : null,
   );
-  final tenantProfile = TenantResolver.resolve().profile;
+  final tenantProfile = tenant.profile;
   runApp(
     PosApp(
       router: router,

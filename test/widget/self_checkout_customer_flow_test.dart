@@ -17,6 +17,7 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+import 'package:pos/tenants/default/default_module.dart';
 
 Future<void> _seedSelfCheckoutDb(PosDatabase db) async {
   await MasterDataDao(db).upsertMasterData(
@@ -54,7 +55,11 @@ void main() {
     final db = PosDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await _seedSelfCheckoutDb(db);
-    await registerStagingDependencies(locator: sl, databaseOverride: db);
+    await registerStagingDependencies(
+      tenant: DefaultModule.instance,
+      locator: sl,
+      databaseOverride: db,
+    );
 
     final router = createPosRouter(
       navGuard: sl<PaymentNavGuard>(),
@@ -112,7 +117,11 @@ void main() {
     final db = PosDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     await _seedSelfCheckoutDb(db);
-    await registerStagingDependencies(locator: sl, databaseOverride: db);
+    await registerStagingDependencies(
+      tenant: DefaultModule.instance,
+      locator: sl,
+      databaseOverride: db,
+    );
 
     final ops = await sl<WalRepositoryPort>().getActiveOperators();
     expect(ops.any((Operator o) => o.role == OperatorRole.supervisor), isTrue);

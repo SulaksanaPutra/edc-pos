@@ -21,8 +21,8 @@ final class LuminaBookingLookupStylistSelected extends LuminaBookingLookupEvent 
   List<Object?> get props => <Object?>[stylist];
 }
 
-final class LuminaBookingLookupCheckInRequested extends LuminaBookingLookupEvent {
-  const LuminaBookingLookupCheckInRequested(this.booking);
+final class LuminaBookingLookupFreeCheckInConfirmed extends LuminaBookingLookupEvent {
+  const LuminaBookingLookupFreeCheckInConfirmed(this.booking);
 
   final LuminaBooking booking;
 

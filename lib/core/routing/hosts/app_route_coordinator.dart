@@ -99,7 +99,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   void setPendingCart(CartState cartState, TenderType tender, {bool isSplit = false}) {
     pendingCartState = cartState;
     selectedTender = tender;
-    isSplitCheckout = isSplit;
+    isSplitCheckout = isSplit && !isGuestSelfCheckout;
     notifyListeners();
   }
 

@@ -1,10 +1,8 @@
-import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/context/payment_rail_context.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
@@ -29,12 +27,7 @@ void main() {
       final sl = GetIt.asNewInstance();
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      await registerStagingDependencies(locator: sl, databaseOverride: db);
-      sl
-        ..unregister<ActiveTenantCapabilities>()
-        ..registerSingleton<ActiveTenantCapabilities>(
-          buildActiveTenantCapabilities(tenant: module, locator: sl, bffDio: Dio()),
-        );
+      await registerStagingDependencies(tenant: module, locator: sl, databaseOverride: db);
 
       final router = createPosRouter(
         navGuard: sl<PaymentNavGuard>(),

@@ -13,6 +13,12 @@ final class QrisRailCapability implements PaymentRailCapability {
   String get id => 'rail_qris';
 
   @override
+  Set<AccessMode> get allowedAccessModes => const <AccessMode>{
+    AccessMode.cashierAdmin,
+    AccessMode.selfCheckout,
+  };
+
+  @override
   TenderType get tenderType => TenderType.qris;
 
   @override

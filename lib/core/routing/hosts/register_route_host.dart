@@ -525,7 +525,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         builder: (innerContext) {
           final isGuest = widget.coordinator.isGuestSelfCheckout;
           final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
-              ? widget.locator<ActiveTenantCapabilities>()
+              ? widget.locator<ActiveTenantCapabilities>().forAccessMode(
+                  widget.coordinator.accessMode,
+                )
               : null;
           final nextOrderNumber = widget.coordinator.peekNextOrderId(
             clock: widget.locator<DualClock>(),
@@ -663,7 +665,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {
     final totalMinor = cartState.pricing.totalMinor.minor;
     final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
-        ? widget.locator<ActiveTenantCapabilities>()
+        ? widget.locator<ActiveTenantCapabilities>().forAccessMode(widget.coordinator.accessMode)
         : null;
     final basePolicy = PaymentMethodPolicy.fromAccessMode(widget.coordinator.accessMode);
     final effectivePolicy = tenantCaps == null

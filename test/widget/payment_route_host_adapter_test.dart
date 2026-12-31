@@ -20,6 +20,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
@@ -29,11 +30,14 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 
 final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
   _StatefulMockoonHttpAdapter({this.disconnected = false});
@@ -103,8 +107,9 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-CartState _cartWithTotal(int totalMinor) {
+CartState _cartWithTotal(int totalMinor, {Booking? activeBooking}) {
   return CartState(
+    activeBooking: activeBooking,
     pricing: OrderPricingBreakdown(
       subtotalMinor: Money(totalMinor),
       discountMode: DiscountMode.none,
@@ -118,6 +123,16 @@ CartState _cartWithTotal(int totalMinor) {
       hasCashTender: false,
     ),
   );
+}
+
+final class _RecordingCheckInPort implements BookingCheckInPort {
+  final List<(String, String?)> calls = <(String, String?)>[];
+
+  @override
+  Future<Result<Object>> confirmCheckIn({required String bookingCode, String? orderId}) async {
+    calls.add((bookingCode, orderId));
+    return Ok<Object>(bookingCode);
+  }
 }
 
 void main() {
@@ -260,6 +275,62 @@ void main() {
       expect(h.coordinator.recordedHistory.first.rrn, 'RRN-MOCK-8899');
     },
   );
+
+  testWidgets('a Lumina appointment is checked in once, only after payment succeeds', (
+    tester,
+  ) async {
+    final mockoon = _StatefulMockoonHttpAdapter();
+    final dio = Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon;
+    final h = await buildHarness(
+      gateway: CloudBffGatewayAdapter(dio: dio, clock: FakeDualClock()),
+      edcDriver: SimulatedHalEdcAdapter(faultRegistry: FaultInjectionRegistry()),
+      tender: TenderType.qris,
+    );
+    addTearDown(() async {
+      h.router.dispose();
+      await h.db.close();
+    });
+    final checkIn = _RecordingCheckInPort();
+    h.sl.registerSingleton<BookingCheckInPort>(checkIn);
+    const appointment = LuminaBooking(
+      code: 'APT-104',
+      clientName: 'Maya Kartika',
+      stylistName: 'Nadia',
+      serviceName: 'Balayage Color',
+      timeSlot: '10:30 AM',
+      price: Money(48000),
+      statusLabel: 'Confirmed',
+    );
+    h.coordinator.setPendingCart(
+      _cartWithTotal(48000, activeBooking: appointment.toBooking()),
+      TenderType.qris,
+    );
+
+    await tester.pumpWidget(MaterialApp.router(theme: PosTheme.light, routerConfig: h.router));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(mockoon.authorizeCalls, 1);
+    expect(checkIn.calls, isEmpty);
+
+    mockoon.intentStates['qris-mock-1'] = 'PAID';
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey<String>('receipt-marker')), findsOneWidget);
+    expect(checkIn.calls, <(String, String?)>[('APT-104', h.coordinator.lastOrderId)]);
+  });
+
+  test('a self-checkout guest can never start a split payment', () {
+    final coordinator = AppRouteCoordinator()..isGuestSelfCheckout = true;
+    addTearDown(coordinator.dispose);
+    coordinator.setPendingCart(_cartWithTotal(48000), TenderType.edcCard, isSplit: true);
+    expect(coordinator.isSplitCheckout, isFalse);
+
+    coordinator
+      ..isGuestSelfCheckout = false
+      ..setPendingCart(_cartWithTotal(48000), TenderType.edcCard, isSplit: true);
+    expect(coordinator.isSplitCheckout, isTrue);
+  });
 
   testWidgets(
     'QRIS PaymentRouteHost stays in gateway error state with zero fallback QR when Mockoon is disconnected',

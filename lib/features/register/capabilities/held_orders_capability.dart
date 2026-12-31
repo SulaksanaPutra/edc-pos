@@ -9,6 +9,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_count_badge.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
@@ -19,6 +20,9 @@ final class HeldOrdersCapability implements CartHeaderActionCapability, CartFoot
 
   @override
   String get id => 'held_orders';
+
+  @override
+  Set<AccessMode> get allowedAccessModes => const <AccessMode>{AccessMode.cashierAdmin};
 
   @override
   bool isVisible(RegisterCapabilityContext context) => !context.accessMode.isSelfCheckout;

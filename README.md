@@ -22,6 +22,8 @@ flutter devices
 ## Running the App
 
 > **Note:** `lib/main.dart` is the default Flutter template placeholder. Always specify `-t lib/main_staging.dart` or `-t lib/main_production.dart`.
+>
+> `TENANT_ID` is mandatory (`default` or `lumina`). Each build serves one tenant; without it the app only shows a setup message.
 
 ### Staging (Recommended for Local Development & QA)
 
@@ -33,13 +35,13 @@ flutter devices
 - Staging `/chaos` route (`Chaos Console`), enabled by default in non-release builds (`ENABLE_CHAOS` defaults to `true`)
 
 ```bash
-flutter run -t lib/main_staging.dart
+flutter run -t lib/main_staging.dart --dart-define=TENANT_ID=default
 ```
 
 To run staging with chaos injection disabled:
 
 ```bash
-flutter run -t lib/main_staging.dart --dart-define=ENABLE_CHAOS=false
+flutter run -t lib/main_staging.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
 ```
 
 ### Production
@@ -47,13 +49,13 @@ flutter run -t lib/main_staging.dart --dart-define=ENABLE_CHAOS=false
 `lib/main_production.dart` wires `registerProductionDependencies()` (`lib/core/di/production_di_registrar.dart`), which uses SQLCipher-encrypted storage (`pos_production.sqlite`), platform/Cloud BFF adapters, `SystemDualClock`, and strips `chaos_console` and all simulated adapters.
 
 ```bash
-flutter run -t lib/main_production.dart --dart-define=ENABLE_CHAOS=false
+flutter run -t lib/main_production.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
 ```
 
 Build a release APK:
 
 ```bash
-flutter build apk --release -t lib/main_production.dart --dart-define=ENABLE_CHAOS=false
+flutter build apk --release -t lib/main_production.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
 ```
 
 ## Project Structure

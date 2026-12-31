@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/capabilities/context/register_capability_context.dart';
 import 'package:pos/core/capabilities/contracts/register_header_action_capability.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/ports/booking_port.dart';
 
@@ -16,6 +17,12 @@ final class BookingLookupCapability implements RegisterHeaderActionCapability {
 
   @override
   String get id => 'booking_lookup';
+
+  @override
+  Set<AccessMode> get allowedAccessModes => const <AccessMode>{
+    AccessMode.cashierAdmin,
+    AccessMode.selfCheckout,
+  };
 
   @override
   Key get buttonKey => const ValueKey<String>('pos-booking-lookup-btn');
@@ -32,6 +39,7 @@ final class BookingLookupCapability implements RegisterHeaderActionCapability {
   @override
   void onTrigger(BuildContext buildContext, RegisterCapabilityContext capabilityContext) {
     final port = bookingPort;
+    final checkInCompleted = onCheckInCompleted;
     if (port == null) {
       return;
     }
@@ -40,9 +48,9 @@ final class BookingLookupCapability implements RegisterHeaderActionCapability {
         context: buildContext,
         bookingPort: port,
         terminalId: capabilityContext.terminalId,
-        onCheckInCompleted: onCheckInCompleted == null
+        onCheckInCompleted: checkInCompleted == null
             ? null
-            : (booking) => unawaited(onCheckInCompleted!(booking)),
+            : (booking) => unawaited(checkInCompleted(booking)),
         onProceedToPayment: (booking) {
           final currentCode = capabilityContext.cartGateway.current.activeBooking?.bookingCode;
           if (currentCode == booking.bookingCode) {

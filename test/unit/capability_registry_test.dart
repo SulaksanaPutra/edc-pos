@@ -3,6 +3,7 @@ import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
 import 'package:pos/core/capabilities/contracts/pos_capability.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
@@ -19,6 +20,9 @@ final class _OrphanCapability implements PosCapability {
 
   @override
   final String id;
+
+  @override
+  Set<AccessMode> get allowedAccessModes => AccessMode.values.toSet();
 }
 
 void main() {
@@ -35,6 +39,9 @@ void main() {
     expect(TenantResolver.resolve(tenantId: 'default').profile.id, DefaultProfile.profile.id);
     expect(TenantResolver.resolve(tenantId: 'lumina').profile.id, LuminaProfile.profile.id);
     expect(() => TenantResolver.resolve(tenantId: 'unknown_tenant'), throwsA(isA<StateError>()));
+    expect(() => TenantResolver.resolve(tenantId: ''), throwsA(isA<StateError>()));
+    expect(TenantResolver.tryResolve(tenantId: ''), isNull);
+    expect(TenantResolver.tryResolve(tenantId: 'unknown_tenant'), isNull);
     expect(() => TenantResolver.resolve(tenantId: '   '), throwsA(isA<StateError>()));
   });
 

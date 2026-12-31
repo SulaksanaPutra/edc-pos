@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_line_item.dart';
+import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
@@ -22,7 +25,11 @@ final class LuminaBooking extends Equatable {
     final timeSlot = _req<String>(json, 'timeSlot').trim();
     final priceMinor = _req<int>(json, 'priceMinor');
     final statusLabel = _req<String>(json, 'statusLabel').trim();
-    if (code.isEmpty || clientName.isEmpty || serviceName.isEmpty) {
+    if (code.isEmpty ||
+        clientName.isEmpty ||
+        serviceName.isEmpty ||
+        statusLabel.isEmpty ||
+        priceMinor < 0) {
       throw const FormatException('Invalid Lumina booking payload');
     }
     return LuminaBooking(
@@ -31,7 +38,7 @@ final class LuminaBooking extends Equatable {
       stylistName: stylistName,
       serviceName: serviceName,
       timeSlot: timeSlot,
-      price: Money(priceMinor >= 0 ? priceMinor : 0),
+      price: Money(priceMinor),
       statusLabel: statusLabel,
     );
   }
@@ -44,17 +51,32 @@ final class LuminaBooking extends Equatable {
   final Money price;
   final String statusLabel;
 
-  LuminaBooking copyWith({String? statusLabel}) {
-    return LuminaBooking(
-      code: code,
-      clientName: clientName,
-      stylistName: stylistName,
-      serviceName: serviceName,
-      timeSlot: timeSlot,
-      price: price,
-      statusLabel: statusLabel ?? this.statusLabel,
-    );
-  }
+  static const Set<String> _payableStatuses = <String>{'arrived', 'confirmed'};
+
+  static bool isCheckedInStatus(String statusLabel) =>
+      statusLabel.trim().toLowerCase() == 'checked in';
+
+  bool get canCheckIn => _payableStatuses.contains(statusLabel.toLowerCase());
+  bool get hasBalanceDue => canCheckIn && price.isPositive;
+  bool get isReadyForFreeCheckIn => canCheckIn && price.isZero;
+
+  Booking toBooking() => Booking(
+    bookingCode: code,
+    guestName: clientName,
+    totalAmountMinor: price,
+    paidAmountMinor: Money.zero,
+    remainingBalanceMinor: price,
+    status: BookingStatus.pendingPayment,
+    items: <BookingLineItem>[
+      BookingLineItem(
+        sku: code,
+        name: stylistName.isEmpty ? serviceName : '$serviceName ($stylistName)',
+        unitPriceMinor: price,
+        quantity: 1,
+      ),
+    ],
+    scheduledTimeLabel: timeSlot,
+  );
 
   Map<String, Object?> toJson() => <String, Object?>{
     'code': code,

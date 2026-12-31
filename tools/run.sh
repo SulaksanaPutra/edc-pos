@@ -604,7 +604,7 @@ run_action() {
       local env_path
       env_path="$(resolve_env_file local)"
       local env_tenant
-      env_tenant="$(resolve_env_tenant "$env_path")"
+      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       if [[ -n "$BFF_URL" || "$DEVICE" == emulator-* ]]; then
@@ -624,7 +624,7 @@ run_action() {
       local env_path
       env_path="$(resolve_env_file local)"
       local env_tenant
-      env_tenant="$(resolve_env_tenant "$env_path")"
+      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       if [[ -n "$BFF_URL" || "$DEVICE" == emulator-* ]]; then
@@ -661,7 +661,7 @@ run_action() {
       local env_path
       env_path="$(resolve_env_file prod)"
       local env_tenant
-      env_tenant="$(resolve_env_tenant "$env_path")"
+      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
       define_args+=(--dart-define=ENABLE_CHAOS=false)
@@ -674,9 +674,11 @@ run_action() {
       url="$(resolve_bff_url)"
       local env_path
       env_path="$(resolve_env_file local)"
+      local env_tenant
+      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
-      echo "Running Hands-Free E2E Demo on ${DEVICE} (tenant: $(resolve_env_tenant "$env_path"), BFF: ${url}, Pause: ${STEP_MS}ms)"
+      echo "Running Hands-Free E2E Demo on ${DEVICE} (tenant: ${env_tenant}, BFF: ${url}, Pause: ${STEP_MS}ms)"
       "${FLUTTER_CMD[@]}" test test_e2e -d "$DEVICE" \
         "${define_args[@]}" \
         --dart-define="BFF_BASE_URL=${url}" \
@@ -689,9 +691,11 @@ run_action() {
       url="$(resolve_bff_url)"
       local env_path
       env_path="$(resolve_env_file local)"
+      local env_tenant
+      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
-      echo "Running Fast E2E Test on ${DEVICE} (tenant: $(resolve_env_tenant "$env_path"), BFF: ${url})"
+      echo "Running Fast E2E Test on ${DEVICE} (tenant: ${env_tenant}, BFF: ${url})"
       "${FLUTTER_CMD[@]}" test test_e2e -d "$DEVICE" \
         "${define_args[@]}" \
         --dart-define="BFF_BASE_URL=${url}"
@@ -720,9 +724,11 @@ run_action() {
     build-apk)
       local env_path
       env_path="$(resolve_env_file prod)"
+      local env_tenant
+      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
       local define_args=()
       [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
-      echo "Building Production Release APK + Chaos-Strip Audit (tenant: $(resolve_env_tenant "$env_path"), env: ${env_path:-none})"
+      echo "Building Production Release APK + Chaos-Strip Audit (tenant: ${env_tenant}, env: ${env_path:-none})"
       "${FLUTTER_CMD[@]}" build apk --release -t lib/main_production.dart \
         "${define_args[@]}" \
         --dart-define=ENABLE_CHAOS=false
@@ -755,12 +761,13 @@ resolve_env_tenant() {
       return
     fi
   fi
-  echo "default"
+  echo "ERROR: TENANT_ID is not set in ${file:-any env file}. Add TENANT_ID=<tenant> before running." >&2
+  return 1
 }
 
 list_tenants() {
   local active
-  active="$(resolve_env_tenant "$(resolve_env_file local)")"
+  active="$(resolve_env_tenant "$(resolve_env_file local)" 2>/dev/null)" || active=""
   echo "Available tenants:"
   local found=0
   local file dir_name
@@ -783,7 +790,7 @@ change_settings() {
   local env_path
   env_path="$(resolve_env_file local)"
   local env_tenant
-  env_tenant="$(resolve_env_tenant "$env_path")"
+  env_tenant="$(resolve_env_tenant "$env_path" 2>/dev/null)" || env_tenant="not set"
   echo ""
   echo "Current settings:"
   echo "  Device:       ${DEVICE:-auto}"
@@ -830,7 +837,7 @@ show_menu() {
     echo ""
     echo "============================================================"
     echo "  POS Runner"
-    echo "  Device: ${DEVICE:-auto} | Env: $(resolve_env_file local) (TENANT_ID=$(resolve_env_tenant "$(resolve_env_file local)")) | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Sim: ${sim_status} (:${SIM_PORT})"
+    echo "  Device: ${DEVICE:-auto} | Env: $(resolve_env_file local) (TENANT_ID=$(resolve_env_tenant "$(resolve_env_file local)" 2>/dev/null || echo "not set")) | Mockoon: ${mockoon_status} (:${MOCKOON_PORT}) | Sim: ${sim_status} (:${SIM_PORT})"
     echo "  Demo PIN: 123456"
     echo "============================================================"
     echo "  RUN APP"

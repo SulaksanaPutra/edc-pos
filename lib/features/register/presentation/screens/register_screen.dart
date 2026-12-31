@@ -120,7 +120,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
     return RegisterModePolicy(
       showOrderNumber: base.showOrderNumber,
       canHoldOrders: base.canHoldOrders,
-      canSplitPayment: widget.allowSplitPayment ?? base.canSplitPayment,
+      canSplitPayment: base.canSplitPayment && (widget.allowSplitPayment ?? true),
       canUseCustomKeypad: base.canUseCustomKeypad,
       canViewTaxBreakdown: base.canViewTaxBreakdown,
       cartTitle: base.cartTitle,

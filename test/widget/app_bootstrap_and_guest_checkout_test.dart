@@ -22,6 +22,7 @@ import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_scree
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/tenants/default/default_module.dart';
 
 class _ControlledMasterDataSync implements MasterDataSyncPort {
   _ControlledMasterDataSync({required this.provisionCompleter});
@@ -214,7 +215,11 @@ void main() {
     final sl = GetIt.asNewInstance();
     final db = PosDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    await registerStagingDependencies(locator: sl, databaseOverride: db);
+    await registerStagingDependencies(
+      tenant: DefaultModule.instance,
+      locator: sl,
+      databaseOverride: db,
+    );
 
     final router = createPosRouter(
       navGuard: sl<PaymentNavGuard>(),

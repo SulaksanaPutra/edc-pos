@@ -52,7 +52,7 @@ void main() {
       await ensureCartPanelVisible(tester);
       await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey<String>('tender-option-cash')));
+      await tester.tap(find.byKey(const ValueKey<String>('tender-option-rail_cash')));
       await tester.pumpAndSettle();
       await pumpUntilFound(tester, find.byType(CashTenderCalculatorScreen));
       await tapVisible(tester, find.byKey(const ValueKey<String>('cash-quick-chip-0')));

@@ -73,8 +73,8 @@ void main() {
       await tester.pumpAndSettle();
       await reviewPause('Opened Choose Payment Method modal');
 
-      await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-cash')));
-      await tester.tap(find.byKey(const ValueKey<String>('tender-option-cash')));
+      await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-rail_cash')));
+      await tester.tap(find.byKey(const ValueKey<String>('tender-option-rail_cash')));
       await tester.pumpAndSettle();
 
       await pumpUntilFound(tester, find.byType(CashTenderCalculatorScreen));

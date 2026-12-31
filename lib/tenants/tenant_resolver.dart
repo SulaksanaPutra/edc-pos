@@ -5,7 +5,7 @@ import 'package:pos/tenants/lumina/lumina_module.dart';
 final class TenantResolver {
   const TenantResolver._();
 
-  static const String activeTenantId = String.fromEnvironment('TENANT_ID', defaultValue: 'default');
+  static const String activeTenantId = String.fromEnvironment('TENANT_ID');
 
   static final Map<String, PosTenantModule> _tenants = <String, PosTenantModule>{
     DefaultModule.instance.profile.id: DefaultModule.instance,
@@ -14,6 +14,9 @@ final class TenantResolver {
 
   static List<PosTenantModule> get registeredModules =>
       List<PosTenantModule>.unmodifiable(_tenants.values);
+
+  static PosTenantModule? tryResolve({String? tenantId}) =>
+      _tenants[(tenantId ?? activeTenantId).trim()];
 
   static PosTenantModule resolve({String? tenantId}) {
     final targetId = (tenantId ?? activeTenantId).trim();

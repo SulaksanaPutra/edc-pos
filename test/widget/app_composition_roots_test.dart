@@ -31,6 +31,7 @@ import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+import 'package:pos/tenants/default/default_module.dart';
 
 void main() {
   const viewports = <Size>[Size(1180, 820), Size(390, 844)];
@@ -41,7 +42,11 @@ void main() {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      await registerStagingDependencies(locator: sl, databaseOverride: db);
+      await registerStagingDependencies(
+        tenant: DefaultModule.instance,
+        locator: sl,
+        databaseOverride: db,
+      );
 
       expect(sl.isRegistered<FaultInjectionRegistry>(), isTrue);
       expect(sl<DualClock>(), isNotNull);
@@ -69,7 +74,11 @@ void main() {
           final sl = GetIt.asNewInstance();
           final db = PosDatabase(NativeDatabase.memory());
           addTearDown(db.close);
-          await registerStagingDependencies(locator: sl, databaseOverride: db);
+          await registerStagingDependencies(
+            tenant: DefaultModule.instance,
+            locator: sl,
+            databaseOverride: db,
+          );
           final navGuard = sl<PaymentNavGuard>();
           final router = createPosRouter(
             navGuard: navGuard,
@@ -126,7 +135,11 @@ void main() {
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
-      await registerProductionDependencies(locator: sl, databaseOverride: db);
+      await registerProductionDependencies(
+        tenant: DefaultModule.instance,
+        locator: sl,
+        databaseOverride: db,
+      );
 
       expect(sl.isRegistered<FaultInjectionRegistry>(), isFalse);
       expect(sl<DualClock>(), isNotNull);
@@ -152,7 +165,11 @@ void main() {
           final sl = GetIt.asNewInstance();
           final db = PosDatabase(NativeDatabase.memory());
           addTearDown(db.close);
-          await registerProductionDependencies(locator: sl, databaseOverride: db);
+          await registerProductionDependencies(
+            tenant: DefaultModule.instance,
+            locator: sl,
+            databaseOverride: db,
+          );
           final router = createPosRouter(
             navGuard: sl<PaymentNavGuard>(),
             environmentLabel: 'PRODUCTION',

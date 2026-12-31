@@ -21,8 +21,10 @@ import 'package:pos/adapters/security/platform_attestation_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/di/hardware_profile.dart';
 import 'package:pos/core/di/shared_di_registrar.dart';
+import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/ports/attestation_port.dart';
+import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
@@ -48,6 +50,7 @@ class ProductionProcessLifecycleAdapter implements ProcessLifecyclePort {
 
 Future<GetIt> registerProductionDependencies({
   GetIt? locator,
+  PosTenantModule? tenant,
   PosDatabase? databaseOverride,
   Dio? dioOverride,
   DualClock? clockOverride,
@@ -74,8 +77,8 @@ Future<GetIt> registerProductionDependencies({
       );
   final walRepository = WalDao(database);
   const bffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
-  final tenant = TenantResolver.resolve();
-  final tenantProfile = tenant.profile;
+  final activeTenant = tenant ?? TenantResolver.resolve();
+  final tenantProfile = activeTenant.profile;
   final dio =
       dioOverride ??
       (Dio(
@@ -93,7 +96,7 @@ Future<GetIt> registerProductionDependencies({
   final bookingAdapter = BookingBffAdapter(dio: dio);
   final printerAdapter = EscPosPrinterAdapter();
   final activeCapabilities = buildActiveTenantCapabilities(
-    tenant: tenant,
+    tenant: activeTenant,
     locator: sl,
     bffDio: dio,
     bookingPort: bookingAdapter,
@@ -110,6 +113,9 @@ Future<GetIt> registerProductionDependencies({
     ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: dio))
     ..registerSingleton<CouponPort>(couponAdapter)
     ..registerSingleton<BookingPort>(bookingAdapter)
+    ..registerSingleton<BookingCheckInPort>(
+      activeTenant.createBookingCheckInPort(bffDio: dio) ?? bookingAdapter,
+    )
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: dio));
 
   registerSharedDependencies(sl, database: database, clock: clock, walRepository: walRepository);

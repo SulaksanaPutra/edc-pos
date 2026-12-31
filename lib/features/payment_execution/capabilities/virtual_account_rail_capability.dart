@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/capabilities/context/payment_rail_availability.dart';
 import 'package:pos/core/capabilities/context/payment_rail_context.dart';
 import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 
 final class VirtualAccountRailCapability implements PaymentRailCapability {
@@ -10,6 +11,12 @@ final class VirtualAccountRailCapability implements PaymentRailCapability {
 
   @override
   String get id => 'rail_virtual_account';
+
+  @override
+  Set<AccessMode> get allowedAccessModes => const <AccessMode>{
+    AccessMode.cashierAdmin,
+    AccessMode.selfCheckout,
+  };
 
   @override
   TenderType get tenderType => TenderType.virtualAccount;

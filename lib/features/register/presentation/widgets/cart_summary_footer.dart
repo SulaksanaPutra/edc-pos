@@ -50,7 +50,7 @@ class CartSummaryFooter extends StatelessWidget {
     final hasItems = !state.isEmpty;
     final copy = context.posCopy;
     final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
-    final showSplit = allowSplitPayment ?? resolvedPolicy.canSplitPayment;
+    final showSplit = resolvedPolicy.canSplitPayment && (allowSplitPayment ?? true);
     final totalStyle = isCompact ? PosTypography.displayLgMobile : PosTypography.displayLg;
 
     final secondaryActions = <Widget>[

@@ -39,11 +39,13 @@ class LuminaBookingLookupModal extends StatelessWidget {
     );
   }
 
-  void _completeCheckIn(BuildContext context, LuminaBooking booking) {
-    cartGateway.addCustomItem(
-      name: '${booking.serviceName} (${booking.stylistName})',
-      unitPriceMinor: booking.price.minor,
-    );
+  void _addToTicket(BuildContext context, LuminaBooking booking) {
+    cartGateway.applyBookingCheckIn(booking.toBooking());
+    Navigator.of(context).pop();
+    PosToast.show(context, message: 'Added ${booking.serviceName} for ${booking.clientName}');
+  }
+
+  void _completeFreeCheckIn(BuildContext context, LuminaBooking booking) {
     Navigator.of(context).pop();
     PosToast.show(context, message: 'Checked in ${booking.clientName} for ${booking.serviceName}');
   }
@@ -64,7 +66,7 @@ class LuminaBookingLookupModal extends StatelessWidget {
         listener: (context, state) {
           final booking = state.checkedInBooking;
           if (booking != null) {
-            _completeCheckIn(context, booking);
+            _completeFreeCheckIn(context, booking);
           }
         },
         builder: (context, state) {
@@ -138,10 +140,16 @@ class LuminaBookingLookupModal extends StatelessWidget {
                 for (final item in bookings) ...<Widget>[
                   PosSurfaceCard(
                     key: ValueKey<String>('salon-appt-${item.code}'),
-                    onTap: state.isBusy
+                    onTap: state.isBusy || !item.canCheckIn
                         ? null
-                        : () => bloc.add(LuminaBookingLookupCheckInRequested(item)),
-                    semanticLabel: 'Check in ${item.clientName} for ${item.serviceName}',
+                        : item.hasBalanceDue
+                        ? () => _addToTicket(context, item)
+                        : () => bloc.add(LuminaBookingLookupFreeCheckInConfirmed(item)),
+                    semanticLabel: !item.canCheckIn
+                        ? '${item.clientName}, ${item.serviceName}, ${item.statusLabel}'
+                        : item.hasBalanceDue
+                        ? 'Add ${item.serviceName} for ${item.clientName} to ticket'
+                        : 'Check in ${item.clientName} for ${item.serviceName}',
                     child: Row(
                       children: <Widget>[
                         const PosIconBadge(icon: LucideIcons.sparkles, size: IconBadgeSize.lg),

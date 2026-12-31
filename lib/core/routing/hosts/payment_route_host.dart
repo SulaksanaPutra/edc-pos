@@ -32,7 +32,7 @@ import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris
 import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/saga_stepper.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
-import 'package:pos/ports/booking_port.dart';
+import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -73,11 +73,14 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
   }
 
   void _confirmActiveBookingCheckIn(String? bookingCode, String? orderId) {
-    if (bookingCode == null || !widget.locator.isRegistered<BookingPort>()) {
+    if (bookingCode == null || !widget.locator.isRegistered<BookingCheckInPort>()) {
       return;
     }
     unawaited(
-      widget.locator<BookingPort>().confirmCheckIn(bookingCode: bookingCode, orderId: orderId),
+      widget.locator<BookingCheckInPort>().confirmCheckIn(
+        bookingCode: bookingCode,
+        orderId: orderId,
+      ),
     );
   }
 

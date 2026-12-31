@@ -13,6 +13,12 @@ final class EdcCardRailCapability implements PaymentRailCapability {
   String get id => 'rail_edc_card';
 
   @override
+  Set<AccessMode> get allowedAccessModes => const <AccessMode>{
+    AccessMode.cashierAdmin,
+    AccessMode.selfCheckout,
+  };
+
+  @override
   TenderType get tenderType => TenderType.edcCard;
 
   @override

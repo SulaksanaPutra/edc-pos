@@ -14,6 +14,7 @@ import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
+import 'package:pos/tenants/default/default_module.dart';
 
 void main() {
   group('HardwareProfile', () {
@@ -46,6 +47,7 @@ void main() {
       final prodDb = PosDatabase(NativeDatabase.memory());
       addTearDown(prodDb.close);
       await registerProductionDependencies(
+        tenant: DefaultModule.instance,
         locator: prodLocator,
         databaseOverride: prodDb,
         clockOverride: FakeDualClock(initialServerSyncedMs: 1000),
@@ -58,6 +60,7 @@ void main() {
       final stagingDb = PosDatabase(NativeDatabase.memory());
       addTearDown(stagingDb.close);
       await registerStagingDependencies(
+        tenant: DefaultModule.instance,
         locator: stagingLocator,
         databaseOverride: stagingDb,
         clockOverride: FakeDualClock(initialServerSyncedMs: 1000),
