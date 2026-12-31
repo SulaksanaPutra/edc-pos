@@ -2431,6 +2431,37 @@ class CartState {
     );
 
     await runCase(
+      name: 'TOK-13 rejects inline shadow',
+      verifier: 'verifications/tier1/tokens/verify_motion_and_shadow_tokens.dart',
+      files: {'lib/core/ui/overlays/a.dart': 'final s = BoxShadow(blurRadius: 1);\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-13 rejects raw transition duration',
+      verifier: 'verifications/tier1/tokens/verify_motion_and_shadow_tokens.dart',
+      files: {
+        'lib/features/a/presentation/widgets/a.dart':
+            'final a = A(duration: const Duration(milliseconds: 1));\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-13 rejects ListenableBuilder',
+      verifier: 'verifications/tier1/tokens/verify_motion_and_shadow_tokens.dart',
+      files: {'lib/a.dart': 'final w = ListenableBuilder(listenable: l);\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-13 allows tokens',
+      verifier: 'verifications/tier1/tokens/verify_motion_and_shadow_tokens.dart',
+      files: {
+        'lib/features/a/presentation/widgets/a.dart':
+            'final a = AnimatedBuilder(animation: l, duration: Motion.rowFlash);\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

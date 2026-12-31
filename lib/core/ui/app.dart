@@ -69,8 +69,8 @@ class _PosAppState extends State<PosApp> {
     if (languageSession == null) {
       return _buildApp(AppLanguage.fallback);
     }
-    return ListenableBuilder(
-      listenable: languageSession,
+    return AnimatedBuilder(
+      animation: languageSession,
       builder: (context, _) => _buildApp(languageSession.language),
     );
   }

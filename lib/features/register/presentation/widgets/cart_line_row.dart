@@ -132,7 +132,7 @@ class _CartLineRowState extends State<CartLineRow> {
             begin: PosColors.primaryContainer,
             end: PosColors.primaryContainer.withValues(alpha: 0),
           ),
-          duration: const Duration(milliseconds: 420),
+          duration: Motion.rowFlash,
           curve: Motion.surfaceEnterCurve,
           builder: (context, tint, animatedChild) {
             return DecoratedBox(

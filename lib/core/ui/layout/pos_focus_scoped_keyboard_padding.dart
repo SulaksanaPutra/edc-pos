@@ -28,8 +28,8 @@ class _FocusScopedKeyboardPaddingState extends State<PosFocusScopedKeyboardPaddi
       focusNode: _scopeNode,
       canRequestFocus: false,
       skipTraversal: true,
-      child: ListenableBuilder(
-        listenable: FocusManager.instance,
+      child: AnimatedBuilder(
+        animation: FocusManager.instance,
         builder: (context, child) {
           final bottomInset = _scopeNode.hasFocus ? rawKeyboardInset : 0.0;
           return AnimatedPadding(

@@ -276,13 +276,7 @@ class _PosSelectMenu<T> extends StatelessWidget {
             color: PosColors.surfaceContainer,
             borderRadius: Radii.cardRadius,
             border: Border.all(color: PosColors.outlineVariant),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: PosColors.onSurface.withValues(alpha: 0.1),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            boxShadow: PosShadows.selectMenu,
           ),
           child: ClipRRect(
             borderRadius: Radii.cardRadius,

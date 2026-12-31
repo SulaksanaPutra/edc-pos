@@ -199,13 +199,7 @@ class PosAnchoredPopover extends StatelessWidget {
                         color: PosColors.surfaceContainer,
                         borderRadius: Radii.cardRadius,
                         border: Border.all(color: PosColors.outlineVariant),
-                        boxShadow: [
-                          BoxShadow(
-                            color: PosColors.onSurface.withValues(alpha: 0.08),
-                            blurRadius: 24,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
+                        boxShadow: PosShadows.popover,
                       ),
                       child: ClipRRect(
                         borderRadius: Radii.cardRadius,

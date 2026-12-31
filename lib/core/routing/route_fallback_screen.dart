@@ -44,8 +44,8 @@ class RouteFallbackScreen extends StatelessWidget {
             (Routes.supervisor, strings.routeSupervisor),
           ];
 
-    return ListenableBuilder(
-      listenable: navGuard,
+    return AnimatedBuilder(
+      animation: navGuard,
       builder: (context, _) {
         final isLocked = navGuard.isLocked;
         return Scaffold(

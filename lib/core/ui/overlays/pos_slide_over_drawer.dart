@@ -23,8 +23,6 @@ class PosSlideOverDrawer extends StatelessWidget {
   static const double maxDrawerWidth = 480;
   static const double defaultWidth = 460;
   static const double mobileHeaderMinHeight = 56;
-  static const Duration _enterDuration = Duration(milliseconds: 320);
-  static const Duration _exitDuration = Duration(milliseconds: 280);
 
   final Widget child;
   final String? title;
@@ -46,7 +44,7 @@ class PosSlideOverDrawer extends StatelessWidget {
     final curved = CurvedAnimation(
       parent: animation,
       curve: Motion.surfaceEnterCurve,
-      reverseCurve: Curves.easeInOutCubic,
+      reverseCurve: Motion.drawerExitCurve,
     );
     return SlideTransition(
       position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(curved),
@@ -67,7 +65,7 @@ class PosSlideOverDrawer extends StatelessWidget {
         useRootNavigator: useRootNavigator,
         barrierLabel: closeSemanticLabel ?? context.strings.common.close,
         barrierColor: PosColors.scrim,
-        transitionDuration: _enterDuration,
+        transitionDuration: Motion.drawerEnter,
         pageBuilder: (dialogContext, _, _) => builder(dialogContext),
         transitionBuilder: _buildSlideTransition,
       );
@@ -76,8 +74,8 @@ class PosSlideOverDrawer extends StatelessWidget {
     return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
       PageRouteBuilder<T>(
         fullscreenDialog: true,
-        transitionDuration: _enterDuration,
-        reverseTransitionDuration: _exitDuration,
+        transitionDuration: Motion.drawerEnter,
+        reverseTransitionDuration: Motion.drawerExit,
         pageBuilder: (routeContext, _, _) => builder(routeContext),
         transitionsBuilder: _buildSlideTransition,
       ),

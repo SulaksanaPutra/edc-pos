@@ -204,8 +204,25 @@ abstract final class Motion {
   static const Duration stateChange = Duration(milliseconds: 100);
   static const Duration surfaceEnter = Duration(milliseconds: 220);
   static const Duration surfaceExit = Duration(milliseconds: 150);
+  static const Duration drawerEnter = Duration(milliseconds: 320);
+  static const Duration drawerExit = Duration(milliseconds: 280);
+  static const Duration rowFlash = Duration(milliseconds: 420);
 
   static const Curve stateChangeCurve = Curves.easeOut;
   static const Curve surfaceEnterCurve = Cubic(0.2, 0, 0, 1);
   static const Curve surfaceExitCurve = Cubic(0.3, 0, 1, 1);
+  static const Curve drawerExitCurve = Curves.easeInOutCubic;
+}
+
+abstract final class PosShadows {
+  static final List<BoxShadow> popover = _elevated(0.08);
+  static final List<BoxShadow> selectMenu = _elevated(0.1);
+
+  static List<BoxShadow> _elevated(double alpha) => List<BoxShadow>.unmodifiable(<BoxShadow>[
+    BoxShadow(
+      color: PosColors.onSurface.withValues(alpha: alpha),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+  ]);
 }

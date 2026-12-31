@@ -65,8 +65,8 @@ class _StoreSettingsGateState extends State<StoreSettingsGate> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.sessionContext,
+    return AnimatedBuilder(
+      animation: widget.sessionContext,
       builder: (context, _) {
         final config = widget.sessionContext.terminalConfig;
         if (config != null) {

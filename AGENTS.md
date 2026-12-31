@@ -326,6 +326,7 @@ route to `openRoutes` unless guests may see it.
 - **STY-20** (`verifications/tier1/style/verify_bloc_event_naming.dart`): Requires every BLoC event subclass in `*_event.dart` to start with the first word of its sealed base class.
 - **STY-21** (`verifications/tier1/style/verify_static_only_class_declaration.dart`): Requires every static-only class in `lib/**` to be `abstract final class` with no private constructor.
 - **STY-22** (`verifications/tier1/style/verify_application_class_modifiers.dart`): Requires every class in `lib/features/**/application/` to be `final`, `sealed`, or an interface.
+- **TOK-13** (`verifications/tier1/tokens/verify_motion_and_shadow_tokens.dart`): Bans `ListenableBuilder`, `BoxShadow(` outside `tokens.dart`, and raw transition `Duration` values in routing, overlays, shells, and feature presentation.
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through

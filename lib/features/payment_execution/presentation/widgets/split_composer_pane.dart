@@ -179,8 +179,8 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
           onBackspace: _backspace,
         ),
         const SizedBox(height: Spacing.sm),
-        ListenableBuilder(
-          listenable: Listenable.merge(<Listenable>[_selectedTender, _enteredAmount]),
+        AnimatedBuilder(
+          animation: Listenable.merge(<Listenable>[_selectedTender, _enteredAmount]),
           builder: (context, _) {
             final canAdd =
                 _enteredAmount.value > 0 && _isMethodAvailable(state, _selectedTender.value);
