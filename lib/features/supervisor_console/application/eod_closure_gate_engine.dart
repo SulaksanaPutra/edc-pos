@@ -1,6 +1,6 @@
 import 'package:pos/features/supervisor_console/application/eod_closure_decision.dart';
 
-class EodClosureGateEngine {
+final class EodClosureGateEngine {
   const EodClosureGateEngine();
 
   static const String errOpenExceptions = 'ERR_OPEN_EXCEPTIONS_BLOCK_EOD';

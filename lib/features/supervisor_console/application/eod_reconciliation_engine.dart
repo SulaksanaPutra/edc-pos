@@ -1,7 +1,7 @@
 import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/features/supervisor_console/application/eod_rail_reconciliation.dart';
 
-class EodReconciliationEngine {
+final class EodReconciliationEngine {
   const EodReconciliationEngine();
 
   List<EodRailReconciliation> reconcile({

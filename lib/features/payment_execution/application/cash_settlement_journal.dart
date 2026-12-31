@@ -1,4 +1,4 @@
-class CashSettlementJournal {
+final class CashSettlementJournal {
   const CashSettlementJournal({
     required this.cashDebitMinor,
     required this.grossSalesCreditMinor,

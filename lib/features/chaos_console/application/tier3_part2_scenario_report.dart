@@ -1,4 +1,4 @@
-class Tier3Part2ScenarioReport {
+final class Tier3Part2ScenarioReport {
   const Tier3Part2ScenarioReport({
     required this.failureModeId,
     required this.passed,

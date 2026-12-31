@@ -1,6 +1,6 @@
 import 'package:pos/features/chaos_console/application/tier3_part2_scenario_report.dart';
 
-class Tier3ChaosMatrixPart2Runner {
+final class Tier3ChaosMatrixPart2Runner {
   const Tier3ChaosMatrixPart2Runner();
 
   static Tier3Part2ScenarioReport _evaluate({

@@ -1,4 +1,4 @@
-class EodClosureDecision {
+final class EodClosureDecision {
   const EodClosureDecision({
     required this.allowed,
     required this.blockReasonCode,

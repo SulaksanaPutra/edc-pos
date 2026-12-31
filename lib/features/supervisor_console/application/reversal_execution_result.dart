@@ -1,4 +1,4 @@
-class ReversalExecutionResult {
+final class ReversalExecutionResult {
   const ReversalExecutionResult({
     required this.accepted,
     required this.errorCode,

@@ -1,6 +1,6 @@
 import 'package:pos/domain/enums/payment_method_kind.dart';
 
-class EodRailReconciliation {
+final class EodRailReconciliation {
   const EodRailReconciliation({
     required this.paymentMethod,
     required this.localWalMinor,

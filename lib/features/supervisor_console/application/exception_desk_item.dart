@@ -1,6 +1,6 @@
 import 'package:pos/core/copy/strings/supervisor_strings.dart';
 
-class ExceptionDeskItem {
+final class ExceptionDeskItem {
   const ExceptionDeskItem({
     required this.exceptionId,
     required this.exceptionType,

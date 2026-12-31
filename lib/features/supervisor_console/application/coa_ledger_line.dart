@@ -1,4 +1,4 @@
-class CoaLedgerLine {
+final class CoaLedgerLine {
   const CoaLedgerLine({
     required this.accountCode,
     required this.accountName,

@@ -1,4 +1,4 @@
-class ChaosGraduationScenarioResult {
+final class ChaosGraduationScenarioResult {
   const ChaosGraduationScenarioResult({
     required this.failureModeId,
     required this.passed,

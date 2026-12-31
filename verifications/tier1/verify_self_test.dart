@@ -2418,6 +2418,19 @@ class CartState {
     );
 
     await runCase(
+      name: 'STY-22 rejects plain application class',
+      verifier: 'verifications/tier1/style/verify_application_class_modifiers.dart',
+      files: {'lib/features/a/application/a.dart': 'class A {}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-22 allows final application class',
+      verifier: 'verifications/tier1/style/verify_application_class_modifiers.dart',
+      files: {'lib/features/a/application/a.dart': 'final class A {}\n'},
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

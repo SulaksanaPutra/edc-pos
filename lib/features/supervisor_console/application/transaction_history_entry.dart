@@ -1,7 +1,7 @@
 import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 
-class TransactionHistoryEntry {
+final class TransactionHistoryEntry {
   const TransactionHistoryEntry({
     required this.orderId,
     required this.rrn,

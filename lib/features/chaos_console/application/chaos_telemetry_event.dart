@@ -1,4 +1,4 @@
-class ChaosTelemetryEvent {
+final class ChaosTelemetryEvent {
   const ChaosTelemetryEvent({
     required this.channel,
     required this.faultCode,

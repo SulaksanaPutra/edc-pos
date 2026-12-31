@@ -1,4 +1,4 @@
-class EdcCardVelocityGuard {
+final class EdcCardVelocityGuard {
   EdcCardVelocityGuard({this.maxAttemptsPerWindow = 3, this.windowMs = 60000});
 
   final int maxAttemptsPerWindow;

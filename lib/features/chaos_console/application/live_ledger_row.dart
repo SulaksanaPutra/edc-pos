@@ -1,4 +1,4 @@
-class LiveLedgerRow {
+final class LiveLedgerRow {
   const LiveLedgerRow({
     required this.sequence,
     required this.accountCode,

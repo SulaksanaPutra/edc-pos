@@ -1,4 +1,4 @@
-class PrinterDeviceInfo {
+final class PrinterDeviceInfo {
   const PrinterDeviceInfo({
     required this.id,
     required this.name,

@@ -1,7 +1,7 @@
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/receipt_offline/application/offline_queue_entry_status.dart';
 
-class OfflineQueueEntry {
+final class OfflineQueueEntry {
   const OfflineQueueEntry({
     required this.id,
     required this.orderId,

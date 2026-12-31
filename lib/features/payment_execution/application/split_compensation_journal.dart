@@ -1,6 +1,6 @@
 import 'package:pos/domain/enums/payment_leg_state.dart';
 
-class SplitCompensationJournal {
+final class SplitCompensationJournal {
   const SplitCompensationJournal({
     required this.legId,
     required this.idempotencyKey,

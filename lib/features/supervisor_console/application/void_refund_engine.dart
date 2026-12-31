@@ -1,6 +1,6 @@
 import 'package:pos/features/supervisor_console/application/reversal_execution_result.dart';
 
-class VoidRefundEngine {
+final class VoidRefundEngine {
   const VoidRefundEngine({this.maxCardRefundsPerWindow = 3});
 
   static const String errBatchSettled = 'ERR_BATCH_SETTLED_MUST_REFUND';

@@ -1,4 +1,4 @@
-class ExceptionResolutionResult {
+final class ExceptionResolutionResult {
   const ExceptionResolutionResult({
     required this.allowed,
     required this.requiresBalancedOffsettingJournal,
