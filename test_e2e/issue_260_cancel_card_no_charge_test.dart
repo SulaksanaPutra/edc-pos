@@ -28,6 +28,7 @@ void main() {
   testWidgets('Cancelling a card payment stops the terminal and charges nothing', (tester) async {
     await resetSimulator(cardBalanceMinor: 0);
     await launchAndOpenShift(tester);
+    await resetSimulator(cardBalanceMinor: 5000000);
     final openingBalanceMinor = await readCardBalanceMinor();
     final database = GetIt.instance<PosDatabase>();
     final before = await readCardTerminal();

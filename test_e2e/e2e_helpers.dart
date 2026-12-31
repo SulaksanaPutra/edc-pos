@@ -1,20 +1,33 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/utils/language_session.dart';
+import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/register/presentation/widgets/cart_line_row.dart';
+import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 import 'package:pos/main_staging.dart' as app;
-
-const String kBffBaseUrl = String.fromEnvironment('BFF_BASE_URL');
 
 const String kSimulatorUrl = String.fromEnvironment(
   'HARDWARE_SIM_URL',
   defaultValue: 'http://localhost:3002',
 );
 
+const String kTenantId = String.fromEnvironment('TENANT_ID');
+
 const String kDemoPin = '123456';
+
+const Size kTabletLandscape = Size(1180, 820);
+
+const Size kTabletPortrait = Size(820, 1180);
+
+const Size kPhonePortrait = Size(390, 844);
 
 const List<String> kSplitProducts = <String>['Kintamani Natural 250g', 'Oat Latte'];
 
@@ -46,12 +59,40 @@ Future<void> pumpUntilFound(
   throw TestFailure('Timed out waiting for $finder');
 }
 
+void requireStore(String tenantId) {
+  if (kTenantId != tenantId) {
+    throw TestFailure('This test needs TENANT_ID=$tenantId, but it is "$kTenantId"');
+  }
+}
+
+Future<void> settle(WidgetTester tester) async {
+  for (var frame = 0; frame < 30; frame++) {
+    await tester.pump(const Duration(milliseconds: 50));
+    if (frame >= 3 && !tester.binding.hasScheduledFrame) {
+      return;
+    }
+  }
+}
+
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await pumpUntilFound(tester, finder);
   await tester.ensureVisible(finder);
-  await tester.pumpAndSettle();
+  await settle(tester);
   await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await settle(tester);
+}
+
+Future<void> tapKey(WidgetTester tester, String key) =>
+    tapVisible(tester, find.byKey(ValueKey<String>(key)));
+
+Future<void> turnScreen(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size * tester.view.devicePixelRatio;
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() async {
+    tester.view.resetPhysicalSize();
+    await tester.binding.setSurfaceSize(null);
+  });
+  await settle(tester);
 }
 
 Future<void> enterPin(WidgetTester tester, String pin) async {
@@ -62,7 +103,7 @@ Future<void> enterPin(WidgetTester tester, String pin) async {
     await tester.tap(keyFinder);
     await tester.pump(const Duration(milliseconds: 120));
   }
-  await tester.pumpAndSettle();
+  await settle(tester);
 }
 
 Future<Map<String, Object?>> readSimulatorState() async {
@@ -87,6 +128,11 @@ Future<List<String>> readLastPrintedReceipt() async {
   final receipt = receipts.first! as Map<String, Object?>;
   return (receipt['contentLines']! as List<Object?>).cast<String>();
 }
+
+Future<void> setPrinterHasPaper({required bool hasPaper}) => _simulator.post<Object?>(
+  '/__sim/controls',
+  data: <String, Object?>{'printerStatus': hasPaper ? 'PAPER_OK' : 'PAPER_OUT'},
+);
 
 Future<void> resetSimulator({required int cardBalanceMinor}) async {
   await _simulator.post<Object?>(
@@ -147,17 +193,85 @@ Future<void> disconnectCardTerminal(WidgetTester tester) async {
   );
 }
 
-Future<void> addProducts(WidgetTester tester) async {
+Future<List<String>> readRequestLog() async {
+  final logs = (await readSimulatorState())['logs']! as List<Object?>;
+  return <String>[
+    for (final entry in logs.cast<Map<String, Object?>>()) '${entry['method']} ${entry['path']}',
+  ];
+}
+
+Future<void> payQris(WidgetTester tester) async {
+  final intents = ((await readSimulatorState())['intents']! as List<Object?>)
+      .cast<Map<String, Object?>>();
+  final pending = intents.firstWhere(
+    (intent) => intent['tenderType'] == 'qris' && intent['state'] == 'PENDING',
+  );
+  await _simulator.post<Object?>(
+    '/v1/mock/payments/${pending['gatewayIntentId']}/trigger',
+    data: const <String, Object?>{'state': 'PAID'},
+  );
+  await tapKey(tester, 'qris-check-status-btn');
+}
+
+Future<void> clearRequestLog() => _simulator.post<Object?>('/__sim/logs/clear');
+
+Future<void> addProduct(WidgetTester tester, String name) async {
+  await pumpUntilFound(tester, find.byType(ProductTile));
   final catalog = find
       .ancestor(of: find.byType(ProductTile).first, matching: find.byType(Scrollable))
       .first;
+  final tile = find.byWidgetPredicate(
+    (widget) => widget is ProductTile && widget.item.name == name,
+  );
+  await tester.scrollUntilVisible(tile, 200, scrollable: catalog);
+  await tapVisible(tester, tile);
+}
+
+Future<void> addProducts(WidgetTester tester) async {
   for (final name in kSplitProducts) {
-    final tile = find.byWidgetPredicate(
-      (widget) => widget is ProductTile && widget.item.name == name,
-    );
-    await tester.scrollUntilVisible(tile, 200, scrollable: catalog);
-    await tapVisible(tester, tile);
+    await addProduct(tester, name);
   }
+}
+
+int readCartTotalMinor(WidgetTester tester) => tester
+    .widget<PosCurrencyText>(find.byKey(const ValueKey<String>('cart-total-amount')))
+    .amountMinor;
+
+Map<String, int> readCartLines(WidgetTester tester) => <String, int>{
+  for (final row in tester.widgetList<CartLineRow>(find.byType(CartLineRow)))
+    row.lineItem.name: row.lineItem.quantity,
+};
+
+Future<void> choosePaymentMethod(WidgetTester tester, String railId) async {
+  await ensureCartPanelVisible(tester);
+  await tapKey(tester, 'cart-charge-btn');
+  await tapKey(tester, 'tender-option-$railId');
+}
+
+Future<void> applyCoupon(WidgetTester tester, String code) async {
+  final input = find.byKey(const ValueKey<String>('cart-coupon-input'));
+  if (input.evaluate().isEmpty) {
+    await tapKey(tester, 'cart-coupon-open-modal-btn');
+    await pumpUntilFound(tester, input);
+  }
+  final editable = find.descendant(of: input, matching: find.byType(EditableText));
+  await tapVisible(tester, input);
+  await tester.enterText(editable, code);
+  await settle(tester);
+  expect(tester.widget<EditableText>(editable).controller.text, code);
+  await tapKey(tester, 'cart-coupon-apply-btn');
+  await tester.pump(const Duration(seconds: 1));
+  await settle(tester);
+}
+
+Future<void> resumeFirstHeldOrder(WidgetTester tester) async {
+  await tapKey(tester, 'cart-held-badge-trigger');
+  await pumpUntilFound(tester, find.byType(HeldOrdersDrawer));
+  final resume = find.text('Resume Order');
+  await pumpUntilFound(tester, resume);
+  await tapVisible(tester, resume.first);
+  await tester.pump(const Duration(seconds: 1));
+  await settle(tester);
 }
 
 Future<void> addCashPayment(WidgetTester tester, int amountMinor) async {
@@ -173,7 +287,9 @@ Future<void> addCashPayment(WidgetTester tester, int amountMinor) async {
 
 Future<void> addRemainingOnCard(WidgetTester tester, String cardLabel) async {
   await tapVisible(tester, find.byKey(const ValueKey<String>('split-method-select-cash')));
-  await tapVisible(tester, find.text(cardLabel).last);
+  final card = find.text(cardLabel);
+  await pumpUntilFound(tester, card);
+  await tapVisible(tester, card.last);
   await pumpUntilFound(tester, find.byKey(const ValueKey<String>('split-method-select-edcCard')));
   await tapVisible(tester, find.byKey(const ValueKey<String>('split-add-btn')));
 }
@@ -181,17 +297,27 @@ Future<void> addRemainingOnCard(WidgetTester tester, String cardLabel) async {
 Future<void> signInAsStaff(WidgetTester tester) async {
   final storeName = find.byKey(const ValueKey<String>('self-checkout-staff-longpress'));
   await pumpUntilFound(tester, storeName, timeout: const Duration(seconds: 30));
-  await tester.pumpAndSettle();
+  await settle(tester);
   await tester.longPress(storeName);
   final authorize = find.byKey(const ValueKey<String>('supervisor-authorize-btn'));
   await pumpUntilFound(tester, authorize);
-  await tester.pumpAndSettle();
+  await settle(tester);
   await enterPin(tester, kDemoPin);
   await tapVisible(tester, authorize);
 }
 
+Future<void> launchAsGuest(WidgetTester tester, {Size? screen}) async {
+  if (screen != null) {
+    await turnScreen(tester, screen);
+  }
+  await app.main();
+  await pumpUntilFound(tester, find.byType(ProductTile), timeout: const Duration(seconds: 30));
+  await settle(tester);
+}
+
 Future<void> launchAndOpenShift(WidgetTester tester, {bool inspectHealthModal = false}) async {
   await app.main();
+  await GetIt.instance<LanguageSession>().selectForTerminal(AppLanguage.english);
   await signInAsStaff(tester);
 
   await pumpUntilFound(tester, find.byType(OpenShiftScreen));
@@ -202,11 +328,11 @@ Future<void> launchAndOpenShift(WidgetTester tester, {bool inspectHealthModal = 
     final systemReadyPill = find.text('System Ready');
     if (systemReadyPill.evaluate().isNotEmpty) {
       await tester.tap(systemReadyPill.first);
-      await tester.pumpAndSettle();
+      await settle(tester);
       await pumpUntilFound(tester, find.byType(TerminalHealthModal));
       await reviewPause('Screen 01B: Terminal Health & Pre-Flight Diagnostics');
       await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
+      await settle(tester);
     }
   }
 
@@ -233,7 +359,7 @@ Future<void> ensureCartPanelVisible(WidgetTester tester) async {
   final reviewCartBtn = find.byKey(const ValueKey<String>('pos-review-cart-btn'));
   if (reviewCartBtn.evaluate().isNotEmpty) {
     await tester.tap(reviewCartBtn);
-    await tester.pumpAndSettle();
+    await settle(tester);
     await pumpUntilFound(tester, chargeBtn);
   }
 }
@@ -243,12 +369,12 @@ Future<void> closeCartSheetIfMobile(WidgetTester tester) async {
   final chargeBtn = find.byKey(const ValueKey<String>('cart-charge-btn'));
   if (reviewCartBtn.evaluate().isNotEmpty && chargeBtn.evaluate().isNotEmpty) {
     Navigator.of(tester.element(chargeBtn)).pop();
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 }
 
 Future<void> openCashierSessionMenu(WidgetTester tester) async {
   await pumpUntilFound(tester, find.byType(RegisterScreen));
-  await tester.tap(find.byIcon(Icons.keyboard_arrow_down_rounded));
-  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(LucideIcons.chevronDown).first);
+  await settle(tester);
 }

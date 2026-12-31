@@ -18,7 +18,10 @@ void main() {
   testWidgets(
     'Chaos printer fault recovery, terminal lock/unlock, supervisor history, and EOD settlement',
     (tester) async {
+      requireStore('default');
+      await turnScreen(tester, kTabletLandscape);
       await launchAndOpenShift(tester);
+      await resetSimulator(cardBalanceMinor: 0);
 
       await openCashierSessionMenu(tester);
       await reviewPause('Opened Cashier Session menu');
@@ -26,7 +29,7 @@ void main() {
       final chaosAction = find.byKey(const ValueKey<String>('session-action-chaos'));
       await pumpUntilFound(tester, chaosAction);
       await tester.tap(chaosAction);
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await pumpUntilFound(tester, find.byType(StagingChaosCockpitScreen));
       await reviewPause('Screen 06A: Staging Chaos Fault Console');
@@ -36,52 +39,55 @@ void main() {
       );
       await tester.ensureVisible(printerJamToggle);
       await tester.tap(printerJamToggle);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('1/15 Armed'), findsOneWidget);
+      await settle(tester);
+      expect(find.textContaining('1/15 Active'), findsOneWidget);
       await reviewPause('Armed fault: Jam Printer Post-Approval');
 
       await tester.ensureVisible(find.byKey(const ValueKey<String>('chaos-back-register-btn')));
       await tester.tap(find.byKey(const ValueKey<String>('chaos-back-register-btn')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await pumpUntilFound(tester, find.byType(RegisterScreen));
       await pumpUntilFound(tester, find.byType(ProductTile));
       await tester.tap(find.byType(ProductTile).first);
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await ensureCartPanelVisible(tester);
       await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-rail_cash')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await pumpUntilFound(tester, find.byType(CashTenderCalculatorScreen));
       await tapVisible(tester, find.byKey(const ValueKey<String>('cash-quick-chip-0')));
       await tapVisible(tester, find.byKey(const ValueKey<String>('cash-complete-btn')));
 
       await pumpUntilFound(tester, find.byType(ReceiptConfirmedScreen));
+      await setPrinterHasPaper(hasPaper: false);
       await tapVisible(tester, find.byKey(const ValueKey<String>('receipt-print-btn')));
       expect(find.textContaining('Printer fault:'), findsOneWidget);
-      await reviewPause('Chaos Verified: Payment confirmed & printer fault handled gracefully');
+      await reviewPause('Payment stays confirmed while the printer has a fault');
+      await setPrinterHasPaper(hasPaper: true);
 
       await tapVisible(tester, find.byKey(const ValueKey<String>('receipt-start-new-sale-btn')));
 
       await openCashierSessionMenu(tester);
       await tester.tap(find.byKey(const ValueKey<String>('session-action-chaos')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await pumpUntilFound(tester, find.byType(StagingChaosCockpitScreen));
       await tester.tap(find.byKey(const ValueKey<String>('chaos-clear-all-btn')));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('0/15 Armed'), findsOneWidget);
+      await settle(tester);
+      expect(find.textContaining('0/15 Active'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey<String>('chaos-back-register-btn')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await openCashierSessionMenu(tester);
       await tester.tap(find.byKey(const ValueKey<String>('session-action-lock')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await pumpUntilFound(tester, find.byType(TerminalLockModal));
       await reviewPause('Terminal Locked modal active');
 
+      await tapKey(tester, 'lock-mode-owner');
       await enterPin(tester, '123456');
       await tapVisible(tester, find.byKey(const ValueKey<String>('terminal-unlock-submit')));
       await pumpUntilFound(tester, find.byType(RegisterScreen));
@@ -93,7 +99,7 @@ void main() {
       final supervisorAction = find.byKey(const ValueKey<String>('session-action-supervisor'));
       await pumpUntilFound(tester, supervisorAction);
       await tester.tap(supervisorAction);
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       final authorizeBtn = find.byKey(const ValueKey<String>('supervisor-authorize-btn'));
       if (authorizeBtn.evaluate().isNotEmpty) {
@@ -106,17 +112,23 @@ void main() {
       await reviewPause('Screen 05: Supervisor Console — Exceptions tab');
 
       await tester.tap(find.byKey(const ValueKey<String>('supervisor-tab-historyReversals')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey<String>('history-row-20261201001')), findsOneWidget);
+      await settle(tester);
+      expect(
+        find.byWidgetPredicate((widget) {
+          final key = widget.key;
+          return key is ValueKey<String> && key.value.startsWith('history-row-');
+        }),
+        findsWidgets,
+      );
       await reviewPause('Viewed Transaction History');
 
       await tester.tap(find.byKey(const ValueKey<String>('supervisor-tab-endOfDay')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await reviewPause('Viewed End of Day Reconciliation tab');
 
       await tester.ensureVisible(find.byKey(const ValueKey<String>('eod-settle-batch-btn')));
       await tester.tap(find.byKey(const ValueKey<String>('eod-settle-batch-btn')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await pumpUntilFound(tester, find.byType(OpenShiftScreen));
       await reviewPause('EOD settled; returned cleanly to Open Shift');

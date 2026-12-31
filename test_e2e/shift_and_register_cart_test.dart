@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
 import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
@@ -16,14 +18,16 @@ void main() {
   testWidgets(
     'Shift boot, terminal health, register cart (catalog, keypad, discount, tax, hold/resume), and cash receipt',
     (tester) async {
+      requireStore('default');
+      await turnScreen(tester, kTabletLandscape);
       await launchAndOpenShift(tester, inspectHealthModal: true);
 
       await tester.tap(find.byType(ProductTile).first);
-      await tester.pumpAndSettle();
+      await settle(tester);
       await reviewPause('Added first catalog item to cart');
 
       await tester.tap(find.text('Keypad'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await pumpUntilFound(tester, find.byType(CustomAmountKeypadPane));
       await reviewPause('Screen 02E: Custom Amount Keypad');
 
@@ -38,50 +42,44 @@ void main() {
       await reviewPause('Added custom item to cart');
 
       await tester.tap(find.text('Catalog'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await pumpUntilFound(tester, find.byType(ProductTile));
 
       await ensureCartPanelVisible(tester);
-      await tester.tap(find.byKey(const ValueKey<String>('cart-discount-member')));
-      await tester.pumpAndSettle();
+      final fullTotalMinor = readCartTotalMinor(tester);
+      await applyCoupon(tester, 'MEMBER10');
+      final discountedTotalMinor = readCartTotalMinor(tester);
+      expect(discountedTotalMinor, lessThan(fullTotalMinor));
       await reviewPause('Applied Member 10% discount');
 
       await tester.tap(find.byKey(const ValueKey<String>('cart-tax-info-trigger')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await pumpUntilFound(tester, find.byType(CalculationDetailsPopover));
       await reviewPause('Opened Calculation Details popover');
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.descendant(of: find.byType(PosAnchoredPopover), matching: find.byIcon(LucideIcons.x)),
+      );
+      expect(find.byType(CalculationDetailsPopover), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey<String>('cart-hold-order-btn')));
-      await tester.pumpAndSettle();
+      await tapKey(tester, 'cart-hold-order-btn');
+      await tapKey(tester, 'hold-order-confirm-btn');
+      expect(readCartLines(tester), isEmpty);
       await reviewPause('Parked current order to Held Orders');
 
-      await tester.tap(find.byKey(const ValueKey<String>('cart-held-badge-trigger')));
-      await tester.pumpAndSettle();
-      await pumpUntilFound(tester, find.byType(HeldOrdersDrawer));
-      await reviewPause('Screen 02F: Held Orders Drawer');
-
-      await tapVisible(tester, find.text('Resume Order').first);
-      if (find.byType(HeldOrdersDrawer).evaluate().isNotEmpty) {
-        final closeDrawer = find.byTooltip('Close');
-        if (closeDrawer.evaluate().isNotEmpty) {
-          await tester.tap(closeDrawer.last);
-        } else {
-          Navigator.of(tester.element(find.byType(HeldOrdersDrawer))).pop();
-        }
-        await tester.pumpAndSettle();
-      }
+      await resumeFirstHeldOrder(tester);
+      expect(find.byType(HeldOrdersDrawer), findsNothing);
+      expect(readCartTotalMinor(tester), discountedTotalMinor);
       await reviewPause('Resumed held order back into cart');
 
       await ensureCartPanelVisible(tester);
       await tester.tap(find.byKey(const ValueKey<String>('cart-charge-btn')));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await reviewPause('Opened Choose Payment Method modal');
 
       await pumpUntilFound(tester, find.byKey(const ValueKey<String>('tender-option-rail_cash')));
       await tester.tap(find.byKey(const ValueKey<String>('tender-option-rail_cash')));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await pumpUntilFound(tester, find.byType(CashTenderCalculatorScreen));
       await reviewPause('Screen 03: Cash Tender Calculator');

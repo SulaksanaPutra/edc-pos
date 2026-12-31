@@ -174,6 +174,32 @@ void main() {
       expect(find.text('Terminal Health'), findsNothing);
     });
 
+    testWidgets('long device names stay inside the panel', (tester) async {
+      final integrity = ValueNotifier<TerminalIntegritySnapshot>(
+        const TerminalIntegritySnapshot.nominal(),
+      );
+      final peripherals = ValueNotifier<PeripheralHealthSnapshot>(
+        const PeripheralHealthSnapshot(
+          edcStatus: EdcHealthStatus.connected,
+          printerStatus: PrinterStatus.paperOk,
+          edcModelLabel: 'Hardware Simulator EDC Terminal Front Counter',
+          printerModelLabel: 'Front Counter Thermal Receipt Printer 80mm',
+        ),
+      );
+      addTearDown(integrity.dispose);
+      addTearDown(peripherals.dispose);
+
+      await pumpModalHost(
+        tester,
+        viewport: const Size(1180, 820),
+        integrity: integrity,
+        peripherals: peripherals,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Front Counter Thermal Receipt Printer 80mm (Paper OK)'), findsOneWidget);
+    });
+
     testWidgets('redacts raw Bluetooth MAC, SQLite offset, and key material (SEC-02/03)', (
       tester,
     ) async {

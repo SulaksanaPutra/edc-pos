@@ -33,6 +33,7 @@ void main() {
   testWidgets('A cash and card split payment finishes and saves the order once as paid', (
     tester,
   ) async {
+    requireStore('default');
     await resetSimulator(cardBalanceMinor: _openingCardBalanceMinor);
     await launchAndOpenShift(tester);
     final database = GetIt.instance<PosDatabase>();
@@ -60,7 +61,7 @@ void main() {
       await reviewPause('Card payment added, ready to pay');
       final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
       await tester.ensureVisible(payButton);
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(payButton);
       await tapCardOnTerminal(tester, amountMinor: split.cardMinor);
 

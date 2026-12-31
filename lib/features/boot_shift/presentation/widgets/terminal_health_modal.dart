@@ -268,12 +268,15 @@ class _PeripheralRow extends StatelessWidget {
       labelMaxLines: 1,
       labelSoftWrap: false,
       semanticLabel: '$label: $value',
-      trailing: Text(
-        value,
-        textAlign: TextAlign.end,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: PosTypography.labelMd.copyWith(color: toneColor),
+      trailing: Flexible(
+        flex: 3,
+        child: Text(
+          value,
+          textAlign: TextAlign.end,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: PosTypography.labelMd.copyWith(color: toneColor),
+        ),
       ),
     );
   }

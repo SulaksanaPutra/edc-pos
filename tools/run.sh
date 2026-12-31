@@ -13,7 +13,8 @@ set -euo pipefail
 #   ./run.sh restart-all        # Restart both Mockoon BFF & Simulator Lab
 #   ./run.sh prod               # Run production flavor
 #   ./run.sh demo               # Hands-free E2E demo (2s pause/step)
-#   ./run.sh e2e                # Full E2E test (fast, no pauses)
+#   ./run.sh e2e                # Full E2E test, each test with the store it needs
+#   ./run.sh e2e --only 264     # Only E2E tests with "264" in the file name
 #   ./run.sh test               # flutter analyze + flutter test
 #   ./run.sh tier1              # Tier 1 changed-files gate
 #   ./run.sh tier1-strict       # Tier 1 full strict gate (run before a PR)
@@ -29,6 +30,7 @@ set -euo pipefail
 #   --sim-port <port>           Simulator Lab proxy & UI port (default: 3002)
 #   --env <file>                Env file passed via --dart-define-from-file (default: .env.local / .env.production)
 #   --step-ms <ms>              Hands-free demo pause per step (default: 2000)
+#   --only <text>               Run only the E2E tests with this text in the file name (e2e, demo)
 #   --bff-url <url>             Override BFF_BASE_URL explicitly (skips auto-Mockoon)
 #   --no-mockoon                Do not auto-start Mockoon CLI
 #   --no-sim                    Do not auto-start Simulator Lab (talk to Mockoon directly)
@@ -47,6 +49,7 @@ SIM_PID=""
 ENV_FILE="${POS_ENV_FILE:-}"
 STEP_MS="${POS_STEP_MS:-2000}"
 BFF_URL="${POS_BFF_URL:-}"
+E2E_ONLY=""
 ACTION=""
 DETACH_ON_EXIT=0
 
@@ -103,6 +106,10 @@ while [[ $# -gt 0 ]]; do
       STEP_MS="${2:-2000}"
       shift 2
       ;;
+    --only)
+      E2E_ONLY="${2:-}"
+      shift 2
+      ;;
     --bff-url)
       BFF_URL="${2:-}"
       shift 2
@@ -116,7 +123,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,37p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -593,6 +600,50 @@ ensure_mockoon() {
   return 1
 }
 
+e2e_stores_for() {
+  local store
+  store="$(sed -n "s/.*requireStore('\([a-z]*\)').*/\1/p" "$1" | head -n 1)"
+  if [[ -n "$store" ]]; then
+    echo "$store"
+  else
+    basename -a lib/tenants/*/
+  fi
+}
+
+run_e2e_tests() {
+  ensure_device || return 1
+  ensure_mockoon || return 1
+  ensure_simulator || return 1
+  local url hal_url env_path file store matched=0
+  local failed=()
+  url="$(resolve_bff_url)"
+  hal_url="$(resolve_hardware_sim_url)"
+  env_path="$(resolve_env_file local)"
+  local define_args=()
+  [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
+  define_args+=(--dart-define="BFF_BASE_URL=${url}")
+  [[ -n "$hal_url" ]] && define_args+=(--dart-define="HARDWARE_SIM_URL=${hal_url}")
+  for file in test_e2e/*"${E2E_ONLY}"*_test.dart; do
+    [[ -f "$file" ]] || continue
+    for store in $(e2e_stores_for "$file"); do
+      matched=$((matched + 1))
+      echo "Running ${file} on ${DEVICE} (store: ${store}, BFF: ${url})"
+      "${FLUTTER_CMD[@]}" drive --driver=test_e2e/device_driver.dart --target="$file" \
+        -d "$DEVICE" "${define_args[@]}" \
+        --dart-define="TENANT_ID=${store}" "$@" || failed+=("${file} (${store})")
+    done
+  done
+  if [[ "$matched" == "0" ]]; then
+    echo "ERROR: No E2E test matches '${E2E_ONLY}'." >&2
+    return 1
+  fi
+  if [[ ${#failed[@]} -gt 0 ]]; then
+    printf 'FAILED: %s\n' "${failed[@]}" >&2
+    return 1
+  fi
+  echo "All ${matched} E2E runs passed"
+}
+
 run_action() {
   local cmd="$1"
   local url
@@ -670,36 +721,10 @@ run_action() {
       "${FLUTTER_CMD[@]}" run -t lib/main_production.dart -d "$DEVICE" "${define_args[@]}"
       ;;
     demo)
-      ensure_device || return 1
-      ensure_mockoon || return 1
-      url="$(resolve_bff_url)"
-      local env_path
-      env_path="$(resolve_env_file local)"
-      local env_tenant
-      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
-      local define_args=()
-      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
-      echo "Running Hands-Free E2E Demo on ${DEVICE} (tenant: ${env_tenant}, BFF: ${url}, Pause: ${STEP_MS}ms)"
-      "${FLUTTER_CMD[@]}" test test_e2e -d "$DEVICE" \
-        "${define_args[@]}" \
-        --dart-define="BFF_BASE_URL=${url}" \
-        --dart-define=HUMAN_REVIEW=true \
-        --dart-define="REVIEW_STEP_MS=${STEP_MS}"
+      run_e2e_tests --dart-define=HUMAN_REVIEW=true --dart-define="REVIEW_STEP_MS=${STEP_MS}" || return 1
       ;;
     e2e)
-      ensure_device || return 1
-      ensure_mockoon || return 1
-      url="$(resolve_bff_url)"
-      local env_path
-      env_path="$(resolve_env_file local)"
-      local env_tenant
-      env_tenant="$(resolve_env_tenant "$env_path")" || return 1
-      local define_args=()
-      [[ -n "$env_path" ]] && define_args+=(--dart-define-from-file="$env_path")
-      echo "Running Fast E2E Test on ${DEVICE} (tenant: ${env_tenant}, BFF: ${url})"
-      "${FLUTTER_CMD[@]}" test test_e2e -d "$DEVICE" \
-        "${define_args[@]}" \
-        --dart-define="BFF_BASE_URL=${url}"
+      run_e2e_tests || return 1
       ;;
     test)
       echo "Running flutter analyze & flutter test"

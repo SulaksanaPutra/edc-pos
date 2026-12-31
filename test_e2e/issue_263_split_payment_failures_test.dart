@@ -40,13 +40,13 @@ Future<void> _startSplitPayment(WidgetTester tester) async {
   await addRemainingOnCard(tester, cardLabel);
   final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
   await tester.ensureVisible(payButton);
-  await tester.pumpAndSettle();
+  await settle(tester);
   await tester.tap(payButton);
 }
 
 Future<void> _expectNotice(WidgetTester tester, Notice notice) async {
   await pumpUntilFound(tester, _errorBanner);
-  await tester.pumpAndSettle();
+  await settle(tester);
   final text = tester.element(_errorBanner).strings.notices.text(notice);
   expect(find.descendant(of: _errorBanner, matching: find.text(text)), findsOneWidget);
 }
@@ -57,6 +57,7 @@ void main() {
   testWidgets('A split payment that cannot finish tells the cashier what was charged', (
     tester,
   ) async {
+    requireStore('default');
     await resetSimulator(cardBalanceMinor: _openingCardBalanceMinor);
     await launchAndOpenShift(tester);
     final database = GetIt.instance<PosDatabase>();
