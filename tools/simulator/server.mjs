@@ -1197,19 +1197,6 @@ async function handleHalApi(req, res, url) {
       return;
     }
 
-    const clearingMatch = pathname.match(/^\/v1\/clearing\/batches\/([^/]+)\/summary$/);
-    if (method === 'GET' && clearingMatch) {
-      const qrisWalletTotalMinor = Array.from(state.intents.values())
-        .filter((intent) => intent.state === 'PAID' && intent.tenderType !== 'edcCard')
-        .reduce((sum, intent) => sum + Number(intent.amountMinor || 0), 0);
-      sendJson(res, 200, {
-        batchId: decodeURIComponent(clearingMatch[1]),
-        cardTotalMinor: state.edc.totalMinor,
-        qrisWalletTotalMinor,
-      });
-      return;
-    }
-
     if (method === 'POST' && pathname === '/__hal/edc/sales/cancel') {
       if (state.edc.activeSale || activeEdcStreamRes) {
         applyEdcAction('cancel');
@@ -1447,6 +1434,10 @@ async function handleProxy(req, res, url) {
       responseBody: body,
     });
     sendJson(res, code, body);
+    return;
+  }
+
+  if (method === 'GET' && handleClearingSummary(res, url.pathname)) {
     return;
   }
 
@@ -1959,6 +1950,20 @@ async function handleCouponSessionsApi(req, res, url) {
   }
 
   return false;
+}
+
+function handleClearingSummary(res, pathname) {
+  const match = pathname.match(/^\/v1\/clearing\/batches\/([^/]+)\/summary$/);
+  if (!match) return false;
+  const qrisWalletTotalMinor = Array.from(state.intents.values())
+    .filter((intent) => intent.state === 'PAID' && intent.tenderType !== 'edcCard')
+    .reduce((sum, intent) => sum + Number(intent.amountMinor || 0), 0);
+  sendJson(res, 200, {
+    batchId: decodeURIComponent(match[1]),
+    cardTotalMinor: state.edc.totalMinor,
+    qrisWalletTotalMinor,
+  });
+  return true;
 }
 
 const server = http.createServer(async (req, res) => {
