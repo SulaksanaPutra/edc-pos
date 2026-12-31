@@ -265,6 +265,22 @@ void main() {
     await expectSavedOnceAsPaid();
   });
 
+  for (final phase in <EdcTerminalPhase>[
+    EdcTerminalPhase.disconnected,
+    EdcTerminalPhase.authorizing,
+  ]) {
+    test('a card payment that ends at ${phase.name} is saved as unknown', () async {
+      edc.outcome = phase;
+      final failed = await run();
+      expect(failed.errorMessage?.code, NoticeCode.splitPaymentUnconfirmed);
+      expect(failed.errorMessage?.count, 2);
+      expect(failed.canStart, isFalse);
+      final unresolved = await dao.getUnresolvedLegs();
+      expect(unresolved.single.id, 'leg-card');
+      expect(unresolved.single.fsmState, PaymentLegState.unknownTimeout);
+    });
+  }
+
   test('a lost card terminal connection cannot be retried blindly', () async {
     edc.losesConnection = true;
     final failed = await run();

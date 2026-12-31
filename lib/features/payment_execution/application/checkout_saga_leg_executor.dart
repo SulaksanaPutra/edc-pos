@@ -79,10 +79,20 @@ final class CheckoutSagaLegExecutor {
       )) {
         lastFrame = frame;
       }
-      final approved = lastFrame?.phase == EdcTerminalPhase.approved;
       return PaymentLegFsm.applyTransition(
         leg: leg,
-        next: approved ? PaymentLegState.paid : PaymentLegState.failed,
+        next: switch (lastFrame?.phase) {
+          EdcTerminalPhase.approved => PaymentLegState.paid,
+          EdcTerminalPhase.declined ||
+          EdcTerminalPhase.earlyChipPull ||
+          EdcTerminalPhase.nfcClash => PaymentLegState.failed,
+          EdcTerminalPhase.idle ||
+          EdcTerminalPhase.waitingForCard ||
+          EdcTerminalPhase.readingChip ||
+          EdcTerminalPhase.authorizing ||
+          EdcTerminalPhase.disconnected ||
+          null => PaymentLegState.unknownTimeout,
+        },
         incomingSeq: leg.serverEventSeq + 1,
         updatedAtServerMs: _dualClock.serverSyncedMs,
       ).copyWith(

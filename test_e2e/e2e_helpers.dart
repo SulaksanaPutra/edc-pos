@@ -16,6 +16,8 @@ const String kSimulatorUrl = String.fromEnvironment(
 
 const String kDemoPin = '123456';
 
+const List<String> kSplitProducts = <String>['Kintamani Natural 250g', 'Oat Latte'];
+
 final Dio _simulator = Dio(BaseOptions(baseUrl: kSimulatorUrl));
 
 const bool kHumanReview = bool.fromEnvironment('HUMAN_REVIEW');
@@ -125,6 +127,52 @@ Future<void> tapCardOnTerminal(WidgetTester tester, {required int amountMinor}) 
     }
   }
   throw TestFailure('The card terminal never asked for a card');
+}
+
+Future<void> disconnectCardTerminal(WidgetTester tester) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  while (DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 200));
+    if ((await readCardTerminal())['activeSale'] != null) {
+      await _simulator.post<Object?>(
+        '/__sim/controls',
+        data: const <String, Object?>{'edcOnline': false},
+      );
+      return;
+    }
+  }
+  throw TestFailure('The card terminal never asked for a card');
+}
+
+Future<void> addProducts(WidgetTester tester) async {
+  final catalog = find
+      .ancestor(of: find.byType(ProductTile).first, matching: find.byType(Scrollable))
+      .first;
+  for (final name in kSplitProducts) {
+    final tile = find.byWidgetPredicate(
+      (widget) => widget is ProductTile && widget.item.name == name,
+    );
+    await tester.scrollUntilVisible(tile, 200, scrollable: catalog);
+    await tapVisible(tester, tile);
+  }
+}
+
+Future<void> addCashPayment(WidgetTester tester, int amountMinor) async {
+  final backspace = find.byKey(const ValueKey<String>('keypad-backspace'));
+  for (var i = 0; i < 6; i++) {
+    await tapVisible(tester, backspace);
+  }
+  for (final digit in amountMinor.toString().split('')) {
+    await tapVisible(tester, find.byKey(ValueKey<String>('keypad-digit-$digit')));
+  }
+  await tapVisible(tester, find.byKey(const ValueKey<String>('split-add-btn')));
+}
+
+Future<void> addRemainingOnCard(WidgetTester tester, String cardLabel) async {
+  await tapVisible(tester, find.byKey(const ValueKey<String>('split-method-select-cash')));
+  await tapVisible(tester, find.text(cardLabel).last);
+  await pumpUntilFound(tester, find.byKey(const ValueKey<String>('split-method-select-edcCard')));
+  await tapVisible(tester, find.byKey(const ValueKey<String>('split-add-btn')));
 }
 
 Future<void> signInAsStaff(WidgetTester tester) async {

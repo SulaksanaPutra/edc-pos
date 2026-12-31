@@ -36,9 +36,17 @@ final class CheckoutSagaProgress {
       legs.fold<int>(0, (sum, leg) => sum + leg.amountMinor.minor) == order.totalMinor.minor;
 
   Notice get interruptionNotice {
-    final unconfirmed = legs.indexWhere((leg) => leg.fsmState == PaymentLegState.inFlight);
+    final unconfirmed = legs.indexWhere(
+      (leg) =>
+          leg.fsmState == PaymentLegState.inFlight ||
+          leg.fsmState == PaymentLegState.unknownTimeout,
+    );
     if (unconfirmed >= 0) {
       return Notice(NoticeCode.splitPaymentUnconfirmed, count: unconfirmed + 1);
+    }
+    final failed = legs.indexWhere((leg) => leg.fsmState == PaymentLegState.failed);
+    if (failed >= 0) {
+      return Notice(NoticeCode.splitPaymentFailed, count: failed + 1);
     }
     return legs.any((leg) => leg.fsmState.isCollected)
         ? const Notice(NoticeCode.splitSaveFailed)

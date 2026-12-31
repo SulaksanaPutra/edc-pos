@@ -196,7 +196,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       await progress.saveLeg(i, createdAtServerMs: _dualClock.serverSyncedMs);
       if (isClosed) return;
       if (legs[i].fsmState != (needsHold ? PaymentLegState.held : PaymentLegState.paid)) {
-        _emitFailed(emit, Notice(NoticeCode.splitPaymentFailed, count: i + 1), progress);
+        _emitFailed(emit, progress.interruptionNotice, progress);
         return;
       }
       _emitProgress(emit, progress);
@@ -212,7 +212,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       await progress.saveLeg(i, createdAtServerMs: _dualClock.serverSyncedMs);
       if (isClosed) return;
       if (legs[i].fsmState != PaymentLegState.paid) {
-        _emitFailed(emit, Notice(NoticeCode.splitPaymentFailed, count: i + 1), progress);
+        _emitFailed(emit, progress.interruptionNotice, progress);
         return;
       }
     }

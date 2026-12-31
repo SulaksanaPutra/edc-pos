@@ -18,8 +18,6 @@ import 'e2e_helpers.dart';
 
 typedef SplitCase = ({int cashMinor, int cardMinor});
 
-const List<String> _products = <String>['Kintamani Natural 250g', 'Oat Latte'];
-
 const int _openingCardBalanceMinor = 10000;
 
 const List<SplitCase> _cases = <SplitCase>[
@@ -28,37 +26,6 @@ const List<SplitCase> _cases = <SplitCase>[
 ];
 
 String _dollars(int minor) => '\$${(minor / 100).toStringAsFixed(2)}';
-
-Future<void> _addProducts(WidgetTester tester) async {
-  final catalog = find
-      .ancestor(of: find.byType(ProductTile).first, matching: find.byType(Scrollable))
-      .first;
-  for (final name in _products) {
-    final tile = find.byWidgetPredicate(
-      (widget) => widget is ProductTile && widget.item.name == name,
-    );
-    await tester.scrollUntilVisible(tile, 200, scrollable: catalog);
-    await tapVisible(tester, tile);
-  }
-}
-
-Future<void> _enterCash(WidgetTester tester, int amountMinor) async {
-  final backspace = find.byKey(const ValueKey<String>('keypad-backspace'));
-  for (var i = 0; i < 6; i++) {
-    await tapVisible(tester, backspace);
-  }
-  for (final digit in amountMinor.toString().split('')) {
-    await tapVisible(tester, find.byKey(ValueKey<String>('keypad-digit-$digit')));
-  }
-  await tapVisible(tester, find.byKey(const ValueKey<String>('split-add-btn')));
-}
-
-Future<void> _addRemainingOnCard(WidgetTester tester, String cardLabel) async {
-  await tapVisible(tester, find.byKey(const ValueKey<String>('split-method-select-cash')));
-  await tapVisible(tester, find.text(cardLabel).last);
-  await pumpUntilFound(tester, find.byKey(const ValueKey<String>('split-method-select-edcCard')));
-  await tapVisible(tester, find.byKey(const ValueKey<String>('split-add-btn')));
-}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -77,7 +44,7 @@ void main() {
         'Split ${_dollars(split.cashMinor)} cash + ${_dollars(split.cardMinor)} card',
       );
 
-      await _addProducts(tester);
+      await addProducts(tester);
       await ensureCartPanelVisible(tester);
       await reviewPause('Products added to the order');
       await tapVisible(tester, find.byKey(const ValueKey<String>('cart-split-payment-btn')));
@@ -87,9 +54,9 @@ void main() {
       final cashLabel = common.tender(TenderType.cash);
       final cardLabel = common.tender(TenderType.edcCard);
 
-      await _enterCash(tester, split.cashMinor);
+      await addCashPayment(tester, split.cashMinor);
       await reviewPause('Cash payment added');
-      await _addRemainingOnCard(tester, cardLabel);
+      await addRemainingOnCard(tester, cardLabel);
       await reviewPause('Card payment added, ready to pay');
       final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
       await tester.ensureVisible(payButton);
