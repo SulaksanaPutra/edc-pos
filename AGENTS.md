@@ -35,7 +35,10 @@ every check is in `build/tier1/tier1_raw.log`. Do not lower a rule's tier to ski
 it; `lowerTierRuleIds` in `verifications/tier1/lib/gate_utils.dart` lists the only
 rules outside Tier 1.
 
-The gate runs automatically in two places:
+Outside CI the gate runs one check at a time at low priority, with two test
+workers. A test file already covered by `ARCH-17` or `ARCH-18` is not run twice.
+
+The gate can run automatically in two places:
 
 - `tools/hooks/pre-push` runs `--strict` on the commits being pushed. Install it
   once per clone with `./tools/run.sh install-hooks`. Do not bypass it with

@@ -7,6 +7,8 @@ const Set<String> _knownFlags = <String>{'--strict', '--static-only', '--verbose
 const Set<String> _knownOptions = <String>{'--root=', '--aspect=', '--base='};
 const String _rawLogPath = 'build/tier1/tier1_raw.log';
 
+final bool _isCi = Platform.environment['CI'] == 'true';
+
 class _CheckResult {
   _CheckResult({
     required this.criterion,
@@ -212,42 +214,95 @@ List<String> _gitChangedFiles(String root, String mergeBase) {
 
 Future<List<_CheckResult>> _runAll(String root, List<ChecklistCriterion> criteria) async {
   final results = <ChecklistCriterion, _CheckResult>{};
-  final commands = criteria.where((c) => c.verifier.startsWith('cmd:')).toList();
+  final suites = criteria.where((c) => _suitePath(root, c) != null).toList();
+  final commands = <ChecklistCriterion>[
+    ...suites,
+    ...criteria.where((c) => c.verifier.startsWith('cmd:') && !suites.contains(c)),
+  ];
   final scripts = criteria.where((c) => !c.verifier.startsWith('cmd:')).toList();
 
   Future<void> drain(List<ChecklistCriterion> queue) async {
     while (queue.isNotEmpty) {
       final criterion = queue.removeAt(0);
-      results[criterion] = await _runCheck(root, criterion);
+      results[criterion] =
+          _reuseSuiteResult(root, criterion, suites, results) ?? await _runCheck(root, criterion);
     }
   }
 
-  final scriptWorkers = math.max(1, math.min(4, Platform.numberOfProcessors ~/ 2));
-  await Future.wait(<Future<void>>[
-    drain(commands),
-    for (var i = 0; i < scriptWorkers; i++) drain(scripts),
-  ]);
+  if (_isCi) {
+    final scriptWorkers = math.max(1, math.min(4, Platform.numberOfProcessors ~/ 2));
+    await Future.wait(<Future<void>>[
+      drain(commands),
+      for (var i = 0; i < scriptWorkers; i++) drain(scripts),
+    ]);
+  } else {
+    await drain(scripts);
+    await drain(commands);
+  }
   return <_CheckResult>[for (final criterion in criteria) results[criterion]!];
+}
+
+String? _suitePath(String root, ChecklistCriterion criterion) {
+  const prefix = 'cmd:flutter test ';
+  if (!criterion.verifier.startsWith(prefix)) return null;
+  final path = criterion.verifier.substring(prefix.length);
+  return Directory('$root/$path').existsSync() ? path : null;
+}
+
+_CheckResult? _reuseSuiteResult(
+  String root,
+  ChecklistCriterion criterion,
+  List<ChecklistCriterion> suites,
+  Map<ChecklistCriterion, _CheckResult> results,
+) {
+  const prefix = 'cmd:flutter test ';
+  if (suites.contains(criterion) || !criterion.verifier.startsWith(prefix)) return null;
+  final file = criterion.verifier.substring(prefix.length);
+  if (!file.endsWith('_test.dart') || !File('$root/$file').existsSync()) return null;
+  for (final suite in suites) {
+    final suiteResult = results[suite];
+    if (suiteResult == null || !suiteResult.passed) continue;
+    if (!file.startsWith('${_suitePath(root, suite)}/')) continue;
+    return _CheckResult(
+      criterion: criterion,
+      command: 'flutter test $file (already run by ${suite.id})',
+      exitCode: suiteResult.exitCode,
+      stdoutText: 'Covered by ${suite.id}: ${suiteResult.command}',
+      stderrText: '',
+      elapsed: Duration.zero,
+    );
+  }
+  return null;
 }
 
 Future<_CheckResult> _runCheck(String root, ChecklistCriterion criterion) async {
   final isCommand = criterion.verifier.startsWith('cmd:');
+  final limitTests = !_isCi && _suitePath(root, criterion) != null;
   final command = isCommand
-      ? criterion.verifier.substring('cmd:'.length)
+      ? criterion.verifier.substring('cmd:'.length) + (limitTests ? ' --concurrency=2' : '')
       : 'dart run ${criterion.verifier}';
-  final parts = command.split(RegExp(r'\s+'));
+  final parts = <String>[
+    if (!_isCi && !Platform.isWindows) ...<String>['nice', '-n', '10'],
+    if (isCommand)
+      ...command.split(RegExp(r'\s+'))
+    else ...<String>[
+      Platform.resolvedExecutable,
+      'run',
+      '$root/${criterion.verifier}',
+      '--root=$root',
+    ],
+  ];
   final watch = Stopwatch()..start();
   var exitCode = 127;
   var stdoutText = '';
   var stderrText = '';
   try {
-    final res = isCommand
-        ? await Process.run(parts.first, parts.sublist(1), workingDirectory: root, runInShell: true)
-        : await Process.run(Platform.resolvedExecutable, [
-            'run',
-            '$root/${criterion.verifier}',
-            '--root=$root',
-          ], workingDirectory: root);
+    final res = await Process.run(
+      parts.first,
+      parts.sublist(1),
+      workingDirectory: root,
+      runInShell: isCommand,
+    );
     exitCode = res.exitCode;
     stdoutText = res.stdout.toString();
     stderrText = res.stderr.toString();
