@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
@@ -18,6 +17,7 @@ import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/adapters/security/production_process_lifecycle_adapter.dart';
 import 'package:pos/adapters/security/secure_language_preference_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/di/hardware_profile.dart';
@@ -41,15 +41,6 @@ import 'package:pos/ports/self_checkout_session_port.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import 'package:sqlite3/open.dart';
-
-class ProductionProcessLifecycleAdapter implements ProcessLifecyclePort {
-  const ProductionProcessLifecycleAdapter();
-
-  @override
-  Future<void> triggerCrashAndRestart() async {
-    await SystemNavigator.pop();
-  }
-}
 
 Future<GetIt> registerProductionDependencies({
   GetIt? locator,
@@ -117,7 +108,6 @@ Future<GetIt> registerProductionDependencies({
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
     ..registerSingleton<ActiveTenantCapabilities>(activeCapabilities)
-    ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(
       SelfCheckoutBffAdapter(clock: clock, dio: dio, storeSettings: walRepository),

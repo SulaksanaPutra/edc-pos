@@ -128,7 +128,6 @@ Future<GetIt> registerStagingDependencies({
   sl
     ..registerSingleton<HardwareProfile>(hardwareProfile)
     ..registerSingleton<ActiveTenantCapabilities>(activeCapabilities)
-    ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
     ..registerSingleton<SelfCheckoutSessionPort>(
       SelfCheckoutBffAdapter(clock: clock, dio: bffDio, storeSettings: walRepository),

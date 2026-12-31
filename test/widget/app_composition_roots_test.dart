@@ -11,6 +11,7 @@ import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
 import 'package:pos/adapters/printer/esc_pos_printer_adapter.dart';
 import 'package:pos/adapters/printer/remote_http_printer_adapter.dart';
 import 'package:pos/adapters/security/platform_attestation_adapter.dart';
+import 'package:pos/adapters/security/production_process_lifecycle_adapter.dart';
 import 'package:pos/adapters/security/simulated_attestation_adapter.dart';
 import 'package:pos/adapters/security/staging_process_lifecycle_adapter.dart';
 import 'package:pos/core/di/production_di_registrar.dart';

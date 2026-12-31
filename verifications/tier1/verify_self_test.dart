@@ -2351,6 +2351,25 @@ class CartState {
     );
 
     await runCase(
+      name: 'ARCH-20 rejects concrete adapter registration',
+      verifier: 'verifications/tier1/arch/verify_di_port_registration.dart',
+      files: {'lib/core/di/a.dart': 'void f() => sl.registerSingleton<BffSyncAdapter>(a);\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-20 rejects adapter declared in a registrar',
+      verifier: 'verifications/tier1/arch/verify_di_port_registration.dart',
+      files: {'lib/core/di/a.dart': 'class A implements ProcessLifecyclePort {}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-20 allows port registration',
+      verifier: 'verifications/tier1/arch/verify_di_port_registration.dart',
+      files: {'lib/core/di/a.dart': 'void f() => sl.registerSingleton<MasterDataSyncPort>(a);\n'},
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {
