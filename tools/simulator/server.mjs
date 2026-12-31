@@ -679,6 +679,11 @@ function applyEdcAction(action, overrides = {}) {
         history: state.edc.history.slice(0, 20),
       });
       return { ok: true };
+    case 'new-batch':
+      state.edc.transactionCount = 0;
+      state.edc.totalMinor = 0;
+      state.intents.clear();
+      return { ok: true };
     default:
       return { ok: false, error: `Unknown EDC action: ${action}` };
   }

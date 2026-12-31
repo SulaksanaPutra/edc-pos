@@ -12,6 +12,7 @@ import 'package:pos/features/register/presentation/screens/register_screen.dart'
 import 'package:pos/features/register/presentation/widgets/cart_line_row.dart';
 import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/features/register/presentation/widgets/product_tile.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/cash_drawer_count_card.dart';
 import 'package:pos/main_staging.dart' as app;
 
 const String kSimulatorUrl = String.fromEnvironment(
@@ -154,6 +155,10 @@ Future<void> resetSimulator({required int cardBalanceMinor}) async {
   await _simulator.post<Object?>(
     '/__sim/edc/action',
     data: const <String, Object?>{'action': 'reset'},
+  );
+  await _simulator.post<Object?>(
+    '/__sim/edc/action',
+    data: const <String, Object?>{'action': 'new-batch'},
   );
   await _simulator.post<Object?>('/__sim/printer/clear');
 }
@@ -377,4 +382,27 @@ Future<void> openCashierSessionMenu(WidgetTester tester) async {
   await pumpUntilFound(tester, find.byType(RegisterScreen));
   await tester.tap(find.byIcon(LucideIcons.chevronDown).first);
   await settle(tester);
+}
+
+Future<void> openEndOfDay(WidgetTester tester) async {
+  await closeCartSheetIfMobile(tester);
+  await openCashierSessionMenu(tester);
+  await tapKey(tester, 'session-action-supervisor');
+  await pumpUntilFound(tester, find.byKey(const ValueKey<String>('supervisor-authorize-btn')));
+  await enterPin(tester, '123456');
+  await tapKey(tester, 'supervisor-authorize-btn');
+  await tapKey(tester, 'supervisor-tab-endOfDay');
+  await pumpUntilFound(tester, find.byType(CashDrawerCountCard));
+}
+
+Future<void> countExpectedCash(WidgetTester tester) async {
+  final expected = tester
+      .widget<CashDrawerCountCard>(find.byType(CashDrawerCountCard))
+      .expectedCash;
+  await tapKey(tester, 'eod-count-cash-btn');
+  for (final digit in '${expected.minor}'.split('')) {
+    await tapKey(tester, 'keypad-digit-$digit');
+  }
+  await tapKey(tester, 'eod-counted-cash-apply');
+  await pumpUntilFound(tester, find.text('Totals Match'));
 }

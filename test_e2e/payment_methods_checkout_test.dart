@@ -6,6 +6,7 @@ import 'package:pos/features/payment_execution/presentation/screens/cash_tender_
 import 'package:pos/features/payment_execution/presentation/widgets/split_leg_card.dart';
 import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 
 import 'e2e_helpers.dart';
 
@@ -67,5 +68,18 @@ void main() {
     await tapKey(tester, 'split-lock-and-pay-btn');
     await tapCardOnTerminal(tester, amountMinor: cardPartMinor);
     await _expectPaidWith(tester, 'SPLIT TENDER');
+
+    await tapKey(tester, 'receipt-start-new-sale-btn');
+    await pumpUntilFound(tester, find.byType(RegisterScreen));
+    await openEndOfDay(tester);
+    final totals = tester
+        .widget<EndOfDayReconciliationView>(find.byType(EndOfDayReconciliationView))
+        .totals;
+    expect(totals.cardSales.minor, cardTotalMinor + cardPartMinor);
+    expect(totals.terminalCard, totals.cardSales);
+    expect(totals.bankCard, totals.cardSales);
+    expect(totals.digitalSales.isPositive, isTrue);
+    await countExpectedCash(tester);
+    await reviewPause('End of Day totals match after every payment method');
   });
 }
