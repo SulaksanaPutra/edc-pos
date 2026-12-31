@@ -15,6 +15,13 @@ abstract final class QrisExpiryGuard {
   static bool isExpired({required int startedMonotonicMs, required int nowMonotonicMs}) =>
       remainingTtlMs(startedMonotonicMs: startedMonotonicMs, nowMonotonicMs: nowMonotonicMs) == 0;
 
+  static bool canCheckAfterExpiry({
+    required int? startedMonotonicMs,
+    required int nowMonotonicMs,
+  }) =>
+      startedMonotonicMs != null &&
+      nowMonotonicMs - startedMonotonicMs <= qrTtlMs + lateWebhookGraceMs;
+
   static bool canManualPoll({required int? lastPollMonotonicMs, required int nowMonotonicMs}) {
     if (lastPollMonotonicMs == null) {
       return true;
