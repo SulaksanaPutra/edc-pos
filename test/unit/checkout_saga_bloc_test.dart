@@ -63,6 +63,15 @@ final class _InMemoryWal implements WalRepositoryPort {
   Future<Order?> getOrderById(String orderId) async => orders[orderId];
 
   @override
+  Future<List<PaymentLeg>> getPaidLegsInBatch(int batchNumber) async => const <PaymentLeg>[];
+
+  @override
+  Future<void> settleShift({
+    required ShiftSession shift,
+    required EodReconciliation reconciliation,
+  }) async {}
+
+  @override
   Future<List<PaymentLeg>> getLegsForOrder(String orderId) async =>
       List<PaymentLeg>.of(legsByOrder[orderId] ?? const <PaymentLeg>[]);
 

@@ -2,18 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/overlays/pos_amount_entry_form.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
-import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
-import 'package:pos/core/ui/primitives/pos_primary_button.dart';
-import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
-import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
-import 'package:pos/core/utils/digit_entry.dart';
-import 'package:pos/domain/financial/money_formatter.dart';
 
 class OpeningFloatCard extends StatelessWidget {
   const OpeningFloatCard({
@@ -38,7 +33,14 @@ class OpeningFloatCard extends StatelessWidget {
       context: context,
       title: context.strings.bootShift.editFloat,
       maxWidth: 480,
-      child: _CustomFloatEditorForm(initialAmountMinor: openingFloatMinor),
+      child: PosAmountEntryForm(
+        initialAmountMinor: openingFloatMinor,
+        fieldKey: const ValueKey<String>('custom-float-input'),
+        applyKey: const ValueKey<String>('custom-float-apply'),
+        labelText: context.strings.bootShift.floatField,
+        invalidMessage: context.strings.bootShift.floatInvalid,
+        applyLabel: context.strings.bootShift.applyFloat,
+      ),
     );
     if (updated != null && updated >= 0) {
       onCustomFloatChanged(updated);
@@ -114,142 +116,6 @@ class OpeningFloatCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _CustomFloatEditorForm extends StatefulWidget {
-  const _CustomFloatEditorForm({required this.initialAmountMinor});
-
-  final int initialAmountMinor;
-
-  @override
-  State<_CustomFloatEditorForm> createState() => _CustomFloatEditorFormState();
-}
-
-class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
-  static const int _maxDigits = 10;
-
-  final TextEditingController _controller = TextEditingController();
-  final ValueNotifier<String?> _validationError = ValueNotifier<String?>(null);
-  String _rawDigits = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _rawDigits = widget.initialAmountMinor >= 0 ? widget.initialAmountMinor.toString() : '';
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncController();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _validationError.dispose();
-    super.dispose();
-  }
-
-  String _formatDigits(String rawDigits) {
-    if (rawDigits.isEmpty) {
-      return '';
-    }
-    final parsed = int.tryParse(rawDigits);
-    if (parsed == null || parsed < 0) {
-      return rawDigits;
-    }
-    return MoneyFormatter.formatNumber(parsed, context.storeMoney.currency);
-  }
-
-  void _syncController() {
-    final formatted = _formatDigits(_rawDigits);
-    _controller.value = TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-
-  void _submit() {
-    final parsed = int.tryParse(_rawDigits);
-    if (parsed == null || parsed < 0) {
-      _validationError.value = context.strings.bootShift.floatInvalid;
-      return;
-    }
-    Navigator.of(context).pop(parsed);
-  }
-
-  void _appendDigits(String digits) {
-    final normalized = DigitEntry.append(
-      current: _rawDigits,
-      digits: digits,
-      maxDigits: _maxDigits,
-    );
-    if (normalized == null) {
-      return;
-    }
-    _rawDigits = normalized;
-    _syncController();
-    _validationError.value = null;
-  }
-
-  void _backspace() {
-    if (_rawDigits.isEmpty) {
-      return;
-    }
-    _rawDigits = _rawDigits.substring(0, _rawDigits.length - 1);
-    _syncController();
-    _validationError.value = null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<String?>(
-      valueListenable: _validationError,
-      builder: (BuildContext context, String? errorText, Widget? child) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            PosTextField.currency(
-              key: const ValueKey<String>('custom-float-input'),
-              controller: _controller,
-              labelText: context.strings.bootShift.floatField,
-              errorText: errorText,
-              onSubmitted: (_) => _submit(),
-            ),
-            SizedBox(height: Spacing.md),
-            PosNumericKeypad(
-              mode: KeypadMode.currencyGrid,
-              spacing: Spacing.sm,
-              onDigitPressed: _appendDigits,
-              onBackspace: _backspace,
-            ),
-            SizedBox(height: Spacing.lg),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: PosSecondaryButton(
-                    label: context.strings.common.cancel,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                SizedBox(width: Spacing.md),
-                Expanded(
-                  child: PosPrimaryButton(
-                    key: const ValueKey<String>('custom-float-apply'),
-                    label: context.strings.bootShift.applyFloat,
-                    enableTapGuard: false,
-                    onPressed: _submit,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
     );
   }
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 
+import '../unit/support/end_of_day_fixtures.dart';
 import '../unit/support/store_money_fixtures.dart';
 import 'support/text_contrast_guideline.dart';
 
@@ -25,15 +27,19 @@ void main() {
             home: Scaffold(
               body: EndOfDayReconciliationView(
                 batchNumber: 12,
-                localWalTotalMinor: 500000,
-                edcBatchTotalMinor: 300000,
-                acquirerTotalMinor: 420000,
-                netVarianceMinor: 0,
-                missingRrns: const <String>[],
-                expectedCashMinor: 80000,
-                countedCashMinor: 80000,
-                canSettleBatch: true,
-                onSettleBatch: () => settled = true,
+                totals: endOfDayTotals(
+                  cardMinor: 300000,
+                  digitalMinor: 120000,
+                  cashMinor: 80000,
+                  terminalCardMinor: 300000,
+                  bankCardMinor: 300000,
+                  bankDigitalMinor: 120000,
+                ),
+                countedCash: const Money(80000, idr),
+                openExceptionCount: 0,
+                onCountCash: () {},
+                onCheckTotalsAgain: () {},
+                onSettleBatch: (_) => settled = true,
               ),
             ),
           ),

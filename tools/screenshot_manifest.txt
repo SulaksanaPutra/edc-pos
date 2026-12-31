@@ -85,6 +85,7 @@ screenshots/default/self_checkout/assistance/self_checkout_assistance_requested.
 screenshots/default/self_checkout/register/self_checkout_register_default.png
 screenshots/default/self_checkout/staff_unlock/self_checkout_staff_unlock_details.png
 screenshots/default/self_checkout/staff_unlock/self_checkout_staff_unlock_pin.png
+screenshots/default/supervisor/end_of_day/supervisor_eod_approval.png
 screenshots/default/supervisor/end_of_day/supervisor_eod_balanced.png
 screenshots/default/supervisor/end_of_day/supervisor_eod_variance.png
 screenshots/default/supervisor/exceptions/supervisor_exceptions_default.png

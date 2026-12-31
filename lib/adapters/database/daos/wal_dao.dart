@@ -415,6 +415,36 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   }
 
   @override
+  Future<List<domain.PaymentLeg>> getPaidLegsInBatch(int batchNumber) async {
+    final query =
+        _db.select(_db.paymentLegs).join(<Join<HasResultSet, dynamic>>[
+            innerJoin(
+              _db.orders,
+              _db.orders.id.equalsExp(_db.paymentLegs.orderId),
+              useColumns: false,
+            ),
+            innerJoin(
+              _db.shiftSessions,
+              _db.shiftSessions.id.equalsExp(_db.orders.shiftId),
+              useColumns: false,
+            ),
+          ])
+          ..where(
+            _db.shiftSessions.batchNumber.equals(batchNumber) &
+                _db.paymentLegs.fsmState.isInValues(<PaymentLegState>[
+                  PaymentLegState.paid,
+                  PaymentLegState.settled,
+                ]),
+          )
+          ..orderBy(<OrderingTerm>[
+            OrderingTerm.asc(_db.paymentLegs.createdAtServerMs),
+            OrderingTerm.asc(_db.paymentLegs.id),
+          ]);
+    final rows = await query.map((row) => row.readTable(_db.paymentLegs)).get();
+    return _currencies.mapRows(rows, (row) => row.currencyCode, _mapPaymentLeg);
+  }
+
+  @override
   Future<List<domain.PaymentLeg>> getUnresolvedLegs() async {
     final rows =
         await (_db.select(_db.paymentLegs)
@@ -756,6 +786,15 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
           ),
         );
   }
+
+  @override
+  Future<void> settleShift({
+    required domain.ShiftSession shift,
+    required domain.EodReconciliation reconciliation,
+  }) => _db.transaction(() async {
+    await saveEodReconciliation(reconciliation);
+    await saveShiftSession(shift);
+  });
 
   @override
   Future<domain.EodReconciliation?> getLatestEodReconciliation() async {

@@ -131,6 +131,7 @@ import 'package:pos/tenants/lumina/features/register/presentation/widgets/lumina
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
 
+import 'unit/support/end_of_day_fixtures.dart';
 import 'unit/support/store_money_fixtures.dart';
 
 final class _FakeBookingPort implements BookingPort {
@@ -1385,6 +1386,35 @@ void main() {
       tester,
       kElevConsole,
       'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_console_pin.png',
+    );
+
+    final kElevClosing = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElevClosing,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationBloc>.value(value: consoleElevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: consoleLockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              key: UniqueKey(),
+              title: 'Approve Difference & Close Batch',
+              actionSummary:
+                  'Approve closing this batch with totals that do not match or could not be checked.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kElevClosing,
+      'screenshots/default/supervisor/end_of_day/supervisor_eod_approval.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -3185,15 +3215,20 @@ void main() {
             onBackToRegister: () {},
             tabContent: EndOfDayReconciliationView(
               batchNumber: 12,
-              localWalTotalMinor: 2450000,
-              edcBatchTotalMinor: 2450000,
-              acquirerTotalMinor: 2450000,
-              netVarianceMinor: 0,
-              missingRrns: const <String>[],
-              expectedCashMinor: 1850000,
-              countedCashMinor: 1850000,
-              canSettleBatch: true,
-              onSettleBatch: () {},
+              totals: endOfDayTotals(
+                openingFloatMinor: 1000000,
+                cardMinor: 1200000,
+                digitalMinor: 400000,
+                cashMinor: 850000,
+                terminalCardMinor: 1200000,
+                bankCardMinor: 1200000,
+                bankDigitalMinor: 400000,
+              ),
+              countedCash: const Money(1850000, idr),
+              openExceptionCount: 0,
+              onCountCash: () {},
+              onCheckTotalsAgain: () {},
+              onSettleBatch: (_) {},
             ),
           ),
         ),
@@ -3214,21 +3249,26 @@ void main() {
           body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
-            openExceptionCount: 2,
+            openExceptionCount: 0,
             activeTab: SupervisorTab.endOfDay,
             onSelectTab: (_) {},
             onBackToRegister: () {},
             tabContent: EndOfDayReconciliationView(
               batchNumber: 12,
-              localWalTotalMinor: 2450000,
-              edcBatchTotalMinor: 2305000,
-              acquirerTotalMinor: 2450000,
-              netVarianceMinor: 145000,
-              missingRrns: const <String>['RRN-261227-0038'],
-              expectedCashMinor: 1850000,
-              countedCashMinor: 1800000,
-              canSettleBatch: false,
-              onSettleBatch: () {},
+              totals: endOfDayTotals(
+                openingFloatMinor: 1000000,
+                cardMinor: 1200000,
+                digitalMinor: 400000,
+                cashMinor: 850000,
+                terminalCardMinor: 1055000,
+                bankCardMinor: 1200000,
+                bankDigitalMinor: 400000,
+              ),
+              countedCash: const Money(1800000, idr),
+              openExceptionCount: 0,
+              onCountCash: () {},
+              onCheckTotalsAgain: () {},
+              onSettleBatch: (_) {},
             ),
           ),
         ),

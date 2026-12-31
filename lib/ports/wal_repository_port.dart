@@ -45,6 +45,7 @@ abstract interface class WalRepositoryPort {
   Future<List<Order>> getHeldOrders(String shiftId);
   Future<List<Order>> getCompletedOrders(String shiftId);
   Future<List<PaymentLeg>> getLegsForOrder(String orderId);
+  Future<List<PaymentLeg>> getPaidLegsInBatch(int batchNumber);
   Future<List<PaymentLeg>> getUnresolvedLegs();
   Future<void> updatePaymentLeg(PaymentLeg leg);
   Future<void> appendLedgerBatch(List<LedgerEntry> entries);
@@ -63,6 +64,10 @@ abstract interface class WalRepositoryPort {
   Future<void> saveExceptionEvent(ExceptionEvent event);
   Future<List<ExceptionEvent>> getOpenExceptions();
   Future<void> saveEodReconciliation(EodReconciliation reconciliation);
+  Future<void> settleShift({
+    required ShiftSession shift,
+    required EodReconciliation reconciliation,
+  });
   Future<EodReconciliation?> getLatestEodReconciliation();
   Future<void> checkpointWalTruncate();
 }

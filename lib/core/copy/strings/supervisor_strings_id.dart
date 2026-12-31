@@ -34,11 +34,62 @@ final class SupervisorStringsId extends SupervisorStrings {
   String get totalsMatchMessage => 'Total kasir, terminal kartu, dan bank sudah cocok.';
 
   @override
-  String missingReferences(String references) =>
-      'Referensi tidak ditemukan: $references. Perlu persetujuan supervisor.';
+  String get digitalPayments => 'QRIS & Virtual Account';
 
   @override
-  String get none => 'Tidak ada';
+  String get notAvailable => 'Tidak Tersedia';
+
+  @override
+  String get enterCountedCash => 'Isi Kas Dihitung';
+
+  @override
+  String get countedCashInvalid => 'Isi jumlah yang dihitung.';
+
+  @override
+  String get saveCount => 'Simpan Hitungan';
+
+  @override
+  String get countCashFirst => 'Hitung Laci Kas';
+
+  @override
+  String get countCashFirstMessage => 'Isi kas yang dihitung sebelum menutup batch.';
+
+  @override
+  String get totalsMismatchMessage =>
+      'Ada total yang berbeda. Cek dulu, atau tutup dengan persetujuan supervisor.';
+
+  @override
+  String get totalsUnavailable => 'Sebagian Total Belum Bisa Dicek';
+
+  @override
+  String get totalsUnavailableMessage =>
+      'Terminal kartu atau bank tidak terhubung. Coba lagi, atau tutup dengan persetujuan supervisor.';
+
+  @override
+  String get checkTotalsAgain => 'Cek Total Lagi';
+
+  @override
+  String get closingBlocked => 'Batch Belum Bisa Ditutup';
+
+  @override
+  String resolveExceptionsFirst(int count) => 'Selesaikan dulu $count exception di tab Exception.';
+
+  @override
+  String resolveHeldOrdersFirst(int count) =>
+      'Lanjutkan atau hapus dulu $count order yang ditahan di kasir.';
+
+  @override
+  String get closingFailed => 'Batch Belum Ditutup';
+
+  @override
+  String get closingFailedMessage => 'Batch gagal disimpan. Coba lagi.';
+
+  @override
+  String get approveClosing => 'Setujui Selisih & Tutup Batch';
+
+  @override
+  String get approveClosingSummary =>
+      'Setujui penutupan batch dengan total yang tidak cocok atau belum bisa dicek.';
 
   @override
   String closeBatch(int number) => 'Tutup Batch #$number & Akhiri Shift';

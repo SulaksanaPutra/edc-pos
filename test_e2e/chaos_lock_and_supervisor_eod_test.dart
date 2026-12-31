@@ -9,6 +9,7 @@ import 'package:pos/features/receipt_offline/presentation/screens/receipt_confir
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/cash_drawer_count_card.dart';
 
 import 'e2e_helpers.dart';
 
@@ -124,7 +125,18 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey<String>('supervisor-tab-endOfDay')));
       await settle(tester);
+      final drawer = find.byType(CashDrawerCountCard);
+      await pumpUntilFound(tester, drawer);
       await reviewPause('Viewed End of Day Reconciliation tab');
+
+      final expectedCash = tester.widget<CashDrawerCountCard>(drawer).expectedCash;
+      await tapKey(tester, 'eod-count-cash-btn');
+      for (final digit in '${expectedCash.minor}'.split('')) {
+        await tapVisible(tester, find.byKey(ValueKey<String>('keypad-digit-$digit')));
+      }
+      await tapKey(tester, 'eod-counted-cash-apply');
+      await pumpUntilFound(tester, find.text('Totals Match'));
+      await reviewPause('Counted cash matches the expected cash');
 
       await tester.ensureVisible(find.byKey(const ValueKey<String>('eod-settle-batch-btn')));
       await tester.tap(find.byKey(const ValueKey<String>('eod-settle-batch-btn')));

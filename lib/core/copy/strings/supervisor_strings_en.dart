@@ -34,11 +34,63 @@ final class SupervisorStringsEn extends SupervisorStrings {
   String get totalsMatchMessage => 'Register, card terminal, and bank totals match.';
 
   @override
-  String missingReferences(String references) =>
-      'Missing references: $references. Supervisor approval required.';
+  String get digitalPayments => 'QRIS & Virtual Account';
 
   @override
-  String get none => 'None';
+  String get notAvailable => 'Not Available';
+
+  @override
+  String get enterCountedCash => 'Enter Counted Cash';
+
+  @override
+  String get countedCashInvalid => 'Enter the counted amount.';
+
+  @override
+  String get saveCount => 'Save Count';
+
+  @override
+  String get countCashFirst => 'Count the Cash Drawer';
+
+  @override
+  String get countCashFirstMessage => 'Enter the cash you counted before closing the batch.';
+
+  @override
+  String get totalsMismatchMessage =>
+      'Some totals are different. Check them, or close with supervisor approval.';
+
+  @override
+  String get totalsUnavailable => 'Some Totals Could Not Be Checked';
+
+  @override
+  String get totalsUnavailableMessage =>
+      'The card terminal or bank could not be reached. Try again, or close with supervisor approval.';
+
+  @override
+  String get checkTotalsAgain => 'Check Totals Again';
+
+  @override
+  String get closingBlocked => 'Batch Cannot Be Closed Yet';
+
+  @override
+  String resolveExceptionsFirst(int count) =>
+      'Resolve $count open exceptions in the Exceptions tab first.';
+
+  @override
+  String resolveHeldOrdersFirst(int count) =>
+      'Resume or discard $count held orders on the register first.';
+
+  @override
+  String get closingFailed => 'Batch Not Closed';
+
+  @override
+  String get closingFailedMessage => 'The batch could not be saved. Please try again.';
+
+  @override
+  String get approveClosing => 'Approve Difference & Close Batch';
+
+  @override
+  String get approveClosingSummary =>
+      'Approve closing this batch with totals that do not match or could not be checked.';
 
   @override
   String closeBatch(int number) => 'Close Batch #$number & End Shift';

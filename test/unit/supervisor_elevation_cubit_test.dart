@@ -89,6 +89,15 @@ final class _NoopWal implements WalRepositoryPort {
   @override
   Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId) async => const <LedgerEntry>[];
   @override
+  Future<List<PaymentLeg>> getPaidLegsInBatch(int batchNumber) async => const <PaymentLeg>[];
+
+  @override
+  Future<void> settleShift({
+    required ShiftSession shift,
+    required EodReconciliation reconciliation,
+  }) async {}
+
+  @override
   Future<List<PaymentLeg>> getLegsForOrder(String orderId) async => const <PaymentLeg>[];
   @override
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({

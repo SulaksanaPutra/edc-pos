@@ -1,50 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:pos/core/copy/payment_method_labels.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
-import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
-import 'package:pos/core/ui/primitives/pos_currency_text.dart';
-import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
-import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/supervisor_console/application/end_of_day_closing.dart';
+import 'package:pos/features/supervisor_console/application/end_of_day_totals.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/cash_drawer_count_card.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_banner.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_source_card.dart';
 
 class EndOfDayReconciliationView extends StatelessWidget {
   const EndOfDayReconciliationView({
     required this.batchNumber,
-    required this.localWalTotalMinor,
-    required this.edcBatchTotalMinor,
-    required this.acquirerTotalMinor,
-    required this.netVarianceMinor,
-    required this.missingRrns,
-    required this.expectedCashMinor,
-    required this.countedCashMinor,
-    required this.canSettleBatch,
+    required this.totals,
+    required this.countedCash,
+    required this.openExceptionCount,
+    required this.onCountCash,
+    required this.onCheckTotalsAgain,
     required this.onSettleBatch,
+    this.isClosing = false,
+    this.hasCloseFailed = false,
     super.key,
   });
 
   static const double _maxContentWidth = 820;
 
   final int batchNumber;
-  final int localWalTotalMinor;
-  final int edcBatchTotalMinor;
-  final int acquirerTotalMinor;
-  final int netVarianceMinor;
-  final List<String> missingRrns;
-  final int expectedCashMinor;
-  final int countedCashMinor;
-  final bool canSettleBatch;
-  final VoidCallback onSettleBatch;
+  final EndOfDayTotals totals;
+  final Money? countedCash;
+  final int openExceptionCount;
+  final bool isClosing;
+  final bool hasCloseFailed;
+  final VoidCallback onCountCash;
+  final VoidCallback onCheckTotalsAgain;
+  final ValueChanged<EndOfDayClosing> onSettleBatch;
 
   @override
   Widget build(BuildContext context) {
-    final cashDeltaMinor = countedCashMinor - expectedCashMinor;
-    final cleanMatch = netVarianceMinor == 0 && missingRrns.isEmpty && cashDeltaMinor == 0;
-    final isCashBalanced = cashDeltaMinor == 0;
-    final differenceTone = isCashBalanced ? InsetContainerTone.success : InsetContainerTone.warning;
-    final differenceColor = isCashBalanced
-        ? PosColors.onSuccessContainer
-        : PosColors.onWarningContainer;
+    final strings = context.strings;
+    final counted = countedCash;
+    final closing = counted == null ? null : EndOfDayClosing(totals: totals, countedCash: counted);
+    final canSettle =
+        closing != null && !isClosing && openExceptionCount == 0 && totals.heldOrderCount == 0;
+    final cardLabel = strings.common.tender(TenderType.edcCard);
+    final bankCard = totals.bankCard;
+    final bankDigital = totals.bankDigital;
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(Spacing.xl),
@@ -56,167 +60,87 @@ class EndOfDayReconciliationView extends StatelessWidget {
               final isTablet =
                   PosResponsiveScaffold.isTabletWidth(constraints.maxWidth) ||
                   constraints.maxWidth >= 600;
-              final kpiCards = <Widget>[
-                _SourceSummaryCard(
-                  label: context.strings.supervisor.registerTotal,
-                  amountMinor: localWalTotalMinor,
-                ),
-                _SourceSummaryCard(
-                  label: context.strings.supervisor.cardTerminalTotal,
-                  amountMinor: edcBatchTotalMinor,
-                ),
-                _SourceSummaryCard(
-                  label: context.strings.supervisor.bankTotal,
-                  amountMinor: acquirerTotalMinor,
-                ),
-              ];
-
-              final matchBanner = PosCalloutBanner(
-                key: const ValueKey<String>('eod-reconciliation-banner'),
-                tone: cleanMatch ? CalloutTone.success : CalloutTone.warning,
-                title: cleanMatch
-                    ? context.strings.supervisor.totalsMatch
-                    : context.strings.supervisor.totalsMismatch,
-                message: cleanMatch
-                    ? context.strings.supervisor.totalsMatchMessage
-                    : context.strings.supervisor.missingReferences(
-                        missingRrns.isEmpty
-                            ? context.strings.supervisor.none
-                            : missingRrns.join(', '),
-                      ),
-              );
-
-              final settleButton = PosPrimaryButton(
-                key: const ValueKey<String>('eod-settle-batch-btn'),
-                label: context.strings.supervisor.closeBatch(batchNumber),
-                isExpanded: !isTablet,
-                onPressed: canSettleBatch ? onSettleBatch : null,
-              );
-
-              final cashDrawerCard = PosSurfaceCard(
-                padding: EdgeInsets.all(Spacing.xl),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      context.strings.supervisor.cashDrawer,
-                      style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                    ),
-                    SizedBox(height: Spacing.lg),
-                    _CashDrawerRow(
-                      label: context.strings.supervisor.expectedCash,
-                      amountMinor: expectedCashMinor,
-                    ),
-                    Divider(color: PosColors.outlineVariant, height: Spacing.section),
-                    _CashDrawerRow(
-                      label: context.strings.supervisor.countedCash,
-                      amountMinor: countedCashMinor,
-                    ),
-                    SizedBox(height: Spacing.md),
-                    PosInsetContainer(
-                      tone: differenceTone,
-                      padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Text(
-                            context.strings.supervisor.difference,
-                            style: PosTypography.labelLg.copyWith(color: differenceColor),
-                          ),
-                          PosCurrencyText(
-                            amountMinor: cashDeltaMinor,
-                            style: PosTypography.labelLg.copyWith(color: differenceColor),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: Spacing.lg),
-                    if (isTablet)
-                      Align(alignment: Alignment.centerRight, child: settleButton)
-                    else
-                      settleButton,
+              final sourceCards = <Widget>[
+                EndOfDaySourceCard(
+                  key: const ValueKey<String>('eod-register-total'),
+                  title: strings.supervisor.registerTotal,
+                  total: totals.cardSales + totals.digitalSales + totals.cashSales,
+                  rows: <(String, Money?)>[
+                    (cardLabel, totals.cardSales),
+                    (strings.supervisor.digitalPayments, totals.digitalSales),
+                    (strings.common.tender(TenderType.cash), totals.cashSales),
                   ],
                 ),
+                EndOfDaySourceCard(
+                  key: const ValueKey<String>('eod-terminal-total'),
+                  title: strings.supervisor.cardTerminalTotal,
+                  total: totals.terminalCard,
+                  rows: <(String, Money?)>[(cardLabel, totals.terminalCard)],
+                ),
+                EndOfDaySourceCard(
+                  key: const ValueKey<String>('eod-bank-total'),
+                  title: strings.supervisor.bankTotal,
+                  total: bankCard == null || bankDigital == null ? null : bankCard + bankDigital,
+                  rows: <(String, Money?)>[
+                    (cardLabel, bankCard),
+                    (strings.supervisor.digitalPayments, bankDigital),
+                  ],
+                ),
+              ];
+              final settleButton = PosPrimaryButton(
+                key: const ValueKey<String>('eod-settle-batch-btn'),
+                label: strings.supervisor.closeBatch(batchNumber),
+                isExpanded: !isTablet,
+                isLoading: isClosing,
+                onPressed: canSettle ? () => onSettleBatch(closing) : null,
               );
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  matchBanner,
+                  EndOfDayBanner(
+                    totals: totals,
+                    closing: closing,
+                    openExceptionCount: openExceptionCount,
+                    hasCloseFailed: hasCloseFailed,
+                  ),
+                  if (!totals.hasAllSources) ...<Widget>[
+                    SizedBox(height: Spacing.sm),
+                    PosSecondaryButton(
+                      key: const ValueKey<String>('eod-check-again-btn'),
+                      label: strings.supervisor.checkTotalsAgain,
+                      onPressed: onCheckTotalsAgain,
+                    ),
+                  ],
                   SizedBox(height: Spacing.lg),
                   if (isTablet)
-                    Row(
-                      children: <Widget>[
-                        Expanded(child: kpiCards[0]),
-                        SizedBox(width: Spacing.md),
-                        Expanded(child: kpiCards[1]),
-                        SizedBox(width: Spacing.md),
-                        Expanded(child: kpiCards[2]),
-                      ],
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: Spacing.md,
+                        children: <Widget>[for (final card in sourceCards) Expanded(child: card)],
+                      ),
                     )
                   else
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        kpiCards[0],
-                        SizedBox(height: Spacing.sm),
-                        kpiCards[1],
-                        SizedBox(height: Spacing.sm),
-                        kpiCards[2],
-                      ],
+                      spacing: Spacing.sm,
+                      children: sourceCards,
                     ),
                   SizedBox(height: Spacing.lg),
-                  cashDrawerCard,
+                  CashDrawerCountCard(
+                    expectedCash: totals.expectedCash,
+                    countedCash: counted,
+                    onCountCash: isClosing ? null : onCountCash,
+                    action: isTablet
+                        ? Align(alignment: Alignment.centerRight, child: settleButton)
+                        : settleButton,
+                  ),
                 ],
               );
             },
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _CashDrawerRow extends StatelessWidget {
-  const _CashDrawerRow({required this.label, required this.amountMinor});
-
-  final String label;
-  final int amountMinor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: <Widget>[
-        Text(label, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
-        PosCurrencyText(
-          amountMinor: amountMinor,
-          style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
-        ),
-      ],
-    );
-  }
-}
-
-class _SourceSummaryCard extends StatelessWidget {
-  const _SourceSummaryCard({required this.label, required this.amountMinor});
-
-  final String label;
-  final int amountMinor;
-
-  @override
-  Widget build(BuildContext context) {
-    return PosSurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(label, style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant)),
-          SizedBox(height: Spacing.xs),
-          PosCurrencyText(
-            amountMinor: amountMinor,
-            style: PosTypography.headlineMd.copyWith(color: PosColors.onSurface),
-          ),
-        ],
       ),
     );
   }
