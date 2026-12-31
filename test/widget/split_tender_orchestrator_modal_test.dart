@@ -234,7 +234,7 @@ void main() {
         expect(find.text('Payment 1 · Cash'), findsOneWidget);
         expect(find.text('Pay Rp 111.000'), findsOneWidget);
 
-        bloc.add(const TenderLegAdded(TenderType.edcCard, amountMinor: 50000));
+        bloc.add(const CheckoutStagingTenderLegAdded(TenderType.edcCard, amountMinor: 50000));
         await tester.pumpAndSettle();
         if (viewport.width < 900) {
           await tester.ensureVisible(find.byKey(const ValueKey<String>('split-evenly-btn')));
@@ -265,7 +265,7 @@ void main() {
           expect(totalsRect.left, greaterThan(payRect.right));
         }
 
-        bloc.add(const EdcConnectionStatusChanged(isConnected: false));
+        bloc.add(const CheckoutStagingEdcConnectionStatusChanged(isConnected: false));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey<String>('split-edc-offline-guard')), findsOneWidget);
 

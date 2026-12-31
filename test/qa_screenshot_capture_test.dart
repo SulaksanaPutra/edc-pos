@@ -2637,8 +2637,8 @@ void main() {
     await tester.pumpAndSettle();
     if (find.byKey(const ValueKey<String>('split-add-btn')).evaluate().isNotEmpty) {
       splitBloc
-        ..add(const TenderLegAdded(TenderType.cash, amountMinor: 100000))
-        ..add(const TenderLegAdded(TenderType.qris, amountMinor: 122000));
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.cash, amountMinor: 100000))
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.qris, amountMinor: 122000));
       await tester.pumpAndSettle();
     }
     await _capture(

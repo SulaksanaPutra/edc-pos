@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
@@ -7,9 +8,7 @@ import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/domain/financial/money_rounding.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
-import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/checkout_staging_calculator.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
@@ -37,13 +36,13 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
          ),
        ) {
     on<CheckoutStagingStarted>(_onStarted);
-    on<TenderLegAdded>(_onTenderLegAdded);
-    on<TenderLegAmountChanged>(_onTenderLegAmountChanged);
-    on<TenderLegRemoved>(_onTenderLegRemoved);
-    on<SplitEvenlyRequested>(_onSplitEvenlyRequested);
-    on<EdcConnectionStatusChanged>(_onEdcConnectionStatusChanged);
-    on<ConnectivityStatusChanged>(_onConnectivityStatusChanged);
-    on<ConfirmAndLockOrderRequested>(_onConfirmAndLockOrderRequested);
+    on<CheckoutStagingTenderLegAdded>(_onTenderLegAdded);
+    on<CheckoutStagingTenderLegAmountChanged>(_onTenderLegAmountChanged);
+    on<CheckoutStagingTenderLegRemoved>(_onTenderLegRemoved);
+    on<CheckoutStagingSplitEvenlyRequested>(_onSplitEvenlyRequested);
+    on<CheckoutStagingEdcConnectionStatusChanged>(_onEdcConnectionStatusChanged);
+    on<CheckoutStagingConnectivityStatusChanged>(_onConnectivityStatusChanged);
+    on<CheckoutStagingConfirmAndLockOrderRequested>(_onConfirmAndLockOrderRequested);
   }
 
   final ConnectivityPort _connectivityPort;
@@ -88,12 +87,12 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     );
     _connectivitySubscription = _connectivityPort.statusStream.listen((next) {
       if (!isClosed) {
-        add(ConnectivityStatusChanged(isOnline: next == ConnectivityState.online));
+        add(CheckoutStagingConnectivityStatusChanged(isOnline: next == ConnectivityState.online));
       }
     });
   }
 
-  void _onTenderLegAdded(TenderLegAdded event, Emitter<CheckoutStagingState> emit) {
+  void _onTenderLegAdded(CheckoutStagingTenderLegAdded event, Emitter<CheckoutStagingState> emit) {
     if (_isFrozen) return;
     final legId = _idGenerator();
     final tentative = <StagedTenderLeg>[
@@ -105,14 +104,12 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
       legs: tentative,
     );
     final updatedTotal = state.preRoundingTotalMinor + roundingDelta;
-    final remaining = updatedTotal - state.allocatedTotalMinor;
-    final requestedAmount = event.amountMinor;
-    final resolvedAmount = requestedAmount != null && requestedAmount > 0
-        ? requestedAmount
-        : (remaining > 0 ? remaining : 0);
+    final remaining = max(0, updatedTotal - state.allocatedTotalMinor);
+    final requested = event.amountMinor ?? 0;
+    final resolvedAmount = requested > 0 ? requested : remaining;
     final updatedLegs = <StagedTenderLeg>[
       ...state.legs,
-      StagedTenderLeg(id: legId, tenderType: event.tenderType, amountMinor: resolvedAmount),
+      tentative.last.copyWith(amountMinor: resolvedAmount),
     ];
     emit(
       state.copyWith(
@@ -125,7 +122,10 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     );
   }
 
-  void _onTenderLegAmountChanged(TenderLegAmountChanged event, Emitter<CheckoutStagingState> emit) {
+  void _onTenderLegAmountChanged(
+    CheckoutStagingTenderLegAmountChanged event,
+    Emitter<CheckoutStagingState> emit,
+  ) {
     if (_isFrozen) return;
     if (event.amountMinor < 0) {
       emit(state.copyWith(errorMessage: 'Leg amount cannot be negative.'));
@@ -144,7 +144,10 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     );
   }
 
-  void _onTenderLegRemoved(TenderLegRemoved event, Emitter<CheckoutStagingState> emit) {
+  void _onTenderLegRemoved(
+    CheckoutStagingTenderLegRemoved event,
+    Emitter<CheckoutStagingState> emit,
+  ) {
     if (_isFrozen) return;
     final updatedLegs = state.legs.where((leg) => leg.id != event.legId).toList(growable: false);
     final roundingDelta = _calculator.computeCashRoundingDelta(
@@ -162,16 +165,12 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     );
   }
 
-  void _onSplitEvenlyRequested(SplitEvenlyRequested event, Emitter<CheckoutStagingState> emit) {
+  void _onSplitEvenlyRequested(
+    CheckoutStagingSplitEvenlyRequested event,
+    Emitter<CheckoutStagingState> emit,
+  ) {
     if (_isFrozen || state.legs.isEmpty) return;
-    final shares = MoneyRounding.allocateEqually(
-      Money(state.orderTotalMinor, _calculator.settings.currency),
-      state.legs.length,
-    );
-    final updatedLegs = <StagedTenderLeg>[
-      for (var i = 0; i < state.legs.length; i++)
-        state.legs[i].copyWith(amountMinor: shares[i].minor),
-    ];
+    final updatedLegs = _calculator.splitEvenly(legs: state.legs, total: state.orderTotalMinor);
     emit(
       state.copyWith(
         legs: List<StagedTenderLeg>.unmodifiable(updatedLegs),
@@ -182,7 +181,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
   }
 
   void _onEdcConnectionStatusChanged(
-    EdcConnectionStatusChanged event,
+    CheckoutStagingEdcConnectionStatusChanged event,
     Emitter<CheckoutStagingState> emit,
   ) {
     emit(
@@ -194,7 +193,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
   }
 
   Future<void> _onConnectivityStatusChanged(
-    ConnectivityStatusChanged event,
+    CheckoutStagingConnectivityStatusChanged event,
     Emitter<CheckoutStagingState> emit,
   ) async {
     final cap = await _loadOfflineCapSnapshot();
@@ -214,7 +213,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
   }
 
   Future<void> _onConfirmAndLockOrderRequested(
-    ConfirmAndLockOrderRequested event,
+    CheckoutStagingConfirmAndLockOrderRequested event,
     Emitter<CheckoutStagingState> emit,
   ) async {
     final nowMonotonic = _clock.monotonicMs;

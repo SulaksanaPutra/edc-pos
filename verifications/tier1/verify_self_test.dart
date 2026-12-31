@@ -2386,6 +2386,25 @@ class CartState {
     );
 
     await runCase(
+      name: 'STY-20 rejects unprefixed BLoC event',
+      verifier: 'verifications/tier1/style/verify_bloc_event_naming.dart',
+      files: {
+        'lib/features/a/presentation/bloc/a_event.dart':
+            'sealed class CartEvent {}\nfinal class ItemAdded extends CartEvent {}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-20 allows prefixed BLoC event',
+      verifier: 'verifications/tier1/style/verify_bloc_event_naming.dart',
+      files: {
+        'lib/features/a/presentation/bloc/a_event.dart':
+            'sealed class CartEvent {}\nfinal class CartItemAdded extends CartEvent {}\n',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

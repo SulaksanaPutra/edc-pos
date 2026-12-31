@@ -126,7 +126,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
           state: state,
           totalsSummary: totalsSummary,
           onAddLeg: (tenderType, amountMinor) =>
-              bloc.add(TenderLegAdded(tenderType, amountMinor: amountMinor)),
+              bloc.add(CheckoutStagingTenderLegAdded(tenderType, amountMinor: amountMinor)),
         );
 
         final paymentListSection = Column(
@@ -157,7 +157,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                   ),
                   isUnavailable:
                       !(state.railAvailability[state.legs[index].tenderType]?.isAvailable ?? true),
-                  onRemove: () => bloc.add(TenderLegRemoved(state.legs[index].id)),
+                  onRemove: () => bloc.add(CheckoutStagingTenderLegRemoved(state.legs[index].id)),
                 ),
               ],
               if (edcOfflineBanner != null) ...<Widget>[
@@ -169,7 +169,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 PosSecondaryButton(
                   key: const ValueKey<String>('split-evenly-btn'),
                   label: context.strings.payment.splitEvenly,
-                  onPressed: () => bloc.add(const SplitEvenlyRequested()),
+                  onPressed: () => bloc.add(const CheckoutStagingSplitEvenlyRequested()),
                 ),
               ],
               const SizedBox(height: Spacing.md),
@@ -181,7 +181,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
                 isEnabled: canLockSplit,
                 enableTapGuard: false,
                 onPressed: canLockSplit
-                    ? () => bloc.add(const ConfirmAndLockOrderRequested())
+                    ? () => bloc.add(const CheckoutStagingConfirmAndLockOrderRequested())
                     : null,
               ),
             ],

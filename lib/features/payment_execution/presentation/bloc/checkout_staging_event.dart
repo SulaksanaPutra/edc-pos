@@ -37,8 +37,8 @@ final class CheckoutStagingStarted extends CheckoutStagingEvent {
   ];
 }
 
-final class TenderLegAdded extends CheckoutStagingEvent {
-  const TenderLegAdded(this.tenderType, {this.amountMinor});
+final class CheckoutStagingTenderLegAdded extends CheckoutStagingEvent {
+  const CheckoutStagingTenderLegAdded(this.tenderType, {this.amountMinor});
 
   final TenderType tenderType;
   final int? amountMinor;
@@ -47,8 +47,8 @@ final class TenderLegAdded extends CheckoutStagingEvent {
   List<Object?> get props => <Object?>[tenderType, amountMinor];
 }
 
-final class TenderLegAmountChanged extends CheckoutStagingEvent {
-  const TenderLegAmountChanged({required this.legId, required this.amountMinor});
+final class CheckoutStagingTenderLegAmountChanged extends CheckoutStagingEvent {
+  const CheckoutStagingTenderLegAmountChanged({required this.legId, required this.amountMinor});
 
   final String legId;
   final int amountMinor;
@@ -57,8 +57,8 @@ final class TenderLegAmountChanged extends CheckoutStagingEvent {
   List<Object?> get props => <Object?>[legId, amountMinor];
 }
 
-final class TenderLegRemoved extends CheckoutStagingEvent {
-  const TenderLegRemoved(this.legId);
+final class CheckoutStagingTenderLegRemoved extends CheckoutStagingEvent {
+  const CheckoutStagingTenderLegRemoved(this.legId);
 
   final String legId;
 
@@ -66,12 +66,12 @@ final class TenderLegRemoved extends CheckoutStagingEvent {
   List<Object?> get props => <Object?>[legId];
 }
 
-final class SplitEvenlyRequested extends CheckoutStagingEvent {
-  const SplitEvenlyRequested();
+final class CheckoutStagingSplitEvenlyRequested extends CheckoutStagingEvent {
+  const CheckoutStagingSplitEvenlyRequested();
 }
 
-final class EdcConnectionStatusChanged extends CheckoutStagingEvent {
-  const EdcConnectionStatusChanged({required this.isConnected});
+final class CheckoutStagingEdcConnectionStatusChanged extends CheckoutStagingEvent {
+  const CheckoutStagingEdcConnectionStatusChanged({required this.isConnected});
 
   final bool isConnected;
 
@@ -79,8 +79,8 @@ final class EdcConnectionStatusChanged extends CheckoutStagingEvent {
   List<Object?> get props => <Object?>[isConnected];
 }
 
-final class ConnectivityStatusChanged extends CheckoutStagingEvent {
-  const ConnectivityStatusChanged({required this.isOnline});
+final class CheckoutStagingConnectivityStatusChanged extends CheckoutStagingEvent {
+  const CheckoutStagingConnectivityStatusChanged({required this.isOnline});
 
   final bool isOnline;
 
@@ -88,6 +88,6 @@ final class ConnectivityStatusChanged extends CheckoutStagingEvent {
   List<Object?> get props => <Object?>[isOnline];
 }
 
-final class ConfirmAndLockOrderRequested extends CheckoutStagingEvent {
-  const ConfirmAndLockOrderRequested();
+final class CheckoutStagingConfirmAndLockOrderRequested extends CheckoutStagingEvent {
+  const CheckoutStagingConfirmAndLockOrderRequested();
 }

@@ -143,17 +143,19 @@ void main() {
       );
       await _flush();
 
-      bloc.add(const TenderLegAdded(TenderType.edcCard));
+      bloc.add(const CheckoutStagingTenderLegAdded(TenderType.edcCard));
       await _flush();
       expect(bloc.state.legs.length, 1);
       expect(bloc.state.legs.first.amountMinor, 100000);
       expect(bloc.state.remainingToAllocateMinor, 0);
 
-      bloc.add(TenderLegAmountChanged(legId: bloc.state.legs.first.id, amountMinor: 40000));
+      bloc.add(
+        CheckoutStagingTenderLegAmountChanged(legId: bloc.state.legs.first.id, amountMinor: 40000),
+      );
       await _flush();
       expect(bloc.state.remainingToAllocateMinor, 60000);
 
-      bloc.add(const TenderLegAdded(TenderType.qris));
+      bloc.add(const CheckoutStagingTenderLegAdded(TenderType.qris));
       await _flush();
       expect(bloc.state.legs.length, 2);
       expect(bloc.state.legs.last.amountMinor, 60000);
@@ -186,10 +188,10 @@ void main() {
       await _flush();
 
       bloc
-        ..add(const TenderLegAdded(TenderType.edcCard))
-        ..add(const TenderLegAdded(TenderType.qris))
-        ..add(const TenderLegAdded(TenderType.virtualAccount))
-        ..add(const SplitEvenlyRequested());
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.edcCard))
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.qris))
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.virtualAccount))
+        ..add(const CheckoutStagingSplitEvenlyRequested());
       await _flush();
 
       final amounts = bloc.state.legs.map((leg) => leg.amountMinor).toList(growable: false);
@@ -225,13 +227,13 @@ void main() {
       expect(bloc.state.cashRoundingMinor, 0);
       expect(bloc.state.orderTotalMinor, 100025);
 
-      bloc.add(const TenderLegAdded(TenderType.cash));
+      bloc.add(const CheckoutStagingTenderLegAdded(TenderType.cash));
       await _flush();
       expect(bloc.state.cashRoundingMinor, -25);
       expect(bloc.state.orderTotalMinor, 100000);
       expect(bloc.state.legs.first.amountMinor, 100000);
 
-      bloc.add(TenderLegRemoved(bloc.state.legs.first.id));
+      bloc.add(CheckoutStagingTenderLegRemoved(bloc.state.legs.first.id));
       await _flush();
       expect(bloc.state.cashRoundingMinor, 0);
       expect(bloc.state.orderTotalMinor, 100025);
@@ -270,7 +272,7 @@ void main() {
       );
       expect(bloc.state.railAvailability[TenderType.virtualAccount]?.isAvailable, false);
 
-      bloc.add(const TenderLegAdded(TenderType.edcCard));
+      bloc.add(const CheckoutStagingTenderLegAdded(TenderType.edcCard));
       await _flush();
       expect(bloc.state.railAvailability[TenderType.edcCard]?.isAvailable, false);
       expect(
@@ -278,7 +280,7 @@ void main() {
         contains('single-ticket'),
       );
 
-      bloc.add(const EdcConnectionStatusChanged(isConnected: false));
+      bloc.add(const CheckoutStagingEdcConnectionStatusChanged(isConnected: false));
       await _flush();
       expect(
         bloc.state.railAvailability[TenderType.edcCard]?.unavailableReason,
@@ -340,8 +342,8 @@ void main() {
       }
 
       bloc
-        ..add(const EdcConnectionStatusChanged(isConnected: true))
-        ..add(const ConnectivityStatusChanged(isOnline: false));
+        ..add(const CheckoutStagingEdcConnectionStatusChanged(isConnected: true))
+        ..add(const CheckoutStagingConnectivityStatusChanged(isOnline: false));
       await _flush();
       expect(
         bloc.state.railAvailability[TenderType.edcCard]?.unavailableReason,
@@ -378,19 +380,19 @@ void main() {
       await _flush();
 
       bloc
-        ..add(const TenderLegAdded(TenderType.edcCard))
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.edcCard))
         ..add(
-          const TenderLegAmountChanged(
+          const CheckoutStagingTenderLegAmountChanged(
             legId: '01940000-0000-7000-8000-000000000001',
             amountMinor: 20000,
           ),
         )
-        ..add(const TenderLegAdded(TenderType.qris));
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.qris));
       await _flush();
 
-      bloc.add(const ConfirmAndLockOrderRequested());
+      bloc.add(const CheckoutStagingConfirmAndLockOrderRequested());
       clock.advanceMs(300);
-      bloc.add(const ConfirmAndLockOrderRequested());
+      bloc.add(const CheckoutStagingConfirmAndLockOrderRequested());
       await _flush();
 
       final orderId = bloc.state.lockedOrderId;

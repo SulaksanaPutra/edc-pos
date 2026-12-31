@@ -116,6 +116,13 @@ final class CheckoutStagingCalculator {
     return const TenderRailAvailability.available();
   }
 
+  List<StagedTenderLeg> splitEvenly({required List<StagedTenderLeg> legs, required int total}) {
+    final shares = MoneyRounding.allocateEqually(Money(total, settings.currency), legs.length);
+    return <StagedTenderLeg>[
+      for (var i = 0; i < legs.length; i++) legs[i].copyWith(amountMinor: shares[i].minor),
+    ];
+  }
+
   String resolveTargetRoute(List<StagedTenderLeg> legs) {
     if (legs.length > 1) {
       return Routes.checkoutSplit;
