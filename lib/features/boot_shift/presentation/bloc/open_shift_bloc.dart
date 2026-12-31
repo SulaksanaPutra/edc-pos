@@ -25,7 +25,6 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
     required DualClock dualClock,
     required OpenShiftTerminalIdentity initialIdentity,
     int? priorDropMinor,
-    int nextBatchNumber = 1,
     OpenShiftPreFlightSnapshot? initialPreFlight,
     OpenShiftPeripheralSnapshot? initialPeripherals,
     PinHashVerifier? pinVerifier,
@@ -33,7 +32,6 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
   }) : _walRepository = walRepository,
        _attestationPort = attestationPort,
        _dualClock = dualClock,
-       _nextBatchNumber = nextBatchNumber,
        _pinVerifier = pinVerifier ?? defaultVerifyPinHash,
        _onShiftOpened = onShiftOpened,
        super(
@@ -61,7 +59,6 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
   final WalRepositoryPort _walRepository;
   final AttestationPort _attestationPort;
   final DualClock _dualClock;
-  final int _nextBatchNumber;
   final PinHashVerifier _pinVerifier;
   final void Function(ShiftSession shift)? _onShiftOpened;
 
@@ -286,12 +283,14 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
       if (isClosed) return;
       if (config == null) return _rejectSubmission(emit, NoticeCode.storeSettingsMissing);
 
+      final nextBatchNumber = await _walRepository.getNextBatchNumber();
+      if (isClosed) return;
       final serverMs = _dualClock.serverSyncedMs;
       final monotonicMs = _dualClock.monotonicMs;
       final shift = ShiftSession(
-        id: 'shift-${state.identity.terminalId}-$monotonicMs',
+        id: 'shift-${state.identity.terminalId}-$serverMs',
         terminalId: state.identity.terminalId,
-        batchNumber: _nextBatchNumber,
+        batchNumber: nextBatchNumber,
         batchStatus: BatchStatus.open,
         ownerOperatorId: operator.id,
         activeOperatorId: operator.id,

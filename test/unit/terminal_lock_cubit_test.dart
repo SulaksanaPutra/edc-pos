@@ -121,6 +121,9 @@ final class _InMemoryWal implements WalRepositoryPort {
   @override
   Future<List<Operator>> getActiveOperators() async => const <Operator>[];
   @override
+  Future<int> getNextBatchNumber() async => 1;
+
+  @override
   Future<ShiftSession?> getActiveShift() async => savedShift;
   @override
   Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId) async => const <LedgerEntry>[];

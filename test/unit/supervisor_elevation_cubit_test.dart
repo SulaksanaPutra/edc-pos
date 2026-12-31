@@ -71,6 +71,9 @@ final class _NoopWal implements WalRepositoryPort {
   @override
   Future<List<Operator>> getActiveOperators() async => const <Operator>[];
   @override
+  Future<int> getNextBatchNumber() async => 1;
+
+  @override
   Future<ShiftSession?> getActiveShift() async => null;
   @override
   Future<void> cancelLockedOrder(Order order) async {}

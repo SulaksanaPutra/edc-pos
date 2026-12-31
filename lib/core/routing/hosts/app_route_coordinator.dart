@@ -70,7 +70,6 @@ class AppRouteCoordinator extends ChangeNotifier {
   String? lastMaskedPan;
   int orderCounter = 1;
   int totalSalesMinor = 0;
-  int nextBatchNumber = 1;
   final List<TransactionHistoryEntry> recordedHistory = <TransactionHistoryEntry>[];
 
   int get lastChangeDueMinor {

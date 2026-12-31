@@ -184,6 +184,17 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   }
 
   @override
+  Future<int> getNextBatchNumber() async {
+    final lastSettled = _db.shiftSessions.batchNumber.max();
+    final row =
+        await (_db.selectOnly(_db.shiftSessions)
+              ..addColumns(<Expression<Object>>[lastSettled])
+              ..where(_db.shiftSessions.batchStatus.equalsValue(BatchStatus.settled)))
+            .getSingle();
+    return (row.read(lastSettled) ?? 0) + 1;
+  }
+
+  @override
   Future<void> saveShiftSession(domain.ShiftSession shift) async {
     await _db.transaction(() async {
       if (shift.status == ShiftStatus.open || shift.status == ShiftStatus.locked) {

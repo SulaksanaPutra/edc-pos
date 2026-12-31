@@ -202,9 +202,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         shift = existingShift;
       } else {
         shift = ShiftSession(
-          id: '${ShiftSession.guestIdPrefix}${clock.monotonicMs}',
+          id: '${ShiftSession.guestIdPrefix}${clock.serverSyncedMs}',
           terminalId: config.terminalId,
-          batchNumber: widget.coordinator.nextBatchNumber,
+          batchNumber: await wal.getNextBatchNumber(),
           batchStatus: BatchStatus.open,
           ownerOperatorId: guestOperator.id,
           activeOperatorId: guestOperator.id,

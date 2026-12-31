@@ -190,7 +190,6 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
                 widget.coordinator.activeShift = null;
                 widget.coordinator.activeOperator = null;
                 widget.coordinator.totalSalesMinor = 0;
-                widget.coordinator.nextBatchNumber = batchNum + 1;
                 widget.coordinator.recordedHistory.clear();
                 if (context.mounted) {
                   context.go(Routes.boot);

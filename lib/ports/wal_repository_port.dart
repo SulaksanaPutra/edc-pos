@@ -31,6 +31,7 @@ abstract interface class WalRepositoryPort {
   Future<List<CatalogItem>> getActiveCatalogItems();
   Future<List<CatalogItemCategory>> getActiveCatalogCategories();
   Future<ShiftSession?> getActiveShift();
+  Future<int> getNextBatchNumber();
   Future<void> saveShiftSession(ShiftSession shift);
   Future<void> commitOrderAndLegs({
     required Order order,

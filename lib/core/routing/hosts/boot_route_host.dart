@@ -54,7 +54,6 @@ class _BootRouteHostState extends State<BootRouteHost> {
         branchCode: '',
         terminalId: '',
       ),
-      nextBatchNumber: widget.coordinator.nextBatchNumber,
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
           ? widget.locator<PinHashVerifier>()
           : null,
@@ -150,9 +149,9 @@ class _BootRouteHostState extends State<BootRouteHost> {
         final nowWallMs = clock.serverSyncedMs;
         final nowMonoMs = clock.monotonicMs;
         shift = ShiftSession(
-          id: '${ShiftSession.guestIdPrefix}$nowMonoMs',
+          id: '${ShiftSession.guestIdPrefix}$nowWallMs',
           terminalId: config.terminalId,
-          batchNumber: widget.coordinator.nextBatchNumber,
+          batchNumber: await wal.getNextBatchNumber(),
           batchStatus: BatchStatus.open,
           ownerOperatorId: guestOperator.id,
           activeOperatorId: guestOperator.id,

@@ -90,6 +90,7 @@ void main() {
     when(wal.getTerminalConfig).thenAnswer((_) async => config);
     when(wal.getActiveOperators).thenAnswer((_) async => <Operator>[cashier, supervisor]);
     when(wal.getActiveShift).thenAnswer((_) async => null);
+    when(wal.getNextBatchNumber).thenAnswer((_) async => 1);
     when(wal.getUnresolvedLegs).thenAnswer((_) async => <PaymentLeg>[]);
     when(wal.getLatestEodReconciliation).thenAnswer((_) async => null);
     when(() => wal.saveShiftSession(any())).thenAnswer((_) async {});
