@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
-import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
+import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';

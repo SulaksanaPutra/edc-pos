@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
-import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
-import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/chaos_console/presentation/screens/staging_chaos_cockpit_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
+import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/register/presentation/widgets/product_tile.dart';
-import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 
 import 'e2e_helpers.dart';
 
@@ -28,7 +28,7 @@ void main() {
       await tester.tap(chaosAction);
       await tester.pumpAndSettle();
 
-      await pumpUntilFound(tester, find.byType(StagingChaosCockpit));
+      await pumpUntilFound(tester, find.byType(StagingChaosCockpitScreen));
       await reviewPause('Screen 06A: Staging Chaos Fault Console');
 
       final printerJamToggle = find.byKey(
@@ -68,7 +68,7 @@ void main() {
       await openCashierSessionMenu(tester);
       await tester.tap(find.byKey(const ValueKey<String>('session-action-chaos')));
       await tester.pumpAndSettle();
-      await pumpUntilFound(tester, find.byType(StagingChaosCockpit));
+      await pumpUntilFound(tester, find.byType(StagingChaosCockpitScreen));
       await tester.tap(find.byKey(const ValueKey<String>('chaos-clear-all-btn')));
       await tester.pumpAndSettle();
       expect(find.textContaining('0/15 Armed'), findsOneWidget);
@@ -102,7 +102,7 @@ void main() {
         await tapVisible(tester, authorizeBtn);
       }
 
-      await pumpUntilFound(tester, find.byType(SupervisorConsoleShell));
+      await pumpUntilFound(tester, find.byType(SupervisorConsoleScreen));
       await reviewPause('Screen 05: Supervisor Console — Exceptions tab');
 
       await tester.tap(find.byKey(const ValueKey<String>('supervisor-tab-historyReversals')));

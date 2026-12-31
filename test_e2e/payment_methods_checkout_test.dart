@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/dynamic_qris_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/edc_card_execution_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
-import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 

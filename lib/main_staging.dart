@@ -21,7 +21,7 @@ import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dar
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:pos/features/chaos_console/presentation/bloc/staging_chaos_cockpit_bloc.dart';
-import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
+import 'package:pos/features/chaos_console/presentation/screens/staging_chaos_cockpit_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
 
@@ -92,7 +92,7 @@ class _StagingChaosRouteHost extends StatelessWidget {
             child: Scaffold(
               backgroundColor: PosColors.surface,
               body: SafeArea(
-                child: StagingChaosCockpit(
+                child: StagingChaosCockpitScreen(
                   armedFaults: state.armedFaults,
                   fsmLogLines: state.logLines,
                   onBackToRegister: () => context.go(Routes.register),

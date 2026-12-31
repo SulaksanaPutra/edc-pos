@@ -71,24 +71,24 @@ import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_sna
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
+import 'package:pos/features/chaos_console/presentation/screens/staging_chaos_cockpit_screen.dart';
 import 'package:pos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
-import 'package:pos/features/chaos_console/presentation/widgets/staging_chaos_cockpit.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/dynamic_qris_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/edc_card_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/split_compensation_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:pos/features/receipt_offline/application/printer_fault_code.dart';
+import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
-import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/application/bloc_register_cart_gateway.dart';
 import 'package:pos/features/register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
@@ -112,9 +112,9 @@ import 'package:pos/features/supervisor_console/application/exception_desk_item.
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
+import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
-import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -2942,7 +2942,7 @@ void main() {
         boundaryKey: kExc,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: SupervisorConsoleShell(
+          body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
             openExceptionCount: exceptions.length,
@@ -2969,7 +2969,7 @@ void main() {
         boundaryKey: kExcEmpty,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: SupervisorConsoleShell(
+          body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
             openExceptionCount: 0,
@@ -2996,7 +2996,7 @@ void main() {
         boundaryKey: kHist,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: SupervisorConsoleShell(
+          body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
             openExceptionCount: exceptions.length,
@@ -3028,7 +3028,7 @@ void main() {
         boundaryKey: kHistEmpty,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: SupervisorConsoleShell(
+          body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
             openExceptionCount: 0,
@@ -3061,7 +3061,7 @@ void main() {
         keyboardHeight: _keyboardHeight,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: SupervisorConsoleShell(
+          body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
             openExceptionCount: exceptions.length,
@@ -3155,7 +3155,7 @@ void main() {
         boundaryKey: kEodBal,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: SupervisorConsoleShell(
+          body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
             openExceptionCount: 0,
@@ -3190,7 +3190,7 @@ void main() {
         boundaryKey: kEodVar,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: SupervisorConsoleShell(
+          body: SupervisorConsoleScreen(
             batchNumber: 12,
             batchSettled: false,
             openExceptionCount: 2,
@@ -3229,7 +3229,7 @@ void main() {
         boundaryKey: kChaos,
         child: Scaffold(
           backgroundColor: PosColors.surface,
-          body: StagingChaosCockpit(
+          body: StagingChaosCockpitScreen(
             armedFaults: const <String>{'Charge Timeout', 'Jam Printer Post-Approval'},
             fsmLogLines: const <String>[
               '[STAGING] Chaos Cockpit ready.',

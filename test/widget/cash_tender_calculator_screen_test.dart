@@ -5,7 +5,7 @@ import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
 import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
 

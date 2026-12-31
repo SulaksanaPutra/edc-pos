@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/edc_card_execution_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
 

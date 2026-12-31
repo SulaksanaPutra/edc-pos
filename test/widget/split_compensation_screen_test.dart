@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/features/payment_execution/application/split_compensation_journal.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/split_compensation_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
 

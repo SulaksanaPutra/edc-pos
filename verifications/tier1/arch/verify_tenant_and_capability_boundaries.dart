@@ -157,7 +157,9 @@ void main(List<String> args) {
             imp.uri == 'package:flutter/material.dart' ||
             imp.uri == 'package:flutter/widgets.dart' ||
             (target != null &&
-                (target.startsWith('lib/core/ui/') || target.contains('/presentation/widgets/')));
+                (target.startsWith('lib/core/ui/') ||
+                    target.contains('/presentation/widgets/') ||
+                    target.contains('/presentation/screens/')));
         if (isUiImport) {
           violations.add(
             GateViolation(

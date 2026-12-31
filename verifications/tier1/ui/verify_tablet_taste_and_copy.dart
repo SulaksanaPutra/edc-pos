@@ -24,7 +24,7 @@ void main(List<String> args) {
     }
 
     if (rel ==
-            'lib/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart' &&
+            'lib/features/supervisor_console/presentation/screens/supervisor_console_screen.dart' &&
         !cleaned.contains('PosSegmentedControl') &&
         !cleaned.contains('PosTopStatusBar.supervisorConsole')) {
       violations.add(
@@ -32,7 +32,7 @@ void main(List<String> args) {
           ruleId: 'UI-08',
           file: rel,
           line: 1,
-          message: 'SupervisorConsoleShell must use PosSegmentedControl for tab uniformity.',
+          message: 'SupervisorConsoleScreen must use PosSegmentedControl for tab uniformity.',
         ),
       );
     }

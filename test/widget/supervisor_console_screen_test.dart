@@ -3,14 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
-import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
 
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
-      'renders SupervisorConsoleShell, tabs, live exception count, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      'renders SupervisorConsoleScreen, tabs, live exception count, and WCAG at ${viewport.width.toInt()}x${viewport.height.toInt()}',
       (tester) async {
         tester.view.physicalSize = viewport;
         tester.view.devicePixelRatio = 1.0;
@@ -25,7 +25,7 @@ void main() {
             builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
-              body: SupervisorConsoleShell(
+              body: SupervisorConsoleScreen(
                 batchNumber: 12,
                 batchSettled: false,
                 openExceptionCount: 3,

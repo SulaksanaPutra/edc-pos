@@ -328,6 +328,7 @@ route to `openRoutes` unless guests may see it.
 - **STY-22** (`verifications/tier1/style/verify_application_class_modifiers.dart`): Requires every class in `lib/features/**/application/` to be `final`, `sealed`, or an interface.
 - **TOK-13** (`verifications/tier1/tokens/verify_motion_and_shadow_tokens.dart`): Bans `ListenableBuilder`, `BoxShadow(` outside `tokens.dart`, and raw transition `Duration` values in routing, overlays, shells, and feature presentation.
 - **STY-23** (`verifications/tier1/style/verify_shared_formatting.dart`): Bans two-digit `padLeft` and hand-rolled leading-zero stripping outside `lib/core/utils/`.
+- **UI-28** (`verifications/tier1/ui/verify_screen_file_placement.dart`): Requires `*_screen.dart` files in `presentation/screens/` (and only those there) and bans `*_shell.dart`/`*_cockpit.dart` in features.
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through

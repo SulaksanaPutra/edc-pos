@@ -5,8 +5,8 @@ import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 
-class SupervisorConsoleShell extends StatelessWidget {
-  const SupervisorConsoleShell({
+class SupervisorConsoleScreen extends StatelessWidget {
+  const SupervisorConsoleScreen({
     required this.batchNumber,
     required this.batchSettled,
     required this.openExceptionCount,

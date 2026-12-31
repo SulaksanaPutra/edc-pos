@@ -20,9 +20,9 @@ import 'package:pos/features/supervisor_console/application/supervisor_tab.dart'
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
+import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
-import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -191,7 +191,7 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
           return Scaffold(
             backgroundColor: PosColors.surface,
             body: SafeArea(
-              child: SupervisorConsoleShell(
+              child: SupervisorConsoleScreen(
                 batchNumber: batchNum,
                 batchSettled: false,
                 openExceptionCount: state.exceptions.length,

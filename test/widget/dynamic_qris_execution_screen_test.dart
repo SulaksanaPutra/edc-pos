@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/dynamic_qris_execution_screen.dart';
 
 import '../unit/support/store_money_fixtures.dart';
 

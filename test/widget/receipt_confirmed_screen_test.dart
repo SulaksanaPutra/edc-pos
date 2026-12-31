@@ -6,7 +6,7 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
-import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 
 import '../unit/support/store_money_fixtures.dart';

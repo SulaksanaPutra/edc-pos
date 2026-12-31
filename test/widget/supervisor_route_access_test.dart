@@ -15,7 +15,7 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
-import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
 
@@ -131,7 +131,7 @@ void main() {
       final router = await _pumpRegister(tester, operator: operator, accessMode: accessMode);
       for (final path in _registeredPaths(router).difference(Routes.openRoutes)) {
         await _go(tester, router, path);
-        expect(find.byType(SupervisorConsoleShell), findsNothing, reason: path);
+        expect(find.byType(SupervisorConsoleScreen), findsNothing, reason: path);
         expect(find.byType(RegisterScreen), findsOneWidget, reason: path);
       }
     });
@@ -140,7 +140,7 @@ void main() {
   testWidgets('a logged-in supervisor can open the console', (tester) async {
     final router = await _pumpRegister(tester, operator: _operator(OperatorRole.supervisor));
     await _go(tester, router, Routes.supervisor);
-    expect(find.byType(SupervisorConsoleShell), findsOneWidget);
+    expect(find.byType(SupervisorConsoleScreen), findsOneWidget);
   });
 
   testWidgets('a supervisor PIN opens the console for staff once', (tester) async {
@@ -155,15 +155,15 @@ void main() {
     }
     await tester.tap(find.byKey(const ValueKey<String>('supervisor-authorize-btn')));
     await tester.pumpAndSettle();
-    for (var i = 0; i < 10 && find.byType(SupervisorConsoleShell).evaluate().isEmpty; i++) {
+    for (var i = 0; i < 10 && find.byType(SupervisorConsoleScreen).evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.byType(SupervisorConsoleShell), findsOneWidget);
+    expect(find.byType(SupervisorConsoleScreen), findsOneWidget);
 
     await _go(tester, router, Routes.register);
     await _go(tester, router, Routes.supervisor);
-    expect(find.byType(SupervisorConsoleShell), findsNothing);
+    expect(find.byType(SupervisorConsoleScreen), findsNothing);
     expect(find.byType(RegisterScreen), findsOneWidget);
   });
 }

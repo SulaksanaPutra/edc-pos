@@ -2475,6 +2475,19 @@ class CartState {
     );
 
     await runCase(
+      name: 'UI-28 rejects a screen under widgets',
+      verifier: 'verifications/tier1/ui/verify_screen_file_placement.dart',
+      files: {'lib/features/a/presentation/widgets/a_screen.dart': 'final class A {}\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-28 allows a screen under screens',
+      verifier: 'verifications/tier1/ui/verify_screen_file_placement.dart',
+      files: {'lib/features/a/presentation/screens/a_screen.dart': 'final class A {}\n'},
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

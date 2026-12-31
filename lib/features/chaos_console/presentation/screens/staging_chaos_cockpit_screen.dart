@@ -7,8 +7,8 @@ import 'package:pos/core/ui/primitives/pos_ios_switch.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
-class StagingChaosCockpit extends StatelessWidget {
-  const StagingChaosCockpit({
+class StagingChaosCockpitScreen extends StatelessWidget {
+  const StagingChaosCockpitScreen({
     required this.armedFaults,
     required this.fsmLogLines,
     required this.onBackToRegister,

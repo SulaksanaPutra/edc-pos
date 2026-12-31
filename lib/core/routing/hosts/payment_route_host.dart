@@ -31,9 +31,9 @@ import 'package:pos/features/payment_execution/presentation/bloc/checkout_stagin
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_bloc.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/cash_tender_calculator_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/dynamic_qris_execution_screen.dart';
+import 'package:pos/features/payment_execution/presentation/screens/edc_card_execution_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/saga_stepper.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
