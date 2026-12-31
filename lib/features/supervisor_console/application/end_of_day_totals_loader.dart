@@ -1,4 +1,5 @@
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/supervisor_console/application/end_of_day_totals.dart';
 import 'package:pos/ports/edc_driver_port.dart';
@@ -23,6 +24,7 @@ final class EndOfDayTotalsLoader {
   Future<EndOfDayTotals> load(ShiftSession shift) async {
     final paidLegs = await _walRepository.getPaidLegsInBatch(shift.batchNumber);
     final heldOrders = await _walRepository.getHeldOrders(shift.id);
+    final unfinishedPayments = await _walRepository.getUnresolvedLegs();
     Money? terminalCard;
     AcquirerClearingSummary? bank;
     try {
@@ -36,6 +38,9 @@ final class EndOfDayTotalsLoader {
       openingFloat: shift.openingFloatMinor,
       paidLegs: paidLegs,
       heldOrderCount: heldOrders.length,
+      unfinishedPaymentCount: unfinishedPayments
+          .where((leg) => leg.fsmState != PaymentLegState.initiated)
+          .length,
       terminalCard: terminalCard,
       bankCard: bank?.cardTotalMinor,
       bankDigital: bank?.qrisWalletTotalMinor,

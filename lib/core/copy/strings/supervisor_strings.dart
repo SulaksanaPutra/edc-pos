@@ -24,6 +24,8 @@ abstract class SupervisorStrings {
   String get closingBlocked;
   String resolveExceptionsFirst(int count);
   String resolveHeldOrdersFirst(int count);
+  String finishPaymentsFirst(int count);
+  String get checkPayments;
   String get closingFailed;
   String get closingFailedMessage;
   String get approveClosing;

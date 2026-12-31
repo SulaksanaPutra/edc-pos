@@ -145,6 +145,8 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
               coordinator: widget.coordinator,
               shift: activeShift,
               openExceptionCount: state.exceptions.length,
+              onExceptionsChanged: () =>
+                  _supervisorBloc.add(const SupervisorConsoleExceptionsLoadRequested()),
             ),
             SupervisorTab.endOfDay => const SizedBox.shrink(),
           };

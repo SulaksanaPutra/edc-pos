@@ -78,6 +78,7 @@ class EndOfDayBloc extends Bloc<EndOfDayEvent, EndOfDayState> {
     final closing = EndOfDayClosing(totals: totals, countedCash: countedCash);
     final decision = const EodClosureGateEngine().settleShift(
       openExceptionCount: event.openExceptionCount,
+      unfinishedPaymentCount: totals.unfinishedPaymentCount,
       heldOrderCount: totals.heldOrderCount,
       netRailVarianceMinor: closing.netRailVarianceMinor,
       cashVarianceMinor: closing.cashVariance.minor,

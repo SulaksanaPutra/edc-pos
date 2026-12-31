@@ -21,6 +21,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
     required this.openExceptionCount,
     required this.onCountCash,
     required this.onCheckTotalsAgain,
+    required this.onCheckPayments,
     required this.onSettleBatch,
     this.isClosing = false,
     this.hasCloseFailed = false,
@@ -37,6 +38,7 @@ class EndOfDayReconciliationView extends StatelessWidget {
   final bool hasCloseFailed;
   final VoidCallback onCountCash;
   final VoidCallback onCheckTotalsAgain;
+  final VoidCallback onCheckPayments;
   final ValueChanged<EndOfDayClosing> onSettleBatch;
 
   @override
@@ -45,7 +47,11 @@ class EndOfDayReconciliationView extends StatelessWidget {
     final counted = countedCash;
     final closing = counted == null ? null : EndOfDayClosing(totals: totals, countedCash: counted);
     final canSettle =
-        closing != null && !isClosing && openExceptionCount == 0 && totals.heldOrderCount == 0;
+        closing != null &&
+        !isClosing &&
+        openExceptionCount == 0 &&
+        totals.heldOrderCount == 0 &&
+        totals.unfinishedPaymentCount == 0;
     final cardLabel = strings.common.tender(TenderType.edcCard);
     final bankCard = totals.bankCard;
     final bankDigital = totals.bankDigital;
@@ -104,6 +110,14 @@ class EndOfDayReconciliationView extends StatelessWidget {
                     openExceptionCount: openExceptionCount,
                     hasCloseFailed: hasCloseFailed,
                   ),
+                  if (totals.unfinishedPaymentCount > 0) ...<Widget>[
+                    SizedBox(height: Spacing.sm),
+                    PosSecondaryButton(
+                      key: const ValueKey<String>('eod-check-payments-btn'),
+                      label: strings.supervisor.checkPayments,
+                      onPressed: onCheckPayments,
+                    ),
+                  ],
                   if (!totals.hasAllSources) ...<Widget>[
                     SizedBox(height: Spacing.sm),
                     PosSecondaryButton(

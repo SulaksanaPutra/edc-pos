@@ -80,6 +80,13 @@ final class SupervisorStringsEn extends SupervisorStrings {
       'Resume or discard $count held orders on the register first.';
 
   @override
+  String finishPaymentsFirst(int count) =>
+      '$count payments have no confirmed result yet. Check them first.';
+
+  @override
+  String get checkPayments => 'Check Payments';
+
+  @override
   String get closingFailed => 'Batch Not Closed';
 
   @override

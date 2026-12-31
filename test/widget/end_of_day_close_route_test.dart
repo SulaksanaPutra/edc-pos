@@ -13,9 +13,11 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -50,12 +52,19 @@ final class _Bank extends Fake implements PaymentGatewayPort {
         cardTotalMinor: const Money(30000, idr),
         qrisWalletTotalMinor: zeroIdr,
       );
+
+  @override
+  Future<GatewayPaymentResult> queryStatus({
+    required String idempotencyKey,
+    String? gatewayIntentId,
+  }) async => const GatewayPaymentResult(state: PaymentLegState.expired, serverEventSeq: 5);
 }
 
 void main() {
   Future<({PosDatabase db, WalDao wal})> openEndOfDay(
     WidgetTester tester, {
     int? terminalTotalMinor = 30000,
+    bool hasUnfinishedPayment = false,
   }) async {
     tester.view
       ..physicalSize = const Size(1180, 1000)
@@ -99,6 +108,20 @@ void main() {
         clock: clock,
         amountMinor: amountMinor,
         tenderType: tender,
+      );
+    }
+    if (hasUnfinishedPayment) {
+      final pending = await coordinator.buildPendingPayment(
+        walRepository: wal,
+        clock: clock,
+        amountMinor: 70000,
+        tenderType: TenderType.qris,
+        idempotencyKey: 'key-pending',
+      );
+      await wal.commitOrderAndLegs(
+        order: pending.order,
+        lineItems: pending.lineItems,
+        legs: <PaymentLeg>[pending.leg],
       );
     }
     final sl = GetIt.asNewInstance()
@@ -202,5 +225,28 @@ void main() {
     await openEndOfDay(tester, terminalTotalMinor: 20000);
     await countCash(tester, '1048000');
     expect(find.text('Totals Do Not Match'), findsOneWidget);
+  });
+
+  testWidgets('a payment with no known result must be checked before closing', (tester) async {
+    final h = await openEndOfDay(tester, hasUnfinishedPayment: true);
+    await countCash(tester, '1048000');
+    expect(find.text('Batch Cannot Be Closed Yet'), findsOneWidget);
+    await tapKey(tester, 'eod-settle-batch-btn');
+    expect(await h.wal.getActiveShift(), isNotNull);
+
+    Future<void> tapAndSettle(String key) async {
+      await tester.tap(find.byKey(ValueKey<String>(key)));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await tapAndSettle('eod-check-payments-btn');
+    await tapAndSettle('boot-recovery-retry-btn');
+    await tapAndSettle('boot-recovery-acknowledge-btn');
+    expect(await h.wal.getUnresolvedLegs(), isEmpty);
+    expect(find.text('Totals Match'), findsOneWidget);
+    await tapKey(tester, 'eod-settle-batch-btn');
+    expect(find.text('START SCREEN'), findsOneWidget);
   });
 }

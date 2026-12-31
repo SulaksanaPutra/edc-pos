@@ -8,6 +8,7 @@ void main() {
   test('hard-blocks EOD when open exceptions or held orders exist', () {
     final blockedByExc = engine.settleShift(
       openExceptionCount: 1,
+      unfinishedPaymentCount: 0,
       heldOrderCount: 0,
       netRailVarianceMinor: 0,
       cashVarianceMinor: 0,
@@ -22,6 +23,7 @@ void main() {
 
     final blockedByHeld = engine.settleShift(
       openExceptionCount: 0,
+      unfinishedPaymentCount: 0,
       heldOrderCount: 2,
       netRailVarianceMinor: 0,
       cashVarianceMinor: 0,
@@ -42,6 +44,7 @@ void main() {
     ]) {
       final decision = engine.settleShift(
         openExceptionCount: 0,
+        unfinishedPaymentCount: 0,
         heldOrderCount: 0,
         netRailVarianceMinor: 0,
         cashVarianceMinor: 0,
@@ -61,6 +64,7 @@ void main() {
     EodClosureDecision settle({required bool pinVerified, required int cashDropMinor}) =>
         engine.settleShift(
           openExceptionCount: 0,
+          unfinishedPaymentCount: 0,
           heldOrderCount: 0,
           netRailVarianceMinor: 0,
           cashVarianceMinor: 0,
@@ -86,6 +90,7 @@ void main() {
   test('locks variance closure to EOD_VARIANCE_APPROVED and computes Prior Drop carryover', () {
     final blockedVariance = engine.settleShift(
       openExceptionCount: 0,
+      unfinishedPaymentCount: 0,
       heldOrderCount: 0,
       netRailVarianceMinor: 0,
       cashVarianceMinor: -5000,
@@ -100,6 +105,7 @@ void main() {
 
     final ok = engine.settleShift(
       openExceptionCount: 0,
+      unfinishedPaymentCount: 0,
       heldOrderCount: 0,
       netRailVarianceMinor: 0,
       cashVarianceMinor: -5000,

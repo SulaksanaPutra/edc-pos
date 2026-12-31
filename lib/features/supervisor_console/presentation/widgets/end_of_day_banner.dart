@@ -31,6 +31,13 @@ class EndOfDayBanner extends StatelessWidget {
         copy.resolveExceptionsFirst(openExceptionCount),
       );
     }
+    if (totals.unfinishedPaymentCount > 0) {
+      return (
+        CalloutTone.critical,
+        copy.closingBlocked,
+        copy.finishPaymentsFirst(totals.unfinishedPaymentCount),
+      );
+    }
     if (totals.heldOrderCount > 0) {
       return (
         CalloutTone.warning,

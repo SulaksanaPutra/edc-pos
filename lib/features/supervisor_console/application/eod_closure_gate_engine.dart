@@ -4,6 +4,7 @@ final class EodClosureGateEngine {
   const EodClosureGateEngine();
 
   static const String errOpenExceptions = 'ERR_OPEN_EXCEPTIONS_BLOCK_EOD';
+  static const String errUnfinishedPayments = 'ERR_UNFINISHED_PAYMENTS_BLOCK_EOD';
   static const String errHeldOrders = 'ERR_HELD_ORDERS_BLOCK_EOD';
   static const String errSupervisorPinRequired = 'ERR_SUPERVISOR_PIN_REQUIRED';
   static const String errVarianceReasonRequired = 'ERR_EOD_VARIANCE_APPROVAL_REQUIRED';
@@ -13,6 +14,7 @@ final class EodClosureGateEngine {
 
   EodClosureDecision settleShift({
     required int openExceptionCount,
+    required int unfinishedPaymentCount,
     required int heldOrderCount,
     required int netRailVarianceMinor,
     required int cashVarianceMinor,
@@ -26,6 +28,15 @@ final class EodClosureGateEngine {
       return const EodClosureDecision(
         allowed: false,
         blockReasonCode: errOpenExceptions,
+        settledLegIds: <String>[],
+        priorDropCarryoverMinor: 0,
+        walCheckpointed: false,
+      );
+    }
+    if (unfinishedPaymentCount > 0) {
+      return const EodClosureDecision(
+        allowed: false,
+        blockReasonCode: errUnfinishedPayments,
         settledLegIds: <String>[],
         priorDropCarryoverMinor: 0,
         walCheckpointed: false,

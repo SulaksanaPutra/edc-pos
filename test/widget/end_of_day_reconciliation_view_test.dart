@@ -39,6 +39,7 @@ void main() {
                 openExceptionCount: 0,
                 onCountCash: () {},
                 onCheckTotalsAgain: () {},
+                onCheckPayments: () {},
                 onSettleBatch: (_) => settled = true,
               ),
             ),

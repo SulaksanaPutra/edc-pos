@@ -7,7 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/boot_recovery_helper.dart';
 import 'package:pos/core/routing/hosts/end_of_day_approval_helper.dart';
+import 'package:pos/core/routing/hosts/split_payment_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -29,6 +31,7 @@ class EndOfDayTabHost extends StatefulWidget {
     required this.coordinator,
     required this.shift,
     required this.openExceptionCount,
+    required this.onExceptionsChanged,
     super.key,
   });
 
@@ -36,6 +39,7 @@ class EndOfDayTabHost extends StatefulWidget {
   final AppRouteCoordinator coordinator;
   final ShiftSession shift;
   final int openExceptionCount;
+  final VoidCallback onExceptionsChanged;
 
   @override
   State<EndOfDayTabHost> createState() => _EndOfDayTabHostState();
@@ -80,6 +84,19 @@ class _EndOfDayTabHostState extends State<EndOfDayTabHost> {
     if (counted != null && !_bloc.isClosed) {
       _bloc.add(EndOfDayCashCounted(counted));
     }
+  }
+
+  Future<void> _checkPayments() async {
+    await closeOpenSplitPayments(widget.locator);
+    if (!mounted) {
+      return;
+    }
+    await showBootRecoveryIfNeeded(context, widget.locator, terminalId: widget.shift.terminalId);
+    if (!mounted || _bloc.isClosed) {
+      return;
+    }
+    widget.onExceptionsChanged();
+    _bloc.add(const EndOfDayLoadRequested());
   }
 
   Future<void> _settle(EndOfDayClosing closing) async {
@@ -149,6 +166,7 @@ class _EndOfDayTabHostState extends State<EndOfDayTabHost> {
           hasCloseFailed: state.status == EndOfDayStatus.closeFailed,
           onCountCash: () => unawaited(_countCash()),
           onCheckTotalsAgain: () => _bloc.add(const EndOfDayLoadRequested()),
+          onCheckPayments: () => unawaited(_checkPayments()),
           onSettleBatch: (closing) => unawaited(_settle(closing)),
         );
       },

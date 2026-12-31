@@ -29,6 +29,7 @@ EndOfDayTotals endOfDayTotals({
   int? bankCardMinor,
   int? bankDigitalMinor,
   int heldOrderCount = 0,
+  int unfinishedPaymentCount = 0,
 }) {
   Money? optional(int? minor) => minor == null ? null : Money(minor, idr);
   return EndOfDayTotals(
@@ -39,6 +40,7 @@ EndOfDayTotals endOfDayTotals({
       if (cashMinor > 0) paidLeg(TenderType.cash, cashMinor, orderId: 'ord-cash'),
     ],
     heldOrderCount: heldOrderCount,
+    unfinishedPaymentCount: unfinishedPaymentCount,
     terminalCard: optional(terminalCardMinor),
     bankCard: optional(bankCardMinor),
     bankDigital: optional(bankDigitalMinor),

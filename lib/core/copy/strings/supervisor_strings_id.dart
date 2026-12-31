@@ -79,6 +79,12 @@ final class SupervisorStringsId extends SupervisorStrings {
       'Lanjutkan atau hapus dulu $count order yang ditahan di kasir.';
 
   @override
+  String finishPaymentsFirst(int count) => '$count pembayaran belum jelas hasilnya. Cek dulu.';
+
+  @override
+  String get checkPayments => 'Cek Pembayaran';
+
+  @override
   String get closingFailed => 'Batch Belum Ditutup';
 
   @override

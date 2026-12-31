@@ -44,7 +44,7 @@ Across `docs/specs/00`, `02`, `04`, `05`, `06`, `07` and Stitch prototypes `02C`
      - **Card (Visa/Mastercard/Debit):** `Local WAL` vs. `EDC Terminal Batch` vs. `Acquirer Settlement`.
      - **Dynamic QRIS / E-Wallet:** `Local WAL` vs. `Acquirer Settlement` (`EDC Batch = N/A`).
      - **Cash:** `Local WAL` vs. `Physical Counted Cash` (`EDC Batch = N/A`, `Acquirer = N/A`).
-   - **Open Tab 1 Exceptions** (`openCount > 0`) and **unresolved Held Orders** strictly **hard-block** shift closure (no override).
+   - **Open Tab 1 Exceptions** (`openCount > 0`), **unresolved Held Orders**, and **payments without a confirmed result** strictly **hard-block** shift closure (no override).
    - Non-zero **rail or cash drawer variances** block closure unless authorized with **Supervisor PIN + `EOD_VARIANCE_APPROVED` Reason Code**.
 
 ## Consequences

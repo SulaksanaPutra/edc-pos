@@ -8,6 +8,7 @@ final class EndOfDayTotals extends Equatable {
     required this.openingFloat,
     required this.paidLegs,
     required this.heldOrderCount,
+    required this.unfinishedPaymentCount,
     this.terminalCard,
     this.bankCard,
     this.bankDigital,
@@ -16,6 +17,7 @@ final class EndOfDayTotals extends Equatable {
   final Money openingFloat;
   final List<PaymentLeg> paidLegs;
   final int heldOrderCount;
+  final int unfinishedPaymentCount;
   final Money? terminalCard;
   final Money? bankCard;
   final Money? bankDigital;
@@ -39,6 +41,7 @@ final class EndOfDayTotals extends Equatable {
     openingFloat,
     paidLegs,
     heldOrderCount,
+    unfinishedPaymentCount,
     terminalCard,
     bankCard,
     bankDigital,
