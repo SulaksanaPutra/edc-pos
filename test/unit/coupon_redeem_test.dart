@@ -7,8 +7,10 @@ import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 
 import 'support/store_money_fixtures.dart';
@@ -168,6 +170,10 @@ void main() {
         subtotalMinor: const Money(100000, idr),
       );
       expect(unknown, isA<Err<AppliedCoupon>>());
+      expect(
+        Notice.fromError((unknown as Err<AppliedCoupon>).error).code,
+        NoticeCode.couponNotFound,
+      );
 
       final active = await adapter.getActiveCoupons();
       expect(active, hasLength(1));

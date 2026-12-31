@@ -214,13 +214,6 @@ final class CouponBffAdapter implements CouponPort {
       }
       return Ok<AppliedCoupon>(coupon);
     } on DioException catch (error) {
-      final body = error.response?.data;
-      if (body is Map<String, Object?>) {
-        final message = body['errorMessage'];
-        if (message is String && message.trim().isNotEmpty) {
-          return Err<AppliedCoupon>(ResultError(message: message.trim()));
-        }
-      }
       if (error.response?.statusCode == 404) {
         return Err<AppliedCoupon>(
           ResultError(

@@ -1054,6 +1054,13 @@
           "sendFileAsBody": false,
           "rules": [
             {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "default",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
               "target": "body",
               "modifier": "code",
               "value": "MEMBER10",
@@ -1061,7 +1068,7 @@
               "operator": "equals"
             }
           ],
-          "rulesOperator": "OR",
+          "rulesOperator": "AND",
           "disableTemplating": false,
           "fallbackTo404": false,
           "default": false,
@@ -1086,6 +1093,13 @@
           "sendFileAsBody": false,
           "rules": [
             {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "default",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
               "target": "body",
               "modifier": "code",
               "value": "WELCOME15",
@@ -1093,7 +1107,7 @@
               "operator": "equals"
             }
           ],
-          "rulesOperator": "OR",
+          "rulesOperator": "AND",
           "disableTemplating": false,
           "fallbackTo404": false,
           "default": false,
@@ -1118,6 +1132,13 @@
           "sendFileAsBody": false,
           "rules": [
             {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "default",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
               "target": "body",
               "modifier": "code",
               "value": "SAVE1",
@@ -1125,7 +1146,7 @@
               "operator": "equals"
             }
           ],
-          "rulesOperator": "OR",
+          "rulesOperator": "AND",
           "disableTemplating": false,
           "fallbackTo404": false,
           "default": false,
@@ -1150,6 +1171,13 @@
           "sendFileAsBody": false,
           "rules": [
             {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "default",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
               "target": "body",
               "modifier": "code",
               "value": "KOPI20",
@@ -1157,7 +1185,7 @@
               "operator": "equals"
             }
           ],
-          "rulesOperator": "OR",
+          "rulesOperator": "AND",
           "disableTemplating": false,
           "fallbackTo404": false,
           "default": false,
