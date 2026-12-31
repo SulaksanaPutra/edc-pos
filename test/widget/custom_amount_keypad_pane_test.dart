@@ -12,6 +12,8 @@ import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_blo
 import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 1000;
@@ -103,6 +105,7 @@ void main() {
 
         final heldRepo = _FakeHeldRepo();
         final cartBloc = CartBloc(
+          settings: idrStoreMoney,
           heldOrderDao: heldRepo,
           clock: _FakeClock(),
           shiftId: 'shift-1',
@@ -117,6 +120,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,
@@ -131,8 +135,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
         final presetRects = <Rect>[
-          for (final preset in CustomAmountKeypadPane.additivePresetsMinor)
-            tester.getRect(find.byKey(ValueKey<String>('custom-keypad-preset-$preset'))),
+          for (final preset in idrStoreMoney.customAmountPresets)
+            tester.getRect(find.byKey(ValueKey<String>('custom-keypad-preset-${preset.minor}'))),
         ];
         for (final rect in presetRects.skip(1)) {
           expect(rect.center.dy, closeTo(presetRects.first.center.dy, 0.1));

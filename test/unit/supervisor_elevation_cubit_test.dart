@@ -17,13 +17,14 @@ import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
-import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+
+import 'support/store_money_fixtures.dart';
 
 final class _FakeClock implements DualClock {
   @override
@@ -80,7 +81,7 @@ final class _NoopWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -135,6 +136,7 @@ void main() {
 
     setUp(() {
       lockout = PinLockoutBloc(
+        currency: idr,
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',

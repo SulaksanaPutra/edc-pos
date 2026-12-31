@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/currency_dao.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/tax_rule.dart';
 import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
@@ -14,6 +17,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
   HeldOrderDao(this._db);
 
   final PosDatabase _db;
+  late final CurrencyDao _currencies = CurrencyDao(_db);
   final StreamController<String> _changes = StreamController<String>.broadcast();
 
   @override
@@ -46,7 +50,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
                 (t) => OrderingTerm.asc(t.createdAtServerMs),
               ]))
             .get();
-    return rows.map(_mapOrder).toList(growable: false);
+    return _currencies.mapRows(rows, (row) => row.currencyCode, _mapOrder);
   }
 
   @override
@@ -108,7 +112,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
                 (t) => OrderingTerm.asc(t.rowId),
               ]))
             .get();
-    return rows.map(_mapLineItem).toList(growable: false);
+    return _currencies.mapRows(rows, (row) => row.currencyCode, _mapLineItem);
   }
 
   @override
@@ -145,7 +149,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
         await _insertHeldOrder(normalized, parkCurrentLineItems);
         affectedShiftId = normalized.shiftId;
       }
-      final order = _mapOrder(row);
+      final order = _mapOrder(row, await _currencies.byCode(row.currencyCode));
       final items = await getLineItemsForOrder(order.id);
       await (_db.update(
         _db.orders,
@@ -207,6 +211,9 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
             shiftId: order.shiftId,
             operatorId: order.operatorId,
             note: Value<String?>(order.note),
+            currencyCode: order.totalMinor.currency.code,
+            taxLabel: order.tax.label,
+            taxBasisPoints: order.tax.basisPoints,
             subtotalMinor: order.subtotalMinor.minor,
             discountMode: order.discountMode,
             discountMinor: order.discountMinor.minor,
@@ -232,6 +239,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
               catalogItemId: Value<String?>(item.catalogItemId),
               sku: item.sku,
               name: item.name,
+              currencyCode: item.unitPriceMinor.currency.code,
               unitPriceMinor: item.unitPriceMinor.minor,
               quantity: item.quantity,
               lineTotalMinor: item.lineTotalMinor.minor,
@@ -247,22 +255,23 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     }
   }
 
-  Order _mapOrder(OrderRow row) {
+  Order _mapOrder(OrderRow row, Currency currency) {
     return Order(
       id: row.id,
       receiptNumber: row.receiptNumber,
       shiftId: row.shiftId,
       operatorId: row.operatorId,
       note: row.note,
-      subtotalMinor: Money(row.subtotalMinor),
+      subtotalMinor: Money(row.subtotalMinor, currency),
       discountMode: row.discountMode,
-      discountMinor: Money(row.discountMinor),
-      netTaxableMinor: Money(row.netTaxableMinor),
-      taxMinor: Money(row.taxMinor),
-      cashRoundingMinor: Money(row.cashRoundingMinor),
-      mdrMinor: Money(row.mdrMinor),
-      totalMinor: Money(row.totalMinor),
-      refundableRemainingMinor: Money(row.refundableRemainingMinor),
+      discountMinor: Money(row.discountMinor, currency),
+      netTaxableMinor: Money(row.netTaxableMinor, currency),
+      tax: TaxRule(label: row.taxLabel, basisPoints: row.taxBasisPoints),
+      taxMinor: Money(row.taxMinor, currency),
+      cashRoundingMinor: Money(row.cashRoundingMinor, currency),
+      mdrMinor: Money(row.mdrMinor, currency),
+      totalMinor: Money(row.totalMinor, currency),
+      refundableRemainingMinor: Money(row.refundableRemainingMinor, currency),
       status: row.status,
       version: row.version,
       createdAtServerMs: row.createdAtServerMs,
@@ -270,16 +279,16 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     );
   }
 
-  OrderLineItem _mapLineItem(OrderLineItemRow row) {
+  OrderLineItem _mapLineItem(OrderLineItemRow row, Currency currency) {
     return OrderLineItem(
       id: row.id,
       orderId: row.orderId,
       catalogItemId: row.catalogItemId,
       sku: row.sku,
       name: row.name,
-      unitPriceMinor: Money(row.unitPriceMinor),
+      unitPriceMinor: Money(row.unitPriceMinor, currency),
       quantity: row.quantity,
-      lineTotalMinor: Money(row.lineTotalMinor),
+      lineTotalMinor: Money(row.lineTotalMinor, currency),
       customNote: row.customNote,
     );
   }

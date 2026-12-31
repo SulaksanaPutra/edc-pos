@@ -6,6 +6,7 @@ import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
@@ -22,6 +23,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
     required DualClock dualClock,
     required WalRepositoryPort walRepository,
     required this.terminalId,
+    required this.currency,
     String? overrideSigningSecret,
     Duration tickInterval = const Duration(milliseconds: 250),
     bool autoStartTicker = true,
@@ -40,6 +42,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
   final DualClock _dualClock;
   final WalRepositoryPort _walRepository;
   final String terminalId;
+  final Currency currency;
   final String? _overrideSigningSecret;
   final Duration _tickInterval;
   final bool _autoStartTicker;
@@ -178,7 +181,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
       id: 'audit-pin-override-$terminalId-${payload.nonce}',
       type: ExceptionType.stuckCompensation,
       gatewayRef: 'SUPERVISOR_OVERRIDE_QR:${payload.nonce}',
-      amountMinor: Money.zero,
+      amountMinor: Money.zero(currency),
       status: ExceptionStatus.resolved,
       resolvedBySupervisorId: payload.supervisorId,
       createdAtServerMs: nowServerMs,

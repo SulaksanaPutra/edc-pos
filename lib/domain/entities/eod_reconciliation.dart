@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class EodReconciliation extends Equatable {
@@ -23,22 +24,25 @@ final class EodReconciliation extends Equatable {
     this.approvedBySupervisorId,
   });
 
-  factory EodReconciliation.fromJson(Map<String, Object?> json) {
+  factory EodReconciliation.fromJson(Map<String, Object?> json, Currency currency) {
     final rawReason = json['overrideReasonCode'] as String?;
     return EodReconciliation(
       id: _req<String>(json, 'id'),
       shiftId: _req<String>(json, 'shiftId'),
       batchNumber: _req<int>(json, 'batchNumber'),
-      cardWalTotalMinor: Money(_req<int>(json, 'cardWalTotalMinor')),
-      cardEdcTotalMinor: Money(_req<int>(json, 'cardEdcTotalMinor')),
-      cardAcquirerTotalMinor: Money(_req<int>(json, 'cardAcquirerTotalMinor')),
-      cardVarianceMinor: Money(_req<int>(json, 'cardVarianceMinor')),
-      qrisWalletWalTotalMinor: Money(_req<int>(json, 'qrisWalletWalTotalMinor')),
-      qrisWalletAcquirerTotalMinor: Money(_req<int>(json, 'qrisWalletAcquirerTotalMinor')),
-      qrisWalletVarianceMinor: Money(_req<int>(json, 'qrisWalletVarianceMinor')),
-      expectedCashMinor: Money(_req<int>(json, 'expectedCashMinor')),
-      countedCashMinor: Money(_req<int>(json, 'countedCashMinor')),
-      cashVarianceMinor: Money(_req<int>(json, 'cashVarianceMinor')),
+      cardWalTotalMinor: Money(_req<int>(json, 'cardWalTotalMinor'), currency),
+      cardEdcTotalMinor: Money(_req<int>(json, 'cardEdcTotalMinor'), currency),
+      cardAcquirerTotalMinor: Money(_req<int>(json, 'cardAcquirerTotalMinor'), currency),
+      cardVarianceMinor: Money(_req<int>(json, 'cardVarianceMinor'), currency),
+      qrisWalletWalTotalMinor: Money(_req<int>(json, 'qrisWalletWalTotalMinor'), currency),
+      qrisWalletAcquirerTotalMinor: Money(
+        _req<int>(json, 'qrisWalletAcquirerTotalMinor'),
+        currency,
+      ),
+      qrisWalletVarianceMinor: Money(_req<int>(json, 'qrisWalletVarianceMinor'), currency),
+      expectedCashMinor: Money(_req<int>(json, 'expectedCashMinor'), currency),
+      countedCashMinor: Money(_req<int>(json, 'countedCashMinor'), currency),
+      cashVarianceMinor: Money(_req<int>(json, 'cashVarianceMinor'), currency),
       overrideReasonCode: rawReason == null ? null : StructuredReasonCode.fromWireValue(rawReason),
       approvedBySupervisorId: json['approvedBySupervisorId'] as String?,
       auditPackHash: _req<String>(json, 'auditPackHash'),

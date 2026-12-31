@@ -12,6 +12,8 @@ import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -56,9 +58,9 @@ void main() {
           return const StandardMethodCodec().encodeSuccessEnvelope(null);
         });
 
-      final adapter = PlatformChannelEdcAdapter();
+      final adapter = PlatformChannelEdcAdapter(storeSettings: const FixedStoreSettings());
       final frames = await adapter
-          .startSale(idempotencyKey: 'idem-1', amountMinor: const Money(100000))
+          .startSale(idempotencyKey: 'idem-1', amountMinor: const Money(100000, idr))
           .toList();
 
       expect(frames, hasLength(1));
@@ -69,7 +71,7 @@ void main() {
       final totals = await adapter.queryBatchTotals();
       expect(totals.batchId, 'BATCH-PROD-01');
       expect(totals.transactionCount, 3);
-      expect(totals.totalMinor, const Money(250000));
+      expect(totals.totalMinor, const Money(250000, idr));
       expect(await adapter.checkConnection(), isTrue);
     });
 
@@ -78,7 +80,7 @@ void main() {
         throw PlatformException(code: 'TIMEOUT', message: 'EDC timeout on 4811111111111114');
       });
 
-      final adapter = PlatformChannelEdcAdapter();
+      final adapter = PlatformChannelEdcAdapter(storeSettings: const FixedStoreSettings());
       await expectLater(
         adapter.cancelActiveSale(),
         throwsA(

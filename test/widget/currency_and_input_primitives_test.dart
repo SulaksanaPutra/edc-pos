@@ -7,9 +7,12 @@ import 'package:pos/core/ui/primitives/pos_ios_switch.dart';
 import 'package:pos/core/ui/primitives/pos_qty_stepper.dart';
 import 'package:pos/core/ui/primitives/pos_search_field.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   Widget wrap(Widget child) {
     return MaterialApp(
+      builder: idrMoneyBuilder,
       theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(

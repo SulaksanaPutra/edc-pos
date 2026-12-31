@@ -53,7 +53,11 @@ final class CartHeldOrderService {
       nowMs: nowMs,
       sequence: nextSequence(nowMs, existingHeldOrders),
     );
-    final draftLineItems = builder.toOrderLineItems(draftOrder.id, items);
+    final draftLineItems = builder.toOrderLineItems(
+      draftOrder.id,
+      items,
+      pricing.totalMinor.currency,
+    );
     await _repo.parkHeldOrder(order: draftOrder, lineItems: draftLineItems);
     return draftOrder.id;
   }
@@ -73,7 +77,11 @@ final class CartHeldOrderService {
         nowMs: nowMs,
         sequence: nextSequence(nowMs, state.heldOrders),
       );
-      parkLineItems = builder.toOrderLineItems(parkOrder.id, state.items);
+      parkLineItems = builder.toOrderLineItems(
+        parkOrder.id,
+        state.items,
+        state.pricing.totalMinor.currency,
+      );
     }
     final snapshot = await _repo.resumeHeldOrder(
       heldOrderId: heldOrderId,

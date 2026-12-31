@@ -7,9 +7,12 @@ import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
 import 'package:pos/core/ui/primitives/pos_settings_group.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   Widget wrap(Widget child) {
     return MaterialApp(
+      builder: idrMoneyBuilder,
       theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(

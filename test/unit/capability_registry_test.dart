@@ -15,6 +15,8 @@ import 'package:pos/tenants/lumina/lumina_module.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
 
+import 'support/store_money_fixtures.dart';
+
 final class _OrphanCapability implements PosCapability {
   const _OrphanCapability(this.id);
 
@@ -120,7 +122,10 @@ void main() {
   );
 
   test('buildActiveTenantCapabilities resolves all register slots for default', () {
-    final caps = buildActiveTenantCapabilities(tenant: DefaultModule.instance);
+    final caps = buildActiveTenantCapabilities(
+      storeSettings: const FixedStoreSettings(),
+      tenant: DefaultModule.instance,
+    );
 
     expect(caps.searchActions.map((c) => c.id).toList(), <String>['sku_scanner']);
     expect(caps.headerActions.map((c) => c.id).toList(), <String>['booking_lookup']);
@@ -134,7 +139,10 @@ void main() {
   test(
     'buildActiveTenantCapabilities resolves custom overrides and omits disabled slots for lumina',
     () {
-      final caps = buildActiveTenantCapabilities(tenant: LuminaModule.instance);
+      final caps = buildActiveTenantCapabilities(
+        storeSettings: const FixedStoreSettings(),
+        tenant: LuminaModule.instance,
+      );
 
       expect(caps.searchActions, isEmpty);
       expect(caps.headerActions.map((c) => c.id).toList(), <String>['lumina_booking_lookup']);
@@ -148,7 +156,10 @@ void main() {
 
   test('every registered tenant module resolves valid active capabilities', () {
     for (final module in TenantResolver.registeredModules) {
-      final caps = buildActiveTenantCapabilities(tenant: module);
+      final caps = buildActiveTenantCapabilities(
+        storeSettings: const FixedStoreSettings(),
+        tenant: module,
+      );
       expect(caps.enabledPaymentRails, isNotEmpty);
     }
   });

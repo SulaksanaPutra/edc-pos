@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
@@ -13,7 +14,7 @@ final class BookingLineItem extends Equatable {
     this.customNote,
   });
 
-  factory BookingLineItem.fromJson(Map<String, Object?> json) {
+  factory BookingLineItem.fromJson(Map<String, Object?> json, Currency currency) {
     final sku = _optNonEmptyString(json, 'sku') ?? 'BOOKING-ITEM';
     final name = _req<String>(json, 'name').trim();
     if (name.isEmpty) {
@@ -27,7 +28,7 @@ final class BookingLineItem extends Equatable {
     return BookingLineItem(
       sku: sku,
       name: name,
-      unitPriceMinor: Money(unitPriceMinor),
+      unitPriceMinor: Money(unitPriceMinor, currency),
       quantity: quantity,
       catalogItemId: _optNonEmptyString(json, 'catalogItemId'),
       customNote: _optNonEmptyString(json, 'customNote'),

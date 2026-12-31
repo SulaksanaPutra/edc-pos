@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class ExceptionEvent extends Equatable {
@@ -20,7 +21,7 @@ final class ExceptionEvent extends Equatable {
     this.resolvedAtServerMs,
   });
 
-  factory ExceptionEvent.fromJson(Map<String, Object?> json) {
+  factory ExceptionEvent.fromJson(Map<String, Object?> json, Currency currency) {
     final rawReason = json['reasonCode'] as String?;
     return ExceptionEvent(
       id: _req<String>(json, 'id'),
@@ -28,7 +29,7 @@ final class ExceptionEvent extends Equatable {
       orderId: json['orderId'] as String?,
       paymentLegId: json['paymentLegId'] as String?,
       gatewayRef: _req<String>(json, 'gatewayRef'),
-      amountMinor: Money(_req<int>(json, 'amountMinor')),
+      amountMinor: Money(_req<int>(json, 'amountMinor'), currency),
       latencyDeltaMs: json['latencyDeltaMs'] as int?,
       status: ExceptionStatus.fromWireValue(_req<String>(json, 'status')),
       reasonCode: rawReason == null ? null : StructuredReasonCode.fromWireValue(rawReason),

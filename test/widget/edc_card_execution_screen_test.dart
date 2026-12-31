@@ -5,6 +5,8 @@ import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   test('EdcCardVelocityGuard enforces >3 attempts per 60s monotonic window', () {
     final guard = EdcCardVelocityGuard();
@@ -29,6 +31,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: EdcCardExecutionScreen(
@@ -50,6 +53,7 @@ void main() {
         String? retriedKey;
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: EdcCardExecutionScreen(
@@ -91,6 +95,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
@@ -107,6 +112,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
@@ -124,6 +130,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
@@ -142,6 +149,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(
@@ -162,6 +170,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: EdcCardExecutionScreen(

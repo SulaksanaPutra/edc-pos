@@ -9,7 +9,7 @@ abstract class BootShiftStrings {
   String get editFloat;
   String get floatCaption;
   String get editFloatAmount;
-  String get defaultFloat;
+  String defaultFloat(String amount);
   String get priorDrop;
   String get floatInvalid;
   String get floatField;

@@ -28,7 +28,7 @@ void main(List<String> args) {
             ruleId: 'TOK-07',
             file: rel,
             line: i + 1,
-            message: 'USD currency literal forbidden in POS (strict IDR Rp XX.XXX only)',
+            message: 'Currency literal forbidden (format amounts with the store currency)',
           ),
         );
       }

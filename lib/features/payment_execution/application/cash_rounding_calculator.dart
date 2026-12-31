@@ -1,53 +1,37 @@
+import 'dart:math';
+
+import 'package:pos/domain/entities/store_money_settings.dart';
+import 'package:pos/domain/financial/money_rounding.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 
-class CashRoundingCalculator {
-  const CashRoundingCalculator._();
+final class CashRoundingCalculator {
+  const CashRoundingCalculator(this.settings);
 
-  static const int roundingUnitMinor = 50;
-  static const List<int> bankDenominationsMinor = <int>[50000, 100000, 200000];
+  final StoreMoneySettings settings;
 
-  static int roundHalfToEvenRp50(int exactAmountMinor) {
-    if (exactAmountMinor <= 0) {
-      return 0;
-    }
-    final remainder = exactAmountMinor % roundingUnitMinor;
-    if (remainder == 0) {
-      return exactAmountMinor;
-    }
-    final lower = exactAmountMinor - remainder;
-    if (remainder < 25) {
-      return lower;
-    }
-    if (remainder > 25) {
-      return lower + roundingUnitMinor;
-    }
-    final lowerSteps = lower ~/ roundingUnitMinor;
-    return lowerSteps.isEven ? lower : lower + roundingUnitMinor;
+  int payableMinor(int exactAmountMinor) => MoneyRounding.roundToStepHalfEven(
+    Money(max(0, exactAmountMinor), settings.currency),
+    settings.cashRoundingStep,
+  ).minor;
+
+  int roundingDeltaMinor(int exactAmountMinor) => payableMinor(exactAmountMinor) - exactAmountMinor;
+
+  bool canComplete({required int exactAmountMinor, required int tenderedMinor}) =>
+      tenderedMinor >= payableMinor(exactAmountMinor);
+
+  List<int> quickTenderAmounts(int exactAmountMinor) {
+    final payable = payableMinor(exactAmountMinor);
+    return <int>[
+      payable,
+      for (final amount in settings.quickCash)
+        if (amount.minor > payable) amount.minor,
+    ];
   }
 
-  static int roundingDeltaMinor(int exactAmountMinor) =>
-      roundHalfToEvenRp50(exactAmountMinor) - exactAmountMinor;
-
-  static int changeDueMinor({required int exactAmountMinor, required int tenderedMinor}) =>
-      tenderedMinor - roundHalfToEvenRp50(exactAmountMinor);
-
-  static bool canComplete({required int exactAmountMinor, required int tenderedMinor}) =>
-      tenderedMinor >= roundHalfToEvenRp50(exactAmountMinor);
-
-  static List<int> quickTenderAmounts(int exactAmountMinor) {
-    final payable = roundHalfToEvenRp50(exactAmountMinor);
-    final chips = <int>[payable];
-    for (final denom in bankDenominationsMinor) {
-      if (denom > payable && !chips.contains(denom)) {
-        chips.add(denom);
-      }
-    }
-    return chips;
-  }
-
-  static CashSettlementJournal buildJournal({required int grossSalesMinor, required int taxMinor}) {
+  CashSettlementJournal buildJournal({required int grossSalesMinor, required int taxMinor}) {
     final exactTotal = grossSalesMinor + taxMinor;
-    final payable = roundHalfToEvenRp50(exactTotal);
+    final payable = payableMinor(exactTotal);
     return CashSettlementJournal(
       cashDebitMinor: payable,
       grossSalesCreditMinor: grossSalesMinor,

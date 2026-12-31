@@ -14,6 +14,8 @@ import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/widgets/hold_order_modal.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 1000;
@@ -71,7 +73,7 @@ const CatalogItem _kopi = CatalogItem(
   name: 'Kopi Susu Gula Aren',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: Money(28000),
+  unitPriceMinor: Money(28000, idr),
 );
 
 void main() {
@@ -86,6 +88,7 @@ void main() {
 
         final repo = _InMemoryHeldRepo();
         final cartBloc = CartBloc(
+          settings: idrStoreMoney,
           heldOrderDao: repo,
           clock: _FakeClock(),
           shiftId: 'shift-1',
@@ -101,6 +104,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,

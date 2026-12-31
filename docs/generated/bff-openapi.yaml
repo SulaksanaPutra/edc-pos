@@ -5,7 +5,8 @@ info:
   description: >
     Deterministic OpenAPI 3.1 contract for POS Cloud BFF payment intents,
     inquiries, holds/releases, voids, refunds, and acquirer clearing snapshots.
-    All monetary values are integer IDR minor units (int64).
+    All monetary values are integer minor units (int64) of the
+    store currency returned by /v1/terminal/config.
 paths:
   /v1/clearing/batches/{batchId}/summary:
     get:
@@ -135,7 +136,7 @@ paths:
   /v1/payments/{gatewayIntentId}/refund:
     post:
       operationId: refundPayment
-      summary: Refund a settled payment intent in integer IDR minor units
+      summary: Refund a settled payment intent in integer minor units
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/GatewayIntentId'
@@ -191,6 +192,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GatewayPaymentResult'
+  /v1/terminal/config:
+    get:
+      operationId: fetchTerminalConfig
+      summary: Fetch terminal details and store money settings
+      responses:
+        '200':
+          description: Terminal configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerminalConfig'
 components:
   parameters:
     GatewayIntentId:
@@ -224,6 +236,30 @@ components:
           type: integer
           format: int64
           minimum: 0
+    Currency:
+      type: object
+      required:
+        - code
+        - symbol
+        - decimalDigits
+        - groupSeparator
+        - decimalSeparator
+      properties:
+        code:
+          $ref: '#/components/schemas/CurrencyCode'
+        decimalDigits:
+          type: integer
+          minimum: 0
+        decimalSeparator:
+          type: string
+        groupSeparator:
+          type: string
+        symbol:
+          type: string
+    CurrencyCode:
+      type: string
+      description: ISO 4217 code of the store currency.
+      pattern: '^[A-Z]{3}$'
     GatewayErrorResponse:
       type: object
       required:
@@ -249,8 +285,7 @@ components:
           format: int64
           minimum: 1
         currency:
-          type: string
-          const: IDR
+          $ref: '#/components/schemas/CurrencyCode'
         idempotencyKey:
           type: string
         maskedCardHash:
@@ -319,11 +354,60 @@ components:
           format: int64
           minimum: 1
         currency:
-          type: string
-          const: IDR
+          $ref: '#/components/schemas/CurrencyCode'
         gatewayIntentId:
           type: string
         reasonCode:
+          type: string
+    StoreMoneySettings:
+      type: object
+      required:
+        - currency
+        - tax
+        - cashRoundingStepMinor
+        - quickCashMinor
+        - customAmountPresetsMinor
+        - offlineMaxSingleTicketMinor
+        - offlineMaxCumulativeExposureMinor
+      properties:
+        cashRoundingStepMinor:
+          type: integer
+          format: int64
+          minimum: 1
+        currency:
+          $ref: '#/components/schemas/Currency'
+        customAmountPresetsMinor:
+          type: array
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        offlineMaxCumulativeExposureMinor:
+          type: integer
+          format: int64
+          minimum: 0
+        offlineMaxSingleTicketMinor:
+          type: integer
+          format: int64
+          minimum: 0
+        quickCashMinor:
+          type: array
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        tax:
+          $ref: '#/components/schemas/TaxRule'
+    TaxRule:
+      type: object
+      required:
+        - label
+        - basisPoints
+      properties:
+        basisPoints:
+          type: integer
+          minimum: 0
+        label:
           type: string
     TenderType:
       type: string
@@ -332,6 +416,33 @@ components:
         - qris
         - virtualAccount
         - cash
+    TerminalConfig:
+      type: object
+      required:
+        - terminalId
+        - storeName
+        - branchCode
+        - registerLabel
+        - defaultFloatMinor
+        - inventoryTrackingEnabled
+        - moneySettings
+      properties:
+        branchCode:
+          type: string
+        defaultFloatMinor:
+          type: integer
+          format: int64
+          minimum: 0
+        inventoryTrackingEnabled:
+          type: boolean
+        moneySettings:
+          $ref: '#/components/schemas/StoreMoneySettings'
+        registerLabel:
+          type: string
+        storeName:
+          type: string
+        terminalId:
+          type: string
     VoidPaymentRequest:
       type: object
       required:

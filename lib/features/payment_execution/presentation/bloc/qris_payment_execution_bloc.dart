@@ -23,13 +23,14 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
     required String orderId,
     required String paymentLegId,
     required TenderType tenderType,
-    required int amountMinor,
+    required Money amountMinor,
     Uuid? uuid,
     Duration pollInterval = const Duration(seconds: 3),
     Duration countdownInterval = const Duration(seconds: 1),
     bool enableAutoPoll = true,
   }) : _paymentGateway = paymentGateway,
        _clock = clock,
+       _amount = amountMinor,
        _orderId = orderId,
        _paymentLegId = paymentLegId,
        _tenderType = tenderType,
@@ -37,7 +38,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
        _pollInterval = pollInterval,
        _countdownInterval = countdownInterval,
        _enableAutoPoll = enableAutoPoll,
-       super(QrisPaymentExecutionState(amountMinor: amountMinor)) {
+       super(QrisPaymentExecutionState(amountMinor: amountMinor.minor)) {
     on<QrisPaymentExecutionAuthorizationStarted>(_onAuthorizationStarted);
     on<QrisPaymentExecutionStatusCheckRequested>(_onStatusCheckRequested);
     on<QrisPaymentExecutionCountdownTicked>(_onCountdownTicked);
@@ -45,6 +46,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
 
   final PaymentGatewayPort _paymentGateway;
   final DualClock _clock;
+  final Money _amount;
   final String _orderId;
   final String _paymentLegId;
   final TenderType _tenderType;
@@ -91,7 +93,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
         paymentLegId: _paymentLegId,
         idempotencyKey: idempotencyKey,
         tenderType: _tenderType,
-        amountMinor: Money(state.amountMinor),
+        amountMinor: _amount,
       ),
     );
     if (isClosed) return;

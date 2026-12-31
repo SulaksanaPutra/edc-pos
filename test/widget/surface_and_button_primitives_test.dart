@@ -9,8 +9,11 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 Widget _wrap(Widget child) {
   return MaterialApp(
+    builder: idrMoneyBuilder,
     theme: PosTheme.light,
     home: Scaffold(
       backgroundColor: PosColors.surface,

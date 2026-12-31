@@ -3,7 +3,7 @@ import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/domain/value_objects/money.dart';
 
 class ReceiptPrintFormatter {
   const ReceiptPrintFormatter._();
@@ -15,7 +15,7 @@ class ReceiptPrintFormatter {
   static List<String> formatReceiptLines({
     required ReceiptStrings strings,
     required String orderId,
-    required int amountMinor,
+    required Money amountMinor,
     required String railLabel,
     required int printCountBeforeIncrement,
     int? lineWidth,
@@ -28,7 +28,7 @@ class ReceiptPrintFormatter {
       ..add(strings.printReceiptTitle)
       ..add(strings.printOrder(orderId))
       ..add(strings.printRail(railLabel))
-      ..add(strings.printTotalIdr(amountMinor))
+      ..add(strings.printTotalAmount(amountMinor.format()))
       ..add(strings.printStatusPaid);
     return _applyWidth(lines, lineWidth);
   }
@@ -36,7 +36,7 @@ class ReceiptPrintFormatter {
   static List<String> formatItemizedReceiptLines({
     required ReceiptStrings strings,
     required String orderId,
-    required int totalMinor,
+    required Money totalMinor,
     required String railLabel,
     required int printCountBeforeIncrement,
     TerminalConfig? terminalConfig,
@@ -45,7 +45,7 @@ class ReceiptPrintFormatter {
     Booking? booking,
     String? maskedPan,
     String? approvalCode,
-    int depositPaidMinor = 0,
+    Money? depositPaidMinor,
     DateTime? timestamp,
     int? lineWidth,
   }) {
@@ -92,20 +92,18 @@ class ReceiptPrintFormatter {
         lines.add('${strings.printDiscount} | -${order.discountMinor.format()}');
       }
       if (order.taxMinor.isPositive) {
-        lines.add('${strings.printTax} | ${order.taxMinor.format()}');
+        lines.add('${order.tax.displayLabel} | ${order.taxMinor.format()}');
       }
-      if (depositPaidMinor > 0) {
+      if (depositPaidMinor != null && depositPaidMinor.isPositive) {
         final bookingSuffix = booking != null
             ? ' (${booking.guestName} · ${booking.bookingCode})'
             : '';
-        lines.add(
-          '${strings.printDeposit}$bookingSuffix | -${IdrFormatter.format(depositPaidMinor)}',
-        );
+        lines.add('${strings.printDeposit}$bookingSuffix | -${depositPaidMinor.format()}');
       }
     }
 
     lines
-      ..add('${strings.printTotal} | ${IdrFormatter.format(totalMinor)}')
+      ..add('${strings.printTotal} | ${totalMinor.format()}')
       ..add(separator);
 
     final panSuffix = (maskedPan != null && maskedPan.trim().isNotEmpty) ? ' $maskedPan' : '';

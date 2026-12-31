@@ -4,6 +4,8 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
 import 'package:pos/features/chaos_console/presentation/widgets/ledger_live_viewer.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
@@ -44,6 +46,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: LedgerLiveViewer(
@@ -57,7 +60,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Ledger Balanced'), findsOneWidget);
-        expect(find.text('Total debits equal total credits (difference: Rp 0).'), findsOneWidget);
+        expect(find.text('Total debits equal total credits (no difference).'), findsOneWidget);
         expect(find.text('Latest Entry #3'), findsOneWidget);
         expect(find.textContaining('LEDGER_HEAD'), findsNothing);
         expect(find.textContaining('SUM(DR)'), findsNothing);
@@ -85,6 +88,7 @@ void main() {
   testWidgets('renders empty state and unbalanced copy clearly', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: LedgerLiveViewer(
@@ -106,6 +110,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: LedgerLiveViewer(

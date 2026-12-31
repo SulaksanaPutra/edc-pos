@@ -31,16 +31,16 @@ final class BootShiftStringsEn extends BootShiftStrings {
   String get editFloatAmount => 'Edit opening cash float amount';
 
   @override
-  String get defaultFloat => 'Default Rp 1.5M';
+  String defaultFloat(String amount) => 'Default $amount';
 
   @override
   String get priorDrop => 'Prior Drop';
 
   @override
-  String get floatInvalid => 'Enter a whole non-negative IDR integer amount.';
+  String get floatInvalid => 'Enter an amount of zero or more.';
 
   @override
-  String get floatField => 'Opening float (IDR)';
+  String get floatField => 'Opening float';
 
   @override
   String get applyFloat => 'Apply Float';

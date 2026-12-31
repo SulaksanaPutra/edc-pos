@@ -5,21 +5,7 @@ import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
-import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
-
-const OrderPricingBreakdown kEmptyCartPricing = OrderPricingBreakdown(
-  subtotalMinor: Money.zero,
-  discountMode: DiscountMode.none,
-  discountMinor: Money.zero,
-  netTaxableMinor: Money.zero,
-  taxMinor: Money.zero,
-  preRoundingTotalMinor: Money.zero,
-  cashRoundingMinor: Money.zero,
-  totalMinor: Money.zero,
-  mdrMinor: Money.zero,
-  hasCashTender: false,
-);
 
 final class CartLineItem extends Equatable {
   const CartLineItem({
@@ -68,13 +54,13 @@ final class CartLineItem extends Equatable {
 
 final class CartState extends Equatable {
   const CartState({
+    required this.pricing,
     this.items = const <CartLineItem>[],
     this.discountMode = DiscountMode.none,
     this.appliedCoupon,
     this.activeBooking,
     this.isApplyingCoupon = false,
     this.couponErrorMessage,
-    this.pricing = kEmptyCartPricing,
     this.mdrBasisPoints = 0,
     this.heldOrdersCount = 0,
     this.heldOrders = const <Order>[],

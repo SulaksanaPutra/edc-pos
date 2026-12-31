@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class OrderLineItem extends Equatable {
@@ -14,16 +15,16 @@ final class OrderLineItem extends Equatable {
     this.customNote,
   });
 
-  factory OrderLineItem.fromJson(Map<String, Object?> json) {
+  factory OrderLineItem.fromJson(Map<String, Object?> json, Currency currency) {
     return OrderLineItem(
       id: _req<String>(json, 'id'),
       orderId: _req<String>(json, 'orderId'),
       catalogItemId: json['catalogItemId'] as String?,
       sku: _req<String>(json, 'sku'),
       name: _req<String>(json, 'name'),
-      unitPriceMinor: Money(_req<int>(json, 'unitPriceMinor')),
+      unitPriceMinor: Money(_req<int>(json, 'unitPriceMinor'), currency),
       quantity: _req<int>(json, 'quantity'),
-      lineTotalMinor: Money(_req<int>(json, 'lineTotalMinor')),
+      lineTotalMinor: Money(_req<int>(json, 'lineTotalMinor'), currency),
       customNote: json['customNote'] as String?,
     );
   }

@@ -13,10 +13,13 @@ import 'package:pos/features/payment_execution/presentation/widgets/choose_payme
 import 'package:pos/tenants/default/default_profile.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   testWidgets('PosPrimaryButton renders tenant PosPalette.primary color', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.fromPalette(
           LuminaProfile.profile.palette,
           copy: LuminaProfile.profile.copy.english,
@@ -44,6 +47,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.fromPalette(
           LuminaProfile.profile.palette,
           copy: LuminaProfile.profile.copy.english,

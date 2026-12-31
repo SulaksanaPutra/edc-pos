@@ -9,6 +9,8 @@ import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
 import 'package:pos/domain/value_objects/result.dart';
 
+import 'support/store_money_fixtures.dart';
+
 class _StubHttpClientAdapter implements HttpClientAdapter {
   _StubHttpClientAdapter(this._handler);
 
@@ -74,6 +76,11 @@ void main() {
                   'category_name': 'Beverages',
                   'unitPriceMinor': 32000,
                 },
+              });
+            }
+            if (barcode == 'NO-PRICE') {
+              return _jsonResponse(<String, Object?>{
+                'item': <String, Object?>{'id': 'cat-2', 'sku': 'NO-PRICE', 'name': 'No price'},
               });
             }
             throw DioException(
@@ -146,7 +153,11 @@ void main() {
           }
           return _jsonResponse(<String, Object?>{}, statusCode: 404);
         });
-      adapter = SelfCheckoutBffAdapter(clock: clock, dio: dio);
+      adapter = SelfCheckoutBffAdapter(
+        storeSettings: const FixedStoreSettings(),
+        clock: clock,
+        dio: dio,
+      );
     });
 
     test('starts session, scans valid item, and returns structured error on unknown SKU', () async {
@@ -208,6 +219,11 @@ void main() {
       final duplicateComplete = await adapter.completeSession(sessionId: session.sessionId);
       expect(duplicateComplete, isA<Err<SelfCheckoutSession>>());
       expect((duplicateComplete as Err<SelfCheckoutSession>).error.code, 'SESSION_NOT_ACTIVE');
+    });
+
+    test('scanItem rejects an item without a price', () async {
+      final result = await adapter.scanItem(sessionId: 'S-1', barcode: 'NO-PRICE');
+      expect(result, isA<Err<CatalogItem>>());
     });
   });
 }

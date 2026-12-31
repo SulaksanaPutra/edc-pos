@@ -38,6 +38,7 @@ enum NoticeCode {
   badgeUnknown('BADGE_UNKNOWN'),
   floatNegative('FLOAT_NEGATIVE'),
   pinAttemptFailed('PIN_ATTEMPT_FAILED'),
+  storeSettingsMissing('STORE_SETTINGS_MISSING'),
   shiftOpenFailed('SHIFT_OPEN_FAILED'),
   lockSaveFailed('LOCK_SAVE_FAILED'),
   unlockPinRequired('UNLOCK_PIN_REQUIRED'),

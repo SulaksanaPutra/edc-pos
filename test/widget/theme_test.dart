@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   group('PosTheme & Design Tokens', () {
     test('ThemeData disables M3 surfaceTintColor and elevation (TOK-05)', () {
@@ -59,6 +61,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: const Scaffold(
               body: Center(

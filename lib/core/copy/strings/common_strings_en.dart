@@ -127,6 +127,16 @@ final class CommonStringsEn extends CommonStrings {
   String get tripleZero => 'Triple zero';
 
   @override
+  String get doubleZero => 'Double zero';
+
+  @override
+  String get storeNotReadyTitle => 'Store Settings Not Loaded';
+
+  @override
+  String get storeNotReadyMessage =>
+      'Currency and tax are not available yet, so sales are paused. Check the internet connection, then try again.';
+
+  @override
   String get plus => 'Plus';
 
   @override
@@ -215,7 +225,7 @@ final class CommonStringsEn extends CommonStrings {
   String get ledgerAccount => 'Account (DR -> CR)';
 
   @override
-  String get ledgerAmount => 'Amount (IDR)';
+  String get ledgerAmount => 'Amount';
 
   @override
   String get ledgerHash => 'Cryptographic Hash';

@@ -105,16 +105,16 @@ class CartSummaryFooter extends StatelessWidget {
           Row(
             children: <Widget>[
               Text(
-                context.strings.register.ppn,
+                state.pricing.tax.displayLabel,
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               if (onTaxInfoPressed != null) ...<Widget>[
                 const SizedBox(width: Spacing.xs),
                 Tooltip(
-                  message: context.strings.register.ppnTooltip,
+                  message: context.strings.register.taxTooltip(state.pricing.tax.displayLabel),
                   child: PosPressable(
                     key: const ValueKey<String>('cart-tax-info-trigger'),
-                    semanticLabel: context.strings.register.ppnInfo,
+                    semanticLabel: context.strings.register.taxInfo(state.pricing.tax.displayLabel),
                     onTap: onTaxInfoPressed,
                     borderRadius: Radii.pillRadius,
                     child: const Padding(

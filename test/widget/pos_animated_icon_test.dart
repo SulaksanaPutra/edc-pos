@@ -7,6 +7,8 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   testWidgets(
     'PosAnimatedIcon renders AnimatedSVGIcon for all mapped container and loading icons',
@@ -38,6 +40,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: Wrap(
@@ -69,6 +72,7 @@ void main() {
       MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
         child: MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: const Scaffold(
             body: Center(
@@ -95,6 +99,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: Column(
@@ -118,6 +123,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: Center(

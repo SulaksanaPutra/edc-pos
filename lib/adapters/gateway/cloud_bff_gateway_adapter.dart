@@ -5,6 +5,7 @@ import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 import 'package:uuid/uuid.dart';
 
 final class CloudBffGatewayException implements Exception {
@@ -21,10 +22,12 @@ final class CloudBffGatewayException implements Exception {
 final class CloudBffGatewayAdapter implements PaymentGatewayPort {
   CloudBffGatewayAdapter({
     required Dio dio,
+    required StoreSettingsPort storeSettings,
     DualClock? clock,
     Uuid? uuid,
     String Function()? idempotencyKeyGenerator,
   }) : _dio = dio,
+       _storeSettings = storeSettings,
        _clock = clock ?? SystemDualClock(),
        _uuid = uuid ?? const Uuid(),
        _idempotencyKeyGenerator = idempotencyKeyGenerator;
@@ -33,6 +36,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
   static const String _dateHeader = 'date';
 
   final Dio _dio;
+  final StoreSettingsPort _storeSettings;
   final DualClock _clock;
   final Uuid _uuid;
   final String Function()? _idempotencyKeyGenerator;
@@ -130,7 +134,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       throw ArgumentError.value(
         amountMinor,
         'amountMinor',
-        'Refund amountMinor must be a positive integer IDR amount',
+        'Refund amountMinor must be a positive integer amount',
       );
     }
     return _postPaymentAction(
@@ -139,7 +143,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       body: <String, Object?>{
         'gatewayIntentId': gatewayIntentId,
         'amountMinor': amountMinor.minor,
-        'currency': amountMinor.currencyCode,
+        'currency': amountMinor.currency.code,
         'reasonCode': reasonCode,
       },
     );
@@ -168,13 +172,14 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       if (cardTotalMinor == null || qrisWalletTotalMinor == null) {
         throw const CloudBffGatewayException(
           errorCode: 'GATEWAY_INVALID_RESPONSE',
-          message: 'Clearing summary missing integer IDR totals',
+          message: 'Clearing summary missing integer totals',
         );
       }
+      final currency = (await _storeSettings.requireMoneySettings()).currency;
       return AcquirerClearingSummary(
         batchId: parsedBatchId,
-        cardTotalMinor: Money(cardTotalMinor),
-        qrisWalletTotalMinor: Money(qrisWalletTotalMinor),
+        cardTotalMinor: Money(cardTotalMinor, currency),
+        qrisWalletTotalMinor: Money(qrisWalletTotalMinor, currency),
       );
     } on DioException catch (error) {
       _syncClockFromHeaders(error.response?.headers);
@@ -218,7 +223,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
       'idempotencyKey': resolvedKey,
       'tenderType': request.tenderType.wireValue,
       'amountMinor': request.amountMinor.minor,
-      'currency': request.amountMinor.currencyCode,
+      'currency': request.amountMinor.currency.code,
     };
     final maskedCardHash = request.maskedCardHash;
     if (maskedCardHash != null && maskedCardHash.isNotEmpty) {

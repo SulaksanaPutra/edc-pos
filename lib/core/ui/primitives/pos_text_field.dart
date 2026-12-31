@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/domain/financial/money_formatter.dart';
 
 class PosTextField extends StatelessWidget {
   const PosTextField({
@@ -23,7 +25,8 @@ class PosTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     super.key,
-  }) : assert(
+  }) : _showsCurrencyPrefix = false,
+       assert(
          controller == null || initialValue == null,
          'Cannot provide both controller and initialValue.',
        );
@@ -40,7 +43,8 @@ class PosTextField extends StatelessWidget {
     super.key,
   }) : initialValue = null,
        hintText = null,
-       prefixText = 'Rp ',
+       prefixText = null,
+       _showsCurrencyPrefix = true,
        readOnly = true,
        autofocus = false,
        showCursor = false,
@@ -58,6 +62,7 @@ class PosTextField extends StatelessWidget {
   final String? helperText;
   final String? errorText;
   final String? prefixText;
+  final bool _showsCurrencyPrefix;
   final bool enabled;
   final bool readOnly;
   final bool autofocus;
@@ -99,7 +104,9 @@ class PosTextField extends StatelessWidget {
       helperText: helperText,
       helperStyle: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
       errorText: errorText,
-      prefixText: prefixText,
+      prefixText: _showsCurrencyPrefix
+          ? MoneyFormatter.symbolPrefix(context.storeMoney.currency)
+          : prefixText,
       filled: true,
       fillColor: PosColors.surfaceContainer,
       contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.md),

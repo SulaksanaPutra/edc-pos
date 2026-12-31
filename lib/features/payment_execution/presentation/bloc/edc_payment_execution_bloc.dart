@@ -18,14 +18,15 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
   EdcPaymentExecutionBloc({
     required EdcDriverPort edcDriver,
     required DualClock clock,
-    required int amountMinor,
+    required Money amountMinor,
     EdcCardVelocityGuard? velocityGuard,
     Uuid? uuid,
   }) : _edcDriver = edcDriver,
        _clock = clock,
+       _amount = amountMinor,
        _velocityGuard = velocityGuard ?? EdcCardVelocityGuard(),
        _uuid = uuid ?? const Uuid(),
-       super(EdcPaymentExecutionState(amountMinor: amountMinor)) {
+       super(EdcPaymentExecutionState(amountMinor: amountMinor.minor)) {
     on<EdcPaymentExecutionSaleStarted>(_onSaleStarted);
     on<EdcPaymentExecutionSaleCancelled>(_onSaleCancelled);
     on<EdcPaymentExecutionFrameReceived>(_onFrameReceived);
@@ -34,6 +35,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
 
   final EdcDriverPort _edcDriver;
   final DualClock _clock;
+  final Money _amount;
   final EdcCardVelocityGuard _velocityGuard;
   final Uuid _uuid;
 
@@ -72,7 +74,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     );
 
     _saleSubscription = _edcDriver
-        .startSale(idempotencyKey: key, amountMinor: Money(state.amountMinor))
+        .startSale(idempotencyKey: key, amountMinor: _amount)
         .listen(
           (frame) {
             if (!isClosed) {

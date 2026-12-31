@@ -7,8 +7,11 @@ import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 Widget _wrap(Widget bar, {double width = 1180}) {
   return MaterialApp(
+    builder: idrMoneyBuilder,
     theme: PosTheme.light,
     home: Scaffold(
       backgroundColor: PosColors.surface,

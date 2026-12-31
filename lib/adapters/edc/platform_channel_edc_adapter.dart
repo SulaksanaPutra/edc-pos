@@ -5,13 +5,18 @@ import 'package:pos/adapters/edc/hal_exceptions.dart';
 import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 
 class PlatformChannelEdcAdapter implements EdcDriverPort {
   PlatformChannelEdcAdapter({
+    required StoreSettingsPort storeSettings,
     MethodChannel methodChannel = defaultMethodChannel,
     EventChannel telemetryChannel = defaultTelemetryChannel,
-  }) : _methodChannel = methodChannel,
+  }) : _storeSettings = storeSettings,
+       _methodChannel = methodChannel,
        _telemetryChannel = telemetryChannel;
+
+  final StoreSettingsPort _storeSettings;
 
   static const MethodChannel defaultMethodChannel = MethodChannel('com.pos/edc_hardware');
 
@@ -122,10 +127,12 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
     required Future<void> Function() closeSafely,
   }) async {
     try {
-      final response = await _methodChannel.invokeMethod<Object?>(
-        'startEmvPayment',
-        <String, Object?>{'idempotencyKey': idempotencyKey, 'amountMinor': amountMinor.minor},
-      );
+      final response = await _methodChannel
+          .invokeMethod<Object?>('startEmvPayment', <String, Object?>{
+            'idempotencyKey': idempotencyKey,
+            'amountMinor': amountMinor.minor,
+            'currency': amountMinor.currency.code,
+          });
       if (controller.isClosed) {
         return;
       }
@@ -173,10 +180,11 @@ class PlatformChannelEdcAdapter implements EdcDriverPort {
           message: 'EDC batch totals payload missing required typed fields',
         );
       }
+      final currency = (await _storeSettings.requireMoneySettings()).currency;
       return EdcBatchTotals(
         batchId: batchId,
         transactionCount: transactionCount,
-        totalMinor: Money(totalMinor),
+        totalMinor: Money(totalMinor, currency),
       );
     } on HalException {
       rethrow;

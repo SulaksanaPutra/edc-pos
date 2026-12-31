@@ -22,17 +22,20 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   Future<(PosDatabase, WalDao)> openTestRepo() async {
     final database = PosDatabase(NativeDatabase.memory());
     final repository = WalDao(database);
     await repository.insertTerminalConfigIfAbsent(
       const TerminalConfig(
+        moneySettings: idrStoreMoney,
         terminalId: 'POS-TEST-01',
         storeName: 'Test Store',
         branchCode: 'TEST-01',
         registerLabel: 'Register 01',
-        defaultFloatMinor: Money(1500000),
+        defaultFloatMinor: Money(1500000, idr),
         inventoryTrackingEnabled: true,
       ),
     );
@@ -52,7 +55,7 @@ void main() {
         name: 'Double Espresso',
         categoryId: 'cat-bev',
         categoryName: 'Beverages',
-        unitPriceMinor: Money(32000),
+        unitPriceMinor: Money(32000, idr),
       ),
     );
     await repository.saveShiftSession(
@@ -63,7 +66,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: Money(1500000),
+        openingFloatMinor: Money(1500000, idr),
         status: ShiftStatus.open,
         openedAtServerMs: 1700000000000,
         openedAtMonotonicMs: 1000,
@@ -83,19 +86,20 @@ void main() {
     final legId = 'leg-off-$index';
     await repository.commitOrderAndLegs(
       order: Order(
+        tax: idrTax,
         id: orderId,
         receiptNumber: 'RCP-$index',
         shiftId: 'shift-1',
         operatorId: 'op-cashier-01',
-        subtotalMinor: Money(amountMinor),
+        subtotalMinor: Money(amountMinor, idr),
         discountMode: DiscountMode.none,
-        discountMinor: Money.zero,
-        netTaxableMinor: Money(amountMinor),
-        taxMinor: Money.zero,
-        cashRoundingMinor: Money.zero,
-        mdrMinor: Money.zero,
-        totalMinor: Money(amountMinor),
-        refundableRemainingMinor: Money(amountMinor),
+        discountMinor: zeroIdr,
+        netTaxableMinor: Money(amountMinor, idr),
+        taxMinor: zeroIdr,
+        cashRoundingMinor: zeroIdr,
+        mdrMinor: zeroIdr,
+        totalMinor: Money(amountMinor, idr),
+        refundableRemainingMinor: Money(amountMinor, idr),
         status: OrderStatus.paid,
         version: 1,
         createdAtServerMs: 1700000000000 + index,
@@ -108,9 +112,9 @@ void main() {
           catalogItemId: 'cat-bev-01',
           sku: 'BEV-ESP',
           name: 'Double Espresso',
-          unitPriceMinor: Money(amountMinor),
+          unitPriceMinor: Money(amountMinor, idr),
           quantity: 1,
-          lineTotalMinor: Money(amountMinor),
+          lineTotalMinor: Money(amountMinor, idr),
         ),
       ],
       legs: <PaymentLeg>[
@@ -120,7 +124,7 @@ void main() {
           legIndex: 0,
           idempotencyKey: 'idem-off-$index',
           tenderType: TenderType.edcCard,
-          amountMinor: Money(amountMinor),
+          amountMinor: Money(amountMinor, idr),
           fsmState: PaymentLegState.initiated,
           fsmRank: 0,
           serverEventSeq: 0,
@@ -153,7 +157,7 @@ void main() {
 
         await expectLater(
           () => repository.assertOfflineEligible(
-            amountMinor: const Money(500001),
+            amountMinor: const Money(500001, idr),
             maskedCardHash: 'card-a',
             ttlMs: PosInvariants.offlineQueueTtlMs,
             nowMonotonicMs: 10000,
@@ -163,7 +167,7 @@ void main() {
 
         await expectLater(
           () => repository.assertOfflineEligible(
-            amountMinor: const Money(100000),
+            amountMinor: const Money(100000, idr),
             maskedCardHash: 'card-a',
             ttlMs: 1000,
             nowMonotonicMs: 10000,
@@ -187,7 +191,7 @@ void main() {
         );
         await expectLater(
           () => repository.assertOfflineEligible(
-            amountMinor: const Money(100000),
+            amountMinor: const Money(100000, idr),
             maskedCardHash: 'card-vel',
             ttlMs: PosInvariants.offlineQueueTtlMs,
             nowMonotonicMs: 10000,
@@ -211,7 +215,7 @@ void main() {
         );
         await expectLater(
           () => repository.assertOfflineEligible(
-            amountMinor: const Money(300000),
+            amountMinor: const Money(300000, idr),
             maskedCardHash: 'card-d',
             ttlMs: PosInvariants.offlineQueueTtlMs,
             nowMonotonicMs: 10000,
@@ -224,7 +228,7 @@ void main() {
           nowMonotonicMs: 10000,
         );
         expect(snap.queuedCount, 4);
-        expect(snap.cumulativeExposureMinor, const Money(1800000));
+        expect(snap.cumulativeExposureMinor, const Money(1800000, idr));
         expect(snap.cardAttemptsLastHour, 2);
       },
     );

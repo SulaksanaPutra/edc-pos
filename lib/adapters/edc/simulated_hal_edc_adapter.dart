@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/core/utils/pan_masker.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 
 class SimulatedHalEdcAdapter implements EdcDriverPort {
   SimulatedHalEdcAdapter({
+    required this.currency,
     FaultInjectionRegistry? faultRegistry,
     this.stepDelay = Duration.zero,
     this.batchId = 'BATCH-SIM-001',
@@ -14,6 +16,7 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
     this.telemetrySink,
   }) : _faultRegistry = faultRegistry ?? FaultInjectionRegistry();
 
+  final Currency currency;
   final FaultInjectionRegistry _faultRegistry;
   final Duration stepDelay;
   final String batchId;
@@ -28,7 +31,7 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
   String? _nextDeclineErrorCode;
   int _stanCounter = 0;
   int _batchTransactionCount = 0;
-  Money _batchTotalMinor = Money.zero;
+  late Money _batchTotalMinor = Money.zero(currency);
 
   List<String> get telemetryLog => List<String>.unmodifiable(_telemetryLog);
 
@@ -49,7 +52,7 @@ class SimulatedHalEdcAdapter implements EdcDriverPort {
     _nextDeclineErrorCode = null;
     _stanCounter = 0;
     _batchTransactionCount = 0;
-    _batchTotalMinor = Money.zero;
+    _batchTotalMinor = Money.zero(currency);
     _telemetryLog.clear();
   }
 

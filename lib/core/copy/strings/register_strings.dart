@@ -62,7 +62,6 @@ abstract class RegisterStrings {
   String get calculationDetails;
   String get discount;
   String get afterDiscount;
-  String get tax11;
   String get rounding;
   String get serviceFee;
   String get accountDetails;
@@ -96,9 +95,8 @@ abstract class RegisterStrings {
   String minSpend(String amount);
   String get applyCouponAction;
   String get discount10;
-  String get ppn;
-  String get ppnTooltip;
-  String get ppnInfo;
+  String taxTooltip(String tax);
+  String taxInfo(String tax);
   String get customItem;
   String addAmount(String amount);
   String get addToOrder;

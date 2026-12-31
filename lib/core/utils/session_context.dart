@@ -111,6 +111,14 @@ class SessionContext extends ChangeNotifier {
     return _snapshot;
   }
 
+  Future<void> refreshTerminalConfig() async {
+    final startGeneration = _generation;
+    final config = await _walRepository?.getTerminalConfig();
+    if (_generation == startGeneration && config != null) {
+      setTerminalConfig(config);
+    }
+  }
+
   void setTerminalConfig(TerminalConfig? config) {
     _snapshot = _snapshot.copyWith(
       terminalConfig: config,

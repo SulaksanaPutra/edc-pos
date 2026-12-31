@@ -15,6 +15,8 @@ import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/widgets/held_orders_drawer.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 1000;
@@ -85,7 +87,7 @@ const CatalogItem _latte = CatalogItem(
   name: 'Oat Latte',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: Money(42000),
+  unitPriceMinor: Money(42000, idr),
 );
 
 void main() {
@@ -101,6 +103,7 @@ void main() {
         final repo = _InMemoryHeldRepo();
         final cartBloc =
             CartBloc(
+                settings: idrStoreMoney,
                 heldOrderDao: repo,
                 clock: _FakeClock(),
                 shiftId: 'shift-1',
@@ -116,6 +119,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,
@@ -176,6 +180,7 @@ void main() {
 
         final repo = _InMemoryHeldRepo();
         final cartBloc = CartBloc(
+          settings: idrStoreMoney,
           heldOrderDao: repo,
           clock: _FakeClock(),
           shiftId: 'shift-1',
@@ -188,6 +193,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: Builder(
@@ -228,6 +234,7 @@ void main() {
         final repo = _InMemoryHeldRepo();
         final cartBloc =
             CartBloc(
+                settings: idrStoreMoney,
                 heldOrderDao: repo,
                 clock: _FakeClock(),
                 shiftId: 'shift-1',
@@ -242,6 +249,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,

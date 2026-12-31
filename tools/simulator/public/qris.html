@@ -231,7 +231,7 @@ globalThis.tailwind.config = {
                   <div class="flex items-center justify-between rounded-[12px] bg-[#F2F2F7] px-3.5 py-2.5">
                     <div class="flex items-center gap-1.5 text-[12px] min-w-0">
                       <span id="qris-wallet-label" class="text-[#6E6E73] truncate">GoPay Balance:</span>
-                      <span id="qris-wallet-balance" class="font-semibold text-[#1D1D1F] tabular-nums shrink-0">Rp 500.000</span>
+                      <span id="qris-wallet-balance" class="font-semibold text-[#1D1D1F] tabular-nums shrink-0">-</span>
                     </div>
                     <button type="button" data-open-config="qris" aria-label="Configure mock wallet" title="Configure mock wallet & PIN" class="w-6 h-6 -mr-1 rounded-full flex items-center justify-center text-[#007AFF] hover:bg-[#FFFFFF] transition-colors cursor-pointer shrink-0">
                       <span class="material-symbols-outlined text-[14px]">edit</span>
@@ -339,11 +339,11 @@ globalThis.tailwind.config = {
                   <!-- Amount Display (Dynamic or Editable for Static QRIS) -->
                   <div class="flex flex-col items-center text-center py-1.5">
                     <span class="text-[10px] font-semibold tracking-[0.08em] text-[#8E8E93] uppercase">TOTAL PAYMENT</span>
-                    <div id="qris-confirm-amount" class="mt-1.5 font-headline text-[30px] font-extrabold tracking-[-0.03em] text-[#1D1D1F] tabular-nums leading-tight">Rp 0</div>
+                    <div id="qris-confirm-amount" class="mt-1.5 font-headline text-[30px] font-extrabold tracking-[-0.03em] text-[#1D1D1F] tabular-nums leading-tight">-</div>
 
                     <!-- Static QRIS editable amount input (shown only if QRIS has no embedded amount) -->
                     <div id="qris-static-amount-wrap" class="hidden mt-2 w-full max-w-[190px]">
-                      <input id="qris-static-amount-input" type="text" inputmode="numeric" placeholder="Enter amount (Rp)" class="w-full text-center rounded-[10px] border border-[#007AFF]/40 bg-[#F2F2F7] px-3 py-1.5 font-mono text-[13px] font-semibold text-[#1D1D1F] tabular-nums focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+                      <input id="qris-static-amount-input" type="text" inputmode="numeric" placeholder="Enter amount" class="w-full text-center rounded-[10px] border border-[#007AFF]/40 bg-[#F2F2F7] px-3 py-1.5 font-mono text-[13px] font-semibold text-[#1D1D1F] tabular-nums focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
                     </div>
 
                     <div class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#E8F8EE] px-3 py-1 text-[11px] font-medium text-[#15803D]">
@@ -362,7 +362,7 @@ globalThis.tailwind.config = {
                         </div>
                         <div class="flex flex-col">
                           <span id="qris-confirm-source" class="text-[13px] font-semibold text-[#1D1D1F]">GoPay Wallet</span>
-                          <span id="qris-confirm-balance" class="text-[11.5px] text-[#6E6E73] tabular-nums">Balance: Rp 500.000</span>
+                          <span id="qris-confirm-balance" class="text-[11.5px] text-[#6E6E73] tabular-nums">Balance: -</span>
                         </div>
                       </div>
                       <span class="material-symbols-outlined text-[20px] text-[#007AFF]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
@@ -373,7 +373,7 @@ globalThis.tailwind.config = {
                 <!-- Bottom Sticky Area -->
                 <div class="pt-2 flex flex-col gap-2.5">
                   <button type="button" id="pay-qris-btn" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer tabular-nums">
-                    Pay Rp 0
+                    Pay -
                   </button>
                   <button type="button" data-goto="qris-input" class="w-full py-1.5 text-[13px] font-medium text-[#8E8E93] hover:text-[#1D1D1F] transition-colors cursor-pointer">
                     Cancel Transaction
@@ -400,7 +400,7 @@ globalThis.tailwind.config = {
               <div class="flex-1 px-4 pt-4 pb-3 flex flex-col justify-between gap-4">
                 <div class="flex flex-col items-center gap-5 pt-1">
                   <div class="inline-flex items-center justify-center rounded-full bg-[#F2F2F7] px-3.5 py-1.5 text-[11px] text-[#6E6E73] text-center max-w-full">
-                    <span class="truncate">Paying <strong id="qris-pin-amount" class="font-semibold text-[#1D1D1F] tabular-nums">Rp 0</strong> to <strong id="qris-pin-merchant" class="font-semibold text-[#1D1D1F]">--</strong></span>
+                    <span class="truncate">Paying <strong id="qris-pin-amount" class="font-semibold text-[#1D1D1F] tabular-nums">-</strong> to <strong id="qris-pin-merchant" class="font-semibold text-[#1D1D1F]">--</strong></span>
                   </div>
 
                   <div class="flex flex-col items-center gap-4 py-2">
@@ -458,7 +458,7 @@ globalThis.tailwind.config = {
                       <span class="material-symbols-outlined text-[30px] text-[#34C759]" style="font-variation-settings: 'FILL' 1, 'wght' 600;">check_circle</span>
                     </div>
                     <h2 class="text-[17px] font-bold tracking-[-0.015em] text-[#1D1D1F]">Payment Successful</h2>
-                    <div id="qris-success-amount" class="mt-1.5 font-headline text-[26px] font-extrabold tracking-[-0.025em] text-[#1D1D1F] tabular-nums leading-tight">Rp 0</div>
+                    <div id="qris-success-amount" class="mt-1.5 font-headline text-[26px] font-extrabold tracking-[-0.025em] text-[#1D1D1F] tabular-nums leading-tight">-</div>
                     <p id="qris-success-time" class="mt-1 text-[11px] font-medium text-[#8E8E93] tabular-nums">--</p>
                   </div>
 
@@ -480,7 +480,7 @@ globalThis.tailwind.config = {
                     <div class="h-px bg-[#F2F2F7]"></div>
                     <div class="flex items-center justify-between gap-2 text-[12px]">
                       <span class="text-[#8E8E93]">Remaining Balance</span>
-                      <span id="qris-success-remaining" class="font-semibold text-[#1D1D1F] tabular-nums text-right">Rp 391.220</span>
+                      <span id="qris-success-remaining" class="font-semibold text-[#1D1D1F] tabular-nums text-right">-</span>
                     </div>
                   </div>
                 </div>
@@ -563,7 +563,7 @@ globalThis.tailwind.config = {
                   <div class="flex items-center justify-between rounded-[12px] bg-[#F2F2F7] px-3.5 py-2.5">
                     <div class="flex items-center gap-1.5 text-[12px] min-w-0">
                       <span class="text-[#6E6E73] truncate">Mock Bank Balance:</span>
-                      <span id="va-bank-balance" class="font-semibold text-[#1D1D1F] tabular-nums shrink-0">Rp 500.000</span>
+                      <span id="va-bank-balance" class="font-semibold text-[#1D1D1F] tabular-nums shrink-0">-</span>
                     </div>
                     <button type="button" data-open-config="va" aria-label="Configure mock bank" title="Configure mock bank & m-PIN" class="w-6 h-6 -mr-1 rounded-full flex items-center justify-center text-[#007AFF] hover:bg-[#FFFFFF] transition-colors cursor-pointer shrink-0">
                       <span class="material-symbols-outlined text-[14px]">edit</span>
@@ -635,7 +635,7 @@ globalThis.tailwind.config = {
 
                   <div class="flex flex-col items-center text-center py-2">
                     <span class="text-[10px] font-semibold tracking-[0.08em] text-[#8E8E93] uppercase">TOTAL BILL</span>
-                    <div id="va-confirm-amount" class="mt-1.5 font-headline text-[30px] font-extrabold tracking-[-0.03em] text-[#1D1D1F] tabular-nums leading-tight">Rp 0</div>
+                    <div id="va-confirm-amount" class="mt-1.5 font-headline text-[30px] font-extrabold tracking-[-0.03em] text-[#1D1D1F] tabular-nums leading-tight">-</div>
                     <div class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#F2F2F7] px-3 py-1 text-[11px] font-medium text-[#6E6E73]">
                       <span>Open VA</span>
                       <span class="text-[#C7C7CC]">•</span>
@@ -652,7 +652,7 @@ globalThis.tailwind.config = {
                         </div>
                         <div class="flex flex-col">
                           <span id="va-confirm-source" class="text-[13px] font-semibold text-[#1D1D1F]">Mock Bank (BCA)</span>
-                          <span id="va-confirm-balance" class="text-[11.5px] text-[#6E6E73] tabular-nums">Balance: Rp 500.000</span>
+                          <span id="va-confirm-balance" class="text-[11.5px] text-[#6E6E73] tabular-nums">Balance: -</span>
                         </div>
                       </div>
                       <span class="material-symbols-outlined text-[20px] text-[#007AFF]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
@@ -662,7 +662,7 @@ globalThis.tailwind.config = {
 
                 <div class="pt-2 flex flex-col gap-2.5">
                   <button type="button" id="pay-va-btn" class="w-full rounded-[11px] bg-[#007AFF] hover:bg-[#006CE6] active:bg-[#005EC4] py-2.5 px-4 text-[13px] leading-[18px] font-semibold text-[#FFFFFF] transition-colors cursor-pointer tabular-nums">
-                    Pay Rp 0
+                    Pay -
                   </button>
                   <button type="button" data-goto="va-input" class="w-full py-1.5 text-[13px] font-medium text-[#8E8E93] hover:text-[#1D1D1F] transition-colors cursor-pointer">
                     Cancel Transaction
@@ -689,7 +689,7 @@ globalThis.tailwind.config = {
               <div class="flex-1 px-4 pt-4 pb-3 flex flex-col justify-between gap-4">
                 <div class="flex flex-col items-center gap-5 pt-1">
                   <div class="inline-flex items-center justify-center rounded-full bg-[#F2F2F7] px-3.5 py-1.5 text-[11px] text-[#6E6E73] text-center">
-                    <span>Paying <strong id="va-pin-amount" class="font-semibold text-[#1D1D1F] tabular-nums">Rp 0</strong> via <strong id="va-pin-bank" class="font-semibold text-[#1D1D1F]">BCA VA</strong></span>
+                    <span>Paying <strong id="va-pin-amount" class="font-semibold text-[#1D1D1F] tabular-nums">-</strong> via <strong id="va-pin-bank" class="font-semibold text-[#1D1D1F]">BCA VA</strong></span>
                   </div>
 
                   <div class="flex flex-col items-center gap-4 py-2">
@@ -747,7 +747,7 @@ globalThis.tailwind.config = {
                       <span class="material-symbols-outlined text-[30px] text-[#34C759]" style="font-variation-settings: 'FILL' 1, 'wght' 600;">check_circle</span>
                     </div>
                     <h2 class="text-[17px] font-bold tracking-[-0.015em] text-[#1D1D1F]">Payment Successful</h2>
-                    <div id="va-success-amount" class="mt-1.5 font-headline text-[26px] font-extrabold tracking-[-0.025em] text-[#1D1D1F] tabular-nums leading-tight">Rp 0</div>
+                    <div id="va-success-amount" class="mt-1.5 font-headline text-[26px] font-extrabold tracking-[-0.025em] text-[#1D1D1F] tabular-nums leading-tight">-</div>
                     <p id="va-success-time" class="mt-1 text-[11px] font-medium text-[#8E8E93] tabular-nums">--</p>
                   </div>
 
@@ -774,7 +774,7 @@ globalThis.tailwind.config = {
                     <div class="h-px bg-[#F2F2F7]"></div>
                     <div class="flex items-center justify-between gap-2 text-[12px]">
                       <span class="text-[#8E8E93]">Remaining Balance</span>
-                      <span id="va-success-remaining" class="font-semibold text-[#1D1D1F] tabular-nums text-right">Rp 391.220</span>
+                      <span id="va-success-remaining" class="font-semibold text-[#1D1D1F] tabular-nums text-right">-</span>
                     </div>
                   </div>
                 </div>
@@ -881,17 +881,11 @@ globalThis.tailwind.config = {
 
         <div class="flex flex-col gap-gutter-sm">
           <label for="qris-balance-input" class="font-label text-label-sm font-semibold text-[#6E6E73]">Available Wallet Balance</label>
-          <input id="qris-balance-input" type="text" value="Rp 500.000" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-gutter-md py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+          <input id="qris-balance-input" type="text" data-money-units="10" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-gutter-md py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
           <div class="flex flex-wrap items-center gap-gutter-sm pt-0.5">
-            <button type="button" data-qris-preset="Rp 50.000" class="qris-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">
-              Rp 50.000
-            </button>
-            <button type="button" data-qris-preset="Rp 500.000" class="qris-preset-chip px-2.5 py-1 rounded-full border border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">
-              Rp 500.000
-            </button>
-            <button type="button" data-qris-preset="Rp 5.000.000" class="qris-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">
-              Rp 5.000.000
-            </button>
+            <button type="button" data-money-units="1" class="qris-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer"></button>
+            <button type="button" data-money-units="10" class="qris-preset-chip px-2.5 py-1 rounded-full border border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer"></button>
+            <button type="button" data-money-units="100" class="qris-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer"></button>
           </div>
         </div>
 
@@ -968,17 +962,11 @@ globalThis.tailwind.config = {
 
         <div class="flex flex-col gap-gutter-sm">
           <label for="va-balance-input" class="font-label text-label-sm font-semibold text-[#6E6E73]">Available Bank Balance</label>
-          <input id="va-balance-input" type="text" value="Rp 500.000" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-gutter-md py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
+          <input id="va-balance-input" type="text" data-money-units="10" class="w-full rounded-[10px] border border-[#D1D1D6] bg-[#FFFFFF] px-gutter-md py-2.5 font-mono text-[14px] font-medium text-[#1D1D1F] tabular-nums focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 focus:outline-none">
           <div class="flex flex-wrap items-center gap-gutter-sm pt-0.5">
-            <button type="button" data-va-preset="Rp 50.000" class="va-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">
-              Rp 50.000
-            </button>
-            <button type="button" data-va-preset="Rp 500.000" class="va-preset-chip px-2.5 py-1 rounded-full border border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">
-              Rp 500.000
-            </button>
-            <button type="button" data-va-preset="Rp 5.000.000" class="va-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer">
-              Rp 5.000.000
-            </button>
+            <button type="button" data-money-units="1" class="va-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer"></button>
+            <button type="button" data-money-units="10" class="va-preset-chip px-2.5 py-1 rounded-full border border-[#007AFF] bg-[#EBF3FF] text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer"></button>
+            <button type="button" data-money-units="100" class="va-preset-chip px-2.5 py-1 rounded-full border border-[#E5E5EA] bg-[#F5F5F7] text-[#6E6E73] hover:border-[#007AFF] hover:text-[#007AFF] font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer"></button>
           </div>
         </div>
 
@@ -1021,6 +1009,7 @@ globalThis.tailwind.config = {
     </div>
   </div>
 
+  <script src="/money.js"></script>
   <script>
     (function () {
       // =====================================================================
@@ -1036,7 +1025,7 @@ globalThis.tailwind.config = {
         screen: 'qris-input',
         isProcessing: false,
         isScanningImage: false,
-        qrisBalance: 500000,
+        qrisBalance: 0,
         qrisWalletApp: 'GoPay',
         qrisScenario: 'normal',
         qrisValidPin: '123456',
@@ -1047,7 +1036,7 @@ globalThis.tailwind.config = {
         qrisIsStatic: false,
         qrisType: 'Dynamic QRIS',
         qrisCapturedImageUrl: '',
-        vaBalance: 500000,
+        vaBalance: 0,
         vaAmount: DEFAULT_BILL_AMOUNT,
         vaBank: 'BCA',
         vaBankApp: 'BCA Mobile',
@@ -1240,16 +1229,6 @@ globalThis.tailwind.config = {
       // =====================================================================
       // FORMATTING & PARSING HELPERS
       // =====================================================================
-      const formatRupiah = (amount) => {
-        const n = Math.max(0, Math.round(Number(amount) || 0));
-        return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      };
-
-      const parseRupiah = (str) => {
-        const digits = String(str || '').replace(/[^\d]/g, '');
-        return digits ? parseInt(digits, 10) : 0;
-      };
-
       const generateRef = (prefix) => {
         const rand = Math.floor(1000000000 + Math.random() * 9000000000);
         return `${prefix}-${rand}`;
@@ -1311,7 +1290,7 @@ globalThis.tailwind.config = {
                 result.isStatic = false;
               }
             } else if (tag === '54') {
-              const parsedAmount = Math.round(parseFloat(value));
+              const parsedAmount = simMoney.fromMajor(value);
               if (!Number.isNaN(parsedAmount) && parsedAmount > 0) {
                 result.amount = parsedAmount;
                 hasAmountTag = true;
@@ -1449,45 +1428,45 @@ globalThis.tailwind.config = {
       function syncDisplays() {
         // QRIS displays
         document.getElementById('qris-wallet-label').textContent = `${state.qrisWalletApp} Balance:`;
-        document.getElementById('qris-wallet-balance').textContent = formatRupiah(state.qrisBalance);
+        document.getElementById('qris-wallet-balance').textContent = simMoney.format(state.qrisBalance);
         document.getElementById('qris-confirm-merchant').textContent = state.qrisMerchant;
         document.getElementById('qris-confirm-meta').textContent = `${state.qrisType} • ${state.qrisCity}`;
-        document.getElementById('qris-confirm-amount').textContent = formatRupiah(state.qrisAmount);
+        document.getElementById('qris-confirm-amount').textContent = simMoney.format(state.qrisAmount);
         document.getElementById('qris-confirm-source').textContent = `${state.qrisWalletApp} Wallet`;
-        document.getElementById('qris-confirm-balance').textContent = `Balance: ${formatRupiah(state.qrisBalance)}`;
-        document.getElementById('pay-qris-btn').textContent = `Pay ${formatRupiah(state.qrisAmount)}`;
-        document.getElementById('qris-pin-amount').textContent = formatRupiah(state.qrisAmount);
+        document.getElementById('qris-confirm-balance').textContent = `Balance: ${simMoney.format(state.qrisBalance)}`;
+        document.getElementById('pay-qris-btn').textContent = `Pay ${simMoney.format(state.qrisAmount)}`;
+        document.getElementById('qris-pin-amount').textContent = simMoney.format(state.qrisAmount);
         document.getElementById('qris-pin-merchant').textContent = state.qrisMerchant;
 
         // Static QRIS editable amount toggle
         if (state.qrisIsStatic) {
           qrisStaticAmountWrap.classList.remove('hidden');
           if (document.activeElement !== qrisStaticAmountInput) {
-            qrisStaticAmountInput.value = formatRupiah(state.qrisAmount);
+            qrisStaticAmountInput.value = simMoney.format(state.qrisAmount);
           }
         } else {
           qrisStaticAmountWrap.classList.add('hidden');
         }
 
         // VA displays
-        document.getElementById('va-bank-balance').textContent = formatRupiah(state.vaBalance);
+        document.getElementById('va-bank-balance').textContent = simMoney.format(state.vaBalance);
         document.getElementById('va-confirm-merchant').textContent = storeConfig.storeName;
         document.getElementById('va-success-merchant').textContent = storeConfig.storeName;
         document.getElementById('va-confirm-biller').textContent = `${state.vaBank} • ${state.vaNumber}`;
-        document.getElementById('va-confirm-amount').textContent = formatRupiah(state.vaAmount);
+        document.getElementById('va-confirm-amount').textContent = simMoney.format(state.vaAmount);
         document.getElementById('va-confirm-source').textContent = `Mock Bank (${state.vaBank})`;
-        document.getElementById('va-confirm-balance').textContent = `Balance: ${formatRupiah(state.vaBalance)}`;
-        document.getElementById('pay-va-btn').textContent = `Pay ${formatRupiah(state.vaAmount)}`;
-        document.getElementById('va-pin-amount').textContent = formatRupiah(state.vaAmount);
+        document.getElementById('va-confirm-balance').textContent = `Balance: ${simMoney.format(state.vaBalance)}`;
+        document.getElementById('pay-va-btn').textContent = `Pay ${simMoney.format(state.vaAmount)}`;
+        document.getElementById('va-pin-amount').textContent = simMoney.format(state.vaAmount);
         document.getElementById('va-pin-bank').textContent = `${state.vaBank} VA`;
-        document.getElementById('va-success-amount').textContent = formatRupiah(state.vaAmount);
+        document.getElementById('va-success-amount').textContent = simMoney.format(state.vaAmount);
       }
 
       qrisStaticAmountInput.addEventListener('input', () => {
-        const parsed = parseRupiah(qrisStaticAmountInput.value);
+        const parsed = simMoney.parse(qrisStaticAmountInput.value);
         state.qrisAmount = parsed;
-        document.getElementById('qris-confirm-amount').textContent = formatRupiah(state.qrisAmount);
-        document.getElementById('pay-qris-btn').textContent = `Pay ${formatRupiah(state.qrisAmount)}`;
+        document.getElementById('qris-confirm-amount').textContent = simMoney.format(state.qrisAmount);
+        document.getElementById('pay-qris-btn').textContent = `Pay ${simMoney.format(state.qrisAmount)}`;
       });
 
       function renderPinDots(target, isError = false) {
@@ -1566,7 +1545,7 @@ globalThis.tailwind.config = {
         phoneCard.setAttribute('aria-hidden', 'true');
         if (type === 'qris') {
           const input = document.getElementById('qris-balance-input');
-          input.value = formatRupiah(state.qrisBalance);
+          input.value = simMoney.format(state.qrisBalance);
           syncQrisPresetChips(input.value);
           syncQrisAppButtons(state.qrisWalletApp);
           document.getElementById('qris-pin-config-input').value = state.qrisValidPin;
@@ -1574,7 +1553,7 @@ globalThis.tailwind.config = {
           syncScenarioRadios('qris-test-scenario', '.qris-scenario-option', state.qrisScenario);
         } else {
           const input = document.getElementById('va-balance-input');
-          input.value = formatRupiah(state.vaBalance);
+          input.value = simMoney.format(state.vaBalance);
           syncVaPresetChips(input.value);
           syncVaAppButtons(state.vaBankApp);
           document.getElementById('va-pin-config-input').value = state.vaValidPin;
@@ -2222,19 +2201,19 @@ globalThis.tailwind.config = {
             if (state.qrisBalance < state.qrisAmount) {
               triggerLiveIntent('FAILED');
               badgeEl.textContent = 'Insufficient Balance';
-              msgEl.textContent = `Your wallet balance (${formatRupiah(state.qrisBalance)}) is not enough to pay ${formatRupiah(state.qrisAmount)}.`;
+              msgEl.textContent = `Your wallet balance (${simMoney.format(state.qrisBalance)}) is not enough to pay ${simMoney.format(state.qrisAmount)}.`;
               showScreen('qris-failed');
               return;
             }
 
             state.qrisBalance -= state.qrisAmount;
             triggerLiveIntent('PAID');
-            document.getElementById('qris-success-amount').textContent = formatRupiah(state.qrisAmount);
+            document.getElementById('qris-success-amount').textContent = simMoney.format(state.qrisAmount);
             document.getElementById('qris-success-merchant').textContent = state.qrisMerchant;
             document.getElementById('qris-success-time').textContent = formatNowTimestamp();
             document.getElementById('qris-success-method').textContent = `QRIS (${state.qrisWalletApp})`;
             document.getElementById('qris-success-ref').textContent = state.activeIntentId || generateRef('QRS');
-            document.getElementById('qris-success-remaining').textContent = formatRupiah(state.qrisBalance);
+            document.getElementById('qris-success-remaining').textContent = simMoney.format(state.qrisBalance);
             state.activeIntentId = null;
             showScreen('qris-success');
           },
@@ -2296,7 +2275,7 @@ globalThis.tailwind.config = {
             if (state.vaBalance < state.vaAmount) {
               triggerLiveIntent('FAILED');
               badgeEl.textContent = 'Insufficient Balance';
-              msgEl.textContent = `Your bank balance (${formatRupiah(state.vaBalance)}) is not enough to pay ${formatRupiah(state.vaAmount)}.`;
+              msgEl.textContent = `Your bank balance (${simMoney.format(state.vaBalance)}) is not enough to pay ${simMoney.format(state.vaAmount)}.`;
               showScreen('va-failed');
               return;
             }
@@ -2304,12 +2283,12 @@ globalThis.tailwind.config = {
             state.vaBalance -= state.vaAmount;
             markVaUsed(digitsOnly, 'PAID', state.activeIntentId);
             triggerLiveIntent('PAID');
-            document.getElementById('va-success-amount').textContent = formatRupiah(state.vaAmount);
+            document.getElementById('va-success-amount').textContent = simMoney.format(state.vaAmount);
             document.getElementById('va-success-time').textContent = formatNowTimestamp();
             document.getElementById('va-success-method').textContent = `${state.vaBank} Virtual Account`;
             document.getElementById('va-success-number').textContent = state.vaNumber;
             document.getElementById('va-success-ref').textContent = state.activeIntentId || generateRef('VA');
-            document.getElementById('va-success-remaining').textContent = formatRupiah(state.vaBalance);
+            document.getElementById('va-success-remaining').textContent = simMoney.format(state.vaBalance);
             state.activeIntentId = null;
             showScreen('va-success');
           },
@@ -2438,7 +2417,7 @@ globalThis.tailwind.config = {
       const qrisPresetChips = document.querySelectorAll('.qris-preset-chip');
       function syncQrisPresetChips(val) {
         qrisPresetChips.forEach((chip) => {
-          const active = chip.dataset.qrisPreset === val.trim();
+          const active = Number(chip.dataset.moneyMinor) === simMoney.parse(val);
           chip.classList.toggle('border-[#007AFF]', active);
           chip.classList.toggle('bg-[#EBF3FF]', active);
           chip.classList.toggle('text-[#007AFF]', active);
@@ -2449,8 +2428,8 @@ globalThis.tailwind.config = {
       }
       qrisPresetChips.forEach((chip) => {
         chip.addEventListener('click', () => {
-          qrisBalanceInput.value = chip.dataset.qrisPreset;
-          syncQrisPresetChips(chip.dataset.qrisPreset);
+          qrisBalanceInput.value = chip.textContent;
+          syncQrisPresetChips(chip.textContent);
         });
       });
       qrisBalanceInput.addEventListener('input', () => syncQrisPresetChips(qrisBalanceInput.value));
@@ -2485,7 +2464,7 @@ globalThis.tailwind.config = {
       const vaPresetChips = document.querySelectorAll('.va-preset-chip');
       function syncVaPresetChips(val) {
         vaPresetChips.forEach((chip) => {
-          const active = chip.dataset.vaPreset === val.trim();
+          const active = Number(chip.dataset.moneyMinor) === simMoney.parse(val);
           chip.classList.toggle('border-[#007AFF]', active);
           chip.classList.toggle('bg-[#EBF3FF]', active);
           chip.classList.toggle('text-[#007AFF]', active);
@@ -2496,8 +2475,8 @@ globalThis.tailwind.config = {
       }
       vaPresetChips.forEach((chip) => {
         chip.addEventListener('click', () => {
-          vaBalanceInput.value = chip.dataset.vaPreset;
-          syncVaPresetChips(chip.dataset.vaPreset);
+          vaBalanceInput.value = chip.textContent;
+          syncVaPresetChips(chip.textContent);
         });
       });
       vaBalanceInput.addEventListener('input', () => syncVaPresetChips(vaBalanceInput.value));
@@ -2551,7 +2530,7 @@ globalThis.tailwind.config = {
           return;
         }
         state.qrisWalletApp = pendingQrisApp;
-        state.qrisBalance = parseRupiah(qrisBalanceInput.value);
+        state.qrisBalance = simMoney.parse(qrisBalanceInput.value);
         state.qrisValidPin = newPin;
         const checked = document.querySelector('input[name="qris-test-scenario"]:checked');
         state.qrisScenario = checked ? checked.value : 'normal';
@@ -2573,7 +2552,7 @@ globalThis.tailwind.config = {
         }
         state.vaBankApp = pendingVaApp;
         selectBankChip(pendingVaBankShort);
-        state.vaBalance = parseRupiah(vaBalanceInput.value);
+        state.vaBalance = simMoney.parse(vaBalanceInput.value);
         state.vaValidPin = newPin;
         const checked = document.querySelector('input[name="va-test-scenario"]:checked');
         state.vaScenario = checked ? checked.value : 'normal';
@@ -2611,6 +2590,18 @@ globalThis.tailwind.config = {
         }
       });
 
+      function applyStore(store) {
+        if (!store) return;
+        storeConfig = store.config;
+        state.qrisMerchant = storeConfig.storeName;
+        state.qrisCity = storeConfig.branchCode;
+        if (simMoney.use(storeConfig.moneySettings)) {
+          state.qrisBalance = simMoney.units(10);
+          state.vaBalance = simMoney.units(10);
+        }
+        syncDisplays();
+      }
+
       function ingestLiveIntent(intent) {
         if (!intent || !intent.gatewayIntentId) return;
         state.liveIntents.set(intent.gatewayIntentId, intent);
@@ -2638,6 +2629,7 @@ globalThis.tailwind.config = {
         simEvents.addEventListener('snapshot', (e) => {
           try {
             const snap = JSON.parse(e.data);
+            applyStore(snap.store);
             for (const it of (snap.intents || []).slice().reverse()) {
               ingestLiveIntent(it);
             }
@@ -2656,6 +2648,7 @@ globalThis.tailwind.config = {
         const msg = e.data;
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'sim-snapshot' && msg.snapshot) {
+          applyStore(msg.snapshot.store);
           for (const it of (msg.snapshot.intents || []).slice().reverse()) {
             ingestLiveIntent(it);
           }
@@ -2690,25 +2683,6 @@ globalThis.tailwind.config = {
         }
       });
 
-      async function loadStoreConfig() {
-        try {
-          const res = await fetch('/v1/terminal/config');
-          if (!res.ok) return;
-          const cfg = await res.json();
-          if (cfg && typeof cfg.storeName === 'string' && cfg.storeName.trim()) {
-            storeConfig = {
-              storeName: cfg.storeName.trim(),
-              branchCode: cfg.branchCode || '',
-              terminalId: cfg.terminalId || '',
-            };
-            state.qrisMerchant = storeConfig.storeName;
-            state.qrisCity = storeConfig.branchCode;
-            syncDisplays();
-          }
-        } catch (_) {}
-      }
-
-      loadStoreConfig();
       syncDisplays();
     })();
   </script>

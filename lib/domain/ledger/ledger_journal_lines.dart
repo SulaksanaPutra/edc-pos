@@ -1,4 +1,3 @@
-import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
@@ -63,12 +62,12 @@ final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> cashRounding(Money cashRoundingMinor) {
-    if (cashRoundingMinor.minor.abs() > PosInvariants.maxCashRoundingAbsMinor) {
+  static List<LedgerLineSpec> cashRounding(Money cashRoundingMinor, Money cashRoundingStep) {
+    if (cashRoundingMinor.abs() * 2 > cashRoundingStep) {
       throw ArgumentError.value(
         cashRoundingMinor,
         'cashRoundingMinor',
-        'must be within [-${PosInvariants.maxCashRoundingAbsMinor}, +${PosInvariants.maxCashRoundingAbsMinor}]',
+        'must not exceed half of the cash rounding step $cashRoundingStep',
       );
     }
     if (cashRoundingMinor.isZero) return const <LedgerLineSpec>[];

@@ -17,6 +17,8 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 class _StubHttpClientAdapter implements HttpClientAdapter {
   _StubHttpClientAdapter({required this.handler});
 
@@ -51,6 +53,7 @@ Map<String, Object?> _sampleTerminalConfig({String storeName = 'Kopi Nusantara'}
     'registerLabel': 'REG-01',
     'defaultFloatMinor': 1500000,
     'inventoryTrackingEnabled': true,
+    'moneySettings': idrStoreMoney.toJson(),
   };
 }
 
@@ -137,7 +140,7 @@ void main() {
       final items = await wal.getActiveCatalogItems();
       expect(config?.storeName, 'Kopi Nusantara');
       expect(ops.length, 1);
-      expect(items.single.unitPriceMinor, const Money(35000));
+      expect(items.single.unitPriceMinor, const Money(35000, idr));
     });
 
     test(
@@ -175,7 +178,7 @@ void main() {
             batchStatus: BatchStatus.open,
             ownerOperatorId: '11111111-1111-1111-1111-111111111111',
             activeOperatorId: '11111111-1111-1111-1111-111111111111',
-            openingFloatMinor: Money(1500000),
+            openingFloatMinor: Money(1500000, idr),
             status: ShiftStatus.open,
             openedAtServerMs: 1000,
             openedAtMonotonicMs: 1000,
@@ -195,7 +198,7 @@ void main() {
         expect(repopulated.wasHardRepopulate, isTrue);
         expect(await wal.getActiveShift(), isNull);
         final items = await wal.getActiveCatalogItems();
-        expect(items.single.unitPriceMinor, const Money(42000));
+        expect(items.single.unitPriceMinor, const Money(42000, idr));
       },
     );
 
@@ -253,7 +256,7 @@ void main() {
       final syncResult = await dataChangedCompleter.future.timeout(const Duration(seconds: 2));
       expect(syncResult.succeeded, isTrue);
       final items = await wal.getActiveCatalogItems();
-      expect(items.single.unitPriceMinor, const Money(48000));
+      expect(items.single.unitPriceMinor, const Money(48000, idr));
     });
 
     test('realtime sync falls back to auto-polling when SSE endpoint returns 404', () async {
@@ -296,7 +299,7 @@ void main() {
 
       expect(adapter.currentRealtimeStatus.transport, RealtimeSyncTransport.polling);
       final items = await wal.getActiveCatalogItems();
-      expect(items.single.unitPriceMinor, const Money(51000));
+      expect(items.single.unitPriceMinor, const Money(51000, idr));
     });
 
     test(
@@ -307,9 +310,11 @@ void main() {
         final wal = WalDao(db);
         final adapter = BffSyncAdapter(database: db, dio: Dio(), clock: FakeDualClock());
         addTearDown(adapter.dispose);
+        expect(await adapter.ensureGuestSelfCheckoutReady(), isNull);
 
-        final config = await adapter.ensureGuestSelfCheckoutReady();
-        expect(config.terminalId, isNotEmpty);
+        await seedStore(db);
+        final config = (await adapter.ensureGuestSelfCheckoutReady())!;
+        expect(config, idrTerminalConfig);
 
         final activeStaff = await wal.getActiveOperators();
         expect(activeStaff, isEmpty);
@@ -317,9 +322,9 @@ void main() {
         await db.customInsert(
           'INSERT INTO shift_sessions ( '
           'id, terminal_id, batch_number, batch_status, owner_operator_id, '
-          'active_operator_id, opening_float_minor, status, opened_at_server_ms, '
+          'active_operator_id, currency_code, opening_float_minor, status, opened_at_server_ms, '
           'opened_at_monotonic_ms '
-          ") VALUES ('guest-shift-1', ?, 1, 'OPEN', ?, ?, 0, 'OPEN', 1000, 1000)",
+          ") VALUES ('guest-shift-1', ?, 1, 'OPEN', ?, ?, 'IDR', 0, 'OPEN', 1000, 1000)",
           variables: <Variable<Object>>[
             Variable.withString(config.terminalId),
             Variable.withString(MasterDataDao.guestOperatorId),
@@ -328,7 +333,7 @@ void main() {
         );
 
         final reentered = await adapter.ensureGuestSelfCheckoutReady();
-        expect(reentered.terminalId, config.terminalId);
+        expect(reentered, config);
       },
     );
   });

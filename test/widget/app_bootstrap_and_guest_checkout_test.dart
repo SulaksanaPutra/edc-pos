@@ -13,16 +13,18 @@ import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
-import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/app_bootstrap_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/app_bootstrap_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/sqlite_reprovision_progress_dialog.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 class _ControlledMasterDataSync implements MasterDataSyncPort {
   _ControlledMasterDataSync({required this.provisionCompleter});
@@ -74,11 +76,12 @@ class _ControlledMasterDataSync implements MasterDataSyncPort {
 
   @override
   Future<TerminalConfig> ensureGuestSelfCheckoutReady() async => const TerminalConfig(
+    moneySettings: idrStoreMoney,
     terminalId: 'KIOSK-01',
     storeName: 'Test Store',
     branchCode: 'JKT',
     registerLabel: 'Self-Checkout',
-    defaultFloatMinor: Money.zero,
+    defaultFloatMinor: zeroIdr,
   );
 
   @override
@@ -108,6 +111,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: BlocProvider<AppBootstrapBloc>(
           create: (_) => AppBootstrapBloc(masterDataSync: sync)..add(const AppBootstrapStarted()),
@@ -161,6 +165,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: BlocProvider<AppBootstrapBloc>(
           create: (_) => AppBootstrapBloc(masterDataSync: sync)..add(const AppBootstrapStarted()),
@@ -215,6 +220,7 @@ void main() {
     final sl = GetIt.asNewInstance();
     final db = PosDatabase(NativeDatabase.memory());
     addTearDown(db.close);
+    await seedStore(db);
     await registerStagingDependencies(
       tenant: DefaultModule.instance,
       locator: sl,
@@ -229,7 +235,13 @@ void main() {
     );
 
     await tester.pumpWidget(
-      PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+      PosApp(
+        router: router,
+        environmentLabel: 'STAGING',
+        chaosEnabled: true,
+        sessionContext: sl<SessionContext>(),
+        masterDataSync: sl<MasterDataSyncPort>(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -246,7 +258,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RegisterScreen), findsOneWidget);
-    expect(find.textContaining('Self-Checkout'), findsWidgets);
+    expect(find.textContaining('Test Store'), findsWidgets);
     expect(find.text('Your Basket'), findsOneWidget);
   });
 
@@ -260,6 +272,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Builder(
           builder: (context) {
@@ -317,6 +330,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const MediaQuery(
           data: MediaQueryData(

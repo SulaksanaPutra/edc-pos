@@ -99,8 +99,16 @@ Future<GetIt> registerStagingDependencies({
   if (!deferInitialSync && (rawBffUrl.isNotEmpty || bffDioOverride != null)) {
     await syncAdapter.syncMasterData();
   }
-  final couponAdapter = CouponBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
-  final bookingAdapter = BookingBffAdapter(dio: bffDio, sessionDio: hardwareSimDio);
+  final couponAdapter = CouponBffAdapter(
+    dio: bffDio,
+    storeSettings: walRepository,
+    sessionDio: hardwareSimDio,
+  );
+  final bookingAdapter = BookingBffAdapter(
+    dio: bffDio,
+    storeSettings: walRepository,
+    sessionDio: hardwareSimDio,
+  );
   final printerAdapter = RemoteHttpPrinterAdapter(dio: hardwareSimDio);
   final languageSession = LanguageSession(
     preferences: languagePreferenceOverride ?? const SecureLanguagePreferenceAdapter(),
@@ -113,6 +121,7 @@ Future<GetIt> registerStagingDependencies({
     couponPort: couponAdapter,
     receiptPrinterPort: printerAdapter,
     walRepository: walRepository,
+    storeSettings: walRepository,
     hardwareProfile: hardwareProfile,
     languageSession: languageSession,
   );
@@ -121,11 +130,14 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<ActiveTenantCapabilities>(activeCapabilities)
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
-    ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: bffDio))
+    ..registerSingleton<SelfCheckoutSessionPort>(
+      SelfCheckoutBffAdapter(clock: clock, dio: bffDio, storeSettings: walRepository),
+    )
     ..registerSingleton<CouponPort>(couponAdapter)
     ..registerSingleton<BookingPort>(bookingAdapter)
     ..registerSingleton<BookingCheckInPort>(
-      activeTenant.createBookingCheckInPort(bffDio: bffDio) ?? bookingAdapter,
+      activeTenant.createBookingCheckInPort(bffDio: bffDio, storeSettings: walRepository) ??
+          bookingAdapter,
     )
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: bffDio));
 
@@ -139,8 +151,12 @@ Future<GetIt> registerStagingDependencies({
 
   sl
     ..registerSingleton<FaultInjectionRegistry>(faultRegistry)
-    ..registerSingleton<PaymentGatewayPort>(CloudBffGatewayAdapter(dio: bffDio, clock: clock))
-    ..registerSingleton<EdcDriverPort>(RemoteHttpEdcAdapter(dio: hardwareSimDio))
+    ..registerSingleton<PaymentGatewayPort>(
+      CloudBffGatewayAdapter(dio: bffDio, storeSettings: walRepository, clock: clock),
+    )
+    ..registerSingleton<EdcDriverPort>(
+      RemoteHttpEdcAdapter(dio: hardwareSimDio, storeSettings: walRepository),
+    )
     ..registerSingleton<ReceiptPrinterPort>(printerAdapter)
     ..registerSingleton<AttestationPort>(
       SimulatedAttestationAdapter(faultRegistry: faultRegistry, clock: clock),

@@ -5,14 +5,19 @@ import 'package:pos/core/copy/localized_pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/pos_palette.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/ui/store_settings_gate.dart';
 import 'package:pos/core/utils/language_session.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/enums/app_language.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 
 class PosApp extends StatefulWidget {
   const PosApp({
     required this.router,
     required this.environmentLabel,
     required this.chaosEnabled,
+    required this.sessionContext,
+    required this.masterDataSync,
     this.title = 'POS',
     this.palette = PosPalette.defaults,
     this.copy = LocalizedPosCopy.defaults,
@@ -24,6 +29,8 @@ class PosApp extends StatefulWidget {
   final GoRouter router;
   final String environmentLabel;
   final bool chaosEnabled;
+  final SessionContext sessionContext;
+  final MasterDataSyncPort masterDataSync;
   final String title;
   final PosPalette palette;
   final LocalizedPosCopy copy;
@@ -95,6 +102,11 @@ class _PosAppState extends State<PosApp> {
       supportedLocales: _supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: widget.router,
+      builder: (context, child) => StoreSettingsGate(
+        sessionContext: widget.sessionContext,
+        masterDataSync: widget.masterDataSync,
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

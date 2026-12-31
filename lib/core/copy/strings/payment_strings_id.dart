@@ -80,7 +80,7 @@ final class PaymentStringsId extends PaymentStrings {
   String get orderTotal => 'Total Order';
 
   @override
-  String get cashRounding => 'Pembulatan Tunai (50 IDR)';
+  String get cashRounding => 'Pembulatan Tunai';
 
   @override
   String get edcTerminalDisconnected => 'Terminal EDC Tidak Terhubung';

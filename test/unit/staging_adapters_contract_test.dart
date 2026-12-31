@@ -11,18 +11,24 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   group('SandboxPaymentGatewayAdapter', () {
     test('deduplicates idempotent authorize calls and tracks clearing totals', () async {
       final registry = FaultInjectionRegistry();
-      final gateway = SandboxPaymentGatewayAdapter(faultRegistry: registry, clock: FakeDualClock());
+      final gateway = SandboxPaymentGatewayAdapter(
+        currency: idr,
+        faultRegistry: registry,
+        clock: FakeDualClock(),
+      );
 
       const req = GatewayPaymentRequest(
         idempotencyKey: 'idem-001',
         orderId: 'ord-1',
         paymentLegId: 'leg-1',
         tenderType: TenderType.edcCard,
-        amountMinor: Money(50000),
+        amountMinor: Money(50000, idr),
       );
 
       final first = await gateway.authorize(req);
@@ -32,11 +38,11 @@ void main() {
       expect(gateway.duplicateRetryCount, 1);
 
       final summary = await gateway.fetchClearingSummary('BATCH-SIM-001');
-      expect(summary.cardTotalMinor, const Money(50000));
+      expect(summary.cardTotalMinor, const Money(50000, idr));
 
       registry.arm(ChaosFaultId.eodBatchCountMismatch);
       final mismatched = await gateway.fetchClearingSummary('BATCH-SIM-001');
-      expect(mismatched.cardTotalMinor, const Money(51000));
+      expect(mismatched.cardTotalMinor, const Money(51000, idr));
 
       await gateway.dispose();
       await registry.dispose();
@@ -44,7 +50,11 @@ void main() {
 
     test('injects timeout, split-leg-2 decline, and late QRIS webhook deterministically', () async {
       final registry = FaultInjectionRegistry();
-      final gateway = SandboxPaymentGatewayAdapter(faultRegistry: registry, clock: FakeDualClock());
+      final gateway = SandboxPaymentGatewayAdapter(
+        currency: idr,
+        faultRegistry: registry,
+        clock: FakeDualClock(),
+      );
 
       registry.arm(ChaosFaultId.chargeTimeoutUnknownOutcome);
       final timedOut = await gateway.authorize(
@@ -53,7 +63,7 @@ void main() {
           orderId: 'ord-2',
           paymentLegId: 'leg-1',
           tenderType: TenderType.edcCard,
-          amountMinor: Money(25000),
+          amountMinor: Money(25000, idr),
         ),
       );
       expect(timedOut.state, PaymentLegState.unknownTimeout);
@@ -67,7 +77,7 @@ void main() {
           orderId: 'ord-3',
           paymentLegId: 'leg-1',
           tenderType: TenderType.qris,
-          amountMinor: Money(32000),
+          amountMinor: Money(32000, idr),
         ),
       );
       expect(pendingQr.state, PaymentLegState.inFlight);

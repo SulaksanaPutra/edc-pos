@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/currency_dao.dart';
+import 'package:pos/adapters/database/daos/terminal_config_mapper.dart';
+import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
-import 'package:pos/domain/value_objects/money.dart';
 
 class MasterDataCounts {
   const MasterDataCounts({
@@ -34,17 +36,17 @@ class MasterDataDao {
   );
 
   final PosDatabase _db;
+  late final CurrencyDao _currencies = CurrencyDao(_db);
 
   Future<void> upsertMasterData({
-    TerminalConfig? config,
+    required TerminalConfig config,
     List<Operator> operators = const <Operator>[],
     List<CatalogItemCategory> categories = const <CatalogItemCategory>[],
     List<CatalogItem> catalogItems = const <CatalogItem>[],
   }) async {
     await _db.transaction(() async {
-      if (config != null) {
-        await _upsertTerminalConfig(config);
-      }
+      await _assertCurrencyUnchanged(config);
+      await _upsertTerminalConfig(config);
       for (final op in operators) {
         await _upsertOperator(op);
       }
@@ -58,7 +60,7 @@ class MasterDataDao {
   }
 
   Future<void> hardRepopulateMasterData({
-    TerminalConfig? config,
+    required TerminalConfig config,
     List<Operator> operators = const <Operator>[],
     List<CatalogItemCategory> categories = const <CatalogItemCategory>[],
     List<CatalogItem> catalogItems = const <CatalogItem>[],
@@ -77,9 +79,8 @@ class MasterDataDao {
       await _db.delete(_db.catalogCategories).go();
       await _db.delete(_db.operators).go();
       await _db.delete(_db.terminalConfigs).go();
-      if (config != null) {
-        await _upsertTerminalConfig(config);
-      }
+      await _db.delete(_db.currencies).go();
+      await _upsertTerminalConfig(config);
       for (final op in operators) {
         await _upsertOperator(op);
       }
@@ -93,30 +94,28 @@ class MasterDataDao {
     await _db.checkpointWalTruncate();
   }
 
-  Future<TerminalConfig> ensureGuestSelfCheckoutReady() async {
+  Future<TerminalConfig?> ensureGuestSelfCheckoutReady() async {
     return _db.transaction(() async {
       await _upsertOperator(guestOperator);
-      final existing = await (_db.select(_db.terminalConfigs)..limit(1)).getSingleOrNull();
-      if (existing != null) {
-        return TerminalConfig(
-          terminalId: existing.terminalId,
-          storeName: existing.storeName,
-          branchCode: existing.branchCode,
-          registerLabel: existing.registerLabel,
-          defaultFloatMinor: Money(existing.defaultFloatMinor),
-          inventoryTrackingEnabled: existing.inventoryTrackingEnabled,
-        );
-      }
-      const fallbackConfig = TerminalConfig(
-        terminalId: 'KIOSK-SCO-01',
-        storeName: 'POS Self-Checkout',
-        branchCode: 'SCO-01',
-        registerLabel: 'Self-Checkout',
-        defaultFloatMinor: Money.zero,
-      );
-      await _upsertTerminalConfig(fallbackConfig);
-      return fallbackConfig;
+      return _readTerminalConfig();
     });
+  }
+
+  Future<TerminalConfig?> _readTerminalConfig() async {
+    final row = await (_db.select(_db.terminalConfigs)..limit(1)).getSingleOrNull();
+    return row == null ? null : terminalConfigFromRow(row);
+  }
+
+  Future<void> _assertCurrencyUnchanged(TerminalConfig config) async {
+    final current = (await _readTerminalConfig())?.moneySettings.currency;
+    final next = config.moneySettings.currency;
+    if (current == null || current == next) {
+      return;
+    }
+    final order = await (_db.select(_db.orders)..limit(1)).getSingleOrNull();
+    if (order != null) {
+      throw StoreCurrencyChangedException(from: current.code, to: next.code);
+    }
   }
 
   Future<MasterDataCounts> readMasterDataCounts() async {
@@ -150,18 +149,8 @@ class MasterDataDao {
   }
 
   Future<void> _upsertTerminalConfig(TerminalConfig config) async {
-    await _db
-        .into(_db.terminalConfigs)
-        .insertOnConflictUpdate(
-          TerminalConfigsCompanion.insert(
-            terminalId: config.terminalId,
-            storeName: config.storeName,
-            branchCode: config.branchCode,
-            registerLabel: config.registerLabel,
-            defaultFloatMinor: config.defaultFloatMinor.minor,
-            inventoryTrackingEnabled: Value<bool>(config.inventoryTrackingEnabled),
-          ),
-        );
+    await _currencies.upsert(config.moneySettings.currency);
+    await _db.into(_db.terminalConfigs).insertOnConflictUpdate(terminalConfigToCompanion(config));
   }
 
   Future<void> _upsertOperator(Operator op) async {
@@ -197,6 +186,7 @@ class MasterDataDao {
             name: item.name,
             categoryId: item.categoryId,
             categoryName: item.categoryName,
+            currencyCode: item.unitPriceMinor.currency.code,
             unitPriceMinor: item.unitPriceMinor.minor,
             thumbnailUrl: Value<String?>(item.thumbnailUrl),
             isActive: Value<bool>(item.isActive),

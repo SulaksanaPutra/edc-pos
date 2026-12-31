@@ -5,6 +5,8 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   int _mono = 1000;
   @override
@@ -33,6 +35,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: Center(
@@ -98,6 +101,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Center(
@@ -141,6 +145,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Center(

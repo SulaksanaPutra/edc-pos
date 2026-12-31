@@ -15,7 +15,7 @@ final class LedgerLineSpec extends Equatable {
     this.paymentLegId,
   });
 
-  const LedgerLineSpec.debit({
+  LedgerLineSpec.debit({
     required AccountCode accountCode,
     required Money amountMinor,
     required LedgerEntryType entryType,
@@ -24,13 +24,13 @@ final class LedgerLineSpec extends Equatable {
   }) : this(
          accountCode: accountCode,
          debitMinor: amountMinor,
-         creditMinor: Money.zero,
+         creditMinor: Money.zero(amountMinor.currency),
          entryType: entryType,
          orderId: orderId,
          paymentLegId: paymentLegId,
        );
 
-  const LedgerLineSpec.credit({
+  LedgerLineSpec.credit({
     required AccountCode accountCode,
     required Money amountMinor,
     required LedgerEntryType entryType,
@@ -38,7 +38,7 @@ final class LedgerLineSpec extends Equatable {
     String? paymentLegId,
   }) : this(
          accountCode: accountCode,
-         debitMinor: Money.zero,
+         debitMinor: Money.zero(amountMinor.currency),
          creditMinor: amountMinor,
          entryType: entryType,
          orderId: orderId,

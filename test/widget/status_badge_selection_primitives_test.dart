@@ -9,8 +9,11 @@ import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 Widget _wrap(Widget child) {
   return MaterialApp(
+    builder: idrMoneyBuilder,
     theme: PosTheme.light,
     home: Scaffold(
       backgroundColor: PosColors.surface,

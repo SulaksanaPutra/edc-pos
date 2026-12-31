@@ -14,7 +14,7 @@ void main(List<String> args) {
   ];
   final violations = <GateViolation>[];
 
-  final formattedIdrRx = RegExp(r'Rp\s+\d{1,3}(?:\.\d{3})+');
+  final formattedPriceRx = RegExp(r'(?:Rp\s*|[€£¥]|\\\$)\d+(?:[.,]\d+)*');
   final categoryHelperRx = RegExp(r'\b_(?:icon|tone|color|label)ForCategory\b');
   final categoryValuesRx = RegExp(r'\bCatalogCategory\.values\b');
   final categoryCaseRx = RegExp(r'\bCatalogCategory\.\w+\s*=>');
@@ -63,7 +63,7 @@ void main(List<String> args) {
     final noComments = stripDartCommentsPreservingLines(raw);
 
     if (isWidget) {
-      for (final m in formattedIdrRx.allMatches(noComments)) {
+      for (final m in formattedPriceRx.allMatches(noComments)) {
         violations.add(
           GateViolation(
             ruleId: 'UI-15',
@@ -71,7 +71,7 @@ void main(List<String> args) {
             line: lineNumberAtOffset(noComments, m.start),
             message:
                 'Hardcoded formatted price literal "${m.group(0)}" found in widget. '
-                'Render dynamic prices via PosCurrencyText(amountMinor: ...) or IdrFormatter.format(...).',
+                'Render dynamic prices via PosCurrencyText(amountMinor: ...) or context.formatMoney(...).',
           ),
         );
       }

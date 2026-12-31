@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class ShiftSession extends Equatable {
@@ -18,7 +19,7 @@ final class ShiftSession extends Equatable {
     this.closedAtServerMs,
   });
 
-  factory ShiftSession.fromJson(Map<String, Object?> json) {
+  factory ShiftSession.fromJson(Map<String, Object?> json, Currency currency) {
     return ShiftSession(
       id: _req<String>(json, 'id'),
       terminalId: _req<String>(json, 'terminalId'),
@@ -26,7 +27,7 @@ final class ShiftSession extends Equatable {
       batchStatus: BatchStatus.fromWireValue(_req<String>(json, 'batchStatus')),
       ownerOperatorId: _req<String>(json, 'ownerOperatorId'),
       activeOperatorId: _req<String>(json, 'activeOperatorId'),
-      openingFloatMinor: Money(_req<int>(json, 'openingFloatMinor')),
+      openingFloatMinor: Money(_req<int>(json, 'openingFloatMinor'), currency),
       status: ShiftStatus.fromWireValue(_req<String>(json, 'status')),
       openedAtServerMs: _req<int>(json, 'openedAtServerMs'),
       openedAtMonotonicMs: _req<int>(json, 'openedAtMonotonicMs'),

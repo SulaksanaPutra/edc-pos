@@ -115,7 +115,7 @@ abstract interface class MasterDataSyncPort {
   Future<SyncResult> provisionAndSyncMasterData();
   Future<SyncResult> syncMasterData();
   Future<SyncResult> hardRepopulateDatabase();
-  Future<TerminalConfig> ensureGuestSelfCheckoutReady();
+  Future<TerminalConfig?> ensureGuestSelfCheckoutReady();
   void startRealtimeSync({Duration pollInterval = const Duration(seconds: 30)});
   Future<void> stopRealtimeSync();
   Future<void> dispose();

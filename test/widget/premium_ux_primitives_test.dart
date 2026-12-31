@@ -5,12 +5,15 @@ import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_press_scale.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   testWidgets('PosCurrencyText smoothly animates amount changes when animate is true', (
     tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(body: PosCurrencyText(amountMinor: 25000, animate: true)),
       ),
@@ -19,6 +22,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(body: PosCurrencyText(amountMinor: 75000, animate: true)),
       ),
@@ -32,6 +36,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: Center(
@@ -55,6 +60,7 @@ void main() {
   testWidgets('PosToast shows confirmation pill and auto-dismisses cleanly', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Builder(

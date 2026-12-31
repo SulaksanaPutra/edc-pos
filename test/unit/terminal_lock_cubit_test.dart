@@ -27,6 +27,8 @@ import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart'
 import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int monotonicMs = 20000;
@@ -46,19 +48,20 @@ final class _InMemoryWal implements WalRepositoryPort {
   final List<ExceptionEvent> savedExceptions = <ExceptionEvent>[];
   final List<Order> heldOrders = <Order>[
     Order(
+      tax: idrTax,
       id: 'ord-held-1',
       receiptNumber: '20261201001',
       shiftId: 'shift-1',
       operatorId: 'op-cashier',
-      subtotalMinor: const Money(35000),
+      subtotalMinor: const Money(35000, idr),
       discountMode: DiscountMode.none,
-      discountMinor: Money.zero,
-      netTaxableMinor: const Money(35000),
-      taxMinor: const Money(3850),
-      cashRoundingMinor: Money.zero,
-      mdrMinor: Money.zero,
-      totalMinor: const Money(38850),
-      refundableRemainingMinor: const Money(38850),
+      discountMinor: zeroIdr,
+      netTaxableMinor: const Money(35000, idr),
+      taxMinor: const Money(3850, idr),
+      cashRoundingMinor: zeroIdr,
+      mdrMinor: zeroIdr,
+      totalMinor: const Money(38850, idr),
+      refundableRemainingMinor: const Money(38850, idr),
       status: OrderStatus.values.first,
       version: 1,
       createdAtServerMs: 1735000000000,
@@ -117,7 +120,7 @@ final class _InMemoryWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -161,7 +164,7 @@ void main() {
     batchStatus: BatchStatus.open,
     ownerOperatorId: 'op-cashier',
     activeOperatorId: 'op-cashier',
-    openingFloatMinor: Money(500000),
+    openingFloatMinor: Money(500000, idr),
     status: ShiftStatus.open,
     openedAtServerMs: 1735000000000,
     openedAtMonotonicMs: 1000,
@@ -172,6 +175,7 @@ void main() {
     final wal = _InMemoryWal();
     final session = SessionContext(walRepository: wal);
     final lockout = PinLockoutBloc(
+      currency: idr,
       dualClock: clock,
       walRepository: wal,
       terminalId: 'POS-01',
@@ -215,6 +219,7 @@ void main() {
     final wal = _InMemoryWal();
     final session = SessionContext(walRepository: wal);
     final lockout = PinLockoutBloc(
+      currency: idr,
       dualClock: clock,
       walRepository: wal,
       terminalId: 'POS-01',

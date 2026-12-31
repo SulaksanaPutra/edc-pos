@@ -253,6 +253,9 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
     emit(state.copyWith(randomizeDigits: nextEnabled, shuffleSeed: nextSeed));
   }
 
+  void _rejectSubmission(Emitter<OpenShiftState> emit, NoticeCode code) =>
+      emit(state.copyWith(isSubmitting: false, errorMessage: Notice(code)));
+
   Future<void> _onSubmitted(OpenShiftSubmitted event, Emitter<OpenShiftState> emit) async {
     final operator = state.selectedOperator;
     if (!state.canOpenShift || operator == null) return;
@@ -277,15 +280,13 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
       final existingShift = await _closeIfGuestShift(await _walRepository.getActiveShift());
       if (isClosed) return;
       if (existingShift != null && existingShift.status != ShiftStatus.closed) {
-        emit(
-          state.copyWith(
-            isSubmitting: false,
-            hasExistingActiveShift: true,
-            errorMessage: const Notice(NoticeCode.shiftAlreadyOpen),
-          ),
-        );
-        return;
+        emit(state.copyWith(hasExistingActiveShift: true));
+        return _rejectSubmission(emit, NoticeCode.shiftAlreadyOpen);
       }
+
+      final config = await _walRepository.getTerminalConfig();
+      if (isClosed) return;
+      if (config == null) return _rejectSubmission(emit, NoticeCode.storeSettingsMissing);
 
       final serverMs = _dualClock.serverSyncedMs;
       final monotonicMs = _dualClock.monotonicMs;
@@ -296,7 +297,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
         batchStatus: BatchStatus.open,
         ownerOperatorId: operator.id,
         activeOperatorId: operator.id,
-        openingFloatMinor: Money(state.openingFloatMinor),
+        openingFloatMinor: Money(state.openingFloatMinor, config.moneySettings.currency),
         status: ShiftStatus.open,
         openedAtServerMs: serverMs,
         openedAtMonotonicMs: monotonicMs,
@@ -315,9 +316,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
       _onShiftOpened?.call(shift);
     } on Object {
       if (isClosed) return;
-      emit(
-        state.copyWith(isSubmitting: false, errorMessage: const Notice(NoticeCode.shiftOpenFailed)),
-      );
+      _rejectSubmission(emit, NoticeCode.shiftOpenFailed);
     }
   }
 }

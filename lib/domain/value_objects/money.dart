@@ -1,17 +1,15 @@
 import 'package:meta/meta.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/domain/financial/money_formatter.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 
 @immutable
 final class Money implements Comparable<Money> {
-  const Money(this.minor, {this.currencyCode = defaultCurrencyCode});
+  const Money(this.minor, this.currency);
 
-  const Money.idr(int minor) : this(minor, currencyCode: defaultCurrencyCode);
-
-  static const String defaultCurrencyCode = 'IDR';
-  static const Money zero = Money(0);
+  const Money.zero(this.currency) : minor = 0;
 
   final int minor;
-  final String currencyCode;
+  final Currency currency;
 
   bool get isZero => minor == 0;
 
@@ -19,21 +17,21 @@ final class Money implements Comparable<Money> {
 
   bool get isNegative => minor < 0;
 
-  Money abs() => Money(minor.abs(), currencyCode: currencyCode);
+  Money abs() => Money(minor.abs(), currency);
 
   Money operator +(Money other) {
     _assertSameCurrency(other);
-    return Money(minor + other.minor, currencyCode: currencyCode);
+    return Money(minor + other.minor, currency);
   }
 
   Money operator -(Money other) {
     _assertSameCurrency(other);
-    return Money(minor - other.minor, currencyCode: currencyCode);
+    return Money(minor - other.minor, currency);
   }
 
-  Money operator -() => Money(-minor, currencyCode: currencyCode);
+  Money operator -() => Money(-minor, currency);
 
-  Money operator *(int factor) => Money(minor * factor, currencyCode: currencyCode);
+  Money operator *(int factor) => Money(minor * factor, currency);
 
   bool operator <(Money other) {
     _assertSameCurrency(other);
@@ -61,23 +59,13 @@ final class Money implements Comparable<Money> {
     return minor.compareTo(other.minor);
   }
 
-  String format({bool showPlusSign = false}) {
-    if (currencyCode == defaultCurrencyCode) {
-      return IdrFormatter.format(minor, showPlusSign: showPlusSign);
-    }
-    final absValue = minor.abs();
-    final sign = minor < 0
-        ? '-'
-        : showPlusSign && minor > 0
-        ? '+'
-        : '';
-    return '$sign$currencyCode $absValue';
-  }
+  String format({bool showPlusSign = false}) =>
+      MoneyFormatter.format(minor, currency, showPlusSign: showPlusSign);
 
   void _assertSameCurrency(Money other) {
-    if (currencyCode != other.currencyCode) {
+    if (currency != other.currency) {
       throw ArgumentError(
-        'Cannot operate on Money with mismatched currencies: $currencyCode vs ${other.currencyCode}',
+        'Cannot operate on Money with mismatched currencies: ${currency.code} vs ${other.currency.code}',
       );
     }
   }
@@ -87,11 +75,11 @@ final class Money implements Comparable<Money> {
     if (identical(this, other)) {
       return true;
     }
-    return other is Money && other.minor == minor && other.currencyCode == currencyCode;
+    return other is Money && other.minor == minor && other.currency == currency;
   }
 
   @override
-  int get hashCode => Object.hash(minor, currencyCode);
+  int get hashCode => Object.hash(minor, currency);
 
   @override
   String toString() => format();

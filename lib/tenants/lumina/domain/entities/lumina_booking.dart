@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
@@ -17,7 +18,7 @@ final class LuminaBooking extends Equatable {
     required this.statusLabel,
   });
 
-  factory LuminaBooking.fromJson(Map<String, Object?> json) {
+  factory LuminaBooking.fromJson(Map<String, Object?> json, Currency currency) {
     final code = _req<String>(json, 'code').trim().toUpperCase();
     final clientName = _req<String>(json, 'clientName').trim();
     final stylistName = _req<String>(json, 'stylistName').trim();
@@ -38,7 +39,7 @@ final class LuminaBooking extends Equatable {
       stylistName: stylistName,
       serviceName: serviceName,
       timeSlot: timeSlot,
-      price: Money(priceMinor),
+      price: Money(priceMinor, currency),
       statusLabel: statusLabel,
     );
   }
@@ -64,7 +65,7 @@ final class LuminaBooking extends Equatable {
     bookingCode: code,
     guestName: clientName,
     totalAmountMinor: price,
-    paidAmountMinor: Money.zero,
+    paidAmountMinor: Money.zero(price.currency),
     remainingBalanceMinor: price,
     status: BookingStatus.pendingPayment,
     items: <BookingLineItem>[

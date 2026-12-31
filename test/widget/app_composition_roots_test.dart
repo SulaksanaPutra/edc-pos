@@ -22,16 +22,20 @@ import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/fsm/idempotency_guard.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 void main() {
   const viewports = <Size>[Size(1180, 820), Size(390, 844)];
@@ -41,6 +45,7 @@ void main() {
       final sl = GetIt.asNewInstance();
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
+      await seedStore(db);
 
       await registerStagingDependencies(
         tenant: DefaultModule.instance,
@@ -74,6 +79,7 @@ void main() {
           final sl = GetIt.asNewInstance();
           final db = PosDatabase(NativeDatabase.memory());
           addTearDown(db.close);
+          await seedStore(db);
           await registerStagingDependencies(
             tenant: DefaultModule.instance,
             locator: sl,
@@ -95,7 +101,13 @@ void main() {
           );
 
           await tester.pumpWidget(
-            PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+            PosApp(
+              router: router,
+              environmentLabel: 'STAGING',
+              chaosEnabled: true,
+              sessionContext: sl<SessionContext>(),
+              masterDataSync: sl<MasterDataSyncPort>(),
+            ),
           );
           await tester.pumpAndSettle();
           expect(find.text('Pre-Flight Boot'), findsOneWidget);
@@ -134,6 +146,7 @@ void main() {
       final sl = GetIt.asNewInstance();
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
+      await seedStore(db);
 
       await registerProductionDependencies(
         tenant: DefaultModule.instance,
@@ -165,6 +178,7 @@ void main() {
           final sl = GetIt.asNewInstance();
           final db = PosDatabase(NativeDatabase.memory());
           addTearDown(db.close);
+          await seedStore(db);
           await registerProductionDependencies(
             tenant: DefaultModule.instance,
             locator: sl,
@@ -177,7 +191,13 @@ void main() {
           );
 
           await tester.pumpWidget(
-            PosApp(router: router, environmentLabel: 'PRODUCTION', chaosEnabled: false),
+            PosApp(
+              router: router,
+              environmentLabel: 'PRODUCTION',
+              chaosEnabled: false,
+              sessionContext: sl<SessionContext>(),
+              masterDataSync: sl<MasterDataSyncPort>(),
+            ),
           );
           await tester.pumpAndSettle();
           expect(find.text('Pre-Flight Boot'), findsOneWidget);

@@ -8,6 +8,8 @@ import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
+import 'package:pos/domain/entities/tax_rule.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
@@ -17,6 +19,8 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+
+import 'support/store_money_fixtures.dart';
 
 void main() {
   group('CartBloc pricing & Held Order persistence', () {
@@ -28,7 +32,7 @@ void main() {
       name: 'Oat Latte',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: Money(48000),
+      unitPriceMinor: Money(48000, idr),
     );
     const croissant = CatalogItem(
       id: 'cat-pst-01',
@@ -36,7 +40,7 @@ void main() {
       name: 'Butter Croissant',
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
-      unitPriceMinor: Money(38000),
+      unitPriceMinor: Money(38000, idr),
     );
 
     Future<({PosDatabase db, HeldOrderDao heldDao, FakeDualClock clock, CartBloc bloc})>
@@ -45,11 +49,12 @@ void main() {
       final repo = WalDao(db);
       await repo.insertTerminalConfigIfAbsent(
         const TerminalConfig(
+          moneySettings: idrStoreMoney,
           terminalId: 'POS-TEST-01',
           storeName: 'Test Store',
           branchCode: 'TEST-01',
           registerLabel: 'Register 01',
-          defaultFloatMinor: Money(1500000),
+          defaultFloatMinor: Money(1500000, idr),
           inventoryTrackingEnabled: true,
         ),
       );
@@ -81,7 +86,7 @@ void main() {
           batchStatus: BatchStatus.open,
           ownerOperatorId: operatorId,
           activeOperatorId: operatorId,
-          openingFloatMinor: Money(1500000),
+          openingFloatMinor: Money(1500000, idr),
           status: ShiftStatus.open,
           openedAtServerMs: 1735000000000,
           openedAtMonotonicMs: 0,
@@ -90,6 +95,7 @@ void main() {
       final heldDao = HeldOrderDao(db);
       final clock = FakeDualClock();
       final bloc = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: heldDao,
         clock: clock,
         shiftId: shiftId,
@@ -203,6 +209,7 @@ void main() {
 
       await env.bloc.close();
       final unlockedBloc = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: env.heldDao,
         clock: env.clock,
         shiftId: shiftId,
@@ -227,6 +234,32 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 40));
       expect(unlockedBloc.state.heldOrdersCount, 0);
       expect(unlockedBloc.state.heldOrders, isEmpty);
+    });
+
+    test('reprices when tax changes and empties the cart when the currency changes', () async {
+      final env = await setUpEnv();
+      addTearDown(() async {
+        await env.bloc.close();
+        await env.heldDao.dispose();
+        await env.db.close();
+      });
+      final untaxed = StoreMoneySettings.fromJson(
+        idrStoreMoney.toJson()..['tax'] = const TaxRule(label: 'PPN', basisPoints: 0).toJson(),
+      );
+
+      env.bloc.add(const CartItemAdded(croissant));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(env.bloc.state.taxMinor, greaterThan(0));
+
+      env.bloc.add(CartMoneySettingsChanged(untaxed));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(env.bloc.state.items, hasLength(1));
+      expect(env.bloc.state.taxMinor, 0);
+
+      env.bloc.add(const CartMoneySettingsChanged(usdStoreMoney));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(env.bloc.state.items, isEmpty);
+      expect(env.bloc.state.pricing.totalMinor, const Money(0, usd));
     });
 
     test('formats held order IDs as YYYYMMDD + 3-digit sequence without # prefix', () {

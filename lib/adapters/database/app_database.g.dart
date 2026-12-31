@@ -3,6 +3,352 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $CurrenciesTable extends Currencies with TableInfo<$CurrenciesTable, CurrencyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CurrenciesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _symbolMeta = const VerificationMeta('symbol');
+  @override
+  late final GeneratedColumn<String> symbol = GeneratedColumn<String>(
+    'symbol',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _decimalDigitsMeta = const VerificationMeta('decimalDigits');
+  @override
+  late final GeneratedColumn<int> decimalDigits = GeneratedColumn<int>(
+    'decimal_digits',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupSeparatorMeta = const VerificationMeta('groupSeparator');
+  @override
+  late final GeneratedColumn<String> groupSeparator = GeneratedColumn<String>(
+    'group_separator',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _decimalSeparatorMeta = const VerificationMeta('decimalSeparator');
+  @override
+  late final GeneratedColumn<String> decimalSeparator = GeneratedColumn<String>(
+    'decimal_separator',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    code,
+    symbol,
+    decimalDigits,
+    groupSeparator,
+    decimalSeparator,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'currencies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CurrencyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('code')) {
+      context.handle(_codeMeta, code.isAcceptableOrUnknown(data['code']!, _codeMeta));
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('symbol')) {
+      context.handle(_symbolMeta, symbol.isAcceptableOrUnknown(data['symbol']!, _symbolMeta));
+    } else if (isInserting) {
+      context.missing(_symbolMeta);
+    }
+    if (data.containsKey('decimal_digits')) {
+      context.handle(
+        _decimalDigitsMeta,
+        decimalDigits.isAcceptableOrUnknown(data['decimal_digits']!, _decimalDigitsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_decimalDigitsMeta);
+    }
+    if (data.containsKey('group_separator')) {
+      context.handle(
+        _groupSeparatorMeta,
+        groupSeparator.isAcceptableOrUnknown(data['group_separator']!, _groupSeparatorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupSeparatorMeta);
+    }
+    if (data.containsKey('decimal_separator')) {
+      context.handle(
+        _decimalSeparatorMeta,
+        decimalSeparator.isAcceptableOrUnknown(data['decimal_separator']!, _decimalSeparatorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_decimalSeparatorMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {code};
+  @override
+  CurrencyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CurrencyRow(
+      code: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}code'])!,
+      symbol: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}symbol'],
+      )!,
+      decimalDigits: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}decimal_digits'],
+      )!,
+      groupSeparator: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_separator'],
+      )!,
+      decimalSeparator: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}decimal_separator'],
+      )!,
+    );
+  }
+
+  @override
+  $CurrenciesTable createAlias(String alias) {
+    return $CurrenciesTable(attachedDatabase, alias);
+  }
+}
+
+class CurrencyRow extends DataClass implements Insertable<CurrencyRow> {
+  final String code;
+  final String symbol;
+  final int decimalDigits;
+  final String groupSeparator;
+  final String decimalSeparator;
+  const CurrencyRow({
+    required this.code,
+    required this.symbol,
+    required this.decimalDigits,
+    required this.groupSeparator,
+    required this.decimalSeparator,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['code'] = Variable<String>(code);
+    map['symbol'] = Variable<String>(symbol);
+    map['decimal_digits'] = Variable<int>(decimalDigits);
+    map['group_separator'] = Variable<String>(groupSeparator);
+    map['decimal_separator'] = Variable<String>(decimalSeparator);
+    return map;
+  }
+
+  CurrenciesCompanion toCompanion(bool nullToAbsent) {
+    return CurrenciesCompanion(
+      code: Value(code),
+      symbol: Value(symbol),
+      decimalDigits: Value(decimalDigits),
+      groupSeparator: Value(groupSeparator),
+      decimalSeparator: Value(decimalSeparator),
+    );
+  }
+
+  factory CurrencyRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CurrencyRow(
+      code: serializer.fromJson<String>(json['code']),
+      symbol: serializer.fromJson<String>(json['symbol']),
+      decimalDigits: serializer.fromJson<int>(json['decimalDigits']),
+      groupSeparator: serializer.fromJson<String>(json['groupSeparator']),
+      decimalSeparator: serializer.fromJson<String>(json['decimalSeparator']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'code': serializer.toJson<String>(code),
+      'symbol': serializer.toJson<String>(symbol),
+      'decimalDigits': serializer.toJson<int>(decimalDigits),
+      'groupSeparator': serializer.toJson<String>(groupSeparator),
+      'decimalSeparator': serializer.toJson<String>(decimalSeparator),
+    };
+  }
+
+  CurrencyRow copyWith({
+    String? code,
+    String? symbol,
+    int? decimalDigits,
+    String? groupSeparator,
+    String? decimalSeparator,
+  }) => CurrencyRow(
+    code: code ?? this.code,
+    symbol: symbol ?? this.symbol,
+    decimalDigits: decimalDigits ?? this.decimalDigits,
+    groupSeparator: groupSeparator ?? this.groupSeparator,
+    decimalSeparator: decimalSeparator ?? this.decimalSeparator,
+  );
+  CurrencyRow copyWithCompanion(CurrenciesCompanion data) {
+    return CurrencyRow(
+      code: data.code.present ? data.code.value : this.code,
+      symbol: data.symbol.present ? data.symbol.value : this.symbol,
+      decimalDigits: data.decimalDigits.present ? data.decimalDigits.value : this.decimalDigits,
+      groupSeparator: data.groupSeparator.present ? data.groupSeparator.value : this.groupSeparator,
+      decimalSeparator: data.decimalSeparator.present
+          ? data.decimalSeparator.value
+          : this.decimalSeparator,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CurrencyRow(')
+          ..write('code: $code, ')
+          ..write('symbol: $symbol, ')
+          ..write('decimalDigits: $decimalDigits, ')
+          ..write('groupSeparator: $groupSeparator, ')
+          ..write('decimalSeparator: $decimalSeparator')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(code, symbol, decimalDigits, groupSeparator, decimalSeparator);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CurrencyRow &&
+          other.code == this.code &&
+          other.symbol == this.symbol &&
+          other.decimalDigits == this.decimalDigits &&
+          other.groupSeparator == this.groupSeparator &&
+          other.decimalSeparator == this.decimalSeparator);
+}
+
+class CurrenciesCompanion extends UpdateCompanion<CurrencyRow> {
+  final Value<String> code;
+  final Value<String> symbol;
+  final Value<int> decimalDigits;
+  final Value<String> groupSeparator;
+  final Value<String> decimalSeparator;
+  final Value<int> rowid;
+  const CurrenciesCompanion({
+    this.code = const Value.absent(),
+    this.symbol = const Value.absent(),
+    this.decimalDigits = const Value.absent(),
+    this.groupSeparator = const Value.absent(),
+    this.decimalSeparator = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CurrenciesCompanion.insert({
+    required String code,
+    required String symbol,
+    required int decimalDigits,
+    required String groupSeparator,
+    required String decimalSeparator,
+    this.rowid = const Value.absent(),
+  }) : code = Value(code),
+       symbol = Value(symbol),
+       decimalDigits = Value(decimalDigits),
+       groupSeparator = Value(groupSeparator),
+       decimalSeparator = Value(decimalSeparator);
+  static Insertable<CurrencyRow> custom({
+    Expression<String>? code,
+    Expression<String>? symbol,
+    Expression<int>? decimalDigits,
+    Expression<String>? groupSeparator,
+    Expression<String>? decimalSeparator,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (code != null) 'code': code,
+      if (symbol != null) 'symbol': symbol,
+      if (decimalDigits != null) 'decimal_digits': decimalDigits,
+      if (groupSeparator != null) 'group_separator': groupSeparator,
+      if (decimalSeparator != null) 'decimal_separator': decimalSeparator,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CurrenciesCompanion copyWith({
+    Value<String>? code,
+    Value<String>? symbol,
+    Value<int>? decimalDigits,
+    Value<String>? groupSeparator,
+    Value<String>? decimalSeparator,
+    Value<int>? rowid,
+  }) {
+    return CurrenciesCompanion(
+      code: code ?? this.code,
+      symbol: symbol ?? this.symbol,
+      decimalDigits: decimalDigits ?? this.decimalDigits,
+      groupSeparator: groupSeparator ?? this.groupSeparator,
+      decimalSeparator: decimalSeparator ?? this.decimalSeparator,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (symbol.present) {
+      map['symbol'] = Variable<String>(symbol.value);
+    }
+    if (decimalDigits.present) {
+      map['decimal_digits'] = Variable<int>(decimalDigits.value);
+    }
+    if (groupSeparator.present) {
+      map['group_separator'] = Variable<String>(groupSeparator.value);
+    }
+    if (decimalSeparator.present) {
+      map['decimal_separator'] = Variable<String>(decimalSeparator.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CurrenciesCompanion(')
+          ..write('code: $code, ')
+          ..write('symbol: $symbol, ')
+          ..write('decimalDigits: $decimalDigits, ')
+          ..write('groupSeparator: $groupSeparator, ')
+          ..write('decimalSeparator: $decimalSeparator, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TerminalConfigsTable extends TerminalConfigs
     with TableInfo<$TerminalConfigsTable, TerminalConfigRow> {
   @override
@@ -45,6 +391,29 @@ class $TerminalConfigsTable extends TerminalConfigs
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _moneySettingsJsonMeta = const VerificationMeta(
+    'moneySettingsJson',
+  );
+  @override
+  late final GeneratedColumn<String> moneySettingsJson = GeneratedColumn<String>(
+    'money_settings_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _defaultFloatMinorMeta = const VerificationMeta(
     'defaultFloatMinor',
   );
@@ -77,6 +446,8 @@ class $TerminalConfigsTable extends TerminalConfigs
     storeName,
     branchCode,
     registerLabel,
+    currencyCode,
+    moneySettingsJson,
     defaultFloatMinor,
     inventoryTrackingEnabled,
   ];
@@ -124,6 +495,25 @@ class $TerminalConfigsTable extends TerminalConfigs
     } else if (isInserting) {
       context.missing(_registerLabelMeta);
     }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    if (data.containsKey('money_settings_json')) {
+      context.handle(
+        _moneySettingsJsonMeta,
+        moneySettingsJson.isAcceptableOrUnknown(
+          data['money_settings_json']!,
+          _moneySettingsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_moneySettingsJsonMeta);
+    }
     if (data.containsKey('default_float_minor')) {
       context.handle(
         _defaultFloatMinorMeta,
@@ -169,6 +559,14 @@ class $TerminalConfigsTable extends TerminalConfigs
         DriftSqlType.string,
         data['${effectivePrefix}register_label'],
       )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+      moneySettingsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}money_settings_json'],
+      )!,
       defaultFloatMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}default_float_minor'],
@@ -191,6 +589,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
   final String storeName;
   final String branchCode;
   final String registerLabel;
+  final String currencyCode;
+  final String moneySettingsJson;
   final int defaultFloatMinor;
   final bool inventoryTrackingEnabled;
   const TerminalConfigRow({
@@ -198,6 +598,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     required this.storeName,
     required this.branchCode,
     required this.registerLabel,
+    required this.currencyCode,
+    required this.moneySettingsJson,
     required this.defaultFloatMinor,
     required this.inventoryTrackingEnabled,
   });
@@ -208,6 +610,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     map['store_name'] = Variable<String>(storeName);
     map['branch_code'] = Variable<String>(branchCode);
     map['register_label'] = Variable<String>(registerLabel);
+    map['currency_code'] = Variable<String>(currencyCode);
+    map['money_settings_json'] = Variable<String>(moneySettingsJson);
     map['default_float_minor'] = Variable<int>(defaultFloatMinor);
     map['inventory_tracking_enabled'] = Variable<bool>(inventoryTrackingEnabled);
     return map;
@@ -219,6 +623,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       storeName: Value(storeName),
       branchCode: Value(branchCode),
       registerLabel: Value(registerLabel),
+      currencyCode: Value(currencyCode),
+      moneySettingsJson: Value(moneySettingsJson),
       defaultFloatMinor: Value(defaultFloatMinor),
       inventoryTrackingEnabled: Value(inventoryTrackingEnabled),
     );
@@ -231,6 +637,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       storeName: serializer.fromJson<String>(json['storeName']),
       branchCode: serializer.fromJson<String>(json['branchCode']),
       registerLabel: serializer.fromJson<String>(json['registerLabel']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+      moneySettingsJson: serializer.fromJson<String>(json['moneySettingsJson']),
       defaultFloatMinor: serializer.fromJson<int>(json['defaultFloatMinor']),
       inventoryTrackingEnabled: serializer.fromJson<bool>(json['inventoryTrackingEnabled']),
     );
@@ -243,6 +651,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       'storeName': serializer.toJson<String>(storeName),
       'branchCode': serializer.toJson<String>(branchCode),
       'registerLabel': serializer.toJson<String>(registerLabel),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+      'moneySettingsJson': serializer.toJson<String>(moneySettingsJson),
       'defaultFloatMinor': serializer.toJson<int>(defaultFloatMinor),
       'inventoryTrackingEnabled': serializer.toJson<bool>(inventoryTrackingEnabled),
     };
@@ -253,6 +663,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     String? storeName,
     String? branchCode,
     String? registerLabel,
+    String? currencyCode,
+    String? moneySettingsJson,
     int? defaultFloatMinor,
     bool? inventoryTrackingEnabled,
   }) => TerminalConfigRow(
@@ -260,6 +672,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     storeName: storeName ?? this.storeName,
     branchCode: branchCode ?? this.branchCode,
     registerLabel: registerLabel ?? this.registerLabel,
+    currencyCode: currencyCode ?? this.currencyCode,
+    moneySettingsJson: moneySettingsJson ?? this.moneySettingsJson,
     defaultFloatMinor: defaultFloatMinor ?? this.defaultFloatMinor,
     inventoryTrackingEnabled: inventoryTrackingEnabled ?? this.inventoryTrackingEnabled,
   );
@@ -269,6 +683,10 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       storeName: data.storeName.present ? data.storeName.value : this.storeName,
       branchCode: data.branchCode.present ? data.branchCode.value : this.branchCode,
       registerLabel: data.registerLabel.present ? data.registerLabel.value : this.registerLabel,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
+      moneySettingsJson: data.moneySettingsJson.present
+          ? data.moneySettingsJson.value
+          : this.moneySettingsJson,
       defaultFloatMinor: data.defaultFloatMinor.present
           ? data.defaultFloatMinor.value
           : this.defaultFloatMinor,
@@ -285,6 +703,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
           ..write('storeName: $storeName, ')
           ..write('branchCode: $branchCode, ')
           ..write('registerLabel: $registerLabel, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('moneySettingsJson: $moneySettingsJson, ')
           ..write('defaultFloatMinor: $defaultFloatMinor, ')
           ..write('inventoryTrackingEnabled: $inventoryTrackingEnabled')
           ..write(')'))
@@ -297,6 +717,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     storeName,
     branchCode,
     registerLabel,
+    currencyCode,
+    moneySettingsJson,
     defaultFloatMinor,
     inventoryTrackingEnabled,
   );
@@ -308,6 +730,8 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
           other.storeName == this.storeName &&
           other.branchCode == this.branchCode &&
           other.registerLabel == this.registerLabel &&
+          other.currencyCode == this.currencyCode &&
+          other.moneySettingsJson == this.moneySettingsJson &&
           other.defaultFloatMinor == this.defaultFloatMinor &&
           other.inventoryTrackingEnabled == this.inventoryTrackingEnabled);
 }
@@ -317,6 +741,8 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
   final Value<String> storeName;
   final Value<String> branchCode;
   final Value<String> registerLabel;
+  final Value<String> currencyCode;
+  final Value<String> moneySettingsJson;
   final Value<int> defaultFloatMinor;
   final Value<bool> inventoryTrackingEnabled;
   final Value<int> rowid;
@@ -325,6 +751,8 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     this.storeName = const Value.absent(),
     this.branchCode = const Value.absent(),
     this.registerLabel = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.moneySettingsJson = const Value.absent(),
     this.defaultFloatMinor = const Value.absent(),
     this.inventoryTrackingEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -334,6 +762,8 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     required String storeName,
     required String branchCode,
     required String registerLabel,
+    required String currencyCode,
+    required String moneySettingsJson,
     required int defaultFloatMinor,
     this.inventoryTrackingEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -341,12 +771,16 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
        storeName = Value(storeName),
        branchCode = Value(branchCode),
        registerLabel = Value(registerLabel),
+       currencyCode = Value(currencyCode),
+       moneySettingsJson = Value(moneySettingsJson),
        defaultFloatMinor = Value(defaultFloatMinor);
   static Insertable<TerminalConfigRow> custom({
     Expression<String>? terminalId,
     Expression<String>? storeName,
     Expression<String>? branchCode,
     Expression<String>? registerLabel,
+    Expression<String>? currencyCode,
+    Expression<String>? moneySettingsJson,
     Expression<int>? defaultFloatMinor,
     Expression<bool>? inventoryTrackingEnabled,
     Expression<int>? rowid,
@@ -356,6 +790,8 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
       if (storeName != null) 'store_name': storeName,
       if (branchCode != null) 'branch_code': branchCode,
       if (registerLabel != null) 'register_label': registerLabel,
+      if (currencyCode != null) 'currency_code': currencyCode,
+      if (moneySettingsJson != null) 'money_settings_json': moneySettingsJson,
       if (defaultFloatMinor != null) 'default_float_minor': defaultFloatMinor,
       if (inventoryTrackingEnabled != null) 'inventory_tracking_enabled': inventoryTrackingEnabled,
       if (rowid != null) 'rowid': rowid,
@@ -367,6 +803,8 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     Value<String>? storeName,
     Value<String>? branchCode,
     Value<String>? registerLabel,
+    Value<String>? currencyCode,
+    Value<String>? moneySettingsJson,
     Value<int>? defaultFloatMinor,
     Value<bool>? inventoryTrackingEnabled,
     Value<int>? rowid,
@@ -376,6 +814,8 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
       storeName: storeName ?? this.storeName,
       branchCode: branchCode ?? this.branchCode,
       registerLabel: registerLabel ?? this.registerLabel,
+      currencyCode: currencyCode ?? this.currencyCode,
+      moneySettingsJson: moneySettingsJson ?? this.moneySettingsJson,
       defaultFloatMinor: defaultFloatMinor ?? this.defaultFloatMinor,
       inventoryTrackingEnabled: inventoryTrackingEnabled ?? this.inventoryTrackingEnabled,
       rowid: rowid ?? this.rowid,
@@ -397,6 +837,12 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     if (registerLabel.present) {
       map['register_label'] = Variable<String>(registerLabel.value);
     }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    if (moneySettingsJson.present) {
+      map['money_settings_json'] = Variable<String>(moneySettingsJson.value);
+    }
     if (defaultFloatMinor.present) {
       map['default_float_minor'] = Variable<int>(defaultFloatMinor.value);
     }
@@ -416,6 +862,8 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
           ..write('storeName: $storeName, ')
           ..write('branchCode: $branchCode, ')
           ..write('registerLabel: $registerLabel, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('moneySettingsJson: $moneySettingsJson, ')
           ..write('defaultFloatMinor: $defaultFloatMinor, ')
           ..write('inventoryTrackingEnabled: $inventoryTrackingEnabled, ')
           ..write('rowid: $rowid')
@@ -1036,6 +1484,18 @@ class $CatalogItemsTable extends CatalogItems with TableInfo<$CatalogItemsTable,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
   static const VerificationMeta _unitPriceMinorMeta = const VerificationMeta('unitPriceMinor');
   @override
   late final GeneratedColumn<int> unitPriceMinor = GeneratedColumn<int>(
@@ -1072,6 +1532,7 @@ class $CatalogItemsTable extends CatalogItems with TableInfo<$CatalogItemsTable,
     name,
     categoryId,
     categoryName,
+    currencyCode,
     unitPriceMinor,
     thumbnailUrl,
     isActive,
@@ -1119,6 +1580,14 @@ class $CatalogItemsTable extends CatalogItems with TableInfo<$CatalogItemsTable,
     } else if (isInserting) {
       context.missing(_categoryNameMeta);
     }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
     if (data.containsKey('unit_price_minor')) {
       context.handle(
         _unitPriceMinorMeta,
@@ -1159,6 +1628,10 @@ class $CatalogItemsTable extends CatalogItems with TableInfo<$CatalogItemsTable,
         DriftSqlType.string,
         data['${effectivePrefix}category_name'],
       )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       unitPriceMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}unit_price_minor'],
@@ -1186,6 +1659,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
   final String name;
   final String categoryId;
   final String categoryName;
+  final String currencyCode;
   final int unitPriceMinor;
   final String? thumbnailUrl;
   final bool isActive;
@@ -1195,6 +1669,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
     required this.name,
     required this.categoryId,
     required this.categoryName,
+    required this.currencyCode,
     required this.unitPriceMinor,
     this.thumbnailUrl,
     required this.isActive,
@@ -1207,6 +1682,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
     map['name'] = Variable<String>(name);
     map['category_id'] = Variable<String>(categoryId);
     map['category_name'] = Variable<String>(categoryName);
+    map['currency_code'] = Variable<String>(currencyCode);
     map['unit_price_minor'] = Variable<int>(unitPriceMinor);
     if (!nullToAbsent || thumbnailUrl != null) {
       map['thumbnail_url'] = Variable<String>(thumbnailUrl);
@@ -1222,6 +1698,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
       name: Value(name),
       categoryId: Value(categoryId),
       categoryName: Value(categoryName),
+      currencyCode: Value(currencyCode),
       unitPriceMinor: Value(unitPriceMinor),
       thumbnailUrl: thumbnailUrl == null && nullToAbsent
           ? const Value.absent()
@@ -1238,6 +1715,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
       name: serializer.fromJson<String>(json['name']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
       categoryName: serializer.fromJson<String>(json['categoryName']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       unitPriceMinor: serializer.fromJson<int>(json['unitPriceMinor']),
       thumbnailUrl: serializer.fromJson<String?>(json['thumbnailUrl']),
       isActive: serializer.fromJson<bool>(json['isActive']),
@@ -1252,6 +1730,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
       'name': serializer.toJson<String>(name),
       'categoryId': serializer.toJson<String>(categoryId),
       'categoryName': serializer.toJson<String>(categoryName),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'unitPriceMinor': serializer.toJson<int>(unitPriceMinor),
       'thumbnailUrl': serializer.toJson<String?>(thumbnailUrl),
       'isActive': serializer.toJson<bool>(isActive),
@@ -1264,6 +1743,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
     String? name,
     String? categoryId,
     String? categoryName,
+    String? currencyCode,
     int? unitPriceMinor,
     Value<String?> thumbnailUrl = const Value.absent(),
     bool? isActive,
@@ -1273,6 +1753,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
     name: name ?? this.name,
     categoryId: categoryId ?? this.categoryId,
     categoryName: categoryName ?? this.categoryName,
+    currencyCode: currencyCode ?? this.currencyCode,
     unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
     thumbnailUrl: thumbnailUrl.present ? thumbnailUrl.value : this.thumbnailUrl,
     isActive: isActive ?? this.isActive,
@@ -1284,6 +1765,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
       name: data.name.present ? data.name.value : this.name,
       categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
       categoryName: data.categoryName.present ? data.categoryName.value : this.categoryName,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       unitPriceMinor: data.unitPriceMinor.present ? data.unitPriceMinor.value : this.unitPriceMinor,
       thumbnailUrl: data.thumbnailUrl.present ? data.thumbnailUrl.value : this.thumbnailUrl,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
@@ -1298,6 +1780,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
           ..write('name: $name, ')
           ..write('categoryId: $categoryId, ')
           ..write('categoryName: $categoryName, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('unitPriceMinor: $unitPriceMinor, ')
           ..write('thumbnailUrl: $thumbnailUrl, ')
           ..write('isActive: $isActive')
@@ -1306,8 +1789,17 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, sku, name, categoryId, categoryName, unitPriceMinor, thumbnailUrl, isActive);
+  int get hashCode => Object.hash(
+    id,
+    sku,
+    name,
+    categoryId,
+    categoryName,
+    currencyCode,
+    unitPriceMinor,
+    thumbnailUrl,
+    isActive,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1317,6 +1809,7 @@ class CatalogItemRow extends DataClass implements Insertable<CatalogItemRow> {
           other.name == this.name &&
           other.categoryId == this.categoryId &&
           other.categoryName == this.categoryName &&
+          other.currencyCode == this.currencyCode &&
           other.unitPriceMinor == this.unitPriceMinor &&
           other.thumbnailUrl == this.thumbnailUrl &&
           other.isActive == this.isActive);
@@ -1328,6 +1821,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
   final Value<String> name;
   final Value<String> categoryId;
   final Value<String> categoryName;
+  final Value<String> currencyCode;
   final Value<int> unitPriceMinor;
   final Value<String?> thumbnailUrl;
   final Value<bool> isActive;
@@ -1338,6 +1832,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
     this.name = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.categoryName = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.unitPriceMinor = const Value.absent(),
     this.thumbnailUrl = const Value.absent(),
     this.isActive = const Value.absent(),
@@ -1349,6 +1844,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
     required String name,
     required String categoryId,
     required String categoryName,
+    required String currencyCode,
     required int unitPriceMinor,
     this.thumbnailUrl = const Value.absent(),
     this.isActive = const Value.absent(),
@@ -1358,6 +1854,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
        name = Value(name),
        categoryId = Value(categoryId),
        categoryName = Value(categoryName),
+       currencyCode = Value(currencyCode),
        unitPriceMinor = Value(unitPriceMinor);
   static Insertable<CatalogItemRow> custom({
     Expression<String>? id,
@@ -1365,6 +1862,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
     Expression<String>? name,
     Expression<String>? categoryId,
     Expression<String>? categoryName,
+    Expression<String>? currencyCode,
     Expression<int>? unitPriceMinor,
     Expression<String>? thumbnailUrl,
     Expression<bool>? isActive,
@@ -1376,6 +1874,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
       if (name != null) 'name': name,
       if (categoryId != null) 'category_id': categoryId,
       if (categoryName != null) 'category_name': categoryName,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (unitPriceMinor != null) 'unit_price_minor': unitPriceMinor,
       if (thumbnailUrl != null) 'thumbnail_url': thumbnailUrl,
       if (isActive != null) 'is_active': isActive,
@@ -1389,6 +1888,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
     Value<String>? name,
     Value<String>? categoryId,
     Value<String>? categoryName,
+    Value<String>? currencyCode,
     Value<int>? unitPriceMinor,
     Value<String?>? thumbnailUrl,
     Value<bool>? isActive,
@@ -1400,6 +1900,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
       name: name ?? this.name,
       categoryId: categoryId ?? this.categoryId,
       categoryName: categoryName ?? this.categoryName,
+      currencyCode: currencyCode ?? this.currencyCode,
       unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       isActive: isActive ?? this.isActive,
@@ -1425,6 +1926,9 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
     if (categoryName.present) {
       map['category_name'] = Variable<String>(categoryName.value);
     }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
     if (unitPriceMinor.present) {
       map['unit_price_minor'] = Variable<int>(unitPriceMinor.value);
     }
@@ -1448,6 +1952,7 @@ class CatalogItemsCompanion extends UpdateCompanion<CatalogItemRow> {
           ..write('name: $name, ')
           ..write('categoryId: $categoryId, ')
           ..write('categoryName: $categoryName, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('unitPriceMinor: $unitPriceMinor, ')
           ..write('thumbnailUrl: $thumbnailUrl, ')
           ..write('isActive: $isActive, ')
@@ -1526,6 +2031,18 @@ class $ShiftSessionsTable extends ShiftSessions
       'REFERENCES operators (id) ON DELETE RESTRICT',
     ),
   );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
   static const VerificationMeta _openingFloatMinorMeta = const VerificationMeta(
     'openingFloatMinor',
   );
@@ -1582,6 +2099,7 @@ class $ShiftSessionsTable extends ShiftSessions
     batchStatus,
     ownerOperatorId,
     activeOperatorId,
+    currencyCode,
     openingFloatMinor,
     status,
     openedAtServerMs,
@@ -1636,6 +2154,14 @@ class $ShiftSessionsTable extends ShiftSessions
       );
     } else if (isInserting) {
       context.missing(_activeOperatorIdMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('opening_float_minor')) {
       context.handle(
@@ -1705,6 +2231,10 @@ class $ShiftSessionsTable extends ShiftSessions
         DriftSqlType.string,
         data['${effectivePrefix}active_operator_id'],
       )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       openingFloatMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}opening_float_minor'],
@@ -1743,6 +2273,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
   final BatchStatus batchStatus;
   final String ownerOperatorId;
   final String activeOperatorId;
+  final String currencyCode;
   final int openingFloatMinor;
   final ShiftStatus status;
   final int openedAtServerMs;
@@ -1755,6 +2286,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
     required this.batchStatus,
     required this.ownerOperatorId,
     required this.activeOperatorId,
+    required this.currencyCode,
     required this.openingFloatMinor,
     required this.status,
     required this.openedAtServerMs,
@@ -1774,6 +2306,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
     }
     map['owner_operator_id'] = Variable<String>(ownerOperatorId);
     map['active_operator_id'] = Variable<String>(activeOperatorId);
+    map['currency_code'] = Variable<String>(currencyCode);
     map['opening_float_minor'] = Variable<int>(openingFloatMinor);
     {
       map['status'] = Variable<String>($ShiftSessionsTable.$converterstatus.toSql(status));
@@ -1794,6 +2327,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
       batchStatus: Value(batchStatus),
       ownerOperatorId: Value(ownerOperatorId),
       activeOperatorId: Value(activeOperatorId),
+      currencyCode: Value(currencyCode),
       openingFloatMinor: Value(openingFloatMinor),
       status: Value(status),
       openedAtServerMs: Value(openedAtServerMs),
@@ -1813,6 +2347,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
       batchStatus: serializer.fromJson<BatchStatus>(json['batchStatus']),
       ownerOperatorId: serializer.fromJson<String>(json['ownerOperatorId']),
       activeOperatorId: serializer.fromJson<String>(json['activeOperatorId']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       openingFloatMinor: serializer.fromJson<int>(json['openingFloatMinor']),
       status: serializer.fromJson<ShiftStatus>(json['status']),
       openedAtServerMs: serializer.fromJson<int>(json['openedAtServerMs']),
@@ -1830,6 +2365,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
       'batchStatus': serializer.toJson<BatchStatus>(batchStatus),
       'ownerOperatorId': serializer.toJson<String>(ownerOperatorId),
       'activeOperatorId': serializer.toJson<String>(activeOperatorId),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'openingFloatMinor': serializer.toJson<int>(openingFloatMinor),
       'status': serializer.toJson<ShiftStatus>(status),
       'openedAtServerMs': serializer.toJson<int>(openedAtServerMs),
@@ -1845,6 +2381,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
     BatchStatus? batchStatus,
     String? ownerOperatorId,
     String? activeOperatorId,
+    String? currencyCode,
     int? openingFloatMinor,
     ShiftStatus? status,
     int? openedAtServerMs,
@@ -1857,6 +2394,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
     batchStatus: batchStatus ?? this.batchStatus,
     ownerOperatorId: ownerOperatorId ?? this.ownerOperatorId,
     activeOperatorId: activeOperatorId ?? this.activeOperatorId,
+    currencyCode: currencyCode ?? this.currencyCode,
     openingFloatMinor: openingFloatMinor ?? this.openingFloatMinor,
     status: status ?? this.status,
     openedAtServerMs: openedAtServerMs ?? this.openedAtServerMs,
@@ -1875,6 +2413,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
       activeOperatorId: data.activeOperatorId.present
           ? data.activeOperatorId.value
           : this.activeOperatorId,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       openingFloatMinor: data.openingFloatMinor.present
           ? data.openingFloatMinor.value
           : this.openingFloatMinor,
@@ -1900,6 +2439,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
           ..write('batchStatus: $batchStatus, ')
           ..write('ownerOperatorId: $ownerOperatorId, ')
           ..write('activeOperatorId: $activeOperatorId, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('openingFloatMinor: $openingFloatMinor, ')
           ..write('status: $status, ')
           ..write('openedAtServerMs: $openedAtServerMs, ')
@@ -1917,6 +2457,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
     batchStatus,
     ownerOperatorId,
     activeOperatorId,
+    currencyCode,
     openingFloatMinor,
     status,
     openedAtServerMs,
@@ -1933,6 +2474,7 @@ class ShiftSessionRow extends DataClass implements Insertable<ShiftSessionRow> {
           other.batchStatus == this.batchStatus &&
           other.ownerOperatorId == this.ownerOperatorId &&
           other.activeOperatorId == this.activeOperatorId &&
+          other.currencyCode == this.currencyCode &&
           other.openingFloatMinor == this.openingFloatMinor &&
           other.status == this.status &&
           other.openedAtServerMs == this.openedAtServerMs &&
@@ -1947,6 +2489,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
   final Value<BatchStatus> batchStatus;
   final Value<String> ownerOperatorId;
   final Value<String> activeOperatorId;
+  final Value<String> currencyCode;
   final Value<int> openingFloatMinor;
   final Value<ShiftStatus> status;
   final Value<int> openedAtServerMs;
@@ -1960,6 +2503,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
     this.batchStatus = const Value.absent(),
     this.ownerOperatorId = const Value.absent(),
     this.activeOperatorId = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.openingFloatMinor = const Value.absent(),
     this.status = const Value.absent(),
     this.openedAtServerMs = const Value.absent(),
@@ -1974,6 +2518,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
     required BatchStatus batchStatus,
     required String ownerOperatorId,
     required String activeOperatorId,
+    required String currencyCode,
     required int openingFloatMinor,
     required ShiftStatus status,
     required int openedAtServerMs,
@@ -1986,6 +2531,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
        batchStatus = Value(batchStatus),
        ownerOperatorId = Value(ownerOperatorId),
        activeOperatorId = Value(activeOperatorId),
+       currencyCode = Value(currencyCode),
        openingFloatMinor = Value(openingFloatMinor),
        status = Value(status),
        openedAtServerMs = Value(openedAtServerMs),
@@ -1997,6 +2543,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
     Expression<String>? batchStatus,
     Expression<String>? ownerOperatorId,
     Expression<String>? activeOperatorId,
+    Expression<String>? currencyCode,
     Expression<int>? openingFloatMinor,
     Expression<String>? status,
     Expression<int>? openedAtServerMs,
@@ -2011,6 +2558,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
       if (batchStatus != null) 'batch_status': batchStatus,
       if (ownerOperatorId != null) 'owner_operator_id': ownerOperatorId,
       if (activeOperatorId != null) 'active_operator_id': activeOperatorId,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (openingFloatMinor != null) 'opening_float_minor': openingFloatMinor,
       if (status != null) 'status': status,
       if (openedAtServerMs != null) 'opened_at_server_ms': openedAtServerMs,
@@ -2027,6 +2575,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
     Value<BatchStatus>? batchStatus,
     Value<String>? ownerOperatorId,
     Value<String>? activeOperatorId,
+    Value<String>? currencyCode,
     Value<int>? openingFloatMinor,
     Value<ShiftStatus>? status,
     Value<int>? openedAtServerMs,
@@ -2041,6 +2590,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
       batchStatus: batchStatus ?? this.batchStatus,
       ownerOperatorId: ownerOperatorId ?? this.ownerOperatorId,
       activeOperatorId: activeOperatorId ?? this.activeOperatorId,
+      currencyCode: currencyCode ?? this.currencyCode,
       openingFloatMinor: openingFloatMinor ?? this.openingFloatMinor,
       status: status ?? this.status,
       openedAtServerMs: openedAtServerMs ?? this.openedAtServerMs,
@@ -2073,6 +2623,9 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
     if (activeOperatorId.present) {
       map['active_operator_id'] = Variable<String>(activeOperatorId.value);
     }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
     if (openingFloatMinor.present) {
       map['opening_float_minor'] = Variable<int>(openingFloatMinor.value);
     }
@@ -2103,6 +2656,7 @@ class ShiftSessionsCompanion extends UpdateCompanion<ShiftSessionRow> {
           ..write('batchStatus: $batchStatus, ')
           ..write('ownerOperatorId: $ownerOperatorId, ')
           ..write('activeOperatorId: $activeOperatorId, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('openingFloatMinor: $openingFloatMinor, ')
           ..write('status: $status, ')
           ..write('openedAtServerMs: $openedAtServerMs, ')
@@ -2169,6 +2723,36 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _taxLabelMeta = const VerificationMeta('taxLabel');
+  @override
+  late final GeneratedColumn<String> taxLabel = GeneratedColumn<String>(
+    'tax_label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _taxBasisPointsMeta = const VerificationMeta('taxBasisPoints');
+  @override
+  late final GeneratedColumn<int> taxBasisPoints = GeneratedColumn<int>(
+    'tax_basis_points',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _subtotalMinorMeta = const VerificationMeta('subtotalMinor');
   @override
@@ -2302,6 +2886,9 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     shiftId,
     operatorId,
     note,
+    currencyCode,
+    taxLabel,
+    taxBasisPoints,
     subtotalMinor,
     discountMode,
     discountMinor,
@@ -2353,6 +2940,30 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     }
     if (data.containsKey('note')) {
       context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
+    }
+    if (data.containsKey('tax_label')) {
+      context.handle(
+        _taxLabelMeta,
+        taxLabel.isAcceptableOrUnknown(data['tax_label']!, _taxLabelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taxLabelMeta);
+    }
+    if (data.containsKey('tax_basis_points')) {
+      context.handle(
+        _taxBasisPointsMeta,
+        taxBasisPoints.isAcceptableOrUnknown(data['tax_basis_points']!, _taxBasisPointsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taxBasisPointsMeta);
     }
     if (data.containsKey('subtotal_minor')) {
       context.handle(
@@ -2472,6 +3083,18 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
         data['${effectivePrefix}operator_id'],
       )!,
       note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
+      taxLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tax_label'],
+      )!,
+      taxBasisPoints: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tax_basis_points'],
+      )!,
       subtotalMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}subtotal_minor'],
@@ -2543,6 +3166,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   final String shiftId;
   final String operatorId;
   final String? note;
+  final String currencyCode;
+  final String taxLabel;
+  final int taxBasisPoints;
   final int subtotalMinor;
   final DiscountMode discountMode;
   final int discountMinor;
@@ -2562,6 +3188,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     required this.shiftId,
     required this.operatorId,
     this.note,
+    required this.currencyCode,
+    required this.taxLabel,
+    required this.taxBasisPoints,
     required this.subtotalMinor,
     required this.discountMode,
     required this.discountMinor,
@@ -2586,6 +3215,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    map['currency_code'] = Variable<String>(currencyCode);
+    map['tax_label'] = Variable<String>(taxLabel);
+    map['tax_basis_points'] = Variable<int>(taxBasisPoints);
     map['subtotal_minor'] = Variable<int>(subtotalMinor);
     {
       map['discount_mode'] = Variable<String>(
@@ -2615,6 +3247,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       shiftId: Value(shiftId),
       operatorId: Value(operatorId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      currencyCode: Value(currencyCode),
+      taxLabel: Value(taxLabel),
+      taxBasisPoints: Value(taxBasisPoints),
       subtotalMinor: Value(subtotalMinor),
       discountMode: Value(discountMode),
       discountMinor: Value(discountMinor),
@@ -2639,6 +3274,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       shiftId: serializer.fromJson<String>(json['shiftId']),
       operatorId: serializer.fromJson<String>(json['operatorId']),
       note: serializer.fromJson<String?>(json['note']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
+      taxLabel: serializer.fromJson<String>(json['taxLabel']),
+      taxBasisPoints: serializer.fromJson<int>(json['taxBasisPoints']),
       subtotalMinor: serializer.fromJson<int>(json['subtotalMinor']),
       discountMode: serializer.fromJson<DiscountMode>(json['discountMode']),
       discountMinor: serializer.fromJson<int>(json['discountMinor']),
@@ -2663,6 +3301,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       'shiftId': serializer.toJson<String>(shiftId),
       'operatorId': serializer.toJson<String>(operatorId),
       'note': serializer.toJson<String?>(note),
+      'currencyCode': serializer.toJson<String>(currencyCode),
+      'taxLabel': serializer.toJson<String>(taxLabel),
+      'taxBasisPoints': serializer.toJson<int>(taxBasisPoints),
       'subtotalMinor': serializer.toJson<int>(subtotalMinor),
       'discountMode': serializer.toJson<DiscountMode>(discountMode),
       'discountMinor': serializer.toJson<int>(discountMinor),
@@ -2685,6 +3326,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     String? shiftId,
     String? operatorId,
     Value<String?> note = const Value.absent(),
+    String? currencyCode,
+    String? taxLabel,
+    int? taxBasisPoints,
     int? subtotalMinor,
     DiscountMode? discountMode,
     int? discountMinor,
@@ -2704,6 +3348,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     shiftId: shiftId ?? this.shiftId,
     operatorId: operatorId ?? this.operatorId,
     note: note.present ? note.value : this.note,
+    currencyCode: currencyCode ?? this.currencyCode,
+    taxLabel: taxLabel ?? this.taxLabel,
+    taxBasisPoints: taxBasisPoints ?? this.taxBasisPoints,
     subtotalMinor: subtotalMinor ?? this.subtotalMinor,
     discountMode: discountMode ?? this.discountMode,
     discountMinor: discountMinor ?? this.discountMinor,
@@ -2725,6 +3372,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       shiftId: data.shiftId.present ? data.shiftId.value : this.shiftId,
       operatorId: data.operatorId.present ? data.operatorId.value : this.operatorId,
       note: data.note.present ? data.note.value : this.note,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
+      taxLabel: data.taxLabel.present ? data.taxLabel.value : this.taxLabel,
+      taxBasisPoints: data.taxBasisPoints.present ? data.taxBasisPoints.value : this.taxBasisPoints,
       subtotalMinor: data.subtotalMinor.present ? data.subtotalMinor.value : this.subtotalMinor,
       discountMode: data.discountMode.present ? data.discountMode.value : this.discountMode,
       discountMinor: data.discountMinor.present ? data.discountMinor.value : this.discountMinor,
@@ -2759,6 +3409,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           ..write('shiftId: $shiftId, ')
           ..write('operatorId: $operatorId, ')
           ..write('note: $note, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('taxLabel: $taxLabel, ')
+          ..write('taxBasisPoints: $taxBasisPoints, ')
           ..write('subtotalMinor: $subtotalMinor, ')
           ..write('discountMode: $discountMode, ')
           ..write('discountMinor: $discountMinor, ')
@@ -2777,12 +3430,15 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     receiptNumber,
     shiftId,
     operatorId,
     note,
+    currencyCode,
+    taxLabel,
+    taxBasisPoints,
     subtotalMinor,
     discountMode,
     discountMinor,
@@ -2796,7 +3452,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     version,
     createdAtServerMs,
     updatedAtServerMs,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2806,6 +3462,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           other.shiftId == this.shiftId &&
           other.operatorId == this.operatorId &&
           other.note == this.note &&
+          other.currencyCode == this.currencyCode &&
+          other.taxLabel == this.taxLabel &&
+          other.taxBasisPoints == this.taxBasisPoints &&
           other.subtotalMinor == this.subtotalMinor &&
           other.discountMode == this.discountMode &&
           other.discountMinor == this.discountMinor &&
@@ -2827,6 +3486,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
   final Value<String> shiftId;
   final Value<String> operatorId;
   final Value<String?> note;
+  final Value<String> currencyCode;
+  final Value<String> taxLabel;
+  final Value<int> taxBasisPoints;
   final Value<int> subtotalMinor;
   final Value<DiscountMode> discountMode;
   final Value<int> discountMinor;
@@ -2847,6 +3509,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     this.shiftId = const Value.absent(),
     this.operatorId = const Value.absent(),
     this.note = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.taxLabel = const Value.absent(),
+    this.taxBasisPoints = const Value.absent(),
     this.subtotalMinor = const Value.absent(),
     this.discountMode = const Value.absent(),
     this.discountMinor = const Value.absent(),
@@ -2868,6 +3533,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     required String shiftId,
     required String operatorId,
     this.note = const Value.absent(),
+    required String currencyCode,
+    required String taxLabel,
+    required int taxBasisPoints,
     required int subtotalMinor,
     required DiscountMode discountMode,
     required int discountMinor,
@@ -2886,6 +3554,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
        receiptNumber = Value(receiptNumber),
        shiftId = Value(shiftId),
        operatorId = Value(operatorId),
+       currencyCode = Value(currencyCode),
+       taxLabel = Value(taxLabel),
+       taxBasisPoints = Value(taxBasisPoints),
        subtotalMinor = Value(subtotalMinor),
        discountMode = Value(discountMode),
        discountMinor = Value(discountMinor),
@@ -2904,6 +3575,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Expression<String>? shiftId,
     Expression<String>? operatorId,
     Expression<String>? note,
+    Expression<String>? currencyCode,
+    Expression<String>? taxLabel,
+    Expression<int>? taxBasisPoints,
     Expression<int>? subtotalMinor,
     Expression<String>? discountMode,
     Expression<int>? discountMinor,
@@ -2925,6 +3599,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       if (shiftId != null) 'shift_id': shiftId,
       if (operatorId != null) 'operator_id': operatorId,
       if (note != null) 'note': note,
+      if (currencyCode != null) 'currency_code': currencyCode,
+      if (taxLabel != null) 'tax_label': taxLabel,
+      if (taxBasisPoints != null) 'tax_basis_points': taxBasisPoints,
       if (subtotalMinor != null) 'subtotal_minor': subtotalMinor,
       if (discountMode != null) 'discount_mode': discountMode,
       if (discountMinor != null) 'discount_minor': discountMinor,
@@ -2948,6 +3625,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Value<String>? shiftId,
     Value<String>? operatorId,
     Value<String?>? note,
+    Value<String>? currencyCode,
+    Value<String>? taxLabel,
+    Value<int>? taxBasisPoints,
     Value<int>? subtotalMinor,
     Value<DiscountMode>? discountMode,
     Value<int>? discountMinor,
@@ -2969,6 +3649,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       shiftId: shiftId ?? this.shiftId,
       operatorId: operatorId ?? this.operatorId,
       note: note ?? this.note,
+      currencyCode: currencyCode ?? this.currencyCode,
+      taxLabel: taxLabel ?? this.taxLabel,
+      taxBasisPoints: taxBasisPoints ?? this.taxBasisPoints,
       subtotalMinor: subtotalMinor ?? this.subtotalMinor,
       discountMode: discountMode ?? this.discountMode,
       discountMinor: discountMinor ?? this.discountMinor,
@@ -3003,6 +3686,15 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    if (taxLabel.present) {
+      map['tax_label'] = Variable<String>(taxLabel.value);
+    }
+    if (taxBasisPoints.present) {
+      map['tax_basis_points'] = Variable<int>(taxBasisPoints.value);
     }
     if (subtotalMinor.present) {
       map['subtotal_minor'] = Variable<int>(subtotalMinor.value);
@@ -3059,6 +3751,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
           ..write('shiftId: $shiftId, ')
           ..write('operatorId: $operatorId, ')
           ..write('note: $note, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('taxLabel: $taxLabel, ')
+          ..write('taxBasisPoints: $taxBasisPoints, ')
           ..write('subtotalMinor: $subtotalMinor, ')
           ..write('discountMode: $discountMode, ')
           ..write('discountMinor: $discountMinor, ')
@@ -3135,6 +3830,18 @@ class $OrderLineItemsTable extends OrderLineItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
   static const VerificationMeta _unitPriceMinorMeta = const VerificationMeta('unitPriceMinor');
   @override
   late final GeneratedColumn<int> unitPriceMinor = GeneratedColumn<int>(
@@ -3178,6 +3885,7 @@ class $OrderLineItemsTable extends OrderLineItems
     catalogItemId,
     sku,
     name,
+    currencyCode,
     unitPriceMinor,
     quantity,
     lineTotalMinor,
@@ -3220,6 +3928,14 @@ class $OrderLineItemsTable extends OrderLineItems
       context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('unit_price_minor')) {
       context.handle(
@@ -3271,6 +3987,10 @@ class $OrderLineItemsTable extends OrderLineItems
       ),
       sku: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sku'])!,
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       unitPriceMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}unit_price_minor'],
@@ -3302,6 +4022,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
   final String? catalogItemId;
   final String sku;
   final String name;
+  final String currencyCode;
   final int unitPriceMinor;
   final int quantity;
   final int lineTotalMinor;
@@ -3312,6 +4033,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
     this.catalogItemId,
     required this.sku,
     required this.name,
+    required this.currencyCode,
     required this.unitPriceMinor,
     required this.quantity,
     required this.lineTotalMinor,
@@ -3327,6 +4049,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
     }
     map['sku'] = Variable<String>(sku);
     map['name'] = Variable<String>(name);
+    map['currency_code'] = Variable<String>(currencyCode);
     map['unit_price_minor'] = Variable<int>(unitPriceMinor);
     map['quantity'] = Variable<int>(quantity);
     map['line_total_minor'] = Variable<int>(lineTotalMinor);
@@ -3345,6 +4068,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
           : Value(catalogItemId),
       sku: Value(sku),
       name: Value(name),
+      currencyCode: Value(currencyCode),
       unitPriceMinor: Value(unitPriceMinor),
       quantity: Value(quantity),
       lineTotalMinor: Value(lineTotalMinor),
@@ -3360,6 +4084,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
       catalogItemId: serializer.fromJson<String?>(json['catalogItemId']),
       sku: serializer.fromJson<String>(json['sku']),
       name: serializer.fromJson<String>(json['name']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       unitPriceMinor: serializer.fromJson<int>(json['unitPriceMinor']),
       quantity: serializer.fromJson<int>(json['quantity']),
       lineTotalMinor: serializer.fromJson<int>(json['lineTotalMinor']),
@@ -3375,6 +4100,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
       'catalogItemId': serializer.toJson<String?>(catalogItemId),
       'sku': serializer.toJson<String>(sku),
       'name': serializer.toJson<String>(name),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'unitPriceMinor': serializer.toJson<int>(unitPriceMinor),
       'quantity': serializer.toJson<int>(quantity),
       'lineTotalMinor': serializer.toJson<int>(lineTotalMinor),
@@ -3388,6 +4114,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
     Value<String?> catalogItemId = const Value.absent(),
     String? sku,
     String? name,
+    String? currencyCode,
     int? unitPriceMinor,
     int? quantity,
     int? lineTotalMinor,
@@ -3398,6 +4125,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
     catalogItemId: catalogItemId.present ? catalogItemId.value : this.catalogItemId,
     sku: sku ?? this.sku,
     name: name ?? this.name,
+    currencyCode: currencyCode ?? this.currencyCode,
     unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
     quantity: quantity ?? this.quantity,
     lineTotalMinor: lineTotalMinor ?? this.lineTotalMinor,
@@ -3410,6 +4138,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
       catalogItemId: data.catalogItemId.present ? data.catalogItemId.value : this.catalogItemId,
       sku: data.sku.present ? data.sku.value : this.sku,
       name: data.name.present ? data.name.value : this.name,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       unitPriceMinor: data.unitPriceMinor.present ? data.unitPriceMinor.value : this.unitPriceMinor,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       lineTotalMinor: data.lineTotalMinor.present ? data.lineTotalMinor.value : this.lineTotalMinor,
@@ -3425,6 +4154,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
           ..write('catalogItemId: $catalogItemId, ')
           ..write('sku: $sku, ')
           ..write('name: $name, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('unitPriceMinor: $unitPriceMinor, ')
           ..write('quantity: $quantity, ')
           ..write('lineTotalMinor: $lineTotalMinor, ')
@@ -3440,6 +4170,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
     catalogItemId,
     sku,
     name,
+    currencyCode,
     unitPriceMinor,
     quantity,
     lineTotalMinor,
@@ -3454,6 +4185,7 @@ class OrderLineItemRow extends DataClass implements Insertable<OrderLineItemRow>
           other.catalogItemId == this.catalogItemId &&
           other.sku == this.sku &&
           other.name == this.name &&
+          other.currencyCode == this.currencyCode &&
           other.unitPriceMinor == this.unitPriceMinor &&
           other.quantity == this.quantity &&
           other.lineTotalMinor == this.lineTotalMinor &&
@@ -3466,6 +4198,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
   final Value<String?> catalogItemId;
   final Value<String> sku;
   final Value<String> name;
+  final Value<String> currencyCode;
   final Value<int> unitPriceMinor;
   final Value<int> quantity;
   final Value<int> lineTotalMinor;
@@ -3477,6 +4210,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
     this.catalogItemId = const Value.absent(),
     this.sku = const Value.absent(),
     this.name = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.unitPriceMinor = const Value.absent(),
     this.quantity = const Value.absent(),
     this.lineTotalMinor = const Value.absent(),
@@ -3489,6 +4223,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
     this.catalogItemId = const Value.absent(),
     required String sku,
     required String name,
+    required String currencyCode,
     required int unitPriceMinor,
     required int quantity,
     required int lineTotalMinor,
@@ -3498,6 +4233,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
        orderId = Value(orderId),
        sku = Value(sku),
        name = Value(name),
+       currencyCode = Value(currencyCode),
        unitPriceMinor = Value(unitPriceMinor),
        quantity = Value(quantity),
        lineTotalMinor = Value(lineTotalMinor);
@@ -3507,6 +4243,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
     Expression<String>? catalogItemId,
     Expression<String>? sku,
     Expression<String>? name,
+    Expression<String>? currencyCode,
     Expression<int>? unitPriceMinor,
     Expression<int>? quantity,
     Expression<int>? lineTotalMinor,
@@ -3519,6 +4256,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
       if (catalogItemId != null) 'catalog_item_id': catalogItemId,
       if (sku != null) 'sku': sku,
       if (name != null) 'name': name,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (unitPriceMinor != null) 'unit_price_minor': unitPriceMinor,
       if (quantity != null) 'quantity': quantity,
       if (lineTotalMinor != null) 'line_total_minor': lineTotalMinor,
@@ -3533,6 +4271,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
     Value<String?>? catalogItemId,
     Value<String>? sku,
     Value<String>? name,
+    Value<String>? currencyCode,
     Value<int>? unitPriceMinor,
     Value<int>? quantity,
     Value<int>? lineTotalMinor,
@@ -3545,6 +4284,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
       catalogItemId: catalogItemId ?? this.catalogItemId,
       sku: sku ?? this.sku,
       name: name ?? this.name,
+      currencyCode: currencyCode ?? this.currencyCode,
       unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
       quantity: quantity ?? this.quantity,
       lineTotalMinor: lineTotalMinor ?? this.lineTotalMinor,
@@ -3570,6 +4310,9 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (unitPriceMinor.present) {
       map['unit_price_minor'] = Variable<int>(unitPriceMinor.value);
@@ -3597,6 +4340,7 @@ class OrderLineItemsCompanion extends UpdateCompanion<OrderLineItemRow> {
           ..write('catalogItemId: $catalogItemId, ')
           ..write('sku: $sku, ')
           ..write('name: $name, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('unitPriceMinor: $unitPriceMinor, ')
           ..write('quantity: $quantity, ')
           ..write('lineTotalMinor: $lineTotalMinor, ')
@@ -3661,6 +4405,18 @@ class $PaymentLegsTable extends PaymentLegs with TableInfo<$PaymentLegsTable, Pa
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<TenderType>($PaymentLegsTable.$convertertenderType);
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
   static const VerificationMeta _amountMinorMeta = const VerificationMeta('amountMinor');
   @override
   late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
@@ -3822,6 +4578,7 @@ class $PaymentLegsTable extends PaymentLegs with TableInfo<$PaymentLegsTable, Pa
     legIndex,
     idempotencyKey,
     tenderType,
+    currencyCode,
     amountMinor,
     cashTenderedMinor,
     cashChangeMinor,
@@ -3876,6 +4633,14 @@ class $PaymentLegsTable extends PaymentLegs with TableInfo<$PaymentLegsTable, Pa
       );
     } else if (isInserting) {
       context.missing(_idempotencyKeyMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('amount_minor')) {
       context.handle(
@@ -4009,6 +4774,10 @@ class $PaymentLegsTable extends PaymentLegs with TableInfo<$PaymentLegsTable, Pa
           data['${effectivePrefix}tender_type'],
         )!,
       ),
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       amountMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}amount_minor'],
@@ -4093,6 +4862,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
   final int legIndex;
   final String idempotencyKey;
   final TenderType tenderType;
+  final String currencyCode;
   final int amountMinor;
   final int? cashTenderedMinor;
   final int? cashChangeMinor;
@@ -4115,6 +4885,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
     required this.legIndex,
     required this.idempotencyKey,
     required this.tenderType,
+    required this.currencyCode,
     required this.amountMinor,
     this.cashTenderedMinor,
     this.cashChangeMinor,
@@ -4144,6 +4915,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
         $PaymentLegsTable.$convertertenderType.toSql(tenderType),
       );
     }
+    map['currency_code'] = Variable<String>(currencyCode);
     map['amount_minor'] = Variable<int>(amountMinor);
     if (!nullToAbsent || cashTenderedMinor != null) {
       map['cash_tendered_minor'] = Variable<int>(cashTenderedMinor);
@@ -4190,6 +4962,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
       legIndex: Value(legIndex),
       idempotencyKey: Value(idempotencyKey),
       tenderType: Value(tenderType),
+      currencyCode: Value(currencyCode),
       amountMinor: Value(amountMinor),
       cashTenderedMinor: cashTenderedMinor == null && nullToAbsent
           ? const Value.absent()
@@ -4231,6 +5004,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
       legIndex: serializer.fromJson<int>(json['legIndex']),
       idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
       tenderType: serializer.fromJson<TenderType>(json['tenderType']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
       cashTenderedMinor: serializer.fromJson<int?>(json['cashTenderedMinor']),
       cashChangeMinor: serializer.fromJson<int?>(json['cashChangeMinor']),
@@ -4258,6 +5032,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
       'legIndex': serializer.toJson<int>(legIndex),
       'idempotencyKey': serializer.toJson<String>(idempotencyKey),
       'tenderType': serializer.toJson<TenderType>(tenderType),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'amountMinor': serializer.toJson<int>(amountMinor),
       'cashTenderedMinor': serializer.toJson<int?>(cashTenderedMinor),
       'cashChangeMinor': serializer.toJson<int?>(cashChangeMinor),
@@ -4283,6 +5058,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
     int? legIndex,
     String? idempotencyKey,
     TenderType? tenderType,
+    String? currencyCode,
     int? amountMinor,
     Value<int?> cashTenderedMinor = const Value.absent(),
     Value<int?> cashChangeMinor = const Value.absent(),
@@ -4305,6 +5081,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
     legIndex: legIndex ?? this.legIndex,
     idempotencyKey: idempotencyKey ?? this.idempotencyKey,
     tenderType: tenderType ?? this.tenderType,
+    currencyCode: currencyCode ?? this.currencyCode,
     amountMinor: amountMinor ?? this.amountMinor,
     cashTenderedMinor: cashTenderedMinor.present ? cashTenderedMinor.value : this.cashTenderedMinor,
     cashChangeMinor: cashChangeMinor.present ? cashChangeMinor.value : this.cashChangeMinor,
@@ -4331,6 +5108,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
       legIndex: data.legIndex.present ? data.legIndex.value : this.legIndex,
       idempotencyKey: data.idempotencyKey.present ? data.idempotencyKey.value : this.idempotencyKey,
       tenderType: data.tenderType.present ? data.tenderType.value : this.tenderType,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       amountMinor: data.amountMinor.present ? data.amountMinor.value : this.amountMinor,
       cashTenderedMinor: data.cashTenderedMinor.present
           ? data.cashTenderedMinor.value
@@ -4370,6 +5148,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
           ..write('legIndex: $legIndex, ')
           ..write('idempotencyKey: $idempotencyKey, ')
           ..write('tenderType: $tenderType, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('cashTenderedMinor: $cashTenderedMinor, ')
           ..write('cashChangeMinor: $cashChangeMinor, ')
@@ -4397,6 +5176,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
     legIndex,
     idempotencyKey,
     tenderType,
+    currencyCode,
     amountMinor,
     cashTenderedMinor,
     cashChangeMinor,
@@ -4423,6 +5203,7 @@ class PaymentLegRow extends DataClass implements Insertable<PaymentLegRow> {
           other.legIndex == this.legIndex &&
           other.idempotencyKey == this.idempotencyKey &&
           other.tenderType == this.tenderType &&
+          other.currencyCode == this.currencyCode &&
           other.amountMinor == this.amountMinor &&
           other.cashTenderedMinor == this.cashTenderedMinor &&
           other.cashChangeMinor == this.cashChangeMinor &&
@@ -4447,6 +5228,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
   final Value<int> legIndex;
   final Value<String> idempotencyKey;
   final Value<TenderType> tenderType;
+  final Value<String> currencyCode;
   final Value<int> amountMinor;
   final Value<int?> cashTenderedMinor;
   final Value<int?> cashChangeMinor;
@@ -4470,6 +5252,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
     this.legIndex = const Value.absent(),
     this.idempotencyKey = const Value.absent(),
     this.tenderType = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.amountMinor = const Value.absent(),
     this.cashTenderedMinor = const Value.absent(),
     this.cashChangeMinor = const Value.absent(),
@@ -4494,6 +5277,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
     required int legIndex,
     required String idempotencyKey,
     required TenderType tenderType,
+    required String currencyCode,
     required int amountMinor,
     this.cashTenderedMinor = const Value.absent(),
     this.cashChangeMinor = const Value.absent(),
@@ -4516,6 +5300,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
        legIndex = Value(legIndex),
        idempotencyKey = Value(idempotencyKey),
        tenderType = Value(tenderType),
+       currencyCode = Value(currencyCode),
        amountMinor = Value(amountMinor),
        fsmState = Value(fsmState),
        fsmRank = Value(fsmRank),
@@ -4527,6 +5312,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
     Expression<int>? legIndex,
     Expression<String>? idempotencyKey,
     Expression<String>? tenderType,
+    Expression<String>? currencyCode,
     Expression<int>? amountMinor,
     Expression<int>? cashTenderedMinor,
     Expression<int>? cashChangeMinor,
@@ -4551,6 +5337,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
       if (legIndex != null) 'leg_index': legIndex,
       if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
       if (tenderType != null) 'tender_type': tenderType,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (amountMinor != null) 'amount_minor': amountMinor,
       if (cashTenderedMinor != null) 'cash_tendered_minor': cashTenderedMinor,
       if (cashChangeMinor != null) 'cash_change_minor': cashChangeMinor,
@@ -4577,6 +5364,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
     Value<int>? legIndex,
     Value<String>? idempotencyKey,
     Value<TenderType>? tenderType,
+    Value<String>? currencyCode,
     Value<int>? amountMinor,
     Value<int?>? cashTenderedMinor,
     Value<int?>? cashChangeMinor,
@@ -4601,6 +5389,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
       legIndex: legIndex ?? this.legIndex,
       idempotencyKey: idempotencyKey ?? this.idempotencyKey,
       tenderType: tenderType ?? this.tenderType,
+      currencyCode: currencyCode ?? this.currencyCode,
       amountMinor: amountMinor ?? this.amountMinor,
       cashTenderedMinor: cashTenderedMinor ?? this.cashTenderedMinor,
       cashChangeMinor: cashChangeMinor ?? this.cashChangeMinor,
@@ -4640,6 +5429,9 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
       map['tender_type'] = Variable<String>(
         $PaymentLegsTable.$convertertenderType.toSql(tenderType.value),
       );
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (amountMinor.present) {
       map['amount_minor'] = Variable<int>(amountMinor.value);
@@ -4705,6 +5497,7 @@ class PaymentLegsCompanion extends UpdateCompanion<PaymentLegRow> {
           ..write('legIndex: $legIndex, ')
           ..write('idempotencyKey: $idempotencyKey, ')
           ..write('tenderType: $tenderType, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('cashTenderedMinor: $cashTenderedMinor, ')
           ..write('cashChangeMinor: $cashChangeMinor, ')
@@ -4784,6 +5577,18 @@ class $LedgerEntriesTable extends LedgerEntries
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<AccountCode>($LedgerEntriesTable.$converteraccountCode);
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
   static const VerificationMeta _debitMinorMeta = const VerificationMeta('debitMinor');
   @override
   late final GeneratedColumn<int> debitMinor = GeneratedColumn<int>(
@@ -4838,6 +5643,7 @@ class $LedgerEntriesTable extends LedgerEntries
     orderId,
     paymentLegId,
     accountCode,
+    currencyCode,
     debitMinor,
     creditMinor,
     entryType,
@@ -4881,6 +5687,14 @@ class $LedgerEntriesTable extends LedgerEntries
       );
     } else if (isInserting) {
       context.missing(_paymentLegIdMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('debit_minor')) {
       context.handle(
@@ -4945,6 +5759,10 @@ class $LedgerEntriesTable extends LedgerEntries
           data['${effectivePrefix}account_code'],
         )!,
       ),
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       debitMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}debit_minor'],
@@ -4985,6 +5803,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
   final String orderId;
   final String paymentLegId;
   final AccountCode accountCode;
+  final String currencyCode;
   final int debitMinor;
   final int creditMinor;
   final LedgerEntryType entryType;
@@ -4996,6 +5815,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     required this.orderId,
     required this.paymentLegId,
     required this.accountCode,
+    required this.currencyCode,
     required this.debitMinor,
     required this.creditMinor,
     required this.entryType,
@@ -5014,6 +5834,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
         $LedgerEntriesTable.$converteraccountCode.toSql(accountCode),
       );
     }
+    map['currency_code'] = Variable<String>(currencyCode);
     map['debit_minor'] = Variable<int>(debitMinor);
     map['credit_minor'] = Variable<int>(creditMinor);
     {
@@ -5033,6 +5854,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
       orderId: Value(orderId),
       paymentLegId: Value(paymentLegId),
       accountCode: Value(accountCode),
+      currencyCode: Value(currencyCode),
       debitMinor: Value(debitMinor),
       creditMinor: Value(creditMinor),
       entryType: Value(entryType),
@@ -5049,6 +5871,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
       orderId: serializer.fromJson<String>(json['orderId']),
       paymentLegId: serializer.fromJson<String>(json['paymentLegId']),
       accountCode: serializer.fromJson<AccountCode>(json['accountCode']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       debitMinor: serializer.fromJson<int>(json['debitMinor']),
       creditMinor: serializer.fromJson<int>(json['creditMinor']),
       entryType: serializer.fromJson<LedgerEntryType>(json['entryType']),
@@ -5065,6 +5888,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
       'orderId': serializer.toJson<String>(orderId),
       'paymentLegId': serializer.toJson<String>(paymentLegId),
       'accountCode': serializer.toJson<AccountCode>(accountCode),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'debitMinor': serializer.toJson<int>(debitMinor),
       'creditMinor': serializer.toJson<int>(creditMinor),
       'entryType': serializer.toJson<LedgerEntryType>(entryType),
@@ -5079,6 +5903,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     String? orderId,
     String? paymentLegId,
     AccountCode? accountCode,
+    String? currencyCode,
     int? debitMinor,
     int? creditMinor,
     LedgerEntryType? entryType,
@@ -5090,6 +5915,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     orderId: orderId ?? this.orderId,
     paymentLegId: paymentLegId ?? this.paymentLegId,
     accountCode: accountCode ?? this.accountCode,
+    currencyCode: currencyCode ?? this.currencyCode,
     debitMinor: debitMinor ?? this.debitMinor,
     creditMinor: creditMinor ?? this.creditMinor,
     entryType: entryType ?? this.entryType,
@@ -5103,6 +5929,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
       orderId: data.orderId.present ? data.orderId.value : this.orderId,
       paymentLegId: data.paymentLegId.present ? data.paymentLegId.value : this.paymentLegId,
       accountCode: data.accountCode.present ? data.accountCode.value : this.accountCode,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       debitMinor: data.debitMinor.present ? data.debitMinor.value : this.debitMinor,
       creditMinor: data.creditMinor.present ? data.creditMinor.value : this.creditMinor,
       entryType: data.entryType.present ? data.entryType.value : this.entryType,
@@ -5121,6 +5948,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
           ..write('orderId: $orderId, ')
           ..write('paymentLegId: $paymentLegId, ')
           ..write('accountCode: $accountCode, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('debitMinor: $debitMinor, ')
           ..write('creditMinor: $creditMinor, ')
           ..write('entryType: $entryType, ')
@@ -5137,6 +5965,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     orderId,
     paymentLegId,
     accountCode,
+    currencyCode,
     debitMinor,
     creditMinor,
     entryType,
@@ -5152,6 +5981,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
           other.orderId == this.orderId &&
           other.paymentLegId == this.paymentLegId &&
           other.accountCode == this.accountCode &&
+          other.currencyCode == this.currencyCode &&
           other.debitMinor == this.debitMinor &&
           other.creditMinor == this.creditMinor &&
           other.entryType == this.entryType &&
@@ -5165,6 +5995,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
   final Value<String> orderId;
   final Value<String> paymentLegId;
   final Value<AccountCode> accountCode;
+  final Value<String> currencyCode;
   final Value<int> debitMinor;
   final Value<int> creditMinor;
   final Value<LedgerEntryType> entryType;
@@ -5177,6 +6008,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
     this.orderId = const Value.absent(),
     this.paymentLegId = const Value.absent(),
     this.accountCode = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.debitMinor = const Value.absent(),
     this.creditMinor = const Value.absent(),
     this.entryType = const Value.absent(),
@@ -5190,6 +6022,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
     required String orderId,
     required String paymentLegId,
     required AccountCode accountCode,
+    required String currencyCode,
     required int debitMinor,
     required int creditMinor,
     required LedgerEntryType entryType,
@@ -5201,6 +6034,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
        orderId = Value(orderId),
        paymentLegId = Value(paymentLegId),
        accountCode = Value(accountCode),
+       currencyCode = Value(currencyCode),
        debitMinor = Value(debitMinor),
        creditMinor = Value(creditMinor),
        entryType = Value(entryType),
@@ -5212,6 +6046,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
     Expression<String>? orderId,
     Expression<String>? paymentLegId,
     Expression<String>? accountCode,
+    Expression<String>? currencyCode,
     Expression<int>? debitMinor,
     Expression<int>? creditMinor,
     Expression<String>? entryType,
@@ -5225,6 +6060,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
       if (orderId != null) 'order_id': orderId,
       if (paymentLegId != null) 'payment_leg_id': paymentLegId,
       if (accountCode != null) 'account_code': accountCode,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (debitMinor != null) 'debit_minor': debitMinor,
       if (creditMinor != null) 'credit_minor': creditMinor,
       if (entryType != null) 'entry_type': entryType,
@@ -5240,6 +6076,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
     Value<String>? orderId,
     Value<String>? paymentLegId,
     Value<AccountCode>? accountCode,
+    Value<String>? currencyCode,
     Value<int>? debitMinor,
     Value<int>? creditMinor,
     Value<LedgerEntryType>? entryType,
@@ -5253,6 +6090,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
       orderId: orderId ?? this.orderId,
       paymentLegId: paymentLegId ?? this.paymentLegId,
       accountCode: accountCode ?? this.accountCode,
+      currencyCode: currencyCode ?? this.currencyCode,
       debitMinor: debitMinor ?? this.debitMinor,
       creditMinor: creditMinor ?? this.creditMinor,
       entryType: entryType ?? this.entryType,
@@ -5281,6 +6119,9 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
       map['account_code'] = Variable<String>(
         $LedgerEntriesTable.$converteraccountCode.toSql(accountCode.value),
       );
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (debitMinor.present) {
       map['debit_minor'] = Variable<int>(debitMinor.value);
@@ -5313,6 +6154,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
           ..write('orderId: $orderId, ')
           ..write('paymentLegId: $paymentLegId, ')
           ..write('accountCode: $accountCode, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('debitMinor: $debitMinor, ')
           ..write('creditMinor: $creditMinor, ')
           ..write('entryType: $entryType, ')
@@ -5373,6 +6215,18 @@ class $RefundRecordsTable extends RefundRecords
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL UNIQUE',
   );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
   static const VerificationMeta _amountMinorMeta = const VerificationMeta('amountMinor');
   @override
   late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
@@ -5431,6 +6285,7 @@ class $RefundRecordsTable extends RefundRecords
     orderId,
     paymentLegId,
     idempotencyKey,
+    currencyCode,
     amountMinor,
     reasonCode,
     authorizedBySupervisorId,
@@ -5474,6 +6329,14 @@ class $RefundRecordsTable extends RefundRecords
       );
     } else if (isInserting) {
       context.missing(_idempotencyKeyMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('amount_minor')) {
       context.handle(
@@ -5535,6 +6398,10 @@ class $RefundRecordsTable extends RefundRecords
         DriftSqlType.string,
         data['${effectivePrefix}idempotency_key'],
       )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       amountMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}amount_minor'],
@@ -5573,6 +6440,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
   final String orderId;
   final String paymentLegId;
   final String idempotencyKey;
+  final String currencyCode;
   final int amountMinor;
   final StructuredReasonCode reasonCode;
   final String authorizedBySupervisorId;
@@ -5583,6 +6451,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     required this.orderId,
     required this.paymentLegId,
     required this.idempotencyKey,
+    required this.currencyCode,
     required this.amountMinor,
     required this.reasonCode,
     required this.authorizedBySupervisorId,
@@ -5596,6 +6465,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     map['order_id'] = Variable<String>(orderId);
     map['payment_leg_id'] = Variable<String>(paymentLegId);
     map['idempotency_key'] = Variable<String>(idempotencyKey);
+    map['currency_code'] = Variable<String>(currencyCode);
     map['amount_minor'] = Variable<int>(amountMinor);
     {
       map['reason_code'] = Variable<String>(
@@ -5614,6 +6484,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
       orderId: Value(orderId),
       paymentLegId: Value(paymentLegId),
       idempotencyKey: Value(idempotencyKey),
+      currencyCode: Value(currencyCode),
       amountMinor: Value(amountMinor),
       reasonCode: Value(reasonCode),
       authorizedBySupervisorId: Value(authorizedBySupervisorId),
@@ -5629,6 +6500,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
       orderId: serializer.fromJson<String>(json['orderId']),
       paymentLegId: serializer.fromJson<String>(json['paymentLegId']),
       idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
       reasonCode: serializer.fromJson<StructuredReasonCode>(json['reasonCode']),
       authorizedBySupervisorId: serializer.fromJson<String>(json['authorizedBySupervisorId']),
@@ -5644,6 +6516,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
       'orderId': serializer.toJson<String>(orderId),
       'paymentLegId': serializer.toJson<String>(paymentLegId),
       'idempotencyKey': serializer.toJson<String>(idempotencyKey),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'amountMinor': serializer.toJson<int>(amountMinor),
       'reasonCode': serializer.toJson<StructuredReasonCode>(reasonCode),
       'authorizedBySupervisorId': serializer.toJson<String>(authorizedBySupervisorId),
@@ -5657,6 +6530,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     String? orderId,
     String? paymentLegId,
     String? idempotencyKey,
+    String? currencyCode,
     int? amountMinor,
     StructuredReasonCode? reasonCode,
     String? authorizedBySupervisorId,
@@ -5667,6 +6541,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     orderId: orderId ?? this.orderId,
     paymentLegId: paymentLegId ?? this.paymentLegId,
     idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+    currencyCode: currencyCode ?? this.currencyCode,
     amountMinor: amountMinor ?? this.amountMinor,
     reasonCode: reasonCode ?? this.reasonCode,
     authorizedBySupervisorId: authorizedBySupervisorId ?? this.authorizedBySupervisorId,
@@ -5679,6 +6554,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
       orderId: data.orderId.present ? data.orderId.value : this.orderId,
       paymentLegId: data.paymentLegId.present ? data.paymentLegId.value : this.paymentLegId,
       idempotencyKey: data.idempotencyKey.present ? data.idempotencyKey.value : this.idempotencyKey,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       amountMinor: data.amountMinor.present ? data.amountMinor.value : this.amountMinor,
       reasonCode: data.reasonCode.present ? data.reasonCode.value : this.reasonCode,
       authorizedBySupervisorId: data.authorizedBySupervisorId.present
@@ -5700,6 +6576,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
           ..write('orderId: $orderId, ')
           ..write('paymentLegId: $paymentLegId, ')
           ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('reasonCode: $reasonCode, ')
           ..write('authorizedBySupervisorId: $authorizedBySupervisorId, ')
@@ -5715,6 +6592,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     orderId,
     paymentLegId,
     idempotencyKey,
+    currencyCode,
     amountMinor,
     reasonCode,
     authorizedBySupervisorId,
@@ -5729,6 +6607,7 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
           other.orderId == this.orderId &&
           other.paymentLegId == this.paymentLegId &&
           other.idempotencyKey == this.idempotencyKey &&
+          other.currencyCode == this.currencyCode &&
           other.amountMinor == this.amountMinor &&
           other.reasonCode == this.reasonCode &&
           other.authorizedBySupervisorId == this.authorizedBySupervisorId &&
@@ -5741,6 +6620,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
   final Value<String> orderId;
   final Value<String> paymentLegId;
   final Value<String> idempotencyKey;
+  final Value<String> currencyCode;
   final Value<int> amountMinor;
   final Value<StructuredReasonCode> reasonCode;
   final Value<String> authorizedBySupervisorId;
@@ -5752,6 +6632,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
     this.orderId = const Value.absent(),
     this.paymentLegId = const Value.absent(),
     this.idempotencyKey = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.amountMinor = const Value.absent(),
     this.reasonCode = const Value.absent(),
     this.authorizedBySupervisorId = const Value.absent(),
@@ -5764,6 +6645,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
     required String orderId,
     required String paymentLegId,
     required String idempotencyKey,
+    required String currencyCode,
     required int amountMinor,
     required StructuredReasonCode reasonCode,
     required String authorizedBySupervisorId,
@@ -5774,6 +6656,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
        orderId = Value(orderId),
        paymentLegId = Value(paymentLegId),
        idempotencyKey = Value(idempotencyKey),
+       currencyCode = Value(currencyCode),
        amountMinor = Value(amountMinor),
        reasonCode = Value(reasonCode),
        authorizedBySupervisorId = Value(authorizedBySupervisorId),
@@ -5784,6 +6667,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
     Expression<String>? orderId,
     Expression<String>? paymentLegId,
     Expression<String>? idempotencyKey,
+    Expression<String>? currencyCode,
     Expression<int>? amountMinor,
     Expression<String>? reasonCode,
     Expression<String>? authorizedBySupervisorId,
@@ -5796,6 +6680,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
       if (orderId != null) 'order_id': orderId,
       if (paymentLegId != null) 'payment_leg_id': paymentLegId,
       if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (amountMinor != null) 'amount_minor': amountMinor,
       if (reasonCode != null) 'reason_code': reasonCode,
       if (authorizedBySupervisorId != null) 'authorized_by_supervisor_id': authorizedBySupervisorId,
@@ -5810,6 +6695,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
     Value<String>? orderId,
     Value<String>? paymentLegId,
     Value<String>? idempotencyKey,
+    Value<String>? currencyCode,
     Value<int>? amountMinor,
     Value<StructuredReasonCode>? reasonCode,
     Value<String>? authorizedBySupervisorId,
@@ -5822,6 +6708,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
       orderId: orderId ?? this.orderId,
       paymentLegId: paymentLegId ?? this.paymentLegId,
       idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+      currencyCode: currencyCode ?? this.currencyCode,
       amountMinor: amountMinor ?? this.amountMinor,
       reasonCode: reasonCode ?? this.reasonCode,
       authorizedBySupervisorId: authorizedBySupervisorId ?? this.authorizedBySupervisorId,
@@ -5845,6 +6732,9 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
     }
     if (idempotencyKey.present) {
       map['idempotency_key'] = Variable<String>(idempotencyKey.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (amountMinor.present) {
       map['amount_minor'] = Variable<int>(amountMinor.value);
@@ -5876,6 +6766,7 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
           ..write('orderId: $orderId, ')
           ..write('paymentLegId: $paymentLegId, ')
           ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('reasonCode: $reasonCode, ')
           ..write('authorizedBySupervisorId: $authorizedBySupervisorId, ')
@@ -6486,6 +7377,18 @@ class $ExceptionEventsTable extends ExceptionEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
+  );
   static const VerificationMeta _amountMinorMeta = const VerificationMeta('amountMinor');
   @override
   late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
@@ -6562,6 +7465,7 @@ class $ExceptionEventsTable extends ExceptionEvents
     orderId,
     paymentLegId,
     gatewayRef,
+    currencyCode,
     amountMinor,
     latencyDeltaMs,
     status,
@@ -6603,6 +7507,14 @@ class $ExceptionEventsTable extends ExceptionEvents
       );
     } else if (isInserting) {
       context.missing(_gatewayRefMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('amount_minor')) {
       context.handle(
@@ -6672,6 +7584,10 @@ class $ExceptionEventsTable extends ExceptionEvents
         DriftSqlType.string,
         data['${effectivePrefix}gateway_ref'],
       )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       amountMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}amount_minor'],
@@ -6722,6 +7638,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
   final String? orderId;
   final String? paymentLegId;
   final String gatewayRef;
+  final String currencyCode;
   final int amountMinor;
   final int? latencyDeltaMs;
   final ExceptionStatus status;
@@ -6735,6 +7652,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
     this.orderId,
     this.paymentLegId,
     required this.gatewayRef,
+    required this.currencyCode,
     required this.amountMinor,
     this.latencyDeltaMs,
     required this.status,
@@ -6757,6 +7675,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
       map['payment_leg_id'] = Variable<String>(paymentLegId);
     }
     map['gateway_ref'] = Variable<String>(gatewayRef);
+    map['currency_code'] = Variable<String>(currencyCode);
     map['amount_minor'] = Variable<int>(amountMinor);
     if (!nullToAbsent || latencyDeltaMs != null) {
       map['latency_delta_ms'] = Variable<int>(latencyDeltaMs);
@@ -6788,6 +7707,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
           ? const Value.absent()
           : Value(paymentLegId),
       gatewayRef: Value(gatewayRef),
+      currencyCode: Value(currencyCode),
       amountMinor: Value(amountMinor),
       latencyDeltaMs: latencyDeltaMs == null && nullToAbsent
           ? const Value.absent()
@@ -6812,6 +7732,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
       orderId: serializer.fromJson<String?>(json['orderId']),
       paymentLegId: serializer.fromJson<String?>(json['paymentLegId']),
       gatewayRef: serializer.fromJson<String>(json['gatewayRef']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
       latencyDeltaMs: serializer.fromJson<int?>(json['latencyDeltaMs']),
       status: serializer.fromJson<ExceptionStatus>(json['status']),
@@ -6830,6 +7751,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
       'orderId': serializer.toJson<String?>(orderId),
       'paymentLegId': serializer.toJson<String?>(paymentLegId),
       'gatewayRef': serializer.toJson<String>(gatewayRef),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'amountMinor': serializer.toJson<int>(amountMinor),
       'latencyDeltaMs': serializer.toJson<int?>(latencyDeltaMs),
       'status': serializer.toJson<ExceptionStatus>(status),
@@ -6846,6 +7768,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
     Value<String?> orderId = const Value.absent(),
     Value<String?> paymentLegId = const Value.absent(),
     String? gatewayRef,
+    String? currencyCode,
     int? amountMinor,
     Value<int?> latencyDeltaMs = const Value.absent(),
     ExceptionStatus? status,
@@ -6859,6 +7782,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
     orderId: orderId.present ? orderId.value : this.orderId,
     paymentLegId: paymentLegId.present ? paymentLegId.value : this.paymentLegId,
     gatewayRef: gatewayRef ?? this.gatewayRef,
+    currencyCode: currencyCode ?? this.currencyCode,
     amountMinor: amountMinor ?? this.amountMinor,
     latencyDeltaMs: latencyDeltaMs.present ? latencyDeltaMs.value : this.latencyDeltaMs,
     status: status ?? this.status,
@@ -6878,6 +7802,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
       orderId: data.orderId.present ? data.orderId.value : this.orderId,
       paymentLegId: data.paymentLegId.present ? data.paymentLegId.value : this.paymentLegId,
       gatewayRef: data.gatewayRef.present ? data.gatewayRef.value : this.gatewayRef,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       amountMinor: data.amountMinor.present ? data.amountMinor.value : this.amountMinor,
       latencyDeltaMs: data.latencyDeltaMs.present ? data.latencyDeltaMs.value : this.latencyDeltaMs,
       status: data.status.present ? data.status.value : this.status,
@@ -6902,6 +7827,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
           ..write('orderId: $orderId, ')
           ..write('paymentLegId: $paymentLegId, ')
           ..write('gatewayRef: $gatewayRef, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('latencyDeltaMs: $latencyDeltaMs, ')
           ..write('status: $status, ')
@@ -6920,6 +7846,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
     orderId,
     paymentLegId,
     gatewayRef,
+    currencyCode,
     amountMinor,
     latencyDeltaMs,
     status,
@@ -6937,6 +7864,7 @@ class ExceptionEventRow extends DataClass implements Insertable<ExceptionEventRo
           other.orderId == this.orderId &&
           other.paymentLegId == this.paymentLegId &&
           other.gatewayRef == this.gatewayRef &&
+          other.currencyCode == this.currencyCode &&
           other.amountMinor == this.amountMinor &&
           other.latencyDeltaMs == this.latencyDeltaMs &&
           other.status == this.status &&
@@ -6952,6 +7880,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
   final Value<String?> orderId;
   final Value<String?> paymentLegId;
   final Value<String> gatewayRef;
+  final Value<String> currencyCode;
   final Value<int> amountMinor;
   final Value<int?> latencyDeltaMs;
   final Value<ExceptionStatus> status;
@@ -6966,6 +7895,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
     this.orderId = const Value.absent(),
     this.paymentLegId = const Value.absent(),
     this.gatewayRef = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.amountMinor = const Value.absent(),
     this.latencyDeltaMs = const Value.absent(),
     this.status = const Value.absent(),
@@ -6981,6 +7911,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
     this.orderId = const Value.absent(),
     this.paymentLegId = const Value.absent(),
     required String gatewayRef,
+    required String currencyCode,
     required int amountMinor,
     this.latencyDeltaMs = const Value.absent(),
     required ExceptionStatus status,
@@ -6992,6 +7923,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
   }) : id = Value(id),
        type = Value(type),
        gatewayRef = Value(gatewayRef),
+       currencyCode = Value(currencyCode),
        amountMinor = Value(amountMinor),
        status = Value(status),
        createdAtServerMs = Value(createdAtServerMs);
@@ -7001,6 +7933,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
     Expression<String>? orderId,
     Expression<String>? paymentLegId,
     Expression<String>? gatewayRef,
+    Expression<String>? currencyCode,
     Expression<int>? amountMinor,
     Expression<int>? latencyDeltaMs,
     Expression<String>? status,
@@ -7016,6 +7949,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
       if (orderId != null) 'order_id': orderId,
       if (paymentLegId != null) 'payment_leg_id': paymentLegId,
       if (gatewayRef != null) 'gateway_ref': gatewayRef,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (amountMinor != null) 'amount_minor': amountMinor,
       if (latencyDeltaMs != null) 'latency_delta_ms': latencyDeltaMs,
       if (status != null) 'status': status,
@@ -7033,6 +7967,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
     Value<String?>? orderId,
     Value<String?>? paymentLegId,
     Value<String>? gatewayRef,
+    Value<String>? currencyCode,
     Value<int>? amountMinor,
     Value<int?>? latencyDeltaMs,
     Value<ExceptionStatus>? status,
@@ -7048,6 +7983,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
       orderId: orderId ?? this.orderId,
       paymentLegId: paymentLegId ?? this.paymentLegId,
       gatewayRef: gatewayRef ?? this.gatewayRef,
+      currencyCode: currencyCode ?? this.currencyCode,
       amountMinor: amountMinor ?? this.amountMinor,
       latencyDeltaMs: latencyDeltaMs ?? this.latencyDeltaMs,
       status: status ?? this.status,
@@ -7076,6 +8012,9 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
     }
     if (gatewayRef.present) {
       map['gateway_ref'] = Variable<String>(gatewayRef.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (amountMinor.present) {
       map['amount_minor'] = Variable<int>(amountMinor.value);
@@ -7114,6 +8053,7 @@ class ExceptionEventsCompanion extends UpdateCompanion<ExceptionEventRow> {
           ..write('orderId: $orderId, ')
           ..write('paymentLegId: $paymentLegId, ')
           ..write('gatewayRef: $gatewayRef, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('amountMinor: $amountMinor, ')
           ..write('latencyDeltaMs: $latencyDeltaMs, ')
           ..write('status: $status, ')
@@ -7162,6 +8102,18 @@ class $EodReconciliationsTable extends EodReconciliations
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES currencies (code) ON DELETE RESTRICT',
+    ),
   );
   static const VerificationMeta _cardWalTotalMinorMeta = const VerificationMeta(
     'cardWalTotalMinor',
@@ -7316,6 +8268,7 @@ class $EodReconciliationsTable extends EodReconciliations
     id,
     shiftId,
     batchNumber,
+    currencyCode,
     cardWalTotalMinor,
     cardEdcTotalMinor,
     cardAcquirerTotalMinor,
@@ -7360,6 +8313,14 @@ class $EodReconciliationsTable extends EodReconciliations
       );
     } else if (isInserting) {
       context.missing(_batchNumberMeta);
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(data['currency_code']!, _currencyCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyCodeMeta);
     }
     if (data.containsKey('card_wal_total_minor')) {
       context.handle(
@@ -7511,6 +8472,10 @@ class $EodReconciliationsTable extends EodReconciliations
         DriftSqlType.int,
         data['${effectivePrefix}batch_number'],
       )!,
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      )!,
       cardWalTotalMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}card_wal_total_minor'],
@@ -7587,6 +8552,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
   final String id;
   final String shiftId;
   final int batchNumber;
+  final String currencyCode;
   final int cardWalTotalMinor;
   final int cardEdcTotalMinor;
   final int cardAcquirerTotalMinor;
@@ -7605,6 +8571,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
     required this.id,
     required this.shiftId,
     required this.batchNumber,
+    required this.currencyCode,
     required this.cardWalTotalMinor,
     required this.cardEdcTotalMinor,
     required this.cardAcquirerTotalMinor,
@@ -7626,6 +8593,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
     map['id'] = Variable<String>(id);
     map['shift_id'] = Variable<String>(shiftId);
     map['batch_number'] = Variable<int>(batchNumber);
+    map['currency_code'] = Variable<String>(currencyCode);
     map['card_wal_total_minor'] = Variable<int>(cardWalTotalMinor);
     map['card_edc_total_minor'] = Variable<int>(cardEdcTotalMinor);
     map['card_acquirer_total_minor'] = Variable<int>(cardAcquirerTotalMinor);
@@ -7654,6 +8622,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
       id: Value(id),
       shiftId: Value(shiftId),
       batchNumber: Value(batchNumber),
+      currencyCode: Value(currencyCode),
       cardWalTotalMinor: Value(cardWalTotalMinor),
       cardEdcTotalMinor: Value(cardEdcTotalMinor),
       cardAcquirerTotalMinor: Value(cardAcquirerTotalMinor),
@@ -7681,6 +8650,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
       id: serializer.fromJson<String>(json['id']),
       shiftId: serializer.fromJson<String>(json['shiftId']),
       batchNumber: serializer.fromJson<int>(json['batchNumber']),
+      currencyCode: serializer.fromJson<String>(json['currencyCode']),
       cardWalTotalMinor: serializer.fromJson<int>(json['cardWalTotalMinor']),
       cardEdcTotalMinor: serializer.fromJson<int>(json['cardEdcTotalMinor']),
       cardAcquirerTotalMinor: serializer.fromJson<int>(json['cardAcquirerTotalMinor']),
@@ -7704,6 +8674,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
       'id': serializer.toJson<String>(id),
       'shiftId': serializer.toJson<String>(shiftId),
       'batchNumber': serializer.toJson<int>(batchNumber),
+      'currencyCode': serializer.toJson<String>(currencyCode),
       'cardWalTotalMinor': serializer.toJson<int>(cardWalTotalMinor),
       'cardEdcTotalMinor': serializer.toJson<int>(cardEdcTotalMinor),
       'cardAcquirerTotalMinor': serializer.toJson<int>(cardAcquirerTotalMinor),
@@ -7725,6 +8696,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
     String? id,
     String? shiftId,
     int? batchNumber,
+    String? currencyCode,
     int? cardWalTotalMinor,
     int? cardEdcTotalMinor,
     int? cardAcquirerTotalMinor,
@@ -7743,6 +8715,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
     id: id ?? this.id,
     shiftId: shiftId ?? this.shiftId,
     batchNumber: batchNumber ?? this.batchNumber,
+    currencyCode: currencyCode ?? this.currencyCode,
     cardWalTotalMinor: cardWalTotalMinor ?? this.cardWalTotalMinor,
     cardEdcTotalMinor: cardEdcTotalMinor ?? this.cardEdcTotalMinor,
     cardAcquirerTotalMinor: cardAcquirerTotalMinor ?? this.cardAcquirerTotalMinor,
@@ -7767,6 +8740,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
       id: data.id.present ? data.id.value : this.id,
       shiftId: data.shiftId.present ? data.shiftId.value : this.shiftId,
       batchNumber: data.batchNumber.present ? data.batchNumber.value : this.batchNumber,
+      currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       cardWalTotalMinor: data.cardWalTotalMinor.present
           ? data.cardWalTotalMinor.value
           : this.cardWalTotalMinor,
@@ -7816,6 +8790,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
           ..write('id: $id, ')
           ..write('shiftId: $shiftId, ')
           ..write('batchNumber: $batchNumber, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('cardWalTotalMinor: $cardWalTotalMinor, ')
           ..write('cardEdcTotalMinor: $cardEdcTotalMinor, ')
           ..write('cardAcquirerTotalMinor: $cardAcquirerTotalMinor, ')
@@ -7839,6 +8814,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
     id,
     shiftId,
     batchNumber,
+    currencyCode,
     cardWalTotalMinor,
     cardEdcTotalMinor,
     cardAcquirerTotalMinor,
@@ -7861,6 +8837,7 @@ class EodReconciliationRow extends DataClass implements Insertable<EodReconcilia
           other.id == this.id &&
           other.shiftId == this.shiftId &&
           other.batchNumber == this.batchNumber &&
+          other.currencyCode == this.currencyCode &&
           other.cardWalTotalMinor == this.cardWalTotalMinor &&
           other.cardEdcTotalMinor == this.cardEdcTotalMinor &&
           other.cardAcquirerTotalMinor == this.cardAcquirerTotalMinor &&
@@ -7881,6 +8858,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
   final Value<String> id;
   final Value<String> shiftId;
   final Value<int> batchNumber;
+  final Value<String> currencyCode;
   final Value<int> cardWalTotalMinor;
   final Value<int> cardEdcTotalMinor;
   final Value<int> cardAcquirerTotalMinor;
@@ -7900,6 +8878,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
     this.id = const Value.absent(),
     this.shiftId = const Value.absent(),
     this.batchNumber = const Value.absent(),
+    this.currencyCode = const Value.absent(),
     this.cardWalTotalMinor = const Value.absent(),
     this.cardEdcTotalMinor = const Value.absent(),
     this.cardAcquirerTotalMinor = const Value.absent(),
@@ -7920,6 +8899,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
     required String id,
     required String shiftId,
     required int batchNumber,
+    required String currencyCode,
     required int cardWalTotalMinor,
     required int cardEdcTotalMinor,
     required int cardAcquirerTotalMinor,
@@ -7938,6 +8918,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
   }) : id = Value(id),
        shiftId = Value(shiftId),
        batchNumber = Value(batchNumber),
+       currencyCode = Value(currencyCode),
        cardWalTotalMinor = Value(cardWalTotalMinor),
        cardEdcTotalMinor = Value(cardEdcTotalMinor),
        cardAcquirerTotalMinor = Value(cardAcquirerTotalMinor),
@@ -7954,6 +8935,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
     Expression<String>? id,
     Expression<String>? shiftId,
     Expression<int>? batchNumber,
+    Expression<String>? currencyCode,
     Expression<int>? cardWalTotalMinor,
     Expression<int>? cardEdcTotalMinor,
     Expression<int>? cardAcquirerTotalMinor,
@@ -7974,6 +8956,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
       if (id != null) 'id': id,
       if (shiftId != null) 'shift_id': shiftId,
       if (batchNumber != null) 'batch_number': batchNumber,
+      if (currencyCode != null) 'currency_code': currencyCode,
       if (cardWalTotalMinor != null) 'card_wal_total_minor': cardWalTotalMinor,
       if (cardEdcTotalMinor != null) 'card_edc_total_minor': cardEdcTotalMinor,
       if (cardAcquirerTotalMinor != null) 'card_acquirer_total_minor': cardAcquirerTotalMinor,
@@ -7997,6 +8980,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
     Value<String>? id,
     Value<String>? shiftId,
     Value<int>? batchNumber,
+    Value<String>? currencyCode,
     Value<int>? cardWalTotalMinor,
     Value<int>? cardEdcTotalMinor,
     Value<int>? cardAcquirerTotalMinor,
@@ -8017,6 +9001,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
       id: id ?? this.id,
       shiftId: shiftId ?? this.shiftId,
       batchNumber: batchNumber ?? this.batchNumber,
+      currencyCode: currencyCode ?? this.currencyCode,
       cardWalTotalMinor: cardWalTotalMinor ?? this.cardWalTotalMinor,
       cardEdcTotalMinor: cardEdcTotalMinor ?? this.cardEdcTotalMinor,
       cardAcquirerTotalMinor: cardAcquirerTotalMinor ?? this.cardAcquirerTotalMinor,
@@ -8047,6 +9032,9 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
     }
     if (batchNumber.present) {
       map['batch_number'] = Variable<int>(batchNumber.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
     }
     if (cardWalTotalMinor.present) {
       map['card_wal_total_minor'] = Variable<int>(cardWalTotalMinor.value);
@@ -8104,6 +9092,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
           ..write('id: $id, ')
           ..write('shiftId: $shiftId, ')
           ..write('batchNumber: $batchNumber, ')
+          ..write('currencyCode: $currencyCode, ')
           ..write('cardWalTotalMinor: $cardWalTotalMinor, ')
           ..write('cardEdcTotalMinor: $cardEdcTotalMinor, ')
           ..write('cardAcquirerTotalMinor: $cardAcquirerTotalMinor, ')
@@ -8127,6 +9116,7 @@ class EodReconciliationsCompanion extends UpdateCompanion<EodReconciliationRow> 
 abstract class _$PosDatabase extends GeneratedDatabase {
   _$PosDatabase(QueryExecutor e) : super(e);
   $PosDatabaseManager get managers => $PosDatabaseManager(this);
+  late final $CurrenciesTable currencies = $CurrenciesTable(this);
   late final $TerminalConfigsTable terminalConfigs = $TerminalConfigsTable(this);
   late final $OperatorsTable operators = $OperatorsTable(this);
   late final $CatalogCategoriesTable catalogCategories = $CatalogCategoriesTable(this);
@@ -8145,6 +9135,7 @@ abstract class _$PosDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    currencies,
     terminalConfigs,
     operators,
     catalogCategories,
@@ -8180,12 +9171,925 @@ abstract class _$PosDatabase extends GeneratedDatabase {
   ]);
 }
 
+typedef $$CurrenciesTableCreateCompanionBuilder =
+    CurrenciesCompanion Function({
+      required String code,
+      required String symbol,
+      required int decimalDigits,
+      required String groupSeparator,
+      required String decimalSeparator,
+      Value<int> rowid,
+    });
+typedef $$CurrenciesTableUpdateCompanionBuilder =
+    CurrenciesCompanion Function({
+      Value<String> code,
+      Value<String> symbol,
+      Value<int> decimalDigits,
+      Value<String> groupSeparator,
+      Value<String> decimalSeparator,
+      Value<int> rowid,
+    });
+
+final class $$CurrenciesTableReferences
+    extends BaseReferences<_$PosDatabase, $CurrenciesTable, CurrencyRow> {
+  $$CurrenciesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$TerminalConfigsTable, List<TerminalConfigRow>>
+  _terminalConfigsRefsTable(_$PosDatabase db) => MultiTypedResultKey.fromTable(
+    db.terminalConfigs,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.terminalConfigs.currencyCode),
+  );
+
+  $$TerminalConfigsTableProcessedTableManager get terminalConfigsRefs {
+    final manager = $$TerminalConfigsTableTableManager(
+      $_db,
+      $_db.terminalConfigs,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_terminalConfigsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$CatalogItemsTable, List<CatalogItemRow>> _catalogItemsRefsTable(
+    _$PosDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.catalogItems,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.catalogItems.currencyCode),
+  );
+
+  $$CatalogItemsTableProcessedTableManager get catalogItemsRefs {
+    final manager = $$CatalogItemsTableTableManager(
+      $_db,
+      $_db.catalogItems,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_catalogItemsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ShiftSessionsTable, List<ShiftSessionRow>> _shiftSessionsRefsTable(
+    _$PosDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.shiftSessions,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.shiftSessions.currencyCode),
+  );
+
+  $$ShiftSessionsTableProcessedTableManager get shiftSessionsRefs {
+    final manager = $$ShiftSessionsTableTableManager(
+      $_db,
+      $_db.shiftSessions,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_shiftSessionsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$OrdersTable, List<OrderRow>> _ordersRefsTable(_$PosDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.orders,
+        aliasName: $_aliasNameGenerator(db.currencies.code, db.orders.currencyCode),
+      );
+
+  $$OrdersTableProcessedTableManager get ordersRefs {
+    final manager = $$OrdersTableTableManager(
+      $_db,
+      $_db.orders,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_ordersRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$OrderLineItemsTable, List<OrderLineItemRow>> _orderLineItemsRefsTable(
+    _$PosDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.orderLineItems,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.orderLineItems.currencyCode),
+  );
+
+  $$OrderLineItemsTableProcessedTableManager get orderLineItemsRefs {
+    final manager = $$OrderLineItemsTableTableManager(
+      $_db,
+      $_db.orderLineItems,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_orderLineItemsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$PaymentLegsTable, List<PaymentLegRow>> _paymentLegsRefsTable(
+    _$PosDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.paymentLegs,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.paymentLegs.currencyCode),
+  );
+
+  $$PaymentLegsTableProcessedTableManager get paymentLegsRefs {
+    final manager = $$PaymentLegsTableTableManager(
+      $_db,
+      $_db.paymentLegs,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_paymentLegsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$LedgerEntriesTable, List<LedgerEntryRow>> _ledgerEntriesRefsTable(
+    _$PosDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.ledgerEntries,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.ledgerEntries.currencyCode),
+  );
+
+  $$LedgerEntriesTableProcessedTableManager get ledgerEntriesRefs {
+    final manager = $$LedgerEntriesTableTableManager(
+      $_db,
+      $_db.ledgerEntries,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_ledgerEntriesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$RefundRecordsTable, List<RefundRecordRow>> _refundRecordsRefsTable(
+    _$PosDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.refundRecords,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.refundRecords.currencyCode),
+  );
+
+  $$RefundRecordsTableProcessedTableManager get refundRecordsRefs {
+    final manager = $$RefundRecordsTableTableManager(
+      $_db,
+      $_db.refundRecords,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_refundRecordsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$ExceptionEventsTable, List<ExceptionEventRow>>
+  _exceptionEventsRefsTable(_$PosDatabase db) => MultiTypedResultKey.fromTable(
+    db.exceptionEvents,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.exceptionEvents.currencyCode),
+  );
+
+  $$ExceptionEventsTableProcessedTableManager get exceptionEventsRefs {
+    final manager = $$ExceptionEventsTableTableManager(
+      $_db,
+      $_db.exceptionEvents,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_exceptionEventsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$EodReconciliationsTable, List<EodReconciliationRow>>
+  _eodReconciliationsRefsTable(_$PosDatabase db) => MultiTypedResultKey.fromTable(
+    db.eodReconciliations,
+    aliasName: $_aliasNameGenerator(db.currencies.code, db.eodReconciliations.currencyCode),
+  );
+
+  $$EodReconciliationsTableProcessedTableManager get eodReconciliationsRefs {
+    final manager = $$EodReconciliationsTableTableManager(
+      $_db,
+      $_db.eodReconciliations,
+    ).filter((f) => f.currencyCode.code.sqlEquals($_itemColumn<String>('code')!));
+
+    final cache = $_typedResult.readTableOrNull(_eodReconciliationsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$CurrenciesTableFilterComposer extends Composer<_$PosDatabase, $CurrenciesTable> {
+  $$CurrenciesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get symbol =>
+      $composableBuilder(column: $table.symbol, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get decimalDigits =>
+      $composableBuilder(column: $table.decimalDigits, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get groupSeparator =>
+      $composableBuilder(column: $table.groupSeparator, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get decimalSeparator => $composableBuilder(
+    column: $table.decimalSeparator,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> terminalConfigsRefs(
+    Expression<bool> Function($$TerminalConfigsTableFilterComposer f) f,
+  ) {
+    final $$TerminalConfigsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.terminalConfigs,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TerminalConfigsTableFilterComposer(
+            $db: $db,
+            $table: $db.terminalConfigs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> catalogItemsRefs(
+    Expression<bool> Function($$CatalogItemsTableFilterComposer f) f,
+  ) {
+    final $$CatalogItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.catalogItems,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CatalogItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.catalogItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> shiftSessionsRefs(
+    Expression<bool> Function($$ShiftSessionsTableFilterComposer f) f,
+  ) {
+    final $$ShiftSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.shiftSessions,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ShiftSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.shiftSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ordersRefs(Expression<bool> Function($$OrdersTableFilterComposer f) f) {
+    final $$OrdersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.orders,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OrdersTableFilterComposer(
+            $db: $db,
+            $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> orderLineItemsRefs(
+    Expression<bool> Function($$OrderLineItemsTableFilterComposer f) f,
+  ) {
+    final $$OrderLineItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.orderLineItems,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OrderLineItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.orderLineItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> paymentLegsRefs(
+    Expression<bool> Function($$PaymentLegsTableFilterComposer f) f,
+  ) {
+    final $$PaymentLegsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.paymentLegs,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$PaymentLegsTableFilterComposer(
+            $db: $db,
+            $table: $db.paymentLegs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ledgerEntriesRefs(
+    Expression<bool> Function($$LedgerEntriesTableFilterComposer f) f,
+  ) {
+    final $$LedgerEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.ledgerEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> refundRecordsRefs(
+    Expression<bool> Function($$RefundRecordsTableFilterComposer f) f,
+  ) {
+    final $$RefundRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.refundRecords,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$RefundRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.refundRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> exceptionEventsRefs(
+    Expression<bool> Function($$ExceptionEventsTableFilterComposer f) f,
+  ) {
+    final $$ExceptionEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.exceptionEvents,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExceptionEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.exceptionEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> eodReconciliationsRefs(
+    Expression<bool> Function($$EodReconciliationsTableFilterComposer f) f,
+  ) {
+    final $$EodReconciliationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.eodReconciliations,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$EodReconciliationsTableFilterComposer(
+            $db: $db,
+            $table: $db.eodReconciliations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CurrenciesTableOrderingComposer extends Composer<_$PosDatabase, $CurrenciesTable> {
+  $$CurrenciesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get symbol =>
+      $composableBuilder(column: $table.symbol, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get decimalDigits => $composableBuilder(
+    column: $table.decimalDigits,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupSeparator => $composableBuilder(
+    column: $table.groupSeparator,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get decimalSeparator => $composableBuilder(
+    column: $table.decimalSeparator,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CurrenciesTableAnnotationComposer extends Composer<_$PosDatabase, $CurrenciesTable> {
+  $$CurrenciesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get symbol =>
+      $composableBuilder(column: $table.symbol, builder: (column) => column);
+
+  GeneratedColumn<int> get decimalDigits =>
+      $composableBuilder(column: $table.decimalDigits, builder: (column) => column);
+
+  GeneratedColumn<String> get groupSeparator =>
+      $composableBuilder(column: $table.groupSeparator, builder: (column) => column);
+
+  GeneratedColumn<String> get decimalSeparator =>
+      $composableBuilder(column: $table.decimalSeparator, builder: (column) => column);
+
+  Expression<T> terminalConfigsRefs<T extends Object>(
+    Expression<T> Function($$TerminalConfigsTableAnnotationComposer a) f,
+  ) {
+    final $$TerminalConfigsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.terminalConfigs,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TerminalConfigsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.terminalConfigs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> catalogItemsRefs<T extends Object>(
+    Expression<T> Function($$CatalogItemsTableAnnotationComposer a) f,
+  ) {
+    final $$CatalogItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.catalogItems,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CatalogItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.catalogItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> shiftSessionsRefs<T extends Object>(
+    Expression<T> Function($$ShiftSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$ShiftSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.shiftSessions,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ShiftSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.shiftSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> ordersRefs<T extends Object>(
+    Expression<T> Function($$OrdersTableAnnotationComposer a) f,
+  ) {
+    final $$OrdersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.orders,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OrdersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> orderLineItemsRefs<T extends Object>(
+    Expression<T> Function($$OrderLineItemsTableAnnotationComposer a) f,
+  ) {
+    final $$OrderLineItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.orderLineItems,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OrderLineItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.orderLineItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> paymentLegsRefs<T extends Object>(
+    Expression<T> Function($$PaymentLegsTableAnnotationComposer a) f,
+  ) {
+    final $$PaymentLegsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.paymentLegs,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$PaymentLegsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.paymentLegs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> ledgerEntriesRefs<T extends Object>(
+    Expression<T> Function($$LedgerEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$LedgerEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.ledgerEntries,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$LedgerEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ledgerEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> refundRecordsRefs<T extends Object>(
+    Expression<T> Function($$RefundRecordsTableAnnotationComposer a) f,
+  ) {
+    final $$RefundRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.refundRecords,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$RefundRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.refundRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> exceptionEventsRefs<T extends Object>(
+    Expression<T> Function($$ExceptionEventsTableAnnotationComposer a) f,
+  ) {
+    final $$ExceptionEventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.exceptionEvents,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExceptionEventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.exceptionEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> eodReconciliationsRefs<T extends Object>(
+    Expression<T> Function($$EodReconciliationsTableAnnotationComposer a) f,
+  ) {
+    final $$EodReconciliationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.code,
+      referencedTable: $db.eodReconciliations,
+      getReferencedColumn: (t) => t.currencyCode,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$EodReconciliationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.eodReconciliations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CurrenciesTableTableManager
+    extends
+        RootTableManager<
+          _$PosDatabase,
+          $CurrenciesTable,
+          CurrencyRow,
+          $$CurrenciesTableFilterComposer,
+          $$CurrenciesTableOrderingComposer,
+          $$CurrenciesTableAnnotationComposer,
+          $$CurrenciesTableCreateCompanionBuilder,
+          $$CurrenciesTableUpdateCompanionBuilder,
+          (CurrencyRow, $$CurrenciesTableReferences),
+          CurrencyRow,
+          PrefetchHooks Function({
+            bool terminalConfigsRefs,
+            bool catalogItemsRefs,
+            bool shiftSessionsRefs,
+            bool ordersRefs,
+            bool orderLineItemsRefs,
+            bool paymentLegsRefs,
+            bool ledgerEntriesRefs,
+            bool refundRecordsRefs,
+            bool exceptionEventsRefs,
+            bool eodReconciliationsRefs,
+          })
+        > {
+  $$CurrenciesTableTableManager(_$PosDatabase db, $CurrenciesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CurrenciesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CurrenciesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CurrenciesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> code = const Value.absent(),
+                Value<String> symbol = const Value.absent(),
+                Value<int> decimalDigits = const Value.absent(),
+                Value<String> groupSeparator = const Value.absent(),
+                Value<String> decimalSeparator = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CurrenciesCompanion(
+                code: code,
+                symbol: symbol,
+                decimalDigits: decimalDigits,
+                groupSeparator: groupSeparator,
+                decimalSeparator: decimalSeparator,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String code,
+                required String symbol,
+                required int decimalDigits,
+                required String groupSeparator,
+                required String decimalSeparator,
+                Value<int> rowid = const Value.absent(),
+              }) => CurrenciesCompanion.insert(
+                code: code,
+                symbol: symbol,
+                decimalDigits: decimalDigits,
+                groupSeparator: groupSeparator,
+                decimalSeparator: decimalSeparator,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), $$CurrenciesTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                terminalConfigsRefs = false,
+                catalogItemsRefs = false,
+                shiftSessionsRefs = false,
+                ordersRefs = false,
+                orderLineItemsRefs = false,
+                paymentLegsRefs = false,
+                ledgerEntriesRefs = false,
+                refundRecordsRefs = false,
+                exceptionEventsRefs = false,
+                eodReconciliationsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (terminalConfigsRefs) db.terminalConfigs,
+                    if (catalogItemsRefs) db.catalogItems,
+                    if (shiftSessionsRefs) db.shiftSessions,
+                    if (ordersRefs) db.orders,
+                    if (orderLineItemsRefs) db.orderLineItems,
+                    if (paymentLegsRefs) db.paymentLegs,
+                    if (ledgerEntriesRefs) db.ledgerEntries,
+                    if (refundRecordsRefs) db.refundRecords,
+                    if (exceptionEventsRefs) db.exceptionEvents,
+                    if (eodReconciliationsRefs) db.eodReconciliations,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (terminalConfigsRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, TerminalConfigRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._terminalConfigsRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).terminalConfigsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (catalogItemsRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, CatalogItemRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._catalogItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).catalogItemsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (shiftSessionsRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, ShiftSessionRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._shiftSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).shiftSessionsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (ordersRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, OrderRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._ordersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).ordersRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (orderLineItemsRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, OrderLineItemRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._orderLineItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).orderLineItemsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (paymentLegsRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, PaymentLegRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._paymentLegsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).paymentLegsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (ledgerEntriesRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, LedgerEntryRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._ledgerEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).ledgerEntriesRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (refundRecordsRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, RefundRecordRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._refundRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).refundRecordsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (exceptionEventsRefs)
+                        await $_getPrefetchedData<CurrencyRow, $CurrenciesTable, ExceptionEventRow>(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._exceptionEventsRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).exceptionEventsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                      if (eodReconciliationsRefs)
+                        await $_getPrefetchedData<
+                          CurrencyRow,
+                          $CurrenciesTable,
+                          EodReconciliationRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CurrenciesTableReferences._eodReconciliationsRefsTable(
+                            db,
+                          ),
+                          managerFromTypedResult: (p0) =>
+                              $$CurrenciesTableReferences(db, table, p0).eodReconciliationsRefs,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.currencyCode == item.code),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CurrenciesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$PosDatabase,
+      $CurrenciesTable,
+      CurrencyRow,
+      $$CurrenciesTableFilterComposer,
+      $$CurrenciesTableOrderingComposer,
+      $$CurrenciesTableAnnotationComposer,
+      $$CurrenciesTableCreateCompanionBuilder,
+      $$CurrenciesTableUpdateCompanionBuilder,
+      (CurrencyRow, $$CurrenciesTableReferences),
+      CurrencyRow,
+      PrefetchHooks Function({
+        bool terminalConfigsRefs,
+        bool catalogItemsRefs,
+        bool shiftSessionsRefs,
+        bool ordersRefs,
+        bool orderLineItemsRefs,
+        bool paymentLegsRefs,
+        bool ledgerEntriesRefs,
+        bool refundRecordsRefs,
+        bool exceptionEventsRefs,
+        bool eodReconciliationsRefs,
+      })
+    >;
 typedef $$TerminalConfigsTableCreateCompanionBuilder =
     TerminalConfigsCompanion Function({
       required String terminalId,
       required String storeName,
       required String branchCode,
       required String registerLabel,
+      required String currencyCode,
+      required String moneySettingsJson,
       required int defaultFloatMinor,
       Value<bool> inventoryTrackingEnabled,
       Value<int> rowid,
@@ -8196,6 +10100,8 @@ typedef $$TerminalConfigsTableUpdateCompanionBuilder =
       Value<String> storeName,
       Value<String> branchCode,
       Value<String> registerLabel,
+      Value<String> currencyCode,
+      Value<String> moneySettingsJson,
       Value<int> defaultFloatMinor,
       Value<bool> inventoryTrackingEnabled,
       Value<int> rowid,
@@ -8204,6 +10110,22 @@ typedef $$TerminalConfigsTableUpdateCompanionBuilder =
 final class $$TerminalConfigsTableReferences
     extends BaseReferences<_$PosDatabase, $TerminalConfigsTable, TerminalConfigRow> {
   $$TerminalConfigsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.terminalConfigs.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
 
   static MultiTypedResultKey<$ShiftSessionsTable, List<ShiftSessionRow>> _shiftSessionsRefsTable(
     _$PosDatabase db,
@@ -8243,6 +10165,11 @@ class $$TerminalConfigsTableFilterComposer extends Composer<_$PosDatabase, $Term
   ColumnFilters<String> get registerLabel =>
       $composableBuilder(column: $table.registerLabel, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get moneySettingsJson => $composableBuilder(
+    column: $table.moneySettingsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get defaultFloatMinor => $composableBuilder(
     column: $table.defaultFloatMinor,
     builder: (column) => ColumnFilters(column),
@@ -8252,6 +10179,24 @@ class $$TerminalConfigsTableFilterComposer extends Composer<_$PosDatabase, $Term
     column: $table.inventoryTrackingEnabled,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> shiftSessionsRefs(
     Expression<bool> Function($$ShiftSessionsTableFilterComposer f) f,
@@ -8297,6 +10242,11 @@ class $$TerminalConfigsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get moneySettingsJson => $composableBuilder(
+    column: $table.moneySettingsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get defaultFloatMinor => $composableBuilder(
     column: $table.defaultFloatMinor,
     builder: (column) => ColumnOrderings(column),
@@ -8306,6 +10256,24 @@ class $$TerminalConfigsTableOrderingComposer
     column: $table.inventoryTrackingEnabled,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$TerminalConfigsTableAnnotationComposer
@@ -8329,11 +10297,32 @@ class $$TerminalConfigsTableAnnotationComposer
   GeneratedColumn<String> get registerLabel =>
       $composableBuilder(column: $table.registerLabel, builder: (column) => column);
 
+  GeneratedColumn<String> get moneySettingsJson =>
+      $composableBuilder(column: $table.moneySettingsJson, builder: (column) => column);
+
   GeneratedColumn<int> get defaultFloatMinor =>
       $composableBuilder(column: $table.defaultFloatMinor, builder: (column) => column);
 
   GeneratedColumn<bool> get inventoryTrackingEnabled =>
       $composableBuilder(column: $table.inventoryTrackingEnabled, builder: (column) => column);
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> shiftSessionsRefs<T extends Object>(
     Expression<T> Function($$ShiftSessionsTableAnnotationComposer a) f,
@@ -8369,7 +10358,7 @@ class $$TerminalConfigsTableTableManager
           $$TerminalConfigsTableUpdateCompanionBuilder,
           (TerminalConfigRow, $$TerminalConfigsTableReferences),
           TerminalConfigRow,
-          PrefetchHooks Function({bool shiftSessionsRefs})
+          PrefetchHooks Function({bool currencyCode, bool shiftSessionsRefs})
         > {
   $$TerminalConfigsTableTableManager(_$PosDatabase db, $TerminalConfigsTable table)
     : super(
@@ -8388,6 +10377,8 @@ class $$TerminalConfigsTableTableManager
                 Value<String> storeName = const Value.absent(),
                 Value<String> branchCode = const Value.absent(),
                 Value<String> registerLabel = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<String> moneySettingsJson = const Value.absent(),
                 Value<int> defaultFloatMinor = const Value.absent(),
                 Value<bool> inventoryTrackingEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8396,6 +10387,8 @@ class $$TerminalConfigsTableTableManager
                 storeName: storeName,
                 branchCode: branchCode,
                 registerLabel: registerLabel,
+                currencyCode: currencyCode,
+                moneySettingsJson: moneySettingsJson,
                 defaultFloatMinor: defaultFloatMinor,
                 inventoryTrackingEnabled: inventoryTrackingEnabled,
                 rowid: rowid,
@@ -8406,6 +10399,8 @@ class $$TerminalConfigsTableTableManager
                 required String storeName,
                 required String branchCode,
                 required String registerLabel,
+                required String currencyCode,
+                required String moneySettingsJson,
                 required int defaultFloatMinor,
                 Value<bool> inventoryTrackingEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8414,6 +10409,8 @@ class $$TerminalConfigsTableTableManager
                 storeName: storeName,
                 branchCode: branchCode,
                 registerLabel: registerLabel,
+                currencyCode: currencyCode,
+                moneySettingsJson: moneySettingsJson,
                 defaultFloatMinor: defaultFloatMinor,
                 inventoryTrackingEnabled: inventoryTrackingEnabled,
                 rowid: rowid,
@@ -8421,11 +10418,42 @@ class $$TerminalConfigsTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), $$TerminalConfigsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({shiftSessionsRefs = false}) {
+          prefetchHooksCallback: ({currencyCode = false, shiftSessionsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (shiftSessionsRefs) db.shiftSessions],
-              addJoins: null,
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (currencyCode) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.currencyCode,
+                                referencedTable: $$TerminalConfigsTableReferences
+                                    ._currencyCodeTable(db),
+                                referencedColumn: $$TerminalConfigsTableReferences
+                                    ._currencyCodeTable(db)
+                                    .code,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (shiftSessionsRefs)
@@ -8462,7 +10490,7 @@ typedef $$TerminalConfigsTableProcessedTableManager =
       $$TerminalConfigsTableUpdateCompanionBuilder,
       (TerminalConfigRow, $$TerminalConfigsTableReferences),
       TerminalConfigRow,
-      PrefetchHooks Function({bool shiftSessionsRefs})
+      PrefetchHooks Function({bool currencyCode, bool shiftSessionsRefs})
     >;
 typedef $$OperatorsTableCreateCompanionBuilder =
     OperatorsCompanion Function({
@@ -9080,6 +11108,7 @@ typedef $$CatalogItemsTableCreateCompanionBuilder =
       required String name,
       required String categoryId,
       required String categoryName,
+      required String currencyCode,
       required int unitPriceMinor,
       Value<String?> thumbnailUrl,
       Value<bool> isActive,
@@ -9092,6 +11121,7 @@ typedef $$CatalogItemsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> categoryId,
       Value<String> categoryName,
+      Value<String> currencyCode,
       Value<int> unitPriceMinor,
       Value<String?> thumbnailUrl,
       Value<bool> isActive,
@@ -9101,6 +11131,22 @@ typedef $$CatalogItemsTableUpdateCompanionBuilder =
 final class $$CatalogItemsTableReferences
     extends BaseReferences<_$PosDatabase, $CatalogItemsTable, CatalogItemRow> {
   $$CatalogItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.catalogItems.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
 
   static MultiTypedResultKey<$OrderLineItemsTable, List<OrderLineItemRow>> _orderLineItemsRefsTable(
     _$PosDatabase db,
@@ -9151,6 +11197,24 @@ class $$CatalogItemsTableFilterComposer extends Composer<_$PosDatabase, $Catalog
 
   ColumnFilters<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => ColumnFilters(column));
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> orderLineItemsRefs(
     Expression<bool> Function($$OrderLineItemsTableFilterComposer f) f,
@@ -9206,6 +11270,24 @@ class $$CatalogItemsTableOrderingComposer extends Composer<_$PosDatabase, $Catal
 
   ColumnOrderings<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => ColumnOrderings(column));
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$CatalogItemsTableAnnotationComposer extends Composer<_$PosDatabase, $CatalogItemsTable> {
@@ -9239,6 +11321,24 @@ class $$CatalogItemsTableAnnotationComposer extends Composer<_$PosDatabase, $Cat
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> orderLineItemsRefs<T extends Object>(
     Expression<T> Function($$OrderLineItemsTableAnnotationComposer a) f,
@@ -9274,7 +11374,7 @@ class $$CatalogItemsTableTableManager
           $$CatalogItemsTableUpdateCompanionBuilder,
           (CatalogItemRow, $$CatalogItemsTableReferences),
           CatalogItemRow,
-          PrefetchHooks Function({bool orderLineItemsRefs})
+          PrefetchHooks Function({bool currencyCode, bool orderLineItemsRefs})
         > {
   $$CatalogItemsTableTableManager(_$PosDatabase db, $CatalogItemsTable table)
     : super(
@@ -9292,6 +11392,7 @@ class $$CatalogItemsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
                 Value<String> categoryName = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> unitPriceMinor = const Value.absent(),
                 Value<String?> thumbnailUrl = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
@@ -9302,6 +11403,7 @@ class $$CatalogItemsTableTableManager
                 name: name,
                 categoryId: categoryId,
                 categoryName: categoryName,
+                currencyCode: currencyCode,
                 unitPriceMinor: unitPriceMinor,
                 thumbnailUrl: thumbnailUrl,
                 isActive: isActive,
@@ -9314,6 +11416,7 @@ class $$CatalogItemsTableTableManager
                 required String name,
                 required String categoryId,
                 required String categoryName,
+                required String currencyCode,
                 required int unitPriceMinor,
                 Value<String?> thumbnailUrl = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
@@ -9324,6 +11427,7 @@ class $$CatalogItemsTableTableManager
                 name: name,
                 categoryId: categoryId,
                 categoryName: categoryName,
+                currencyCode: currencyCode,
                 unitPriceMinor: unitPriceMinor,
                 thumbnailUrl: thumbnailUrl,
                 isActive: isActive,
@@ -9332,11 +11436,43 @@ class $$CatalogItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), $$CatalogItemsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({orderLineItemsRefs = false}) {
+          prefetchHooksCallback: ({currencyCode = false, orderLineItemsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (orderLineItemsRefs) db.orderLineItems],
-              addJoins: null,
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (currencyCode) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.currencyCode,
+                                referencedTable: $$CatalogItemsTableReferences._currencyCodeTable(
+                                  db,
+                                ),
+                                referencedColumn: $$CatalogItemsTableReferences
+                                    ._currencyCodeTable(db)
+                                    .code,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (orderLineItemsRefs)
@@ -9369,7 +11505,7 @@ typedef $$CatalogItemsTableProcessedTableManager =
       $$CatalogItemsTableUpdateCompanionBuilder,
       (CatalogItemRow, $$CatalogItemsTableReferences),
       CatalogItemRow,
-      PrefetchHooks Function({bool orderLineItemsRefs})
+      PrefetchHooks Function({bool currencyCode, bool orderLineItemsRefs})
     >;
 typedef $$ShiftSessionsTableCreateCompanionBuilder =
     ShiftSessionsCompanion Function({
@@ -9379,6 +11515,7 @@ typedef $$ShiftSessionsTableCreateCompanionBuilder =
       required BatchStatus batchStatus,
       required String ownerOperatorId,
       required String activeOperatorId,
+      required String currencyCode,
       required int openingFloatMinor,
       required ShiftStatus status,
       required int openedAtServerMs,
@@ -9394,6 +11531,7 @@ typedef $$ShiftSessionsTableUpdateCompanionBuilder =
       Value<BatchStatus> batchStatus,
       Value<String> ownerOperatorId,
       Value<String> activeOperatorId,
+      Value<String> currencyCode,
       Value<int> openingFloatMinor,
       Value<ShiftStatus> status,
       Value<int> openedAtServerMs,
@@ -9450,6 +11588,22 @@ final class $$ShiftSessionsTableReferences
       $_db.operators,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_activeOperatorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.shiftSessions.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -9578,6 +11732,24 @@ class $$ShiftSessionsTableFilterComposer extends Composer<_$PosDatabase, $ShiftS
           $$OperatorsTableFilterComposer(
             $db: $db,
             $table: $db.operators,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -9718,6 +11890,24 @@ class $$ShiftSessionsTableOrderingComposer extends Composer<_$PosDatabase, $Shif
     );
     return composer;
   }
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ShiftSessionsTableAnnotationComposer extends Composer<_$PosDatabase, $ShiftSessionsTable> {
@@ -9806,6 +11996,24 @@ class $$ShiftSessionsTableAnnotationComposer extends Composer<_$PosDatabase, $Sh
     return composer;
   }
 
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> ordersRefs<T extends Object>(
     Expression<T> Function($$OrdersTableAnnotationComposer a) f,
   ) {
@@ -9864,6 +12072,7 @@ class $$ShiftSessionsTableTableManager
             bool terminalId,
             bool ownerOperatorId,
             bool activeOperatorId,
+            bool currencyCode,
             bool ordersRefs,
             bool eodReconciliationsRefs,
           })
@@ -9886,6 +12095,7 @@ class $$ShiftSessionsTableTableManager
                 Value<BatchStatus> batchStatus = const Value.absent(),
                 Value<String> ownerOperatorId = const Value.absent(),
                 Value<String> activeOperatorId = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> openingFloatMinor = const Value.absent(),
                 Value<ShiftStatus> status = const Value.absent(),
                 Value<int> openedAtServerMs = const Value.absent(),
@@ -9899,6 +12109,7 @@ class $$ShiftSessionsTableTableManager
                 batchStatus: batchStatus,
                 ownerOperatorId: ownerOperatorId,
                 activeOperatorId: activeOperatorId,
+                currencyCode: currencyCode,
                 openingFloatMinor: openingFloatMinor,
                 status: status,
                 openedAtServerMs: openedAtServerMs,
@@ -9914,6 +12125,7 @@ class $$ShiftSessionsTableTableManager
                 required BatchStatus batchStatus,
                 required String ownerOperatorId,
                 required String activeOperatorId,
+                required String currencyCode,
                 required int openingFloatMinor,
                 required ShiftStatus status,
                 required int openedAtServerMs,
@@ -9927,6 +12139,7 @@ class $$ShiftSessionsTableTableManager
                 batchStatus: batchStatus,
                 ownerOperatorId: ownerOperatorId,
                 activeOperatorId: activeOperatorId,
+                currencyCode: currencyCode,
                 openingFloatMinor: openingFloatMinor,
                 status: status,
                 openedAtServerMs: openedAtServerMs,
@@ -9942,6 +12155,7 @@ class $$ShiftSessionsTableTableManager
                 terminalId = false,
                 ownerOperatorId = false,
                 activeOperatorId = false,
+                currencyCode = false,
                 ordersRefs = false,
                 eodReconciliationsRefs = false,
               }) {
@@ -10006,6 +12220,19 @@ class $$ShiftSessionsTableTableManager
                                   )
                                   as T;
                         }
+                        if (currencyCode) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.currencyCode,
+                                    referencedTable: $$ShiftSessionsTableReferences
+                                        ._currencyCodeTable(db),
+                                    referencedColumn: $$ShiftSessionsTableReferences
+                                        ._currencyCodeTable(db)
+                                        .code,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
@@ -10060,6 +12287,7 @@ typedef $$ShiftSessionsTableProcessedTableManager =
         bool terminalId,
         bool ownerOperatorId,
         bool activeOperatorId,
+        bool currencyCode,
         bool ordersRefs,
         bool eodReconciliationsRefs,
       })
@@ -10071,6 +12299,9 @@ typedef $$OrdersTableCreateCompanionBuilder =
       required String shiftId,
       required String operatorId,
       Value<String?> note,
+      required String currencyCode,
+      required String taxLabel,
+      required int taxBasisPoints,
       required int subtotalMinor,
       required DiscountMode discountMode,
       required int discountMinor,
@@ -10093,6 +12324,9 @@ typedef $$OrdersTableUpdateCompanionBuilder =
       Value<String> shiftId,
       Value<String> operatorId,
       Value<String?> note,
+      Value<String> currencyCode,
+      Value<String> taxLabel,
+      Value<int> taxBasisPoints,
       Value<int> subtotalMinor,
       Value<DiscountMode> discountMode,
       Value<int> discountMinor,
@@ -10138,6 +12372,21 @@ final class $$OrdersTableReferences extends BaseReferences<_$PosDatabase, $Order
       $_db.operators,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_operatorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) =>
+      db.currencies.createAlias($_aliasNameGenerator(db.orders.currencyCode, db.currencies.code));
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -10244,6 +12493,12 @@ class $$OrdersTableFilterComposer extends Composer<_$PosDatabase, $OrdersTable> 
   ColumnFilters<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get taxLabel =>
+      $composableBuilder(column: $table.taxLabel, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get taxBasisPoints =>
+      $composableBuilder(column: $table.taxBasisPoints, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<int> get subtotalMinor =>
       $composableBuilder(column: $table.subtotalMinor, builder: (column) => ColumnFilters(column));
 
@@ -10326,6 +12581,24 @@ class $$OrdersTableFilterComposer extends Composer<_$PosDatabase, $OrdersTable> 
           $$OperatorsTableFilterComposer(
             $db: $db,
             $table: $db.operators,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -10454,6 +12727,14 @@ class $$OrdersTableOrderingComposer extends Composer<_$PosDatabase, $OrdersTable
   ColumnOrderings<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get taxLabel =>
+      $composableBuilder(column: $table.taxLabel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get taxBasisPoints => $composableBuilder(
+    column: $table.taxBasisPoints,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get subtotalMinor => $composableBuilder(
     column: $table.subtotalMinor,
     builder: (column) => ColumnOrderings(column),
@@ -10542,6 +12823,24 @@ class $$OrdersTableOrderingComposer extends Composer<_$PosDatabase, $OrdersTable
     );
     return composer;
   }
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$OrdersTableAnnotationComposer extends Composer<_$PosDatabase, $OrdersTable> {
@@ -10560,6 +12859,12 @@ class $$OrdersTableAnnotationComposer extends Composer<_$PosDatabase, $OrdersTab
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get taxLabel =>
+      $composableBuilder(column: $table.taxLabel, builder: (column) => column);
+
+  GeneratedColumn<int> get taxBasisPoints =>
+      $composableBuilder(column: $table.taxBasisPoints, builder: (column) => column);
 
   GeneratedColumn<int> get subtotalMinor =>
       $composableBuilder(column: $table.subtotalMinor, builder: (column) => column);
@@ -10628,6 +12933,24 @@ class $$OrdersTableAnnotationComposer extends Composer<_$PosDatabase, $OrdersTab
           $$OperatorsTableAnnotationComposer(
             $db: $db,
             $table: $db.operators,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -10753,6 +13076,7 @@ class $$OrdersTableTableManager
           PrefetchHooks Function({
             bool shiftId,
             bool operatorId,
+            bool currencyCode,
             bool orderLineItemsRefs,
             bool paymentLegsRefs,
             bool ledgerEntriesRefs,
@@ -10776,6 +13100,9 @@ class $$OrdersTableTableManager
                 Value<String> shiftId = const Value.absent(),
                 Value<String> operatorId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
+                Value<String> taxLabel = const Value.absent(),
+                Value<int> taxBasisPoints = const Value.absent(),
                 Value<int> subtotalMinor = const Value.absent(),
                 Value<DiscountMode> discountMode = const Value.absent(),
                 Value<int> discountMinor = const Value.absent(),
@@ -10796,6 +13123,9 @@ class $$OrdersTableTableManager
                 shiftId: shiftId,
                 operatorId: operatorId,
                 note: note,
+                currencyCode: currencyCode,
+                taxLabel: taxLabel,
+                taxBasisPoints: taxBasisPoints,
                 subtotalMinor: subtotalMinor,
                 discountMode: discountMode,
                 discountMinor: discountMinor,
@@ -10818,6 +13148,9 @@ class $$OrdersTableTableManager
                 required String shiftId,
                 required String operatorId,
                 Value<String?> note = const Value.absent(),
+                required String currencyCode,
+                required String taxLabel,
+                required int taxBasisPoints,
                 required int subtotalMinor,
                 required DiscountMode discountMode,
                 required int discountMinor,
@@ -10838,6 +13171,9 @@ class $$OrdersTableTableManager
                 shiftId: shiftId,
                 operatorId: operatorId,
                 note: note,
+                currencyCode: currencyCode,
+                taxLabel: taxLabel,
+                taxBasisPoints: taxBasisPoints,
                 subtotalMinor: subtotalMinor,
                 discountMode: discountMode,
                 discountMinor: discountMinor,
@@ -10859,6 +13195,7 @@ class $$OrdersTableTableManager
               ({
                 shiftId = false,
                 operatorId = false,
+                currencyCode = false,
                 orderLineItemsRefs = false,
                 paymentLegsRefs = false,
                 ledgerEntriesRefs = false,
@@ -10909,6 +13246,18 @@ class $$OrdersTableTableManager
                                     referencedColumn: $$OrdersTableReferences
                                         ._operatorIdTable(db)
                                         .id,
+                                  )
+                                  as T;
+                        }
+                        if (currencyCode) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.currencyCode,
+                                    referencedTable: $$OrdersTableReferences._currencyCodeTable(db),
+                                    referencedColumn: $$OrdersTableReferences
+                                        ._currencyCodeTable(db)
+                                        .code,
                                   )
                                   as T;
                         }
@@ -10990,6 +13339,7 @@ typedef $$OrdersTableProcessedTableManager =
       PrefetchHooks Function({
         bool shiftId,
         bool operatorId,
+        bool currencyCode,
         bool orderLineItemsRefs,
         bool paymentLegsRefs,
         bool ledgerEntriesRefs,
@@ -11004,6 +13354,7 @@ typedef $$OrderLineItemsTableCreateCompanionBuilder =
       Value<String?> catalogItemId,
       required String sku,
       required String name,
+      required String currencyCode,
       required int unitPriceMinor,
       required int quantity,
       required int lineTotalMinor,
@@ -11017,6 +13368,7 @@ typedef $$OrderLineItemsTableUpdateCompanionBuilder =
       Value<String?> catalogItemId,
       Value<String> sku,
       Value<String> name,
+      Value<String> currencyCode,
       Value<int> unitPriceMinor,
       Value<int> quantity,
       Value<int> lineTotalMinor,
@@ -11055,6 +13407,22 @@ final class $$OrderLineItemsTableReferences
       $_db.catalogItems,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_catalogItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.orderLineItems.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -11117,6 +13485,24 @@ class $$OrderLineItemsTableFilterComposer extends Composer<_$PosDatabase, $Order
           $$CatalogItemsTableFilterComposer(
             $db: $db,
             $table: $db.catalogItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -11194,6 +13580,24 @@ class $$OrderLineItemsTableOrderingComposer extends Composer<_$PosDatabase, $Ord
     );
     return composer;
   }
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$OrderLineItemsTableAnnotationComposer
@@ -11261,6 +13665,24 @@ class $$OrderLineItemsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$OrderLineItemsTableTableManager
@@ -11276,7 +13698,7 @@ class $$OrderLineItemsTableTableManager
           $$OrderLineItemsTableUpdateCompanionBuilder,
           (OrderLineItemRow, $$OrderLineItemsTableReferences),
           OrderLineItemRow,
-          PrefetchHooks Function({bool orderId, bool catalogItemId})
+          PrefetchHooks Function({bool orderId, bool catalogItemId, bool currencyCode})
         > {
   $$OrderLineItemsTableTableManager(_$PosDatabase db, $OrderLineItemsTable table)
     : super(
@@ -11296,6 +13718,7 @@ class $$OrderLineItemsTableTableManager
                 Value<String?> catalogItemId = const Value.absent(),
                 Value<String> sku = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> unitPriceMinor = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<int> lineTotalMinor = const Value.absent(),
@@ -11307,6 +13730,7 @@ class $$OrderLineItemsTableTableManager
                 catalogItemId: catalogItemId,
                 sku: sku,
                 name: name,
+                currencyCode: currencyCode,
                 unitPriceMinor: unitPriceMinor,
                 quantity: quantity,
                 lineTotalMinor: lineTotalMinor,
@@ -11320,6 +13744,7 @@ class $$OrderLineItemsTableTableManager
                 Value<String?> catalogItemId = const Value.absent(),
                 required String sku,
                 required String name,
+                required String currencyCode,
                 required int unitPriceMinor,
                 required int quantity,
                 required int lineTotalMinor,
@@ -11331,6 +13756,7 @@ class $$OrderLineItemsTableTableManager
                 catalogItemId: catalogItemId,
                 sku: sku,
                 name: name,
+                currencyCode: currencyCode,
                 unitPriceMinor: unitPriceMinor,
                 quantity: quantity,
                 lineTotalMinor: lineTotalMinor,
@@ -11340,7 +13766,7 @@ class $$OrderLineItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), $$OrderLineItemsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({orderId = false, catalogItemId = false}) {
+          prefetchHooksCallback: ({orderId = false, catalogItemId = false, currencyCode = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -11385,6 +13811,20 @@ class $$OrderLineItemsTableTableManager
                               )
                               as T;
                     }
+                    if (currencyCode) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.currencyCode,
+                                referencedTable: $$OrderLineItemsTableReferences._currencyCodeTable(
+                                  db,
+                                ),
+                                referencedColumn: $$OrderLineItemsTableReferences
+                                    ._currencyCodeTable(db)
+                                    .code,
+                              )
+                              as T;
+                    }
 
                     return state;
                   },
@@ -11409,7 +13849,7 @@ typedef $$OrderLineItemsTableProcessedTableManager =
       $$OrderLineItemsTableUpdateCompanionBuilder,
       (OrderLineItemRow, $$OrderLineItemsTableReferences),
       OrderLineItemRow,
-      PrefetchHooks Function({bool orderId, bool catalogItemId})
+      PrefetchHooks Function({bool orderId, bool catalogItemId, bool currencyCode})
     >;
 typedef $$PaymentLegsTableCreateCompanionBuilder =
     PaymentLegsCompanion Function({
@@ -11418,6 +13858,7 @@ typedef $$PaymentLegsTableCreateCompanionBuilder =
       required int legIndex,
       required String idempotencyKey,
       required TenderType tenderType,
+      required String currencyCode,
       required int amountMinor,
       Value<int?> cashTenderedMinor,
       Value<int?> cashChangeMinor,
@@ -11443,6 +13884,7 @@ typedef $$PaymentLegsTableUpdateCompanionBuilder =
       Value<int> legIndex,
       Value<String> idempotencyKey,
       Value<TenderType> tenderType,
+      Value<String> currencyCode,
       Value<int> amountMinor,
       Value<int?> cashTenderedMinor,
       Value<int?> cashChangeMinor,
@@ -11477,6 +13919,22 @@ final class $$PaymentLegsTableReferences
       $_db.orders,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_orderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.paymentLegs.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -11644,6 +14102,24 @@ class $$PaymentLegsTableFilterComposer extends Composer<_$PosDatabase, $PaymentL
           $$OrdersTableFilterComposer(
             $db: $db,
             $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -11836,6 +14312,24 @@ class $$PaymentLegsTableOrderingComposer extends Composer<_$PosDatabase, $Paymen
     );
     return composer;
   }
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$PaymentLegsTableAnnotationComposer extends Composer<_$PosDatabase, $PaymentLegsTable> {
@@ -11916,6 +14410,24 @@ class $$PaymentLegsTableAnnotationComposer extends Composer<_$PosDatabase, $Paym
           $$OrdersTableAnnotationComposer(
             $db: $db,
             $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -12020,6 +14532,7 @@ class $$PaymentLegsTableTableManager
           PaymentLegRow,
           PrefetchHooks Function({
             bool orderId,
+            bool currencyCode,
             bool ledgerEntriesRefs,
             bool refundRecordsRefs,
             bool offlineQueueItemsRefs,
@@ -12042,6 +14555,7 @@ class $$PaymentLegsTableTableManager
                 Value<int> legIndex = const Value.absent(),
                 Value<String> idempotencyKey = const Value.absent(),
                 Value<TenderType> tenderType = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> amountMinor = const Value.absent(),
                 Value<int?> cashTenderedMinor = const Value.absent(),
                 Value<int?> cashChangeMinor = const Value.absent(),
@@ -12065,6 +14579,7 @@ class $$PaymentLegsTableTableManager
                 legIndex: legIndex,
                 idempotencyKey: idempotencyKey,
                 tenderType: tenderType,
+                currencyCode: currencyCode,
                 amountMinor: amountMinor,
                 cashTenderedMinor: cashTenderedMinor,
                 cashChangeMinor: cashChangeMinor,
@@ -12090,6 +14605,7 @@ class $$PaymentLegsTableTableManager
                 required int legIndex,
                 required String idempotencyKey,
                 required TenderType tenderType,
+                required String currencyCode,
                 required int amountMinor,
                 Value<int?> cashTenderedMinor = const Value.absent(),
                 Value<int?> cashChangeMinor = const Value.absent(),
@@ -12113,6 +14629,7 @@ class $$PaymentLegsTableTableManager
                 legIndex: legIndex,
                 idempotencyKey: idempotencyKey,
                 tenderType: tenderType,
+                currencyCode: currencyCode,
                 amountMinor: amountMinor,
                 cashTenderedMinor: cashTenderedMinor,
                 cashChangeMinor: cashChangeMinor,
@@ -12137,6 +14654,7 @@ class $$PaymentLegsTableTableManager
           prefetchHooksCallback:
               ({
                 orderId = false,
+                currencyCode = false,
                 ledgerEntriesRefs = false,
                 refundRecordsRefs = false,
                 offlineQueueItemsRefs = false,
@@ -12175,6 +14693,19 @@ class $$PaymentLegsTableTableManager
                                     referencedColumn: $$PaymentLegsTableReferences
                                         ._orderIdTable(db)
                                         .id,
+                                  )
+                                  as T;
+                        }
+                        if (currencyCode) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.currencyCode,
+                                    referencedTable: $$PaymentLegsTableReferences
+                                        ._currencyCodeTable(db),
+                                    referencedColumn: $$PaymentLegsTableReferences
+                                        ._currencyCodeTable(db)
+                                        .code,
                                   )
                                   as T;
                         }
@@ -12261,6 +14792,7 @@ typedef $$PaymentLegsTableProcessedTableManager =
       PaymentLegRow,
       PrefetchHooks Function({
         bool orderId,
+        bool currencyCode,
         bool ledgerEntriesRefs,
         bool refundRecordsRefs,
         bool offlineQueueItemsRefs,
@@ -12274,6 +14806,7 @@ typedef $$LedgerEntriesTableCreateCompanionBuilder =
       required String orderId,
       required String paymentLegId,
       required AccountCode accountCode,
+      required String currencyCode,
       required int debitMinor,
       required int creditMinor,
       required LedgerEntryType entryType,
@@ -12288,6 +14821,7 @@ typedef $$LedgerEntriesTableUpdateCompanionBuilder =
       Value<String> orderId,
       Value<String> paymentLegId,
       Value<AccountCode> accountCode,
+      Value<String> currencyCode,
       Value<int> debitMinor,
       Value<int> creditMinor,
       Value<LedgerEntryType> entryType,
@@ -12327,6 +14861,22 @@ final class $$LedgerEntriesTableReferences
       $_db.paymentLegs,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_paymentLegIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.ledgerEntries.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -12407,6 +14957,24 @@ class $$LedgerEntriesTableFilterComposer extends Composer<_$PosDatabase, $Ledger
     );
     return composer;
   }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$LedgerEntriesTableOrderingComposer extends Composer<_$PosDatabase, $LedgerEntriesTable> {
@@ -12473,6 +15041,24 @@ class $$LedgerEntriesTableOrderingComposer extends Composer<_$PosDatabase, $Ledg
           $$PaymentLegsTableOrderingComposer(
             $db: $db,
             $table: $db.paymentLegs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -12549,6 +15135,24 @@ class $$LedgerEntriesTableAnnotationComposer extends Composer<_$PosDatabase, $Le
     );
     return composer;
   }
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$LedgerEntriesTableTableManager
@@ -12564,7 +15168,7 @@ class $$LedgerEntriesTableTableManager
           $$LedgerEntriesTableUpdateCompanionBuilder,
           (LedgerEntryRow, $$LedgerEntriesTableReferences),
           LedgerEntryRow,
-          PrefetchHooks Function({bool orderId, bool paymentLegId})
+          PrefetchHooks Function({bool orderId, bool paymentLegId, bool currencyCode})
         > {
   $$LedgerEntriesTableTableManager(_$PosDatabase db, $LedgerEntriesTable table)
     : super(
@@ -12583,6 +15187,7 @@ class $$LedgerEntriesTableTableManager
                 Value<String> orderId = const Value.absent(),
                 Value<String> paymentLegId = const Value.absent(),
                 Value<AccountCode> accountCode = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> debitMinor = const Value.absent(),
                 Value<int> creditMinor = const Value.absent(),
                 Value<LedgerEntryType> entryType = const Value.absent(),
@@ -12595,6 +15200,7 @@ class $$LedgerEntriesTableTableManager
                 orderId: orderId,
                 paymentLegId: paymentLegId,
                 accountCode: accountCode,
+                currencyCode: currencyCode,
                 debitMinor: debitMinor,
                 creditMinor: creditMinor,
                 entryType: entryType,
@@ -12609,6 +15215,7 @@ class $$LedgerEntriesTableTableManager
                 required String orderId,
                 required String paymentLegId,
                 required AccountCode accountCode,
+                required String currencyCode,
                 required int debitMinor,
                 required int creditMinor,
                 required LedgerEntryType entryType,
@@ -12621,6 +15228,7 @@ class $$LedgerEntriesTableTableManager
                 orderId: orderId,
                 paymentLegId: paymentLegId,
                 accountCode: accountCode,
+                currencyCode: currencyCode,
                 debitMinor: debitMinor,
                 creditMinor: creditMinor,
                 entryType: entryType,
@@ -12631,7 +15239,7 @@ class $$LedgerEntriesTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), $$LedgerEntriesTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({orderId = false, paymentLegId = false}) {
+          prefetchHooksCallback: ({orderId = false, paymentLegId = false, currencyCode = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -12677,6 +15285,20 @@ class $$LedgerEntriesTableTableManager
                               )
                               as T;
                     }
+                    if (currencyCode) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.currencyCode,
+                                referencedTable: $$LedgerEntriesTableReferences._currencyCodeTable(
+                                  db,
+                                ),
+                                referencedColumn: $$LedgerEntriesTableReferences
+                                    ._currencyCodeTable(db)
+                                    .code,
+                              )
+                              as T;
+                    }
 
                     return state;
                   },
@@ -12701,7 +15323,7 @@ typedef $$LedgerEntriesTableProcessedTableManager =
       $$LedgerEntriesTableUpdateCompanionBuilder,
       (LedgerEntryRow, $$LedgerEntriesTableReferences),
       LedgerEntryRow,
-      PrefetchHooks Function({bool orderId, bool paymentLegId})
+      PrefetchHooks Function({bool orderId, bool paymentLegId, bool currencyCode})
     >;
 typedef $$RefundRecordsTableCreateCompanionBuilder =
     RefundRecordsCompanion Function({
@@ -12709,6 +15331,7 @@ typedef $$RefundRecordsTableCreateCompanionBuilder =
       required String orderId,
       required String paymentLegId,
       required String idempotencyKey,
+      required String currencyCode,
       required int amountMinor,
       required StructuredReasonCode reasonCode,
       required String authorizedBySupervisorId,
@@ -12722,6 +15345,7 @@ typedef $$RefundRecordsTableUpdateCompanionBuilder =
       Value<String> orderId,
       Value<String> paymentLegId,
       Value<String> idempotencyKey,
+      Value<String> currencyCode,
       Value<int> amountMinor,
       Value<StructuredReasonCode> reasonCode,
       Value<String> authorizedBySupervisorId,
@@ -12761,6 +15385,22 @@ final class $$RefundRecordsTableReferences
       $_db.paymentLegs,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_paymentLegIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.refundRecords.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -12844,6 +15484,24 @@ class $$RefundRecordsTableFilterComposer extends Composer<_$PosDatabase, $Refund
           $$PaymentLegsTableFilterComposer(
             $db: $db,
             $table: $db.paymentLegs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -12939,6 +15597,24 @@ class $$RefundRecordsTableOrderingComposer extends Composer<_$PosDatabase, $Refu
     return composer;
   }
 
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$OperatorsTableOrderingComposer get authorizedBySupervisorId {
     final $$OperatorsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13020,6 +15696,24 @@ class $$RefundRecordsTableAnnotationComposer extends Composer<_$PosDatabase, $Re
     return composer;
   }
 
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$OperatorsTableAnnotationComposer get authorizedBySupervisorId {
     final $$OperatorsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -13052,7 +15746,12 @@ class $$RefundRecordsTableTableManager
           $$RefundRecordsTableUpdateCompanionBuilder,
           (RefundRecordRow, $$RefundRecordsTableReferences),
           RefundRecordRow,
-          PrefetchHooks Function({bool orderId, bool paymentLegId, bool authorizedBySupervisorId})
+          PrefetchHooks Function({
+            bool orderId,
+            bool paymentLegId,
+            bool currencyCode,
+            bool authorizedBySupervisorId,
+          })
         > {
   $$RefundRecordsTableTableManager(_$PosDatabase db, $RefundRecordsTable table)
     : super(
@@ -13070,6 +15769,7 @@ class $$RefundRecordsTableTableManager
                 Value<String> orderId = const Value.absent(),
                 Value<String> paymentLegId = const Value.absent(),
                 Value<String> idempotencyKey = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> amountMinor = const Value.absent(),
                 Value<StructuredReasonCode> reasonCode = const Value.absent(),
                 Value<String> authorizedBySupervisorId = const Value.absent(),
@@ -13081,6 +15781,7 @@ class $$RefundRecordsTableTableManager
                 orderId: orderId,
                 paymentLegId: paymentLegId,
                 idempotencyKey: idempotencyKey,
+                currencyCode: currencyCode,
                 amountMinor: amountMinor,
                 reasonCode: reasonCode,
                 authorizedBySupervisorId: authorizedBySupervisorId,
@@ -13094,6 +15795,7 @@ class $$RefundRecordsTableTableManager
                 required String orderId,
                 required String paymentLegId,
                 required String idempotencyKey,
+                required String currencyCode,
                 required int amountMinor,
                 required StructuredReasonCode reasonCode,
                 required String authorizedBySupervisorId,
@@ -13105,6 +15807,7 @@ class $$RefundRecordsTableTableManager
                 orderId: orderId,
                 paymentLegId: paymentLegId,
                 idempotencyKey: idempotencyKey,
+                currencyCode: currencyCode,
                 amountMinor: amountMinor,
                 reasonCode: reasonCode,
                 authorizedBySupervisorId: authorizedBySupervisorId,
@@ -13116,7 +15819,12 @@ class $$RefundRecordsTableTableManager
               .map((e) => (e.readTable(table), $$RefundRecordsTableReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback:
-              ({orderId = false, paymentLegId = false, authorizedBySupervisorId = false}) {
+              ({
+                orderId = false,
+                paymentLegId = false,
+                currencyCode = false,
+                authorizedBySupervisorId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -13163,6 +15871,19 @@ class $$RefundRecordsTableTableManager
                                   )
                                   as T;
                         }
+                        if (currencyCode) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.currencyCode,
+                                    referencedTable: $$RefundRecordsTableReferences
+                                        ._currencyCodeTable(db),
+                                    referencedColumn: $$RefundRecordsTableReferences
+                                        ._currencyCodeTable(db)
+                                        .code,
+                                  )
+                                  as T;
+                        }
                         if (authorizedBySupervisorId) {
                           state =
                               state.withJoin(
@@ -13200,7 +15921,12 @@ typedef $$RefundRecordsTableProcessedTableManager =
       $$RefundRecordsTableUpdateCompanionBuilder,
       (RefundRecordRow, $$RefundRecordsTableReferences),
       RefundRecordRow,
-      PrefetchHooks Function({bool orderId, bool paymentLegId, bool authorizedBySupervisorId})
+      PrefetchHooks Function({
+        bool orderId,
+        bool paymentLegId,
+        bool currencyCode,
+        bool authorizedBySupervisorId,
+      })
     >;
 typedef $$OfflineQueueItemsTableCreateCompanionBuilder =
     OfflineQueueItemsCompanion Function({
@@ -13558,6 +16284,7 @@ typedef $$ExceptionEventsTableCreateCompanionBuilder =
       Value<String?> orderId,
       Value<String?> paymentLegId,
       required String gatewayRef,
+      required String currencyCode,
       required int amountMinor,
       Value<int?> latencyDeltaMs,
       required ExceptionStatus status,
@@ -13574,6 +16301,7 @@ typedef $$ExceptionEventsTableUpdateCompanionBuilder =
       Value<String?> orderId,
       Value<String?> paymentLegId,
       Value<String> gatewayRef,
+      Value<String> currencyCode,
       Value<int> amountMinor,
       Value<int?> latencyDeltaMs,
       Value<ExceptionStatus> status,
@@ -13615,6 +16343,22 @@ final class $$ExceptionEventsTableReferences
       $_db.paymentLegs,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_paymentLegIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.exceptionEvents.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -13708,6 +16452,24 @@ class $$ExceptionEventsTableFilterComposer extends Composer<_$PosDatabase, $Exce
     );
     return composer;
   }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ExceptionEventsTableOrderingComposer
@@ -13792,6 +16554,24 @@ class $$ExceptionEventsTableOrderingComposer
     );
     return composer;
   }
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ExceptionEventsTableAnnotationComposer
@@ -13868,6 +16648,24 @@ class $$ExceptionEventsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ExceptionEventsTableTableManager
@@ -13883,7 +16681,7 @@ class $$ExceptionEventsTableTableManager
           $$ExceptionEventsTableUpdateCompanionBuilder,
           (ExceptionEventRow, $$ExceptionEventsTableReferences),
           ExceptionEventRow,
-          PrefetchHooks Function({bool orderId, bool paymentLegId})
+          PrefetchHooks Function({bool orderId, bool paymentLegId, bool currencyCode})
         > {
   $$ExceptionEventsTableTableManager(_$PosDatabase db, $ExceptionEventsTable table)
     : super(
@@ -13903,6 +16701,7 @@ class $$ExceptionEventsTableTableManager
                 Value<String?> orderId = const Value.absent(),
                 Value<String?> paymentLegId = const Value.absent(),
                 Value<String> gatewayRef = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> amountMinor = const Value.absent(),
                 Value<int?> latencyDeltaMs = const Value.absent(),
                 Value<ExceptionStatus> status = const Value.absent(),
@@ -13917,6 +16716,7 @@ class $$ExceptionEventsTableTableManager
                 orderId: orderId,
                 paymentLegId: paymentLegId,
                 gatewayRef: gatewayRef,
+                currencyCode: currencyCode,
                 amountMinor: amountMinor,
                 latencyDeltaMs: latencyDeltaMs,
                 status: status,
@@ -13933,6 +16733,7 @@ class $$ExceptionEventsTableTableManager
                 Value<String?> orderId = const Value.absent(),
                 Value<String?> paymentLegId = const Value.absent(),
                 required String gatewayRef,
+                required String currencyCode,
                 required int amountMinor,
                 Value<int?> latencyDeltaMs = const Value.absent(),
                 required ExceptionStatus status,
@@ -13947,6 +16748,7 @@ class $$ExceptionEventsTableTableManager
                 orderId: orderId,
                 paymentLegId: paymentLegId,
                 gatewayRef: gatewayRef,
+                currencyCode: currencyCode,
                 amountMinor: amountMinor,
                 latencyDeltaMs: latencyDeltaMs,
                 status: status,
@@ -13959,7 +16761,7 @@ class $$ExceptionEventsTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), $$ExceptionEventsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({orderId = false, paymentLegId = false}) {
+          prefetchHooksCallback: ({orderId = false, paymentLegId = false, currencyCode = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -14004,6 +16806,19 @@ class $$ExceptionEventsTableTableManager
                               )
                               as T;
                     }
+                    if (currencyCode) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.currencyCode,
+                                referencedTable: $$ExceptionEventsTableReferences
+                                    ._currencyCodeTable(db),
+                                referencedColumn: $$ExceptionEventsTableReferences
+                                    ._currencyCodeTable(db)
+                                    .code,
+                              )
+                              as T;
+                    }
 
                     return state;
                   },
@@ -14028,13 +16843,14 @@ typedef $$ExceptionEventsTableProcessedTableManager =
       $$ExceptionEventsTableUpdateCompanionBuilder,
       (ExceptionEventRow, $$ExceptionEventsTableReferences),
       ExceptionEventRow,
-      PrefetchHooks Function({bool orderId, bool paymentLegId})
+      PrefetchHooks Function({bool orderId, bool paymentLegId, bool currencyCode})
     >;
 typedef $$EodReconciliationsTableCreateCompanionBuilder =
     EodReconciliationsCompanion Function({
       required String id,
       required String shiftId,
       required int batchNumber,
+      required String currencyCode,
       required int cardWalTotalMinor,
       required int cardEdcTotalMinor,
       required int cardAcquirerTotalMinor,
@@ -14056,6 +16872,7 @@ typedef $$EodReconciliationsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> shiftId,
       Value<int> batchNumber,
+      Value<String> currencyCode,
       Value<int> cardWalTotalMinor,
       Value<int> cardEdcTotalMinor,
       Value<int> cardAcquirerTotalMinor,
@@ -14089,6 +16906,22 @@ final class $$EodReconciliationsTableReferences
       $_db.shiftSessions,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_shiftIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $CurrenciesTable _currencyCodeTable(_$PosDatabase db) => db.currencies.createAlias(
+    $_aliasNameGenerator(db.eodReconciliations.currencyCode, db.currencies.code),
+  );
+
+  $$CurrenciesTableProcessedTableManager get currencyCode {
+    final $_column = $_itemColumn<String>('currency_code')!;
+
+    final manager = $$CurrenciesTableTableManager(
+      $_db,
+      $_db.currencies,
+    ).filter((f) => f.code.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_currencyCodeTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -14188,6 +17021,24 @@ class $$EodReconciliationsTableFilterComposer
           $$ShiftSessionsTableFilterComposer(
             $db: $db,
             $table: $db.shiftSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CurrenciesTableFilterComposer get currencyCode {
+    final $$CurrenciesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableFilterComposer(
+            $db: $db,
+            $table: $db.currencies,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -14299,6 +17150,24 @@ class $$EodReconciliationsTableOrderingComposer
     );
     return composer;
   }
+
+  $$CurrenciesTableOrderingComposer get currencyCode {
+    final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableOrderingComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EodReconciliationsTableAnnotationComposer
@@ -14375,6 +17244,24 @@ class $$EodReconciliationsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$CurrenciesTableAnnotationComposer get currencyCode {
+    final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.currencyCode,
+      referencedTable: $db.currencies,
+      getReferencedColumn: (t) => t.code,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CurrenciesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.currencies,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$EodReconciliationsTableTableManager
@@ -14390,7 +17277,7 @@ class $$EodReconciliationsTableTableManager
           $$EodReconciliationsTableUpdateCompanionBuilder,
           (EodReconciliationRow, $$EodReconciliationsTableReferences),
           EodReconciliationRow,
-          PrefetchHooks Function({bool shiftId})
+          PrefetchHooks Function({bool shiftId, bool currencyCode})
         > {
   $$EodReconciliationsTableTableManager(_$PosDatabase db, $EodReconciliationsTable table)
     : super(
@@ -14408,6 +17295,7 @@ class $$EodReconciliationsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> shiftId = const Value.absent(),
                 Value<int> batchNumber = const Value.absent(),
+                Value<String> currencyCode = const Value.absent(),
                 Value<int> cardWalTotalMinor = const Value.absent(),
                 Value<int> cardEdcTotalMinor = const Value.absent(),
                 Value<int> cardAcquirerTotalMinor = const Value.absent(),
@@ -14427,6 +17315,7 @@ class $$EodReconciliationsTableTableManager
                 id: id,
                 shiftId: shiftId,
                 batchNumber: batchNumber,
+                currencyCode: currencyCode,
                 cardWalTotalMinor: cardWalTotalMinor,
                 cardEdcTotalMinor: cardEdcTotalMinor,
                 cardAcquirerTotalMinor: cardAcquirerTotalMinor,
@@ -14448,6 +17337,7 @@ class $$EodReconciliationsTableTableManager
                 required String id,
                 required String shiftId,
                 required int batchNumber,
+                required String currencyCode,
                 required int cardWalTotalMinor,
                 required int cardEdcTotalMinor,
                 required int cardAcquirerTotalMinor,
@@ -14467,6 +17357,7 @@ class $$EodReconciliationsTableTableManager
                 id: id,
                 shiftId: shiftId,
                 batchNumber: batchNumber,
+                currencyCode: currencyCode,
                 cardWalTotalMinor: cardWalTotalMinor,
                 cardEdcTotalMinor: cardEdcTotalMinor,
                 cardAcquirerTotalMinor: cardAcquirerTotalMinor,
@@ -14486,7 +17377,7 @@ class $$EodReconciliationsTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), $$EodReconciliationsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({shiftId = false}) {
+          prefetchHooksCallback: ({shiftId = false, currencyCode = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -14520,6 +17411,19 @@ class $$EodReconciliationsTableTableManager
                               )
                               as T;
                     }
+                    if (currencyCode) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.currencyCode,
+                                referencedTable: $$EodReconciliationsTableReferences
+                                    ._currencyCodeTable(db),
+                                referencedColumn: $$EodReconciliationsTableReferences
+                                    ._currencyCodeTable(db)
+                                    .code,
+                              )
+                              as T;
+                    }
 
                     return state;
                   },
@@ -14544,12 +17448,14 @@ typedef $$EodReconciliationsTableProcessedTableManager =
       $$EodReconciliationsTableUpdateCompanionBuilder,
       (EodReconciliationRow, $$EodReconciliationsTableReferences),
       EodReconciliationRow,
-      PrefetchHooks Function({bool shiftId})
+      PrefetchHooks Function({bool shiftId, bool currencyCode})
     >;
 
 class $PosDatabaseManager {
   final _$PosDatabase _db;
   $PosDatabaseManager(this._db);
+  $$CurrenciesTableTableManager get currencies =>
+      $$CurrenciesTableTableManager(_db, _db.currencies);
   $$TerminalConfigsTableTableManager get terminalConfigs =>
       $$TerminalConfigsTableTableManager(_db, _db.terminalConfigs);
   $$OperatorsTableTableManager get operators => $$OperatorsTableTableManager(_db, _db.operators);

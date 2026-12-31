@@ -72,7 +72,7 @@ class SupervisorElevationBloc extends Bloc<SupervisorElevationEvent, SupervisorE
           refundAmountMinor: event.amountMinor,
           errorMessage: Notice(
             NoticeCode.refundOutOfRange,
-            amount: Money(bounds.maxRefundableMinor),
+            amount: Money(bounds.maxRefundableMinor, _lockoutBloc.currency),
           ),
         ),
       );

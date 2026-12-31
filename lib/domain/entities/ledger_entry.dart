@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class LedgerEntry extends Equatable {
@@ -17,15 +18,15 @@ final class LedgerEntry extends Equatable {
     required this.createdAtServerMs,
   });
 
-  factory LedgerEntry.fromJson(Map<String, Object?> json) {
+  factory LedgerEntry.fromJson(Map<String, Object?> json, Currency currency) {
     return LedgerEntry(
       id: _req<String>(json, 'id'),
       journalBatchId: _req<String>(json, 'journalBatchId'),
       orderId: _req<String>(json, 'orderId'),
       paymentLegId: _req<String>(json, 'paymentLegId'),
       accountCode: AccountCode.fromCode(_req<String>(json, 'accountCode')),
-      debitMinor: Money(_req<int>(json, 'debitMinor')),
-      creditMinor: Money(_req<int>(json, 'creditMinor')),
+      debitMinor: Money(_req<int>(json, 'debitMinor'), currency),
+      creditMinor: Money(_req<int>(json, 'creditMinor'), currency),
       entryType: LedgerEntryType.fromWireValue(_req<String>(json, 'entryType')),
       entryHash: _req<String>(json, 'entryHash'),
       createdAtServerMs: _req<int>(json, 'createdAtServerMs'),

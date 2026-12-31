@@ -6,6 +6,8 @@ import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
@@ -41,6 +43,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: TransactionDetailDrawer(

@@ -9,7 +9,7 @@ const List<String> pos19FailureModes = [
   'FM-08: Bluetooth printer disconnect timeout (auto-fallback to digital QR receipt)',
   'FM-09: EDC USB/AIDL cable disconnect mid-session (graceful peripheral degraded pill)',
   'FM-10: Offline store-and-forward count cap reached (10 txns hard block)',
-  'FM-11: Offline store-and-forward exposure cap exceeded (> Rp 2.000.000 hard block)',
+  'FM-11: Offline store-and-forward exposure cap exceeded (hard block)',
   'FM-12: Offline queue item TTL exceeded (> 4h monotonic clock expiry)',
   'FM-13: Device wall clock tampered backward (DualClock monotonicMs unaffected)',
   'FM-14: QRIS 5-minute countdown expiry while customer scans late (deterministic expiry)',

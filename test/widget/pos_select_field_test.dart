@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   testWidgets('PosSelectField opens a full-width menu aligned to its trigger and selects options', (
     tester,
@@ -16,6 +18,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: StatefulBuilder(

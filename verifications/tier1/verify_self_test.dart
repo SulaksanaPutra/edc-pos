@@ -370,7 +370,7 @@ Future<void> main() async {
       verifier: 'verifications/tier1/arch/verify_file_naming.dart',
       files: {
         'lib/domain/financial/order_pricing_calculator.dart': 'class OrderPricingCalculator {}',
-        'lib/domain/financial/idr_rounding.dart': 'class IdrRounding {}',
+        'lib/domain/financial/money_rounding.dart': 'class MoneyRounding {}',
       },
       expectPass: true,
     );
@@ -719,7 +719,7 @@ class CartState {
 
     await runCase(
       name:
-          'UI-15 rejects hardcoded IDR prices, CatalogCategory UI maps, entity constructors, and mock fixtures in presentation widgets',
+          'UI-15 rejects hardcoded prices, CatalogCategory UI maps, entity constructors, and mock fixtures in presentation widgets',
       verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
       files: {
         'lib/features/register/presentation/widgets/a.dart':
@@ -2367,6 +2367,128 @@ class CartState {
 """,
       },
       expectPass: true,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded currency code',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''final a = "IDR";'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded currency symbol',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''String f(int x) => "Rp $x";'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded dollar price',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''final a = "\$10";'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded tax label',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/core/copy/strings/a.dart': r'''final a = "PPN 11%";'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded tax rate',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''const int taxBasisPoints = 1100;'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded cash suggestions',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''const quickCashMinor = <int>[1000, 2000];'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded offline limit',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {
+        'lib/features/a/domain/a.dart': r'''const int offlineMaxSingleTicketMinor = 500000;''',
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects currency fallback',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''final c = config?.currency ?? other;'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects settings built outside storage',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {
+        'lib/tenants/demo/demo_module.dart': r'''final t = TaxRule(label: l, basisPoints: b);''',
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects app without the settings gate',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/core/ui/app.dart': r'''class PosApp { Object build() => Router(); }'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects mock store without money settings',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {
+        'tools/mockoon/bff_mockoon.json':
+            r'''{"routes":[{"endpoint":"v1/terminal/config","responses":[{"label":"Demo","body":"{\"storeName\":\"Demo\"}"}]}]}''',
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded simulator currency',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'tools/simulator/public/a.html': r'''<p>Rp 0</p>'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 allows money from the store settings',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {
+        'lib/features/a/domain/a.dart':
+            r'''String f(StoreMoneySettings s, int taxMinor) => MoneyFormatter.format(taxMinor, s.currency);''',
+        'lib/domain/entities/store_money_settings.dart':
+            r'''StoreMoneySettings parse(Object j) => StoreMoneySettings(tax: TaxRule(label: a, basisPoints: b));''',
+        'lib/core/ui/app.dart':
+            r'''class PosApp { Object build() => StoreSettingsGate(child: c); }''',
+        'tools/mockoon/bff_mockoon.json':
+            r'''{"routes":[{"endpoint":"v1/terminal/config","responses":[{"label":"Demo","body":"{\"moneySettings\":{\"currency\":{\"code\":\"USD\"},\"tax\":{\"label\":\"Tax\"},\"cashRoundingStepMinor\":5}}"}]}]}''',
+        'tools/simulator/public/a.html': r'''<p data-money-units="1"></p>''',
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'ARCH-05 rejects any inline tax rate',
+      verifier: 'verifications/tier1/arch/verify_no_logic_in_widgets.dart',
+      files: {'lib/features/a/presentation/a_screen.dart': r'''final t = subtotal * 0.0825;'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'UI-15 rejects hardcoded dollar prices',
+      verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
+      files: {'lib/features/a/presentation/widgets/a.dart': r'''final p = Text("\$4.00");'''},
+      expectPass: false,
     );
 
     await runCase(

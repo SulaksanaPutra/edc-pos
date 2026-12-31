@@ -6,6 +6,8 @@ import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   group('Sha256Hasher', () {
     test('matches FIPS 180-4 canonical test vectors', () {
@@ -45,14 +47,15 @@ void main() {
           final rounding = tender == TenderType.cash ? (rawAmount % 51) - 25 : 0;
 
           final sale = engine.buildCompleteSaleBatch(
+            cashRoundingStep: idrStoreMoney.cashRoundingStep,
             journalBatchId: batchId,
             orderId: orderId,
             paymentLegId: legId,
             tenderType: tender,
-            captureAmountMinor: Money(amount),
-            taxMinor: Money(tax),
-            mdrMinor: Money(mdr),
-            cashRoundingMinor: Money(rounding),
+            captureAmountMinor: Money(amount, idr),
+            taxMinor: Money(tax, idr),
+            mdrMinor: Money(mdr, idr),
+            cashRoundingMinor: Money(rounding, idr),
             previousHash: lastHash,
             createdAtServerMs: serverMs,
           );
@@ -81,8 +84,8 @@ void main() {
               orderId: orderId,
               paymentLegId: legId,
               tenderType: tender,
-              refundAmountMinor: Money(refundAmount),
-              taxAdjustmentMinor: Money(taxAdj),
+              refundAmountMinor: Money(refundAmount, idr),
+              taxAdjustmentMinor: Money(taxAdj, idr),
               previousHash: lastHash,
               createdAtServerMs: serverMs + 200,
             );
@@ -94,7 +97,7 @@ void main() {
               journalBatchId: '$batchId-hold',
               orderId: orderId,
               paymentLegId: '$legId-h',
-              amountMinor: Money(amount),
+              amountMinor: Money(amount, idr),
               previousHash: lastHash,
               createdAtServerMs: serverMs + 300,
             );
@@ -106,7 +109,7 @@ void main() {
                     journalBatchId: '$batchId-commit',
                     orderId: orderId,
                     paymentLegId: '$legId-h',
-                    amountMinor: Money(amount),
+                    amountMinor: Money(amount, idr),
                     previousHash: lastHash,
                     createdAtServerMs: serverMs + 400,
                   )
@@ -114,7 +117,7 @@ void main() {
                     journalBatchId: '$batchId-release',
                     orderId: orderId,
                     paymentLegId: '$legId-h',
-                    amountMinor: Money(amount),
+                    amountMinor: Money(amount, idr),
                     previousHash: lastHash,
                     createdAtServerMs: serverMs + 400,
                   );
@@ -123,9 +126,9 @@ void main() {
           }
         }
 
-        final verification = LedgerJournalEngine.verifyLedger(ledger);
+        final verification = LedgerJournalEngine.verifyLedger(currency: idr, ledger);
         expect(verification.isValid, isTrue, reason: verification.errors.join('; '));
-        expect(verification.netDeltaMinor, Money.zero);
+        expect(verification.netDeltaMinor, zeroIdr);
         expect(verification.entryCount, ledger.length);
       },
     );
@@ -136,28 +139,28 @@ void main() {
         orderId: 'ord-1',
         paymentLegId: 'leg-1',
         tenderType: TenderType.cash,
-        amountMinor: const Money(50000),
+        amountMinor: const Money(50000, idr),
         previousHash: LedgerJournalEngine.genesisHash,
         createdAtServerMs: 1735000000000,
       );
 
-      expect(LedgerJournalEngine.verifyLedger(batch.entries).isValid, isTrue);
+      expect(LedgerJournalEngine.verifyLedger(currency: idr, batch.entries).isValid, isTrue);
 
       final tampered = <LedgerEntry>[
-        batch.entries[0].copyWith(debitMinor: const Money(50001)),
+        batch.entries[0].copyWith(debitMinor: const Money(50001, idr)),
         batch.entries[1],
       ];
-      final result = LedgerJournalEngine.verifyLedger(tampered);
+      final result = LedgerJournalEngine.verifyLedger(currency: idr, tampered);
       expect(result.isValid, isFalse);
       expect(result.errors.length, greaterThanOrEqualTo(2));
     });
 
     test('allocates pro-rata tax without losing a single Rupiah', () {
       final parts = LedgerJournalEngine.allocateProRataTax(
-        totalTaxMinor: const Money(1000),
-        legAmountsMinor: const <Money>[Money(33333), Money(33333), Money(33334)],
+        totalTaxMinor: const Money(1000, idr),
+        legAmountsMinor: const <Money>[Money(33333, idr), Money(33333, idr), Money(33334, idr)],
       );
-      expect(parts.reduce((Money a, Money b) => a + b), const Money(1000));
+      expect(parts.reduce((Money a, Money b) => a + b), const Money(1000, idr));
       expect(LedgerJournalEngine.assetAccountForTender(TenderType.cash), AccountCode.cash);
       expect(
         LedgerJournalEngine.assetAccountForTender(TenderType.qris),

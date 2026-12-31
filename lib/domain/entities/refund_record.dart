@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class RefundRecord extends Equatable {
@@ -15,13 +16,13 @@ final class RefundRecord extends Equatable {
     required this.createdAtServerMs,
   });
 
-  factory RefundRecord.fromJson(Map<String, Object?> json) {
+  factory RefundRecord.fromJson(Map<String, Object?> json, Currency currency) {
     return RefundRecord(
       id: _req<String>(json, 'id'),
       orderId: _req<String>(json, 'orderId'),
       paymentLegId: _req<String>(json, 'paymentLegId'),
       idempotencyKey: _req<String>(json, 'idempotencyKey'),
-      amountMinor: Money(_req<int>(json, 'amountMinor')),
+      amountMinor: Money(_req<int>(json, 'amountMinor'), currency),
       reasonCode: StructuredReasonCode.fromWireValue(_req<String>(json, 'reasonCode')),
       authorizedBySupervisorId: _req<String>(json, 'authorizedBySupervisorId'),
       gatewayRefundRef: _req<String>(json, 'gatewayRefundRef'),

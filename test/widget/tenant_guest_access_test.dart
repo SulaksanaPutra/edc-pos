@@ -12,10 +12,14 @@ import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 void main() {
   for (final module in TenantResolver.registeredModules) {
@@ -29,6 +33,7 @@ void main() {
       final sl = GetIt.asNewInstance();
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
+      await seedStore(db);
       await registerStagingDependencies(tenant: module, locator: sl, databaseOverride: db);
 
       final router = createPosRouter(
@@ -44,10 +49,13 @@ void main() {
           router: router,
           environmentLabel: 'STAGING',
           chaosEnabled: false,
+          sessionContext: sl<SessionContext>(),
+          masterDataSync: sl<MasterDataSyncPort>(),
           palette: profile.palette,
           copy: profile.copy,
         ),
       );
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.byType(RegisterScreen), findsOneWidget);
@@ -56,7 +64,10 @@ void main() {
     });
 
     test('${profile.id}: self-checkout guests are never offered cash', () {
-      final capabilities = buildActiveTenantCapabilities(tenant: module);
+      final capabilities = buildActiveTenantCapabilities(
+        storeSettings: const FixedStoreSettings(),
+        tenant: module,
+      );
       final context = PaymentRailContext(
         accessMode: AccessMode.selfCheckout,
         copy: profile.copy.english,

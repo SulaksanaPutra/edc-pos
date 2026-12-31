@@ -17,6 +17,8 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/tenants/default/default_module.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   group('HardwareProfile', () {
     test('parses external and all-in-one EDC wire values', () {
@@ -77,25 +79,26 @@ void main() {
       final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
         strings: const ReceiptStringsEn(),
         orderId: 'ORD-1001',
-        totalMinor: 150000,
+        totalMinor: const Money(150000, idr),
         railLabel: 'EDC Card',
         printCountBeforeIncrement: 0,
         timestamp: DateTime(2026, 12, 29, 14, 30),
         lineWidth: ReceiptPrintFormatter.width58mm,
         order: const Order(
+          tax: idrTax,
           id: 'ORD-1001',
           receiptNumber: '#ORD-1001',
           shiftId: 'SHIFT-1',
           operatorId: 'OP-1',
-          subtotalMinor: Money(150000),
+          subtotalMinor: Money(150000, idr),
           discountMode: DiscountMode.none,
-          discountMinor: Money.zero,
-          netTaxableMinor: Money(150000),
-          taxMinor: Money.zero,
-          cashRoundingMinor: Money.zero,
-          mdrMinor: Money.zero,
-          totalMinor: Money(150000),
-          refundableRemainingMinor: Money(150000),
+          discountMinor: zeroIdr,
+          netTaxableMinor: Money(150000, idr),
+          taxMinor: zeroIdr,
+          cashRoundingMinor: zeroIdr,
+          mdrMinor: zeroIdr,
+          totalMinor: Money(150000, idr),
+          refundableRemainingMinor: Money(150000, idr),
           status: OrderStatus.paid,
           version: 1,
           createdAtServerMs: 1000,
@@ -107,9 +110,9 @@ void main() {
             orderId: 'ORD-1001',
             sku: 'DOOR-VIP',
             name: 'Weekend Sunset Door Pass With Welcome Drink',
-            unitPriceMinor: Money(150000),
+            unitPriceMinor: Money(150000, idr),
             quantity: 1,
-            lineTotalMinor: Money(150000),
+            lineTotalMinor: Money(150000, idr),
           ),
         ],
       );
@@ -126,9 +129,9 @@ void main() {
         booking: const Booking(
           bookingCode: 'BK-9001',
           guestName: 'Guest With A Very Long Reservation Party Name',
-          totalAmountMinor: Money(500000),
-          paidAmountMinor: Money(250000),
-          remainingBalanceMinor: Money(250000),
+          totalAmountMinor: Money(500000, idr),
+          paidAmountMinor: Money(250000, idr),
+          remainingBalanceMinor: Money(250000, idr),
           status: BookingStatus.depositPaid,
           notes: 'VIP table check-in near main stage with complimentary welcome drink package',
         ),

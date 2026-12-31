@@ -10,8 +10,11 @@ void main(List<String> args) {
     (RegExp(r'\bSharedPreferences\b'), 'Direct SharedPreferences access in UI widget'),
     (RegExp(r'package:drift/'), 'Direct Drift database import in UI widget'),
     (
-      RegExp(r'\*\s*0\.11\b|\*\s*11\s*/\s*100\b'),
-      'Inline PPN 11% tax arithmetic in UI widget (must use CalculateCartTotals usecase)',
+      RegExp(
+        r'\*\s*0\.11\b|\*\s*11\s*/\s*100\b|\b\w*[tT]ax\w*\s*\*|\*\s*\w*[tT]ax\w*\b|'
+        r'\b\w*(?:[tT]otal|[pP]rice|[aA]mount|Minor)\w*\s*\*\s*(?:0?\.\d|\d+\s*/\s*100)',
+      ),
+      'Inline tax arithmetic in UI widget (must use OrderPricingCalculator)',
     ),
   ];
 

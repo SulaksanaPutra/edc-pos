@@ -29,6 +29,8 @@ import 'package:pos/features/payment_execution/presentation/widgets/split_tender
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 5000;
@@ -100,7 +102,7 @@ final class _FakeWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -129,15 +131,17 @@ final class _FakeWal implements WalRepositoryPort {
 CheckoutCartSnapshot _sampleSnapshot() {
   return const CheckoutCartSnapshot(
     pricing: OrderPricingBreakdown(
-      subtotalMinor: Money(100000),
+      depositPaidMinor: zeroIdr,
+      tax: idrTax,
+      subtotalMinor: Money(100000, idr),
       discountMode: DiscountMode.none,
-      discountMinor: Money.zero,
-      netTaxableMinor: Money(100000),
-      taxMinor: Money(11000),
-      preRoundingTotalMinor: Money(111000),
-      cashRoundingMinor: Money.zero,
-      totalMinor: Money(111000),
-      mdrMinor: Money.zero,
+      discountMinor: zeroIdr,
+      netTaxableMinor: Money(100000, idr),
+      taxMinor: Money(11000, idr),
+      preRoundingTotalMinor: Money(111000, idr),
+      cashRoundingMinor: zeroIdr,
+      totalMinor: Money(111000, idr),
+      mdrMinor: zeroIdr,
       hasCashTender: false,
     ),
   );
@@ -157,6 +161,7 @@ void main() {
         var nextId = 1;
         final bloc =
             CheckoutStagingBloc(
+              settings: idrStoreMoney,
               connectivityPort: conn,
               walRepository: _FakeWal(),
               clock: _FakeClock(),
@@ -176,6 +181,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: BlocProvider<CheckoutStagingBloc>.value(
               value: bloc,

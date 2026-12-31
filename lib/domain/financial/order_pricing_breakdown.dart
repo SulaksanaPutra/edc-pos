@@ -1,4 +1,6 @@
 import 'package:meta/meta.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
+import 'package:pos/domain/entities/tax_rule.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
@@ -9,19 +11,35 @@ final class OrderPricingBreakdown {
     required this.discountMode,
     required this.discountMinor,
     required this.netTaxableMinor,
+    required this.tax,
     required this.taxMinor,
     required this.preRoundingTotalMinor,
     required this.cashRoundingMinor,
     required this.totalMinor,
     required this.mdrMinor,
     required this.hasCashTender,
-    this.depositPaidMinor = Money.zero,
+    required this.depositPaidMinor,
   });
+
+  OrderPricingBreakdown.empty(StoreMoneySettings settings)
+    : subtotalMinor = Money.zero(settings.currency),
+      discountMode = DiscountMode.none,
+      discountMinor = Money.zero(settings.currency),
+      netTaxableMinor = Money.zero(settings.currency),
+      tax = settings.tax,
+      taxMinor = Money.zero(settings.currency),
+      preRoundingTotalMinor = Money.zero(settings.currency),
+      cashRoundingMinor = Money.zero(settings.currency),
+      totalMinor = Money.zero(settings.currency),
+      mdrMinor = Money.zero(settings.currency),
+      hasCashTender = false,
+      depositPaidMinor = Money.zero(settings.currency);
 
   final Money subtotalMinor;
   final DiscountMode discountMode;
   final Money discountMinor;
   final Money netTaxableMinor;
+  final TaxRule tax;
   final Money taxMinor;
   final Money preRoundingTotalMinor;
   final Money cashRoundingMinor;
@@ -41,6 +59,7 @@ final class OrderPricingBreakdown {
         other.discountMode == discountMode &&
         other.discountMinor == discountMinor &&
         other.netTaxableMinor == netTaxableMinor &&
+        other.tax == tax &&
         other.taxMinor == taxMinor &&
         other.preRoundingTotalMinor == preRoundingTotalMinor &&
         other.cashRoundingMinor == cashRoundingMinor &&
@@ -56,6 +75,7 @@ final class OrderPricingBreakdown {
     discountMode,
     discountMinor,
     netTaxableMinor,
+    tax,
     taxMinor,
     preRoundingTotalMinor,
     cashRoundingMinor,
@@ -72,6 +92,7 @@ final class OrderPricingBreakdown {
         'discountMode: $discountMode, '
         'discountMinor: $discountMinor, '
         'netTaxableMinor: $netTaxableMinor, '
+        'tax: $tax, '
         'taxMinor: $taxMinor, '
         'preRoundingTotalMinor: $preRoundingTotalMinor, '
         'cashRoundingMinor: $cashRoundingMinor, '

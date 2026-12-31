@@ -10,13 +10,16 @@ import 'package:uuid/uuid.dart';
 final class CheckoutSagaLedgerWriter {
   CheckoutSagaLedgerWriter({
     required WalRepositoryPort walRepository,
+    required Money cashRoundingStep,
     LedgerJournalEngine engine = const LedgerJournalEngine(),
     Uuid uuid = const Uuid(),
   }) : _walRepository = walRepository,
+       _cashRoundingStep = cashRoundingStep,
        _engine = engine,
        _uuid = uuid;
 
   final WalRepositoryPort _walRepository;
+  final Money _cashRoundingStep;
   final LedgerJournalEngine _engine;
   final Uuid _uuid;
 
@@ -65,7 +68,7 @@ final class CheckoutSagaLedgerWriter {
         journalBatchId: _uuid.v7(),
         orderId: order.id,
         paymentLegId: leg.id,
-        taxMinor: Money(taxMinor),
+        taxMinor: Money(taxMinor, leg.amountMinor.currency),
         previousHash: hash,
         createdAtServerMs: createdAtServerMs,
       );
@@ -78,7 +81,7 @@ final class CheckoutSagaLedgerWriter {
         journalBatchId: _uuid.v7(),
         orderId: order.id,
         paymentLegId: leg.id,
-        mdrMinor: Money(mdrMinor),
+        mdrMinor: Money(mdrMinor, leg.amountMinor.currency),
         previousHash: hash,
         createdAtServerMs: createdAtServerMs,
       );
@@ -89,7 +92,7 @@ final class CheckoutSagaLedgerWriter {
     if (entries.isNotEmpty) {
       await _walRepository.appendLedgerBatch(entries);
     }
-    return LedgerBatchResult(entries: List<LedgerEntry>.unmodifiable(entries), lastHash: hash);
+    return LedgerBatchResult(entries: entries, lastHash: hash, currency: leg.amountMinor.currency);
   }
 
   Future<LedgerBatchResult> recordCapture({
@@ -109,9 +112,10 @@ final class CheckoutSagaLedgerWriter {
       captureAmountMinor: leg.amountMinor,
       previousHash: previousHash,
       createdAtServerMs: createdAtServerMs,
-      taxMinor: Money(taxMinor),
-      mdrMinor: Money(mdrMinor),
-      cashRoundingMinor: Money(cashRoundingMinor),
+      taxMinor: Money(taxMinor, leg.amountMinor.currency),
+      mdrMinor: Money(mdrMinor, leg.amountMinor.currency),
+      cashRoundingMinor: Money(cashRoundingMinor, leg.amountMinor.currency),
+      cashRoundingStep: _cashRoundingStep,
     );
     await _walRepository.appendLedgerBatch(batch.entries);
     return batch;

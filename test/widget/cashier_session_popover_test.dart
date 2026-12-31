@@ -6,6 +6,8 @@ import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 import 'package:pos/features/register/application/staging_chaos_tap_detector.dart';
 import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _SteppableClock implements DualClock {
   int _mono = 1000;
 
@@ -61,6 +63,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: CashierSessionPopover(
@@ -147,6 +150,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: CashierSessionPopover(
@@ -182,6 +186,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: Builder(

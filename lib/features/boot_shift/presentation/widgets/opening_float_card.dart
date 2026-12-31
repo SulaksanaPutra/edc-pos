@@ -11,7 +11,8 @@ import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/domain/financial/money_formatter.dart';
 
 class OpeningFloatCard extends StatelessWidget {
   const OpeningFloatCard({
@@ -94,7 +95,9 @@ class OpeningFloatCard extends StatelessWidget {
             children: <Widget>[
               PosFilterChip(
                 key: const ValueKey<String>('float-preset-default'),
-                label: context.strings.bootShift.defaultFloat,
+                label: context.strings.bootShift.defaultFloat(
+                  context.formatMoney(defaultFloatMinor),
+                ),
                 selected: isDefaultSelected,
                 size: PosFilterChipSize.compact,
                 onSelected: (_) => onSelectDefault(),
@@ -134,6 +137,11 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
   void initState() {
     super.initState();
     _rawDigits = widget.initialAmountMinor >= 0 ? widget.initialAmountMinor.toString() : '';
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _syncController();
   }
 
@@ -152,7 +160,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
     if (parsed == null || parsed < 0) {
       return rawDigits;
     }
-    return IdrFormatter.format(parsed).replaceFirst('Rp ', '');
+    return MoneyFormatter.formatNumber(parsed, context.storeMoney.currency);
   }
 
   void _syncController() {
@@ -164,12 +172,7 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
   }
 
   void _submit() {
-    final raw = _controller.text.trim().replaceAll('.', '');
-    if (raw.isEmpty || !RegExp(r'^\d+$').hasMatch(raw)) {
-      _validationError.value = context.strings.bootShift.floatInvalid;
-      return;
-    }
-    final parsed = int.tryParse(raw);
+    final parsed = int.tryParse(_rawDigits);
     if (parsed == null || parsed < 0) {
       _validationError.value = context.strings.bootShift.floatInvalid;
       return;

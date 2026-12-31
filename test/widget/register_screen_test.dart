@@ -27,6 +27,8 @@ import 'package:pos/features/register/presentation/screens/register_screen.dart'
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 1000;
@@ -79,7 +81,7 @@ final class _FakeWal implements WalRepositoryPort {
       name: 'Single Origin Espresso',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: Money(35000),
+      unitPriceMinor: Money(35000, idr),
     ),
     CatalogItem(
       id: 'c2',
@@ -87,7 +89,7 @@ final class _FakeWal implements WalRepositoryPort {
       name: 'Butter Croissant',
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
-      unitPriceMinor: Money(45000),
+      unitPriceMinor: Money(45000, idr),
     ),
   ];
   @override
@@ -124,7 +126,7 @@ final class _FakeWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -161,6 +163,7 @@ void main() {
 
     final heldRepo = _FakeHeldRepo();
     final cartBloc = CartBloc(
+      settings: idrStoreMoney,
       heldOrderDao: heldRepo,
       clock: _FakeClock(),
       shiftId: 'shift-1',
@@ -175,6 +178,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: BlocProvider<CatalogBloc>.value(
           value: catalogBloc,
@@ -236,6 +240,7 @@ void main() {
 
     final heldRepo = _FakeHeldRepo();
     final cartBloc = CartBloc(
+      settings: idrStoreMoney,
       heldOrderDao: heldRepo,
       clock: _FakeClock(),
       shiftId: 'shift-1',
@@ -250,6 +255,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: BlocProvider<CatalogBloc>.value(
           value: catalogBloc,

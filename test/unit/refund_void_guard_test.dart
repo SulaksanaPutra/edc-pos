@@ -11,6 +11,8 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/refund_void_guard.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   ShiftSession buildShift(BatchStatus batchStatus) {
     return ShiftSession(
@@ -20,7 +22,7 @@ void main() {
       batchStatus: batchStatus,
       ownerOperatorId: '01950000-0000-7000-8000-000000000011',
       activeOperatorId: '01950000-0000-7000-8000-000000000011',
-      openingFloatMinor: const Money(500000),
+      openingFloatMinor: const Money(500000, idr),
       status: ShiftStatus.open,
       openedAtServerMs: 1735000000000,
       openedAtMonotonicMs: 1000,
@@ -34,7 +36,7 @@ void main() {
       legIndex: 0,
       idempotencyKey: '01950000-0000-7000-8000-000000000021',
       tenderType: TenderType.edcCard,
-      amountMinor: const Money(100000),
+      amountMinor: const Money(100000, idr),
       fsmState: state,
       fsmRank: state.rank,
       serverEventSeq: 2,
@@ -45,19 +47,20 @@ void main() {
 
   Order buildOrder({int refundableRemainingMinor = 100000}) {
     return Order(
+      tax: idrTax,
       id: '01950000-0000-7000-8000-000000000030',
       receiptNumber: 'RCP-0001',
       shiftId: '01950000-0000-7000-8000-000000000010',
       operatorId: '01950000-0000-7000-8000-000000000011',
-      subtotalMinor: const Money(100000),
+      subtotalMinor: const Money(100000, idr),
       discountMode: DiscountMode.none,
-      discountMinor: Money.zero,
-      netTaxableMinor: const Money(100000),
-      taxMinor: Money.zero,
-      cashRoundingMinor: Money.zero,
-      mdrMinor: Money.zero,
-      totalMinor: const Money(100000),
-      refundableRemainingMinor: Money(refundableRemainingMinor),
+      discountMinor: zeroIdr,
+      netTaxableMinor: const Money(100000, idr),
+      taxMinor: zeroIdr,
+      cashRoundingMinor: zeroIdr,
+      mdrMinor: zeroIdr,
+      totalMinor: const Money(100000, idr),
+      refundableRemainingMinor: Money(refundableRemainingMinor, idr),
       status: OrderStatus.paid,
       version: 1,
       createdAtServerMs: 1735000000000,
@@ -130,7 +133,7 @@ void main() {
         shift: buildShift(BatchStatus.open),
         leg: settledLeg,
         order: order,
-        refundAmountMinor: const Money(50000),
+        refundAmountMinor: const Money(50000, idr),
       );
       expect(openBlocked.isAllowed, isFalse);
       expect(openBlocked.errorCode, equals('ERR_REFUND_BATCH_OPEN'));
@@ -139,7 +142,7 @@ void main() {
         shift: settledShift,
         leg: settledLeg,
         order: order,
-        refundAmountMinor: Money.zero,
+        refundAmountMinor: zeroIdr,
       );
       expect(nonPositive.isAllowed, isFalse);
       expect(nonPositive.errorCode, equals('ERR_REFUND_AMOUNT_NON_POSITIVE'));
@@ -148,7 +151,7 @@ void main() {
         shift: settledShift,
         leg: settledLeg,
         order: order,
-        refundAmountMinor: const Money(60001),
+        refundAmountMinor: const Money(60001, idr),
       );
       expect(exceeds.isAllowed, isFalse);
       expect(exceeds.errorCode, equals('ERR_REFUND_EXCEEDS_REMAINING'));
@@ -157,7 +160,7 @@ void main() {
         shift: settledShift,
         leg: settledLeg,
         order: order,
-        refundAmountMinor: const Money(60000),
+        refundAmountMinor: const Money(60000, idr),
       );
       expect(valid.isAllowed, isTrue);
     });

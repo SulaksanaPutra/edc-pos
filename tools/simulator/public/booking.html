@@ -157,7 +157,7 @@
                       </div>
                       <div class="text-right shrink-0">
                         <p class="text-[10px] text-[#8E8E93]">Balance Due</p>
-                        <p id="pass-balance" class="text-[13px] font-bold text-[#007AFF] tabular-nums">Rp 0</p>
+                        <p id="pass-balance" class="text-[13px] font-bold text-[#007AFF] tabular-nums">-</p>
                       </div>
                     </div>
                   </section>
@@ -213,6 +213,7 @@
     </div>
   </main>
 
+  <script src="/money.js"></script>
   <script>
     const state = {
       bookings: [],
@@ -222,11 +223,6 @@
     };
 
     const $ = (id) => document.getElementById(id);
-
-    function formatIdr(minor) {
-      const n = Math.max(0, Math.round(Number(minor) || 0));
-      return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
 
     function updateClock() {
       const now = new Date();
@@ -315,7 +311,7 @@
         state.selectedCode = '';
         $('pass-guest').textContent = 'No passes';
         $('pass-table').textContent = 'Open settings drawer to add a pass';
-        $('pass-balance').textContent = formatIdr(0);
+        $('pass-balance').textContent = simMoney.format(0);
         const pill = $('pass-status-pill');
         pill.textContent = 'Empty';
         pill.className = 'rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold bg-[#F2F2F7] text-[#8E8E93]';
@@ -326,7 +322,7 @@
       $('pass-guest').textContent = selected.guestName;
       const metaParts = [selected.scheduledTimeLabel, selected.notes].filter(Boolean);
       $('pass-table').textContent = metaParts.join(' · ') || selected.bookingCode;
-      $('pass-balance').textContent = formatIdr(selected.remainingBalanceMinor);
+      $('pass-balance').textContent = simMoney.format(selected.remainingBalanceMinor);
       const meta = statusMeta(selected.status);
       const pill = $('pass-status-pill');
       pill.textContent = meta.label;
@@ -502,7 +498,8 @@
       }
     });
 
-    function applyBookings(list) {
+    function applyBookings(list, store) {
+      simMoney.use(store?.config.moneySettings);
       if (Array.isArray(list)) {
         state.bookings = list;
         renderBookings();
@@ -512,7 +509,7 @@
     window.addEventListener('message', (e) => {
       const msg = e.data;
       if (msg && msg.type === 'sim-bookings') {
-        applyBookings(msg.bookings);
+        applyBookings(msg.bookings, msg.store);
       }
     });
 
@@ -520,7 +517,7 @@
       const sse = new EventSource('/__sim/events');
       sse.addEventListener('snapshot', (e) => {
         const data = JSON.parse(e.data);
-        applyBookings(data.bookings);
+        applyBookings(data.bookings, data.store);
       });
       sse.addEventListener('bookings', (e) => {
         applyBookings(JSON.parse(e.data));

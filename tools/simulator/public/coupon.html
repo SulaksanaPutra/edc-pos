@@ -213,6 +213,7 @@
     </div>
   </main>
 
+  <script src="/money.js"></script>
   <script>
     const state = {
       coupons: [],
@@ -222,11 +223,6 @@
     };
 
     const $ = (id) => document.getElementById(id);
-
-    function formatIdr(minor) {
-      const n = Math.max(0, Math.round(Number(minor) || 0));
-      return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
 
     function updateClock() {
       const now = new Date();
@@ -310,14 +306,14 @@
       state.selectedCode = selected.code;
       $('coupon-label').textContent = selected.label;
       $('coupon-min').textContent = selected.minSubtotalMinor > 0
-        ? `Min order ${formatIdr(selected.minSubtotalMinor)}`
+        ? `Min order ${simMoney.format(selected.minSubtotalMinor)}`
         : 'No minimum order';
       const isPercent = selected.discountType === 'PERCENTAGE';
       $('coupon-benefit').textContent = isPercent
         ? `${Math.round((Number(selected.basisPoints) || 0) / 100)}% OFF`
-        : formatIdr(selected.fixedAmountMinor || 0);
+        : simMoney.format(selected.fixedAmountMinor || 0);
       const pill = $('coupon-type-pill');
-      pill.textContent = isPercent ? 'Percentage' : 'Fixed IDR';
+      pill.textContent = isPercent ? 'Percentage' : 'Fixed Amount';
       pill.className = isPercent
         ? 'rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold bg-[#E8F8EE] text-[#15803D]'
         : 'rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold bg-[#EBF3FF] text-[#007AFF]';
@@ -487,7 +483,8 @@
       }
     });
 
-    function applyCoupons(list) {
+    function applyCoupons(list, store) {
+      simMoney.use(store?.config.moneySettings);
       if (Array.isArray(list)) {
         state.coupons = list;
         renderCoupons();
@@ -497,7 +494,7 @@
     window.addEventListener('message', (e) => {
       const msg = e.data;
       if (msg && msg.type === 'sim-coupons') {
-        applyCoupons(msg.coupons);
+        applyCoupons(msg.coupons, msg.store);
       }
     });
 
@@ -505,7 +502,7 @@
       const sse = new EventSource('/__sim/events');
       sse.addEventListener('snapshot', (e) => {
         const data = JSON.parse(e.data);
-        applyCoupons(data.coupons);
+        applyCoupons(data.coupons, data.store);
       });
       sse.addEventListener('coupons', (e) => {
         applyCoupons(JSON.parse(e.data));

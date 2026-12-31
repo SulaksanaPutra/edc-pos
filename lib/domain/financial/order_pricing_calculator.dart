@@ -1,7 +1,8 @@
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
-import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/financial/money_rounding.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
@@ -10,9 +11,10 @@ abstract final class OrderPricingCalculator {
     required Money subtotalMinor,
     required DiscountMode discountMode,
     required bool hasCashTender,
+    required StoreMoneySettings settings,
     int mdrBasisPoints = 0,
     AppliedCoupon? appliedCoupon,
-    Money depositPaidMinor = Money.zero,
+    Money? depositPaidMinor,
   }) {
     if (subtotalMinor.isNegative) {
       throw ArgumentError.value(subtotalMinor, 'subtotalMinor', 'must be non-negative');
@@ -20,35 +22,33 @@ abstract final class OrderPricingCalculator {
     if (mdrBasisPoints < 0) {
       throw ArgumentError.value(mdrBasisPoints, 'mdrBasisPoints', 'must be non-negative');
     }
-    if (depositPaidMinor.isNegative) {
+    final zero = Money.zero(settings.currency);
+    final depositMinor = depositPaidMinor ?? zero;
+    if (depositMinor.isNegative) {
       throw ArgumentError.value(depositPaidMinor, 'depositPaidMinor', 'must be non-negative');
     }
 
-    final currency = subtotalMinor.currencyCode;
-    final zero = Money(0, currencyCode: currency);
     final discountMinor = appliedCoupon != null
         ? appliedCoupon.computeDiscountMinor(subtotalMinor)
         : switch (discountMode) {
             DiscountMode.none => zero,
-            DiscountMode.member10 => IdrRounding.applyBasisPoints(
+            DiscountMode.member10 => MoneyRounding.applyBasisPoints(
               subtotalMinor,
               PosInvariants.memberDiscountBasisPoints,
             ),
           };
 
     final netTaxableMinor = subtotalMinor - discountMinor;
-    final taxMinor = IdrRounding.applyBasisPoints(netTaxableMinor, PosInvariants.ppnTaxBasisPoints);
+    final taxMinor = MoneyRounding.applyBasisPoints(netTaxableMinor, settings.tax.basisPoints);
     final grossTotalMinor = netTaxableMinor + taxMinor;
-    final effectiveDepositMinor = depositPaidMinor > grossTotalMinor
-        ? grossTotalMinor
-        : depositPaidMinor;
+    final effectiveDepositMinor = depositMinor > grossTotalMinor ? grossTotalMinor : depositMinor;
     final preRoundingTotalMinor = grossTotalMinor - effectiveDepositMinor;
     final cashRoundingMinor = hasCashTender
-        ? IdrRounding.cashRoundingDelta(preRoundingTotalMinor)
+        ? MoneyRounding.cashRoundingDelta(preRoundingTotalMinor, settings.cashRoundingStep)
         : zero;
     final totalMinor = preRoundingTotalMinor + cashRoundingMinor;
     final mdrMinor = mdrBasisPoints > 0
-        ? IdrRounding.applyBasisPoints(preRoundingTotalMinor, mdrBasisPoints)
+        ? MoneyRounding.applyBasisPoints(preRoundingTotalMinor, mdrBasisPoints)
         : zero;
 
     return OrderPricingBreakdown(
@@ -56,6 +56,7 @@ abstract final class OrderPricingCalculator {
       discountMode: discountMode,
       discountMinor: discountMinor,
       netTaxableMinor: netTaxableMinor,
+      tax: settings.tax,
       taxMinor: taxMinor,
       preRoundingTotalMinor: preRoundingTotalMinor,
       cashRoundingMinor: cashRoundingMinor,

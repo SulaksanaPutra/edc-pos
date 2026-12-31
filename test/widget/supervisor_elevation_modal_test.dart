@@ -20,12 +20,13 @@ import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
-import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 final class _FakeClock implements DualClock {
   @override
@@ -79,7 +80,7 @@ final class _NoopWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -132,6 +133,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: MultiBlocProvider(
           providers: <BlocProvider<dynamic>>[
@@ -160,6 +162,7 @@ void main() {
   group('SupervisorElevationModal', () {
     testWidgets('renders cleanly at 1180x820 and passes AccessibilityGuidelines', (tester) async {
       final lockout = PinLockoutBloc(
+        currency: idr,
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',
@@ -216,6 +219,7 @@ void main() {
       (tester) async {
         var authorizedCount = 0;
         final lockout = PinLockoutBloc(
+          currency: idr,
           dualClock: _FakeClock(),
           walRepository: _NoopWal(),
           terminalId: 'TERM-01',
@@ -316,6 +320,7 @@ void main() {
 
     testWidgets('both steps render cleanly at 390x844 without overflow', (tester) async {
       final lockout = PinLockoutBloc(
+        currency: idr,
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',
@@ -362,6 +367,7 @@ void main() {
       tester,
     ) async {
       final lockout = PinLockoutBloc(
+        currency: idr,
         dualClock: _FakeClock(),
         walRepository: _NoopWal(),
         terminalId: 'TERM-01',

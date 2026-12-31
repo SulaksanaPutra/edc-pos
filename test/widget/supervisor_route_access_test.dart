@@ -5,7 +5,6 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
@@ -17,7 +16,10 @@ import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 Operator _operator(OperatorRole role) => Operator(
   id: 'OP-${role.wireValue}',
@@ -59,17 +61,12 @@ Future<GoRouter> _pumpRegister(
   final sl = GetIt.asNewInstance();
   final db = PosDatabase(NativeDatabase.memory());
   addTearDown(db.close);
-  await MasterDataDao(
-    db,
-  ).upsertMasterData(operators: <Operator>[_operator(OperatorRole.supervisor)]);
+  await seedStore(db, operators: <Operator>[_operator(OperatorRole.supervisor)]);
   await registerStagingDependencies(
     tenant: DefaultModule.instance,
     locator: sl,
     databaseOverride: db,
   );
-  if (!sl.isRegistered<SessionContext>()) {
-    sl.registerSingleton<SessionContext>(SessionContext());
-  }
 
   final router = createPosRouter(
     navGuard: sl<PaymentNavGuard>(),
@@ -79,7 +76,15 @@ Future<GoRouter> _pumpRegister(
     initialAccessMode: accessMode,
     locator: sl,
   );
-  await tester.pumpWidget(PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: false));
+  await tester.pumpWidget(
+    PosApp(
+      router: router,
+      environmentLabel: 'STAGING',
+      chaosEnabled: false,
+      sessionContext: sl<SessionContext>(),
+      masterDataSync: sl<MasterDataSyncPort>(),
+    ),
+  );
   await tester.pumpAndSettle();
   sl<SessionContext>().setActiveOperator(operator);
   await tester.pumpAndSettle();

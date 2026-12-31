@@ -4,9 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/notice_code.dart';
-import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/register/application/cart_held_order_service.dart';
@@ -23,16 +24,18 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     required DualClock clock,
     required this.shiftId,
     required this.operatorId,
+    required StoreMoneySettings settings,
     CouponPort? couponPort,
     Uuid uuid = const Uuid(),
   }) : _clock = clock,
        _couponPort = couponPort,
+       _settings = settings,
        _builder = CartOrderBuilder(uuid: uuid, shiftId: shiftId, operatorId: operatorId),
        _heldOrders = CartHeldOrderService(
          repository: heldOrderDao,
          builder: CartOrderBuilder(uuid: uuid, shiftId: shiftId, operatorId: operatorId),
        ),
-       super(const CartState()) {
+       super(CartState(pricing: OrderPricingBreakdown.empty(settings))) {
     on<CartStarted>(_onStarted);
     on<CartItemAdded>(_onItemAdded);
     on<CartCustomItemAdded>(_onCustomItemAdded);
@@ -49,10 +52,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartHeldOrderResumed>(_onHeldOrderResumed);
     on<CartHeldOrderDiscarded>(_onHeldOrderDiscarded);
     on<CartHeldOrdersCountUpdated>(_onHeldOrdersCountUpdated);
+    on<CartMoneySettingsChanged>(_onMoneySettingsChanged);
   }
 
   final DualClock _clock;
   final CouponPort? _couponPort;
+  StoreMoneySettings _settings;
   final CartOrderBuilder _builder;
   final String shiftId;
   final String operatorId;
@@ -69,10 +74,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }) async {
     final (orders, itemsByOrder) = await _heldOrders.loadSnapshot(shiftId);
     if (isClosed) return;
-    final nextItems = items ?? state.items;
-    final nextMode = discountMode ?? state.discountMode;
-    final nextCoupon = resetContext ? null : state.appliedCoupon;
-    final nextBooking = resetContext ? null : state.activeBooking;
     emit(
       state.copyWith(
         items: items,
@@ -82,11 +83,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         clearActiveBooking: resetContext,
         pricing: items != null || discountMode != null || resetContext
             ? _builder.calculatePricing(
-                items: nextItems,
-                discountMode: nextMode,
+                settings: _settings,
+                items: items ?? state.items,
+                discountMode: discountMode ?? state.discountMode,
                 mdrBasisPoints: state.mdrBasisPoints,
-                appliedCoupon: nextCoupon,
-                activeBooking: nextBooking,
+                appliedCoupon: resetContext ? null : state.appliedCoupon,
+                activeBooking: resetContext ? null : state.activeBooking,
               )
             : null,
         heldOrdersCount: orders.length,
@@ -103,19 +105,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     await _heldCountSubscription?.cancel();
     await _emitHeldSnapshot(emit);
     if (isClosed) return;
-    _heldCountSubscription = _heldOrders.watchCount(shiftId).listen((count) {
-      unawaited(_syncHeldOrders(count));
-    });
+    _heldCountSubscription = _heldOrders.watchCount(shiftId).listen(_syncHeldOrders);
   }
 
   Future<void> _syncHeldOrders(int count) async {
     if (isClosed) return;
-    final (orders, itemsByOrder) = await _heldOrders.loadSnapshot(shiftId);
-    if (!isClosed) {
-      add(
-        CartHeldOrdersCountUpdated(count: count, heldOrders: orders, heldOrderItems: itemsByOrder),
-      );
-    }
+    final (orders, items) = await _heldOrders.loadSnapshot(shiftId);
+    if (isClosed) return;
+    add(CartHeldOrdersCountUpdated(count: count, heldOrders: orders, heldOrderItems: items));
   }
 
   void _onHeldOrdersCountUpdated(CartHeldOrdersCountUpdated event, Emitter<CartState> emit) => emit(
@@ -125,6 +122,14 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       heldOrderItems: event.heldOrderItems,
     ),
   );
+
+  void _onMoneySettingsChanged(CartMoneySettingsChanged event, Emitter<CartState> emit) {
+    final previous = _settings;
+    if (event.settings == previous) return;
+    _settings = event.settings;
+    if (_settings.currency != previous.currency) return _onCleared(const CartCleared(), emit);
+    _emitRecalculated(emit);
+  }
 
   void _onItemAdded(CartItemAdded event, Emitter<CartState> emit) =>
       _emitRecalculated(emit, items: _builder.addCatalogItem(state.items, event.item));
@@ -171,7 +176,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     emit(state.copyWith(isApplyingCoupon: true, clearCouponErrorMessage: true));
     final result = await couponPort.validateCoupon(
       code: normalized,
-      subtotalMinor: Money(state.subtotalMinor),
+      subtotalMinor: state.pricing.subtotalMinor,
     );
     if (isClosed) return;
     switch (result) {
@@ -288,7 +293,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final nextCoupon = clearAppliedCoupon ? null : (appliedCoupon ?? state.appliedCoupon);
     final candidateBooking = clearActiveBooking ? null : (activeBooking ?? state.activeBooking);
     final effectiveBooking = nextItems.isEmpty ? null : candidateBooking;
-    final nextMdrBps = mdrBasisPoints ?? state.mdrBasisPoints;
     emit(
       state.copyWith(
         items: List<CartLineItem>.unmodifiable(nextItems),
@@ -298,11 +302,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         clearCouponErrorMessage: clearCouponErrorMessage,
         activeBooking: effectiveBooking,
         clearActiveBooking: clearActiveBooking || effectiveBooking == null,
-        mdrBasisPoints: nextMdrBps,
+        mdrBasisPoints: mdrBasisPoints,
         pricing: _builder.calculatePricing(
+          settings: _settings,
           items: nextItems,
           discountMode: nextMode,
-          mdrBasisPoints: nextMdrBps,
+          mdrBasisPoints: mdrBasisPoints ?? state.mdrBasisPoints,
           appliedCoupon: nextCoupon,
           activeBooking: effectiveBooking,
         ),

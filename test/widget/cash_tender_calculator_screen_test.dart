@@ -7,19 +7,22 @@ import 'package:pos/features/payment_execution/application/cash_rounding_calcula
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/cash_tender_calculator_screen.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   test('CashRoundingCalculator applies exact Rp 50 half-to-even rounding and balanced journal', () {
-    expect(CashRoundingCalculator.roundHalfToEvenRp50(50025), 50000);
-    expect(CashRoundingCalculator.roundHalfToEvenRp50(50075), 50100);
-    expect(CashRoundingCalculator.roundHalfToEvenRp50(50010), 50000);
-    expect(CashRoundingCalculator.roundHalfToEvenRp50(50040), 50050);
+    const calculator = CashRoundingCalculator(idrStoreMoney);
+    expect(calculator.payableMinor(50025), 50000);
+    expect(calculator.payableMinor(50075), 50100);
+    expect(calculator.payableMinor(50010), 50000);
+    expect(calculator.payableMinor(50040), 50050);
 
-    final downJournal = CashRoundingCalculator.buildJournal(grossSalesMinor: 45000, taxMinor: 5025);
+    final downJournal = calculator.buildJournal(grossSalesMinor: 45000, taxMinor: 5025);
     expect(downJournal.cashDebitMinor, 50000);
     expect(downJournal.roundingAdjMinor, -25);
     expect(downJournal.isBalanced, isTrue);
 
-    final upJournal = CashRoundingCalculator.buildJournal(grossSalesMinor: 45000, taxMinor: 5075);
+    final upJournal = calculator.buildJournal(grossSalesMinor: 45000, taxMinor: 5075);
     expect(upJournal.cashDebitMinor, 50100);
     expect(upJournal.roundingAdjMinor, 25);
     expect(upJournal.isBalanced, isTrue);
@@ -39,6 +42,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: CashTenderCalculatorScreen(
@@ -95,6 +99,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: CashTenderCalculatorScreen(

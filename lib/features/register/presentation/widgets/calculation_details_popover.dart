@@ -105,7 +105,7 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
               amountMinor: state.netTaxableMinor,
             ),
           ],
-          _CalcRow(label: context.strings.register.tax11, amountMinor: state.taxMinor),
+          _CalcRow(label: state.pricing.tax.displayLabel, amountMinor: state.taxMinor),
           if (state.depositPaidMinor > 0)
             _CalcRow(
               label: context.strings.register.depositPaid,

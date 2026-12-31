@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
+import 'support/store_money_fixtures.dart';
+
 Map<String, Object?> _payload([Map<String, Object?> overrides = const <String, Object?>{}]) =>
     <String, Object?>{
       'bookingCode': 'BK-1',
@@ -17,14 +19,14 @@ Map<String, Object?> _payload([Map<String, Object?> overrides = const <String, O
 
 void main() {
   test('parses a valid booking and derives the remaining balance', () {
-    final booking = Booking.fromJson(_payload());
+    final booking = Booking.fromJson(_payload(), idr);
 
-    expect(booking.remainingBalanceMinor, const Money(2000));
+    expect(booking.remainingBalanceMinor, const Money(2000, idr));
     expect(booking.items.single.name, 'Package');
   });
 
   test('accepts a booking without items', () {
-    expect(Booking.fromJson(_payload(<String, Object?>{'items': null})).items, isEmpty);
+    expect(Booking.fromJson(_payload(<String, Object?>{'items': null}), idr).items, isEmpty);
   });
 
   final invalid = <String, Map<String, Object?>>{
@@ -49,7 +51,7 @@ void main() {
   };
   for (final MapEntry(key: name, value: overrides) in invalid.entries) {
     test('rejects $name', () {
-      expect(() => Booking.fromJson(_payload(overrides)), throwsFormatException);
+      expect(() => Booking.fromJson(_payload(overrides), idr), throwsFormatException);
     });
   }
 }

@@ -82,6 +82,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   String _registerLabel = '';
   String _terminalId = '';
   late final CatalogBloc _catalogBloc;
+  late final CartBloc _cartBloc;
   StreamSubscription<SyncResult>? _syncSubscription;
 
   @override
@@ -89,6 +90,14 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     super.initState();
     _catalogBloc = CatalogBloc(walRepository: widget.locator<WalRepositoryPort>())
       ..add(const CatalogLoadRequested());
+    _cartBloc = CartBloc(
+      heldOrderDao: widget.locator<HeldOrderRepositoryPort>(),
+      clock: widget.locator<DualClock>(),
+      couponPort: widget.locator.isRegistered<CouponPort>() ? widget.locator<CouponPort>() : null,
+      shiftId: widget.coordinator.shiftId,
+      operatorId: widget.coordinator.operatorId,
+      settings: widget.coordinator.moneySettings,
+    )..add(const CartStarted());
     final cachedConfig = widget.coordinator.terminalConfig;
     if (cachedConfig != null) {
       _storeName = cachedConfig.storeName;
@@ -116,6 +125,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   void dispose() {
     unawaited(_syncSubscription?.cancel());
     unawaited(_catalogBloc.close());
+    unawaited(_cartBloc.close());
     super.dispose();
   }
 
@@ -126,6 +136,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final offline = await wal.getOfflineQueue();
     if (!mounted) {
       return;
+    }
+    if (config != null) {
+      _cartBloc.add(CartMoneySettingsChanged(config.moneySettings));
     }
     setState(() {
       if (config != null) {
@@ -188,7 +201,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           batchStatus: BatchStatus.open,
           ownerOperatorId: guestOperator.id,
           activeOperatorId: guestOperator.id,
-          openingFloatMinor: Money.zero,
+          openingFloatMinor: Money.zero(config.moneySettings.currency),
           status: ShiftStatus.open,
           openedAtServerMs: clock.serverSyncedMs,
           openedAtMonotonicMs: clock.monotonicMs,
@@ -261,6 +274,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       dualClock: clock,
       walRepository: wal,
       terminalId: _terminalId,
+      currency: widget.coordinator.moneySettings.currency,
     );
     final elevationBloc = SupervisorElevationBloc(
       operators: operators,
@@ -335,7 +349,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           shiftLabel: '#${shift?.batchNumber ?? 1}',
           shiftStartedTimeLabel: context.strings.register.boot,
           uptimeLabel: uptime,
-          openingFloatMinor: shift?.openingFloatMinor.minor ?? 1500000,
+          openingFloatMinor: shift?.openingFloatMinor.minor ?? 0,
           exceptionCount: _exceptionCount,
           enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
           onClose: () => Navigator.of(dialogContext).pop(),
@@ -401,7 +415,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           batchStatus: BatchStatus.open,
           ownerOperatorId: widget.coordinator.operatorId,
           activeOperatorId: widget.coordinator.operatorId,
-          openingFloatMinor: const Money(1500000),
+          openingFloatMinor: Money.zero(widget.coordinator.moneySettings.currency),
           status: ShiftStatus.open,
           openedAtServerMs: clock.serverSyncedMs,
           openedAtMonotonicMs: clock.monotonicMs,
@@ -411,6 +425,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       dualClock: clock,
       walRepository: wal,
       terminalId: shift.terminalId,
+      currency: shift.openingFloatMinor.currency,
     );
     final lockBloc = TerminalLockBloc(
       initialShift: shift,
@@ -460,6 +475,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       dualClock: clock,
       walRepository: wal,
       terminalId: _terminalId,
+      currency: widget.coordinator.moneySettings.currency,
     );
     final elevationBloc = SupervisorElevationBloc(
       operators: operators,
@@ -508,17 +524,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
         BlocProvider<CatalogBloc>.value(value: _catalogBloc),
-        BlocProvider<CartBloc>(
-          create: (_) => CartBloc(
-            heldOrderDao: widget.locator<HeldOrderRepositoryPort>(),
-            clock: widget.locator<DualClock>(),
-            couponPort: widget.locator.isRegistered<CouponPort>()
-                ? widget.locator<CouponPort>()
-                : null,
-            shiftId: widget.coordinator.shiftId,
-            operatorId: widget.coordinator.operatorId,
-          )..add(const CartStarted()),
-        ),
+        BlocProvider<CartBloc>.value(value: _cartBloc),
         BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
       ],
       child: Builder(
@@ -683,7 +689,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         context: innerContext,
         orderNumber: widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>()),
         totalDueMinor: totalMinor,
-        cashRoundingDeltaMinor: CashRoundingCalculator.roundingDeltaMinor(totalMinor),
+        cashRoundingDeltaMinor: CashRoundingCalculator(
+          widget.coordinator.moneySettings,
+        ).roundingDeltaMinor(totalMinor),
         dualClock: widget.locator<DualClock>(),
         policy: effectivePolicy,
         paymentRails: tenantCaps?.enabledPaymentRails,

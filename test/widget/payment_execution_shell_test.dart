@@ -10,13 +10,15 @@ import 'package:pos/features/payment_execution/application/payment_navigation_gu
 import 'package:pos/features/payment_execution/presentation/widgets/payment_hero_card.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/saga_stepper.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 const List<PaymentLeg> _sampleLegs = <PaymentLeg>[
   PaymentLeg(
     id: 'leg-1',
     orderId: 'ord-1',
     legIndex: 0,
     tenderType: TenderType.qris,
-    amountMinor: Money(55000),
+    amountMinor: Money(55000, idr),
     fsmState: PaymentLegState.held,
     fsmRank: 2,
     serverEventSeq: 1,
@@ -29,7 +31,7 @@ const List<PaymentLeg> _sampleLegs = <PaymentLeg>[
     orderId: 'ord-1',
     legIndex: 1,
     tenderType: TenderType.edcCard,
-    amountMinor: Money(56000),
+    amountMinor: Money(56000, idr),
     fsmState: PaymentLegState.inFlight,
     fsmRank: 1,
     serverEventSeq: 2,
@@ -90,6 +92,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: SingleChildScrollView(

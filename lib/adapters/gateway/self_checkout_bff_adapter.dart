@@ -5,15 +5,22 @@ import 'package:pos/domain/entities/self_checkout_session.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 
 final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
-  SelfCheckoutBffAdapter({required DualClock clock, required Dio dio, int sessionTtlMs = 900000})
-    : _clock = clock,
-      _dio = dio,
-      _sessionTtlMs = sessionTtlMs;
+  SelfCheckoutBffAdapter({
+    required DualClock clock,
+    required Dio dio,
+    required StoreSettingsPort storeSettings,
+    int sessionTtlMs = 900000,
+  }) : _clock = clock,
+       _dio = dio,
+       _storeSettings = storeSettings,
+       _sessionTtlMs = sessionTtlMs;
 
   final DualClock _clock;
   final Dio _dio;
+  final StoreSettingsPort _storeSettings;
   final int _sessionTtlMs;
 
   int _sequence = 0;
@@ -111,7 +118,9 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
       );
       final body = response.data;
       final itemJson = body?['item'];
-      if (itemJson is Map<String, Object?>) {
+      final unitPriceMinor = itemJson is Map<String, Object?> ? itemJson['unitPriceMinor'] : null;
+      if (itemJson is Map<String, Object?> && unitPriceMinor is int && unitPriceMinor >= 0) {
+        final currency = (await _storeSettings.requireMoneySettings()).currency;
         return Ok<CatalogItem>(
           CatalogItem(
             id: (itemJson['id'] as String?) ?? trimmed,
@@ -119,7 +128,7 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
             name: (itemJson['name'] as String?) ?? 'Item',
             categoryId: (itemJson['category_id'] as String?) ?? '',
             categoryName: (itemJson['category_name'] as String?) ?? '',
-            unitPriceMinor: Money((itemJson['unitPriceMinor'] as int?) ?? 0),
+            unitPriceMinor: Money(unitPriceMinor, currency),
             thumbnailUrl: itemJson['thumbnail_url'] as String?,
           ),
         );

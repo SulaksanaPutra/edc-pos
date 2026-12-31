@@ -9,6 +9,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_ledger_writer.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_leg_executor.dart';
@@ -25,11 +26,17 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     required PaymentGatewayPort paymentGateway,
     required EdcDriverPort edcDriver,
     required DualClock dualClock,
+    required Money cashRoundingStep,
     CheckoutSagaLedgerWriter? ledgerWriter,
     CheckoutSagaLegExecutor? legExecutor,
   }) : _walRepository = walRepository,
        _dualClock = dualClock,
-       _ledgerWriter = ledgerWriter ?? CheckoutSagaLedgerWriter(walRepository: walRepository),
+       _ledgerWriter =
+           ledgerWriter ??
+           CheckoutSagaLedgerWriter(
+             walRepository: walRepository,
+             cashRoundingStep: cashRoundingStep,
+           ),
        _legExecutor =
            legExecutor ??
            CheckoutSagaLegExecutor(

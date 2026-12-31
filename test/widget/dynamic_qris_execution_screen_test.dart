@@ -4,6 +4,8 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   test('QrisExpiryGuard enforces 5-min TTL, 5s debounce, and 60s late-webhook grace', () {
     expect(QrisExpiryGuard.remainingTtlMs(startedMonotonicMs: 1000, nowMonotonicMs: 61000), 240000);
@@ -53,6 +55,7 @@ void main() {
             '00020101021226610014ID.CO.QRIS.WWW01189360091430000000010210TESTINTENT0303UMI52045812530336054550005802ID5903POS6008Denpasar6304A1B2';
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: DynamicQrisExecutionScreen(
@@ -85,6 +88,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: DynamicQrisExecutionScreen(
@@ -113,6 +117,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: DynamicQrisExecutionScreen(

@@ -107,7 +107,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
           batchStatus: BatchStatus.open,
           ownerOperatorId: guestOperator.id,
           activeOperatorId: guestOperator.id,
-          openingFloatMinor: Money.zero,
+          openingFloatMinor: Money.zero(config.moneySettings.currency),
           status: ShiftStatus.open,
           openedAtServerMs: nowWallMs,
           openedAtMonotonicMs: nowMonoMs,

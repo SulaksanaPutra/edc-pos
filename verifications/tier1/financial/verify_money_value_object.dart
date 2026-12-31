@@ -10,7 +10,7 @@ void main(List<String> args) {
 
   const excludedPaths = <String>{
     'lib/domain/value_objects/money.dart',
-    'lib/domain/financial/idr_formatter.dart',
+    'lib/domain/financial/money_formatter.dart',
   };
 
   for (final file in files) {

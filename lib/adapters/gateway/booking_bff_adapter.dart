@@ -5,16 +5,22 @@ import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/booking_check_in_session.dart';
 import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/booking_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 
 final class BookingBffAdapter implements BookingPort {
-  BookingBffAdapter({required Dio dio, Dio? sessionDio})
+  BookingBffAdapter({required Dio dio, required StoreSettingsPort storeSettings, Dio? sessionDio})
     : _dio = dio,
+      _storeSettings = storeSettings,
       _sessionDio = sessionDio ?? dio;
 
   final Dio _dio;
   final Dio _sessionDio;
+  final StoreSettingsPort _storeSettings;
+
+  Future<Currency> _currency() async => (await _storeSettings.requireMoneySettings()).currency;
 
   static String normalizeCode(String rawInput) {
     final trimmed = rawInput.trim();
@@ -76,6 +82,7 @@ final class BookingBffAdapter implements BookingPort {
       onListen: () {
         unawaited(() async {
           try {
+            final currency = await _currency();
             final response = await _sessionDio.get<ResponseBody>(
               '/v1/bookings/sessions/${Uri.encodeComponent(sessionId)}/stream',
               cancelToken: cancelToken,
@@ -104,7 +111,7 @@ final class BookingBffAdapter implements BookingPort {
                 if (rawPayload.isEmpty) {
                   return;
                 }
-                final booking = _decodeClaimedBooking(rawPayload);
+                final booking = _decodeClaimedBooking(rawPayload, currency);
                 if (booking != null && !controller.isClosed) {
                   controller.add(booking);
                   unawaited(tearDown());
@@ -138,16 +145,16 @@ final class BookingBffAdapter implements BookingPort {
     return controller.stream;
   }
 
-  Booking? _decodeClaimedBooking(String rawJson) {
+  Booking? _decodeClaimedBooking(String rawJson, Currency currency) {
     try {
       final decoded = jsonDecode(rawJson);
       if (decoded is Map<String, Object?>) {
         final nested = decoded['booking'];
         if (nested is Map<String, Object?>) {
-          return Booking.fromJson(nested);
+          return Booking.fromJson(nested, currency);
         }
         if (decoded['bookingCode'] is String) {
-          return Booking.fromJson(decoded);
+          return Booking.fromJson(decoded, currency);
         }
       }
       return null;
@@ -181,7 +188,7 @@ final class BookingBffAdapter implements BookingPort {
           ),
         );
       }
-      return Ok<Booking>(Booking.fromJson(data));
+      return Ok<Booking>(Booking.fromJson(data, await _currency()));
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {
@@ -249,7 +256,7 @@ final class BookingBffAdapter implements BookingPort {
           ),
         );
       }
-      return Ok<Booking>(Booking.fromJson(data));
+      return Ok<Booking>(Booking.fromJson(data, await _currency()));
     } on DioException catch (error) {
       final body = error.response?.data;
       if (body is Map<String, Object?>) {

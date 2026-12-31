@@ -14,6 +14,7 @@ import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 
 const List<String> kSchemaTableNames = <String>[
+  'currencies',
   'terminal_configs',
   'operators',
   'catalog_categories',
@@ -109,12 +110,27 @@ String _offlineReplayStatusWire(OfflineReplayStatus value) => value.wireValue;
 String _exceptionTypeWire(ExceptionType value) => value.wireValue;
 String _exceptionStatusWire(ExceptionStatus value) => value.wireValue;
 
+@DataClassName('CurrencyRow')
+class Currencies extends Table {
+  TextColumn get code => text()();
+  TextColumn get symbol => text()();
+  IntColumn get decimalDigits => integer()();
+  TextColumn get groupSeparator => text()();
+  TextColumn get decimalSeparator => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{code};
+}
+
 @DataClassName('TerminalConfigRow')
 class TerminalConfigs extends Table {
   TextColumn get terminalId => text()();
   TextColumn get storeName => text()();
   TextColumn get branchCode => text()();
   TextColumn get registerLabel => text()();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
+  TextColumn get moneySettingsJson => text()();
   IntColumn get defaultFloatMinor => integer()();
   BoolColumn get inventoryTrackingEnabled => boolean().withDefault(const Constant<bool>(false))();
 
@@ -151,6 +167,8 @@ class CatalogItems extends Table {
   TextColumn get name => text()();
   TextColumn get categoryId => text()();
   TextColumn get categoryName => text()();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get unitPriceMinor => integer()();
   TextColumn get thumbnailUrl => text().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant<bool>(true))();
@@ -172,6 +190,8 @@ class ShiftSessions extends Table {
   @ReferenceName('activeShiftSessions')
   TextColumn get activeOperatorId =>
       text().references(Operators, #id, onDelete: KeyAction.restrict)();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get openingFloatMinor => integer()();
   TextColumn get status => text().map(shiftStatusConverter)();
   IntColumn get openedAtServerMs => integer()();
@@ -189,6 +209,10 @@ class Orders extends Table {
   TextColumn get shiftId => text().references(ShiftSessions, #id, onDelete: KeyAction.restrict)();
   TextColumn get operatorId => text().references(Operators, #id, onDelete: KeyAction.restrict)();
   TextColumn get note => text().nullable()();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
+  TextColumn get taxLabel => text()();
+  IntColumn get taxBasisPoints => integer()();
   IntColumn get subtotalMinor => integer()();
   TextColumn get discountMode => text().map(discountModeConverter)();
   IntColumn get discountMinor => integer()();
@@ -215,6 +239,8 @@ class OrderLineItems extends Table {
       text().nullable().references(CatalogItems, #id, onDelete: KeyAction.setNull)();
   TextColumn get sku => text()();
   TextColumn get name => text()();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get unitPriceMinor => integer()();
   IntColumn get quantity => integer()();
   IntColumn get lineTotalMinor => integer()();
@@ -231,6 +257,8 @@ class PaymentLegs extends Table {
   IntColumn get legIndex => integer()();
   TextColumn get idempotencyKey => text().customConstraint('NOT NULL UNIQUE')();
   TextColumn get tenderType => text().map(tenderTypeConverter)();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get amountMinor => integer()();
   IntColumn get cashTenderedMinor => integer().nullable()();
   IntColumn get cashChangeMinor => integer().nullable()();
@@ -260,6 +288,8 @@ class LedgerEntries extends Table {
   TextColumn get paymentLegId =>
       text().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
   TextColumn get accountCode => text().map(accountCodeConverter)();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get debitMinor => integer()();
   IntColumn get creditMinor => integer()();
   TextColumn get entryType => text().map(ledgerEntryTypeConverter)();
@@ -277,6 +307,8 @@ class RefundRecords extends Table {
   TextColumn get paymentLegId =>
       text().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
   TextColumn get idempotencyKey => text().customConstraint('NOT NULL UNIQUE')();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get amountMinor => integer()();
   TextColumn get reasonCode => text().map(reasonCodeConverter)();
   TextColumn get authorizedBySupervisorId =>
@@ -313,6 +345,8 @@ class ExceptionEvents extends Table {
   TextColumn get paymentLegId =>
       text().nullable().references(PaymentLegs, #id, onDelete: KeyAction.setNull)();
   TextColumn get gatewayRef => text()();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get amountMinor => integer()();
   IntColumn get latencyDeltaMs => integer().nullable()();
   TextColumn get status => text().map(exceptionStatusConverter)();
@@ -330,6 +364,8 @@ class EodReconciliations extends Table {
   TextColumn get id => text()();
   TextColumn get shiftId => text().references(ShiftSessions, #id, onDelete: KeyAction.restrict)();
   IntColumn get batchNumber => integer()();
+  TextColumn get currencyCode =>
+      text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   IntColumn get cardWalTotalMinor => integer()();
   IntColumn get cardEdcTotalMinor => integer()();
   IntColumn get cardAcquirerTotalMinor => integer()();

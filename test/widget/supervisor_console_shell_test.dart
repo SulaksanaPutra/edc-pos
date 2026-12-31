@@ -5,6 +5,8 @@ import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/supervisor_console_shell.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
@@ -20,6 +22,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: SupervisorConsoleShell(

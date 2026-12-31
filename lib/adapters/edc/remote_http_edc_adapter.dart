@@ -5,11 +5,15 @@ import 'package:dio/dio.dart';
 import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 
 class RemoteHttpEdcAdapter implements EdcDriverPort {
-  RemoteHttpEdcAdapter({required Dio dio}) : _dio = dio;
+  RemoteHttpEdcAdapter({required Dio dio, required StoreSettingsPort storeSettings})
+    : _dio = dio,
+      _storeSettings = storeSettings;
 
   final Dio _dio;
+  final StoreSettingsPort _storeSettings;
   CancelToken? _activeSaleToken;
 
   static const Map<String, EdcTerminalPhase> _phaseByName = <String, EdcTerminalPhase>{
@@ -32,7 +36,11 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
     try {
       final response = await _dio.post<ResponseBody>(
         '/__hal/edc/sales/stream',
-        data: <String, Object?>{'idempotencyKey': idempotencyKey, 'amountMinor': amountMinor.minor},
+        data: <String, Object?>{
+          'idempotencyKey': idempotencyKey,
+          'amountMinor': amountMinor.minor,
+          'currency': amountMinor.currency.code,
+        },
         cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.stream,
@@ -104,10 +112,11 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
   Future<EdcBatchTotals> queryBatchTotals() async {
     final response = await _dio.get<Map<String, Object?>>('/__hal/edc/batch-totals');
     final data = response.data ?? const <String, Object?>{};
+    final currency = (await _storeSettings.requireMoneySettings()).currency;
     return EdcBatchTotals(
       batchId: data['batchId'] is String ? data['batchId']! as String : '',
       transactionCount: data['transactionCount'] is int ? data['transactionCount']! as int : 0,
-      totalMinor: Money(data['totalMinor'] is int ? data['totalMinor']! as int : 0),
+      totalMinor: Money(data['totalMinor'] is int ? data['totalMinor']! as int : 0, currency),
     );
   }
 

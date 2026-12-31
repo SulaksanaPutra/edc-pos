@@ -16,8 +16,9 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/domain/financial/money_formatter.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
@@ -175,7 +176,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               PosPrimaryButton(
                 key: const ValueKey<String>('split-lock-and-pay-btn'),
                 label: context.strings.payment.payAmount(
-                  IdrFormatter.format(state.orderTotalMinor),
+                  context.formatMoney(state.orderTotalMinor),
                 ),
                 isEnabled: canLockSplit,
                 enableTapGuard: false,

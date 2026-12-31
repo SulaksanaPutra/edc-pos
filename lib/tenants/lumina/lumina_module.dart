@@ -4,6 +4,7 @@ import 'package:pos/core/capabilities/contracts/pos_capability.dart';
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/tenants/pos_tenant_profile.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 import 'package:pos/tenants/lumina/adapters/gateway/lumina_booking_bff_adapter.dart';
 import 'package:pos/tenants/lumina/features/register/capabilities/lumina_booking_lookup_capability.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
@@ -17,12 +18,20 @@ final class LuminaModule implements PosTenantModule {
   PosTenantProfile get profile => LuminaProfile.profile;
 
   @override
-  List<PosCapability> registerCapabilities({required GetIt locator, Dio? bffDio}) {
-    final bookingPort = bffDio != null ? LuminaBookingBffAdapter(dio: bffDio) : null;
+  List<PosCapability> registerCapabilities({
+    required GetIt locator,
+    required StoreSettingsPort storeSettings,
+    Dio? bffDio,
+  }) {
+    final bookingPort = bffDio != null
+        ? LuminaBookingBffAdapter(dio: bffDio, storeSettings: storeSettings)
+        : null;
     return <PosCapability>[LuminaBookingLookupCapability(bookingPort: bookingPort)];
   }
 
   @override
-  BookingCheckInPort createBookingCheckInPort({required Dio bffDio}) =>
-      LuminaBookingBffAdapter(dio: bffDio);
+  BookingCheckInPort createBookingCheckInPort({
+    required Dio bffDio,
+    required StoreSettingsPort storeSettings,
+  }) => LuminaBookingBffAdapter(dio: bffDio, storeSettings: storeSettings);
 }

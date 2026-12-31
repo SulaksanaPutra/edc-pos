@@ -30,6 +30,8 @@ import 'package:pos/core/ui/primitives/pos_settings_group.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
 const List<Size> _viewports = <Size>[_tabletSize, _mobileSize];
@@ -51,7 +53,7 @@ Future<void> _expectGuidelines(WidgetTester tester) async {
 }
 
 Widget _harness(Widget child) {
-  return MaterialApp(theme: PosTheme.light, home: child);
+  return MaterialApp(builder: idrMoneyBuilder, theme: PosTheme.light, home: child);
 }
 
 Widget _buildAllPrimitivesShowcase({required VoidCallback onAction}) {

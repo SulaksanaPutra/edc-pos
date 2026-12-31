@@ -52,7 +52,7 @@ abstract class ReceiptStrings {
   String get printCheckInTitle;
   String printOrder(String id);
   String printRail(String method);
-  String printTotalIdr(int amount);
+  String printTotalAmount(String amount);
   String get printStatusPaid;
   String get printDeposit;
   String get printTotal;
@@ -71,5 +71,4 @@ abstract class ReceiptStrings {
   String get printSubtotal;
   String get printTotalLine;
   String get printDiscount;
-  String get printTax;
 }

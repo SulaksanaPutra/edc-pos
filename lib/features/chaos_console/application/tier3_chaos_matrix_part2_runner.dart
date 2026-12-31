@@ -35,7 +35,7 @@ class Tier3ChaosMatrixPart2Runner {
         failureModeId: 'FM-11',
         totalDebitMinor: 500000,
         totalCreditMinor: 500000,
-        invariantVerified: 'Per-txn & aggregate IDR offline exposure caps enforced.',
+        invariantVerified: 'Per-txn & aggregate offline exposure caps enforced.',
       ),
       _evaluate(
         failureModeId: 'FM-12',

@@ -12,8 +12,7 @@ final class NoticeStringsEn extends NoticeStrings {
     NoticeCode.couponUnavailable => 'Coupon validation is not available right now.',
     NoticeCode.couponValidateFailed => 'Could not validate coupon. Please try again.',
     NoticeCode.couponNotFound => 'Coupon code not found. Please check and try again.',
-    NoticeCode.couponMinSpend =>
-      'Minimum order ${notice.amount.format()} required for ${notice.name}.',
+    NoticeCode.couponMinSpend => 'Minimum order ${amountText(notice)} required for ${notice.name}.',
     NoticeCode.couponNotApplicable => 'This coupon cannot be applied to your order.',
     NoticeCode.couponUnreachable => 'Unable to verify coupon right now. Please try again.',
     NoticeCode.couponInvalidResponse => 'Invalid coupon response. Please try again.',
@@ -54,6 +53,8 @@ final class NoticeStringsEn extends NoticeStrings {
     NoticeCode.badgeUnknown => 'Staff badge not recognized for this terminal.',
     NoticeCode.floatNegative => 'Opening cash float cannot be negative.',
     NoticeCode.pinAttemptFailed => 'Invalid passcode. Attempt ${notice.count} failed.',
+    NoticeCode.storeSettingsMissing =>
+      'Store settings are not loaded yet. Check the connection and try again.',
     NoticeCode.shiftOpenFailed => 'Unable to open shift right now. Please retry.',
     NoticeCode.lockSaveFailed => 'Unable to lock this terminal. Please retry.',
     NoticeCode.unlockPinRequired => 'Enter a 6-digit passcode to unlock.',
@@ -66,7 +67,7 @@ final class NoticeStringsEn extends NoticeStrings {
     NoticeCode.supervisorPinInvalid => 'Invalid supervisor PIN.',
     NoticeCode.takeoverFailed => 'Unable to complete supervisor takeover. Please retry.',
     NoticeCode.refundOutOfRange =>
-      'Refund amount must be between Rp 1 and ${notice.amount.format()}.',
+      'Refund amount must be greater than zero and at most ${amountText(notice)}.',
     NoticeCode.reasonRequired => 'Select a reason code to continue.',
     NoticeCode.refundInvalid =>
       'Refund amount must be greater than 0 and within the refundable limit.',

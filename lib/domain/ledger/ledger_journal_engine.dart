@@ -5,6 +5,7 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/ledger_hash_chain.dart';
 import 'package:pos/domain/ledger/ledger_journal_lines.dart';
 import 'package:pos/domain/ledger/ledger_journal_models.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class LedgerJournalEngine {
@@ -56,10 +57,12 @@ final class LedgerJournalEngine {
 
   static LedgerVerificationResult verifyLedger(
     List<LedgerEntry> entries, {
+    required Currency currency,
     String initialPreviousHash = genesisHash,
     bool verifyHashChain = true,
   }) => LedgerHashChain.verifyLedger(
     entries,
+    currency: currency,
     initialPreviousHash: initialPreviousHash,
     verifyHashChain: verifyHashChain,
   );
@@ -91,7 +94,11 @@ final class LedgerJournalEngine {
   }) {
     final lines = LedgerJournalLines.taxAccrual(taxMinor);
     if (lines.isEmpty) {
-      return LedgerBatchResult(entries: const <LedgerEntry>[], lastHash: previousHash);
+      return LedgerBatchResult(
+        entries: const <LedgerEntry>[],
+        lastHash: previousHash,
+        currency: taxMinor.currency,
+      );
     }
     return _commit(
       journalBatchId: journalBatchId,
@@ -113,7 +120,11 @@ final class LedgerJournalEngine {
   }) {
     final lines = LedgerJournalLines.mdrExpense(mdrMinor);
     if (lines.isEmpty) {
-      return LedgerBatchResult(entries: const <LedgerEntry>[], lastHash: previousHash);
+      return LedgerBatchResult(
+        entries: const <LedgerEntry>[],
+        lastHash: previousHash,
+        currency: mdrMinor.currency,
+      );
     }
     return _commit(
       journalBatchId: journalBatchId,
@@ -130,12 +141,17 @@ final class LedgerJournalEngine {
     required String orderId,
     required String paymentLegId,
     required Money cashRoundingMinor,
+    required Money cashRoundingStep,
     required String previousHash,
     required int createdAtServerMs,
   }) {
-    final lines = LedgerJournalLines.cashRounding(cashRoundingMinor);
+    final lines = LedgerJournalLines.cashRounding(cashRoundingMinor, cashRoundingStep);
     if (lines.isEmpty) {
-      return LedgerBatchResult(entries: const <LedgerEntry>[], lastHash: previousHash);
+      return LedgerBatchResult(
+        entries: const <LedgerEntry>[],
+        lastHash: previousHash,
+        currency: cashRoundingMinor.currency,
+      );
     }
     return _commit(
       journalBatchId: journalBatchId,
@@ -246,11 +262,12 @@ final class LedgerJournalEngine {
     required String paymentLegId,
     required TenderType tenderType,
     required Money captureAmountMinor,
+    required Money taxMinor,
+    required Money mdrMinor,
+    required Money cashRoundingMinor,
+    required Money cashRoundingStep,
     required String previousHash,
     required int createdAtServerMs,
-    Money taxMinor = Money.zero,
-    Money mdrMinor = Money.zero,
-    Money cashRoundingMinor = Money.zero,
   }) => _commit(
     journalBatchId: journalBatchId,
     orderId: orderId,
@@ -261,7 +278,7 @@ final class LedgerJournalEngine {
       ...LedgerJournalLines.capture(tenderType: tenderType, amountMinor: captureAmountMinor),
       ...LedgerJournalLines.taxAccrual(taxMinor),
       ...LedgerJournalLines.mdrExpense(mdrMinor),
-      ...LedgerJournalLines.cashRounding(cashRoundingMinor),
+      ...LedgerJournalLines.cashRounding(cashRoundingMinor, cashRoundingStep),
     ],
   );
 

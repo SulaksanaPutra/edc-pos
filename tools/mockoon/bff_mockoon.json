@@ -17,7 +17,7 @@
       "responses": [
         {
           "uuid": "375fb452-a6a5-470c-aa38-992682e48fd3",
-          "body": "{\n  \"terminalId\": \"Salon-001\",\n  \"storeName\": \"Lumina Salon & Spa\",\n  \"branchCode\": \"salon-001\",\n  \"registerLabel\": \"Front Desk 01\",\n  \"defaultFloatMinor\": 1000000,\n  \"inventoryTrackingEnabled\": false\n}",
+          "body": "{\n  \"terminalId\": \"Salon-001\",\n  \"storeName\": \"Lumina Salon & Spa\",\n  \"branchCode\": \"salon-001\",\n  \"registerLabel\": \"Front Desk 01\",\n  \"defaultFloatMinor\": 1000000,\n  \"inventoryTrackingEnabled\": false,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"IDR\",\n      \"symbol\": \"Rp\",\n      \"decimalDigits\": 0,\n      \"groupSeparator\": \".\",\n      \"decimalSeparator\": \",\"\n    },\n    \"tax\": {\n      \"label\": \"PPN\",\n      \"basisPoints\": 1100\n    },\n    \"cashRoundingStepMinor\": 50,\n    \"quickCashMinor\": [\n      50000,\n      100000,\n      200000\n    ],\n    \"customAmountPresetsMinor\": [\n      5000,\n      10000,\n      25000,\n      50000\n    ],\n    \"offlineMaxSingleTicketMinor\": 500000,\n    \"offlineMaxCumulativeExposureMinor\": 2000000\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "TerminalConfig (lumina)",
@@ -49,7 +49,7 @@
         },
         {
           "uuid": "20000001-0000-4000-8000-000000000001",
-          "body": "{\n  \"terminalId\": \"Test-001\",\n  \"storeName\": \"Dummy Store\",\n  \"branchCode\": \"test-001\",\n  \"registerLabel\": \"Register 01\",\n  \"defaultFloatMinor\": 1500000,\n  \"inventoryTrackingEnabled\": true\n}",
+          "body": "{\n  \"terminalId\": \"Test-001\",\n  \"storeName\": \"Dummy Store\",\n  \"branchCode\": \"test-001\",\n  \"registerLabel\": \"Register 01\",\n  \"defaultFloatMinor\": 20000,\n  \"inventoryTrackingEnabled\": true,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"USD\",\n      \"symbol\": \"$\",\n      \"decimalDigits\": 2,\n      \"groupSeparator\": \",\",\n      \"decimalSeparator\": \".\"\n    },\n    \"tax\": {\n      \"label\": \"Sales tax\",\n      \"basisPoints\": 825\n    },\n    \"cashRoundingStepMinor\": 5,\n    \"quickCashMinor\": [\n      1000,\n      2000,\n      5000,\n      10000\n    ],\n    \"customAmountPresetsMinor\": [\n      100,\n      500,\n      1000,\n      2000\n    ],\n    \"offlineMaxSingleTicketMinor\": 5000,\n    \"offlineMaxCumulativeExposureMinor\": 20000\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "TerminalConfig",
@@ -121,7 +121,7 @@
       "responses": [
         {
           "uuid": "5e3de19c-0d4a-4233-858f-cf0812751ad0",
-          "body": "[\n  {\n    \"id\": \"srv-hair-01\",\n    \"sku\": \"HAIR-CUT\",\n    \"name\": \"Signature Haircut\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 18000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-02\",\n    \"sku\": \"HAIR-BLOW\",\n    \"name\": \"Blowout & Styling\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 12000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-03\",\n    \"sku\": \"HAIR-COL\",\n    \"name\": \"Balayage Color\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 65000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-01\",\n    \"sku\": \"SPA-MANI\",\n    \"name\": \"Gel Manicure\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 22000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-02\",\n    \"sku\": \"SPA-HEAD\",\n    \"name\": \"Japanese Head Spa\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 35000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"prd-care-01\",\n    \"sku\": \"CARE-SER\",\n    \"name\": \"Argan Hair Serum 50ml\",\n    \"category_id\": \"cat-care\",\n    \"category_name\": \"Retail Care\",\n    \"unitPriceMinor\": 29000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 40,\n    \"isActive\": true\n  }\n]",
+          "body": "[\n  {\n    \"id\": \"srv-hair-01\",\n    \"sku\": \"HAIR-CUT\",\n    \"name\": \"Signature Haircut\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 180000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-02\",\n    \"sku\": \"HAIR-BLOW\",\n    \"name\": \"Blowout & Styling\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 120000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-hair-03\",\n    \"sku\": \"HAIR-COL\",\n    \"name\": \"Balayage Color\",\n    \"category_id\": \"cat-hair\",\n    \"category_name\": \"Hair Services\",\n    \"unitPriceMinor\": 650000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-01\",\n    \"sku\": \"SPA-MANI\",\n    \"name\": \"Gel Manicure\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 220000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"srv-spa-02\",\n    \"sku\": \"SPA-HEAD\",\n    \"name\": \"Japanese Head Spa\",\n    \"category_id\": \"cat-spa\",\n    \"category_name\": \"Nail & Spa\",\n    \"unitPriceMinor\": 350000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"prd-care-01\",\n    \"sku\": \"CARE-SER\",\n    \"name\": \"Argan Hair Serum 50ml\",\n    \"category_id\": \"cat-care\",\n    \"category_name\": \"Retail Care\",\n    \"unitPriceMinor\": 290000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 40,\n    \"isActive\": true\n  }\n]",
           "latency": 0,
           "statusCode": 200,
           "label": "Catalog Items (lumina)",
@@ -153,7 +153,7 @@
         },
         {
           "uuid": "20000001-0000-4000-8000-000000000003",
-          "body": "[\n  { \"id\": \"cat-bev-01\", \"sku\": \"BEV-ESP\", \"name\": \"Double Espresso\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 6000000, \"thumbnail_url\": null, \"stockCount\": 120, \"isActive\": true },\n  { \"id\": \"cat-bev-02\", \"sku\": \"BEV-LAT\", \"name\": \"Oat Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 7500000, \"thumbnail_url\": null, \"stockCount\": 85, \"isActive\": true },\n  { \"id\": \"cat-bev-03\", \"sku\": \"BEV-V60\", \"name\": \"Kintamani V60 Pour Over\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 8200000, \"thumbnail_url\": null, \"stockCount\": 40, \"isActive\": true },\n  { \"id\": \"cat-bev-04\", \"sku\": \"BEV-CBR\", \"name\": \"Cold Brew Tonic\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 7200000, \"thumbnail_url\": null, \"stockCount\": 60, \"isActive\": true },\n  { \"id\": \"cat-bev-05\", \"sku\": \"BEV-MTC\", \"name\": \"Uji Matcha Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 8000000, \"thumbnail_url\": null, \"stockCount\": 55, \"isActive\": true },\n  { \"id\": \"cat-bev-06\", \"sku\": \"BEV-CHC\", \"name\": \"Single-Origin Bali Cacao\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 7000000, \"thumbnail_url\": null, \"stockCount\": 45, \"isActive\": true },\n  { \"id\": \"cat-pst-01\", \"sku\": \"PST-CRS\", \"name\": \"Butter Croissant\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 6500000, \"thumbnail_url\": null, \"stockCount\": 32, \"isActive\": true },\n  { \"id\": \"cat-pst-02\", \"sku\": \"PST-KGL\", \"name\": \"Kouign-Amann\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 6800000, \"thumbnail_url\": null, \"stockCount\": 24, \"isActive\": true },\n  { \"id\": \"cat-mrc-01\", \"sku\": \"MRC-BNS\", \"name\": \"Kintamani Natural 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 12000000, \"thumbnail_url\": null, \"stockCount\": 18, \"isActive\": true },\n  { \"id\": \"cat-mrc-02\", \"sku\": \"MRC-FLR\", \"name\": \"Flores Bajawa Washed 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 10500000, \"thumbnail_url\": null, \"stockCount\": 15, \"isActive\": true }\n]",
+          "body": "[\n  { \"id\": \"cat-bev-01\", \"sku\": \"BEV-ESP\", \"name\": \"Double Espresso\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 400, \"thumbnail_url\": null, \"stockCount\": 120, \"isActive\": true },\n  { \"id\": \"cat-bev-02\", \"sku\": \"BEV-LAT\", \"name\": \"Oat Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 500, \"thumbnail_url\": null, \"stockCount\": 85, \"isActive\": true },\n  { \"id\": \"cat-bev-03\", \"sku\": \"BEV-V60\", \"name\": \"Kintamani V60 Pour Over\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 550, \"thumbnail_url\": null, \"stockCount\": 40, \"isActive\": true },\n  { \"id\": \"cat-bev-04\", \"sku\": \"BEV-CBR\", \"name\": \"Cold Brew Tonic\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 475, \"thumbnail_url\": null, \"stockCount\": 60, \"isActive\": true },\n  { \"id\": \"cat-bev-05\", \"sku\": \"BEV-MTC\", \"name\": \"Uji Matcha Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 525, \"thumbnail_url\": null, \"stockCount\": 55, \"isActive\": true },\n  { \"id\": \"cat-bev-06\", \"sku\": \"BEV-CHC\", \"name\": \"Single-Origin Bali Cacao\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 475, \"thumbnail_url\": null, \"stockCount\": 45, \"isActive\": true },\n  { \"id\": \"cat-pst-01\", \"sku\": \"PST-CRS\", \"name\": \"Butter Croissant\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 425, \"thumbnail_url\": null, \"stockCount\": 32, \"isActive\": true },\n  { \"id\": \"cat-pst-02\", \"sku\": \"PST-KGL\", \"name\": \"Kouign-Amann\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 450, \"thumbnail_url\": null, \"stockCount\": 24, \"isActive\": true },\n  { \"id\": \"cat-mrc-01\", \"sku\": \"MRC-BNS\", \"name\": \"Kintamani Natural 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 800, \"thumbnail_url\": null, \"stockCount\": 18, \"isActive\": true },\n  { \"id\": \"cat-mrc-02\", \"sku\": \"MRC-FLR\", \"name\": \"Flores Bajawa Washed 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 700, \"thumbnail_url\": null, \"stockCount\": 15, \"isActive\": true }\n]",
           "latency": 0,
           "statusCode": 200,
           "label": "Catalog Items",
@@ -713,7 +713,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000114",
-          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"item\": {\n    \"id\": \"cat-bev-01\",\n    \"sku\": \"{{body 'barcode' 'BEV-ESP'}}\",\n    \"name\": \"Double Espresso\",\n    \"category_id\": \"cat-bev\",\n    \"category_name\": \"Beverages\",\n    \"unitPriceMinor\": 6000000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 120\n  }\n}",
+          "body": "{\n  \"sessionId\": \"{{urlParam 'sessionId'}}\",\n  \"item\": {\n    \"id\": \"cat-bev-01\",\n    \"sku\": \"{{body 'barcode' 'BEV-ESP'}}\",\n    \"name\": \"Double Espresso\",\n    \"category_id\": \"cat-bev\",\n    \"category_name\": \"Beverages\",\n    \"unitPriceMinor\": 400,\n    \"thumbnail_url\": null,\n    \"stockCount\": 120\n  }\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "Item Found",
@@ -885,7 +885,7 @@
         },
         {
           "uuid": "20000001-0000-4000-8000-000000000017",
-          "body": "[\n  { \"code\": \"MEMBER10\", \"label\": \"Member 10% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1000, \"minSubtotalMinor\": 0 },\n  { \"code\": \"WELCOME15\", \"label\": \"Welcome 15% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1500, \"minSubtotalMinor\": 50000 },\n  { \"code\": \"HEMAT10K\", \"label\": \"Rp 10.000 off\", \"discountType\": \"FIXED\", \"fixedAmountMinor\": 10000, \"minSubtotalMinor\": 50000 },\n  { \"code\": \"KOPI20\", \"label\": \"Coffee Promo 20% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 2000, \"minSubtotalMinor\": 0 }\n]",
+          "body": "[\n  { \"code\": \"MEMBER10\", \"label\": \"Member 10% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1000, \"minSubtotalMinor\": 0 },\n  { \"code\": \"WELCOME15\", \"label\": \"Welcome 15% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1500, \"minSubtotalMinor\": 500 },\n  { \"code\": \"SAVE1\", \"label\": \"$1 off\", \"discountType\": \"FIXED\", \"fixedAmountMinor\": 100, \"minSubtotalMinor\": 500 },\n  { \"code\": \"KOPI20\", \"label\": \"Coffee Promo 20% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 2000, \"minSubtotalMinor\": 0 }\n]",
           "latency": 0,
           "statusCode": 200,
           "label": "Active Coupons",
@@ -1070,10 +1070,10 @@
         },
         {
           "uuid": "20000001-0000-4000-8000-000000000218",
-          "body": "{\n  \"code\": \"WELCOME15\",\n  \"label\": \"Welcome 15% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1500,\n  \"minSubtotalMinor\": 50000\n}",
+          "body": "{\n  \"code\": \"WELCOME15\",\n  \"label\": \"Welcome 15% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1500,\n  \"minSubtotalMinor\": 500\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Coupon WELCOME15 (15% off, min Rp 50.000)",
+          "label": "Coupon WELCOME15 (15% off, min $5)",
           "headers": [
             {
               "key": "Content-Type",
@@ -1102,10 +1102,10 @@
         },
         {
           "uuid": "20000001-0000-4000-8000-000000000318",
-          "body": "{\n  \"code\": \"HEMAT10K\",\n  \"label\": \"Rp 10.000 off\",\n  \"discountType\": \"FIXED\",\n  \"fixedAmountMinor\": 10000,\n  \"minSubtotalMinor\": 50000\n}",
+          "body": "{\n  \"code\": \"SAVE1\",\n  \"label\": \"$1 off\",\n  \"discountType\": \"FIXED\",\n  \"fixedAmountMinor\": 100,\n  \"minSubtotalMinor\": 500\n}",
           "latency": 0,
           "statusCode": 200,
-          "label": "Coupon HEMAT10K (Rp 10.000 off, min Rp 50.000)",
+          "label": "Coupon SAVE1 ($1 off, min $5)",
           "headers": [
             {
               "key": "Content-Type",
@@ -1120,7 +1120,7 @@
             {
               "target": "body",
               "modifier": "code",
-              "value": "HEMAT10K",
+              "value": "SAVE1",
               "invert": false,
               "operator": "equals"
             }
@@ -1302,7 +1302,7 @@
       "responses": [
         {
           "uuid": "20000001-0000-4000-8000-000000000020",
-          "body": "[\n  {\n    \"code\": \"APT-104\",\n    \"clientName\": \"Maya Kartika\",\n    \"stylistName\": \"Nadia\",\n    \"serviceName\": \"Balayage Color\",\n    \"timeSlot\": \"10:30 AM\",\n    \"priceMinor\": 65000000,\n    \"statusLabel\": \"Arrived\"\n  },\n  {\n    \"code\": \"APT-108\",\n    \"clientName\": \"Dewi Lestari\",\n    \"stylistName\": \"Rina\",\n    \"serviceName\": \"Japanese Head Spa\",\n    \"timeSlot\": \"11:00 AM\",\n    \"priceMinor\": 35000000,\n    \"statusLabel\": \"Confirmed\"\n  },\n  {\n    \"code\": \"APT-112\",\n    \"clientName\": \"Clara Tan\",\n    \"stylistName\": \"Sari\",\n    \"serviceName\": \"Gel Manicure\",\n    \"timeSlot\": \"11:45 AM\",\n    \"priceMinor\": 22000000,\n    \"statusLabel\": \"Confirmed\"\n  },\n  {\n    \"code\": \"APT-119\",\n    \"clientName\": \"Nadia Putri\",\n    \"stylistName\": \"Nadia\",\n    \"serviceName\": \"Keratin Silk Treatment\",\n    \"timeSlot\": \"01:15 PM\",\n    \"priceMinor\": 48000000,\n    \"statusLabel\": \"Confirmed\"\n  }\n]",
+          "body": "[\n  {\n    \"code\": \"APT-104\",\n    \"clientName\": \"Maya Kartika\",\n    \"stylistName\": \"Nadia\",\n    \"serviceName\": \"Balayage Color\",\n    \"timeSlot\": \"10:30 AM\",\n    \"priceMinor\": 650000,\n    \"statusLabel\": \"Arrived\"\n  },\n  {\n    \"code\": \"APT-108\",\n    \"clientName\": \"Dewi Lestari\",\n    \"stylistName\": \"Rina\",\n    \"serviceName\": \"Japanese Head Spa\",\n    \"timeSlot\": \"11:00 AM\",\n    \"priceMinor\": 350000,\n    \"statusLabel\": \"Confirmed\"\n  },\n  {\n    \"code\": \"APT-112\",\n    \"clientName\": \"Clara Tan\",\n    \"stylistName\": \"Sari\",\n    \"serviceName\": \"Gel Manicure\",\n    \"timeSlot\": \"11:45 AM\",\n    \"priceMinor\": 220000,\n    \"statusLabel\": \"Confirmed\"\n  },\n  {\n    \"code\": \"APT-119\",\n    \"clientName\": \"Nadia Putri\",\n    \"stylistName\": \"Nadia\",\n    \"serviceName\": \"Keratin Silk Treatment\",\n    \"timeSlot\": \"01:15 PM\",\n    \"priceMinor\": 480000,\n    \"statusLabel\": \"Confirmed\"\n  }\n]",
           "latency": 0,
           "statusCode": 200,
           "label": "Today's Bookings (lumina)",

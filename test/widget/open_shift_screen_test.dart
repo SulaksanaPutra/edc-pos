@@ -20,6 +20,8 @@ import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.d
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
 
 class _MockAttestationPort extends Mock implements AttestationPort {}
@@ -31,11 +33,12 @@ void main() {
     terminalId: 'AGT-9942',
   );
   const config = TerminalConfig(
+    moneySettings: idrStoreMoney,
     terminalId: 'AGT-9942',
     storeName: 'Dummy Store',
     branchCode: '104',
     registerLabel: 'Reg 01',
-    defaultFloatMinor: Money(1500000),
+    defaultFloatMinor: Money(1500000, idr),
   );
   final cashier = Operator(
     id: 'op-cashier-01',
@@ -54,7 +57,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: Money(1500000),
+        openingFloatMinor: Money(1500000, idr),
         status: ShiftStatus.open,
         openedAtServerMs: 0,
         openedAtMonotonicMs: 0,
@@ -102,6 +105,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: BlocProvider<OpenShiftBloc>.value(
           value: bloc,

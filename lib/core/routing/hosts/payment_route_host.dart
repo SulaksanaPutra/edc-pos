@@ -19,6 +19,7 @@ import 'package:pos/domain/entities/checkout_cart_line.dart';
 import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
@@ -219,9 +220,10 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
   }
 
   Widget _buildSplitStaging({required WalRepositoryPort wal, required DualClock clock}) {
+    final settings = widget.coordinator.moneySettings;
     final pending = widget.coordinator.pendingCartState;
     final cartSnapshot = pending == null
-        ? const CheckoutCartSnapshot()
+        ? CheckoutCartSnapshot(pricing: OrderPricingBreakdown.empty(settings))
         : CheckoutCartSnapshot(
             items: pending.items
                 .map(
@@ -229,7 +231,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                     id: item.id,
                     sku: item.sku,
                     name: item.name,
-                    unitPriceMinor: Money(item.unitPriceMinor),
+                    unitPriceMinor: Money(item.unitPriceMinor, settings.currency),
                     quantity: item.quantity,
                     catalogItemId: item.catalogItemId,
                     customNote: item.customNote,
@@ -249,6 +251,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                 connectivityPort: widget.locator<ConnectivityPort>(),
                 walRepository: wal,
                 clock: clock,
+                settings: settings,
               )..add(
                 CheckoutStagingStarted(
                   cartSnapshot: cartSnapshot,
@@ -289,6 +292,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
             paymentGateway: widget.locator<PaymentGatewayPort>(),
             edcDriver: widget.locator<EdcDriverPort>(),
             dualClock: clock,
+            cashRoundingStep: widget.coordinator.moneySettings.cashRoundingStep,
           )..add(CheckoutSagaLoaded(orderId: lockedOrderId)),
           child: BlocConsumer<CheckoutSagaBloc, CheckoutSagaState>(
             listener: (context, state) {
@@ -367,7 +371,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
         orderId: nextOrderId,
         paymentLegId: 'leg-$nextOrderId-1',
         tenderType: widget.coordinator.selectedTender,
-        amountMinor: totalMinor,
+        amountMinor: Money(totalMinor, widget.coordinator.moneySettings.currency),
       )..add(const QrisPaymentExecutionAuthorizationStarted()),
       child: BlocConsumer<QrisPaymentExecutionBloc, QrisPaymentExecutionState>(
         listenWhen: (previous, current) => !previous.isSettled && current.isSettled,
@@ -403,7 +407,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       create: (_) => EdcPaymentExecutionBloc(
         edcDriver: widget.locator<EdcDriverPort>(),
         clock: clock,
-        amountMinor: totalMinor,
+        amountMinor: Money(totalMinor, widget.coordinator.moneySettings.currency),
       )..add(const EdcPaymentExecutionSaleStarted()),
       child: BlocConsumer<EdcPaymentExecutionBloc, EdcPaymentExecutionState>(
         listenWhen: (previous, current) => !previous.isApproved && current.isApproved,

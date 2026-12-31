@@ -110,7 +110,8 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
   @override
   Widget build(BuildContext context) {
     final batchNum = widget.coordinator.activeShift?.batchNumber ?? 1;
-    final openingFloat = widget.coordinator.activeShift?.openingFloatMinor.minor ?? 1500000;
+    final openingFloat = widget.coordinator.activeShift?.openingFloatMinor.minor ?? 0;
+    final currency = widget.coordinator.moneySettings.currency;
     final salesMinor = widget.coordinator.totalSalesMinor;
 
     return BlocProvider<SupervisorConsoleBloc>.value(
@@ -161,16 +162,16 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
                     id: 'eod-$batchNum-${clock.monotonicMs}',
                     shiftId: widget.coordinator.shiftId,
                     batchNumber: batchNum,
-                    cardWalTotalMinor: Money(salesMinor),
-                    cardEdcTotalMinor: Money(salesMinor),
-                    cardAcquirerTotalMinor: Money(salesMinor),
-                    cardVarianceMinor: Money.zero,
-                    qrisWalletWalTotalMinor: Money.zero,
-                    qrisWalletAcquirerTotalMinor: Money.zero,
-                    qrisWalletVarianceMinor: Money.zero,
-                    expectedCashMinor: Money(openingFloat),
-                    countedCashMinor: Money(openingFloat),
-                    cashVarianceMinor: Money.zero,
+                    cardWalTotalMinor: Money(salesMinor, currency),
+                    cardEdcTotalMinor: Money(salesMinor, currency),
+                    cardAcquirerTotalMinor: Money(salesMinor, currency),
+                    cardVarianceMinor: Money.zero(currency),
+                    qrisWalletWalTotalMinor: Money.zero(currency),
+                    qrisWalletAcquirerTotalMinor: Money.zero(currency),
+                    qrisWalletVarianceMinor: Money.zero(currency),
+                    expectedCashMinor: Money(openingFloat, currency),
+                    countedCashMinor: Money(openingFloat, currency),
+                    cashVarianceMinor: Money.zero(currency),
                     auditPackHash: 'audit-$batchNum-${clock.monotonicMs}',
                     closedAtServerMs: clock.serverSyncedMs,
                   ),

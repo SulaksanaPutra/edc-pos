@@ -3,10 +3,12 @@ import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:uuid/uuid.dart';
@@ -90,17 +92,19 @@ final class CartOrderBuilder {
     required List<CartLineItem> items,
     required DiscountMode discountMode,
     required int mdrBasisPoints,
+    required StoreMoneySettings settings,
     AppliedCoupon? appliedCoupon,
     Booking? activeBooking,
   }) {
     final subtotalMinor = items.fold<int>(0, (sum, item) => sum + item.lineTotalMinor);
     return OrderPricingCalculator.calculate(
-      subtotalMinor: Money(subtotalMinor),
+      subtotalMinor: Money(subtotalMinor, settings.currency),
       discountMode: discountMode,
       hasCashTender: false,
       mdrBasisPoints: mdrBasisPoints,
       appliedCoupon: appliedCoupon,
-      depositPaidMinor: activeBooking?.paidAmountMinor ?? Money.zero,
+      depositPaidMinor: activeBooking?.paidAmountMinor,
+      settings: settings,
     );
   }
 
@@ -148,11 +152,12 @@ final class CartOrderBuilder {
       discountMode: discountMode,
       discountMinor: pricing.discountMinor,
       netTaxableMinor: pricing.netTaxableMinor,
+      tax: pricing.tax,
       taxMinor: pricing.taxMinor,
-      cashRoundingMinor: Money.zero,
+      cashRoundingMinor: Money.zero(pricing.totalMinor.currency),
       mdrMinor: pricing.mdrMinor,
       totalMinor: pricing.totalMinor,
-      refundableRemainingMinor: Money.zero,
+      refundableRemainingMinor: Money.zero(pricing.totalMinor.currency),
       status: OrderStatus.draft,
       version: 1,
       createdAtServerMs: nowMs,
@@ -160,7 +165,11 @@ final class CartOrderBuilder {
     );
   }
 
-  List<OrderLineItem> toOrderLineItems(String orderId, List<CartLineItem> items) {
+  List<OrderLineItem> toOrderLineItems(
+    String orderId,
+    List<CartLineItem> items,
+    Currency currency,
+  ) {
     return items
         .map(
           (line) => OrderLineItem(
@@ -169,9 +178,9 @@ final class CartOrderBuilder {
             catalogItemId: line.catalogItemId,
             sku: line.sku,
             name: line.name,
-            unitPriceMinor: Money(line.unitPriceMinor),
+            unitPriceMinor: Money(line.unitPriceMinor, currency),
             quantity: line.quantity,
-            lineTotalMinor: Money(line.lineTotalMinor),
+            lineTotalMinor: Money(line.lineTotalMinor, currency),
             customNote: line.customNote,
           ),
         )

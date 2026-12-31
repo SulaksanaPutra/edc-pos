@@ -6,6 +6,8 @@ import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_mod
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_snapshot.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   Future<void> pumpModalHost(
     WidgetTester tester, {
@@ -20,6 +22,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Builder(

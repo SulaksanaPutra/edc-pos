@@ -272,7 +272,7 @@ class TerminalLockBloc extends Bloc<TerminalLockEvent, TerminalLockState> {
         id: 'audit-takeover-${updatedShift.id}-$nowMonotonicMs',
         type: ExceptionType.eodMismatch,
         gatewayRef: 'supervisor-takeover:${updatedShift.id}:$previousOperatorId->${supervisor.id}',
-        amountMinor: Money.zero,
+        amountMinor: Money.zero(updatedShift.openingFloatMinor.currency),
         status: ExceptionStatus.resolved,
         resolvedBySupervisorId: supervisor.id,
         createdAtServerMs: nowServerMs,

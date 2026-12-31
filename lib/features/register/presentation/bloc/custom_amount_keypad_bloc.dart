@@ -19,7 +19,7 @@ class CustomAmountKeypadBloc extends Bloc<CustomAmountKeypadEvent, CustomAmountK
     if (token.isEmpty) {
       return;
     }
-    if (state.amountMinor == 0 && (token == '0' || token == '000')) {
+    if (state.amountMinor == 0 && int.tryParse(token) == 0) {
       return;
     }
     final currentStr = state.amountMinor == 0 ? '' : '${state.amountMinor}';

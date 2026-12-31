@@ -2,12 +2,13 @@ import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/financial/money_rounding.dart';
 import 'package:pos/domain/ledger/ledger_batch_result.dart';
 import 'package:pos/domain/ledger/ledger_entry_id_factory.dart';
 import 'package:pos/domain/ledger/ledger_line_spec.dart';
 import 'package:pos/domain/ledger/ledger_verification_result.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class LedgerHashChain {
@@ -34,13 +35,10 @@ final class LedgerHashChain {
     }
     if (totalTaxMinor.isZero) {
       return List<Money>.unmodifiable(
-        List<Money>.filled(
-          legAmountsMinor.length,
-          Money(0, currencyCode: totalTaxMinor.currencyCode),
-        ),
+        List<Money>.filled(legAmountsMinor.length, Money.zero(totalTaxMinor.currency)),
       );
     }
-    return IdrRounding.allocateByWeights(
+    return MoneyRounding.allocateByWeights(
       totalTaxMinor,
       legAmountsMinor.map((Money amount) => amount.minor).toList(growable: false),
     );
@@ -65,6 +63,7 @@ final class LedgerHashChain {
       orderId,
       paymentLegId,
       accountCode.code,
+      debitMinor.currency.code,
       debitMinor.minor.toString(),
       creditMinor.minor.toString(),
       entryType.wireValue,
@@ -76,11 +75,12 @@ final class LedgerHashChain {
 
   static LedgerVerificationResult verifyLedger(
     List<LedgerEntry> entries, {
+    required Currency currency,
     String initialPreviousHash = genesisHash,
     bool verifyHashChain = true,
   }) {
-    var totalDebit = Money.zero;
-    var totalCredit = Money.zero;
+    var totalDebit = Money.zero(currency);
+    var totalCredit = Money.zero(currency);
     var expectedPrevHash = initialPreviousHash;
     final errors = <String>[];
 
@@ -142,8 +142,9 @@ final class LedgerHashChain {
       throw ArgumentError.value(lines, 'lines', 'journal batch must contain at least one line');
     }
 
-    var totalDebit = Money.zero;
-    var totalCredit = Money.zero;
+    final currency = lines.first.debitMinor.currency;
+    var totalDebit = Money.zero(currency);
+    var totalCredit = Money.zero(currency);
     var currentHash = previousHash;
     final entries = <LedgerEntry>[];
 
@@ -202,6 +203,6 @@ final class LedgerHashChain {
       );
     }
 
-    return LedgerBatchResult(entries: entries, lastHash: currentHash);
+    return LedgerBatchResult(entries: entries, lastHash: currentHash, currency: currency);
   }
 }

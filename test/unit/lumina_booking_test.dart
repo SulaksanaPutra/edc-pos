@@ -9,6 +9,8 @@ import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/tenants/lumina/adapters/gateway/lumina_booking_bff_adapter.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 
+import 'support/store_money_fixtures.dart';
+
 final class _StubHttpAdapter implements HttpClientAdapter {
   _StubHttpAdapter(this.body, {this.statusCode = 200});
 
@@ -48,19 +50,20 @@ Map<String, Object?> _payload({Object? priceMinor = 65000000, Object? statusLabe
     };
 
 LuminaBookingBffAdapter _adapter(_StubHttpAdapter http) => LuminaBookingBffAdapter(
+  storeSettings: const FixedStoreSettings(),
   dio: Dio(BaseOptions(baseUrl: 'http://bff.local'))..httpClientAdapter = http,
 );
 
 void main() {
   group('LuminaBooking', () {
     test('rejects a negative price and an empty status', () {
-      expect(() => LuminaBooking.fromJson(_payload(priceMinor: -1)), throwsFormatException);
-      expect(() => LuminaBooking.fromJson(_payload(statusLabel: ' ')), throwsFormatException);
+      expect(() => LuminaBooking.fromJson(_payload(priceMinor: -1), idr), throwsFormatException);
+      expect(() => LuminaBooking.fromJson(_payload(statusLabel: ' '), idr), throwsFormatException);
     });
 
     test('only arrived or confirmed bookings can be checked in', () {
       bool canCheckIn(String status) =>
-          LuminaBooking.fromJson(_payload(statusLabel: status)).canCheckIn;
+          LuminaBooking.fromJson(_payload(statusLabel: status), idr).canCheckIn;
 
       expect(canCheckIn('Arrived'), isTrue);
       expect(canCheckIn('Confirmed'), isTrue);
@@ -70,12 +73,12 @@ void main() {
     });
 
     test('maps to a shared booking that still has the full price due', () {
-      final booking = LuminaBooking.fromJson(_payload()).toBooking();
+      final booking = LuminaBooking.fromJson(_payload(), idr).toBooking();
 
       expect(booking.bookingCode, 'APT-104');
       expect(booking.status, BookingStatus.pendingPayment);
       expect(booking.hasBalanceDue, isTrue);
-      expect(booking.remainingBalanceMinor, const Money(65000000));
+      expect(booking.remainingBalanceMinor, const Money(65000000, idr));
       expect(booking.items.single.sku, 'APT-104');
       expect(booking.items.single.name, 'Balayage Color (Nadia)');
     });

@@ -163,7 +163,7 @@ final class ReceiptStringsEn extends ReceiptStrings {
   String printRail(String method) => 'RAIL: $method';
 
   @override
-  String printTotalIdr(int amount) => 'TOTAL IDR: $amount';
+  String printTotalAmount(String amount) => 'TOTAL: $amount';
 
   @override
   String get printStatusPaid => 'STATUS: PAID';
@@ -218,7 +218,4 @@ final class ReceiptStringsEn extends ReceiptStrings {
 
   @override
   String get printDiscount => 'Discount';
-
-  @override
-  String get printTax => 'Tax (11%)';
 }

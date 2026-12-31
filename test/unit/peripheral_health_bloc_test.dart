@@ -7,11 +7,13 @@ import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/peripheral_health_bloc.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   group('PeripheralHealthBloc', () {
     test('streams EDC and printer health updates and runs quick check', () async {
       final registry = FaultInjectionRegistry();
-      final edc = SimulatedHalEdcAdapter(faultRegistry: registry);
+      final edc = SimulatedHalEdcAdapter(currency: idr, faultRegistry: registry);
       final printer = SimulatedEscPosPrinterAdapter(faultRegistry: registry);
       final edcController = StreamController<EdcConnectionState>.broadcast();
       final printerController = StreamController<PrinterStatus>.broadcast();

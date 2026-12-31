@@ -9,7 +9,7 @@ final class ResultError extends Equatable {
     this.code,
     this.retryable = false,
     this.serverEpochMs,
-    this.amount = Money.zero,
+    this.amount,
     this.subject = '',
   });
 
@@ -17,7 +17,7 @@ final class ResultError extends Equatable {
   final String? code;
   final bool retryable;
   final int? serverEpochMs;
-  final Money amount;
+  final Money? amount;
   final String subject;
 
   @override

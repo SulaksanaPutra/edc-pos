@@ -1,135 +1,210 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
-import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/financial/money_formatter.dart';
+import 'package:pos/domain/financial/money_rounding.dart';
 import 'package:pos/domain/financial/order_pricing_calculator.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
+
+import 'support/store_money_fixtures.dart';
 
 void main() {
   group('Money', () {
     test('supports integer arithmetic, comparisons, and equality', () {
-      const a = Money(100000);
-      const b = Money(50000);
+      const a = Money(100000, idr);
+      const b = Money(50000, idr);
 
-      expect(a + b, const Money(150000));
-      expect(a - b, const Money(50000));
-      expect(-b, const Money(-50000));
+      expect(a + b, const Money(150000, idr));
+      expect(a - b, const Money(50000, idr));
+      expect(-b, const Money(-50000, idr));
       expect((-b).abs(), b);
-      expect(b * 3, const Money(150000));
+      expect(b * 3, const Money(150000, idr));
       expect(a > b, isTrue);
       expect(b < a, isTrue);
-      expect(a >= const Money(100000), isTrue);
-      expect(b <= const Money(50000), isTrue);
-      expect(Money.zero.isZero, isTrue);
+      expect(a >= const Money(100000, idr), isTrue);
+      expect(b <= const Money(50000, idr), isTrue);
+      expect(zeroIdr.isZero, isTrue);
       expect(a.isPositive, isTrue);
       expect((-b).isNegative, isTrue);
       expect(a.toString(), 'Rp 100.000');
     });
 
-    test('supports multi-currency codes and rejects mixed-currency operations', () {
-      const eurA = Money(5000, currencyCode: 'EUR');
-      const eurB = Money(2500, currencyCode: 'EUR');
-      const idr = Money(5000);
+    test('rejects mixing currencies', () {
+      const dollars = Money(5000, usd);
+      const rupiah = Money(5000, idr);
 
-      expect(eurA + eurB, const Money(7500, currencyCode: 'EUR'));
-      expect(eurA == idr, isFalse);
-      expect(eurA.format(), 'EUR 5000');
-      expect(() => eurA + idr, throwsArgumentError);
-      expect(() => eurA - idr, throwsArgumentError);
-      expect(() => eurA < idr, throwsArgumentError);
-      expect(() => eurA.compareTo(idr), throwsArgumentError);
+      expect(dollars + const Money(2500, usd), const Money(7500, usd));
+      expect(dollars == rupiah, isFalse);
+      expect(() => dollars + rupiah, throwsArgumentError);
+      expect(() => dollars - rupiah, throwsArgumentError);
+      expect(() => dollars < rupiah, throwsArgumentError);
+      expect(() => dollars.compareTo(rupiah), throwsArgumentError);
     });
   });
 
-  group('IdrFormatter', () {
-    test('formats positive, zero, and negative amounts with dot separators', () {
-      expect(IdrFormatter.format(163836), 'Rp 163.836');
-      expect(IdrFormatter.format(-16400), '-Rp 16.400');
-      expect(IdrFormatter.format(0), 'Rp 0');
-      expect(IdrFormatter.format(0, showPlusSign: true), '+Rp 0');
-      expect(IdrFormatter.format(25, showPlusSign: true), '+Rp 25');
-      expect(IdrFormatter.format(-25, showPlusSign: true), '-Rp 25');
-      expect(IdrFormatter.format(1500000), 'Rp 1.500.000');
-      expect(IdrFormatter.format(999), 'Rp 999');
-      expect(IdrFormatter.format(1000), 'Rp 1.000');
-      expect(IdrFormatter.format(163836).contains(r'$'), isFalse);
+  group('MoneyFormatter', () {
+    for (final (minor, currency, expected) in <(int, Currency, String)>[
+      (163836, idr, 'Rp 163.836'),
+      (-16400, idr, '-Rp 16.400'),
+      (0, idr, 'Rp 0'),
+      (1500000, idr, 'Rp 1.500.000'),
+      (0, usd, r'$0.00'),
+      (5, usd, r'$0.05'),
+      (400, usd, r'$4.00'),
+      (-123456789, usd, r'-$1,234,567.89'),
+      (1980, jpy, '¥1,980'),
+    ]) {
+      test('formats $minor ${currency.code} as $expected', () {
+        expect(MoneyFormatter.format(minor, currency), expected);
+        expect(Money(minor, currency).format(), expected);
+      });
+    }
+
+    test('adds a plus sign on request', () {
+      expect(MoneyFormatter.format(25, idr, showPlusSign: true), '+Rp 25');
+      expect(MoneyFormatter.format(-25, idr, showPlusSign: true), '-Rp 25');
+      expect(MoneyFormatter.format(25, usd, showPlusSign: true), r'+$0.25');
     });
   });
 
-  group('IdrRounding', () {
+  group('MoneyRounding', () {
     test('applyBasisPoints uses Banker rounding half-to-even on ties', () {
-      expect(IdrRounding.applyBasisPoints(const Money(200), 25), Money.zero);
-      expect(IdrRounding.applyBasisPoints(const Money(600), 25), const Money(2));
-      expect(IdrRounding.applyBasisPoints(const Money(1000), 25), const Money(2));
-      expect(IdrRounding.applyBasisPoints(const Money(100), 150), const Money(2));
-      expect(IdrRounding.applyBasisPoints(const Money(100000), 1100), const Money(11000));
-      expect(IdrRounding.applyBasisPoints(const Money(1005), 1100), const Money(111));
-      expect(IdrRounding.applyBasisPoints(const Money(-600), 25), const Money(-2));
+      expect(MoneyRounding.applyBasisPoints(const Money(200, idr), 25), zeroIdr);
+      expect(MoneyRounding.applyBasisPoints(const Money(600, idr), 25), const Money(2, idr));
+      expect(MoneyRounding.applyBasisPoints(const Money(1000, idr), 25), const Money(2, idr));
+      expect(MoneyRounding.applyBasisPoints(const Money(100, idr), 150), const Money(2, idr));
+      expect(
+        MoneyRounding.applyBasisPoints(const Money(100000, idr), 1100),
+        const Money(11000, idr),
+      );
+      expect(MoneyRounding.applyBasisPoints(const Money(1005, idr), 1100), const Money(111, idr));
+      expect(MoneyRounding.applyBasisPoints(const Money(-600, idr), 25), const Money(-2, idr));
     });
 
-    test('roundToNearest50HalfEven enforces half-to-even ties', () {
-      expect(IdrRounding.roundToNearest50HalfEven(const Money(25)), Money.zero);
-      expect(IdrRounding.roundToNearest50HalfEven(const Money(75)), const Money(100));
-      expect(IdrRounding.roundToNearest50HalfEven(const Money(125)), const Money(100));
-      expect(IdrRounding.roundToNearest50HalfEven(const Money(175)), const Money(200));
-      expect(IdrRounding.cashRoundingDelta(const Money(24)), const Money(-24));
-      expect(IdrRounding.cashRoundingDelta(const Money(25)), const Money(-25));
-      expect(IdrRounding.cashRoundingDelta(const Money(26)), const Money(24));
-      expect(IdrRounding.cashRoundingDelta(const Money(163836)), const Money(14));
+    test('roundToStepHalfEven enforces half-to-even ties', () {
+      expect(
+        MoneyRounding.roundToStepHalfEven(const Money(25, idr), const Money(50, idr)),
+        zeroIdr,
+      );
+      expect(
+        MoneyRounding.roundToStepHalfEven(const Money(75, idr), const Money(50, idr)),
+        const Money(100, idr),
+      );
+      expect(
+        MoneyRounding.roundToStepHalfEven(const Money(125, idr), const Money(50, idr)),
+        const Money(100, idr),
+      );
+      expect(
+        MoneyRounding.roundToStepHalfEven(const Money(175, idr), const Money(50, idr)),
+        const Money(200, idr),
+      );
+      expect(
+        MoneyRounding.cashRoundingDelta(const Money(24, idr), const Money(50, idr)),
+        const Money(-24, idr),
+      );
+      expect(
+        MoneyRounding.cashRoundingDelta(const Money(25, idr), const Money(50, idr)),
+        const Money(-25, idr),
+      );
+      expect(
+        MoneyRounding.cashRoundingDelta(const Money(26, idr), const Money(50, idr)),
+        const Money(24, idr),
+      );
+      expect(
+        MoneyRounding.cashRoundingDelta(const Money(163836, idr), const Money(50, idr)),
+        const Money(14, idr),
+      );
+    });
+
+    test('rounds to the step of each currency', () {
+      const step = Money(5, usd);
+      expect(
+        MoneyRounding.roundToStepHalfEven(const Money(1082, usd), step),
+        const Money(1080, usd),
+      );
+      expect(
+        MoneyRounding.roundToStepHalfEven(const Money(1083, usd), step),
+        const Money(1085, usd),
+      );
+      expect(MoneyRounding.cashRoundingDelta(const Money(1083, jpy), const Money(1, jpy)).minor, 0);
     });
 
     test('Hare-Niemeyer allocator conserves total across equal/weighted', () {
-      expect(IdrRounding.allocateEqually(const Money(100000), 3), const <Money>[
-        Money(33334),
-        Money(33333),
-        Money(33333),
+      expect(MoneyRounding.allocateEqually(const Money(100000, idr), 3), const <Money>[
+        Money(33334, idr),
+        Money(33333, idr),
+        Money(33333, idr),
       ]);
-      expect(IdrRounding.allocateByWeights(const Money(1000), <int>[1, 2, 1]), const <Money>[
-        Money(250),
-        Money(500),
-        Money(250),
+      expect(MoneyRounding.allocateByWeights(const Money(1000, idr), <int>[1, 2, 1]), const <Money>[
+        Money(250, idr),
+        Money(500, idr),
+        Money(250, idr),
       ]);
-      final weighted = IdrRounding.allocateByWeights(const Money(1000), <int>[1, 1, 1]);
-      expect(weighted.fold<Money>(Money.zero, (Money acc, Money v) => acc + v), const Money(1000));
+      final weighted = MoneyRounding.allocateByWeights(const Money(1000, idr), <int>[1, 1, 1]);
+      expect(
+        weighted.fold<Money>(zeroIdr, (Money acc, Money v) => acc + v),
+        const Money(1000, idr),
+      );
     });
   });
 
   group('OrderPricingCalculator', () {
     test('computes member10 + PPN 11% with optional Rp 50 cash rounding', () {
       final nonCash = OrderPricingCalculator.calculate(
-        subtotalMinor: const Money(164000),
+        settings: idrStoreMoney,
+        subtotalMinor: const Money(164000, idr),
         discountMode: DiscountMode.member10,
         hasCashTender: false,
         mdrBasisPoints: PosInvariants.edcCardMdrBasisPoints,
       );
 
-      expect(nonCash.discountMinor, const Money(16400));
-      expect(nonCash.netTaxableMinor, const Money(147600));
-      expect(nonCash.taxMinor, const Money(16236));
-      expect(nonCash.preRoundingTotalMinor, const Money(163836));
-      expect(nonCash.cashRoundingMinor, Money.zero);
-      expect(nonCash.totalMinor, const Money(163836));
-      expect(nonCash.mdrMinor, const Money(2458));
+      expect(nonCash.discountMinor, const Money(16400, idr));
+      expect(nonCash.netTaxableMinor, const Money(147600, idr));
+      expect(nonCash.taxMinor, const Money(16236, idr));
+      expect(nonCash.preRoundingTotalMinor, const Money(163836, idr));
+      expect(nonCash.cashRoundingMinor, zeroIdr);
+      expect(nonCash.totalMinor, const Money(163836, idr));
+      expect(nonCash.mdrMinor, const Money(2458, idr));
 
       final cash = OrderPricingCalculator.calculate(
-        subtotalMinor: const Money(164000),
+        settings: idrStoreMoney,
+        subtotalMinor: const Money(164000, idr),
         discountMode: DiscountMode.member10,
         hasCashTender: true,
       );
-      expect(cash.cashRoundingMinor, const Money(14));
-      expect(cash.totalMinor, const Money(163850));
-      expect(cash.mdrMinor, Money.zero);
+      expect(cash.cashRoundingMinor, const Money(14, idr));
+      expect(cash.totalMinor, const Money(163850, idr));
+      expect(cash.mdrMinor, zeroIdr);
+    });
+
+    test('uses the tax and rounding of the store', () {
+      final dollars = OrderPricingCalculator.calculate(
+        settings: usdStoreMoney,
+        subtotalMinor: const Money(1000, usd),
+        discountMode: DiscountMode.none,
+        hasCashTender: true,
+      );
+      expect(dollars.tax, usdStoreMoney.tax);
+      expect(dollars.taxMinor, const Money(82, usd));
+      expect(dollars.cashRoundingMinor, const Money(-2, usd));
+      expect(dollars.totalMinor, const Money(1080, usd));
+
+      final yen = OrderPricingCalculator.calculate(
+        settings: jpyStoreMoney,
+        subtotalMinor: const Money(1000, jpy),
+        discountMode: DiscountMode.none,
+        hasCashTender: true,
+      );
+      expect(yen.taxMinor, const Money(100, jpy));
+      expect(yen.totalMinor, const Money(1100, jpy));
     });
   });
 
   group('PosInvariants', () {
     test('matches canonical ADR-0003 and ADR-0004 values', () {
-      expect(PosInvariants.ppnTaxBasisPoints, 1100);
       expect(PosInvariants.memberDiscountBasisPoints, 1000);
       expect(PosInvariants.offlineMaxQueuedCount, 10);
-      expect(PosInvariants.offlineMaxSingleTicketMinor, 500000);
-      expect(PosInvariants.offlineMaxCumulativeExposureMinor, 2000000);
       expect(PosInvariants.offlineQueueTtlMs, 14400000);
       expect(PosInvariants.offlineMaxCardAttemptsPerHour, 2);
       expect(PosInvariants.chargeVelocityMaxAttempts, 3);

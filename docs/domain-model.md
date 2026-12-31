@@ -25,11 +25,11 @@ erDiagram
 ### 1.1 Configuration & Custody Entities
 
 - **`TerminalConfig`** (locally seeded singleton in Drift):
-  - `terminalId` (e.g., `AGT-9942`), `storeName` (e.g., `Kala Roastery`), `branchCode` (e.g., `#104`), `registerLabel` (e.g., `Reg 01`), `defaultFloatMinor` (`1500000`), `inventoryTrackingEnabled` (`false` by default).
+  - `terminalId` (e.g., `AGT-9942`), `storeName` (e.g., `Kala Roastery`), `branchCode` (e.g., `#104`), `registerLabel` (e.g., `Reg 01`), `defaultFloatMinor` (int64, `>= 0`), `moneySettings` (`StoreMoneySettings` from the backend: currency, tax, cash rounding step, cash suggestions, offline limits), `inventoryTrackingEnabled` (`false` by default).
 - **`Operator`** (locally seeded staff roster):
   - `id` (UUIDv7), `displayName` (e.g., `Sarah Kusuma`, `Rina Santoso`, `Dimas R.`), `shortName`, `role` (`staff | supervisor | guest`), `pinHash` (salted hash of mandatory 6-digit PIN), `isActive`.
 - **`CatalogItem`** (locally seeded Kala Roastery menu):
-  - `id` (UUIDv7), `sku`, `name`, `category` (`BEV | PST | MRC | CUSTOM`), `unitPriceMinor` (int64 IDR, `> 0`), `stockCount` (nullable; ignored when `inventoryTrackingEnabled == false`), `isActive`.
+  - `id` (UUIDv7), `sku`, `name`, `category` (`BEV | PST | MRC | CUSTOM`), `unitPriceMinor` (int64, `> 0`), `stockCount` (nullable; ignored when `inventoryTrackingEnabled == false`), `isActive`.
 - **`ShiftSession`**:
   - `id` (UUIDv7), `terminalId`, `batchNumber` (monotonic per terminal, e.g., `#402`), `batchStatus` (`OPEN | SETTLED`), `ownerOperatorId`, `activeOperatorId`, `openingFloatMinor` (int64, `>= 0`), `status` (`OPEN | LOCKED | CLOSED`), `openedAtServerMs`, `openedAtMonotonicMs`, `closedAtServerMs` (nullable).
 
@@ -37,13 +37,13 @@ erDiagram
 
 - **`Order`**:
   - `id` (UUIDv7), `receiptNumber` (human-readable monotonic display ID, e.g., `#ORD-4092`), `shiftId` (FK -> `ShiftSession`), `operatorId` (FK -> `Operator`), `note` (nullable, used for Held Orders).
-  - Monetary fields (all `int64` IDR minor units):
+  - Monetary fields (all `int64` minor units of the store currency):
     - `subtotalMinor` (`>= 0`)
     - `discountMode` (`none | member10`)
     - `discountMinor` (`>= 0`)
     - `netTaxableMinor` (`subtotalMinor - discountMinor`)
-    - `taxMinor` (PPN 11% on `netTaxableMinor` via Banker's Rounding)
-    - `cashRoundingMinor` (signed int64 in `[-25, +25]`, `0` unless tender includes Cash)
+    - `tax` (`TaxRule` snapshot) and `taxMinor` (`tax.basisPoints` on `netTaxableMinor` via Banker's Rounding)
+    - `cashRoundingMinor` (signed int64, at most half a `cashRoundingStep`, `0` unless tender includes Cash)
     - `mdrMinor` (internal merchant expense estimate; **never** added to customer total)
     - `totalMinor` (`netTaxableMinor + taxMinor + cashRoundingMinor`)
     - `refundableRemainingMinor` (initialized to `totalMinor` upon `PAID`, decremented atomically via OCC)
@@ -143,17 +143,17 @@ stateDiagram-v2
 ## 3. Domain Invariants (Testable Laws)
 
 ### 3.1 Currency, Pricing & Rounding Laws
-1. **Strict IDR Integer Representation:** Every monetary attribute is `int` (`int64` minor units, `Rp 1 = 1`). Zero `double` or `num` types in `lib/domain/**`; zero USD (`$`) strings anywhere in `lib/**`.
+1. **Strict Integer Representation:** Every monetary attribute is `int` (`int64` minor units) or `Money`, which carries its `Currency` and rejects mixing currencies. Zero `double` or `num` types in `lib/domain/**`; zero hardcoded currencies, tax rates, or limits in `lib/**` (`FIN-12`). Sales are blocked until `StoreMoneySettings` are loaded, and the currency cannot change while orders exist.
 2. **Pricing Pipeline Formula:**
    - `subtotalMinor = SUM(item.unitPriceMinor * item.quantity)`
    - `discountMinor = (discountMode == member10) ? applyBasisPoints(subtotalMinor, 1000) : 0`
    - `netTaxableMinor = subtotalMinor - discountMinor`
-   - `taxMinor = applyBasisPoints(netTaxableMinor, 1100)` (PPN 11%, Banker's Rounding half-to-even)
+   - `taxMinor = applyBasisPoints(netTaxableMinor, tax.basisPoints)` (Banker's Rounding half-to-even)
    - `preRoundingTotalMinor = netTaxableMinor + taxMinor`
-   - `cashRoundingMinor`: if payment includes a Cash tender leg, `roundToNearest50HalfEven(preRoundingTotalMinor) - preRoundingTotalMinor` (always in `[-25, +25]`); otherwise `0`.
+   - `cashRoundingMinor`: if payment includes a Cash tender leg, `roundToStepHalfEven(preRoundingTotalMinor, cashRoundingStep) - preRoundingTotalMinor`; otherwise `0`.
    - `totalMinor = preRoundingTotalMinor + cashRoundingMinor`
    - `mdrMinor`: internal merchant fee estimate (e.g., `150 bps` EDC Card, `70 bps` QRIS, `0 bps` Cash) computed via Banker's Rounding; **never** added to `totalMinor`.
-3. **Split-Tender Conservation:** `SUM(leg.amountMinor for leg in order.legs) == order.totalMinor`. Even splits use Hare-Niemeyer largest remainder so zero rupiah are created or lost.
+3. **Split-Tender Conservation:** `SUM(leg.amountMinor for leg in order.legs) == order.totalMinor`. Even splits use Hare-Niemeyer largest remainder so zero minor units are created or lost.
 
 ### 3.2 Double-Entry Accounting Conservation Laws
 4. **Zero-Sum Journal Batch:** For every `journalBatchId`, every `orderId`, and the entire `LedgerEntries` table:
@@ -165,7 +165,7 @@ stateDiagram-v2
 |---|---|---|---|
 | **Capture (Cash)** | `1010-CASH` | `4010-GROSS_SALES` | `netTaxable` (portion) + `tax` |
 | **Capture (Card/QRIS/Wallet)** | `1020-MERCHANT_CLEARING` | `4010-GROSS_SALES` | `leg.amountMinor` |
-| **Tax Accrual (PPN 11%)** | `4010-GROSS_SALES` | `2010-TAX_PAYABLE` | `taxMinor` (pro-rata via Hare-Niemeyer across legs) |
+| **Tax Accrual** | `4010-GROSS_SALES` | `2010-TAX_PAYABLE` | `taxMinor` (pro-rata via Hare-Niemeyer across legs) |
 | **MDR Expense (Internal)** | `5010-MDR_EXPENSE` | `1020-MERCHANT_CLEARING` | `leg.mdrMinor` (when `> 0`) |
 | **Cash Rounding (`+delta`)** | `1010-CASH` | `5020-ROUNDING_ADJ` | `abs(cashRoundingMinor)` when `> 0` |
 | **Cash Rounding (`-delta`)** | `5020-ROUNDING_ADJ` | `1010-CASH` | `abs(cashRoundingMinor)` when `< 0` |
@@ -185,8 +185,8 @@ stateDiagram-v2
 10. **Eligible Rails Offline:** Only `cash` and offline-queued `edcCard` are permitted while offline. `qris`, `ewallet`, and `loyaltyWallet` are hard-disabled when offline.
 11. **Hard Offline Risk Caps:** Before enqueuing an offline authorization, all five bounds must hold:
     - `queuedCount < 10`
-    - `singleTicketAmountMinor <= 500000` (`Rp 500.000`)
-    - `cumulativeExposureMinor + amountMinor <= 2000000` (`Rp 2.000.000`)
+    - `singleTicketAmountMinor <= offlineMaxSingleTicketMinor`
+    - `cumulativeExposureMinor + amountMinor <= offlineMaxCumulativeExposureMinor`
     - `ttlMs == 14400000` (`4 hours` monotonic)
     - Same `maskedCardHash` has `< 2` offline authorizations in the rolling `60-minute` monotonic window.
 12. **FIFO Replay & Quarantine:** On reconnect, items replay strictly FIFO using their original `idempotencyKey`. Any item rejected by the host transitions to `declinedOnReplay` and inserts an `ExceptionEvent(type: declinedOfflineReplay, status: open)`.

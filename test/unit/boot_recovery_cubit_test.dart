@@ -23,6 +23,8 @@ import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_r
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 final class _FakeDualClock implements DualClock {
   int _monotonic = 1000;
   int _server = 1735000000000;
@@ -106,7 +108,7 @@ final class _FakeWalRepo implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
 
@@ -199,7 +201,7 @@ PaymentLeg _dirtyLeg() => const PaymentLeg(
   legIndex: 0,
   idempotencyKey: 'idem-01',
   tenderType: TenderType.qris,
-  amountMinor: Money(125000),
+  amountMinor: Money(125000, idr),
   fsmState: PaymentLegState.unknownTimeout,
   fsmRank: 20,
   serverEventSeq: 1,
@@ -279,7 +281,7 @@ void main() {
       expect(bloc.state.phase, BootRecoveryPhase.bypassed);
       expect(bloc.state.canAcknowledge, isTrue);
       expect(wal.savedExceptions.single.reasonCode, StructuredReasonCode.bootRecoveryDeferred);
-      expect(wal.savedExceptions.single.amountMinor, const Money(125000));
+      expect(wal.savedExceptions.single.amountMinor, const Money(125000, idr));
 
       await bloc.close();
     },

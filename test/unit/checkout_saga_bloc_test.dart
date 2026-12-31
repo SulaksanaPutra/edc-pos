@@ -27,6 +27,8 @@ import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 50000;
@@ -109,7 +111,7 @@ final class _InMemoryWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -213,19 +215,20 @@ void main() {
   test('single-leg cash capture writes balanced CoA ledger with tax and rounding', () async {
     final wal = _InMemoryWal();
     const order = Order(
+      tax: idrTax,
       id: 'ord-cash-1',
       receiptNumber: 'INV-001',
       shiftId: 'shift-1',
       operatorId: 'op-1',
-      subtotalMinor: Money(100000),
+      subtotalMinor: Money(100000, idr),
       discountMode: DiscountMode.none,
-      discountMinor: Money.zero,
-      netTaxableMinor: Money(100000),
-      taxMinor: Money(11000),
-      cashRoundingMinor: Money(25),
-      mdrMinor: Money.zero,
-      totalMinor: Money(111025),
-      refundableRemainingMinor: Money(111025),
+      discountMinor: zeroIdr,
+      netTaxableMinor: Money(100000, idr),
+      taxMinor: Money(11000, idr),
+      cashRoundingMinor: Money(25, idr),
+      mdrMinor: zeroIdr,
+      totalMinor: Money(111025, idr),
+      refundableRemainingMinor: Money(111025, idr),
       status: OrderStatus.locked,
       version: 1,
       createdAtServerMs: 1735000000000,
@@ -237,7 +240,7 @@ void main() {
       legIndex: 0,
       idempotencyKey: 'idem-cash-1',
       tenderType: TenderType.cash,
-      amountMinor: Money(111025),
+      amountMinor: Money(111025, idr),
       fsmState: PaymentLegState.initiated,
       fsmRank: 0,
       serverEventSeq: 0,
@@ -251,6 +254,7 @@ void main() {
     );
 
     final bloc = CheckoutSagaBloc(
+      cashRoundingStep: idrStoreMoney.cashRoundingStep,
       walRepository: wal,
       paymentGateway: _FakeGateway(),
       edcDriver: _FakeEdc(),
@@ -264,7 +268,7 @@ void main() {
     expect(bloc.state.order?.status, OrderStatus.paid);
     expect(bloc.state.isFullyPaid, isTrue);
 
-    final verification = LedgerJournalEngine.verifyLedger(wal.ledger);
+    final verification = LedgerJournalEngine.verifyLedger(currency: idr, wal.ledger);
     expect(verification.isValid, isTrue);
     expect(wal.ledger.any((e) => e.accountCode == AccountCode.cash), isTrue);
     expect(wal.ledger.any((e) => e.accountCode == AccountCode.taxPayable), isTrue);
@@ -278,19 +282,20 @@ void main() {
     () async {
       final wal = _InMemoryWal();
       const order = Order(
+        tax: idrTax,
         id: 'ord-split-1',
         receiptNumber: 'INV-002',
         shiftId: 'shift-1',
         operatorId: 'op-1',
-        subtotalMinor: Money(100000),
+        subtotalMinor: Money(100000, idr),
         discountMode: DiscountMode.none,
-        discountMinor: Money.zero,
-        netTaxableMinor: Money(100000),
-        taxMinor: Money(11000),
-        cashRoundingMinor: Money.zero,
-        mdrMinor: Money(700),
-        totalMinor: Money(111000),
-        refundableRemainingMinor: Money(111000),
+        discountMinor: zeroIdr,
+        netTaxableMinor: Money(100000, idr),
+        taxMinor: Money(11000, idr),
+        cashRoundingMinor: zeroIdr,
+        mdrMinor: Money(700, idr),
+        totalMinor: Money(111000, idr),
+        refundableRemainingMinor: Money(111000, idr),
         status: OrderStatus.locked,
         version: 1,
         createdAtServerMs: 1735000000000,
@@ -302,7 +307,7 @@ void main() {
         legIndex: 0,
         idempotencyKey: 'idem-qris-1',
         tenderType: TenderType.qris,
-        amountMinor: Money(51000),
+        amountMinor: Money(51000, idr),
         fsmState: PaymentLegState.initiated,
         fsmRank: 0,
         serverEventSeq: 0,
@@ -315,7 +320,7 @@ void main() {
         legIndex: 1,
         idempotencyKey: 'idem-card-2',
         tenderType: TenderType.edcCard,
-        amountMinor: Money(60000),
+        amountMinor: Money(60000, idr),
         fsmState: PaymentLegState.initiated,
         fsmRank: 0,
         serverEventSeq: 0,
@@ -329,6 +334,7 @@ void main() {
       );
 
       final bloc = CheckoutSagaBloc(
+        cashRoundingStep: idrStoreMoney.cashRoundingStep,
         walRepository: wal,
         paymentGateway: _FakeGateway(),
         edcDriver: _FakeEdc(),
@@ -342,7 +348,7 @@ void main() {
       expect(bloc.state.order?.status, OrderStatus.paid);
       expect(bloc.state.legs.first.expiresAtMonotonicMs, 50000 + CheckoutSagaBloc.holdLeaseTtlMs);
 
-      final verification = LedgerJournalEngine.verifyLedger(wal.ledger);
+      final verification = LedgerJournalEngine.verifyLedger(currency: idr, wal.ledger);
       expect(verification.isValid, isTrue);
       expect(wal.ledger.any((e) => e.accountCode == AccountCode.walletEscrow), isTrue);
       expect(wal.ledger.any((e) => e.accountCode == AccountCode.unsettledHold), isTrue);

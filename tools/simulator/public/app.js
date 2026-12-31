@@ -19,19 +19,19 @@ const state = {
   edc: {
     online: true,
     type: 'visa-credit',
-    balance: 500000,
+    balance: 0,
     scenario: 'normal',
   },
   qris: {
     walletApp: 'GoPay',
-    balance: 500000,
+    balance: 0,
     pin: '123456',
     scenario: 'normal',
   },
   va: {
     bankApp: 'BCA Mobile',
     bankShort: 'BCA',
-    balance: 500000,
+    balance: 0,
     pin: '123456',
     scenario: 'normal',
   },
@@ -46,16 +46,6 @@ const state = {
     status: 'pending_payment',
   },
 };
-
-function formatRupiah(num) {
-  const clean = Math.max(0, Math.floor(Number(num) || 0));
-  return 'Rp ' + clean.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
-
-function parseRupiah(str) {
-  const digits = String(str || '').replace(/[^\d]/g, '');
-  return parseInt(digits, 10) || 0;
-}
 
 async function patchControls(patch) {
   await fetch('/__sim/controls', {
@@ -153,9 +143,9 @@ function syncEdcForm() {
   document.querySelectorAll('.card-type-btn').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.cardType === state.edc.type);
   });
-  document.getElementById('edc-balance-input').value = formatRupiah(state.edc.balance);
+  document.getElementById('edc-balance-input').value = simMoney.format(state.edc.balance);
   document.querySelectorAll('.edc-preset-chip').forEach((c) => {
-    c.classList.toggle('is-active', Number(c.dataset.edcPreset) === state.edc.balance);
+    c.classList.toggle('is-active', Number(c.dataset.moneyMinor) === state.edc.balance);
   });
   document.querySelectorAll('.edc-scenario-opt').forEach((label) => {
     const r = label.querySelector('input');
@@ -183,9 +173,9 @@ function syncQrisForm() {
   document.querySelectorAll('.qris-app-btn').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.walletApp === state.qris.walletApp);
   });
-  document.getElementById('qris-balance-input').value = formatRupiah(state.qris.balance);
+  document.getElementById('qris-balance-input').value = simMoney.format(state.qris.balance);
   document.querySelectorAll('.qris-preset-chip').forEach((c) => {
-    c.classList.toggle('is-active', Number(c.dataset.qrisPreset) === state.qris.balance);
+    c.classList.toggle('is-active', Number(c.dataset.moneyMinor) === state.qris.balance);
   });
   document.getElementById('qris-pin-input').value = state.qris.pin;
   document.querySelectorAll('.qris-scenario-opt').forEach((label) => {
@@ -194,9 +184,9 @@ function syncQrisForm() {
     label.classList.toggle('is-active', r.checked);
   });
 
-  document.getElementById('va-balance-input').value = formatRupiah(state.va.balance);
+  document.getElementById('va-balance-input').value = simMoney.format(state.va.balance);
   document.querySelectorAll('.va-preset-chip').forEach((c) => {
-    c.classList.toggle('is-active', Number(c.dataset.vaPreset) === state.va.balance);
+    c.classList.toggle('is-active', Number(c.dataset.moneyMinor) === state.va.balance);
   });
   document.getElementById('va-pin-input').value = state.va.pin;
   document.querySelectorAll('.va-scenario-opt').forEach((label) => {
@@ -271,19 +261,19 @@ function syncBookingForm() {
   });
   const totalInput = document.getElementById('bk-total-input');
   const paidInput = document.getElementById('bk-paid-input');
-  const total = parseRupiah(totalInput.value);
+  const total = simMoney.parse(totalInput.value);
   if (state.bookingDraft.status === 'deposit_paid') {
     paidInput.disabled = false;
-    const paid = parseRupiah(paidInput.value);
+    const paid = simMoney.parse(paidInput.value);
     if (paid <= 0 || paid >= total) {
-      paidInput.value = formatRupiah(Math.round(total / 2));
+      paidInput.value = simMoney.format(Math.round(total / 2));
     }
   } else if (state.bookingDraft.status === 'pending_payment') {
     paidInput.disabled = true;
-    paidInput.value = formatRupiah(0);
+    paidInput.value = simMoney.format(0);
   } else {
     paidInput.disabled = true;
-    paidInput.value = formatRupiah(total);
+    paidInput.value = simMoney.format(total);
   }
   renderBookingPassList();
 }
@@ -321,7 +311,7 @@ function renderBookingPassList() {
 
     const sub = document.createElement('p');
     sub.className = 'text-[12px] text-[#6E6E73] truncate mt-0.5';
-    sub.textContent = `${b.guestName} · Due ${formatRupiah(b.remainingBalanceMinor)}`;
+    sub.textContent = `${b.guestName} · Due ${simMoney.format(b.remainingBalanceMinor)}`;
     info.append(top, sub);
 
     const removeBtn = document.createElement('button');
@@ -353,6 +343,16 @@ async function removeBookingPass(code) {
   } catch (err) {
     showBookingFeedback('error', `Remove failed: ${err.message}`);
   }
+}
+
+function applyStore(store) {
+  if (!store || !simMoney.use(store.config.moneySettings)) return;
+  for (const account of [state.edc, state.qris, state.va]) {
+    account.balance = simMoney.units(10);
+  }
+  syncEdcForm();
+  syncQrisForm();
+  syncBookingForm();
 }
 
 function syncServerControlsIntoState(controls) {
@@ -400,6 +400,7 @@ function connectEvents() {
   es.addEventListener('snapshot', (e) => {
     const snap = JSON.parse(e.data);
     state.lastSnapshot = snap;
+    applyStore(snap.store);
     syncServerControlsIntoState(snap.controls);
     if (snap.edc) {
       document.getElementById('badge-edc').classList.toggle('hidden', snap.edc.phase !== 'WAITING_FOR_CARD');
@@ -421,6 +422,7 @@ function connectEvents() {
     postToFrame('frame-printer', { type: 'sim-snapshot', snapshot: snap });
     postToFrame('frame-apps', {
       type: 'sim-snapshot',
+      store: snap.store,
       bookings: state.bookings,
       coupons: state.coupons,
     });
@@ -508,10 +510,10 @@ function wireUi() {
     b.addEventListener('click', () => { state.edc.type = b.dataset.cardType; syncEdcForm(); });
   });
   document.querySelectorAll('.edc-preset-chip').forEach((c) => {
-    c.addEventListener('click', () => { state.edc.balance = Number(c.dataset.edcPreset); syncEdcForm(); });
+    c.addEventListener('click', () => { state.edc.balance = Number(c.dataset.moneyMinor); syncEdcForm(); });
   });
   document.getElementById('edc-balance-input').addEventListener('input', (e) => {
-    state.edc.balance = parseRupiah(e.target.value);
+    state.edc.balance = simMoney.parse(e.target.value);
   });
   document.querySelectorAll('.edc-scenario-opt input').forEach((r) => {
     r.addEventListener('change', () => { state.edc.scenario = r.value; syncEdcForm(); });
@@ -525,9 +527,9 @@ function wireUi() {
     b.addEventListener('click', () => { state.qris.walletApp = b.dataset.walletApp; syncQrisForm(); });
   });
   document.querySelectorAll('.qris-preset-chip').forEach((c) => {
-    c.addEventListener('click', () => { state.qris.balance = Number(c.dataset.qrisPreset); syncQrisForm(); });
+    c.addEventListener('click', () => { state.qris.balance = Number(c.dataset.moneyMinor); syncQrisForm(); });
   });
-  document.getElementById('qris-balance-input').addEventListener('input', (e) => { state.qris.balance = parseRupiah(e.target.value); });
+  document.getElementById('qris-balance-input').addEventListener('input', (e) => { state.qris.balance = simMoney.parse(e.target.value); });
   document.getElementById('qris-pin-input').addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
     state.qris.pin = e.target.value;
@@ -537,9 +539,9 @@ function wireUi() {
   });
 
   document.querySelectorAll('.va-preset-chip').forEach((c) => {
-    c.addEventListener('click', () => { state.va.balance = Number(c.dataset.vaPreset); syncQrisForm(); });
+    c.addEventListener('click', () => { state.va.balance = Number(c.dataset.moneyMinor); syncQrisForm(); });
   });
-  document.getElementById('va-balance-input').addEventListener('input', (e) => { state.va.balance = parseRupiah(e.target.value); });
+  document.getElementById('va-balance-input').addEventListener('input', (e) => { state.va.balance = simMoney.parse(e.target.value); });
   document.getElementById('va-pin-input').addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
     state.va.pin = e.target.value;
@@ -594,10 +596,10 @@ function wireUi() {
       return;
     }
     const status = state.bookingDraft.status;
-    const totalAmountMinor = parseRupiah(document.getElementById('bk-total-input').value);
+    const totalAmountMinor = simMoney.parse(document.getElementById('bk-total-input').value);
     const paidAmountMinor =
       status === 'deposit_paid'
-        ? Math.min(totalAmountMinor, parseRupiah(document.getElementById('bk-paid-input').value))
+        ? Math.min(totalAmountMinor, simMoney.parse(document.getElementById('bk-paid-input').value))
         : status === 'pending_payment'
           ? 0
           : totalAmountMinor;
@@ -656,15 +658,15 @@ function wireUi() {
         bffLatencyMs: state.network.latencyMs,
       });
     } else if (state.activeTab === 'tab-edc') {
-      state.edc.balance = parseRupiah(document.getElementById('edc-balance-input').value);
+      state.edc.balance = simMoney.parse(document.getElementById('edc-balance-input').value);
       await patchControls({ edcOnline: state.edc.online });
       postToFrame('frame-edc', { type: 'apply-edc-config', config: state.edc });
     } else if (state.activeTab === 'tab-qris') {
       if (state.qrisSubTab === 'wallet') {
-        state.qris.balance = parseRupiah(document.getElementById('qris-balance-input').value);
+        state.qris.balance = simMoney.parse(document.getElementById('qris-balance-input').value);
         postToFrame('frame-qris', { type: 'apply-qris-config', config: state.qris });
       } else {
-        state.va.balance = parseRupiah(document.getElementById('va-balance-input').value);
+        state.va.balance = simMoney.parse(document.getElementById('va-balance-input').value);
         postToFrame('frame-qris', { type: 'apply-va-config', config: state.va });
       }
     } else if (state.activeTab === 'tab-printer') {
@@ -684,6 +686,7 @@ function wireUi() {
       }
       postToFrame('frame-apps', {
         type: 'sim-snapshot',
+        store: state.lastSnapshot?.store,
         bookings: state.bookings || [],
         coupons: state.coupons || [],
       });

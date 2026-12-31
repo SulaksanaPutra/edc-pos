@@ -28,6 +28,8 @@ import 'package:pos/features/register/presentation/widgets/cart_summary_footer.d
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _MockHttpClientAdapter implements HttpClientAdapter {
   _MockHttpClientAdapter(this._handler);
 
@@ -87,9 +89,9 @@ base class _FakeBookingPort implements BookingPort {
     'BK-7F4K-9M2P': const Booking(
       bookingCode: 'BK-7F4K-9M2P',
       guestName: 'Raka Pratama',
-      totalAmountMinor: Money(3000000),
-      paidAmountMinor: Money(1500000),
-      remainingBalanceMinor: Money(1500000),
+      totalAmountMinor: Money(3000000, idr),
+      paidAmountMinor: Money(1500000, idr),
+      remainingBalanceMinor: Money(1500000, idr),
       status: BookingStatus.depositPaid,
       scheduledTimeLabel: '21:00 WITA',
       notes: 'Deposit paid online',
@@ -97,27 +99,27 @@ base class _FakeBookingPort implements BookingPort {
     'BK-3R8N-5W6Q': const Booking(
       bookingCode: 'BK-3R8N-5W6Q',
       guestName: 'Nadia Putri',
-      totalAmountMinor: Money(2000000),
-      paidAmountMinor: Money.zero,
-      remainingBalanceMinor: Money(2000000),
+      totalAmountMinor: Money(2000000, idr),
+      paidAmountMinor: zeroIdr,
+      remainingBalanceMinor: Money(2000000, idr),
       status: BookingStatus.pendingPayment,
       scheduledTimeLabel: '19:30 WITA',
     ),
     'BK-9D2V-4H7T': const Booking(
       bookingCode: 'BK-9D2V-4H7T',
       guestName: 'Kevin Wijaya',
-      totalAmountMinor: Money.zero,
-      paidAmountMinor: Money.zero,
-      remainingBalanceMinor: Money.zero,
+      totalAmountMinor: zeroIdr,
+      paidAmountMinor: zeroIdr,
+      remainingBalanceMinor: zeroIdr,
       status: BookingStatus.paid,
       scheduledTimeLabel: '22:00 WITA',
     ),
     'BK-6X5L-8C3J': const Booking(
       bookingCode: 'BK-6X5L-8C3J',
       guestName: 'Sinta Dewi',
-      totalAmountMinor: Money(2500000),
-      paidAmountMinor: Money(2500000),
-      remainingBalanceMinor: Money.zero,
+      totalAmountMinor: Money(2500000, idr),
+      paidAmountMinor: Money(2500000, idr),
+      remainingBalanceMinor: zeroIdr,
       status: BookingStatus.checkedIn,
       scheduledTimeLabel: '20:00 WITA',
     ),
@@ -191,7 +193,7 @@ base class _FakeBookingPort implements BookingPort {
     final updated = existing.copyWith(
       status: BookingStatus.checkedIn,
       paidAmountMinor: existing.totalAmountMinor,
-      remainingBalanceMinor: Money.zero,
+      remainingBalanceMinor: zeroIdr,
     );
     _bookings[normalized] = updated;
     return Ok<Booking>(updated);
@@ -301,7 +303,7 @@ void main() {
           return _jsonResponse(<String, Object?>{}, statusCode: 404);
         });
 
-      final bffAdapter = BookingBffAdapter(dio: dio);
+      final bffAdapter = BookingBffAdapter(storeSettings: const FixedStoreSettings(), dio: dio);
       final session = await bffAdapter.createCheckInSession(terminalId: 'POS-DOOR-01');
       expect(session.sessionId, 'CHK-0001-ABCDEF');
       expect(session.terminalId, 'POS-DOOR-01');
@@ -317,13 +319,13 @@ void main() {
       final depositResult = await bffAdapter.lookupBooking(code: 'BK-7F4K-9M2P');
       expect(depositResult, isA<Ok<Booking>>());
       final vip = (depositResult as Ok<Booking>).value;
-      expect(vip.remainingBalanceMinor, const Money(1500000));
+      expect(vip.remainingBalanceMinor, const Money(1500000, idr));
       expect(vip.hasBalanceDue, isTrue);
 
       final guestListResult = await bffAdapter.lookupBooking(code: 'BK-9D2V-4H7T');
       expect(guestListResult, isA<Ok<Booking>>());
       final gl = (guestListResult as Ok<Booking>).value;
-      expect(gl.remainingBalanceMinor, Money.zero);
+      expect(gl.remainingBalanceMinor, zeroIdr);
       expect(gl.isReadyForFreeCheckIn, isTrue);
 
       final checkInResult = await bffAdapter.confirmCheckIn(bookingCode: 'BK-9D2V-4H7T');
@@ -366,7 +368,11 @@ void main() {
           );
         });
 
-      final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
+      final adapter = BookingBffAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        sessionDio: dio,
+      );
       final subscription = adapter.watchCheckInSession(sessionId: 'CHK-0001-ABCDEF').listen((_) {});
 
       await streamOpened.future.timeout(const Duration(seconds: 2));
@@ -389,7 +395,11 @@ void main() {
           );
         });
 
-      final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
+      final adapter = BookingBffAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        sessionDio: dio,
+      );
       final events = <Booking>[];
       final done = Completer<void>();
       final subscription = adapter
@@ -420,6 +430,7 @@ void main() {
     test('populates cart items from booking.items without booking info in item list', () async {
       final clock = FakeDualClock(initialServerSyncedMs: 1700000000000, initialMonotonicMs: 1000);
       final cartBloc = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: _InMemoryHeldOrderRepository(),
         clock: clock,
         shiftId: 'shift-1',
@@ -429,21 +440,21 @@ void main() {
       const booking = Booking(
         bookingCode: 'BK-7F4K-9M2P',
         guestName: 'Raka Pratama',
-        totalAmountMinor: Money(3000000),
-        paidAmountMinor: Money(1500000),
-        remainingBalanceMinor: Money(1500000),
+        totalAmountMinor: Money(3000000, idr),
+        paidAmountMinor: Money(1500000, idr),
+        remainingBalanceMinor: Money(1500000, idr),
         status: BookingStatus.depositPaid,
         items: <BookingLineItem>[
           BookingLineItem(
             sku: 'PKG-VIP-TBL',
             name: 'VIP Table Package',
-            unitPriceMinor: Money(2500000),
+            unitPriceMinor: Money(2500000, idr),
             quantity: 1,
           ),
           BookingLineItem(
             sku: 'PKG-WELCOME',
             name: 'Welcome Drink Set',
-            unitPriceMinor: Money(250000),
+            unitPriceMinor: Money(250000, idr),
             quantity: 2,
           ),
         ],
@@ -480,6 +491,7 @@ void main() {
     ) async {
       final clock = FakeDualClock(initialServerSyncedMs: 1700000000000, initialMonotonicMs: 1000);
       final cartBloc = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: _InMemoryHeldOrderRepository(),
         clock: clock,
         shiftId: 'shift-1',
@@ -489,9 +501,9 @@ void main() {
       const booking = Booking(
         bookingCode: 'BK-7F4K-9M2P',
         guestName: 'Raka Pratama',
-        totalAmountMinor: Money(3000000),
-        paidAmountMinor: Money(1500000),
-        remainingBalanceMinor: Money(1500000),
+        totalAmountMinor: Money(3000000, idr),
+        paidAmountMinor: Money(1500000, idr),
+        remainingBalanceMinor: Money(1500000, idr),
         status: BookingStatus.depositPaid,
         notes: 'Deposit paid online',
       );
@@ -501,6 +513,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: CartSummaryFooter(
@@ -535,6 +548,7 @@ void main() {
       ValueChanged<Booking>? onCheckInCompleted,
     }) {
       return MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: BlocProvider<BookingLookupBloc>(
@@ -584,7 +598,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(selectedBooking?.bookingCode, 'BK-7F4K-9M2P');
-      expect(selectedBooking?.remainingBalanceMinor, const Money(1500000));
+      expect(selectedBooking?.remainingBalanceMinor, const Money(1500000, idr));
 
       await port.dispose();
     });
@@ -676,9 +690,9 @@ void main() {
       const booking = Booking(
         bookingCode: 'BK-9D2V-4H7T',
         guestName: 'Kevin Wijaya',
-        totalAmountMinor: Money.zero,
-        paidAmountMinor: Money.zero,
-        remainingBalanceMinor: Money.zero,
+        totalAmountMinor: zeroIdr,
+        paidAmountMinor: zeroIdr,
+        remainingBalanceMinor: zeroIdr,
         status: BookingStatus.checkedIn,
         scheduledTimeLabel: '22:00 WITA',
         notes: 'Front desk check-in',
@@ -837,7 +851,11 @@ void main() {
           return _jsonResponse(<String, Object?>{}, statusCode: 404);
         });
 
-      final adapter = BookingBffAdapter(dio: dio, sessionDio: dio);
+      final adapter = BookingBffAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        sessionDio: dio,
+      );
       final bloc = BookingLookupBloc(
         bookingPort: adapter,
         terminalId: 'POS-TERM-01',

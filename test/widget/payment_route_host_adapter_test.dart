@@ -21,6 +21,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -39,6 +40,8 @@ import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
   _StatefulMockoonHttpAdapter({this.disconnected = false});
@@ -112,15 +115,17 @@ CartState _cartWithTotal(int totalMinor, {Booking? activeBooking}) {
   return CartState(
     activeBooking: activeBooking,
     pricing: OrderPricingBreakdown(
-      subtotalMinor: Money(totalMinor),
+      depositPaidMinor: zeroIdr,
+      tax: idrTax,
+      subtotalMinor: Money(totalMinor, idr),
       discountMode: DiscountMode.none,
-      discountMinor: Money.zero,
-      netTaxableMinor: Money(totalMinor),
-      taxMinor: Money.zero,
-      preRoundingTotalMinor: Money(totalMinor),
-      cashRoundingMinor: Money.zero,
-      totalMinor: Money(totalMinor),
-      mdrMinor: Money.zero,
+      discountMinor: zeroIdr,
+      netTaxableMinor: Money(totalMinor, idr),
+      taxMinor: zeroIdr,
+      preRoundingTotalMinor: Money(totalMinor, idr),
+      cashRoundingMinor: zeroIdr,
+      totalMinor: Money(totalMinor, idr),
+      mdrMinor: zeroIdr,
       hasCashTender: false,
     ),
   );
@@ -153,19 +158,7 @@ void main() {
     final wal = WalDao(db);
     final clock = FakeDualClock();
 
-    await db.customInsert(
-      'INSERT OR REPLACE INTO terminal_configs '
-      '(terminal_id, store_name, branch_code, register_label, default_float_minor, inventory_tracking_enabled) '
-      'VALUES (?, ?, ?, ?, ?, ?)',
-      variables: <Variable<Object>>[
-        Variable.withString('TERM-TEST-01'),
-        Variable.withString('Test Store'),
-        Variable.withString('BR-01'),
-        Variable.withString('Register 01'),
-        Variable.withInt(1000000),
-        Variable.withInt(1),
-      ],
-    );
+    await seedStore(db);
 
     const operator = Operator(
       id: 'op-test-01',
@@ -194,7 +187,7 @@ void main() {
       batchStatus: BatchStatus.open,
       ownerOperatorId: operator.id,
       activeOperatorId: operator.id,
-      openingFloatMinor: const Money(1000000),
+      openingFloatMinor: const Money(1000000, idr),
       status: ShiftStatus.open,
       openedAtServerMs: clock.serverSyncedMs,
       openedAtMonotonicMs: clock.monotonicMs,
@@ -208,10 +201,11 @@ void main() {
       ..registerSingleton<EdcDriverPort>(edcDriver)
       ..registerSingleton<ConnectivityPort>(SimulatedConnectivityAdapter());
 
-    final coordinator = AppRouteCoordinator()
-      ..activeOperator = operator
-      ..activeShift = shift
-      ..setPendingCart(_cartWithTotal(totalMinor), tender);
+    final coordinator =
+        AppRouteCoordinator(sessionContext: SessionContext()..setTerminalConfig(idrTerminalConfig))
+          ..activeOperator = operator
+          ..activeShift = shift
+          ..setPendingCart(_cartWithTotal(totalMinor), tender);
 
     final router = GoRouter(
       initialLocation: Routes.payment,
@@ -241,8 +235,12 @@ void main() {
     (tester) async {
       final mockoon = _StatefulMockoonHttpAdapter();
       final dio = Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon;
-      final gateway = CloudBffGatewayAdapter(dio: dio, clock: FakeDualClock());
-      final edc = SimulatedHalEdcAdapter(faultRegistry: FaultInjectionRegistry());
+      final gateway = CloudBffGatewayAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        clock: FakeDualClock(),
+      );
+      final edc = SimulatedHalEdcAdapter(currency: idr, faultRegistry: FaultInjectionRegistry());
 
       final h = await buildHarness(gateway: gateway, edcDriver: edc, tender: TenderType.qris);
       addTearDown(() async {
@@ -250,7 +248,9 @@ void main() {
         await h.db.close();
       });
 
-      await tester.pumpWidget(MaterialApp.router(theme: PosTheme.light, routerConfig: h.router));
+      await tester.pumpWidget(
+        MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
@@ -283,8 +283,12 @@ void main() {
     final mockoon = _StatefulMockoonHttpAdapter();
     final dio = Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon;
     final h = await buildHarness(
-      gateway: CloudBffGatewayAdapter(dio: dio, clock: FakeDualClock()),
-      edcDriver: SimulatedHalEdcAdapter(faultRegistry: FaultInjectionRegistry()),
+      gateway: CloudBffGatewayAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        clock: FakeDualClock(),
+      ),
+      edcDriver: SimulatedHalEdcAdapter(currency: idr, faultRegistry: FaultInjectionRegistry()),
       tender: TenderType.qris,
     );
     addTearDown(() async {
@@ -299,7 +303,7 @@ void main() {
       stylistName: 'Nadia',
       serviceName: 'Balayage Color',
       timeSlot: '10:30 AM',
-      price: Money(48000),
+      price: Money(48000, idr),
       statusLabel: 'Confirmed',
     );
     h.coordinator.setPendingCart(
@@ -307,7 +311,9 @@ void main() {
       TenderType.qris,
     );
 
-    await tester.pumpWidget(MaterialApp.router(theme: PosTheme.light, routerConfig: h.router));
+    await tester.pumpWidget(
+      MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(mockoon.authorizeCalls, 1);
@@ -338,8 +344,12 @@ void main() {
     (tester) async {
       final mockoon = _StatefulMockoonHttpAdapter(disconnected: true);
       final dio = Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon;
-      final gateway = CloudBffGatewayAdapter(dio: dio, clock: FakeDualClock());
-      final edc = SimulatedHalEdcAdapter(faultRegistry: FaultInjectionRegistry());
+      final gateway = CloudBffGatewayAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        clock: FakeDualClock(),
+      );
+      final edc = SimulatedHalEdcAdapter(currency: idr, faultRegistry: FaultInjectionRegistry());
 
       final h = await buildHarness(gateway: gateway, edcDriver: edc, tender: TenderType.qris);
       addTearDown(() async {
@@ -347,7 +357,9 @@ void main() {
         await h.db.close();
       });
 
-      await tester.pumpWidget(MaterialApp.router(theme: PosTheme.light, routerConfig: h.router));
+      await tester.pumpWidget(
+        MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
@@ -364,8 +376,13 @@ void main() {
     (tester) async {
       final mockoon = _StatefulMockoonHttpAdapter();
       final dio = Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon;
-      final gateway = CloudBffGatewayAdapter(dio: dio, clock: FakeDualClock());
+      final gateway = CloudBffGatewayAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        clock: FakeDualClock(),
+      );
       final edc = SimulatedHalEdcAdapter(
+        currency: idr,
         faultRegistry: FaultInjectionRegistry(),
         stepDelay: const Duration(milliseconds: 100),
       );
@@ -376,7 +393,9 @@ void main() {
         await h.db.close();
       });
 
-      await tester.pumpWidget(MaterialApp.router(theme: PosTheme.light, routerConfig: h.router));
+      await tester.pumpWidget(
+        MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+      );
       await tester.pump();
       expect(find.text('Waiting for Card'), findsOneWidget);
 
@@ -402,8 +421,12 @@ void main() {
     (tester) async {
       final mockoon = _StatefulMockoonHttpAdapter();
       final dio = Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon;
-      final gateway = CloudBffGatewayAdapter(dio: dio, clock: FakeDualClock());
-      final edc = SimulatedHalEdcAdapter(faultRegistry: FaultInjectionRegistry())
+      final gateway = CloudBffGatewayAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        clock: FakeDualClock(),
+      );
+      final edc = SimulatedHalEdcAdapter(currency: idr, faultRegistry: FaultInjectionRegistry())
         ..setDisconnected(disconnected: true);
 
       final h = await buildHarness(gateway: gateway, edcDriver: edc, tender: TenderType.edcCard);
@@ -412,7 +435,9 @@ void main() {
         await h.db.close();
       });
 
-      await tester.pumpWidget(MaterialApp.router(theme: PosTheme.light, routerConfig: h.router));
+      await tester.pumpWidget(
+        MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(Motion.surfaceEnter);

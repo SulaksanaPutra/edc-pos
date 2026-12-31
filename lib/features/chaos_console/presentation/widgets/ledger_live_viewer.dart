@@ -5,7 +5,7 @@ import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/features/chaos_console/application/live_ledger_row.dart';
 
 class LedgerLiveViewer extends StatelessWidget {
@@ -96,8 +96,8 @@ class LedgerLiveViewer extends StatelessWidget {
             tone: balanced ? CalloutTone.success : CalloutTone.warning,
             title: balanced ? 'Ledger Balanced' : 'Ledger Out of Balance',
             message: balanced
-                ? 'Total debits equal total credits (difference: Rp 0).'
-                : 'Debits and credits differ by ${IdrFormatter.format(deltaMinor.abs())}.',
+                ? 'Total debits equal total credits (no difference).'
+                : 'Debits and credits differ by ${context.formatMoney(deltaMinor.abs())}.',
           ),
         ],
       ),

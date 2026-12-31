@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/coupon_discount_type.dart';
-import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/financial/money_rounding.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class AppliedCoupon extends Equatable {
@@ -9,10 +10,10 @@ final class AppliedCoupon extends Equatable {
     required this.label,
     required this.discountType,
     required this.discountValue,
-    this.minSubtotalMinor = Money.zero,
+    required this.minSubtotalMinor,
   });
 
-  factory AppliedCoupon.fromJson(Map<String, Object?> json) {
+  factory AppliedCoupon.fromJson(Map<String, Object?> json, Currency currency) {
     final code = _req<String>(json, 'code').trim().toUpperCase();
     final label = (json['label'] as String? ?? '').trim();
     final typeRaw = json['discountType'] as String? ?? 'PERCENTAGE';
@@ -21,7 +22,7 @@ final class AppliedCoupon extends Equatable {
       CouponDiscountType.percentage => (json['basisPoints'] as int?) ?? 0,
       CouponDiscountType.fixed => (json['fixedAmountMinor'] as int?) ?? 0,
     };
-    final minSubtotalMinor = Money((json['minSubtotalMinor'] as int?) ?? 0);
+    final minSubtotalMinor = Money((json['minSubtotalMinor'] as int?) ?? 0, currency);
 
     return AppliedCoupon(
       code: code,
@@ -40,11 +41,11 @@ final class AppliedCoupon extends Equatable {
 
   Money computeDiscountMinor(Money subtotalMinor) {
     if (!subtotalMinor.isPositive || discountValue <= 0 || subtotalMinor < minSubtotalMinor) {
-      return Money(0, currencyCode: subtotalMinor.currencyCode);
+      return Money.zero(subtotalMinor.currency);
     }
     final computed = switch (discountType) {
-      CouponDiscountType.percentage => IdrRounding.applyBasisPoints(subtotalMinor, discountValue),
-      CouponDiscountType.fixed => Money(discountValue, currencyCode: subtotalMinor.currencyCode),
+      CouponDiscountType.percentage => MoneyRounding.applyBasisPoints(subtotalMinor, discountValue),
+      CouponDiscountType.fixed => Money(discountValue, subtotalMinor.currency),
     };
     return computed > subtotalMinor ? subtotalMinor : computed;
   }

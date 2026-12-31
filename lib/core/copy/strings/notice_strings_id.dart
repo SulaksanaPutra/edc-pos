@@ -13,7 +13,7 @@ final class NoticeStringsId extends NoticeStrings {
     NoticeCode.couponValidateFailed => 'Voucher gagal dicek. Coba lagi.',
     NoticeCode.couponNotFound => 'Kode voucher tidak ditemukan. Cek lagi kodenya.',
     NoticeCode.couponMinSpend =>
-      'Minimal belanja ${notice.amount.format()} untuk memakai ${notice.name}.',
+      'Minimal belanja ${amountText(notice)} untuk memakai ${notice.name}.',
     NoticeCode.couponNotApplicable => 'Voucher ini tidak bisa dipakai untuk order ini.',
     NoticeCode.couponUnreachable => 'Voucher belum bisa dicek sekarang. Coba lagi.',
     NoticeCode.couponInvalidResponse => 'Data voucher tidak terbaca. Coba lagi.',
@@ -53,6 +53,8 @@ final class NoticeStringsId extends NoticeStrings {
     NoticeCode.badgeUnknown => 'Badge staf tidak dikenali di terminal ini.',
     NoticeCode.floatNegative => 'Modal awal tidak boleh minus.',
     NoticeCode.pinAttemptFailed => 'PIN salah. Percobaan ke-${notice.count} gagal.',
+    NoticeCode.storeSettingsMissing =>
+      'Pengaturan toko belum dimuat. Periksa koneksi, lalu coba lagi.',
     NoticeCode.shiftOpenFailed => 'Shift belum bisa dibuka sekarang. Coba lagi.',
     NoticeCode.lockSaveFailed => 'Terminal gagal dikunci. Coba lagi.',
     NoticeCode.unlockPinRequired => 'Masukkan PIN 6 angka untuk membuka kunci.',
@@ -64,7 +66,8 @@ final class NoticeStringsId extends NoticeStrings {
     NoticeCode.takeoverRoleRequired => 'Ambil alih shift hanya bisa dilakukan supervisor.',
     NoticeCode.supervisorPinInvalid => 'PIN supervisor salah.',
     NoticeCode.takeoverFailed => 'Ambil alih shift gagal. Coba lagi.',
-    NoticeCode.refundOutOfRange => 'Jumlah refund harus antara Rp 1 dan ${notice.amount.format()}.',
+    NoticeCode.refundOutOfRange =>
+      'Jumlah refund harus lebih dari nol dan paling banyak ${amountText(notice)}.',
     NoticeCode.reasonRequired => 'Pilih alasan dulu untuk lanjut.',
     NoticeCode.refundInvalid => 'Jumlah refund harus lebih dari 0 dan tidak melebihi batas refund.',
     NoticeCode.cardActivityCheckRequired =>

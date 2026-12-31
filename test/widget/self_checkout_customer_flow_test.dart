@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
-import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -16,11 +16,15 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 Future<void> _seedSelfCheckoutDb(PosDatabase db) async {
-  await MasterDataDao(db).upsertMasterData(
+  await seedStore(
+    db,
     catalogItems: const <CatalogItem>[
       CatalogItem(
         id: 'cat-sco-1',
@@ -28,7 +32,7 @@ Future<void> _seedSelfCheckoutDb(PosDatabase db) async {
         name: 'Double Espresso',
         categoryId: 'cat-bev',
         categoryName: 'Beverages',
-        unitPriceMinor: Money(32000),
+        unitPriceMinor: Money(32000, idr),
       ),
     ],
     operators: const <Operator>[
@@ -71,8 +75,15 @@ void main() {
     );
 
     await tester.pumpWidget(
-      PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+      PosApp(
+        router: router,
+        environmentLabel: 'STAGING',
+        chaosEnabled: true,
+        sessionContext: sl<SessionContext>(),
+        masterDataSync: sl<MasterDataSyncPort>(),
+      ),
     );
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byType(RegisterScreen), findsOneWidget);
@@ -136,8 +147,15 @@ void main() {
     );
 
     await tester.pumpWidget(
-      PosApp(router: router, environmentLabel: 'STAGING', chaosEnabled: true),
+      PosApp(
+        router: router,
+        environmentLabel: 'STAGING',
+        chaosEnabled: true,
+        sessionContext: sl<SessionContext>(),
+        masterDataSync: sl<MasterDataSyncPort>(),
+      ),
     );
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.byKey(const ValueKey<String>('self-checkout-need-help-btn')));

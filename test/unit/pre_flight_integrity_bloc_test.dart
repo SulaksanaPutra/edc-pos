@@ -21,6 +21,8 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pre_flight_integrity_bloc.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   group('PreFlightIntegrityBloc', () {
     Future<
@@ -39,11 +41,12 @@ void main() {
       final wal = WalDao(db);
       await wal.insertTerminalConfigIfAbsent(
         const TerminalConfig(
+          moneySettings: idrStoreMoney,
           terminalId: 'POS-TEST-01',
           storeName: 'Test Store',
           branchCode: 'TEST-01',
           registerLabel: 'Register 01',
-          defaultFloatMinor: Money(1500000),
+          defaultFloatMinor: Money(1500000, idr),
           inventoryTrackingEnabled: true,
         ),
       );
@@ -160,7 +163,7 @@ void main() {
           batchStatus: BatchStatus.open,
           ownerOperatorId: 'op-cashier-01',
           activeOperatorId: 'op-cashier-01',
-          openingFloatMinor: const Money(1500000),
+          openingFloatMinor: const Money(1500000, idr),
           status: ShiftStatus.open,
           openedAtServerMs: nowMs,
           openedAtMonotonicMs: 0,
@@ -168,19 +171,20 @@ void main() {
       );
       await wal.commitOrderAndLegs(
         order: Order(
+          tax: idrTax,
           id: 'ord-dangling-01',
           receiptNumber: 'RCP-0001',
           shiftId: 'shift-01',
           operatorId: 'op-cashier-01',
-          subtotalMinor: const Money(48000),
+          subtotalMinor: const Money(48000, idr),
           discountMode: DiscountMode.none,
-          discountMinor: Money.zero,
-          netTaxableMinor: const Money(48000),
-          taxMinor: const Money(5280),
-          cashRoundingMinor: Money.zero,
-          mdrMinor: Money.zero,
-          totalMinor: const Money(53280),
-          refundableRemainingMinor: const Money(53280),
+          discountMinor: zeroIdr,
+          netTaxableMinor: const Money(48000, idr),
+          taxMinor: const Money(5280, idr),
+          cashRoundingMinor: zeroIdr,
+          mdrMinor: zeroIdr,
+          totalMinor: const Money(53280, idr),
+          refundableRemainingMinor: const Money(53280, idr),
           status: OrderStatus.locked,
           version: 1,
           createdAtServerMs: nowMs,
@@ -194,7 +198,7 @@ void main() {
             legIndex: 0,
             idempotencyKey: 'idem-01',
             tenderType: TenderType.edcCard,
-            amountMinor: const Money(53280),
+            amountMinor: const Money(53280, idr),
             fsmState: PaymentLegState.inFlight,
             fsmRank: PaymentLegState.inFlight.rank,
             serverEventSeq: 1,

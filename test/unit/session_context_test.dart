@@ -11,13 +11,16 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   const testTerminal = TerminalConfig(
+    moneySettings: idrStoreMoney,
     terminalId: 'POS-TEST-01',
     storeName: 'Test Store',
     branchCode: 'TEST-01',
     registerLabel: 'Register 01',
-    defaultFloatMinor: Money(1500000),
+    defaultFloatMinor: Money(1500000, idr),
     inventoryTrackingEnabled: true,
   );
   const testOperator = Operator(
@@ -43,7 +46,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: Money(1500000),
+        openingFloatMinor: Money(1500000, idr),
         status: ShiftStatus.open,
         openedAtServerMs: 1735000000000,
         openedAtMonotonicMs: 0,

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   testWidgets('PosSmoothStepSwitcher exits previous step completely before entering next step', (
     tester,
@@ -12,6 +14,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: StatefulBuilder(

@@ -15,8 +15,9 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/domain/financial/money_formatter.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
@@ -67,23 +68,20 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
     final initialAmount = initialState.refundAmountMinor;
     if (initialAmount != null && initialAmount >= 0) {
       _rawRefundDigits = initialAmount.toString();
-      _syncRefundController();
     }
   }
 
-  String _formatRefundDigits(String rawDigits) {
-    if (rawDigits.isEmpty) {
-      return '';
-    }
-    final parsed = int.tryParse(rawDigits);
-    if (parsed == null || parsed < 0) {
-      return rawDigits;
-    }
-    return IdrFormatter.format(parsed).replaceFirst('Rp ', '');
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncRefundController();
   }
 
   void _syncRefundController() {
-    final formatted = _formatRefundDigits(_rawRefundDigits);
+    final amount = int.tryParse(_rawRefundDigits);
+    final formatted = amount == null
+        ? ''
+        : MoneyFormatter.formatNumber(amount, context.storeMoney.currency);
     _refundController.value = TextEditingValue(
       text: formatted,
       selection: TextSelection.collapsed(offset: formatted.length),

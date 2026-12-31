@@ -4,6 +4,8 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/features/receipt_offline/application/printer_device_info.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
@@ -17,6 +19,7 @@ void main() {
         String? selectedPrinterId;
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: Center(
@@ -65,6 +68,7 @@ void main() {
   testWidgets('renders loading, empty, and error states with retry action', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: PrinterSwitchModal(
@@ -79,6 +83,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: PrinterSwitchModal(
@@ -94,6 +99,7 @@ void main() {
     var retried = false;
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: PrinterSwitchModal(

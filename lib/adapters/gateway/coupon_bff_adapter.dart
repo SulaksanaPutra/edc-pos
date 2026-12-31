@@ -5,17 +5,23 @@ import 'package:dio/dio.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/coupon_scan_session.dart';
 import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/coupon_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 
 final class CouponBffAdapter implements CouponPort {
-  CouponBffAdapter({required Dio dio, Dio? sessionDio})
+  CouponBffAdapter({required Dio dio, required StoreSettingsPort storeSettings, Dio? sessionDio})
     : _dio = dio,
+      _storeSettings = storeSettings,
       _sessionDio = sessionDio ?? dio;
 
   final Dio _dio;
   final Dio _sessionDio;
+  final StoreSettingsPort _storeSettings;
+
+  Future<Currency> _currency() async => (await _storeSettings.requireMoneySettings()).currency;
 
   static String normalizeCode(String rawInput) {
     final trimmed = rawInput.trim();
@@ -179,7 +185,11 @@ final class CouponBffAdapter implements CouponPort {
     try {
       final response = await _dio.post<Map<String, Object?>>(
         '/v1/coupons/redeem',
-        data: <String, Object?>{'code': normalized, 'subtotalMinor': subtotalMinor.minor},
+        data: <String, Object?>{
+          'code': normalized,
+          'subtotalMinor': subtotalMinor.minor,
+          'currency': subtotalMinor.currency.code,
+        },
       );
       final data = response.data;
       if (data == null) {
@@ -190,7 +200,7 @@ final class CouponBffAdapter implements CouponPort {
           ),
         );
       }
-      final coupon = AppliedCoupon.fromJson(data);
+      final coupon = AppliedCoupon.fromJson(data, subtotalMinor.currency);
       if (subtotalMinor < coupon.minSubtotalMinor) {
         return Err<AppliedCoupon>(
           ResultError(
@@ -251,10 +261,11 @@ final class CouponBffAdapter implements CouponPort {
       if (data == null) {
         return const <AppliedCoupon>[];
       }
+      final currency = await _currency();
       final coupons = <AppliedCoupon>[];
       for (final raw in data) {
         if (raw is Map<String, Object?>) {
-          coupons.add(AppliedCoupon.fromJson(raw));
+          coupons.add(AppliedCoupon.fromJson(raw, currency));
         }
       }
       return coupons;

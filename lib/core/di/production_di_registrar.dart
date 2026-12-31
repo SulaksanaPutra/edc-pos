@@ -96,8 +96,8 @@ Future<GetIt> registerProductionDependencies({
   if (!deferInitialSync && bffBaseUrl.isNotEmpty) {
     await syncAdapter.syncMasterData();
   }
-  final couponAdapter = CouponBffAdapter(dio: dio);
-  final bookingAdapter = BookingBffAdapter(dio: dio);
+  final couponAdapter = CouponBffAdapter(dio: dio, storeSettings: walRepository);
+  final bookingAdapter = BookingBffAdapter(dio: dio, storeSettings: walRepository);
   final printerAdapter = EscPosPrinterAdapter();
   final languageSession = LanguageSession(
     preferences: languagePreferenceOverride ?? const SecureLanguagePreferenceAdapter(),
@@ -110,6 +110,7 @@ Future<GetIt> registerProductionDependencies({
     couponPort: couponAdapter,
     receiptPrinterPort: printerAdapter,
     walRepository: walRepository,
+    storeSettings: walRepository,
     hardwareProfile: hardwareProfile,
     languageSession: languageSession,
   );
@@ -118,11 +119,14 @@ Future<GetIt> registerProductionDependencies({
     ..registerSingleton<ActiveTenantCapabilities>(activeCapabilities)
     ..registerSingleton<BffSyncAdapter>(syncAdapter)
     ..registerSingleton<MasterDataSyncPort>(syncAdapter)
-    ..registerSingleton<SelfCheckoutSessionPort>(SelfCheckoutBffAdapter(clock: clock, dio: dio))
+    ..registerSingleton<SelfCheckoutSessionPort>(
+      SelfCheckoutBffAdapter(clock: clock, dio: dio, storeSettings: walRepository),
+    )
     ..registerSingleton<CouponPort>(couponAdapter)
     ..registerSingleton<BookingPort>(bookingAdapter)
     ..registerSingleton<BookingCheckInPort>(
-      activeTenant.createBookingCheckInPort(bffDio: dio) ?? bookingAdapter,
+      activeTenant.createBookingCheckInPort(bffDio: dio, storeSettings: walRepository) ??
+          bookingAdapter,
     )
     ..registerSingleton<DigitalReceiptPort>(DigitalReceiptBffAdapter(dio: dio));
 
@@ -135,8 +139,10 @@ Future<GetIt> registerProductionDependencies({
   );
 
   sl
-    ..registerSingleton<PaymentGatewayPort>(CloudBffGatewayAdapter(dio: dio, clock: clock))
-    ..registerSingleton<EdcDriverPort>(PlatformChannelEdcAdapter())
+    ..registerSingleton<PaymentGatewayPort>(
+      CloudBffGatewayAdapter(dio: dio, storeSettings: walRepository, clock: clock),
+    )
+    ..registerSingleton<EdcDriverPort>(PlatformChannelEdcAdapter(storeSettings: walRepository))
     ..registerSingleton<ReceiptPrinterPort>(printerAdapter)
     ..registerSingleton<AttestationPort>(PlatformAttestationAdapter())
     ..registerSingleton<ConnectivityPort>(PlatformConnectivityAdapter())

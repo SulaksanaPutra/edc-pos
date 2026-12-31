@@ -4,11 +4,13 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/master_data_dao.dart';
+import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/catalog_item_category.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 
 final class BffSyncAdapter implements MasterDataSyncPort {
@@ -66,7 +68,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
   Operator get guestSelfCheckoutOperator => MasterDataDao.guestOperator;
 
   @override
-  Future<TerminalConfig> ensureGuestSelfCheckoutReady() => _dao.ensureGuestSelfCheckoutReady();
+  Future<TerminalConfig?> ensureGuestSelfCheckoutReady() => _dao.ensureGuestSelfCheckoutReady();
 
   int get _nowMs => _clock?.serverSyncedMs ?? 0;
 
@@ -155,7 +157,10 @@ final class BffSyncAdapter implements MasterDataSyncPort {
       }
       final configRes = await dio.get<Map<String, Object?>>('/v1/terminal/config');
       final configData = configRes.data;
-      final config = configData != null ? TerminalConfig.fromJson(configData) : null;
+      if (configData == null) {
+        throw const FormatException('Missing terminal configuration');
+      }
+      final config = TerminalConfig.fromJson(configData);
 
       if (emitDetailedProgress) {
         _emitProgress(
@@ -182,7 +187,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
         );
       }
       final catRes = await dio.get<List<Object?>>('/v1/catalog/items');
-      final catalogItems = _parseCatalogItems(catRes.data);
+      final catalogItems = _parseCatalogItems(catRes.data, config.moneySettings.currency);
       final categoriesRes = await dio.get<List<Object?>>('/v1/catalog/categories');
       final categories = _parseCategories(categoriesRes.data);
 
@@ -254,6 +259,12 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     } on DioException catch (error) {
       return _handleSyncError(
         errorMessage: error.message ?? 'BFF API unreachable.',
+        hardRepopulate: hardRepopulate,
+        emitDetailedProgress: emitDetailedProgress,
+      );
+    } on StoreCurrencyChangedException catch (error) {
+      return _handleSyncError(
+        errorMessage: error.toString(),
         hardRepopulate: hardRepopulate,
         emitDetailedProgress: emitDetailedProgress,
       );
@@ -329,7 +340,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
     return result;
   }
 
-  List<CatalogItem> _parseCatalogItems(List<Object?>? catData) {
+  List<CatalogItem> _parseCatalogItems(List<Object?>? catData, Currency currency) {
     if (catData == null) {
       return const <CatalogItem>[];
     }
@@ -342,7 +353,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
           'categoryName': raw['categoryName'] ?? raw['category_name'],
           'thumbnailUrl': raw['thumbnailUrl'] ?? raw['thumbnail_url'],
         };
-        result.add(CatalogItem.fromJson(normalized));
+        result.add(CatalogItem.fromJson(normalized, currency));
       }
     }
     return result;

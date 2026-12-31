@@ -6,6 +6,8 @@ import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 const Size _tabletSize = Size(1180, 820);
 const Size _mobileSize = Size(390, 844);
 
@@ -20,6 +22,7 @@ Future<void> _setViewport(WidgetTester tester, Size size) async {
 
 Widget _harness(Widget child) {
   return MaterialApp(
+    builder: idrMoneyBuilder,
     theme: PosTheme.light,
     home: Scaffold(
       backgroundColor: PosColors.surface,

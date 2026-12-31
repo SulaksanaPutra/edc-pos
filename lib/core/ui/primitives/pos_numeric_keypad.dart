@@ -6,6 +6,7 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/pos_haptics.dart';
 import 'package:pos/core/ui/primitives/pos_press_scale.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 
 enum KeypadMode { pinCircular, currencyGrid, phoneGrid }
 
@@ -79,13 +80,21 @@ class PosNumericKeypad extends StatelessWidget {
         enabled: enabled && onClear != null,
         onTap: onClear,
       ),
-      KeypadMode.currencyGrid => _DigitKey(
+      KeypadMode.currencyGrid when context.storeMoney.currency.decimalDigits == 0 => _DigitKey(
         key: const ValueKey<String>('keypad-triple-zero'),
         label: '000',
         semanticLabel: context.strings.common.tripleZero,
         mode: mode,
         enabled: enabled,
         onTap: () => onDigitPressed('000'),
+      ),
+      KeypadMode.currencyGrid => _DigitKey(
+        key: const ValueKey<String>('keypad-double-zero'),
+        label: '00',
+        semanticLabel: context.strings.common.doubleZero,
+        mode: mode,
+        enabled: enabled,
+        onTap: () => onDigitPressed('00'),
       ),
       KeypadMode.phoneGrid => _DigitKey(
         key: const ValueKey<String>('keypad-plus'),

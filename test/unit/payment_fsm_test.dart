@@ -7,6 +7,8 @@ import 'package:pos/domain/fsm/fsm_transition_exception.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   const expectedMatrix = <PaymentLegState, Set<PaymentLegState>>{
     PaymentLegState.initiated: <PaymentLegState>{PaymentLegState.inFlight, PaymentLegState.expired},
@@ -47,7 +49,7 @@ void main() {
       legIndex: 0,
       idempotencyKey: '01950000-0000-7000-8000-000000000003',
       tenderType: TenderType.edcCard,
-      amountMinor: const Money(50000),
+      amountMinor: const Money(50000, idr),
       fsmState: state,
       fsmRank: state.rank,
       serverEventSeq: seq,

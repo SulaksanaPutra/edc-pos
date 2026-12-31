@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/opening_float_card.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   Future<List<int>> pumpCardAndOpenModal(
     WidgetTester tester, {
@@ -15,6 +17,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Center(
@@ -128,7 +131,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('custom-float-apply')));
     await tester.pump();
-    expect(find.text('Enter a whole non-negative IDR integer amount.'), findsOneWidget);
+    expect(find.text('Enter an amount of zero or more.'), findsOneWidget);
     expect(submitted, isEmpty);
   });
 

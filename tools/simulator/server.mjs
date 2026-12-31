@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import './public/money.js';
+
+const { simMoney } = globalThis;
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -75,51 +79,6 @@ function generateBookingCode(existing = new Map()) {
   return `BK-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
-function createDefaultCoupons() {
-  return new Map([
-    [
-      'MEMBER10',
-      {
-        code: 'MEMBER10',
-        label: 'Member 10% off',
-        discountType: 'PERCENTAGE',
-        basisPoints: 1000,
-        minSubtotalMinor: 0,
-      },
-    ],
-    [
-      'WELCOME15',
-      {
-        code: 'WELCOME15',
-        label: 'Welcome 15% off',
-        discountType: 'PERCENTAGE',
-        basisPoints: 1500,
-        minSubtotalMinor: 50000,
-      },
-    ],
-    [
-      'HEMAT10K',
-      {
-        code: 'HEMAT10K',
-        label: 'Rp 10.000 off',
-        discountType: 'FIXED',
-        fixedAmountMinor: 10000,
-        minSubtotalMinor: 50000,
-      },
-    ],
-    [
-      'KOPI20',
-      {
-        code: 'KOPI20',
-        label: 'Coffee Promo 20% off',
-        discountType: 'PERCENTAGE',
-        basisPoints: 2000,
-        minSubtotalMinor: 0,
-      },
-    ],
-  ]);
-}
-
 function normalizeCouponCode(rawInput) {
   const trimmed = String(rawInput || '').trim();
   if (!trimmed) return '';
@@ -181,13 +140,13 @@ function createDefaultBookings() {
       {
         bookingCode: 'BK-7F4K-9M2P',
         guestName: 'Raka Pratama',
-        totalAmountMinor: 18000000,
-        paidAmountMinor: 9000000,
-        remainingBalanceMinor: 9000000,
+        totalAmountMinor: simMoney.units(3.6),
+        paidAmountMinor: simMoney.units(1.8),
+        remainingBalanceMinor: simMoney.units(1.8),
         status: 'deposit_paid',
         items: [
-          { sku: 'MRC-BNS', name: 'Kintamani Natural 250g', unitPriceMinor: 12000000, quantity: 1 },
-          { sku: 'BEV-ESP', name: 'Double Espresso', unitPriceMinor: 6000000, quantity: 1 },
+          { sku: 'MRC-BNS', name: 'Kintamani Natural 250g', unitPriceMinor: simMoney.units(2.4), quantity: 1 },
+          { sku: 'BEV-ESP', name: 'Double Espresso', unitPriceMinor: simMoney.units(1.2), quantity: 1 },
         ],
         scheduledTimeLabel: '21:00 WITA',
         notes: 'Deposit paid online',
@@ -198,12 +157,12 @@ function createDefaultBookings() {
       {
         bookingCode: 'BK-3R8N-5W6Q',
         guestName: 'Nadia Putri',
-        totalAmountMinor: 10500000,
+        totalAmountMinor: simMoney.units(2.1),
         paidAmountMinor: 0,
-        remainingBalanceMinor: 10500000,
+        remainingBalanceMinor: simMoney.units(2.1),
         status: 'pending_payment',
         items: [
-          { sku: 'MRC-FLR', name: 'Flores Bajawa Washed 250g', unitPriceMinor: 10500000, quantity: 1 },
+          { sku: 'MRC-FLR', name: 'Flores Bajawa Washed 250g', unitPriceMinor: simMoney.units(2.1), quantity: 1 },
         ],
         scheduledTimeLabel: '19:30 WITA',
         notes: null,
@@ -228,12 +187,12 @@ function createDefaultBookings() {
       {
         bookingCode: 'BK-6X5L-8C3J',
         guestName: 'Sinta Dewi',
-        totalAmountMinor: 8000000,
-        paidAmountMinor: 8000000,
+        totalAmountMinor: simMoney.units(1.6),
+        paidAmountMinor: simMoney.units(1.6),
         remainingBalanceMinor: 0,
         status: 'checked_in',
         items: [
-          { sku: 'BEV-MTC', name: 'Uji Matcha Latte', unitPriceMinor: 8000000, quantity: 1 },
+          { sku: 'BEV-MTC', name: 'Uji Matcha Latte', unitPriceMinor: simMoney.units(1.6), quantity: 1 },
         ],
         scheduledTimeLabel: '20:00 WITA',
         notes: null,
@@ -336,6 +295,7 @@ function normalizeSessionId(rawInput) {
 }
 
 const state = {
+  store: null,
   controls: {
     bffOnline: true,
     bffLatencyMs: 0,
@@ -343,7 +303,7 @@ const state = {
     edcOnline: true,
     edcAutoMode: 'manual',
     edcCardProfile: 'visa',
-    cardBalanceMinor: 500000,
+    cardBalanceMinor: 0,
     cardUnlimited: false,
     cardStatus: 'active',
     cardTapBehavior: 'normal',
@@ -370,9 +330,9 @@ const state = {
     drawerKickCount: 0,
   },
   intents: new Map(),
-  bookings: createDefaultBookings(),
+  bookings: new Map(),
   bookingSessions: new Map(),
-  coupons: createDefaultCoupons(),
+  coupons: new Map(),
   couponSessions: new Map(),
   logs: [],
 };
@@ -486,6 +446,7 @@ function snapshotState() {
       port: config.port,
       mockoonUrl: config.mockoonUrl,
     },
+    store: state.store,
     controls: state.controls,
     cardProfiles: CARD_PROFILES,
     edc: {
@@ -584,7 +545,7 @@ function applyEdcAction(action, overrides = {}) {
     if (!state.controls.cardUnlimited && saleAmount > 0 && saleAmount > state.controls.cardBalanceMinor) {
       return applyEdcAction('decline', {
         errorCode: 'INSUFFICIENT_FUNDS',
-        message: `DECLINED: Insufficient balance (available Rp ${state.controls.cardBalanceMinor.toLocaleString('id-ID')})`,
+        message: `DECLINED: Insufficient balance (available ${simMoney.format(state.controls.cardBalanceMinor)})`,
       });
     }
     if (!state.controls.cardUnlimited && saleAmount > 0) {
@@ -750,6 +711,53 @@ function forwardToMockoon({ method, pathWithQuery, headers = {}, bodyBuffer = Bu
     }
     upstreamReq.end();
   });
+}
+
+async function fetchFromMockoon(pathWithQuery, tenantId) {
+  const resp = await forwardToMockoon({
+    method: 'GET',
+    pathWithQuery,
+    headers: tenantId ? { 'x-tenant-id': tenantId } : {},
+  });
+  const body = parseJsonSafe(resp.bodyBuffer.toString('utf8'));
+  if (resp.statusCode !== 200 || !body) {
+    throw new Error(`${pathWithQuery} returned HTTP ${resp.statusCode}`);
+  }
+  return body;
+}
+
+async function loadCoupons(tenantId) {
+  const coupons = await fetchFromMockoon('/v1/coupons', tenantId);
+  return new Map(coupons.map((coupon) => [coupon.code, coupon]));
+}
+
+async function loadStore(tenantId) {
+  const [storeConfig, coupons] = await Promise.all([
+    fetchFromMockoon('/v1/terminal/config', tenantId),
+    loadCoupons(tenantId),
+  ]);
+  simMoney.use(storeConfig.moneySettings);
+  state.store = { tenantId, config: storeConfig };
+  state.controls.cardBalanceMinor = simMoney.units(10);
+  state.bookings = createDefaultBookings();
+  state.bookingSessions.clear();
+  state.coupons = coupons;
+  state.couponSessions.clear();
+  broadcast('snapshot', snapshotState());
+}
+
+let storeLoading = Promise.resolve();
+
+function ensureStore(tenantId) {
+  storeLoading = storeLoading.then(async () => {
+    if (state.store && (!tenantId || state.store.tenantId === tenantId)) return;
+    try {
+      await loadStore(tenantId);
+    } catch (err) {
+      console.warn(`Store settings are not available yet: ${err.message}`);
+    }
+  });
+  return storeLoading;
 }
 
 async function triggerMockoonIntent(intentId, nextState) {
@@ -1112,7 +1120,7 @@ async function handleSimApi(req, res, url) {
   }
 
   if (method === 'POST' && pathname === '/__sim/coupons/reset') {
-    state.coupons = createDefaultCoupons();
+    state.coupons = await loadCoupons(state.store?.tenantId);
     state.couponSessions.clear();
     broadcast('coupons', Array.from(state.coupons.values()));
     sendJson(res, 200, { ok: true, coupons: Array.from(state.coupons.values()) });
@@ -1919,6 +1927,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (/^\/(__sim|__hal|v1)\//.test(url.pathname)) {
+      await ensureStore(req.headers['x-tenant-id']);
+    }
     if (url.pathname.startsWith('/__sim/')) {
       await handleSimApi(req, res, url);
       return;

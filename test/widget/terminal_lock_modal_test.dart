@@ -27,6 +27,8 @@ import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dar
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 10000;
@@ -79,7 +81,7 @@ final class _NoopWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -120,7 +122,7 @@ void main() {
     batchStatus: BatchStatus.open,
     ownerOperatorId: 'op-cashier',
     activeOperatorId: 'op-cashier',
-    openingFloatMinor: Money(500000),
+    openingFloatMinor: Money(500000, idr),
     status: ShiftStatus.locked,
     openedAtServerMs: 1735000000000,
     openedAtMonotonicMs: 1000,
@@ -138,6 +140,7 @@ void main() {
       final clock = _FakeClock();
       final session = SessionContext(walRepository: wal);
       final lockout = PinLockoutBloc(
+        currency: idr,
         dualClock: clock,
         walRepository: wal,
         terminalId: 'POS-01',
@@ -160,6 +163,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: MultiBlocProvider(
             providers: <BlocProvider<dynamic>>[

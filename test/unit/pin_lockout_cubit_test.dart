@@ -16,12 +16,13 @@ import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/notice_code.dart';
-import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+
+import 'support/store_money_fixtures.dart';
 
 final class _MutableFakeDualClock implements DualClock {
   _MutableFakeDualClock();
@@ -101,7 +102,7 @@ final class _FakeWalRepository implements WalRepositoryPort {
   }) async {
     return const OfflineCapSnapshot(
       queuedCount: 0,
-      cumulativeExposureMinor: Money.zero,
+      cumulativeExposureMinor: zeroIdr,
       cardAttemptsLastHour: 0,
     );
   }
@@ -147,6 +148,7 @@ void main() {
       clock = _MutableFakeDualClock();
       wal = _FakeWalRepository();
       bloc = PinLockoutBloc(
+        currency: idr,
         dualClock: clock,
         walRepository: wal,
         terminalId: terminalId,
@@ -176,6 +178,7 @@ void main() {
 
     test('refuses every override QR when no signing secret is provisioned', () async {
       final unprovisioned = PinLockoutBloc(
+        currency: idr,
         dualClock: clock,
         walRepository: wal,
         terminalId: terminalId,

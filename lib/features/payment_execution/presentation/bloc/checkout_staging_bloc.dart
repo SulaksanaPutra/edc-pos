@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/checkout_cart_snapshot.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/financial/money_rounding.dart';
+import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/checkout_staging_calculator.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
@@ -21,14 +24,18 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     required ConnectivityPort connectivityPort,
     required WalRepositoryPort walRepository,
     required DualClock clock,
+    required StoreMoneySettings settings,
     IdGenerator? idGenerator,
-    CheckoutStagingCalculator calculator = const CheckoutStagingCalculator(),
   }) : _connectivityPort = connectivityPort,
        _walRepository = walRepository,
        _clock = clock,
        _idGenerator = idGenerator ?? const Uuid().v7,
-       _calculator = calculator,
-       super(const CheckoutStagingState()) {
+       _calculator = CheckoutStagingCalculator(settings),
+       super(
+         CheckoutStagingState(
+           cartSnapshot: CheckoutCartSnapshot(pricing: OrderPricingBreakdown.empty(settings)),
+         ),
+       ) {
     on<CheckoutStagingStarted>(_onStarted);
     on<TenderLegAdded>(_onTenderLegAdded);
     on<TenderLegAmountChanged>(_onTenderLegAmountChanged);
@@ -57,13 +64,12 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     final cap = await _loadOfflineCapSnapshot();
     if (isClosed) return;
     final preRounding = event.cartSnapshot.pricing.preRoundingTotalMinor;
-    final receipt = event.receiptNumber ?? 'rcp-${_clock.serverSyncedMs}';
     emit(
       CheckoutStagingState(
         cartSnapshot: event.cartSnapshot,
         shiftId: event.shiftId,
         operatorId: event.operatorId,
-        receiptNumber: receipt,
+        receiptNumber: event.receiptNumber ?? 'rcp-${_clock.serverSyncedMs}',
         orderNote: event.orderNote,
         preRoundingTotalMinor: preRounding.minor,
         orderTotalMinor: preRounding.minor,
@@ -158,7 +164,10 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
 
   void _onSplitEvenlyRequested(SplitEvenlyRequested event, Emitter<CheckoutStagingState> emit) {
     if (_isFrozen || state.legs.isEmpty) return;
-    final shares = IdrRounding.allocateEqually(Money(state.orderTotalMinor), state.legs.length);
+    final shares = MoneyRounding.allocateEqually(
+      Money(state.orderTotalMinor, _calculator.settings.currency),
+      state.legs.length,
+    );
     final updatedLegs = <StagedTenderLeg>[
       for (var i = 0; i < state.legs.length; i++)
         state.legs[i].copyWith(amountMinor: shares[i].minor),

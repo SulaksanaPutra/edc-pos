@@ -8,6 +8,8 @@ import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_state.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   Future<void> pumpCard(
     WidgetTester tester, {
@@ -22,6 +24,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Center(

@@ -10,7 +10,7 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 
@@ -42,9 +42,11 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
 
   int get _exactTotalMinor => widget.grossSalesMinor + widget.taxMinor;
 
-  int get _payableMinor => CashRoundingCalculator.roundHalfToEvenRp50(_exactTotalMinor);
+  CashRoundingCalculator get _calculator => CashRoundingCalculator(context.storeMoney);
 
-  int get _roundingDeltaMinor => CashRoundingCalculator.roundingDeltaMinor(_exactTotalMinor);
+  int get _payableMinor => _calculator.payableMinor(_exactTotalMinor);
+
+  int get _roundingDeltaMinor => _calculator.roundingDeltaMinor(_exactTotalMinor);
 
   @override
   void dispose() {
@@ -70,13 +72,10 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
 
   void _submit() {
     final tendered = _tenderedMinor.value;
-    if (!CashRoundingCalculator.canComplete(
-      exactAmountMinor: _exactTotalMinor,
-      tenderedMinor: tendered,
-    )) {
+    if (!_calculator.canComplete(exactAmountMinor: _exactTotalMinor, tenderedMinor: tendered)) {
       return;
     }
-    final journal = CashRoundingCalculator.buildJournal(
+    final journal = _calculator.buildJournal(
       grossSalesMinor: widget.grossSalesMinor,
       taxMinor: widget.taxMinor,
     );
@@ -89,7 +88,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
 
   @override
   Widget build(BuildContext context) {
-    final quickChips = CashRoundingCalculator.quickTenderAmounts(_exactTotalMinor);
+    final quickChips = _calculator.quickTenderAmounts(_exactTotalMinor);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -123,9 +122,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                             PosStatusPill(
                               key: const ValueKey<String>('cash-rounding-delta-pill'),
                               label: context.strings.payment.roundingDelta(
-                                _roundingDeltaMinor > 0
-                                    ? '+$_roundingDeltaMinor'
-                                    : '$_roundingDeltaMinor',
+                                context.formatMoney(_roundingDeltaMinor, showPlusSign: true),
                               ),
                               showDot: false,
                             ),
@@ -145,7 +142,7 @@ class _CashTenderCalculatorScreenState extends State<CashTenderCalculatorScreen>
                           for (var i = 0; i < quickChips.length; i++)
                             PosFilterChip(
                               key: ValueKey<String>('cash-quick-chip-$i'),
-                              label: IdrFormatter.format(quickChips[i]),
+                              label: context.formatMoney(quickChips[i]),
                               selected: tendered == quickChips[i],
                               size: PosFilterChipSize.compact,
                               onSelected: (_) => _tenderedMinor.value = quickChips[i],

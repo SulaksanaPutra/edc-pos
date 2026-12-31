@@ -190,9 +190,6 @@ final class RegisterStringsId extends RegisterStrings {
   String get afterDiscount => 'Setelah Diskon';
 
   @override
-  String get tax11 => 'Pajak (11%)';
-
-  @override
   String get rounding => 'Pembulatan';
 
   @override
@@ -292,13 +289,10 @@ final class RegisterStringsId extends RegisterStrings {
   String get discount10 => 'Diskon (10%)';
 
   @override
-  String get ppn => 'PPN 11%';
+  String taxTooltip(String tax) => 'Rincian $tax';
 
   @override
-  String get ppnTooltip => 'Rincian pajak PPN 11%';
-
-  @override
-  String get ppnInfo => 'Info rincian pajak PPN 11%';
+  String taxInfo(String tax) => 'Info rincian $tax';
 
   @override
   String get customItem => 'Item Manual';
@@ -310,7 +304,7 @@ final class RegisterStringsId extends RegisterStrings {
   String get addToOrder => 'Tambah ke Order';
 
   @override
-  String get customAmountTitle => 'Nominal Item Manual (IDR)';
+  String get customAmountTitle => 'Nominal Item Manual';
 
   @override
   String get customNote => 'Catatan item (opsional)';

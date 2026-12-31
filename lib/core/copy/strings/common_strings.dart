@@ -40,6 +40,9 @@ abstract class CommonStrings {
   String openStatusMenuCount(String label, int count);
   String get clearPasscode;
   String get tripleZero;
+  String get doubleZero;
+  String get storeNotReadyTitle;
+  String get storeNotReadyMessage;
   String get plus;
   String get backspace;
   String get selectAnOption;

@@ -62,9 +62,12 @@ The gate can run automatically in two places:
    `PosColors.surfaceSubtle`), include a `← Register` back control, wrap the 06B
    ledger in horizontal scroll protection, and be 100% stripped from
    `lib/main_production.dart`.
-4. **IDR-Only Integer Money**: All monetary fields use `int` (int64 minor units)
-   or `Money`. Zero `double`/`num` money types and zero USD (`$`) currency
-   strings.
+4. **Integer Money, Store Currency From the Backend**: All monetary fields use
+   `int` (int64 minor units) or `Money`, which always carries its `Currency`.
+   Zero `double`/`num` money types. Currency, tax, cash rounding, cash
+   suggestions, and offline limits come from `moneySettings` in
+   `/v1/terminal/config`, cached in SQLite. Never hardcode them or fall back to
+   a default: `StoreSettingsGate` blocks sales until they are loaded.
 5. **Dual Clock**: All TTLs and FSM expiries use `DualClock.monotonicMs` (zero
    `DateTime.now()` in `lib/domain/**` and `lib/adapters/**` except
    `SystemDualClock`).
@@ -133,7 +136,7 @@ route to `openRoutes` unless guests may see it.
   (`verifications/tier1/financial/verify_money_value_object.dart`): Enforces
   the multi-currency `Money` value object instead of raw `int *Minor` or legacy
   `MoneyIdr` in `lib/domain/**` and `lib/ports/**` (excluding `money.dart` and
-  `idr_formatter.dart`).
+  `money_formatter.dart`).
 - **SEC-08**
   (`verifications/tier1/security/verify_uuid_case_normalization.dart`): Requires
   `.toLowerCase()` normalization for case-insensitive UUID deduplication.
@@ -214,7 +217,7 @@ route to `openRoutes` unless guests may see it.
   `PosSlideOverDrawer`, and bans `PosEmptyState` inside `SingleChildScrollView`).
 - **UI-15** (`verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart`):
   Bans hardcoded dynamic data in `lib/features/**/presentation/**` outside
-  `chaos_console/` (bans formatted `Rp` price literals, `CatalogCategory` UI
+  `chaos_console/` (bans formatted price literals, `CatalogCategory` UI
   maps/`values` iteration, domain entity constructors in widgets, and
   `dummy`/`mock`/`fixture`/`sample` data).
 - **UI-16** (`verifications/tier1/ui/verify_screenshot_coverage.dart`): Enforces
@@ -298,6 +301,12 @@ route to `openRoutes` unless guests may see it.
   (`verifications/tier1/financial/verify_strict_payload_parsing.dart`): Bans
   turning negative `*Minor` amounts into `0` and dropping malformed entries with
   `whereType<Map...>` in domain and adapter code.
+- **FIN-12**
+  (`verifications/tier1/financial/verify_store_money_source.dart`): Bans
+  hardcoded currency codes, symbols, tax rates, rounding steps, cash
+  suggestions, offline limits, and setting fallbacks in `lib/**`, and currency
+  text in `tools/simulator/**`. Requires `StoreSettingsGate` in `PosApp` and
+  complete `moneySettings` in every mock terminal config.
 - **SEC-09** (`flutter test test/widget/tenant_guest_access_test.dart`):
   Requires split payment and cash to be unavailable to self-checkout guests for
   every registered tenant.

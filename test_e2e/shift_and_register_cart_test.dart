@@ -27,9 +27,15 @@ void main() {
       await pumpUntilFound(tester, find.byType(CustomAmountKeypadPane));
       await reviewPause('Screen 02E: Custom Amount Keypad');
 
-      await tapVisible(tester, find.byKey(const ValueKey<String>('custom-keypad-preset-10000')));
+      await tapVisible(
+        tester,
+        find.byWidgetPredicate((widget) {
+          final key = widget.key;
+          return key is ValueKey<String> && key.value.startsWith('custom-keypad-preset-');
+        }).first,
+      );
       await tapVisible(tester, find.byKey(const ValueKey<String>('custom-keypad-add-btn')));
-      await reviewPause('Added Rp 10.000 custom item to cart');
+      await reviewPause('Added custom item to cart');
 
       await tester.tap(find.text('Catalog'));
       await tester.pumpAndSettle();
@@ -43,7 +49,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('cart-tax-info-trigger')));
       await tester.pumpAndSettle();
       await pumpUntilFound(tester, find.byType(CalculationDetailsPopover));
-      await reviewPause('Opened PPN 11% Calculation Details popover');
+      await reviewPause('Opened Calculation Details popover');
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 

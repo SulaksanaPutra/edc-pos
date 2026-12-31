@@ -14,6 +14,8 @@ import 'package:pos/features/receipt_offline/application/receipt_print_formatter
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_status_labels.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   for (final language in AppLanguage.values) {
     final strings = PosStrings.forLanguage(language);
@@ -21,7 +23,7 @@ void main() {
     test('${language.code}: every notice, payment method, and status has text', () {
       for (final code in NoticeCode.values) {
         final text = strings.notices.text(
-          Notice(code, count: 2, name: '3/8', amount: const Money(5000)),
+          Notice(code, count: 2, name: '3/8', amount: const Money(5000, idr)),
         );
         expect(text.trim(), isNotEmpty, reason: code.name);
       }
@@ -51,7 +53,7 @@ void main() {
       final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
         strings: strings.receipt,
         orderId: 'ORD-1001',
-        totalMinor: 150000,
+        totalMinor: const Money(150000, idr),
         railLabel: strings.common.paymentMethod(PaymentMethodKind.cash),
         printCountBeforeIncrement: 1,
         lineWidth: width,
@@ -61,9 +63,9 @@ void main() {
             orderId: 'ORD-1001',
             sku: 'KOPI-01',
             name: 'Kopi Susu Gula Aren Dengan Es Batu Dan Extra Shot',
-            unitPriceMinor: Money(150000),
+            unitPriceMinor: Money(150000, idr),
             quantity: 1,
-            lineTotalMinor: Money(150000),
+            lineTotalMinor: Money(150000, idr),
           ),
         ],
       );

@@ -5,6 +5,8 @@ import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/edc_card_execution_screen.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   for (final phase in const <EdcCardPhase>[EdcCardPhase.readingChip, EdcCardPhase.authorizing]) {
     testWidgets('UI-03: Cancel and back navigation are hard-locked during ${phase.name}', (
@@ -13,6 +15,7 @@ void main() {
       var cancelled = false;
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: EdcCardExecutionScreen(
@@ -44,6 +47,7 @@ void main() {
   testWidgets('UI-03: 03C UnknownTimeoutRecoveryModal is non-dismissible', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Center(

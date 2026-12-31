@@ -110,7 +110,7 @@ compose these shared primitives. Per `ARCH-03`, files in
 | `PosIconBadge` (`icon_badge.dart`)                         | Rounded (`12dp`) or circular icon/avatar container (`36dp`, `44dp`, `48dp`, `64dp`)                                                                  | Tones: `primarySoft`, `neutralSubtle`, `successSoft`, `warningSoft`, `criticalSoft`, `solidPrimary` (operator initials avatar like `SK` / `RS`).                                                                                                                                                             | Forbid raw icon circle/square `Container` wrappers in tiles and modals.                                                            |
 | `PosSegmentedControl<T>` (`segmented_control.dart`)        | Accessible generic segmented tab switcher (`#EFEFF4` track, sliding/active `#FFFFFF` pill with `1px` `#E5E5EA` border)                               | Variants: `52dp` cashier mode switcher (`02A` `Catalog` / `Keypad`), `40dp` view tabs (`04A` `WhatsApp` / `SMS` / `Email`; `04C` `All Queued` / `Declined Replays`; `05A..05D` 3-tab console; `06A`/`06B` `FSM Stream` / `Double-Entry Ledger`); exposes `Semantics(selected: true)`.                        | Forbid raw `TabBar` with Material underline indicators or custom toggle rows.                                                      |
 | `PosFilterChip` (`filter_chip.dart`)                       | Selectable `9999dp` pill (`minHeight: 48.0` / `52.0` on Register `02A`, `40.0` with `48dp` hit target on History `05B`)                              | Active styles: `primarySoft` (`#ECF0FF` fill + `#0071E3` border for `02A` categories, `01A` float presets, and `02A` `None` / `Member 10%` discount toggle), `highContrastInk` (`#1D1D1F` fill + `#FFFFFF` text for `05B` batch filters).                                                                    | Forbid raw `FilterChip` / `ChoiceChip` with default Material 3 checkmarks and surface tints.                                       |
-| `PosCurrencyText` (`currency_text.dart`)                   | Pure `int amountMinor` IDR currency text widget backed by `lib/core/utils/idr_formatter.dart`                                                        | Mandatory `FontFeature.tabularFigures()` (`TOK-04`); formats Indonesian dot thousands (`Rp 163.836`, `-Rp 16.400`, `+Rp 0`); compile-time `int` parameter rejects `double`/`num` (`FIN-01`).                                                                                                                 | **Hard rule (`TOK-04`):** Raw `'Rp '` string interpolation in `lib/features/**` fails CI.                                          |
+| `PosCurrencyText` (`currency_text.dart`)                   | Pure `int amountMinor` text widget in the store currency from `StoreMoneyScope`                                                        | Mandatory `FontFeature.tabularFigures()` (`TOK-04`); formats Indonesian dot thousands (`Rp 163.836`, `-Rp 16.400`, `+Rp 0`); compile-time `int` parameter rejects `double`/`num` (`FIN-01`).                                                                                                                 | **Hard rule (`TOK-04`):** Raw `'Rp '` string interpolation in `lib/features/**` fails CI.                                          |
 | `PosQtyStepper` (`qty_stepper.dart`)                       | Grouped `#EFEFF4` stepper (`1px` `#E5E5EA` border) with `-` and `+` buttons and tabular integer count                                                | Minimum `44x44dp` visual buttons (`>= 48dp` accessible hit zone), `Semantics` labels `Decrease quantity for <item>` and `Increase quantity for <item>`; decrement at `1` removes line item.                                                                                                                  | Single quantity control across `02A` cart panel and `390x844` cart bottom sheet.                                                   |
 | `PosSearchField` (`search_field.dart`)                     | Styled `TextField` (`#FFFFFF` fill, `1px` `#E5E5EA` border, `#0071E3` focus ring, `12dp` radius, `52–60dp` height on `02A`, `48dp` on `05B`)         | Leading search icon, clear button when non-empty, optional trailing `48x48dp` `#0071E3` `qr_code_scanner` action button (`onScanTap`).                                                                                                                                                                       | Forbid raw unstyled `TextField` search bars in catalog or transaction history.                                                     |
 | `PosNumericKeypad` (`numeric_keypad.dart`)                 | Tactile 3x4 keypad grid enforcing explicit `height >= 56.0` / `64.0` (`>= 48.0dp` floor for `TOK-06`)                                                | Modes: `pinCircular` (`64x64dp` circular `#EFEFF4` digit keys + `Clear` + backspace, optional `randomizeDigits` anti-shoulder-surfing shuffle for `01A` and PIN modals) and `currencyGrid` (`56dp` `12dp`-radius keys with `000`, `0`, backspace for `02E` and `03E`).                                       | Forbid duplicate numeric keypad grids across `01A`, `02E`, `03E`, `TerminalLockModal`, and `SupervisorElevationModal`.             |
@@ -274,10 +274,10 @@ that have no standalone Stitch mockup.
   - Operator selector dropdown/sheet populated from seeded Drift `Operators`
     table + trailing QR badge scan button
     (`BarcodeAndQrScannerModal(mode: operatorBadgeScan)`).
-  - Opening Cash Float displays formatted integer IDR (`PosCurrencyText`,
-    default `Rp 1.500.000` from `TerminalConfig.defaultFloatMinor`),
-    quick-select chips (`Default Rp 1.5M`, `Prior Drop` reading prior closed
-    shift drop or fallback default), and tap-to-edit custom integer IDR float
+  - Opening Cash Float displays the formatted amount (`PosCurrencyText`,
+    default from `TerminalConfig.defaultFloatMinor`),
+    quick-select chips (`Default` with the store float, `Prior Drop` reading prior closed
+    shift drop or fallback default), and tap-to-edit custom float
     sheet.
   - `Open Shift` CTA stays disabled until: (1) all 4 Pre-Flight Integrity checks
     pass (`clockSkew <= 2.0s`, device attestation valid, WAL clean), (2) a valid
@@ -373,7 +373,7 @@ that have no standalone Stitch mockup.
   pill + `#ORD-XXXX` mono label + trash `Clear Cart` button; scrollable
   line-item list with `PosQtyStepper` and `PosCurrencyText`; `Discount` row
   (`None` vs. `% Member 10%` `PosFilterChip`); financial summary (`Subtotal`,
-  conditional `Member Discount (10%)`, `PPN 11%` with `info` popover trigger,
+  conditional `Member Discount (10%)`, the store tax label with `info` popover trigger,
   `Total` in `displayLg`); action dock (`Hold Order`, `Split Payment`, and
   primary `Charge Rp XX.XXX`).
 - **Required Widgets & Interactions:**
@@ -403,7 +403,7 @@ that have no standalone Stitch mockup.
 - **Layout:** Centered `520dp` `PosModalSheet` (`Split Payment` title + close
   button), `REMAINING TO ALLOCATE` `PosInsetContainer` (`displayLg`
   `PosCurrencyText` + `Order Total: Rp XX.XXX`), scrollable list of configured
-  tender leg cards (rail icon badge, rail title, editable IDR integer amount
+  tender leg cards (rail icon badge, rail title, editable amount
   input, `Pending` / `Held` status pill, delete icon button),
   `ADD REMAINING TENDER` chip row (`+ Cash`, `+ QRIS`, `+ EDC Card`,
   `+ Loyalty Points`, plus optional `Split Evenly` Hare-Niemeyer helper), and
@@ -413,7 +413,7 @@ that have no standalone Stitch mockup.
     (`> 0`). Editing a leg amount recalculates
     `remainingToAllocateMinor = order.totalMinor - SUM(legs.amountMinor)` in
     real time.
-  - Adding or removing a `+ Cash` leg dynamically applies or clears `Rp 50` cash
+  - Adding or removing a `+ Cash` leg dynamically applies or clears the store's cash rounding step cash
     rounding (`cashRoundingMinor` in `[-25, +25]`, `ADR-0003`) and updates
     `Order Total` transparently.
   - `Lock & Pay Rp XX.XXX` is **strictly disabled** unless `legs.length >= 2`,
@@ -429,10 +429,10 @@ that have no standalone Stitch mockup.
 
 #### `02C` — Tax, Rounding & Double-Entry Calculation Details Popover (ref: `docs/design/stitch/pos_register_3/screen.png`, `docs/design/stitch/pos_register_3/code.html`)
 
-- **Layout:** `320dp` `PosAnchoredPopover` anchored to the `PPN 11%` `info` icon
+- **Layout:** `320dp` `PosAnchoredPopover` anchored to the the store tax label `info` icon
   button in `CartPanel` (bottom sheet on `390x844`). Header
   `Calculation Details`, monospace key-value rows (`Subtotal`,
-  `Member Discount (10%)`, `Net Taxable Subtotal`, `PPN 11% (Banker's)`,
+  `Member Discount (10%)`, `Net Taxable Subtotal`, the store tax label,
   `Cash Rounding (50)`, `Merchant Surcharge: Rp 0`), and expandable
   `View Accounting Mapping` disclosure row.
 - **Required Widgets & Interactions:**
@@ -470,11 +470,11 @@ that have no standalone Stitch mockup.
 
 - **Layout:** Left workspace mode of `02A` when `PosSegmentedControl` selects
   `Keypad`. Centered `460dp` `PosSurfaceCard` containing
-  `Custom Item Amount (IDR)` `PosInsetContainer` with live `displayLg`
+  `Custom Item Amount` `PosInsetContainer` with live `displayLg`
   `PosCurrencyText`, item note `TextField`
   (`Item note (e.g., Custom Catering Fee, Extra Syrup)`), additive preset chips
-  (`+Rp 5.000`, `+Rp 10.000`, `+Rp 25.000`, `+Rp 50.000`),
-  `PosNumericKeypad(mode: currencyGrid)` (`1..9`, `000`, `0`, backspace),
+  (`customAmountPresets` from the store settings),
+  `PosNumericKeypad(mode: currencyGrid)` (`1..9`, `000` or `00` depending on the currency's decimals, `0`, backspace),
   `Clear` secondary button, and `Add Rp XX.XXX to Order` `PosPrimaryButton`.
 - **Required Widgets & Interactions:**
   - Enforces max 9 digits (`<= Rp 999.999.999`), ignores leading `0` / `000`,
@@ -539,12 +539,12 @@ that have no standalone Stitch mockup.
   - Tapping `EDC Card` or `Dynamic QRIS / E-Wallet` executes `WAL-Before-I/O`
     (`Order(locked)` + single `PaymentLeg(INITIATED, UUIDv7)`) with `750ms`
     single-flight guard and routes to `03A` or `03B`.
-  - Tapping `Cash` previews/applies `Rp 50` cash rounding and routes to `03E`
+  - Tapping `Cash` previews/applies the store's cash rounding step cash rounding and routes to `03E`
     (`CashTenderScreen`).
   - When offline (`ConnectivityPort.isOffline`): `Dynamic QRIS / E-Wallet` is
     disabled (`Requires internet connection`); `EDC Card` checks all 5 offline
-    risk caps (`queuedCount < 10`, `amount <= Rp 500.000`,
-    `exposure + amount <= Rp 2.000.000`, `2/hr` card velocity) and disables with
+    risk caps (`queuedCount < 10`, `amount <= ticket cap`,
+    `exposure + amount <= exposure cap`, `2/hr` card velocity) and disables with
     explicit cap reason if breached (`ADR-0003`).
   - Bottom link swaps cleanly to `02B` (`SplitTenderSheet`).
 - **Intentional Prototype Omissions / Replacements:** Canonical single-tender
@@ -676,7 +676,7 @@ that have no standalone Stitch mockup.
     inventory hold wording when `inventoryTrackingEnabled == false`
     (`Restore cart & return to tender selection`).
 
-#### `03E` — Payment Execution: Cash Tender & Rp 50 Rounding Calculator (Unmocked in Stitch; required by `02H`, `02B`, `ADR-0002`, `ADR-0003`)
+#### `03E` — Payment Execution: Cash Tender & Rounding Calculator (Unmocked in Stitch; required by `02H`, `02B`, `ADR-0002`, `ADR-0003`)
 
 - **Layout:** Uses the identical `paymentExecution` top bar + optional
   `SagaStepper` + centered `540dp` `PaymentHeroCard` (`24dp` radius) geometry
@@ -684,7 +684,7 @@ that have no standalone Stitch mockup.
   - Top row: `Cash Tender` pill badge + `Cash Rounding (Rp 50): +Rp 14` (or
     `-Rp 14` / `Rp 0`) subtle pill.
   - Due callout: `Cash Payable` in `displayLg` `PosCurrencyText` (rounded to
-    nearest `Rp 50` half-to-even).
+    nearest the store's cash rounding step half-to-even).
   - Quick tender chips: `Exact (Rp XX.XXX)`, next nearest bank denominations
     (e.g., `Rp 170.000`, `Rp 200.000`, `Rp 250.000`), and compact
     `PosNumericKeypad(mode: currencyGrid)` / tendered display.
@@ -768,7 +768,7 @@ that have no standalone Stitch mockup.
   `Syncing`, `Settled`, `Declined on Replay`, `Expired`).
 - **Required Widgets & Interactions:**
   - Meters and caps bind strictly to `pos_invariants.dart` (`10` max txns,
-    `Rp 2.000.000` aggregate cap, `Rp 500.000` single-ticket cap, `4h` monotonic
+    the store's exposure cap aggregate cap, the store's single-ticket cap, `4h` monotonic
     TTL).
   - `Sync Now` triggers strict FIFO replay using original `idempotencyKey` when
     online (disabled when offline); any host rejection moves item to
@@ -971,7 +971,7 @@ that have no standalone Stitch mockup.
 - **Required Widgets & Interactions:**
   - Streams live `LedgerEntry` rows from Drift SQLCipher with columns `Seq`,
     `Account (DR -> CR)` (or paired `Account` + `DR` / `CR`), `Amount`
-    (`PosCurrencyText` in integer IDR), `Status` (`COMMITTED`, `HELD`,
+    (`PosCurrencyText` in the store currency), `Status` (`COMMITTED`, `HELD`,
     `REVERSED`), and `Cryptographic Hash` (`sha256` prefix/suffix).
   - **Mandatory Horizontal Scroll Wrapper (`TOK-08`):**
     `PosDoubleEntryLedgerTable` is wrapped in
@@ -983,7 +983,7 @@ that have no standalone Stitch mockup.
     `Rp 0`.
 - **Intentional Prototype Omissions / Replacements:**
   - **Hard Override (`ADR-0002`, `TOK-07`, `FIN-01`):** Replace all USD amounts
-    in `pos_register_22` (`$48.50`, `$1.45`, `$12.00`) with integer IDR via
+    in `pos_register_22` (`$48.50`, `$1.45`, `$12.00`) with the store currency via
     `PosCurrencyText` (`Rp XX.XXX`) and canonical CoA identifiers
     (`1020-MERCHANT_CLEARING`, `4010-GROSS_SALES`, `2010-TAX_PAYABLE`, etc.).
 

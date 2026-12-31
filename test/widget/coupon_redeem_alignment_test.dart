@@ -21,6 +21,8 @@ import 'package:pos/features/register/presentation/widgets/cart_panel.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeCouponPort implements CouponPort {
   @override
   Future<Result<AppliedCoupon>> validateCoupon({
@@ -30,6 +32,7 @@ final class _FakeCouponPort implements CouponPort {
     if (code.trim().toUpperCase() == 'MEMBER10') {
       return const Ok<AppliedCoupon>(
         AppliedCoupon(
+          minSubtotalMinor: zeroIdr,
           code: 'MEMBER10',
           label: 'Member 10% off',
           discountType: CouponDiscountType.percentage,
@@ -105,7 +108,7 @@ const CatalogItem _kopi = CatalogItem(
   name: 'Kopi Susu Gula Aren',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: Money(28000),
+  unitPriceMinor: Money(28000, idr),
 );
 
 const CatalogItem _oat = CatalogItem(
@@ -114,7 +117,7 @@ const CatalogItem _oat = CatalogItem(
   name: 'Oat Milk Latte',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: Money(42000),
+  unitPriceMinor: Money(42000, idr),
 );
 
 Widget _simulatedKeyboard({required double height}) {
@@ -172,6 +175,7 @@ void main() {
     final heldRepo = _FakeHeldRepo();
     final cartBloc =
         CartBloc(
+            settings: idrStoreMoney,
             heldOrderDao: heldRepo,
             clock: _FakeClock(),
             couponPort: _FakeCouponPort(),
@@ -194,6 +198,7 @@ void main() {
 
     Widget buildTablet({double keyboardHeight = 0}) {
       return MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: MediaQuery(
           data: MediaQueryData(

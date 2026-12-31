@@ -11,6 +11,8 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 final class _MockHttpClientAdapter implements HttpClientAdapter {
   _MockHttpClientAdapter(this._handler);
 
@@ -71,14 +73,18 @@ void main() {
           ..httpClientAdapter = mockAdapter;
 
         final clock = newClock();
-        final adapter = CloudBffGatewayAdapter(dio: dio, clock: clock);
+        final adapter = CloudBffGatewayAdapter(
+          storeSettings: const FixedStoreSettings(),
+          dio: dio,
+          clock: clock,
+        );
         final result = await adapter.authorize(
           const GatewayPaymentRequest(
             orderId: 'ord-1',
             paymentLegId: 'leg-1',
             idempotencyKey: '01941234-5678-7abc-8def-0123456789ab',
             tenderType: TenderType.qris,
-            amountMinor: Money(125000),
+            amountMinor: Money(125000, idr),
             maskedCardHash: 'sha256:abc',
           ),
         );
@@ -112,7 +118,11 @@ void main() {
       });
       final dio = Dio(BaseOptions(baseUrl: 'https://bff.example.invalid'))
         ..httpClientAdapter = mockAdapter;
-      final adapter = CloudBffGatewayAdapter(dio: dio, clock: newClock());
+      final adapter = CloudBffGatewayAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        clock: newClock(),
+      );
 
       final result = await adapter.hold(
         const GatewayPaymentRequest(
@@ -120,7 +130,7 @@ void main() {
           paymentLegId: 'leg-2',
           idempotencyKey: '   ',
           tenderType: TenderType.edcCard,
-          amountMinor: Money(50000),
+          amountMinor: Money(50000, idr),
         ),
       );
 
@@ -160,7 +170,11 @@ void main() {
         });
         final dio = Dio(BaseOptions(baseUrl: 'https://bff.example.invalid'))
           ..httpClientAdapter = mockAdapter;
-        final adapter = CloudBffGatewayAdapter(dio: dio, clock: newClock());
+        final adapter = CloudBffGatewayAdapter(
+          storeSettings: const FixedStoreSettings(),
+          dio: dio,
+          clock: newClock(),
+        );
 
         expect(
           (await adapter.commitHold(gatewayIntentId: 'pi_1', idempotencyKey: 'k1')).state,
@@ -186,14 +200,14 @@ void main() {
           (await adapter.refundPayment(
             idempotencyKey: 'k5',
             gatewayIntentId: 'pi_1',
-            amountMinor: const Money(25000),
+            amountMinor: const Money(25000, idr),
             reasonCode: 'ITEM_RETURN',
           )).state,
           PaymentLegState.settled,
         );
         final summary = await adapter.fetchClearingSummary('BATCH-01');
-        expect(summary.cardTotalMinor, const Money(300000));
-        expect(summary.qrisWalletTotalMinor, const Money(150000));
+        expect(summary.cardTotalMinor, const Money(300000, idr));
+        expect(summary.qrisWalletTotalMinor, const Money(150000, idr));
       },
     );
 
@@ -207,7 +221,11 @@ void main() {
       });
       final dio = Dio(BaseOptions(baseUrl: 'https://bff.example.invalid'))
         ..httpClientAdapter = mockAdapter;
-      final adapter = CloudBffGatewayAdapter(dio: dio, clock: newClock());
+      final adapter = CloudBffGatewayAdapter(
+        storeSettings: const FixedStoreSettings(),
+        dio: dio,
+        clock: newClock(),
+      );
 
       final result = await adapter.queryStatus(idempotencyKey: 'k-timeout');
       expect(result.state, PaymentLegState.unknownTimeout);

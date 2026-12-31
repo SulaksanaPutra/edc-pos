@@ -10,15 +10,13 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_bloc.dart';
 
 class CustomAmountKeypadPane extends StatefulWidget {
   const CustomAmountKeypadPane({super.key, this.onItemAdded});
-
-  static const List<int> additivePresetsMinor = <int>[5000, 10000, 25000, 50000];
 
   final VoidCallback? onItemAdded;
 
@@ -68,8 +66,9 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
     return BlocBuilder<CustomAmountKeypadBloc, CustomAmountKeypadState>(
       builder: (context, state) {
         final bloc = context.read<CustomAmountKeypadBloc>();
+        final presets = context.storeMoney.customAmountPresets;
         final addLabel = state.canSubmit
-            ? context.strings.register.addAmount(IdrFormatter.format(state.amountMinor))
+            ? context.strings.register.addAmount(context.formatMoney(state.amountMinor))
             : context.strings.register.addToOrder;
 
         return Center(
@@ -117,25 +116,15 @@ class _CustomAmountKeypadPaneState extends State<CustomAmountKeypadPane> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: <Widget>[
-                          for (
-                            var i = 0;
-                            i < CustomAmountKeypadPane.additivePresetsMinor.length;
-                            i++
-                          ) ...<Widget>[
+                          for (var i = 0; i < presets.length; i++) ...<Widget>[
                             if (i > 0) const SizedBox(width: Spacing.xs),
                             PosFilterChip(
-                              key: ValueKey<String>(
-                                'custom-keypad-preset-${CustomAmountKeypadPane.additivePresetsMinor[i]}',
-                              ),
-                              label:
-                                  '+${IdrFormatter.format(CustomAmountKeypadPane.additivePresetsMinor[i])}',
+                              key: ValueKey<String>('custom-keypad-preset-${presets[i].minor}'),
+                              label: '+${presets[i].format()}',
                               selected: false,
                               size: PosFilterChipSize.compact,
-                              onSelected: (_) => bloc.add(
-                                CustomAmountPresetAdded(
-                                  CustomAmountKeypadPane.additivePresetsMinor[i],
-                                ),
-                              ),
+                              onSelected: (_) =>
+                                  bloc.add(CustomAmountPresetAdded(presets[i].minor)),
                             ),
                           ],
                         ],

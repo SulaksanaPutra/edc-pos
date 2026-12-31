@@ -8,6 +8,8 @@ import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_state.dart';
 
+import 'support/store_money_fixtures.dart';
+
 void main() {
   const testCatalog = <CatalogItem>[
     CatalogItem(
@@ -16,7 +18,7 @@ void main() {
       name: 'Double Espresso',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: Money(32000),
+      unitPriceMinor: Money(32000, idr),
     ),
     CatalogItem(
       id: 'cat-bev-02',
@@ -24,7 +26,7 @@ void main() {
       name: 'Oat Latte',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: Money(48000),
+      unitPriceMinor: Money(48000, idr),
     ),
     CatalogItem(
       id: 'cat-bev-03',
@@ -32,7 +34,7 @@ void main() {
       name: 'Matcha Latte',
       categoryId: 'cat-bev',
       categoryName: 'Beverages',
-      unitPriceMinor: Money(50000),
+      unitPriceMinor: Money(50000, idr),
     ),
     CatalogItem(
       id: 'cat-pst-01',
@@ -40,7 +42,7 @@ void main() {
       name: 'Butter Croissant',
       categoryId: 'cat-pst',
       categoryName: 'Pastries',
-      unitPriceMinor: Money(38000),
+      unitPriceMinor: Money(38000, idr),
     ),
     CatalogItem(
       id: 'cat-mrc-01',
@@ -48,7 +50,7 @@ void main() {
       name: 'House Roast 250g',
       categoryId: 'cat-mrc',
       categoryName: 'Beans & Merch',
-      unitPriceMinor: Money(165000),
+      unitPriceMinor: Money(165000, idr),
     ),
   ];
 
@@ -56,6 +58,7 @@ void main() {
     Future<({PosDatabase db, CatalogBloc bloc})> setUpEnv() async {
       final db = PosDatabase(NativeDatabase.memory());
       final repo = WalDao(db);
+      await seedStore(db);
       for (final item in testCatalog) {
         await repo.insertCatalogItemIfAbsent(item);
       }

@@ -80,7 +80,7 @@ final class PaymentStringsEn extends PaymentStrings {
   String get orderTotal => 'Order Total';
 
   @override
-  String get cashRounding => 'Cash Rounding (50 IDR)';
+  String get cashRounding => 'Cash Rounding';
 
   @override
   String get edcTerminalDisconnected => 'EDC Terminal Disconnected';

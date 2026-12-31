@@ -11,6 +11,7 @@ import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/language_session.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/fsm/idempotency_guard.dart';
@@ -28,10 +29,12 @@ import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 ActiveTenantCapabilities buildActiveTenantCapabilities({
   required PosTenantModule tenant,
+  required StoreSettingsPort storeSettings,
   GetIt? locator,
   Dio? bffDio,
   BookingPort? bookingPort,
@@ -81,6 +84,7 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
 
   final tenantCapabilities = tenant.registerCapabilities(
     locator: locator ?? GetIt.instance,
+    storeSettings: storeSettings,
     bffDio: bffDio,
   );
 
@@ -106,6 +110,7 @@ void registerSharedDependencies(
     ..registerSingleton<PosDatabase>(database)
     ..registerSingleton<DualClock>(clock)
     ..registerSingleton<WalRepositoryPort>(walRepository)
+    ..registerSingleton<SessionContext>(SessionContext(walRepository: walRepository))
     ..registerSingleton<HeldOrderRepositoryPort>(HeldOrderDao(database))
     ..registerSingleton<IdempotencyGuard>(IdempotencyGuard(clock: clock))
     ..registerSingleton<LedgerJournalEngine>(const LedgerJournalEngine())

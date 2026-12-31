@@ -16,6 +16,8 @@ import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 1000;
@@ -68,6 +70,7 @@ void main() {
         final heldRepo = _FakeHeldRepo();
         final cartBloc =
             CartBloc(
+                settings: idrStoreMoney,
                 heldOrderDao: heldRepo,
                 clock: _FakeClock(),
                 shiftId: 'shift-1',
@@ -81,7 +84,7 @@ void main() {
                     name: 'Espresso',
                     categoryId: 'cat-bev',
                     categoryName: 'Beverages',
-                    unitPriceMinor: Money(100000),
+                    unitPriceMinor: Money(100000, idr),
                   ),
                 ),
               )
@@ -93,6 +96,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,
@@ -108,7 +112,7 @@ void main() {
         expect(find.text('Subtotal'), findsOneWidget);
         expect(find.text('Discount'), findsOneWidget);
         expect(find.text('After Discount'), findsOneWidget);
-        expect(find.text('Tax (11%)'), findsOneWidget);
+        expect(find.text('PPN 11%'), findsOneWidget);
         expect(find.text('Rounding'), findsNothing);
         expect(find.text('Service Fee'), findsNothing);
         expect(find.text('Account Details'), findsOneWidget);
@@ -149,6 +153,7 @@ void main() {
     final heldRepo = _FakeHeldRepo();
     final cartBloc =
         CartBloc(
+          settings: idrStoreMoney,
           heldOrderDao: heldRepo,
           clock: _FakeClock(),
           shiftId: 'shift-1',
@@ -161,7 +166,7 @@ void main() {
               name: 'Espresso',
               categoryId: 'cat-bev',
               categoryName: 'Beverages',
-              unitPriceMinor: Money(100000),
+              unitPriceMinor: Money(100000, idr),
             ),
           ),
         );
@@ -172,6 +177,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: BlocProvider<CartBloc>.value(
           value: cartBloc,
@@ -185,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Subtotal'), findsOneWidget);
-    expect(find.text('Tax (11%)'), findsOneWidget);
+    expect(find.text('PPN 11%'), findsOneWidget);
     expect(find.text('Discount'), findsNothing);
     expect(find.text('After Discount'), findsNothing);
     expect(find.text('Rounding'), findsNothing);

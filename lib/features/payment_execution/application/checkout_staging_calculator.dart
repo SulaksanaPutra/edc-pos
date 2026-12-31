@@ -2,15 +2,18 @@ import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/domain/financial/idr_rounding.dart';
+import 'package:pos/domain/financial/money_rounding.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
 final class CheckoutStagingCalculator {
-  const CheckoutStagingCalculator();
+  const CheckoutStagingCalculator(this.settings);
+
+  final StoreMoneySettings settings;
 
   static const String _offlineReason = 'Requires internet connection';
   static const String _edcDisconnectedReason = 'EDC terminal disconnected';
@@ -23,7 +26,10 @@ final class CheckoutStagingCalculator {
     if (!hasCash) {
       return 0;
     }
-    return IdrRounding.cashRoundingDelta(Money(preRoundingTotalMinor)).minor;
+    return MoneyRounding.cashRoundingDelta(
+      Money(preRoundingTotalMinor, settings.currency),
+      settings.cashRoundingStep,
+    ).minor;
   }
 
   Map<TenderType, TenderRailAvailability> evaluateRailAvailability({
@@ -95,15 +101,15 @@ final class CheckoutStagingCalculator {
     if (offlineQueuedCount >= PosInvariants.offlineMaxQueuedCount) {
       return const TenderRailAvailability.unavailable('Offline queue cap reached (10)');
     }
-    if (edcStagedAmountMinor > PosInvariants.offlineMaxSingleTicketMinor) {
-      return const TenderRailAvailability.unavailable(
-        'Exceeds offline single-ticket cap (Rp 500.000)',
+    if (edcStagedAmountMinor > settings.offlineMaxSingleTicket.minor) {
+      return TenderRailAvailability.unavailable(
+        'Exceeds offline single-ticket cap (${settings.offlineMaxSingleTicket.format()})',
       );
     }
     if (offlineCumulativeExposureMinor + edcStagedAmountMinor >
-        PosInvariants.offlineMaxCumulativeExposureMinor) {
-      return const TenderRailAvailability.unavailable(
-        'Exceeds offline cumulative exposure cap (Rp 2.000.000)',
+        settings.offlineMaxCumulativeExposure.minor) {
+      return TenderRailAvailability.unavailable(
+        'Exceeds offline cumulative exposure cap (${settings.offlineMaxCumulativeExposure.format()})',
       );
     }
     return const TenderRailAvailability.available();
@@ -137,11 +143,12 @@ final class CheckoutStagingCalculator {
       discountMode: cart.discountMode,
       discountMinor: cart.pricing.discountMinor,
       netTaxableMinor: cart.pricing.netTaxableMinor,
+      tax: cart.pricing.tax,
       taxMinor: cart.pricing.taxMinor,
-      cashRoundingMinor: Money(state.cashRoundingMinor),
+      cashRoundingMinor: Money(state.cashRoundingMinor, settings.currency),
       mdrMinor: cart.pricing.mdrMinor,
-      totalMinor: Money(state.orderTotalMinor),
-      refundableRemainingMinor: Money(state.orderTotalMinor),
+      totalMinor: Money(state.orderTotalMinor, settings.currency),
+      refundableRemainingMinor: Money(state.orderTotalMinor, settings.currency),
       status: OrderStatus.locked,
       version: 1,
       createdAtServerMs: nowServerMs,
@@ -184,7 +191,7 @@ final class CheckoutStagingCalculator {
           legIndex: i,
           idempotencyKey: nextId(),
           tenderType: state.legs[i].tenderType,
-          amountMinor: Money(state.legs[i].amountMinor),
+          amountMinor: Money(state.legs[i].amountMinor, settings.currency),
           fsmState: PaymentLegState.initiated,
           fsmRank: PaymentLegState.initiated.rank,
           serverEventSeq: 0,

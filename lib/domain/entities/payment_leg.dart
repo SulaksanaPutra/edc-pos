@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class PaymentLeg extends Equatable {
@@ -28,7 +29,7 @@ final class PaymentLeg extends Equatable {
     this.expiresAtMonotonicMs,
   });
 
-  factory PaymentLeg.fromJson(Map<String, Object?> json) {
+  factory PaymentLeg.fromJson(Map<String, Object?> json, Currency currency) {
     final rawCashTendered = json['cashTenderedMinor'];
     final rawCashChange = json['cashChangeMinor'];
     return PaymentLeg(
@@ -37,9 +38,9 @@ final class PaymentLeg extends Equatable {
       legIndex: _req<int>(json, 'legIndex'),
       idempotencyKey: _req<String>(json, 'idempotencyKey'),
       tenderType: TenderType.fromWireValue(_req<String>(json, 'tenderType')),
-      amountMinor: Money(_req<int>(json, 'amountMinor')),
-      cashTenderedMinor: rawCashTendered is int ? Money(rawCashTendered) : null,
-      cashChangeMinor: rawCashChange is int ? Money(rawCashChange) : null,
+      amountMinor: Money(_req<int>(json, 'amountMinor'), currency),
+      cashTenderedMinor: rawCashTendered is int ? Money(rawCashTendered, currency) : null,
+      cashChangeMinor: rawCashChange is int ? Money(rawCashChange, currency) : null,
       fsmState: PaymentLegState.fromWireValue(_req<String>(json, 'fsmState')),
       fsmRank: _req<int>(json, 'fsmRank'),
       serverEventSeq: _req<int>(json, 'serverEventSeq'),

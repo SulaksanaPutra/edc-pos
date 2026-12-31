@@ -18,6 +18,7 @@ import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
@@ -64,14 +65,14 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
     final orderId =
         widget.coordinator.lastOrderId ??
         widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
-    final totalMinor = widget.coordinator.lastPaidAmountMinor ?? 0;
+    final currency = widget.coordinator.moneySettings.currency;
     final strings = PosStrings.forLanguage(widget.coordinator.language);
     final lineWidth = widget.locator.isRegistered<HardwareProfile>()
         ? widget.locator<HardwareProfile>().receiptWidthChars
         : null;
     final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
       orderId: orderId,
-      totalMinor: totalMinor,
+      totalMinor: Money(widget.coordinator.lastPaidAmountMinor ?? 0, currency),
       railLabel: strings.common.paymentMethod(
         widget.coordinator.lastPaymentMethod ?? PaymentMethodKind.cash,
       ),
@@ -83,7 +84,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       booking: widget.coordinator.lastBooking,
       maskedPan: widget.coordinator.lastMaskedPan,
       approvalCode: widget.coordinator.lastApprovalCode,
-      depositPaidMinor: widget.coordinator.lastDepositPaidMinor,
+      depositPaidMinor: Money(widget.coordinator.lastDepositPaidMinor, currency),
       lineWidth: lineWidth,
     );
     final status = await printer.printReceipt(
@@ -282,7 +283,7 @@ class _DigitalReceiptModalContentState extends State<_DigitalReceiptModalContent
     });
     final result = await widget.port.sendReceipt(
       orderId: widget.orderId,
-      amountMinor: Money(widget.amountMinor),
+      amountMinor: Money(widget.amountMinor, context.storeMoney.currency),
       channel: widget.channel,
       destination: _controller.text,
       railLabel: widget.railLabel,

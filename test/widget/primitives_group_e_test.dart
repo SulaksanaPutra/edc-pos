@@ -7,6 +7,8 @@ import 'package:pos/core/ui/primitives/pos_countdown_badge.dart';
 import 'package:pos/core/ui/primitives/pos_ledger_table.dart';
 import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   const sampleHash = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
 
@@ -31,6 +33,7 @@ void main() {
 
   Widget wrap(Widget child) {
     return MaterialApp(
+      builder: idrMoneyBuilder,
       theme: PosTheme.light,
       home: Scaffold(
         body: SafeArea(

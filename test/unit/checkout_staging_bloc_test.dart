@@ -28,6 +28,8 @@ import 'package:pos/features/payment_execution/presentation/bloc/checkout_stagin
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/ports/connectivity_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 final class _FakeConnectivityPort implements ConnectivityPort {
   _FakeConnectivityPort(this._current);
 
@@ -52,20 +54,22 @@ CheckoutCartSnapshot _buildCart(int preRoundingTotalMinor) {
         id: 'line-1',
         sku: 'ITEM-001',
         name: 'Kopi Susu',
-        unitPriceMinor: Money(preRoundingTotalMinor),
+        unitPriceMinor: Money(preRoundingTotalMinor, idr),
         quantity: 1,
       ),
     ],
     pricing: OrderPricingBreakdown(
-      subtotalMinor: Money(preRoundingTotalMinor),
+      depositPaidMinor: zeroIdr,
+      tax: idrTax,
+      subtotalMinor: Money(preRoundingTotalMinor, idr),
       discountMode: DiscountMode.none,
-      discountMinor: Money.zero,
-      netTaxableMinor: Money(preRoundingTotalMinor),
-      taxMinor: Money.zero,
-      preRoundingTotalMinor: Money(preRoundingTotalMinor),
-      cashRoundingMinor: Money.zero,
-      totalMinor: Money(preRoundingTotalMinor),
-      mdrMinor: Money.zero,
+      discountMinor: zeroIdr,
+      netTaxableMinor: Money(preRoundingTotalMinor, idr),
+      taxMinor: zeroIdr,
+      preRoundingTotalMinor: Money(preRoundingTotalMinor, idr),
+      cashRoundingMinor: zeroIdr,
+      totalMinor: Money(preRoundingTotalMinor, idr),
+      mdrMinor: zeroIdr,
       hasCashTender: false,
     ),
   );
@@ -74,11 +78,12 @@ CheckoutCartSnapshot _buildCart(int preRoundingTotalMinor) {
 Future<void> _seedShift(WalDao repo) async {
   await repo.insertTerminalConfigIfAbsent(
     const TerminalConfig(
+      moneySettings: idrStoreMoney,
       terminalId: 'POS-TEST-01',
       storeName: 'Test Store',
       branchCode: 'TEST-01',
       registerLabel: 'Register 01',
-      defaultFloatMinor: Money(1500000),
+      defaultFloatMinor: Money(1500000, idr),
       inventoryTrackingEnabled: true,
     ),
   );
@@ -99,7 +104,7 @@ Future<void> _seedShift(WalDao repo) async {
       batchStatus: BatchStatus.open,
       ownerOperatorId: 'op-cashier-01',
       activeOperatorId: 'op-cashier-01',
-      openingFloatMinor: Money(1500000),
+      openingFloatMinor: Money(1500000, idr),
       status: ShiftStatus.open,
       openedAtServerMs: 1735000000000,
       openedAtMonotonicMs: 0,
@@ -120,6 +125,7 @@ void main() {
       addTearDown(connectivity.dispose);
       var seq = 0;
       final bloc = CheckoutStagingBloc(
+        settings: idrStoreMoney,
         connectivityPort: connectivity,
         walRepository: repo,
         clock: FakeDualClock(),
@@ -162,6 +168,7 @@ void main() {
       final connectivity = _FakeConnectivityPort(ConnectivityState.online);
       addTearDown(connectivity.dispose);
       final bloc = CheckoutStagingBloc(
+        settings: idrStoreMoney,
         connectivityPort: connectivity,
         walRepository: repo,
         clock: FakeDualClock(),
@@ -199,6 +206,7 @@ void main() {
       final connectivity = _FakeConnectivityPort(ConnectivityState.online);
       addTearDown(connectivity.dispose);
       final bloc = CheckoutStagingBloc(
+        settings: idrStoreMoney,
         connectivityPort: connectivity,
         walRepository: repo,
         clock: FakeDualClock(),
@@ -238,6 +246,7 @@ void main() {
       final connectivity = _FakeConnectivityPort(ConnectivityState.offline);
       addTearDown(connectivity.dispose);
       final bloc = CheckoutStagingBloc(
+        settings: idrStoreMoney,
         connectivityPort: connectivity,
         walRepository: repo,
         clock: clock,
@@ -281,19 +290,20 @@ void main() {
         final legId = 'q-leg-$i';
         await repo.commitOrderAndLegs(
           order: Order(
+            tax: idrTax,
             id: orderId,
             receiptNumber: 'Q-$i',
             shiftId: 'shift-1',
             operatorId: 'op-cashier-01',
-            subtotalMinor: const Money(10000),
+            subtotalMinor: const Money(10000, idr),
             discountMode: DiscountMode.none,
-            discountMinor: Money.zero,
-            netTaxableMinor: const Money(10000),
-            taxMinor: Money.zero,
-            cashRoundingMinor: Money.zero,
-            mdrMinor: Money.zero,
-            totalMinor: const Money(10000),
-            refundableRemainingMinor: const Money(10000),
+            discountMinor: zeroIdr,
+            netTaxableMinor: const Money(10000, idr),
+            taxMinor: zeroIdr,
+            cashRoundingMinor: zeroIdr,
+            mdrMinor: zeroIdr,
+            totalMinor: const Money(10000, idr),
+            refundableRemainingMinor: const Money(10000, idr),
             status: OrderStatus.locked,
             version: 1,
             createdAtServerMs: 1735000000000,
@@ -307,7 +317,7 @@ void main() {
               legIndex: 0,
               idempotencyKey: 'q-idem-$i',
               tenderType: TenderType.edcCard,
-              amountMinor: const Money(10000),
+              amountMinor: const Money(10000, idr),
               fsmState: PaymentLegState.initiated,
               fsmRank: PaymentLegState.initiated.rank,
               serverEventSeq: 0,
@@ -349,6 +359,7 @@ void main() {
       final clock = FakeDualClock(initialMonotonicMs: 5000);
       var uuidSeq = 0;
       final bloc = CheckoutStagingBloc(
+        settings: idrStoreMoney,
         connectivityPort: connectivity,
         walRepository: repo,
         clock: clock,
@@ -391,7 +402,7 @@ void main() {
 
       final persistedOrder = await repo.getOrderById(orderId);
       expect(persistedOrder?.status, OrderStatus.locked);
-      expect(persistedOrder?.totalMinor, const Money(50000));
+      expect(persistedOrder?.totalMinor, const Money(50000, idr));
 
       final persistedLegs = await repo.getLegsForOrder(orderId);
       expect(persistedLegs.length, 2);

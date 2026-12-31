@@ -8,6 +8,8 @@ import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 const bool _compareGoldens = bool.fromEnvironment('POS_GOLDEN_COMPARE');
 
 void main() {
@@ -24,6 +26,7 @@ void main() {
       final boundaryKey = GlobalKey();
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: RepaintBoundary(

@@ -12,6 +12,7 @@ import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -19,6 +20,7 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
 import 'package:pos/tenants/lumina/adapters/gateway/lumina_booking_bff_adapter.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
@@ -26,6 +28,8 @@ import 'package:pos/tenants/lumina/features/register/presentation/widgets/lumina
 import 'package:pos/tenants/lumina/lumina_module.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 final class _FakeLuminaBookingPort implements LuminaBookingPort {
   _FakeLuminaBookingPort(this.bookings);
@@ -81,7 +85,7 @@ LuminaBooking _booking({int priceMinor = 65000000, String statusLabel = 'Confirm
       stylistName: 'Nadia',
       serviceName: 'Balayage Color',
       timeSlot: '10:30 AM',
-      price: Money(priceMinor),
+      price: Money(priceMinor, idr),
       statusLabel: statusLabel,
     );
 
@@ -100,6 +104,7 @@ void main() {
     final cart = _FakeCartGateway();
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.fromPalette(
           LuminaProfile.profile.palette,
           copy: LuminaProfile.profile.copy.english,
@@ -165,6 +170,7 @@ void main() {
       final sl = GetIt.asNewInstance();
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
+      await seedStore(db);
       await registerStagingDependencies(
         tenant: LuminaModule.instance,
         locator: sl,
@@ -182,10 +188,13 @@ void main() {
           ),
           environmentLabel: 'STAGING',
           chaosEnabled: false,
+          sessionContext: sl<SessionContext>(),
+          masterDataSync: sl<MasterDataSyncPort>(),
           palette: LuminaProfile.profile.palette,
           copy: LuminaProfile.profile.copy,
         ),
       );
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.byType(RegisterScreen), findsOneWidget);
@@ -198,6 +207,7 @@ void main() {
       final sl = GetIt.asNewInstance();
       final db = PosDatabase(NativeDatabase.memory());
       addTearDown(db.close);
+      await seedStore(db);
       await registerStagingDependencies(
         tenant: isLumina ? LuminaModule.instance : DefaultModule.instance,
         locator: sl,

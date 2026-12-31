@@ -127,6 +127,16 @@ final class CommonStringsId extends CommonStrings {
   String get tripleZero => 'Tiga nol';
 
   @override
+  String get doubleZero => 'Dua nol';
+
+  @override
+  String get storeNotReadyTitle => 'Pengaturan Toko Belum Dimuat';
+
+  @override
+  String get storeNotReadyMessage =>
+      'Mata uang dan pajak belum tersedia, jadi penjualan dihentikan sementara. Periksa koneksi internet, lalu coba lagi.';
+
+  @override
   String get plus => 'Tambah';
 
   @override
@@ -215,7 +225,7 @@ final class CommonStringsId extends CommonStrings {
   String get ledgerAccount => 'Akun (DR -> CR)';
 
   @override
-  String get ledgerAmount => 'Jumlah (IDR)';
+  String get ledgerAmount => 'Jumlah';
 
   @override
   String get ledgerHash => 'Hash';

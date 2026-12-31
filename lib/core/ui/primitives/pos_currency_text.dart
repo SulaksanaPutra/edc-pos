@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/domain/financial/idr_formatter.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
 
 class PosCurrencyText extends StatelessWidget {
   const PosCurrencyText({
@@ -42,7 +42,7 @@ class PosCurrencyText extends StatelessWidget {
     );
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
     if (!animate || animationsDisabled) {
-      final formatted = IdrFormatter.format(amountMinor, showPlusSign: showPlusSign);
+      final formatted = context.formatMoney(amountMinor, showPlusSign: showPlusSign);
       return Text(
         formatted,
         style: effectiveStyle,
@@ -59,7 +59,7 @@ class PosCurrencyText extends StatelessWidget {
       duration: Motion.surfaceEnter,
       curve: Motion.surfaceEnterCurve,
       builder: (context, animatedValue, _) {
-        final formatted = IdrFormatter.format(animatedValue.round(), showPlusSign: showPlusSign);
+        final formatted = context.formatMoney(animatedValue.round(), showPlusSign: showPlusSign);
         return Text(
           formatted,
           style: effectiveStyle,

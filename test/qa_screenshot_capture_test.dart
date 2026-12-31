@@ -131,6 +131,8 @@ import 'package:pos/tenants/lumina/features/register/presentation/widgets/lumina
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
 
+import 'unit/support/store_money_fixtures.dart';
+
 final class _FakeBookingPort implements BookingPort {
   @override
   Future<BookingCheckInSession> createCheckInSession({required String terminalId}) async =>
@@ -151,9 +153,9 @@ final class _FakeBookingPort implements BookingPort {
     Booking(
       bookingCode: 'BK-7F4K-9M2P',
       guestName: 'Raka Pratama',
-      totalAmountMinor: Money(3000000),
-      paidAmountMinor: Money(1500000),
-      remainingBalanceMinor: Money(1500000),
+      totalAmountMinor: Money(3000000, idr),
+      paidAmountMinor: Money(1500000, idr),
+      remainingBalanceMinor: Money(1500000, idr),
       status: BookingStatus.depositPaid,
       scheduledTimeLabel: '21:00 WITA',
     ),
@@ -396,7 +398,7 @@ Widget _wrapScreen({
                 viewInsets: EdgeInsets.only(bottom: keyboardHeight),
                 disableAnimations: true,
               ),
-              child: inner!,
+              child: idrMoneyBuilder(context, inner),
             ),
             if (keyboardHeight > 0)
               Positioned(
@@ -533,11 +535,12 @@ void _setViewport(WidgetTester tester, Size size) {
 }
 
 const _seedConfig = TerminalConfig(
+  moneySettings: idrStoreMoney,
   terminalId: 'AGT-9942',
   storeName: 'Dummy Store',
   branchCode: '104',
   registerLabel: 'Reg 01',
-  defaultFloatMinor: Money(1500000),
+  defaultFloatMinor: Money(1500000, idr),
 );
 
 final _seedCashier = Operator(
@@ -563,7 +566,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Kopi Susu Gula Aren',
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
-    unitPriceMinor: Money(28000),
+    unitPriceMinor: Money(28000, idr),
   ),
   CatalogItem(
     id: 'c2',
@@ -571,7 +574,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Oat Milk Latte',
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
-    unitPriceMinor: Money(42000),
+    unitPriceMinor: Money(42000, idr),
   ),
   CatalogItem(
     id: 'c3',
@@ -579,7 +582,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Matcha Espresso Fusion',
     categoryId: 'cat-bev',
     categoryName: 'Beverages',
-    unitPriceMinor: Money(46000),
+    unitPriceMinor: Money(46000, idr),
   ),
   CatalogItem(
     id: 'c4',
@@ -587,7 +590,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Butter Croissant',
     categoryId: 'cat-pst',
     categoryName: 'Pastries',
-    unitPriceMinor: Money(32000),
+    unitPriceMinor: Money(32000, idr),
   ),
   CatalogItem(
     id: 'c5',
@@ -595,7 +598,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'Sourdough Toast',
     categoryId: 'cat-pst',
     categoryName: 'Pastries',
-    unitPriceMinor: Money(38000),
+    unitPriceMinor: Money(38000, idr),
   ),
   CatalogItem(
     id: 'c6',
@@ -603,7 +606,7 @@ const _seedCatalog = <CatalogItem>[
     name: 'House Blend 250g',
     categoryId: 'cat-mrc',
     categoryName: 'Beans & Merch',
-    unitPriceMinor: Money(115000),
+    unitPriceMinor: Money(115000, idr),
   ),
 ];
 
@@ -614,7 +617,7 @@ const _seedShift = ShiftSession(
   batchStatus: BatchStatus.open,
   ownerOperatorId: 'op-cashier-01',
   activeOperatorId: 'op-cashier-01',
-  openingFloatMinor: Money(1500000),
+  openingFloatMinor: Money(1500000, idr),
   status: ShiftStatus.open,
   openedAtServerMs: 1735000000000,
   openedAtMonotonicMs: 1000,
@@ -641,19 +644,20 @@ void main() {
     registerFallbackValue(_seedShift);
     registerFallbackValue(
       const Order(
+        tax: idrTax,
         id: 'fallback',
         receiptNumber: '#FB',
         shiftId: 'shift-001',
         operatorId: 'op-cashier-01',
-        subtotalMinor: Money.zero,
+        subtotalMinor: zeroIdr,
         discountMode: DiscountMode.none,
-        discountMinor: Money.zero,
-        netTaxableMinor: Money.zero,
-        taxMinor: Money.zero,
-        cashRoundingMinor: Money.zero,
-        mdrMinor: Money.zero,
-        totalMinor: Money.zero,
-        refundableRemainingMinor: Money.zero,
+        discountMinor: zeroIdr,
+        netTaxableMinor: zeroIdr,
+        taxMinor: zeroIdr,
+        cashRoundingMinor: zeroIdr,
+        mdrMinor: zeroIdr,
+        totalMinor: zeroIdr,
+        refundableRemainingMinor: zeroIdr,
         status: OrderStatus.draft,
         version: 1,
         createdAtServerMs: 0,
@@ -896,7 +900,7 @@ void main() {
       legIndex: 1,
       idempotencyKey: 'idem-0042',
       tenderType: TenderType.qris,
-      amountMinor: Money(145000),
+      amountMinor: Money(145000, idr),
       fsmState: PaymentLegState.unknownTimeout,
       fsmRank: 4,
       serverEventSeq: 1,
@@ -1157,6 +1161,7 @@ void main() {
     when(() => walLock.saveShiftSession(any())).thenAnswer((_) async {});
     final clockLock = FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000);
     final lockoutCubit = PinLockoutBloc(
+      currency: idr,
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
@@ -1287,6 +1292,7 @@ void main() {
     unawaited(elevCubit.close());
 
     final velLockoutCubit = PinLockoutBloc(
+      currency: idr,
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
@@ -1333,6 +1339,7 @@ void main() {
     unawaited(velLockoutCubit.close());
 
     final consoleLockoutCubit = PinLockoutBloc(
+      currency: idr,
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
@@ -1385,6 +1392,7 @@ void main() {
     unawaited(consoleLockoutCubit.close());
 
     final lockedOutCubit = PinLockoutBloc(
+      currency: idr,
       dualClock: clockLock,
       walRepository: walLock,
       terminalId: 'AGT-9942',
@@ -1507,6 +1515,7 @@ void main() {
         final heldRepo = _FakeHeldOrderRepo();
         final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
         final cartBloc = CartBloc(
+          settings: idrStoreMoney,
           heldOrderDao: heldRepo,
           clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
           shiftId: 'shift-001',
@@ -1694,19 +1703,20 @@ void main() {
       _setViewport(tester, _defaultSize);
 
       const heldOrder = Order(
+        tax: idrTax,
         id: 'held-1',
         receiptNumber: '20261201042',
         shiftId: 'shift-001',
         operatorId: 'op-cashier-01',
-        subtotalMinor: Money(70000),
+        subtotalMinor: Money(70000, idr),
         discountMode: DiscountMode.none,
-        discountMinor: Money.zero,
-        netTaxableMinor: Money(70000),
-        taxMinor: Money(7700),
-        cashRoundingMinor: Money.zero,
-        mdrMinor: Money.zero,
-        totalMinor: Money(77700),
-        refundableRemainingMinor: Money(77700),
+        discountMinor: zeroIdr,
+        netTaxableMinor: Money(70000, idr),
+        taxMinor: Money(7700, idr),
+        cashRoundingMinor: zeroIdr,
+        mdrMinor: zeroIdr,
+        totalMinor: Money(77700, idr),
+        refundableRemainingMinor: Money(77700, idr),
         status: OrderStatus.draft,
         version: 1,
         createdAtServerMs: 1735000000000,
@@ -1723,15 +1733,16 @@ void main() {
                 catalogItemId: 'c2',
                 sku: 'BEV-002',
                 name: 'Oat Milk Latte',
-                unitPriceMinor: Money(42000),
+                unitPriceMinor: Money(42000, idr),
                 quantity: 1,
-                lineTotalMinor: Money(42000),
+                lineTotalMinor: Money(42000, idr),
               ),
             ],
           ),
         ],
       );
       final cartHeld = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: heldRepoPop,
         clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
         shiftId: 'shift-001',
@@ -1780,6 +1791,7 @@ void main() {
 
       final heldRepoEmpty = _FakeHeldOrderRepo();
       final cartHeldEmpty = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: heldRepoEmpty,
         clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
         shiftId: 'shift-001',
@@ -1807,6 +1819,7 @@ void main() {
 
       final cartHoldModal =
           CartBloc(
+              settings: idrStoreMoney,
               heldOrderDao: heldRepoEmpty,
               clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
               shiftId: 'shift-001',
@@ -1879,6 +1892,7 @@ void main() {
       final catSku = CatalogBloc(walRepository: walSku)..add(const CatalogLoadRequested());
       final heldSku = _FakeHeldOrderRepo();
       final cartSku = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: heldSku,
         clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
         shiftId: 'shift-001',
@@ -1999,7 +2013,7 @@ void main() {
           stylistName: 'Nadia',
           serviceName: 'Balayage Color',
           timeSlot: '10:30 AM',
-          price: Money(65000000),
+          price: Money(65000000, idr),
           statusLabel: 'Arrived',
         ),
         LuminaBooking(
@@ -2008,7 +2022,7 @@ void main() {
           stylistName: 'Rina',
           serviceName: 'Japanese Head Spa',
           timeSlot: '11:00 AM',
-          price: Money(35000000),
+          price: Money(35000000, idr),
           statusLabel: 'Checked In',
         ),
       ];
@@ -2025,6 +2039,7 @@ void main() {
         final luminaBloc = LuminaBookingLookupBloc(bookingPort: _FakeLuminaBookingPort(bookings))
           ..add(const LuminaBookingLookupLoaded());
         final luminaCart = CartBloc(
+          settings: idrStoreMoney,
           heldOrderDao: _FakeHeldOrderRepo(),
           clock: FakeDualClock(),
           shiftId: 'shift-qa',
@@ -2547,7 +2562,7 @@ void main() {
     ).thenAnswer(
       (_) async => const OfflineCapSnapshot(
         queuedCount: 0,
-        cumulativeExposureMinor: Money.zero,
+        cumulativeExposureMinor: zeroIdr,
         cardAttemptsLastHour: 0,
       ),
     );
@@ -2555,17 +2570,19 @@ void main() {
       id: 'l1',
       sku: 'BEV-001',
       name: 'Kopi Susu Gula Aren',
-      unitPriceMinor: Money(100000),
+      unitPriceMinor: Money(100000, idr),
       quantity: 2,
       catalogItemId: 'c1',
     );
     final pricing = OrderPricingCalculator.calculate(
-      subtotalMinor: const Money(200000),
+      settings: idrStoreMoney,
+      subtotalMinor: const Money(200000, idr),
       discountMode: DiscountMode.none,
       hasCashTender: false,
     );
     final splitBloc =
         CheckoutStagingBloc(
+          settings: idrStoreMoney,
           connectivityPort: conn,
           walRepository: walSplit,
           clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
@@ -3315,6 +3332,7 @@ void main() {
     final catalogBloc = CatalogBloc(walRepository: wal)..add(const CatalogLoadRequested());
     final cartBloc =
         CartBloc(
+            settings: idrStoreMoney,
             heldOrderDao: heldRepo,
             clock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
             shiftId: 'shift-001',
@@ -3409,6 +3427,7 @@ void main() {
     );
 
     final scLockoutCubit = PinLockoutBloc(
+      currency: idr,
       dualClock: FakeDualClock(initialMonotonicMs: 1000, initialServerSyncedMs: 1735000005000),
       walRepository: wal,
       terminalId: 'AGT-9942',

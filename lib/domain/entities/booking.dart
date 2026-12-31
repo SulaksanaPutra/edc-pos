@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 @immutable
@@ -18,7 +19,7 @@ final class Booking extends Equatable {
     this.notes,
   });
 
-  factory Booking.fromJson(Map<String, Object?> json) {
+  factory Booking.fromJson(Map<String, Object?> json, Currency currency) {
     final bookingCode = _req<String>(json, 'bookingCode').trim().toUpperCase();
     final guestName = _req<String>(json, 'guestName').trim();
     if (bookingCode.isEmpty) {
@@ -40,15 +41,15 @@ final class Booking extends Equatable {
       throw const FormatException('Missing or invalid status');
     }
     final items = (_opt<List<Object?>>(json, 'items') ?? const <Object?>[])
-        .map(_parseItem)
+        .map((entry) => _parseItem(entry, currency))
         .toList(growable: false);
 
     return Booking(
       bookingCode: bookingCode,
       guestName: guestName,
-      totalAmountMinor: Money(totalAmountMinor),
-      paidAmountMinor: Money(paidAmountMinor),
-      remainingBalanceMinor: Money(remainingBalanceMinor),
+      totalAmountMinor: Money(totalAmountMinor, currency),
+      paidAmountMinor: Money(paidAmountMinor, currency),
+      remainingBalanceMinor: Money(remainingBalanceMinor, currency),
       status: BookingStatus.fromWireValue(statusRaw),
       items: items,
       scheduledTimeLabel: _optNonEmptyString(json, 'scheduledTimeLabel'),
@@ -122,10 +123,11 @@ T _req<T>(Map<String, Object?> json, String key) {
   throw FormatException('Missing or invalid $key (expected $T)');
 }
 
-BookingLineItem _parseItem(Object? entry) {
+BookingLineItem _parseItem(Object? entry, Currency currency) {
   if (entry is Map<Object?, Object?>) {
     return BookingLineItem.fromJson(
       entry.map((key, value) => MapEntry<String, Object?>(key.toString(), value)),
+      currency,
     );
   }
   throw const FormatException('Invalid booking item');

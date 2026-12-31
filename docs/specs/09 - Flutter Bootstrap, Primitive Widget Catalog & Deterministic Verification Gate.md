@@ -68,7 +68,7 @@ Every dependency maps directly to Specs 00-08. No overlapping state managers (no
 | Navigation | go_router | Declarative, guarded routing with single-flight lock redirect during READING_CHIP / AUTHORIZING |
 | Dependency Injection | get_it | Composition root wiring Ports (PaymentGatewayAdapter, EdcDriver, ReceiptPrinterDriver) to Staging vs Production Adapters |
 | Networking & IDs | dio, uuid | mTLS/HTTPS gateway client with Idempotency-Key UUIDv7 generation |
-| Hardware & QR | mobile_scanner, qr_flutter, intl | 1D/2D SKU & Supervisor Override QR scanning, high-contrast QRIS/Receipt QR rendering, IDR formatting |
+| Hardware & QR | mobile_scanner, qr_flutter, intl | 1D/2D SKU & Supervisor Override QR scanning, high-contrast QRIS/Receipt QR rendering |
 | Iconography | lucide_icons_flutter (or cupertino_icons) | Clean thin-stroke Apple-style outline iconography matching Stitch screens |
 | Dev & Verification | build_runner, drift_dev, freezed, json_serializable, very_good_analysis, import_lint, mocktail, bloc_test, alchemist, glados | Codegen, strict linting, layer boundary enforcement, BLoC testing, headless 1:1 Golden tests, property-based financial invariant testing |
 
@@ -233,7 +233,7 @@ All visual values MUST live exclusively in lib/core/theme/tokens.dart (exposed v
 
 1.  **Single Store/Terminal/Cashier Source of Truth**: Every screen reads SessionContext (storeName: "Kala Roastery", registerLabel: "Reg 01", terminalId: "AGT-9942", active cashier from 01A) — never hardcode mismatched store or cashier strings across screens.
 
-2.  **IDR-Only Currency Everywhere**: Every monetary value across Screens 01-06 (including 06B Double-Entry Ledger) is formatted strictly in IDR (Rp XX.XXX) from integer minor units. Zero USD (\$) strings allowed.
+2.  **Store Currency Everywhere**: Every monetary value across Screens 01-06 (including 06B Double-Entry Ledger) is formatted from integer minor units in the currency the backend sends for the store. No currency is hardcoded (FIN-12).
 
 3.  **Dynamic Cross-Screen Counters**: Exception count pill on 02A & 02I binds live to ExceptionQueueBloc.openCount (matching 05A). Cart item count pill (4 items) and Held count (Held (2)) bind live to CartBloc.
 
@@ -259,7 +259,7 @@ Every single visual element across all 26 Stitch screens (plus added Cash Tender
 | 8 | IconBadge(icon_badge.dart) | icon, size (36 \| 44 \| 48 \| 64), tone (blueSoft \| greenSoft \| redSoft \| solidBlue), circular | Rounded 12px or circular icon container for store badge, catalog tiles, tender cards, confirmation check, lockout | 01A, 01D, 02A, 02B, 02H, 02I, 03A, 03D, 04A |
 | 9 | SegmentedControl\<T\>(segmented_control.dart) | segments, selected, onChanged, trackColor (#F2F2F7 \| \#E5E5EA) | Sliding pure-white active pill with subtle shadow (0 1px 3px rgba(0,0,0,0.12)), 40px height | 02A/02E, 04A, 04C, 05A-05D, 06A/06B |
 | 10 | PosFilterChip(filter_chip.dart) | label, icon, selected, activeStyle (blueSoft \| charcoal), onTap | 999px pill; blueSoft (#E8F2FD + \#0071E3 border) on Register 02A, charcoal (#1D1D1F) on History 05B | 02A, 05B |
-| 11 | CurrencyText(currency_text.dart) | amountMinor (int ONLY), style, showSign, color | Formats integer IDR (Rp 163.836 / -Rp 16.400) with mandatory tabularFigures(); rejects double at compile time | All (01-06) |
+| 11 | CurrencyText(currency_text.dart) | amountMinor (int ONLY), style, showSign, color | Formats integer minor units in the store currency (Rp 163.836 / $4.00) with mandatory tabularFigures(); rejects double at compile time | All (01-06) |
 | 12 | QtyStepper(qty_stepper.dart) | quantity, onIncrement, onDecrement | Pill container \#F2F2F7 with 1px \#E5E5EA, circular - / + buttons (40-44dp hit zone), bold tabular count | 02A-02I |
 | 13 | SearchField(search_field.dart) | controller, placeholder, onChanged, onScanTap | 44dp height, \#FFFFFF fill, 1px \#E5E5EA, radius 12, leading search icon, optional trailing \#0071E3 barcode button | 02A, 05B |
 | 14 | NumericKeypad(numeric_keypad.dart) | mode (pinCircular \| currencyGrid), randomizeDigits, onDigit, onClear, onBackspace, onTripleZero | 3x4 tactile grid; 64x64 circular keys (01A) or 56dp rounded-12 keys with 000 (02E) | 01A, 02E |
@@ -282,7 +282,7 @@ Every single visual element across all 26 Stitch screens (plus added Cash Tender
 | 26 | CartPanel(features/pos_register/.../cart_panel.dart) | Header (Current Order, CountBadge, Held (n), Order ID, Clear), line items, discount toggle, financial summary, action footer | Right 38% pane on tablet; 64dp sticky bottom dock + 90% bottom sheet on 390px | 02A-02I |
 | 27 | SagaStepper(features/payment_execution/.../saga_stepper.dart) | Multi-leg split-tender status pills (Paid, Authorizing, Releasing Hold..., Declined) | Horizontal row on tablet; stacked 2-row capsules on 390px; previous legs non-interactive | 03A, 03B (when split), 03D |
 | 28 | PaymentHeroCard(features/payment_execution/.../payment_hero_card.dart) | Centered 540-560dp card (24px radius) switching between EDC pulse (03A), Dynamic QRIS (03B), Saga Compensation checklist (03D), and Cash Tender calculator (03E) | Hard-locks Cancel button during READING_CHIP and AUTHORIZING FSM states | 03A, 03B, 03D, 03E |
-| 29 | DoubleEntryLedgerTable(core/ui/primitives/ledger_table.dart) | Balanced DR/CR monospace audit table with IDR CurrencyText, status pill, and hash | Wrapped in SingleChildScrollView(scrollDirection: Axis.horizontal) so Cryptographic Hash never clips; light-mode surface on 06B | 02C (disclosure), 05C, 06B |
+| 29 | DoubleEntryLedgerTable(core/ui/primitives/ledger_table.dart) | Balanced DR/CR monospace audit table with CurrencyText, status pill, and hash | Wrapped in SingleChildScrollView(scrollDirection: Axis.horizontal) so Cryptographic Hash never clips; light-mode surface on 06B | 02C (disclosure), 05C, 06B |
 | 30 | FsmLogStream(features/chaos_console/.../fsm_log_stream.dart) | Light-mode monospaced live tail log viewer (#F9FAFB canvas, semantic amber/blue/green rows, LIVE TAIL (100ms) badge) | Enforces PanMasker.sanitize() on every line before render so PAN/PIN/Track-2 never appear | 06A |
 
 Part 4: Opinionated Architecture, Folder Structure, File Naming & Layering Rules
@@ -333,7 +333,7 @@ POS adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, combin
 
 │ │ ├── constants/
 
-│ │ │ └── pos_invariants.dart \# PPN 11%, offline caps (10 txns / Rp 2.000.000), 750ms tap debounce
+│ │ │ └── pos_invariants.dart \# offline queue size, 750ms tap debounce
 
 │ │ ├── errors/
 
@@ -341,7 +341,7 @@ POS adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, combin
 
 │ │ ├── utils/
 
-│ │ │ ├── idr_formatter.dart \# Pure int64 minor-unit IDR formatter + Banker's Rounding helper
+│ │ │ ├── money_formatter.dart \# Pure int64 minor-unit formatter + Banker's Rounding helper
 
 │ │ │ └── pan_masker.dart \# Mandatory PAN / PIN / Track-2 sanitizer for all logs & telemetry
 
@@ -367,7 +367,7 @@ POS adopts **Feature-First + Hexagonal (Ports & Adapters) + BLoC/Cubit**, combin
 
 │ │ ├── enums/ \# OrderStatus, TenderType, PaymentLegState, ExceptionEventType
 
-│ │ ├── value_objects/ \# MoneyIdr (int64 wrapper), IdempotencyKey (UUIDv7), MaskedPan
+│ │ ├── value_objects/ \# Money (int64 wrapper with Currency), IdempotencyKey (UUIDv7), MaskedPan
 
 │ │ ├── fsm/ \# PaymentLegFsm (strict monotonic forward-only transition table)
 
@@ -455,7 +455,7 @@ Every file in lib/ and test/ MUST obey these suffixes (enforced by ARCH-07):
 |----|----|----|
 | lib/domain/\*\* | Dart core, equatable, freezed_annotation, lib/domain/\*\*, lib/ports/\*\*, lib/core/errors/\*\*, lib/core/constants/\*\* | package:flutter/\*\*, lib/adapters/\*\*, lib/features/\*\*, drift, dio |
 | lib/ports/\*\* | lib/domain/\*\*, lib/core/errors/\*\* | package:flutter/\*\*, lib/adapters/\*\*, lib/features/\*\* |
-| lib/core/ui/primitives/\*\* | package:flutter/\*\*, lib/core/theme/\*\*, lib/core/utils/idr_formatter.dart | lib/features/\*\*, lib/adapters/\*\*, lib/ports/\*\*, flutter_bloc, get_it |
+| lib/core/ui/primitives/\*\* | package:flutter/\*\*, lib/core/theme/\*\*, lib/domain/financial/money_formatter.dart | lib/features/\*\*, lib/adapters/\*\*, lib/ports/\*\*, flutter_bloc, get_it |
 | lib/adapters/\*\* | lib/ports/\*\*, lib/domain/\*\*, lib/core/\*\*, infra SDKs (drift, dio, sqlcipher) | lib/features/\*\*, lib/core/ui/\*\* |
 | lib/features/\<x\>/\*\* | lib/core/ui/\*\*, lib/core/theme/\*\*, lib/domain/\*\*, lib/ports/\*\*, own feature files | Other lib/features/\<y\>/\*\* internals, lib/adapters/\*\*, drift tables directly |
 | lib/main_production.dart | lib/app.dart, production adapters | lib/features/chaos_console/\*\*, Simulated\*Adapter, Mock\*Adapter |
@@ -524,8 +524,8 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart
 
 | Rule ID | Tier | Verifier | Deterministic Enforcement Rule & Anti-Gaming Note |
 |----|----|----|----|
-| FIN-01 | 1 | verify_no_float_money.dart | Zero double or num types for monetary fields (amount, price, total, tax, subtotal, discount, float, refunded, balance). Strict int (int64 minor units) or MoneyIdr value object ONLY. |
-| FIN-02 | 1 | glados PBT (test/unit/tax_rounding_pbt_test.dart) | Across 1,000+ random integer carts, PPN 11% applies deterministic Banker's Rounding (round-half-to-even) and subtotal - discount + tax == total with zero fractional drift. |
+| FIN-01 | 1 | verify_no_float_money.dart | Zero double or num types for monetary fields (amount, price, total, tax, subtotal, discount, float, refunded, balance). Strict int (int64 minor units) or Money value object ONLY. |
+| FIN-02 | 1 | glados PBT (test/unit/tax_rounding_pbt_test.dart) | Across 1,000+ random integer carts, the store tax applies deterministic Banker's Rounding (round-half-to-even) and subtotal - discount + tax == total with zero fractional drift. |
 | FIN-03 | 1 | glados PBT (test/unit/ledger_conservation_pbt_test.dart) | Every generated double-entry journal batch satisfies SUM(debit_minor) == SUM(credit_minor) (delta == 0) across sales, split-tenders, voids, partial refunds, and MDR fees. |
 | FIN-04 | 1 | test/unit/payment_fsm_test.dart | Monotonic FSM enforces strictly forward-only transitions (INITIATED(0) -\> IN_FLIGHT(1) -\> UNKNOWN_TIMEOUT(2) -\> PAID(3) -\> SETTLED(4)); late out-of-order PENDING payloads after PAID are rejected deterministically. |
 | FIN-05 | 1 | test/unit/idempotency_test.dart | Every payment intent generates a UUIDv7 idempotency_key; duplicate taps within 750ms or retry storms join the single in-flight future without issuing a second gateway/EDC debit. |
@@ -540,7 +540,7 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart
 | DB-02 | 1 | verify_wal_before_io.dart | Static + unit verification that CheckoutSagaCoordinator persists PaymentLeg(INITIATED) to SQLite WAL *before* invoking EdcDriverPort.requestPayment() or PaymentGatewayPort.createQris(). |
 | DB-03 | 1 | test/unit/drift_migration_test.dart | Drift schema migration test validates schemaVersion upgrades cleanly with zero data loss and enforces UNIQUE(idempotency_key) constraint. |
 | DB-04 | 1 | verify_no_raw_sql_outside_dao.dart | Zero customSelect / customStatement calls outside lib/adapters/database/daos/\*\*. |
-| DB-05 | 1 | test/unit/offline_cap_test.dart | Store-and-forward offline queue hard-blocks new offline authorizations when queuedCount \>= 10 OR exposureMinor \> 2000000 (Rp 2.000.000) OR item TTL exceeds 4 hours. |
+| DB-05 | 1 | test/unit/offline_cap_test.dart | Store-and-forward offline queue hard-blocks new offline authorizations when queuedCount \>= 10 OR exposureMinor \> the store's offline cap OR item TTL exceeds 4 hours. |
 
 ## E. Security, Chaos Isolation & Anti-Slop Gates (verifications/checklists/security.yaml)
 
@@ -636,7 +636,7 @@ anti_gaming_note: "Scans lib/features/\*\* including Screen 06B Double-Entry Led
 
 13. **Milestone 1 (Core Primitives)**: Build all 20 primitives in lib/core/ui/primitives/ + 3 overlays in lib/core/ui/overlays/ with Alchemist golden tests. Run --aspect=design-tokens -\> MUST pass.
 
-14. **Milestone 2 (Pure Domain, WAL & Ports)**: Implement MoneyIdr, DualClock, PaymentLegFsm, Drift/SQLCipher schema, and Hexagonal Ports + Mock HAL Adapters. Run --aspect=financial and --aspect=db-hal -\> MUST pass.
+14. **Milestone 2 (Pure Domain, WAL & Ports)**: Implement Money, DualClock, PaymentLegFsm, Drift/SQLCipher schema, and Hexagonal Ports + Mock HAL Adapters. Run --aspect=financial and --aspect=db-hal -\> MUST pass.
 
 15. **Milestone 3 (Anchor Screen 02 -\> Screens 01, 03, 04, 05, 06)**: Build 02A–02I first, verify 1:1 goldens at 1180x820 and 390x844 against Stitch screen.png, then build 01, 03, 04, 05, and light-mode 06 (staging-only).
 

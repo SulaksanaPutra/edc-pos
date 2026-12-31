@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 final class CatalogItem extends Equatable {
@@ -13,14 +14,14 @@ final class CatalogItem extends Equatable {
     this.isActive = true,
   });
 
-  factory CatalogItem.fromJson(Map<String, Object?> json) {
+  factory CatalogItem.fromJson(Map<String, Object?> json, Currency currency) {
     return CatalogItem(
       id: _req<String>(json, 'id'),
       sku: _req<String>(json, 'sku'),
       name: _req<String>(json, 'name'),
       categoryId: _req<String>(json, 'categoryId'),
       categoryName: _req<String>(json, 'categoryName'),
-      unitPriceMinor: Money(_req<int>(json, 'unitPriceMinor')),
+      unitPriceMinor: Money(_req<int>(json, 'unitPriceMinor'), currency),
       thumbnailUrl: json['thumbnailUrl'] as String?,
       isActive: (json['isActive'] as bool?) ?? true,
     );

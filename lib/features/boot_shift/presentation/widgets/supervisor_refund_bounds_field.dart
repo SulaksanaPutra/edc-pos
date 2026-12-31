@@ -58,7 +58,7 @@ class _RefundBoundsField extends StatelessWidget {
       key: const ValueKey<String>('supervisor-refund-input'),
       controller: controller,
       labelText: context.strings.bootShift.refundField(
-        IdrFormatter.format(bounds.maxRefundableMinor),
+        context.formatMoney(bounds.maxRefundableMinor),
       ),
       errorText: errorText,
     );

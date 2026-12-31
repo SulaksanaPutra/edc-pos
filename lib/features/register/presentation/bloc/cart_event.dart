@@ -3,6 +3,7 @@ import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 
 sealed class CartEvent extends Equatable {
@@ -152,4 +153,13 @@ final class CartHeldOrdersCountUpdated extends CartEvent {
 
   @override
   List<Object?> get props => <Object?>[count, heldOrders, heldOrderItems];
+}
+
+final class CartMoneySettingsChanged extends CartEvent {
+  const CartMoneySettingsChanged(this.settings);
+
+  final StoreMoneySettings settings;
+
+  @override
+  List<Object?> get props => <Object?>[settings];
 }

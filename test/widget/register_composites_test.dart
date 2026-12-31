@@ -21,6 +21,8 @@ import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeCouponPort implements CouponPort {
   @override
   Future<Result<AppliedCoupon>> validateCoupon({
@@ -30,6 +32,7 @@ final class _FakeCouponPort implements CouponPort {
     if (code.trim().toUpperCase() == 'MEMBER10') {
       return const Ok<AppliedCoupon>(
         AppliedCoupon(
+          minSubtotalMinor: zeroIdr,
           code: 'MEMBER10',
           label: 'Member 10% off',
           discountType: CouponDiscountType.percentage,
@@ -129,7 +132,7 @@ const CatalogItem _espresso = CatalogItem(
   name: 'Single Origin Espresso',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: Money(35000),
+  unitPriceMinor: Money(35000, idr),
 );
 
 const CatalogItem _croissant = CatalogItem(
@@ -138,7 +141,7 @@ const CatalogItem _croissant = CatalogItem(
   name: 'Butter Croissant',
   categoryId: 'cat-pst',
   categoryName: 'Pastries',
-  unitPriceMinor: Money(45000),
+  unitPriceMinor: Money(45000, idr),
 );
 
 void main() {
@@ -147,6 +150,7 @@ void main() {
       CatalogItem? tapped;
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: SizedBox(
@@ -177,6 +181,7 @@ void main() {
     setUp(() {
       repo = _InMemoryHeldOrderRepo();
       cartBloc = CartBloc(
+        settings: idrStoreMoney,
         heldOrderDao: repo,
         clock: _FakeDualClock(),
         couponPort: _FakeCouponPort(),
@@ -215,6 +220,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: BlocProvider<CartBloc>.value(
             value: cartBloc,

@@ -5,6 +5,8 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/features/payment_execution/application/timeout_backoff_scheduler.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/unknown_timeout_recovery_modal.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _SteppableClock implements DualClock {
   int _mono = 10000;
 
@@ -65,6 +67,7 @@ void main() {
         var forced = false;
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: Center(
@@ -119,6 +122,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Center(

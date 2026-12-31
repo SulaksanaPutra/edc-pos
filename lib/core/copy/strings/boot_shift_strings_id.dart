@@ -31,7 +31,7 @@ final class BootShiftStringsId extends BootShiftStrings {
   String get editFloatAmount => 'Ubah jumlah modal awal';
 
   @override
-  String get defaultFloat => 'Default Rp 1,5 jt';
+  String defaultFloat(String amount) => 'Default $amount';
 
   @override
   String get priorDrop => 'Setoran Terakhir';
@@ -40,7 +40,7 @@ final class BootShiftStringsId extends BootShiftStrings {
   String get floatInvalid => 'Masukkan jumlah Rupiah yang benar, tanpa minus.';
 
   @override
-  String get floatField => 'Modal awal (IDR)';
+  String get floatField => 'Modal awal';
 
   @override
   String get applyFloat => 'Pakai Modal Ini';

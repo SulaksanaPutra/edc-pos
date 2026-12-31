@@ -27,6 +27,8 @@ import 'package:pos/features/boot_shift/presentation/widgets/boot_recovery_modal
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _TestClock implements DualClock {
   int _mono = 500;
   @override
@@ -48,7 +50,7 @@ final class _TestWal implements WalRepositoryPort {
       legIndex: 0,
       idempotencyKey: 'idem-1',
       tenderType: TenderType.edcCard,
-      amountMinor: Money(250000),
+      amountMinor: Money(250000, idr),
       fsmState: PaymentLegState.inFlight,
       fsmRank: 10,
       serverEventSeq: 1,
@@ -101,7 +103,7 @@ final class _TestWal implements WalRepositoryPort {
     required int nowMonotonicMs,
   }) async => const OfflineCapSnapshot(
     queuedCount: 0,
-    cumulativeExposureMinor: Money.zero,
+    cumulativeExposureMinor: zeroIdr,
     cardAttemptsLastHour: 0,
   );
   @override
@@ -186,6 +188,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: BlocProvider<BootRecoveryBloc>.value(
               value: bloc,

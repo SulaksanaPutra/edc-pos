@@ -40,7 +40,7 @@ final class TenderRailAvailability extends Equatable {
 
 final class CheckoutStagingState extends Equatable {
   const CheckoutStagingState({
-    this.cartSnapshot = const CheckoutCartSnapshot(),
+    required this.cartSnapshot,
     this.shiftId = '',
     this.operatorId = '',
     this.receiptNumber = '',

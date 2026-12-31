@@ -13,6 +13,7 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/account_code.dart';
@@ -72,6 +73,14 @@ class AppRouteCoordinator extends ChangeNotifier {
 
   TerminalConfig? get terminalConfig => sessionContext.terminalConfig;
   set terminalConfig(TerminalConfig? value) => sessionContext.setTerminalConfig(value);
+
+  StoreMoneySettings get moneySettings {
+    final config = terminalConfig;
+    if (config == null) {
+      throw StateError('Store settings must be loaded before handling money.');
+    }
+    return config.moneySettings;
+  }
 
   AccessMode get accessMode => _accessMode;
   set accessMode(AccessMode value) {
@@ -178,21 +187,23 @@ class AppRouteCoordinator extends ChangeNotifier {
 
     final nowMs = clock.monotonicMs;
     final pricing = pendingCartState?.pricing;
+    final currency = moneySettings.currency;
 
     final order = Order(
       id: orderId,
       receiptNumber: '#$orderId',
       shiftId: shiftId,
       operatorId: operatorId,
-      subtotalMinor: pricing?.subtotalMinor ?? Money(amountMinor),
+      subtotalMinor: pricing?.subtotalMinor ?? Money(amountMinor, currency),
       discountMode: pricing?.discountMode ?? DiscountMode.none,
-      discountMinor: pricing?.discountMinor ?? Money.zero,
-      netTaxableMinor: pricing?.netTaxableMinor ?? Money(amountMinor),
-      taxMinor: pricing?.taxMinor ?? Money.zero,
-      cashRoundingMinor: pricing?.cashRoundingMinor ?? Money.zero,
-      mdrMinor: pricing?.mdrMinor ?? Money.zero,
-      totalMinor: Money(amountMinor),
-      refundableRemainingMinor: Money(amountMinor),
+      discountMinor: pricing?.discountMinor ?? Money.zero(currency),
+      netTaxableMinor: pricing?.netTaxableMinor ?? Money(amountMinor, currency),
+      tax: pricing?.tax ?? moneySettings.tax,
+      taxMinor: pricing?.taxMinor ?? Money.zero(currency),
+      cashRoundingMinor: pricing?.cashRoundingMinor ?? Money.zero(currency),
+      mdrMinor: pricing?.mdrMinor ?? Money.zero(currency),
+      totalMinor: Money(amountMinor, currency),
+      refundableRemainingMinor: Money(amountMinor, currency),
       status: OrderStatus.paid,
       version: 1,
       createdAtServerMs: wallMs,
@@ -205,7 +216,7 @@ class AppRouteCoordinator extends ChangeNotifier {
       legIndex: 1,
       idempotencyKey: idempotencyKey ?? 'idem-$orderId-$nowMs',
       tenderType: tenderType,
-      amountMinor: Money(amountMinor),
+      amountMinor: Money(amountMinor, currency),
       fsmState: PaymentLegState.paid,
       fsmRank: PaymentLegState.paid.rank,
       serverEventSeq: 1,
@@ -226,9 +237,9 @@ class AppRouteCoordinator extends ChangeNotifier {
           catalogItemId: cartItems[index].catalogItemId,
           sku: cartItems[index].sku,
           name: cartItems[index].name,
-          unitPriceMinor: Money(cartItems[index].unitPriceMinor),
+          unitPriceMinor: Money(cartItems[index].unitPriceMinor, currency),
           quantity: cartItems[index].quantity,
-          lineTotalMinor: Money(cartItems[index].lineTotalMinor),
+          lineTotalMinor: Money(cartItems[index].lineTotalMinor, currency),
           customNote: cartItems[index].customNote,
         ),
     ];
@@ -247,8 +258,8 @@ class AppRouteCoordinator extends ChangeNotifier {
         accountCode: tenderType == TenderType.cash
             ? AccountCode.cash
             : AccountCode.merchantClearing,
-        debitMinor: Money(amountMinor),
-        creditMinor: Money.zero,
+        debitMinor: Money(amountMinor, currency),
+        creditMinor: Money.zero(currency),
         entryType: LedgerEntryType.capture,
         entryHash: 'hash-$orderId-1',
         createdAtServerMs: wallMs,
@@ -259,8 +270,8 @@ class AppRouteCoordinator extends ChangeNotifier {
         orderId: orderId,
         paymentLegId: leg.id,
         accountCode: AccountCode.grossSales,
-        debitMinor: Money.zero,
-        creditMinor: Money(amountMinor),
+        debitMinor: Money.zero(currency),
+        creditMinor: Money(amountMinor, currency),
         entryType: LedgerEntryType.capture,
         entryHash: 'hash-$orderId-2',
         createdAtServerMs: wallMs,
@@ -284,6 +295,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   }
 
   void recordCompletedSaga({required Order order, required List<PaymentLeg> legs}) {
+    final currency = order.totalMinor.currency;
     final displayOrderId = peekNextOrderId();
     orderCounter += 1;
     lastOrderId = displayOrderId;
@@ -312,9 +324,9 @@ class AppRouteCoordinator extends ChangeNotifier {
           catalogItemId: cartItems[index].catalogItemId,
           sku: cartItems[index].sku,
           name: cartItems[index].name,
-          unitPriceMinor: Money(cartItems[index].unitPriceMinor),
+          unitPriceMinor: Money(cartItems[index].unitPriceMinor, currency),
           quantity: cartItems[index].quantity,
-          lineTotalMinor: Money(cartItems[index].lineTotalMinor),
+          lineTotalMinor: Money(cartItems[index].lineTotalMinor, currency),
           customNote: cartItems[index].customNote,
         ),
     ]);

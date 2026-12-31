@@ -6,7 +6,9 @@ path_triggers:
   - "lib/adapters/**"
   - "lib/features/**"
   - "lib/tenants/**"
-  - "lib/core/utils/idr_formatter.dart"
+  - "lib/core/ui/**"
+  - "tools/mockoon/**"
+  - "tools/simulator/**"
   - "lib/core/time/**"
   - "lib/core/constants/**"
   - "test/unit/**"
@@ -25,7 +27,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: "cmd:flutter test test/unit/tax_rounding_pbt_test.dart"
-    question: "Does PPN 11% apply deterministic Banker's Rounding with subtotal - discount + tax == total across 1,000+ random carts?"
+    question: "Does the store tax apply deterministic Banker's Rounding with subtotal - discount + tax == total across 1,000+ random carts?"
     evidence_required: "Exit code 0 from glados PBT test/unit/tax_rounding_pbt_test.dart"
     anti_gaming_note: "Property-based test prevents off-by-1-rupiah drift on half-even boundaries."
 
@@ -91,7 +93,7 @@ criteria:
     verifier: verifications/tier1/financial/verify_money_value_object.dart
     question: "Do all domain and port layers use the multi-currency Money value object instead of raw int *Minor or legacy MoneyIdr?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_money_value_object.dart"
-    anti_gaming_note: "Bans raw int/int? declarations for *Minor identifiers and legacy MoneyIdr references in lib/domain/** and lib/ports/** (excluding money.dart and idr_formatter.dart)."
+    anti_gaming_note: "Bans raw int/int? declarations for *Minor identifiers and legacy MoneyIdr references in lib/domain/** and lib/ports/** (excluding money.dart and money_formatter.dart)."
 
   - id: FIN-11
     constraint: must_have
@@ -100,3 +102,11 @@ criteria:
     question: "Do domain and adapter parsers reject negative amounts and malformed list entries instead of masking them?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_strict_payload_parsing.dart"
     anti_gaming_note: "Bans ternary, clamp, and max(0, ...) coercion of *Minor values and whereType<Map> filtering in shared and tenant domain/adapters."
+
+  - id: FIN-12
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/financial/verify_store_money_source.dart
+    question: "Do currency, tax, cash rounding, cash suggestions, and offline limits come only from the backend store settings?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_store_money_source.dart"
+    anti_gaming_note: "Bans currency codes, symbols, tax names, and money setting values in lib/**, fallbacks for missing settings, and currency text in tools/simulator/**. Requires StoreSettingsGate in PosApp and complete moneySettings in every mock terminal config."

@@ -133,7 +133,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart
     question: "Are all presentation widgets and BLoCs free of hardcoded dynamic data (prices, category UI maps, domain entities, and mock fixtures)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart"
-    anti_gaming_note: "Bans hardcoded formatted IDR price literals, CatalogCategory UI switch maps/values iteration, domain entity constructors in widgets, and dummy/mock/fixture/sample data in lib/features/**/presentation/** outside chaos_console/."
+    anti_gaming_note: "Bans hardcoded formatted price literals, CatalogCategory UI switch maps/values iteration, domain entity constructors in widgets, and dummy/mock/fixture/sample data in lib/features/**/presentation/** outside chaos_console/."
 
   - id: UI-16
     constraint: must_have

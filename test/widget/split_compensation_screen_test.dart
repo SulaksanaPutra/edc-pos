@@ -5,6 +5,8 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/features/payment_execution/application/split_compensation_journal.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_compensation_screen.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 void main() {
   test('SplitCompensationJournal posts balanced offsetting lines or logs stuckCompensation', () {
     final reversed = SplitCompensationJournal.forReleaseHold(
@@ -40,6 +42,7 @@ void main() {
         var returned = false;
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: SplitCompensationScreen(
@@ -83,6 +86,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: SplitCompensationScreen(
@@ -128,6 +132,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: const Scaffold(
           body: SplitCompensationScreen(

@@ -19,6 +19,8 @@ import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.d
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 final class _FakeClock implements DualClock {
   @override
   int get monotonicMs => 1000;
@@ -102,6 +104,7 @@ final class _FakeQrCouponPort implements CouponPort {
     if (code.trim().toUpperCase() == 'MEMBER10') {
       return const Ok<AppliedCoupon>(
         AppliedCoupon(
+          minSubtotalMinor: zeroIdr,
           code: 'MEMBER10',
           label: 'Member 10% off',
           discountType: CouponDiscountType.percentage,
@@ -131,7 +134,7 @@ const CatalogItem _latte = CatalogItem(
   name: 'Oat Latte',
   categoryId: 'cat-bev',
   categoryName: 'Beverages',
-  unitPriceMinor: Money(40000),
+  unitPriceMinor: Money(40000, idr),
 );
 
 void main() {
@@ -146,6 +149,7 @@ void main() {
     final repo = _FakeHeldRepo();
     final couponPort = _FakeQrCouponPort();
     final cartBloc = CartBloc(
+      settings: idrStoreMoney,
       heldOrderDao: repo,
       clock: _FakeClock(),
       shiftId: 'shift-1',
@@ -160,6 +164,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Builder(
@@ -206,6 +211,7 @@ void main() {
     final repo = _FakeHeldRepo();
     final couponPort = _FakeQrCouponPort();
     final cartBloc = CartBloc(
+      settings: idrStoreMoney,
       heldOrderDao: repo,
       clock: _FakeClock(),
       shiftId: 'shift-1',
@@ -220,6 +226,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: Builder(

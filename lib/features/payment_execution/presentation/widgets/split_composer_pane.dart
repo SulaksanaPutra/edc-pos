@@ -32,8 +32,8 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
   int? _lastSyncedRemainingMinor;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _syncComposerFromState(widget.state);
   }
 
@@ -69,7 +69,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
     if (parsed == null || parsed < 0) {
       return rawDigits;
     }
-    return IdrFormatter.format(parsed).replaceFirst('Rp ', '');
+    return MoneyFormatter.formatNumber(parsed, context.storeMoney.currency);
   }
 
   void _syncAmountController() {

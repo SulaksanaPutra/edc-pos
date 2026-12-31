@@ -17,6 +17,8 @@ import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
+import 'support/store_money_fixtures.dart';
+
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
 
 class _MockAttestationPort extends Mock implements AttestationPort {}
@@ -28,11 +30,12 @@ void main() {
     terminalId: 'AGT-9942',
   );
   const config = TerminalConfig(
+    moneySettings: idrStoreMoney,
     terminalId: 'AGT-9942',
     storeName: 'Dummy Store',
     branchCode: '104',
     registerLabel: 'Reg 01',
-    defaultFloatMinor: Money(1500000),
+    defaultFloatMinor: Money(1500000, idr),
   );
   final cashier = Operator(
     id: 'op-cashier-01',
@@ -58,7 +61,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: Money(1500000),
+        openingFloatMinor: Money(1500000, idr),
         status: ShiftStatus.open,
         openedAtServerMs: 0,
         openedAtMonotonicMs: 0,
@@ -117,8 +120,29 @@ void main() {
     await pumpEventQueue();
 
     expect(opened?.status, ShiftStatus.open);
-    expect(bloc.state.committedShift?.openingFloatMinor, const Money(1500000));
+    expect(bloc.state.committedShift?.openingFloatMinor, const Money(1500000, idr));
     verify(() => wal.saveShiftSession(any())).called(1);
+  });
+
+  test('does not open a shift before store settings are loaded', () async {
+    final wal = _MockWalRepository();
+    final attestation = _MockAttestationPort();
+    stubHealthyBoot(wal, attestation);
+    when(wal.getTerminalConfig).thenAnswer((_) async => null);
+    final bloc = buildBloc(wal: wal, attestation: attestation);
+    addTearDown(bloc.close);
+
+    bloc.add(const OpenShiftInitialized());
+    await pumpEventQueue();
+    for (final d in '123456'.split('')) {
+      bloc.add(OpenShiftPinDigitPressed(d));
+    }
+    bloc.add(const OpenShiftSubmitted());
+    await pumpEventQueue();
+
+    expect(bloc.state.isSubmitting, isFalse);
+    expect(bloc.state.errorMessage, const Notice(NoticeCode.storeSettingsMissing));
+    verifyNever(() => wal.saveShiftSession(any()));
   });
 
   test('rejects invalid PIN, increments failure counter, and clears entry', () async {
@@ -155,7 +179,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'op-cashier-01',
         activeOperatorId: 'op-cashier-01',
-        openingFloatMinor: Money(1500000),
+        openingFloatMinor: Money(1500000, idr),
         status: ShiftStatus.open,
         openedAtServerMs: 1,
         openedAtMonotonicMs: 1,
@@ -184,7 +208,7 @@ void main() {
         batchStatus: BatchStatus.open,
         ownerOperatorId: 'guest',
         activeOperatorId: 'guest',
-        openingFloatMinor: Money.zero,
+        openingFloatMinor: zeroIdr,
         status: ShiftStatus.open,
         openedAtServerMs: 1,
         openedAtMonotonicMs: 1,
@@ -251,16 +275,16 @@ void main() {
         id: 'eod-prev',
         shiftId: 'shift-prev',
         batchNumber: 1,
-        cardWalTotalMinor: Money.zero,
-        cardEdcTotalMinor: Money.zero,
-        cardAcquirerTotalMinor: Money.zero,
-        cardVarianceMinor: Money.zero,
-        qrisWalletWalTotalMinor: Money.zero,
-        qrisWalletAcquirerTotalMinor: Money.zero,
-        qrisWalletVarianceMinor: Money.zero,
-        expectedCashMinor: Money(1200000),
-        countedCashMinor: Money(1250000),
-        cashVarianceMinor: Money(50000),
+        cardWalTotalMinor: zeroIdr,
+        cardEdcTotalMinor: zeroIdr,
+        cardAcquirerTotalMinor: zeroIdr,
+        cardVarianceMinor: zeroIdr,
+        qrisWalletWalTotalMinor: zeroIdr,
+        qrisWalletAcquirerTotalMinor: zeroIdr,
+        qrisWalletVarianceMinor: zeroIdr,
+        expectedCashMinor: Money(1200000, idr),
+        countedCashMinor: Money(1250000, idr),
+        cashVarianceMinor: Money(50000, idr),
         auditPackHash: 'hash-prev',
         closedAtServerMs: 1735000000000,
       ),

@@ -1,4 +1,4 @@
-# ADR-0003: IDR Integer Financial Math, Unified Double-Entry Ledger & EOD 3-Way Reconciliation
+# ADR-0003: Integer Financial Math, Unified Double-Entry Ledger & EOD 3-Way Reconciliation
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
@@ -13,12 +13,13 @@ Across `docs/specs/00`, `02`, `04`, `05`, `06`, `07` and Stitch prototypes `02C`
 
 ## Decision
 
-1. **IDR-Only `int64` Pricing & Rounding Pipeline:**
-   - All monetary values across domain, database, and UI use `int` (`int64` minor units, `Rp 1 = 1`) or `MoneyIdr`. Zero `double`/`num` types in `lib/domain/**` and zero USD strings anywhere.
+1. **Store-Currency `int64` Pricing & Rounding Pipeline:**
+   - All monetary values across domain, database, and UI use `int` (`int64` minor units) or `Money`, which carries its `Currency`. Zero `double`/`num` types in `lib/domain/**`.
+   - Currency, tax, cash rounding, cash suggestions, and offline limits come from `moneySettings` in `/v1/terminal/config` and are cached in SQLite. They are never hardcoded (`FIN-12`).
    - Discounts are **order-level** (`None` or `Member 10%` at `1000 bps`).
-   - Tax is **`PPN 11%` (`1100 bps`)** computed on `netTaxable = subtotal - discount` using integer **Banker's Rounding** (round-half-to-even). No service charge is applied.
-   - **MDR / Interchange Fee** is tracked internally as a merchant expense (`5010-MDR_EXPENSE`) with `Rp 0` customer surcharge.
-   - **Cash Rounding (`Rp 50`)** applies **only** when the checkout includes a Cash tender leg, rounding the cash payable to the nearest `Rp 50` (half-to-even) and posting the exact delta (`-Rp 25`..`+Rp 25`) to `5020-ROUNDING_ADJ`. Non-cash tenders always have `cashRoundingMinor = 0`.
+   - Tax uses the store's **`TaxRule`** (label and basis points) computed on `netTaxable = subtotal - discount` using integer **Banker's Rounding** (round-half-to-even). No service charge is applied.
+   - **MDR / Interchange Fee** is tracked internally as a merchant expense (`5010-MDR_EXPENSE`) with no customer surcharge.
+   - **Cash Rounding (`cashRoundingStep`)** applies **only** when the checkout includes a Cash tender leg, rounding the cash payable to the nearest step (half-to-even) and posting the exact delta to `5020-ROUNDING_ADJ`. Non-cash tenders always have `cashRoundingMinor = 0`.
    - Multi-leg splits and pro-rata tax allocations use the **Hare-Niemeyer Largest Remainder Method** so `SUM(parts) == totalMinor`.
 
 2. **Unified Numeric+Semantic Chart of Accounts:**
@@ -31,11 +32,11 @@ Across `docs/specs/00`, `02`, `04`, `05`, `06`, `07` and Stitch prototypes `02C`
      - `4010-GROSS_SALES`
      - `5010-MDR_EXPENSE`
      - `5020-ROUNDING_ADJ`
-   - Every captured payment leg writes explicit balanced double-entry lines for gross capture, PPN 11% tax accrual, internal MDR expense (when `> 0`), and cash rounding adjustment (when `!= 0`), satisfying `SUM(debitMinor) == SUM(creditMinor)` per journal batch and across the entire ledger.
+   - Every captured payment leg writes explicit balanced double-entry lines for gross capture, tax accrual, internal MDR expense (when `> 0`), and cash rounding adjustment (when `!= 0`), satisfying `SUM(debitMinor) == SUM(creditMinor)` per journal batch and across the entire ledger.
 
 3. **Offline Store-and-Forward Risk Bounds:**
    - Only **Cash** and **offline-queued EDC Card** are permitted while offline; **QRIS**, **E-Wallet**, and **Loyalty Points** are hard-blocked offline.
-   - Offline queue insertion hard-enforces: max `10` queued transactions, `Rp 2.000.000` cumulative exposure cap, `Rp 500.000` per-ticket cap, `4-hour` monotonic TTL (`14,400,000 ms`), and max `2` offline attempts/hour per masked card hash.
+   - Offline queue insertion hard-enforces: max `10` queued transactions, the store's cumulative exposure cap and per-ticket cap, `4-hour` monotonic TTL (`14,400,000 ms`), and max `2` offline attempts/hour per masked card hash.
    - Replays execute strictly FIFO using the original `idempotencyKey`; host declines quarantine into `declinedOnReplay` and generate an open `ExceptionEvent`.
 
 4. **Per-Rail 3-Way EOD Reconciliation & Closure Gate (`05D`):**

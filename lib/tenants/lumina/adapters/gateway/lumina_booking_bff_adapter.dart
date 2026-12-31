@@ -1,13 +1,18 @@
 import 'package:dio/dio.dart';
 import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/result.dart';
+import 'package:pos/ports/store_settings_port.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
 
 final class LuminaBookingBffAdapter implements LuminaBookingPort {
-  const LuminaBookingBffAdapter({required Dio dio}) : _dio = dio;
+  const LuminaBookingBffAdapter({required Dio dio, required StoreSettingsPort storeSettings})
+    : _dio = dio,
+      _storeSettings = storeSettings;
 
   final Dio _dio;
+  final StoreSettingsPort _storeSettings;
 
   @override
   Future<Result<List<LuminaBooking>>> listTodayBookings() async {
@@ -17,7 +22,10 @@ final class LuminaBookingBffAdapter implements LuminaBookingPort {
       if (rawList is! List<Object?>) {
         throw const FormatException('Expected a list of bookings');
       }
-      return Ok<List<LuminaBooking>>(rawList.map(_parseBooking).toList(growable: false));
+      final currency = (await _storeSettings.requireMoneySettings()).currency;
+      return Ok<List<LuminaBooking>>(
+        rawList.map((entry) => _parseBooking(entry, currency)).toList(growable: false),
+      );
     } on DioException {
       return Err<List<LuminaBooking>>(
         ResultError(
@@ -35,12 +43,13 @@ final class LuminaBookingBffAdapter implements LuminaBookingPort {
     }
   }
 
-  LuminaBooking _parseBooking(Object? entry) {
+  LuminaBooking _parseBooking(Object? entry, Currency currency) {
     if (entry is! Map<Object?, Object?>) {
       throw const FormatException('Invalid Lumina booking entry');
     }
     return LuminaBooking.fromJson(
       entry.map((key, value) => MapEntry<String, Object?>(key.toString(), value)),
+      currency,
     );
   }
 

@@ -4,16 +4,19 @@ import 'package:pos/core/copy/strings/receipt_strings_en.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 void main() {
   test('ReceiptPrintFormatter injects DUPLICATE header when WAL printCount >= 1', () {
     final original = ReceiptPrintFormatter.formatReceiptLines(
       strings: const ReceiptStringsEn(),
       orderId: '20261201001',
-      amountMinor: 111000,
+      amountMinor: const Money(111000, idr),
       railLabel: 'EDC Card',
       printCountBeforeIncrement: 0,
     );
@@ -22,7 +25,7 @@ void main() {
     final reprint = ReceiptPrintFormatter.formatReceiptLines(
       strings: const ReceiptStringsEn(),
       orderId: '20261201001',
-      amountMinor: 111000,
+      amountMinor: const Money(111000, idr),
       railLabel: 'EDC Card',
       printCountBeforeIncrement: 1,
     );
@@ -43,6 +46,7 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            builder: idrMoneyBuilder,
             theme: PosTheme.light,
             home: Scaffold(
               body: ReceiptConfirmedScreen(
@@ -127,6 +131,7 @@ void main() {
   testWidgets('ReceiptConfirmedScreen formats printCount 0 and >1 without jargon', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: ReceiptConfirmedScreen(
@@ -145,6 +150,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: ReceiptConfirmedScreen(
@@ -167,6 +173,7 @@ void main() {
   testWidgets('ReceiptConfirmedScreen self-checkout uses concise copy', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: ReceiptConfirmedScreen(

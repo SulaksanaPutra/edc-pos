@@ -10,6 +10,8 @@ import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 
+import '../unit/support/store_money_fixtures.dart';
+
 const List<Operator> _testOperators = <Operator>[
   Operator(
     id: 'op-cashier-01',
@@ -50,6 +52,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        builder: idrMoneyBuilder,
         theme: PosTheme.light,
         home: Scaffold(
           body: BarcodeAndQrScannerModal(
@@ -204,6 +207,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: Scaffold(
             body: Builder(
@@ -241,6 +245,7 @@ void main() {
     testWidgets('ScannerErrorFallback hides raw plugin exceptions', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: const Scaffold(
             body: ScannerErrorFallback(
@@ -263,6 +268,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          builder: idrMoneyBuilder,
           theme: PosTheme.light,
           home: const Scaffold(
             body: ScannerErrorFallback(

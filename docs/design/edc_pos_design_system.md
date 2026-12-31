@@ -1,17 +1,17 @@
 ---
 name: "Apple HIG Modern POS"
-description: "Light-mode iPadOS retail POS design system with soft neutral surfaces, hairline card grouping, tabular IDR currency numerals, and 52px+ touch targets."
+description: "Light-mode iPadOS retail POS design system with soft neutral surfaces, hairline card grouping, tabular currency numerals, and 52px+ touch targets."
 ---
 
 ## Overview
 
 Apple HIG Modern POS is a calm, high-clarity point-of-sale interface built for iPadOS landscape retail counters with integrated EDC card and QRIS payment terminals. It pairs a soft neutral `#F5F5F7` canvas with pure white `#FFFFFF` grouped cards separated by `1px` `#E5E5EA` hairline borders, generous whitespace, and `16px–20px` rounded corners.
 
-The interface is **icon-first with minimal copy**, large `52px+` touch targets for rapid cashier tapping, and bold tabular numerals for every Indonesian Rupiah (`Rp`) currency figure. System health (EDC terminal, receipt printer, and offline/exception states) is surfaced through compact, glanceable status pills—never raw backend logs, MAC addresses, WAL mechanics, or diagnostic tables on default screens.
+The interface is **icon-first with minimal copy**, large `52px+` touch targets for rapid cashier tapping, and bold tabular numerals for every currency figure. System health (EDC terminal, receipt printer, and offline/exception states) is surfaced through compact, glanceable status pills—never raw backend logs, MAC addresses, WAL mechanics, or diagnostic tables on default screens.
 
 **Do's and Don'ts**
 - Do keep default screens in light mode (`#F5F5F7` canvas, `#FFFFFF` cards, `#E5E5EA` hairline borders) with zero drop-shadow clutter.
-- Do format all IDR amounts with `tabular-nums` and Indonesian dot thousands separators (e.g., `Rp 150.000`).
+- Do format all amounts with `tabular-nums` in the store currency (e.g., `Rp 150.000`, `$10.00`).
 - Do enforce `52px+` minimum touch targets on catalog tiles, keypad keys, quantity steppers, and primary checkout actions.
 - Don't display raw backend logs, MAC addresses, WAL mechanics, or diagnostic tables on default screens; tuck diagnostics behind compact status pills.
 - Don't use decorative gradients, glassmorphism blurs, or dense multi-paragraph copy.
@@ -193,7 +193,7 @@ motion:
 
 - **Tone:** Direct, calm, and scannable—built for fast counter service.
 - **Capitalisation:** Sentence case for status pills and helper labels; Title Case for short product names and primary CTA labels (`Hold Order`, `Split Payment`, `Charge Rp 188.700`).
-- **Numbers & Currency:** Indonesian Rupiah formatted as `Rp 150.000` with dot thousands separators, `tabular-nums`, and automatic `PPN 11%` tax line-item calculation.
+- **Numbers & Currency:** Store currency from the backend (e.g., `Rp 150.000`, `$10.00`), `tabular-nums`, and an automatic tax line in the store's rate.
 - **Diagnostics:** Never show raw logs, MAC addresses, or WAL internals on the register; summarize device health as compact pills (`EDC Ready`, `Printer Ready`, `1 Exception`).
 
 ## Components

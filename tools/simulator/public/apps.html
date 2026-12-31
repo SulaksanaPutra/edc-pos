@@ -87,8 +87,8 @@
         return;
       }
       if (msg.type === 'sim-snapshot') {
-        subTabs.booking.frame.contentWindow?.postMessage({ type: 'sim-bookings', bookings: msg.bookings || [] }, '*');
-        subTabs.coupon.frame.contentWindow?.postMessage({ type: 'sim-coupons', coupons: msg.coupons || [] }, '*');
+        subTabs.booking.frame.contentWindow?.postMessage({ type: 'sim-bookings', store: msg.store, bookings: msg.bookings || [] }, '*');
+        subTabs.coupon.frame.contentWindow?.postMessage({ type: 'sim-coupons', store: msg.store, coupons: msg.coupons || [] }, '*');
       } else if (msg.type === 'sim-bookings') {
         subTabs.booking.frame.contentWindow?.postMessage(msg, '*');
       } else if (msg.type === 'sim-coupons') {

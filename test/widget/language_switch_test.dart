@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/core/di/staging_di_registrar.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
@@ -14,6 +13,7 @@ import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/ui/app.dart';
 import 'package:pos/core/utils/language_session.dart';
+import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/app_language.dart';
@@ -22,7 +22,10 @@ import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/widgets/cart_panel.dart';
 import 'package:pos/ports/language_preference_port.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 class _FakePreferences implements LanguagePreferencePort {
   _FakePreferences({this.saved = AppLanguage.english, this.canSave = true});
@@ -50,6 +53,7 @@ Future<GetIt> _dependencies(_FakePreferences preferences) async {
   final sl = GetIt.asNewInstance();
   final db = PosDatabase(NativeDatabase.memory());
   addTearDown(db.close);
+  await seedStore(db);
   await registerStagingDependencies(
     tenant: DefaultModule.instance,
     locator: sl,
@@ -69,6 +73,8 @@ Future<void> _pumpApp(WidgetTester tester, GetIt sl, GoRouter router, {Size? siz
       router: router,
       environmentLabel: 'STAGING',
       chaosEnabled: false,
+      sessionContext: sl<SessionContext>(),
+      masterDataSync: sl<MasterDataSyncPort>(),
       languageSession: sl<LanguageSession>(),
     ),
   );
@@ -160,6 +166,7 @@ void main() {
       final session = sl<LanguageSession>();
       final coordinator = AppRouteCoordinator(
         initialAccessMode: AccessMode.selfCheckout,
+        sessionContext: sl<SessionContext>(),
         languageSession: session,
       )..lastPaidAmountMinor = 25000;
       if (hasSession) {
