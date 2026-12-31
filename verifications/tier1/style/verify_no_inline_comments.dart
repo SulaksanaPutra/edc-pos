@@ -6,13 +6,19 @@ void main(List<String> args) {
 
   for (final file in listAllRepoDartFiles(root)) {
     final rel = toRelativePath(root, file.path);
-    final lines = file.readAsStringSync().split('\n');
+    final source = file.readAsStringSync();
+    final lines = source.split('\n');
+    final commentFreeLines = stripDartCommentsPreservingLines(source).split('\n');
     for (var i = 0; i < lines.length; i++) {
       final trimmed = lines[i].trimLeft();
       if (trimmed.startsWith('// ignore:') || trimmed.startsWith('// ignore_for_file:')) {
         continue;
       }
-      if (trimmed.startsWith('//') || trimmed.startsWith('/*')) {
+      final hasTrailingComment = lines[i].trimRight() != commentFreeLines[i].trimRight();
+      if (hasTrailingComment && RegExp(r'// ignore: \w+[^/]*$').hasMatch(lines[i])) {
+        continue;
+      }
+      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || hasTrailingComment) {
         violations.add(
           GateViolation(
             ruleId: 'STY-13',

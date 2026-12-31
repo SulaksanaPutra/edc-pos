@@ -22,7 +22,7 @@ final class SupervisorStringsEn extends SupervisorStrings {
   String get cardTerminalTotal => 'Card Terminal Total';
 
   @override
-  String get bankTotal => 'Bank Settlement Total';
+  String get bankTotal => 'Bank Total';
 
   @override
   String get totalsMatch => 'Totals Match';
@@ -31,7 +31,7 @@ final class SupervisorStringsEn extends SupervisorStrings {
   String get totalsMismatch => 'Totals Do Not Match';
 
   @override
-  String get totalsMatchMessage => 'Register, card terminal, and bank settlement totals match.';
+  String get totalsMatchMessage => 'Register, card terminal, and bank totals match.';
 
   @override
   String missingReferences(String references) =>

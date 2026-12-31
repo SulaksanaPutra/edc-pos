@@ -153,7 +153,6 @@ compose these shared primitives. Per `ARCH-03`, files in
 | `PosResponsiveScaffold`           | `lib/core/ui/layout/pos_responsive_scaffold.dart`                     | Breakpoint-aware shell (`LayoutBuilder` at `900dp` threshold) enforcing `#F5F5F7` canvas, `SafeArea`, outer page margins, and split-pane vs. single-column + bottom-dock composition.                                                               | Base scaffold for all full-canvas routes (`01A`, `02A`, `03A..03E`, `04A..04B`, `05A..05D`, `06A..06B`).                                                                      |
 | `ProductTile` / `CartPanel`       | `lib/features/register/presentation/widgets/`                         | `ProductTile` (`minHeight: 132dp`, icon badge + category code + title + `PosCurrencyText`); `CartPanel` (header + Held trigger + line items + `None`/`Member 10%` toggle + totals + `Hold Order` / `Split Payment` / `Charge`).                     | Reused identically between `1180x820` right pane and `390x844` cart bottom sheet.                                                                                             |
 | `SagaStepper` / `PaymentHeroCard` | `lib/features/payment_execution/presentation/widgets/`                | `SagaStepper` renders multi-leg progress capsules (`Paid`, `Held`, `Authorizing`, `Releasing Hold...`, `Declined`); `PaymentHeroCard` (`540–560dp`, `24dp` radius) hosts EDC (`03A`), QRIS (`03B`), Saga Rollback (`03D`), and Cash Tender (`03E`). | Enforces single-flight cancel/back lock (`UI-03`) in one shared wrapper.                                                                                                      |
-| `FsmLogStream`                    | `lib/features/chaos_console/presentation/widgets/fsm_log_stream.dart` | Light-mode `#EFEFF4` monospaced live tail log viewer (`LIVE TAIL (100ms)` badge, semantic `[WAL]` / `[HAL]` / `[FSM]` tags) exclusively in `lib/features/chaos_console/`.                                                                           | **Mandatory (`SEC-02`):** Passes every log line through `PanMasker.sanitize()` before rendering.                                                                              |
 
 ---
 
@@ -968,9 +967,6 @@ that have no standalone Stitch mockup.
       `Split-Tender Leg 2 Decline`, `EOD Batch Mismatch`, `Clock Skew (+2h)`,
       `Rooted / SIM Swap Signal`, `Mid-Flight KYC Freeze`,
       `Forced App Update Mid-Payment`.
-  - `FsmLogStream` streams live `[WAL]`, `[HAL]`, and `[FSM]` transitions
-    formatted in `Source Code Pro` (`monoSm`) on a `#EFEFF4` light-mode inset
-    pane, sanitizing every string through `PanMasker.sanitize()` (`SEC-02`).
   - `Clear All Faults` disarms all 15 toggles immediately; `Reset Sandbox DB`
     prompts confirmation, clears fault latches, resets SQLCipher sandbox tables
     back to clean Kala Roastery seed state, and resets simulated HAL state

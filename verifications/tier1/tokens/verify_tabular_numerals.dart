@@ -1,10 +1,13 @@
-import 'dart:io';
 import '../lib/gate_utils.dart';
 
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
   final rawRpRx = RegExp(r'''['"]Rp\s+[\$\d]''');
+  final numericPrimitiveRx = RegExp(
+    r'_(?:currency|countdown|count|counter|timer|qty|quantity|stepper|keypad|amount)(?:_\w+)?\.dart$',
+  );
+  final tabularRx = RegExp(r'\btabularFigures\(\)|\bPosTypography\.tabularFeatures\b');
 
   for (final file in listDartFiles(root, 'lib/features')) {
     final rel = toRelativePath(root, file.path);
@@ -24,24 +27,18 @@ void main(List<String> args) {
     }
   }
 
-  for (final rel in [
-    'lib/core/ui/primitives/pos_currency_text.dart',
-    'lib/core/ui/primitives/pos_countdown_badge.dart',
-  ]) {
-    final f = File('$root/$rel');
-    if (f.existsSync()) {
-      final clean = stripDartCommentsPreservingLines(f.readAsStringSync());
-      if (!clean.contains('tabularFigures()')) {
-        violations.add(
-          GateViolation(
-            ruleId: 'TOK-04',
-            file: rel,
-            line: 1,
-            message: 'Primitive must declare FontFeature.tabularFigures()',
-          ),
-        );
-      }
-    }
+  for (final file in listDartFiles(root, 'lib/core/ui/primitives')) {
+    final rel = toRelativePath(root, file.path);
+    if (!numericPrimitiveRx.hasMatch(rel)) continue;
+    if (tabularRx.hasMatch(stripCommentsAndStrings(file.readAsStringSync()))) continue;
+    violations.add(
+      GateViolation(
+        ruleId: 'TOK-04',
+        file: rel,
+        line: 1,
+        message: 'Primitive that shows changing numbers must use FontFeature.tabularFigures()',
+      ),
+    );
   }
 
   finishGate('TOK-04', violations);

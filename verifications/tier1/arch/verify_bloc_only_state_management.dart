@@ -32,7 +32,7 @@ void main(List<String> args) {
     final isFeatureApplication = RegExp(
       r'^lib/features/[^/]+/application/',
     ).hasMatch(sharedLayerPath(rel));
-    final isStagingMain = rel == 'lib/main_staging.dart';
+    final isAppMain = RegExp(r'^lib/main\w*\.dart$').hasMatch(rel);
     final isRouting = rel.startsWith('lib/core/routing/');
 
     for (var i = 0; i < lines.length; i++) {
@@ -58,13 +58,13 @@ void main(List<String> args) {
           ),
         );
       }
-      if (isStagingMain && setStateCallRx.hasMatch(line)) {
+      if (isAppMain && setStateCallRx.hasMatch(line)) {
         violations.add(
           GateViolation(
             ruleId: 'ARCH-10',
             file: rel,
             line: i + 1,
-            message: 'Use Bloc instead of setState in lib/main_staging.dart (ARCH-10).',
+            message: 'Use Bloc instead of setState in app entrypoints (ARCH-10).',
           ),
         );
       }

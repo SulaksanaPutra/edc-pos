@@ -29,18 +29,6 @@ void main(List<String> args) {
           ),
         );
       }
-      if (!header.startsWith('sealed class ') &&
-          superClass != 'Equatable' &&
-          !source.contains('extends $superClass')) {
-        violations.add(
-          GateViolation(
-            ruleId: 'STY-17',
-            file: rel,
-            line: line,
-            message: 'State class $className must extend Equatable.',
-          ),
-        );
-      }
       if (superClass != 'Equatable' && !header.startsWith('sealed class ')) {
         violations.add(
           GateViolation(

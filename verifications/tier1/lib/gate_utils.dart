@@ -329,6 +329,144 @@ List<({String body, int offset})> findBalancedConstructorSpans(String code, Stri
   return results;
 }
 
+int matchingCloseIndex(String code, int openIndex) {
+  const pairs = <String, String>{'(': ')', '[': ']', '{': '}'};
+  final open = code[openIndex];
+  final close = pairs[open]!;
+  var depth = 0;
+  for (var i = openIndex; i < code.length; i++) {
+    if (code[i] == open) depth++;
+    if (code[i] == close) {
+      depth--;
+      if (depth == 0) return i;
+    }
+  }
+  return code.length;
+}
+
+int _expressionEnd(String code, int start) {
+  var depth = 0;
+  for (var i = start; i < code.length; i++) {
+    final ch = code[i];
+    if (ch == '(' || ch == '[' || ch == '{') depth++;
+    if (ch == ')' || ch == ']' || ch == '}') depth--;
+    if (depth < 0) return i;
+    if (depth == 0 && (ch == ';' || ch == ',')) return i;
+  }
+  return code.length;
+}
+
+class DartFunction {
+  DartFunction({
+    required this.name,
+    required this.params,
+    required this.body,
+    required this.offset,
+    required this.bodyOffset,
+  });
+
+  final String name;
+  final String params;
+  final String body;
+  final int offset;
+  final int bodyOffset;
+
+  int get bodyEnd => bodyOffset + body.length;
+}
+
+final RegExp _functionNameRx = RegExp(r'(?<![\w.$])([A-Za-z_]\w*)\s*(?:<[^<>()]*>)?\s*\(');
+final RegExp _functionBodyStartRx = RegExp(r'\s*(?:async\*?|sync\*)?\s*(\{|=>)');
+const Set<String> _controlKeywords = <String>{'if', 'for', 'while', 'switch', 'catch', 'assert'};
+
+List<DartFunction> findFunctions(String strippedCode) {
+  final results = <DartFunction>[];
+  for (final m in _functionNameRx.allMatches(strippedCode)) {
+    final name = m.group(1)!;
+    if (_controlKeywords.contains(name)) continue;
+    final openParen = m.end - 1;
+    final closeParen = matchingCloseIndex(strippedCode, openParen);
+    if (closeParen >= strippedCode.length) continue;
+    final start = _functionBodyStartRx.matchAsPrefix(strippedCode, closeParen + 1);
+    if (start == null) continue;
+    final bodyStart = start.end;
+    final bodyEnd = start.group(1) == '{'
+        ? matchingCloseIndex(strippedCode, bodyStart - 1)
+        : _expressionEnd(strippedCode, bodyStart);
+    results.add(
+      DartFunction(
+        name: name,
+        params: strippedCode.substring(openParen + 1, closeParen),
+        body: strippedCode.substring(bodyStart, bodyEnd),
+        offset: m.start,
+        bodyOffset: bodyStart,
+      ),
+    );
+  }
+  return results;
+}
+
+String? topLevelNamedArg(String body, String argName) {
+  var depth = 0;
+  final rx = RegExp('\\b$argName\\s*:');
+  var cursor = 0;
+  for (final m in rx.allMatches(body)) {
+    for (; cursor < m.start; cursor++) {
+      final ch = body[cursor];
+      if (ch == '(' || ch == '[' || ch == '{') depth++;
+      if (ch == ')' || ch == ']' || ch == '}') depth--;
+    }
+    if (depth != 0) continue;
+    return body.substring(m.end, _expressionEnd(body, m.end)).trim();
+  }
+  return null;
+}
+
+final RegExp dartStringLiteralRx = RegExp(
+  r"(?<![\\\w])r?'((?:[^'\\\n]|\\.)*)'"
+  r'|(?<![\\\w])r?"((?:[^"\\\n]|\\.)*)"',
+);
+
+final RegExp _technicalPrefixRx = RegExp(
+  r'(?:\bKey\(|\bValueKey(?:<String>)?\(|\bRegExp\(|\bdebugPrint\(|\bdebugLabel:|\bStateError\(|'
+  r'\bArgumentError\(|\bcontains\(|\bstartsWith\(|\bendsWith\(|\bfontFamily:|\bcase|==|!=)\s*$',
+);
+
+bool isTechnicalLiteral(String source, int literalStart) => _technicalPrefixRx.hasMatch(
+  source.substring(literalStart < 80 ? 0 : literalStart - 80, literalStart),
+);
+
+final RegExp _classNameRx = RegExp(
+  r'^(?:(?:abstract|base|final|sealed|interface)\s+)*class\s+([A-Z]\w*)',
+  multiLine: true,
+);
+const Set<String> _coreRecordClasses = <String>{
+  'AppliedCoupon',
+  'Booking',
+  'CatalogItem',
+  'Order',
+  'OrderLineItem',
+  'TransactionHistoryEntry',
+};
+final RegExp _recordClassRx = RegExp(r'(?:Entry|Item|Record|Line)$');
+
+Set<String> recordClassNames(String root) {
+  Iterable<String> classesIn(String dir) => listDartFiles(root, dir).expand(
+    (file) => _classNameRx
+        .allMatches(stripCommentsAndStrings(file.readAsStringSync()))
+        .map((m) => m.group(1)!),
+  );
+  return <String>{
+    ..._coreRecordClasses,
+    ...classesIn('lib/domain/entities'),
+    for (final file in listDartFiles(root, 'lib/features'))
+      if (file.path.contains('/application/') && !file.path.contains('/chaos_console/'))
+        ..._classNameRx
+            .allMatches(stripCommentsAndStrings(file.readAsStringSync()))
+            .map((m) => m.group(1)!)
+            .where(_recordClassRx.hasMatch),
+  };
+}
+
 List<({String uri, int line})> extractImportDirectives(String source) {
   final clean = stripDartCommentsPreservingLines(source);
   final stmtRx = RegExp(r'^\s*(?:import|export|part(?!\s+of\b))\s+[^;]+;', multiLine: true);
@@ -351,7 +489,7 @@ String? resolveLocalLibPath(String importerRelPath, String uri, {String packageN
   if (uri.startsWith('package:')) return null;
 
   final parts = normalizePath(importerRelPath).split('/');
-  parts.removeLast(); // file name
+  parts.removeLast();
   for (final seg in uri.split('/')) {
     if (seg.isEmpty || seg == '.') continue;
     if (seg == '..') {

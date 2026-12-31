@@ -81,8 +81,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
     final countdown = DateTimeFormatter.formatMinutesSeconds(remainingTtlMs);
     final payload = qrPayload?.trim();
     final number = vaNumber?.trim();
-    final trimmedBank = vaBank?.trim();
-    final bank = (trimmedBank != null && trimmedBank.isNotEmpty) ? trimmedBank : 'BCA';
+    final bank = vaBank?.trim();
     final activeError = errorMessage;
     return Center(
       child: ConstrainedBox(

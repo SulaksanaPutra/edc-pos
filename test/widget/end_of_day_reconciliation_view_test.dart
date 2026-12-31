@@ -44,7 +44,7 @@ void main() {
         expect(find.text('3-Way Match Verified'), findsNothing);
         expect(find.text('Register Total'), findsOneWidget);
         expect(find.text('Card Terminal Total'), findsOneWidget);
-        expect(find.text('Bank Settlement Total'), findsOneWidget);
+        expect(find.text('Bank Total'), findsOneWidget);
         expect(find.text('Difference'), findsOneWidget);
         expect(find.text('Close Batch #12 & End Shift'), findsOneWidget);
 

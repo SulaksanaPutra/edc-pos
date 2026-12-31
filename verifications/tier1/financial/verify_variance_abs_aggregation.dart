@@ -2,29 +2,27 @@ import '../lib/gate_utils.dart';
 
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
-  final files = [
-    ...listDartFiles(root, 'lib/domain'),
-    ...listDartFiles(root, 'lib/features/supervisor_console'),
-  ];
+  final files = [...listDartFiles(root, 'lib/domain'), ...listDartFiles(root, 'lib/features')];
   final violations = <GateViolation>[];
 
-  final signedVarianceFoldRx = RegExp(r'\+\s*[a-zA-Z0-9_]+\.varianceMinor(?!\s*\.abs\s*\()');
+  final signedVarianceFoldRx = RegExp(
+    r'\+=?\s*\(?\s*(?:\w+(?:\[[^\]]*\])?[!?]?\s*\.\s*)*\w*[vV]arianceMinor\b(?:\s*\.\s*minor\b)?(?!\s*\.\s*(?:abs|minor)\b)|'
+    r'[vV]arianceMinor\b(?:\s*\.\s*minor\b)?\s*\+(?!\+)',
+  );
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    final lines = stripDartCommentsPreservingLines(file.readAsStringSync()).split('\n');
-    for (var i = 0; i < lines.length; i++) {
-      if (signedVarianceFoldRx.hasMatch(lines[i])) {
-        violations.add(
-          GateViolation(
-            ruleId: 'FIN-08',
-            file: rel,
-            line: i + 1,
-            message:
-                'Aggregate rail variances using `.varianceMinor.abs()` so opposite-sign discrepancies cannot cancel to 0.',
-          ),
-        );
-      }
+    final code = stripCommentsAndStrings(file.readAsStringSync());
+    for (final m in signedVarianceFoldRx.allMatches(code)) {
+      violations.add(
+        GateViolation(
+          ruleId: 'FIN-08',
+          file: rel,
+          line: lineNumberAtOffset(code, m.start),
+          message:
+              'Aggregate rail variances using `.varianceMinor.abs()` so opposite-sign discrepancies cannot cancel to 0.',
+        ),
+      );
     }
   }
 

@@ -121,7 +121,7 @@ class PreFlightIntegrityBloc extends Bloc<PreFlightIntegrityEvent, PreFlightInte
         id: IntegrityCheckId.walClean,
         status: isWalClean ? IntegrityCheckStatus.passed : IntegrityCheckStatus.warning,
         summary: isWalClean
-            ? 'WAL Clean: 0 Dangling Intents'
+            ? 'No unfinished payments found'
             : '$unresolvedCount Unconfirmed Payment(s) Found',
       ),
     ];

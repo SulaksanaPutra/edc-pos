@@ -1,6 +1,11 @@
 import 'dart:io';
 import '../lib/gate_utils.dart';
 
+final RegExp _guardedPathRx = RegExp(r'''['"](lib/[\w/]+(?:\.dart)?)['"]''');
+
+bool _exists(String root, String path) =>
+    FileSystemEntity.typeSync('$root/$path') != FileSystemEntityType.notFound;
+
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
@@ -19,6 +24,18 @@ void main(List<String> args) {
       (f) => f.path.endsWith('.yaml'),
     )) {
       final spec = parseChecklistYaml(f.readAsStringSync());
+      for (final trigger in spec.pathTriggers) {
+        final folder = trigger.split('*').first;
+        if (!trigger.startsWith('lib/') || _exists(root, folder)) continue;
+        violations.add(
+          GateViolation(
+            ruleId: 'ARCH-08',
+            file: toRelativePath(root, f.path),
+            line: 1,
+            message: 'path_triggers entry matches nothing: $trigger',
+          ),
+        );
+      }
       for (final c in spec.criteria) {
         checklistRuleIds.add(c.id);
         if (!c.verifier.startsWith('cmd:')) {
@@ -81,6 +98,26 @@ void main(List<String> args) {
           file: 'AGENTS.md',
           line: 1,
           message: 'Rule ID $id from checklists/*.yaml is missing from AGENTS.md registry',
+        ),
+      );
+    }
+  }
+
+  for (final file in listDartFiles(root, 'verifications/tier1')) {
+    final rel = toRelativePath(root, file.path);
+    if (!rel.split('/').last.startsWith('verify_') || rel.endsWith('verify_self_test.dart')) {
+      continue;
+    }
+    final source = file.readAsStringSync();
+    for (final m in _guardedPathRx.allMatches(source)) {
+      final path = m.group(1)!;
+      if (_exists(root, path)) continue;
+      violations.add(
+        GateViolation(
+          ruleId: 'ARCH-08',
+          file: rel,
+          line: lineNumberAtOffset(source, m.start),
+          message: 'Verifier names a missing path, so part of the rule never runs: $path',
         ),
       );
     }

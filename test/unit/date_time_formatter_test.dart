@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
 
 void main() {
-  const sampleEpochMs = 1735000000000; // 2024-12-24T00:26:40Z
+  const sampleEpochMs = 1735000000000;
 
   group('DateTimeFormatter.formatServerTimestamp', () {
     test('formats UTC+7 as WIB', () {

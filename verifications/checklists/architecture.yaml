@@ -25,7 +25,7 @@ criteria:
     verifier: verifications/tier1/arch/verify_domain_purity.dart
     question: "Are lib/domain/ and lib/ports/ 100% pure Dart with zero Flutter, Drift, Dio, dart:io, DI, prefs, or Adapter imports?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_domain_purity.dart"
-    anti_gaming_note: "Strips comments before scanning import/export directives across both package: and relative paths."
+    anti_gaming_note: "Allows only listed pure Dart packages and lib/{domain,ports,core/constants,core/time}; every other import fails, so a new package or layer cannot slip in."
 
   - id: ARCH-03
     constraint: must_have
@@ -33,7 +33,7 @@ criteria:
     verifier: verifications/tier1/arch/verify_primitive_isolation.dart
     question: "Are all core UI primitives in lib/core/ui/primitives/ isolated from features, adapters, ports, flutter_bloc, and get_it?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_primitive_isolation.dart"
-    anti_gaming_note: "Prevents business logic or BLoC coupling from leaking into reusable atomic primitives."
+    anti_gaming_note: "Allows only listed UI packages and core layers, so business logic or BLoC coupling cannot leak into reusable primitives through an unlisted import."
 
   - id: ARCH-04
     constraint: must_have
@@ -71,9 +71,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/arch/verify_agents_md_drift.dart
-    question: "Do all paths, commands, and rule IDs referenced in AGENTS.md exist on disk and match verifications/checklists/*.yaml?"
+    question: "Do all paths, commands, and rule IDs in AGENTS.md, checklist path_triggers, and verifier scripts exist on disk and match verifications/checklists/*.yaml?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_agents_md_drift.dart"
-    anti_gaming_note: "Prevents documentation drift where AGENTS.md points to renamed or deleted gates."
+    anti_gaming_note: "Prevents documentation drift, and fails when a verifier or path trigger names a lib/ path that no longer exists, which would silently turn the rule off."
 
   - id: ARCH-09
     constraint: must_have
@@ -87,9 +87,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/arch/verify_bloc_only_state_management.dart
-    question: "Does all feature state management use Bloc exclusively (zero Cubit classes/files, zero plain mutable *Controller classes in lib/features/*/application/, zero setState in main_staging.dart, zero Bloc-less RouteHost setState)?"
+    question: "Does all feature state management use Bloc exclusively (zero Cubit classes/files, zero plain mutable *Controller classes in lib/features/*/application/, zero setState in lib/main*.dart, zero Bloc-less RouteHost setState)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_bloc_only_state_management.dart"
-    anti_gaming_note: "Scans lib/ with comments stripped for extends Cubit, *_cubit.dart filenames, feature application *Controller classes, main_staging.dart setState calls, and Bloc-less _*RouteHostState classes using setState."
+    anti_gaming_note: "Scans lib/ with comments stripped for extends Cubit, *_cubit.dart filenames, feature application *Controller classes, lib/main*.dart setState calls, and Bloc-less _*RouteHostState classes using setState."
 
   - id: ARCH-11
     constraint: must_have
@@ -105,7 +105,7 @@ criteria:
     verifier: verifications/tier1/arch/verify_app_wide_change_notifier.dart
     question: "Do all app-wide/cross-route mutable state classes in lib/core/routing/ and lib/core/utils/ extend ChangeNotifier without duplicating SessionContext fields in AppRouteCoordinator?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_app_wide_change_notifier.dart"
-    anti_gaming_note: "Scans lib/core/routing/ and lib/core/utils/ for SingleFlightNavGuard, SessionContext, AppRouteCoordinator, and *Coordinator/*NavGuard/*SessionContext classes requiring extends ChangeNotifier, and blocks duplicate activeShift/activeOperator/terminalConfig fields on AppRouteCoordinator."
+    anti_gaming_note: "Flags every class there that is named like shared state (*Coordinator, *Guard, *Session, *Controller, *Holder, *Notifier, *Store) or has a mutable field but does not extend ChangeNotifier, and blocks duplicate activeShift/activeOperator/terminalConfig fields outside SessionContext."
 
   - id: ARCH-13
     constraint: must_have
@@ -113,7 +113,7 @@ criteria:
     verifier: verifications/tier1/arch/verify_bloc_provider_composition.dart
     question: "Do all multi-BLoC provider trees use MultiBlocProvider instead of nested BlocProvider widgets?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_bloc_provider_composition.dart"
-    anti_gaming_note: "Prevents deeply nested BlocProvider(child: BlocProvider(...)) trees across lib/."
+    anti_gaming_note: "Reads the balanced BlocProvider arguments, so the length of create: does not matter."
 
   - id: ARCH-14
     constraint: must_have
@@ -121,7 +121,7 @@ criteria:
     verifier: verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart
     question: "Are tenant profiles purely declarative, capability overrides DI-bound, capability implementations placed in capabilities/, and slot contracts pure UI/UX without flag branching?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart"
-    anti_gaming_note: "Enforces one-way tenant isolation, declarative PosTenantProfile with unified enabledCapabilities, DI-only PosTenantModule binding, capabilities/ placement, pure application/ layer, PosCapability inheritance, generic RegisterCapabilityContext, and zero hasCapability() branching."
+    anti_gaming_note: "Enforces one-way tenant isolation, declarative PosTenantProfile with unified enabledCapabilities, DI-only PosTenantModule binding, capabilities/ placement, pure application/ layer, PosCapability inheritance, generic capability contexts (only listed on* callbacks), an allowlist of register widgets for routing, and zero hasCapability() branching."
 
   - id: ARCH-15
     constraint: must_have

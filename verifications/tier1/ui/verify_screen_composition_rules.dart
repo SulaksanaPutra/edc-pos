@@ -8,7 +8,7 @@ void main(List<String> args) {
   final breakpointOffsetRx = RegExp(
     r'(?:Spacing\.tabletBreakpoint\s*[+\-*/]|[+\-*/]\s*Spacing\.tabletBreakpoint)',
   );
-  final modalShowRx = RegExp(r'\bModalSheet\.show\s*(?:<[^>]+>)?\s*\(');
+  final modalShowRx = RegExp(r'\b(?:Pos)?ModalSheet\.show\s*(?:<[^()]*>)?\s*\(');
   final modalCtorRx = RegExp(r'(?<![A-Za-z0-9_.])PosModalSheet\s*\(');
   final redundantScrollChildRx = RegExp(r'\bchild\s*:\s*(?:const\s+)?SingleChildScrollView\s*\(');
 

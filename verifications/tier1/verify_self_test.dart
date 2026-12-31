@@ -436,7 +436,7 @@ Future<void> main() async {
       name: 'DB-02 catches EDC I/O before WAL persistence',
       verifier: 'verifications/tier1/db/verify_wal_before_io.dart',
       files: {
-        'lib/domain/usecases/checkout_saga_coordinator.dart': '''
+        'lib/features/payment_execution/application/checkout_saga_leg_executor.dart': '''
 Future<void> run() async {
   await edcDriver.requestPayment();
   await walRepository.insertLeg();
@@ -469,13 +469,13 @@ Future<void> run() async {
     await runCase(
       name: 'STY-02 rejects any double in lib/domain/ even with generic name x',
       verifier: 'verifications/tier1/style/verify_zero_double_domain.dart',
-      files: {'lib/domain/usecases/calc.dart': 'double x = 100.0;'},
+      files: {'lib/domain/financial/calc.dart': 'double x = 100.0;'},
       expectPass: false,
     );
     await runCase(
       name: 'STY-02 allows int basis points in lib/domain/',
       verifier: 'verifications/tier1/style/verify_zero_double_domain.dart',
-      files: {'lib/domain/usecases/calc.dart': 'const int ppnBps = 1100;'},
+      files: {'lib/domain/financial/calc.dart': 'const int ppnBps = 1100;'},
       expectPass: true,
     );
 
@@ -580,7 +580,7 @@ class CartState {
       name: 'UI-12 rejects raw showDialog/AlertDialog in lib/core/routing/',
       verifier: 'verifications/tier1/ui/verify_layout_composition.dart',
       files: {
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             'Future<void> open(context) => showDialog(context: context, builder: (_) => AlertDialog());',
       },
       expectPass: false,
@@ -778,7 +778,7 @@ class CartState {
             "final q = 'screenshots/default/boot/main/unlisted.png';\n",
         'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
         'lib/features/boot/presentation/widgets/b_modal.dart': 'class BModal {}',
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             "final m = SupervisorElevationModal(title: 'Missing Elevation Title');",
       },
       expectPass: false,
@@ -798,7 +798,7 @@ class CartState {
             "final title = 'Unlock Staff Controls';\n"
             "final p = 'screenshots/default/boot/main/a.png';\n",
         'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             "final m = SupervisorElevationModal(title: 'Unlock Staff Controls');",
       },
       expectPass: true,
@@ -818,7 +818,7 @@ class CartState {
             "final title = 'Unlock Staff Controls';\n"
             "final p = 'screenshots/default/boot/main/a.png';\n",
         'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             'final m = SupervisorElevationModal(title: context.strings.bootShift.unlockTitle);',
         'lib/core/copy/strings/boot_shift_strings_en.dart':
             "String get unlockTitle => 'Never Captured';\n",
@@ -840,7 +840,7 @@ class CartState {
             "final title = 'Unlock Staff Controls';\n"
             "final p = 'screenshots/default/boot/main/a.png';\n",
         'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             'final m = SupervisorElevationModal(title: context.strings.bootShift.unlockTitle);',
         'lib/core/copy/strings/boot_shift_strings_en.dart':
             "String get unlockTitle => 'Unlock Staff Controls';\n",
@@ -862,7 +862,7 @@ class CartState {
             "final title = 'Unlock Staff Controls';\n"
             "final p = 'screenshots/boot/a.png';\n",
         'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             "final m = SupervisorElevationModal(title: 'Unlock Staff Controls');",
       },
       expectPass: false,
@@ -1118,7 +1118,7 @@ class CartState {
         'lib/features/chaos_console/application/sample_controller.dart':
             'class SampleController {}',
         'lib/main_staging.dart': 'class _StagingState { void f() { setState(() {}); } }',
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             'class _ReceiptRouteHostState { void f() { setState(() {}); } }',
       },
       expectPass: false,
@@ -1129,7 +1129,7 @@ class CartState {
       files: {
         'lib/features/register/presentation/bloc/sample_bloc.dart':
             'class SampleBloc extends Bloc<Object, int> {}',
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             'class _ReceiptRouteHostState { final b = SampleBloc(); void f() { setState(() {}); } }',
       },
       expectPass: true,
@@ -1152,6 +1152,7 @@ class CartState {
       name: 'ARCH-08 allows matching AGENTS.md and checklist rules',
       verifier: 'verifications/tier1/arch/verify_agents_md_drift.dart',
       files: {
+        'lib/a.dart': '',
         'AGENTS.md': 'Rule ARCH-01 at verifications/tier1/arch/gate.dart',
         'verifications/tier1/arch/gate.dart': 'void main() {}',
         'verifications/checklists/arch.yaml':
@@ -1275,6 +1276,7 @@ class CartState {
       files: {
         'lib/adapters/database/daos/held_order_dao.dart':
             'Future<void> resumeHeldOrder() async {\n'
+            '  final row = await _load();\n'
             '  if (row == null) return;\n'
             '  await _insertHeldOrder();\n'
             '}\n',
@@ -1308,7 +1310,7 @@ class CartState {
       name: 'FIN-08 rejects signed varianceMinor fold without abs()',
       verifier: 'verifications/tier1/financial/verify_variance_abs_aggregation.dart',
       files: {
-        'lib/domain/usecases/eod.dart':
+        'lib/domain/financial/eod.dart':
             'final total = rows.fold(0, (s, r) => s + r.varianceMinor);\n',
       },
       expectPass: false,
@@ -1317,7 +1319,7 @@ class CartState {
       name: 'FIN-08 allows varianceMinor.abs() fold',
       verifier: 'verifications/tier1/financial/verify_variance_abs_aggregation.dart',
       files: {
-        'lib/domain/usecases/eod.dart':
+        'lib/domain/financial/eod.dart':
             'final total = rows.fold(0, (s, r) => s + r.varianceMinor.abs());\n',
       },
       expectPass: true,
@@ -1872,7 +1874,7 @@ class CartState {
           'ARCH-12 rejects plain mutable AppRouteCoordinator and duplicated SessionContext fields',
       verifier: 'verifications/tier1/arch/verify_app_wide_change_notifier.dart',
       files: {
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             'class AppRouteCoordinator {\n'
             '  ShiftSession? activeShift;\n'
             '  Operator? activeOperator;\n'
@@ -1884,7 +1886,7 @@ class CartState {
       name: 'ARCH-12 allows ChangeNotifier coordinator delegating session fields to SessionContext',
       verifier: 'verifications/tier1/arch/verify_app_wide_change_notifier.dart',
       files: {
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             'class AppRouteCoordinator extends ChangeNotifier {\n'
             '  final SessionContext sessionContext;\n'
             '  ShiftSession? get activeShift => sessionContext.activeShift;\n'
@@ -2055,7 +2057,7 @@ class CartState {
       name: 'ARCH-14 rejects hasCapability branching and direct optional modal imports in routing',
       verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
       files: {
-        'lib/core/routing/app_route_hosts.dart':
+        'lib/core/routing/hosts/register_route_host.dart':
             "import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';\n"
             "bool f(dynamic c) => c.hasCapability('sku_scanner');\n",
         'lib/features/register/presentation/screens/register_screen.dart':
@@ -3122,6 +3124,640 @@ Future<int> a() async {
 """,
       },
       expectPass: true,
+    );
+    await runCase(
+      name: 'DB-02 rejects variant: real saga path',
+      verifier: 'verifications/tier1/db/verify_wal_before_io.dart',
+      files: {
+        'lib/features/payment_execution/application/checkout_saga_leg_executor.dart': r'''
+void f(){
+ _paymentGateway.authorize(1);
+ _walRepository.persistLeg(1);
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-09 rejects variant: executeVoid originalAmountMinor',
+      verifier: 'verifications/tier1/financial/verify_positive_monetary_guards.dart',
+      files: {
+        'lib/features/supervisor_console/application/e.dart': r'''
+void executeVoid({required int originalAmountMinor}) {}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-09 rejects variant: new method/feature',
+      verifier: 'verifications/tier1/financial/verify_positive_monetary_guards.dart',
+      files: {
+        'lib/features/payment_execution/application/e.dart': r'''
+void captureDeposit({required int amountMinor}) {}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-08 rejects variant: renamed set',
+      verifier: 'verifications/tier1/security/verify_uuid_case_normalization.dart',
+      files: {
+        'lib/domain/a.dart': r'''
+final r = RegExp('a', caseSensitive: false);
+bool f(k) => _seenIds.contains(k);
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-08 rejects variant: one lookup unnormalized',
+      verifier: 'verifications/tier1/security/verify_uuid_case_normalization.dart',
+      files: {
+        'lib/domain/a.dart': r'''
+final r = RegExp('a', caseSensitive: false);
+bool g(k) => _usedKeys.contains(k.toLowerCase());
+bool f(k) => _usedKeys.contains(k);
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-12 rejects variant: other helper name',
+      verifier: 'verifications/tier1/style/verify_single_idempotency_resolution.dart',
+      files: {
+        'lib/adapters/gateway/a.dart': r'''
+final b = {'idempotencyKey': _mintKey(k)};
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-08 rejects variant: +=',
+      verifier: 'verifications/tier1/financial/verify_variance_abs_aggregation.dart',
+      files: {
+        'lib/features/supervisor_console/application/a.dart': r'''
+void f(){ for (final x in r) { t += x.varianceMinor; } }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-07 rejects variant: second unlocked flag',
+      verifier: 'verifications/tier1/security/verify_chaos_release_lock.dart',
+      files: {
+        'lib/a.dart': r'''
+const a = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
+const b = bool.fromEnvironment('ENABLE_CHAOS');
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-07 rejects variant: variable renamed',
+      verifier: 'verifications/tier1/db/verify_read_before_write_tx.dart',
+      files: {
+        'lib/adapters/database/daos/a.dart': r'''
+Future<int> resumeOrder() async {
+ await _insertOrder();
+ if (target == null) return 1;
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-07 rejects variant: no check at all',
+      verifier: 'verifications/tier1/db/verify_read_before_write_tx.dart',
+      files: {
+        'lib/adapters/database/daos/a.dart': r'''
+Future<int> resumeOrder() async {
+ await _insertOrder();
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-08 rejects variant: register feature',
+      verifier: 'verifications/tier1/ui/verify_tablet_taste_and_copy.dart',
+      files: {
+        'lib/features/register/presentation/widgets/a.dart': r'''
+final t = 'WAL write failed';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-08 rejects variant: copy files',
+      verifier: 'verifications/tier1/ui/verify_tablet_taste_and_copy.dart',
+      files: {
+        'lib/core/copy/strings/a_strings_en.dart': r'''
+final t = 'WAL write failed';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-08 rejects variant: Leg 1/webhook',
+      verifier: 'verifications/tier1/ui/verify_tablet_taste_and_copy.dart',
+      files: {
+        'lib/features/payment_execution/presentation/widgets/a.dart': r'''
+final t = 'Leg 1 webhook from gateway';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-14 rejects variant: new flag',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/features/register/presentation/widgets/a.dart': r'''
+final showLoyaltyBar = true;
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-14 rejects variant: new modal import',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/core/routing/a.dart': r'''
+import 'package:pos/features/register/presentation/widgets/loyalty_modal.dart';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-14 rejects variant: new callback',
+      verifier: 'verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart',
+      files: {
+        'lib/core/capabilities/context/register_capability_context.dart': r'''
+final onLoyaltyRedeemed = 1;
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-06 rejects variant: secondary button',
+      verifier: 'verifications/tier1/tokens/verify_touch_targets.dart',
+      files: {
+        'lib/core/ui/primitives/pos_secondary_button.dart': r'''
+final x = B(minHeight: 30);
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-06 rejects variant: unrelated tall value',
+      verifier: 'verifications/tier1/tokens/verify_touch_targets.dart',
+      files: {
+        'lib/core/ui/primitives/pos_primary_button.dart': r'''
+final x = B(minHeight: 30);
+final y = S(height: 60);
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-10 rejects variant: pos_text_button',
+      verifier: 'verifications/tier1/tokens/verify_typography_pairings.dart',
+      files: {
+        'lib/core/ui/primitives/pos_text_button.dart': r'''
+final x = PosTypography.bodyMd;
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-10 rejects variant: pos_count_badge',
+      verifier: 'verifications/tier1/tokens/verify_typography_pairings.dart',
+      files: {
+        'lib/core/ui/primitives/pos_count_badge.dart': r'''
+final x = PosTypography.displayLg;
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-04 rejects variant: pos_qty_stepper',
+      verifier: 'verifications/tier1/tokens/verify_tabular_numerals.dart',
+      files: {
+        'lib/core/ui/primitives/pos_qty_stepper.dart': r'''
+final x = 1;
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-05 rejects variant: other entity',
+      verifier: 'verifications/tier1/security/verify_production_stub_scan.dart',
+      files: {
+        'lib/domain/entities/e.dart': 'final class TerminalConfig {}\n',
+        'lib/adapters/gateway/a.dart': r'''
+final x = const TerminalConfig(a: 1);
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-15 rejects variant: other entity',
+      verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
+      files: {
+        'lib/domain/entities/e.dart': 'final class RefundRecord {}\n',
+        'lib/features/register/presentation/widgets/a.dart': r'''
+final x = RefundRecord(a: 1);
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-15 rejects variant: other sample name',
+      verifier: 'verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart',
+      files: {
+        'tools/mockoon/bff_mockoon.json': '{"name": "Es Teh Manis"}',
+        'lib/features/register/presentation/widgets/a.dart': r'''
+final x = 'Es Teh Manis';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'TOK-02 rejects variant: core/ui',
+      verifier: 'verifications/tier1/tokens/verify_no_hardcoded_radii.dart',
+      files: {
+        'lib/core/ui/primitives/pos_a.dart': r'''
+final x = BorderRadius.circular(12);
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-20 rejects variant: switch expr',
+      verifier: 'verifications/tier1/ui/verify_mode_policy_boundary.dart',
+      files: {
+        'lib/features/register/presentation/widgets/a.dart': r'''
+final x = switch (m) { AccessMode.selfCheckout => 1, AccessMode.cashierAdmin => 2 };
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-02 rejects variant: other names',
+      verifier: 'verifications/tier1/security/verify_no_raw_pan_logs.dart',
+      files: {
+        'lib/a.dart': r'''
+void f(){ debugPrint('c $primaryAccountNumber $trackData'); }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'SEC-02 rejects variant: multi-line',
+      verifier: 'verifications/tier1/security/verify_no_raw_pan_logs.dart',
+      files: {
+        'lib/a.dart': r'''
+void f(){ log(
+ 'c $cardNumber',
+); }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-12 rejects variant: LanguageSession',
+      verifier: 'verifications/tier1/arch/verify_app_wide_change_notifier.dart',
+      files: {
+        'lib/core/utils/a.dart': r'''
+class LanguageSession {}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-02 rejects variant: http',
+      verifier: 'verifications/tier1/arch/verify_domain_purity.dart',
+      files: {
+        'lib/domain/a.dart': r'''
+import 'package:http/http.dart';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-02 rejects variant: dart:ui',
+      verifier: 'verifications/tier1/arch/verify_domain_purity.dart',
+      files: {
+        'lib/domain/a.dart': r'''
+import 'dart:ui';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-02 rejects variant: core/theme',
+      verifier: 'verifications/tier1/arch/verify_domain_purity.dart',
+      files: {
+        'lib/domain/a.dart': r'''
+import 'package:pos/core/theme/tokens.dart';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-17 rejects variant: nullable elsewhere',
+      verifier: 'verifications/tier1/ui/verify_modal_barrier_dismissible.dart',
+      files: {
+        'lib/core/ui/overlays/pos_slide_over_drawer.dart': r'''
+void f({bool? barrierDismissible,}){}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-08 rejects variant: cloud_bff_gateway_adapter',
+      verifier: 'verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart',
+      files: {
+        'lib/adapters/gateway/cloud_bff_gateway_adapter.dart': r'''
+class A { final Dio? _dio; }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-08 rejects variant: Dio? _client',
+      verifier: 'verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart',
+      files: {
+        'lib/adapters/gateway/x_bff_adapter.dart': r'''
+class A { final Dio? _client; }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-10 rejects variant: cloud_bff_gateway_adapter',
+      verifier: 'verifications/tier1/db/verify_bff_error_copy.dart',
+      files: {
+        'lib/adapters/gateway/cloud_bff_gateway_adapter.dart': r'''
+void f(){ try {} on DioException catch (e) { g(e.message); } }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-12 rejects variant: BRL',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {
+        'lib/a.dart': r'''
+final x = 'BRL';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-27 rejects variant: allowlisted cart_bloc',
+      verifier: 'verifications/tier1/ui/verify_localized_copy.dart',
+      files: {
+        'lib/features/register/presentation/bloc/cart_bloc.dart': r'''
+final x = 'Could not add this item';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-07 rejects variant: PosTextField',
+      verifier: 'verifications/tier1/ui/verify_form_field_key_stability.dart',
+      files: {
+        'lib/features/register/presentation/widgets/a.dart': r'''
+final x = PosTextField(key: ValueKey(amount), initialValue: 'a');
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-07 rejects variant: other volatile name',
+      verifier: 'verifications/tier1/ui/verify_form_field_key_stability.dart',
+      files: {
+        'lib/core/ui/primitives/pos_a.dart': r'''
+final x = TextFormField(key: ValueKey(price), initialValue: 'a');
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-13 rejects variant: long create',
+      verifier: 'verifications/tier1/arch/verify_bloc_provider_composition.dart',
+      files: {
+        'lib/a.dart': r'''
+final x = BlocProvider(create: (c) => B(argument0: value0, argument1: value1, argument2: value2, argument3: value3, argument4: value4, argument5: value5, argument6: value6, argument7: value7, argument8: value8, argument9: value9, argument10: value10, argument11: value11), child: BlocProvider(create: g));
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-13 rejects variant: trailing comment',
+      verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
+      files: {
+        'lib/a.dart': r'''
+final x = 1; // note
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-10 rejects variant: setState main_production',
+      verifier: 'verifications/tier1/arch/verify_bloc_only_state_management.dart',
+      files: {
+        'lib/main_production.dart': r'''
+void f(){ setState(() {}); }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-08 rejects variant: differently named client is nullable',
+      verifier: 'verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart',
+      files: {
+        'lib/adapters/edc/a_adapter.dart': r'''
+class A { final Dio? _client; }
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'UI-08 rejects variant: settlement wording in tenant copy',
+      verifier: 'verifications/tier1/ui/verify_tablet_taste_and_copy.dart',
+      files: {
+        'lib/tenants/demo/copy/a.dart': r'''
+final t = 'Bank settlement total';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-03 rejects variant: unlisted package',
+      verifier: 'verifications/tier1/arch/verify_primitive_isolation.dart',
+      files: {
+        'lib/core/ui/primitives/pos_a.dart': r'''
+import 'package:http/http.dart';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-08 rejects variant: missing guarded path',
+      verifier: 'verifications/tier1/arch/verify_agents_md_drift.dart',
+      files: {
+        'AGENTS.md': r'''
+x
+''',
+        'verifications/tier1/a/verify_a.dart': r'''
+const p = 'lib/core/gone.dart';
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-08 rejects variant: dead trigger',
+      verifier: 'verifications/tier1/arch/verify_agents_md_drift.dart',
+      files: {
+        'AGENTS.md': r'''
+x
+''',
+        'verifications/checklists/a.yaml': r'''
+aspect: a
+path_triggers:
+  - "lib/gone/**"
+criteria:
+
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'DB-02 allows variant: save before charge',
+      verifier: 'verifications/tier1/db/verify_wal_before_io.dart',
+      files: {
+        'lib/features/a/application/a.dart': r'''
+Future<void> f() async {
+  await walRepository.commitOrderAndLegs(o);
+  await paymentGateway.createQris(r);
+}
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'FIN-09 allows variant: requirePositive guard',
+      verifier: 'verifications/tier1/financial/verify_positive_monetary_guards.dart',
+      files: {
+        'lib/domain/financial/a.dart': r'''
+void capture(Money amountMinor) {
+  requirePositive(amountMinor, 'amountMinor');
+}
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'SEC-02 allows variant: sanitized log',
+      verifier: 'verifications/tier1/security/verify_no_raw_pan_logs.dart',
+      files: {
+        'lib/a.dart': r'''
+void f() {
+  log(
+    PanMasker.sanitize('c $cardNumber'),
+  );
+}
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'SEC-07 allows variant: locked flag',
+      verifier: 'verifications/tier1/security/verify_chaos_release_lock.dart',
+      files: {
+        'lib/a.dart': r'''
+const a = !kReleaseMode && bool.fromEnvironment('ENABLE_CHAOS');
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'STY-13 allows variant: slashes inside a string',
+      verifier: 'verifications/tier1/style/verify_no_inline_comments.dart',
+      files: {
+        'lib/a.dart': r'''
+final a = 'https://a.test';
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'UI-07 allows variant: key from an ID',
+      verifier: 'verifications/tier1/ui/verify_form_field_key_stability.dart',
+      files: {
+        'lib/a.dart': r'''
+final x = PosTextField(key: ValueKey(item.id), initialValue: 'a');
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'UI-08 allows variant: technical word in a key',
+      verifier: 'verifications/tier1/ui/verify_tablet_taste_and_copy.dart',
+      files: {
+        'lib/features/a/presentation/widgets/a.dart': r'''
+final k = ValueKey<String>('settlement-row');
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'TOK-10 allows variant: hero badge',
+      verifier: 'verifications/tier1/tokens/verify_typography_pairings.dart',
+      files: {
+        'lib/core/ui/primitives/pos_a_badge.dart': r'''
+final s = switch (z) { Z.md => PosTypography.labelSm, Z.hero => PosTypography.displayLg };
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'SEC-05 allows variant: empty const list',
+      verifier: 'verifications/tier1/security/verify_production_stub_scan.dart',
+      files: {
+        'lib/adapters/gateway/a.dart': r'''
+final x = const <Booking>[];
+''',
+      },
+      expectPass: true,
+    );
+
+    for (final surface in const <String>[
+      'DecoratedBox',
+      'Container',
+      'Material',
+      'PosSurfaceCard',
+    ]) {
+      await runCase(
+        name: 'UI-18 rejects $surface inside PosFocusScopedKeyboardPadding',
+        verifier: 'verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart',
+        files: {
+          'lib/features/a/presentation/widgets/a.dart':
+              'final x = PosFocusScopedKeyboardPadding(padding: f(1), child: $surface(a: 1));\n',
+        },
+        expectPass: false,
+      );
+    }
+    await runCase(
+      name: 'DB-02 rejects a charge whose caller does not save first',
+      verifier: 'verifications/tier1/db/verify_wal_before_io.dart',
+      files: {
+        'lib/features/a/application/a.dart':
+            'Future<void> run() async {\n  await _charge();\n}\n'
+            'Future<void> _charge() async {\n  await edcDriver.requestPayment(r);\n}\n',
+      },
+      expectPass: false,
     );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);

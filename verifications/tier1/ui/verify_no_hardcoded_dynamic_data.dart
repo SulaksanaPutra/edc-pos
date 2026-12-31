@@ -1,8 +1,22 @@
+import 'dart:io';
+
 import '../lib/gate_utils.dart';
+
+final RegExp _mockNameRx = RegExp(r'\\?"(?:name|storeName)\\?"\s*:\s*\\?"([^"\\{]+)');
+
+Set<String> _mockBackendNames(String root) {
+  final file = File('$root/tools/mockoon/bff_mockoon.json');
+  if (!file.existsSync()) return const <String>{};
+  return _mockNameRx
+      .allMatches(file.readAsStringSync())
+      .map((m) => m.group(1)!.trim())
+      .where((name) => name.contains(' '))
+      .toSet();
+}
 
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
-  final files = <dynamic>[
+  final files = <File>[
     ...listDartFiles(root, 'lib/features'),
     ...listDartFiles(
       root,
@@ -18,9 +32,8 @@ void main(List<String> args) {
   final categoryHelperRx = RegExp(r'\b_(?:icon|tone|color|label)ForCategory\b');
   final categoryValuesRx = RegExp(r'\bCatalogCategory\.values\b');
   final categoryCaseRx = RegExp(r'\bCatalogCategory\.\w+\s*=>');
-  final domainEntityCtorRx = RegExp(
-    r'(?<![A-Za-z0-9_.])(?:CatalogItem|Order|OrderLineItem|TransactionHistoryEntry|Booking|AppliedCoupon)\s*\(',
-  );
+  final records = recordClassNames(root).join('|');
+  final domainEntityCtorRx = RegExp('(?<![A-Za-z0-9_.])(?:$records)(?:\\.fromJson)?\\s*\\(');
   final staticMoneyLiteralRx = RegExp(
     r'\b(?:static\s+)?const\s+(?:List<[^>]+>\s+[A-Za-z0-9_]+\s*=\s*)?<[^>]+>\s*\[[^\]]*\b(?:priceMinor|unitPriceMinor|amountMinor|totalMinor|subtotalMinor)\s*:\s*\d+',
     dotAll: true,
@@ -29,9 +42,15 @@ void main(List<String> args) {
     r'\b(?:dummy|mock|fixture|sample)[A-Za-z0-9_]*\b',
     caseSensitive: false,
   );
-  final mockStringRx = RegExp(
-    r'''['"](?:[^'"]*(?:Dummy Store|Kopi Susu|Oat Milk|Butter Croissant|MOCK_)[^'"]*)['"]''',
-  );
+  final sampleNames = <String>{
+    'Dummy Store',
+    'Kopi Susu',
+    'Oat Milk',
+    'Butter Croissant',
+    'MOCK_',
+    ..._mockBackendNames(root),
+  }.map(RegExp.escape).join('|');
+  final mockStringRx = RegExp('[\'"](?:[^\'"]*(?:$sampleNames)[^\'"]*)[\'"]');
   final hardcodedDefaultIdRx = RegExp(
     r'''\b(?:this\.|String\s+)(?:terminalId|storeId|operatorId|shiftId|branchCode)\s*=\s*['"][^'"]+['"]''',
   );
@@ -115,8 +134,7 @@ void main(List<String> args) {
         );
       }
 
-      if (rel != 'lib/core/routing/app_route_hosts.dart' &&
-          !rel.startsWith('lib/core/routing/hosts/')) {
+      if (!rel.startsWith('lib/core/routing/hosts/')) {
         for (final m in domainEntityCtorRx.allMatches(clean)) {
           violations.add(
             GateViolation(

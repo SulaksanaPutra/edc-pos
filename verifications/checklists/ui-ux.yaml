@@ -4,6 +4,8 @@ spec_anchor: "docs/00-design-system.md"
 path_triggers:
   - "lib/features/**"
   - "lib/core/ui/**"
+  - "lib/core/copy/**"
+  - "tools/mockoon/**"
   - "lib/core/routing/**"
   - "lib/tenants/**"
   - "test_e2e/**"
@@ -67,9 +69,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/ui/verify_form_field_key_stability.dart
-    question: "Are TextFormField widgets free of volatile-value ValueKeys paired with initialValue?"
+    question: "Are form fields free of volatile-value ValueKeys paired with initialValue?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_form_field_key_stability.dart"
-    anti_gaming_note: "Prevents focus loss and cursor reset on every keystroke in amount/split-tender inputs."
+    anti_gaming_note: "Covers every *Field widget. A key is stable only when it is a constant or built from an ID, SKU, index, or key."
 
   - id: UI-08
     constraint: must_have
@@ -77,7 +79,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_tablet_taste_and_copy.dart
     question: "Do modal sheets handle soft keyboard viewInsets, avoid engineering jargon in cashier/supervisor copy, and use uniform segmented controls?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_tablet_taste_and_copy.dart"
-    anti_gaming_note: "Prevents Focus Not Obscured regressions, internal WAL/FM-0x copy leaks, and inconsistent tab bars."
+    anti_gaming_note: "Scans all copy strings, routing, core UI, tenants, and feature presentation for WAL, FM-0x, leg numbers, webhook, settlement, intent, and gateway. Keys and RegExp patterns may contain the last five."
 
   - id: UI-09
     constraint: must_have
@@ -101,7 +103,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_container_text_length.dart
     question: "Do all fixed-width SizedBox containers keep Text literals concise enough to fit within their font-size and container-width budget?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_container_text_length.dart"
-    anti_gaming_note: "Estimates rendered width from text length * fontSize against fixed SizedBox width so copy cannot wrap excessively inside compact boxes."
+    anti_gaming_note: "Estimates rendered width from text length * fontSize against fixed SizedBox width. Font sizes are read from tokens.dart and tenant profiles."
 
   - id: UI-12
     constraint: must_have
@@ -133,7 +135,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart
     question: "Are all presentation widgets and BLoCs free of hardcoded dynamic data (prices, category UI maps, domain entities, and mock fixtures)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart"
-    anti_gaming_note: "Bans hardcoded formatted price literals, CatalogCategory UI switch maps/values iteration, domain entity constructors in widgets, and dummy/mock/fixture/sample data in lib/features/**/presentation/** outside chaos_console/."
+    anti_gaming_note: "Bans hardcoded formatted price literals, CatalogCategory UI switch maps/values iteration, constructors of any domain entity in widgets, dummy/mock/fixture/sample data, and item or store names from the mock backend in lib/features/**/presentation/** outside chaos_console/."
 
   - id: UI-16
     constraint: must_have
@@ -141,7 +143,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_screenshot_coverage.dart
     question: "Do tools/screenshots.sh, tools/screenshot_manifest.txt, and test/qa_screenshot_capture_test.dart deterministically cover every screen, modal, drawer, popover, dialog, view, shell, and SupervisorElevationModal call site?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_screenshot_coverage.dart"
-    anti_gaming_note: "Verifies manifest-to-test bijection, requires tools/screenshots.sh to fail on missing/empty manifest PNGs, auto-discovers all presentation *_screen/*_modal/*_drawer/*_popover/*_dialog/*_view/*_cockpit/*_desk/*_shell.dart files, and checks every SupervisorElevationModal title in app_route_hosts.dart."
+    anti_gaming_note: "Verifies manifest-to-test bijection, requires tools/screenshots.sh to fail on missing/empty manifest PNGs, auto-discovers all presentation *_screen/*_modal/*_drawer/*_popover/*_dialog/*_view/*_cockpit/*_desk/*_shell.dart files, and checks every SupervisorElevationModal title in lib/core/routing/."
 
   - id: UI-17
     constraint: must_have
@@ -149,7 +151,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_modal_barrier_dismissible.dart
     question: "Do all overlays across lib/ avoid raw barrierDismissible: true / isDismissible: true / enableDrag: true and default PosModalSheet to barrierDismissible: false?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_modal_barrier_dismissible.dart"
-    anti_gaming_note: "Bans barrierDismissible: true/!isBlocking, isDismissible: true/!isBlocking, enableDrag: true/!isBlocking, and nullable/true barrierDismissible parameter defaults everywhere in lib/ (including anchored_popover.dart, which must use entrance-guarded dismissal)."
+    anti_gaming_note: "Bans true or negated values for barrierDismissible, isDismissible, and enableDrag, and nullable or true defaults for them, everywhere in lib/."
 
   - id: UI-18
     constraint: must_have
@@ -173,7 +175,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_mode_policy_boundary.dart
     question: "Do shared presentation widgets avoid ad-hoc AccessMode/isSelfCheckout branching and avoid Material 3 IconButton BoxConstraints() row-height inflation?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_mode_policy_boundary.dart"
-    anti_gaming_note: "Bans isSelfCheckout/isCashierAdmin/isGuestSelfCheckout and direct AccessMode comparisons inside lib/features/**/presentation/widgets/** (excluding *_screen.dart) so mode differences go through a single policy boundary (e.g. RegisterModePolicy), and bans IconButton(constraints: BoxConstraints()) without MaterialTapTargetSize.shrinkWrap."
+    anti_gaming_note: "Bans isSelfCheckout/isCashierAdmin/guest flags and any AccessMode comparison, case, or switch inside lib/features/**/presentation/widgets/** so mode differences go through a single policy boundary (e.g. RegisterModePolicy), and bans IconButton(constraints: BoxConstraints()) without MaterialTapTargetSize.shrinkWrap."
 
   - id: UI-21
     constraint: must_have
@@ -229,7 +231,7 @@ criteria:
     verifier: verifications/tier1/ui/verify_localized_copy.dart
     question: "Does all user-facing text in feature presentation, routing hosts, and lib/core/ui come from lib/core/copy/strings/ instead of hardcoded literals?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/ui/verify_localized_copy.dart"
-    anti_gaming_note: "Do not widen _internalTextFiles or _untranslatedTerms to hide text that people see. Identical English and Indonesian wording is allowed on purpose."
+    anti_gaming_note: "No file is skipped. _neverRenderedText lists exact internal strings that no widget shows; do not add text that people see. Identical English and Indonesian wording is allowed on purpose."
 
   - id: UI-28
     constraint: must_have

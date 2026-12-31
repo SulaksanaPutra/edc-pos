@@ -24,7 +24,7 @@ class QrisCredentialContent extends StatelessWidget {
   final bool hasActiveCredential;
   final String? payload;
   final String? number;
-  final String bank;
+  final String? bank;
 
   @override
   Widget build(BuildContext context) {

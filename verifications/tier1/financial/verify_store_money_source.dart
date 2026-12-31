@@ -12,6 +12,14 @@ const Set<String> _settingsFactories = <String>{
 const String _currencyCodes =
     'IDR|USD|EUR|GBP|JPY|SGD|MYR|THB|VND|PHP|AUD|NZD|CNY|HKD|TWD|KRW|INR|CAD|CHF|AED|SAR';
 
+const String _otherCurrencyCodes =
+    'AFN|ALL|AMD|ANG|AOA|ARS|AWG|AZN|BAM|BBD|BDT|BGN|BHD|BIF|BMD|BND|BOB|BRL|BSD|BTN|BWP|BYN|BZD|'
+    'CDF|CLP|COP|CRC|CUP|CVE|CZK|DJF|DKK|DOP|DZD|EGP|ERN|ETB|FJD|FKP|GEL|GHS|GIP|GMD|GNF|GTQ|GYD|'
+    'HNL|HTG|HUF|ILS|IQD|IRR|ISK|JMD|JOD|KES|KGS|KHR|KMF|KPW|KWD|KYD|KZT|LAK|LBP|LKR|LRD|LSL|LYD|'
+    'MAD|MDL|MGA|MKD|MMK|MNT|MOP|MRU|MUR|MVR|MWK|MXN|MZN|NAD|NGN|NIO|NOK|NPR|OMR|PAB|PEN|PGK|PKR|'
+    'PLN|PYG|QAR|RON|RSD|RUB|RWF|SBD|SCR|SDG|SEK|SHP|SLE|SOS|SRD|SSP|STN|SVC|SYP|SZL|TJS|TMT|TND|'
+    'TOP|TRY|TTD|TZS|UAH|UGX|UYU|UZS|VES|VUV|WST|XAF|XCD|XOF|XPF|YER|ZAR|ZMW|ZWL';
+
 final RegExp _literalRx = RegExp(
   r"'''[\s\S]*?'''|"
   r'"""[\s\S]*?"""|'
@@ -21,7 +29,8 @@ final RegExp _literalRx = RegExp(
 
 final List<(RegExp, String)> _literalRules = <(RegExp, String)>[
   (RegExp('\\b(?:$_currencyCodes)\\b'), 'Currency code'),
-  (RegExp(r'\bRp\b|[€£¥₩₫฿₱₹]|\\\$\s*\d'), 'Currency symbol'),
+  (RegExp('^r?["\']+(?:$_otherCurrencyCodes)["\']+\$'), 'Currency code'),
+  (RegExp(r'\bRp\b|\p{Sc}(?<!\$)|\\\$\s*\d', unicode: true), 'Currency symbol'),
   (RegExp(r'\b(?:PPN|VAT|GST)\b|\b[Tt]ax\s*\(?\d'), 'Tax name or rate'),
 ];
 
@@ -134,7 +143,10 @@ void _verifyMockBackend(String root, void Function(String, int, String) report) 
 void _verifySimulator(String root, void Function(String, int, String) report) {
   final dir = Directory('$root/tools/simulator');
   if (!dir.existsSync()) return;
-  final rx = RegExp('\\bRp\\b|\\b(?:$_currencyCodes)\\b|toLocaleString');
+  final rx = RegExp(
+    '\\bRp\\b|\\b(?:$_currencyCodes)\\b|toLocaleString|'
+    '["\'](?:$_otherCurrencyCodes)["\']',
+  );
   final files = dir
       .listSync(recursive: true)
       .whereType<File>()

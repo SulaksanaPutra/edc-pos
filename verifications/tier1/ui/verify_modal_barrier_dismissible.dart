@@ -6,10 +6,14 @@ void main(List<String> args) {
   final violations = <GateViolation>[];
 
   final badFlagRx = RegExp(
-    r'\b(barrierDismissible|isDismissible|enableDrag)\s*:\s*(true|!\s*isBlocking)\b',
+    r'\b(barrierDismissible|isDismissible|enableDrag)\s*:\s*(true|!\s*\w+)\b',
   );
-  final badDefaultRx = RegExp(r'\bbool\??\s+barrierDismissible\s*=\s*true\b');
-  final nullableBarrierDefaultRx = RegExp(r'\bbool\?\s+barrierDismissible\s*,');
+  final badDefaultRx = RegExp(
+    r'\b(?:bool\??\s+|this\.)(?:barrierDismissible|isDismissible|enableDrag)\s*=\s*true\b',
+  );
+  final nullableBarrierDefaultRx = RegExp(
+    r'\bbool\?\s+(?:barrierDismissible|isDismissible|enableDrag)\b',
+  );
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
@@ -34,23 +38,20 @@ void main(List<String> args) {
           ruleId: 'UI-17',
           file: rel,
           line: lineNumberAtOffset(clean, m.start),
-          message: 'Default barrierDismissible parameter must be false, not true.',
+          message: 'Default dismissible/drag parameter must be false, not true.',
         ),
       );
     }
 
-    if (rel == 'lib/core/ui/overlays/pos_modal_sheet.dart') {
-      for (final m in nullableBarrierDefaultRx.allMatches(clean)) {
-        violations.add(
-          GateViolation(
-            ruleId: 'UI-17',
-            file: rel,
-            line: lineNumberAtOffset(clean, m.start),
-            message:
-                'PosModalSheet must declare `bool barrierDismissible = false`, not nullable `bool?`.',
-          ),
-        );
-      }
+    for (final m in nullableBarrierDefaultRx.allMatches(clean)) {
+      violations.add(
+        GateViolation(
+          ruleId: 'UI-17',
+          file: rel,
+          line: lineNumberAtOffset(clean, m.start),
+          message: 'Declare dismissible/drag flags as `bool ... = false`, not nullable `bool?`.',
+        ),
+      );
     }
   }
 

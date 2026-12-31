@@ -45,8 +45,7 @@ GoRouter createPosRouter({
           ? BootRouteHost(locator: locator, coordinator: coordinator)
           : RouteFallbackScreen(
               routePath: Routes.boot,
-              title: 'Pre-Flight Boot',
-              subtitle: 'Terminal integrity, dual clock, and WAL recovery bootstrap.',
+              title: context.strings.common.routeBoot,
               environmentLabel: environmentLabel,
               chaosEnabled: chaosEnabled,
               navGuard: navGuard,
@@ -62,8 +61,7 @@ GoRouter createPosRouter({
             )
           : RouteFallbackScreen(
               routePath: Routes.register,
-              title: 'Register',
-              subtitle: 'Catalog selection, cart management, and checkout launcher.',
+              title: context.strings.common.routeRegister,
               environmentLabel: environmentLabel,
               chaosEnabled: chaosEnabled,
               navGuard: navGuard,
@@ -75,8 +73,7 @@ GoRouter createPosRouter({
           ? PaymentRouteHost(locator: locator, coordinator: coordinator)
           : RouteFallbackScreen(
               routePath: Routes.payment,
-              title: 'Payment',
-              subtitle: 'Single-flight guarded payment leg orchestration.',
+              title: context.strings.common.routePayment,
               environmentLabel: environmentLabel,
               chaosEnabled: chaosEnabled,
               navGuard: navGuard,
@@ -88,8 +85,7 @@ GoRouter createPosRouter({
           ? ReceiptRouteHost(locator: locator, coordinator: coordinator)
           : RouteFallbackScreen(
               routePath: Routes.receipt,
-              title: 'Receipt',
-              subtitle: 'Verified receipt summary, reprint, and offline queue status.',
+              title: context.strings.common.routeReceipt,
               environmentLabel: environmentLabel,
               chaosEnabled: chaosEnabled,
               navGuard: navGuard,
@@ -101,8 +97,7 @@ GoRouter createPosRouter({
           ? SupervisorRouteHost(locator: locator, coordinator: coordinator)
           : RouteFallbackScreen(
               routePath: Routes.supervisor,
-              title: 'Supervisor Console',
-              subtitle: 'Shift sessions, exceptions, and end-of-day reconciliation.',
+              title: context.strings.common.routeSupervisor,
               environmentLabel: environmentLabel,
               chaosEnabled: chaosEnabled,
               navGuard: navGuard,

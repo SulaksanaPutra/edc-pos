@@ -4,6 +4,7 @@ spec_anchor: "docs/00-design-system.md"
 path_triggers:
   - "lib/core/theme/**"
   - "lib/core/ui/**"
+  - "lib/core/routing/**"
   - "lib/features/**"
   - "lib/tenants/**"
   - "verifications/tier1/tokens/**"
@@ -21,9 +22,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_no_hardcoded_radii.dart
-    question: "Are feature screens free of raw BorderRadius.circular(<num>) and Radius.circular(<num>) literals?"
+    question: "Is lib/ free of raw corner radius numbers, and are feature screens free of raw corner radius constructors?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_no_hardcoded_radii.dart"
-    anti_gaming_note: "Permits literals only in tokens.dart and lib/core/ui/primitives/."
+    anti_gaming_note: "Features may not call BorderRadius/Radius constructors at all. Other lib/ files may not pass numbers to them. Exempt: tokens.dart and CustomPainter files outside features."
 
   - id: TOK-03
     constraint: must_have
@@ -39,7 +40,7 @@ criteria:
     verifier: verifications/tier1/tokens/verify_tabular_numerals.dart
     question: "Do all currency displays use PosCurrencyText and do timers/counters declare FontFeature.tabularFigures()?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_tabular_numerals.dart"
-    anti_gaming_note: "Blocks raw 'Rp ' string formatting inside lib/features/** and verifies tabularFigures() in countdown/currency primitives."
+    anti_gaming_note: "Blocks raw 'Rp ' formatting in lib/features/** and requires tabular figures in every primitive named for currency, countdown, count, quantity, timer, stepper, or keypad."
 
   - id: TOK-05
     constraint: must_have
@@ -53,9 +54,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/tokens/verify_touch_targets.dart
-    question: "Do primary cashier primitives enforce minimum touch target height >= 48.0dp?"
+    question: "Do all tappable primitives enforce minimum touch target height >= 48.0dp?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_touch_targets.dart"
-    anti_gaming_note: "Inspects PosPrimaryButton, ProductTile, and PosNumericKeypad for explicit >= 48.0 constraints."
+    anti_gaming_note: "Inspects every control-named or tappable file in lib/core/ui/primitives/. When minHeight is set, only minHeight counts, so an unrelated tall box cannot satisfy the rule."
 
   - id: TOK-07
     constraint: must_have
@@ -87,7 +88,7 @@ criteria:
     verifier: verifications/tier1/tokens/verify_typography_pairings.dart
     question: "Do components obey typography hierarchy and container-size pairing rules (no display/headlineLg in compact controls or rows, no displayLg+headlineLg mixing, overline restricted to PosSettingsGroup)?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/tokens/verify_typography_pairings.dart"
-    anti_gaming_note: "Enforces docs/design/edc_pos_design_system.md typography hierarchy across primitives and feature row widgets."
+    anti_gaming_note: "Matches primitives by filename (*_button, *_chip, *_pill, *_badge, *_stepper, *_table, ...) and feature *_row/*_tile/*_chip/*_pill/*_badge widgets. Only the hero size of a *_badge may use display type."
 
   - id: TOK-11
     constraint: must_have

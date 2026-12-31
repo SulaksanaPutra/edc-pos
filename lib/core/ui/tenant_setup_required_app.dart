@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_empty_state.dart';
@@ -14,13 +15,11 @@ class TenantSetupRequiredApp extends StatelessWidget {
       theme: PosTheme.light,
       home: Scaffold(
         backgroundColor: PosColors.surface,
-        body: const SafeArea(
+        body: SafeArea(
           child: PosEmptyState(
             icon: LucideIcons.store,
-            title: 'This App Is Not Set Up',
-            message:
-                'No store is assigned to this app, so it cannot be used. '
-                'Please contact support to install the correct version.',
+            title: PosStrings.english.common.appNotSetUpTitle,
+            message: PosStrings.english.common.appNotSetUpMessage,
           ),
         ),
       ),

@@ -5,7 +5,12 @@ void main(List<String> args) {
   final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
 
-  final jargonRx = RegExp(r"""(['"])[^'"]*(FM-0\d|\bWAL\b)[^'"]*\1""");
+  final internalCodeRx = RegExp(r'FM-0\d|\bWAL\b');
+  final technicalWordRx = RegExp(
+    r'\bleg \d\b|\b(?:webhook|settlement|intent|gateway)s?\b',
+    caseSensitive: false,
+  );
+  final copyRx = RegExp(r'[A-Za-z] +[A-Za-z0-9]|^[A-Z][a-z]+$');
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
@@ -37,25 +42,33 @@ void main(List<String> args) {
       );
     }
 
-    final isUserFacingPresentation =
-        (rel.startsWith('lib/features/receipt_offline/presentation/') ||
-            rel.startsWith('lib/features/payment_execution/presentation/') ||
-            rel.startsWith('lib/features/supervisor_console/presentation/')) &&
-        !rel.contains('terminal_health');
+    final shared = sharedLayerPath(rel);
+    final isUserFacing =
+        !rel.startsWith('lib/features/chaos_console/') &&
+        (RegExp(r'^lib/features/[^/]+/presentation/').hasMatch(shared) ||
+            rel.startsWith('lib/core/copy/') ||
+            rel.startsWith('lib/core/routing/') ||
+            rel.startsWith('lib/core/ui/') ||
+            rel.startsWith('lib/tenants/'));
+    if (!isUserFacing) continue;
 
-    if (isUserFacingPresentation) {
-      for (final m in jargonRx.allMatches(cleaned)) {
-        final lineNum = cleaned.substring(0, m.start).split('\n').length;
-        violations.add(
-          GateViolation(
-            ruleId: 'UI-08',
-            file: rel,
-            line: lineNum,
-            message:
-                'User-facing UI string contains internal engineering jargon (${m.group(2)}); replace with concise store-operator copy.',
-          ),
-        );
-      }
+    for (final m in dartStringLiteralRx.allMatches(cleaned)) {
+      final literal = m.group(1) ?? m.group(2)!;
+      final hit =
+          internalCodeRx.firstMatch(literal) ??
+          (copyRx.hasMatch(literal) && !isTechnicalLiteral(cleaned, m.start)
+              ? technicalWordRx.firstMatch(literal)
+              : null);
+      if (hit == null) continue;
+      violations.add(
+        GateViolation(
+          ruleId: 'UI-08',
+          file: rel,
+          line: lineNumberAtOffset(cleaned, m.start),
+          message:
+              'User-facing UI string contains internal engineering jargon (${hit.group(0)}); replace with concise store-operator copy.',
+        ),
+      );
     }
   }
 

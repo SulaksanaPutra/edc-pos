@@ -4,9 +4,11 @@ void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final violations = <GateViolation>[];
 
-  final nullableDioFieldRx = RegExp(r'\bfinal\s+Dio\?\s+_(?:dio|sessionDio)\b');
-  final nullableDioParamRx = RegExp(r'\bDio\?\s+dio\b');
-  final fakeOfflineRx = RegExp(r'\b_createOfflineSession\b|rcpt-offline-');
+  final nullableDioRx = RegExp(r'\bDio\?\s+(\w+)');
+  final fakeOfflineRx = RegExp(
+    r'''\b_?create(?:Offline|Fake|Mock|Dummy)\w*\b|['"][\w-]*-(?:offline|fake|mock)-''',
+  );
+  final simulatedFileRx = RegExp(r'/(?:simulated|sandbox)_[^/]+\.dart$');
   final streamMemberRx = RegExp(r'\bStream<[^>]+>');
   final disposeDeclRx = RegExp(r'\bFuture<void>\s+dispose\s*\(');
   final adapterCloseRx = RegExp(r'\bFuture<void>\s+close\s*\(');
@@ -17,29 +19,26 @@ void main(List<String> args) {
     r'^final\s+StreamController<[^>]+>\s+_\w+\s*=\s*StreamController<[^>]+>\.broadcast\(',
   );
 
-  for (final file in listDartFiles(root, 'lib/adapters/gateway')) {
+  for (final file in listDartFiles(root, 'lib/adapters')) {
     final rel = toRelativePath(root, file.path);
-    if (!rel.endsWith('_bff_adapter.dart') && !rel.endsWith('bff_sync_adapter.dart')) {
-      continue;
-    }
+    if (simulatedFileRx.hasMatch(rel)) continue;
     final source = file.readAsStringSync();
-    for (final m in nullableDioFieldRx.allMatches(source)) {
+    for (final m in nullableDioRx.allMatches(source)) {
+      final name = m.group(1)!;
+      final hasRequiredFallback =
+          !name.startsWith('_') &&
+          name != 'dio' &&
+          RegExp('\\b$name\\s*\\?\\?\\s*dio\\b').hasMatch(source) &&
+          source.contains('required Dio dio');
+      if (hasRequiredFallback) continue;
       violations.add(
         GateViolation(
           ruleId: 'DB-08',
           file: rel,
           line: lineNumberAtOffset(source, m.start),
-          message: 'BFF adapters must hold non-null Dio fields (no Dio? _dio / Dio? _sessionDio).',
-        ),
-      );
-    }
-    for (final m in nullableDioParamRx.allMatches(source)) {
-      violations.add(
-        GateViolation(
-          ruleId: 'DB-08',
-          file: rel,
-          line: lineNumberAtOffset(source, m.start),
-          message: 'BFF adapters must require non-null Dio (use required Dio dio).',
+          message:
+              'Adapters must hold and require non-null Dio (found "${m.group(0)}"). An optional Dio '
+              'parameter must fall back to the required one.',
         ),
       );
     }

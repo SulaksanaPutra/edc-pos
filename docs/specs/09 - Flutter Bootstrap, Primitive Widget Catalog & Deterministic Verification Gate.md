@@ -283,7 +283,6 @@ Every single visual element across all 26 Stitch screens (plus added Cash Tender
 | 27 | SagaStepper(features/payment_execution/.../saga_stepper.dart) | Multi-leg split-tender status pills (Paid, Authorizing, Releasing Hold..., Declined) | Horizontal row on tablet; stacked 2-row capsules on 390px; previous legs non-interactive | 03A, 03B (when split), 03D |
 | 28 | PaymentHeroCard(features/payment_execution/.../payment_hero_card.dart) | Centered 540-560dp card (24px radius) switching between EDC pulse (03A), Dynamic QRIS (03B), Saga Compensation checklist (03D), and Cash Tender calculator (03E) | Hard-locks Cancel button during READING_CHIP and AUTHORIZING FSM states | 03A, 03B, 03D, 03E |
 | 29 | DoubleEntryLedgerTable(core/ui/primitives/ledger_table.dart) | Balanced DR/CR monospace audit table with CurrencyText, status pill, and hash | Wrapped in SingleChildScrollView(scrollDirection: Axis.horizontal) so Cryptographic Hash never clips; light-mode surface on 06B | 02C (disclosure), 05C, 06B |
-| 30 | FsmLogStream(features/chaos_console/.../fsm_log_stream.dart) | Light-mode monospaced live tail log viewer (#F9FAFB canvas, semantic amber/blue/green rows, LIVE TAIL (100ms) badge) | Enforces PanMasker.sanitize() on every line before render so PAN/PIN/Track-2 never appear | 06A |
 
 Part 4: Opinionated Architecture, Folder Structure, File Naming & Layering Rules
 
@@ -537,7 +536,7 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart
 | Rule ID | Tier | Verifier | Deterministic Enforcement Rule & Anti-Gaming Note |
 |----|----|----|----|
 | DB-01 | 1 | test/unit/sqlcipher_pragma_test.dart | Database open hook injects PRAGMA journal_mode = WAL, PRAGMA synchronous = FULL, PRAGMA foreign_keys = ON, PRAGMA busy_timeout = 5000, and Keystore-derived SQLCipher key before migrations. |
-| DB-02 | 1 | verify_wal_before_io.dart | Static + unit verification that CheckoutSagaCoordinator persists PaymentLeg(INITIATED) to SQLite WAL *before* invoking EdcDriverPort.requestPayment() or PaymentGatewayPort.createQris(). |
+| DB-02 | 1 | verify_wal_before_io.dart | Static verification that every charge through EdcDriverPort or PaymentGatewayPort is saved to SQLite WAL first, in the same function or in every caller. `_knownGaps` lists the flows still to fix. |
 | DB-03 | 1 | test/unit/drift_migration_test.dart | Drift schema migration test validates schemaVersion upgrades cleanly with zero data loss and enforces UNIQUE(idempotency_key) constraint. |
 | DB-04 | 1 | verify_no_raw_sql_outside_dao.dart | Zero customSelect / customStatement calls outside lib/adapters/database/daos/\*\*. |
 | DB-05 | 1 | test/unit/offline_cap_test.dart | Store-and-forward offline queue hard-blocks new offline authorizations when queuedCount \>= 10 OR exposureMinor \> the store's offline cap OR item TTL exceeds 4 hours. |

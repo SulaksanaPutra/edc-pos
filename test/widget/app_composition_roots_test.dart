@@ -39,6 +39,11 @@ import 'package:pos/tenants/default/default_module.dart';
 import '../unit/support/store_money_fixtures.dart';
 import 'support/text_contrast_guideline.dart';
 
+Finder _fallbackScreen(String routePath, String title) => find.byWidgetPredicate(
+  (widget) =>
+      widget is RouteFallbackScreen && widget.routePath == routePath && widget.title == title,
+);
+
 void main() {
   const viewports = <Size>[Size(1180, 820), Size(390, 844)];
 
@@ -112,7 +117,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Pre-Flight Boot'), findsOneWidget);
+          expect(_fallbackScreen(Routes.boot, 'Boot'), findsOneWidget);
           expect(find.text('Chaos Console'), findsOneWidget);
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
@@ -202,7 +207,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Pre-Flight Boot'), findsOneWidget);
+          expect(_fallbackScreen(Routes.boot, 'Boot'), findsOneWidget);
           expect(find.text('Chaos Console'), findsNothing);
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));

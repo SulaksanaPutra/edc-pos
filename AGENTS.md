@@ -103,6 +103,13 @@ The gate can run automatically in two places:
 - **Rigid Coding Style (`verifications/checklists/coding-style.yaml`)**:
   `STY-01`, `STY-02`, `STY-03`, `STY-04`, `STY-05`, `STY-06`, `STY-07`, `STY-08`
 
+`DB-02` requires every card or gateway charge to be saved locally first.
+`_knownGaps` in its verifier lists the two flows that still charge first (single
+card and single QRIS/Virtual Account payment). Do not add to that list.
+
+`ARCH-08` fails when a verifier or a checklist trigger names a `lib/` path that
+does not exist. When you move a file, update the rules that name it.
+
 Any new route is denied by default: `AppRouteCoordinator.evaluateAccessRedirect`
 lets only `Routes.openRoutes` through without supervisor access. Do not add a
 route to `openRoutes` unless guests may see it.
@@ -121,21 +128,26 @@ route to `openRoutes` unless guests may see it.
   Bans hardcoded `const` `passed: true` result lists in `*_runner.dart` files.
 - **FIN-08**
   (`verifications/tier1/financial/verify_variance_abs_aggregation.dart`):
-  Requires `.varianceMinor.abs()` in EOD variance folds so opposite-sign rail
-  discrepancies cannot cancel to `0`.
+  Requires `.varianceMinor.abs()` wherever variances are added (`+`, `+=`,
+  folds) so opposite-sign rail discrepancies cannot cancel to `0`.
 - **SEC-07** (`verifications/tier1/security/verify_chaos_release_lock.dart`):
-  Requires `!kReleaseMode` alongside any `ENABLE_CHAOS` check in `lib/**`.
+  Requires `!kReleaseMode &&` in the same expression as every `ENABLE_CHAOS`
+  check in `lib/**`.
 - **UI-07** (`verifications/tier1/ui/verify_form_field_key_stability.dart`):
-  Bans volatile `ValueKey` paired with `initialValue` on `TextFormField`
-  (prevents focus/cursor drop on keystroke).
+  Bans a volatile `ValueKey` paired with `initialValue` on any `*Field` widget
+  (prevents focus/cursor drop on keystroke). Keys must be constant or built from
+  an ID.
 - **UI-08** (`verifications/tier1/ui/verify_tablet_taste_and_copy.dart`):
-  Enforces modal soft-keyboard `viewInsets` handling, bans internal
-  `WAL`/`FM-0x` jargon in cashier/supervisor UI copy, and enforces
-  `PosSegmentedControl` tab uniformity.
+  Enforces modal soft-keyboard `viewInsets` handling, bans internal jargon
+  (`WAL`, `FM-0x`, leg numbers, `webhook`, `settlement`, `intent`, `gateway`) in
+  every UI string outside `chaos_console/`, and enforces `PosSegmentedControl`
+  tab uniformity.
 - **FIN-09**
   (`verifications/tier1/financial/verify_positive_monetary_guards.dart`):
-  Requires `<= 0` guards on monetary entrypoints (`evaluateEligibility`,
-  `executeRefund`, `executeVoid`).
+  Requires a `<= 0`, `!isPositive`, or `requirePositive` guard for every amount
+  parameter of public money functions (`execute*`, `evaluate*`, `authorize*`,
+  `capture*`, `refund*`, `void*`, and similar) in `lib/domain/**` and feature
+  `application/`.
 - **FIN-10**
   (`verifications/tier1/financial/verify_money_value_object.dart`): Enforces
   the multi-currency `Money` value object instead of raw `int *Minor` or legacy
@@ -143,11 +155,12 @@ route to `openRoutes` unless guests may see it.
   `money_formatter.dart`).
 - **SEC-08**
   (`verifications/tier1/security/verify_uuid_case_normalization.dart`): Requires
-  `.toLowerCase()` normalization for case-insensitive UUID deduplication.
+  `.toLowerCase()` normalization of every key used in a case-insensitive UUID
+  lookup or insert.
 - **STY-12**
   (`verifications/tier1/style/verify_single_idempotency_resolution.dart`):
-  Requires single `idempotencyKey` resolution per gateway request so header and
-  body never diverge.
+  Requires single `idempotencyKey` resolution per gateway request: header and
+  body take the same variable, never a call.
 - **STY-13** (`verifications/tier1/style/verify_no_inline_comments.dart`): Bans
   all comments (`//`, `///`, `/* ... */`) across every Dart file in the
   repository outside excluded hidden (`.*`) and `build/` directories (allows
@@ -194,14 +207,14 @@ route to `openRoutes` unless guests may see it.
   `INSERT OR REPLACE` in `lib/adapters/database/**` so all SQLite upserts use
   FK-safe `INSERT INTO ... ON CONFLICT(...) DO UPDATE SET ...`.
 - **DB-07** (`verifications/tier1/db/verify_read_before_write_tx.dart`):
-  Requires DAO `resume*` transactions to verify `if (row == null)` before
-  inserting companion rows.
+  Requires DAO `resume*` transactions to load the target row and check it for
+  `null` before inserting companion rows.
 - **DB-08**
   (`verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart`):
-  Requires non-null `Dio` with zero fake offline fallbacks in BFF adapters,
-  `Future<void> dispose();` on all stream-exposing ports, `dispose()` instead
-  of `close()` on adapters, and `.broadcast()` on instance-field
-  `StreamController` declarations.
+  Requires non-null `Dio` with zero fake offline fallbacks in all adapters,
+  `Future<void> dispose();` on all stream-exposing ports, `dispose()` instead of
+  `close()` on adapters, and `.broadcast()` on instance-field `StreamController`
+  declarations.
 - **DB-09**
   (`verifications/tier1/db/verify_drift_orm_and_dao_layering.dart`):
   Requires `@DriftDatabase(tables: [...])` on `PosDatabase` (zero empty
@@ -222,8 +235,8 @@ route to `openRoutes` unless guests may see it.
 - **UI-15** (`verifications/tier1/ui/verify_no_hardcoded_dynamic_data.dart`):
   Bans hardcoded dynamic data in `lib/features/**/presentation/**` outside
   `chaos_console/` (bans formatted price literals, `CatalogCategory` UI
-  maps/`values` iteration, domain entity constructors in widgets, and
-  `dummy`/`mock`/`fixture`/`sample` data).
+  maps/`values` iteration, constructors of any domain entity in widgets,
+  `dummy`/`mock`/`fixture`/`sample` data, and names from the mock backend).
 - **UI-16** (`verifications/tier1/ui/verify_screenshot_coverage.dart`): Enforces
   deterministic screenshot coverage and manifest bijection across
   `tools/screenshots.sh`, `tools/screenshot_manifest.txt`,
@@ -231,10 +244,9 @@ route to `openRoutes` unless guests may see it.
   every `SupervisorElevationModal` call-site title in `lib/core/routing/`.
   Paths must follow `screenshots/<tenant>/<area>/<screen>/<name>.png`.
 - **UI-17** (`verifications/tier1/ui/verify_modal_barrier_dismissible.dart`):
-  Bans `barrierDismissible: true`/`!isBlocking`,
-  `isDismissible: true`/`!isBlocking`, `enableDrag: true`/`!isBlocking`, and
-  nullable/true `barrierDismissible` defaults everywhere in `lib/` (popovers
-  must use entrance-guarded `_PopoverDismissBarrier`, not raw
+  Bans `true` or negated values, and nullable/true defaults, for
+  `barrierDismissible`, `isDismissible`, and `enableDrag` everywhere in `lib/`
+  (popovers must use entrance-guarded `_PopoverDismissBarrier`, not raw
   `barrierDismissible: true`).
 - **UI-18**
   (`verifications/tier1/ui/verify_keyboard_inset_surface_integrity.dart`): Bans
@@ -249,14 +261,13 @@ route to `openRoutes` unless guests may see it.
   `showGeneralDialog`, `sheetAnimationStyle` on `showModalBottomSheet`, explicit
   curves and non-zero durations on implicit animations, and `AnimatedPadding`
   for keyboard `viewInsets` padding.
-- **UI-20**
-  (`verifications/tier1/ui/verify_mode_policy_boundary.dart`): Bans ad-hoc
-  `isSelfCheckout`/`isCashierAdmin`/`isGuestSelfCheckout` and direct
-  `AccessMode` branching inside `lib/features/**/presentation/widgets/**`
-  (excluding `*_screen.dart`) so mode differences resolve once through a
-  capability policy (e.g. `RegisterModePolicy`), and bans `IconButton` with
-  `BoxConstraints()` without `MaterialTapTargetSize.shrinkWrap` to prevent
-  row-height drift.
+- **UI-20** (`verifications/tier1/ui/verify_mode_policy_boundary.dart`): Bans
+  ad-hoc `isSelfCheckout`/`isCashierAdmin`/`isGuestSelfCheckout` and any
+  `AccessMode` comparison, `case`, or `switch` inside
+  `lib/features/**/presentation/widgets/**` (excluding `*_screen.dart`) so mode
+  differences resolve once through a capability policy (e.g.
+  `RegisterModePolicy`), and bans `IconButton` with `BoxConstraints()` without
+  `MaterialTapTargetSize.shrinkWrap` to prevent row-height drift.
 - **UI-21** (`verifications/tier1/ui/verify_toast_feedback.dart`): Bans
   `ScaffoldMessenger` and `SnackBar` across `lib/` so all transient feedback
   uses `PosToast.show(...)`.
@@ -280,9 +291,11 @@ route to `openRoutes` unless guests may see it.
   raw numeric `size:` on `Icon(...)` and `iconSize:` literals in `lib/**` so all
   icon sizes use `PosIconSize.*`.
 - **TOK-10** (`verifications/tier1/tokens/verify_typography_pairings.dart`):
-  Enforces container-size typography pairing rules (bans `display*`/`headlineLg`
-  in compact controls/rows, bans `display*`+`headlineLg` mixing in one file,
-  restricts `overline` to `PosSettingsGroup`, bans `bodyMd`/`overline` in buttons).
+  Enforces container-size typography pairing rules by filename (bans
+  `display*`/`headlineLg` in compact controls/rows/tiles except the hero size of
+  a `*_badge`, bans `display*`+`headlineLg` mixing in one file, restricts
+  `overline` to `PosSettingsGroup`, bans `bodyMd`/`overline` in
+  `*_button.dart`).
 - **TOK-11** (`verifications/tier1/tokens/verify_spacing_tokens.dart`): Enforces
   `Spacing.*` tokens for all visual gaps, `EdgeInsets.*`, and
   `spacing`/`runSpacing` literals in `lib/**` (excludes `scrollPadding` keyboard
@@ -315,7 +328,8 @@ route to `openRoutes` unless guests may see it.
   Requires split payment and cash to be unavailable to self-checkout guests for
   every registered tenant.
 - **DB-10** (`verifications/tier1/db/verify_bff_error_copy.dart`): Bans raw
-  `DioException` text in `*_bff_adapter.dart` results.
+  `DioException` text in every adapter, in `catch` blocks and in functions that
+  take the exception.
 - **UI-26** (`verifications/tier1/ui/verify_tender_key_consistency.dart`):
   Requires `tender-option-*` keys in `test_e2e/**` to match real payment rails.
 - **UI-27** (`verifications/tier1/ui/verify_localized_copy.dart`): Bans
@@ -323,7 +337,8 @@ route to `openRoutes` unless guests may see it.
   `chaos_console/`), `lib/core/routing/**`, and `lib/core/ui/**`. Add text to
   `lib/core/copy/strings/` in English and Indonesian and read it with
   `context.strings`. Indonesian may keep the English term, see
-  `docs/glossary.md`.
+  `docs/glossary.md`. No file is exempt: `_neverRenderedText` in the verifier
+  lists exact internal strings only.
 - **ARCH-19** (`verifications/tier1/arch/verify_route_constants.dart`): Bans quoted route paths outside `lib/core/routing/routes.dart` (adapter API paths excluded).
 - **ARCH-20** (`verifications/tier1/arch/verify_di_port_registration.dart`): Bans concrete `*Adapter` registration types and port implementations declared in `lib/core/di/**`.
 - **STY-19** (`verifications/tier1/style/verify_enum_wire_serialization.dart`): Requires every enum in `lib/domain/enums/**` to declare `wireValue` and `static fromWireValue`.

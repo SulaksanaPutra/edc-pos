@@ -5,21 +5,12 @@ void main(List<String> args) {
   final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
 
-  final compactFiles = <String>{
-    'lib/core/ui/primitives/pos_filter_chip.dart',
-    'lib/core/ui/primitives/pos_status_pill.dart',
-    'lib/core/ui/primitives/pos_segmented_control.dart',
-    'lib/core/ui/primitives/pos_primary_button.dart',
-    'lib/core/ui/primitives/pos_secondary_button.dart',
-    'lib/core/ui/primitives/pos_destructive_button.dart',
-    'lib/core/ui/primitives/pos_ledger_table.dart',
-    'lib/features/register/presentation/widgets/product_tile.dart',
-  };
-  final buttonFiles = <String>{
-    'lib/core/ui/primitives/pos_primary_button.dart',
-    'lib/core/ui/primitives/pos_secondary_button.dart',
-    'lib/core/ui/primitives/pos_destructive_button.dart',
-  };
+  final compactRx = RegExp(
+    r'^lib/core/ui/primitives/.*_(?:button|chip|pill|badge|stepper|segmented_control|switch|table|tag)\.dart$|'
+    r'/presentation/widgets/.*_(?:row|tile|chip|pill|badge)\.dart$',
+  );
+  final buttonRx = RegExp(r'^lib/core/ui/primitives/.*_button\.dart$');
+  final armRx = RegExp(r'\.(\w+)\s*=>');
 
   final displayRx = RegExp(r'\bPosTypography\.(displayLg|displayLgMobile)\b');
   final headlineLgRx = RegExp(r'\bPosTypography\.headlineLg\b');
@@ -34,11 +25,12 @@ void main(List<String> args) {
     }
 
     final clean = stripCommentsAndStrings(file.readAsStringSync());
-    final isRowWidget = rel.contains('/presentation/widgets/') && rel.endsWith('_row.dart');
-    final isCompact = compactFiles.contains(rel) || isRowWidget;
-
-    if (isCompact) {
+    if (compactRx.hasMatch(rel)) {
       for (final m in largeTypeRx.allMatches(clean)) {
+        final arms = armRx.allMatches(clean.substring(0, m.start));
+        final isHeroBadge =
+            rel.endsWith('_badge.dart') && arms.isNotEmpty && arms.last.group(1) == 'hero';
+        if (isHeroBadge) continue;
         violations.add(
           GateViolation(
             ruleId: 'TOK-10',
@@ -51,7 +43,7 @@ void main(List<String> args) {
       }
     }
 
-    if (buttonFiles.contains(rel)) {
+    if (buttonRx.hasMatch(rel)) {
       for (final m in badButtonTypeRx.allMatches(clean)) {
         violations.add(
           GateViolation(

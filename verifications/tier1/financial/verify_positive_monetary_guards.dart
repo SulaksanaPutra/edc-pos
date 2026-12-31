@@ -1,32 +1,41 @@
 import '../lib/gate_utils.dart';
 
+final RegExp _entrypointRx = RegExp(
+  r'^(?:_?execute|evaluate|authorize|capture|charge|collect|refund|void|reverse|settle|redeem|'
+  r'deposit|withdraw|payout|payOut|transfer)(?:[A-Z]\w*)?$',
+);
+final RegExp _amountParamRx = RegExp(
+  r'(?:\b(?:int|Money)\??\s+|\bthis\.|[({,]\s*)(\w*(?:[aA]mount|[rR]equested|[tT]endered)\w*)\s*(?=[,)}=]|$)',
+);
+
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = [
-    ...listDartFiles(root, 'lib/features/receipt_offline/application'),
-    ...listDartFiles(root, 'lib/features/supervisor_console/application'),
+    ...listDartFiles(root, 'lib/domain'),
+    for (final file in listDartFiles(root, 'lib/features'))
+      if (sharedLayerPath(toRelativePath(root, file.path)).contains('/application/')) file,
   ];
   final violations = <GateViolation>[];
-  final targetMethodRx = RegExp(
-    r'(evaluateEligibility|executeRefund|executeVoid)\s*\([^)]*(amountMinor|requestedRefundMinor)',
-    multiLine: true,
-  );
-  final nonPosGuardRx = RegExp(r'(amountMinor|requestedRefundMinor)\s*<=\s*0');
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    final cleaned = stripDartCommentsPreservingLines(file.readAsStringSync());
-    for (final m in targetMethodRx.allMatches(cleaned)) {
-      final windowEnd = (m.end + 1800).clamp(0, cleaned.length);
-      final snippet = cleaned.substring(m.start, windowEnd);
-      if (!nonPosGuardRx.hasMatch(snippet)) {
-        final lineNum = cleaned.substring(0, m.start).split('\n').length;
+    final code = stripCommentsAndStrings(file.readAsStringSync());
+    for (final function in findFunctions(code)) {
+      if (!_entrypointRx.hasMatch(function.name)) continue;
+      for (final param in _amountParamRx.allMatches(function.params)) {
+        final name = param.group(1)!;
+        final guardRx = RegExp(
+          '\\b$name(?:\\s*\\.\\s*minor)?\\s*<=\\s*0\\b|'
+          '!\\s*$name\\s*\\.\\s*isPositive\\b|\\brequirePositive\\s*\\(\\s*$name\\b',
+        );
+        if (guardRx.hasMatch(function.body)) continue;
         violations.add(
           GateViolation(
             ruleId: 'FIN-09',
             file: rel,
-            line: lineNum,
-            message: 'Monetary entrypoint must explicitly reject non-positive amounts (`<= 0`).',
+            line: lineNumberAtOffset(code, function.offset),
+            message:
+                '"${function.name}" must reject non-positive "$name" (`<= 0` or `!isPositive`).',
           ),
         );
       }

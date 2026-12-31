@@ -2,25 +2,27 @@ import '../lib/gate_utils.dart';
 
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
-  final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
+  final lockRx = RegExp(r'!\s*kReleaseMode\s*&&|&&\s*!\s*kReleaseMode\b');
+  final boundaryRx = RegExp('[;{}]');
 
-  final enableChaosRx = RegExp(r'ENABLE_CHAOS');
-  final releaseLockRx = RegExp(r'!\s*kReleaseMode');
-
-  for (final file in files) {
+  for (final file in listDartFiles(root, 'lib')) {
     final rel = toRelativePath(root, file.path);
-    final cleaned = stripDartCommentsPreservingLines(file.readAsStringSync());
-    if (enableChaosRx.hasMatch(cleaned) && !releaseLockRx.hasMatch(cleaned)) {
-      final m = enableChaosRx.firstMatch(cleaned);
-      final lineNum = m == null ? 1 : cleaned.substring(0, m.start).split('\n').length;
+    final source = stripDartCommentsPreservingLines(file.readAsStringSync());
+    final code = stripDartStringsPreservingLines(source);
+    for (final m in 'ENABLE_CHAOS'.allMatches(source)) {
+      final start = code.lastIndexOf(boundaryRx, m.start) + 1;
+      final end = code.indexOf(boundaryRx, m.start);
+      final statement = code.substring(start, end < 0 ? code.length : end);
+      if (lockRx.hasMatch(statement) && !statement.contains('||')) continue;
       violations.add(
         GateViolation(
           ruleId: 'SEC-07',
           file: rel,
-          line: lineNum,
+          line: lineNumberAtOffset(source, m.start),
           message:
-              'ENABLE_CHAOS check must be paired with `!kReleaseMode` to prevent release-mode chaos activation.',
+              'Every ENABLE_CHAOS check must be joined with `!kReleaseMode &&` in the same '
+              'expression to prevent release-mode chaos activation.',
         ),
       );
     }

@@ -49,7 +49,7 @@ void main(List<String> args) {
     }
   }
 
-  final state = <String, int>{}; // 0=unvisited, 1=visiting, 2=done
+  final state = <String, int>{};
   final stack = <String>[];
 
   void dfs(String node) {

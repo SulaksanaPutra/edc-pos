@@ -256,4 +256,12 @@ final class CommonStringsId extends CommonStrings {
 
   @override
   String get routeUnavailableMessage => 'Halaman ini tidak bisa dibuka. Kembali lalu coba lagi.';
+
+  @override
+  String get appNotSetUpTitle => 'Aplikasi Belum Disiapkan';
+
+  @override
+  String get appNotSetUpMessage =>
+      'Aplikasi ini belum terhubung ke toko, jadi belum bisa dipakai. '
+      'Hubungi tim support untuk memasang versi yang benar.';
 }

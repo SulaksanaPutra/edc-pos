@@ -256,4 +256,12 @@ final class CommonStringsEn extends CommonStrings {
 
   @override
   String get routeUnavailableMessage => 'This page could not be opened. Go back and try again.';
+
+  @override
+  String get appNotSetUpTitle => 'This App Is Not Set Up';
+
+  @override
+  String get appNotSetUpMessage =>
+      'No store is assigned to this app, so it cannot be used. '
+      'Please contact support to install the correct version.';
 }

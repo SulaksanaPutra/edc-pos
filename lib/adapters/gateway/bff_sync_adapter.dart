@@ -258,7 +258,7 @@ final class BffSyncAdapter implements MasterDataSyncPort {
       return result;
     } on DioException catch (error) {
       return _handleSyncError(
-        errorMessage: error.message ?? 'BFF API unreachable.',
+        errorMessage: _syncFailureMessage(error),
         hardRepopulate: hardRepopulate,
         emitDetailedProgress: emitDetailedProgress,
       );
@@ -275,6 +275,21 @@ final class BffSyncAdapter implements MasterDataSyncPort {
         emitDetailedProgress: emitDetailedProgress,
       );
     }
+  }
+
+  static String _syncFailureMessage(DioException error) {
+    final isTimeout = switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.transformTimeout => true,
+      DioExceptionType.badCertificate ||
+      DioExceptionType.badResponse ||
+      DioExceptionType.cancel ||
+      DioExceptionType.connectionError ||
+      DioExceptionType.unknown => error.response?.statusCode == 504,
+    };
+    return isTimeout ? 'BFF API timed out.' : 'BFF API unreachable.';
   }
 
   Future<SyncResult> _handleSyncError({

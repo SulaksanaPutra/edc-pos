@@ -12,8 +12,11 @@ void main(List<String> args) {
       'Placeholder throw stub in lib/',
     ),
   ];
+  final records = recordClassNames(root).join('|');
   final hardcodedAdapterFixtureRx = RegExp(
-    r'(?:\bconst\s+(?:Booking|AppliedCoupon|CatalogItem|Order|OrderLineItem|TransactionHistoryEntry)\s*\(|\bconst\s+Map<[^>]*\b(?:Booking|AppliedCoupon|CatalogItem|Order|OrderLineItem|TransactionHistoryEntry)\b)',
+    '\\bconst\\s+(?:$records)\\s*\\(|'
+    '\\bconst\\s+Map<[^>]*\\b(?:$records)\\b|'
+    '\\bconst\\s+<[^>]*\\b(?:$records)\\b[^>]*>\\s*[\\[{](?!\\s*[\\]}])',
   );
   final simulatedAdapterFileRx = RegExp(r'/(?:simulated|sandbox|fake|mock)_[^/]+\.dart$');
 

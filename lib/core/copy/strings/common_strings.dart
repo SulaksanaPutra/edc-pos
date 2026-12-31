@@ -83,4 +83,6 @@ abstract class CommonStrings {
   String get routeLocked;
   String get routeUnavailable;
   String get routeUnavailableMessage;
+  String get appNotSetUpTitle;
+  String get appNotSetUpMessage;
 }

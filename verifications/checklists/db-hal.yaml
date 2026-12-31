@@ -5,7 +5,9 @@ path_triggers:
   - "lib/adapters/database/**"
   - "lib/adapters/**"
   - "lib/tenants/**"
-  - "lib/domain/usecases/**"
+  - "lib/domain/**"
+  - "lib/features/**"
+  - "lib/core/routing/**"
   - "lib/ports/**"
   - "verifications/tier1/db/**"
 
@@ -22,9 +24,9 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/db/verify_wal_before_io.dart
-    question: "Does CheckoutSagaCoordinator persist PaymentLeg(INITIATED) to WAL before invoking EdcDriverPort or PaymentGatewayPort?"
+    question: "Is every charge through EdcDriverPort or PaymentGatewayPort saved to the local WAL first?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/db/verify_wal_before_io.dart"
-    anti_gaming_note: "Static call-order check verifies WAL persist appears strictly before external EDC/Gateway I/O."
+    anti_gaming_note: "Finds every money-moving call on the two ports anywhere outside adapters, then follows callers until a WAL payment write comes first. _knownGaps in the verifier lists the flows that still charge first; it must only shrink, and the gate fails when an entry is no longer needed."
 
   - id: DB-03
     constraint: must_have
@@ -64,13 +66,13 @@ criteria:
     verifier: verifications/tier1/db/verify_read_before_write_tx.dart
     question: "Do DAO resume* transactions verify target row existence (`if (row == null)`) before inserting companion rows?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/db/verify_read_before_write_tx.dart"
-    anti_gaming_note: "Prevents auto-parking or mutating DB state when resuming a missing or stale held order."
+    anti_gaming_note: "Fails when an insert in a resume* method is not preceded by loading a row and checking that row for null, whatever the variable is called."
 
   - id: DB-08
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart
-    question: "Do all BFF adapters require non-null Dio with zero fake offline fallbacks, do stream-exposing ports declare dispose(), do adapters avoid close(), and do instance-field StreamControllers use .broadcast()?"
+    question: "Do all adapters require non-null Dio with zero fake offline fallbacks, do stream-exposing ports declare dispose(), do adapters avoid close(), and do instance-field StreamControllers use .broadcast()?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart"
     anti_gaming_note: "Prevents silent client-side dummy data when an API is down or unconfigured, and prevents leaked or mismatched stream lifecycle APIs."
 
@@ -86,6 +88,6 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/db/verify_bff_error_copy.dart
-    question: "Do *_bff_adapter.dart files return plain-language errors instead of raw DioException text?"
+    question: "Do adapters return plain-language errors instead of raw DioException text?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/db/verify_bff_error_copy.dart"
-    anti_gaming_note: "Scans every on DioException block in shared and tenant BFF adapters for .message or .toString on the caught error."
+    anti_gaming_note: "Scans every on DioException block and every function that takes a DioException in all adapters for .message, .error, .toString, or interpolation of the exception."

@@ -11,17 +11,20 @@ import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 class VirtualAccountDetailsCard extends StatelessWidget {
   const VirtualAccountDetailsCard({required this.bank, required this.vaNumber, super.key});
 
-  final String bank;
+  final String? bank;
   final String vaNumber;
 
   @override
   Widget build(BuildContext context) {
+    final bankName = bank;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          context.strings.payment.vaTitle(bank),
+          bankName == null || bankName.isEmpty
+              ? context.strings.common.virtualAccount
+              : context.strings.payment.vaTitle(bankName),
           key: const ValueKey<String>('va-bank-label'),
           style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
         ),

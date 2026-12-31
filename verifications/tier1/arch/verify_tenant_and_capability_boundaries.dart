@@ -7,10 +7,11 @@ void main(List<String> args) {
   final pkg = detectPackageName(root);
   final violations = <GateViolation>[];
   final hasCapabilityRx = RegExp(r'\bhasCapability\s*\(');
-  final registerCapabilityFlagRx = RegExp(r'\b(showCouponBar|allowHoldOrders|allowCustomKeypad)\b');
-  final featureSpecificCallbackRx = RegExp(
-    r'\b(onBooking[A-Za-z0-9_]*|onCoupon[A-Za-z0-9_]*|onHold[A-Za-z0-9_]*|onOrderHeld|onScanner[A-Za-z0-9_]*)\b',
+  final registerCapabilityFlagRx = RegExp(
+    r'\b((?:show|allow|enable|support)s?[A-Z]\w*(?:Bar|Drawer|Keypad|Lookup|Modal|Orders|Pane|Scanner|Sheet|Panel))\b',
   );
+  final contextCallbackRx = RegExp(r'\b(on[A-Z]\w*)\b');
+  const genericContextCallbacks = <String>{'onCheckoutRequested', 'onOrderNumberConsumed'};
   final splitProfileFieldRx = RegExp(
     r'\b(enabledRegisterCapabilities|enabledPaymentRails|[a-zA-Z0-9_]+Overrides)\b',
   );
@@ -21,14 +22,21 @@ void main(List<String> args) {
   final tenantScopedFileRx = RegExp('^lib/tenants/([^/]+)/(.+)\$');
   final capabilityIdGetterRx = RegExp(r'''String\s+get\s+id\s*=>\s*['"]([a-z0-9_]+)['"]\s*;''');
   final featureApplicationDirRx = RegExp('^lib/features/[^/]+/application/');
-  const bannedRoutingRegisterModalImports = <String>[
-    'lib/features/register/presentation/widgets/booking_lookup_modal.dart',
-    'lib/features/register/presentation/widgets/coupon_redeem_modal.dart',
-    'lib/features/register/presentation/widgets/custom_amount_keypad_pane.dart',
-    'lib/features/register/presentation/widgets/held_orders_drawer.dart',
-    'lib/features/register/presentation/widgets/hold_order_modal.dart',
-    'lib/features/register/presentation/widgets/sku_scanner_modal.dart',
-  ];
+  const registerWidgetsDir = 'lib/features/register/presentation/widgets/';
+  const routingRegisterWidgets = <String>{
+    '${registerWidgetsDir}calculation_details_popover.dart',
+    '${registerWidgetsDir}cashier_session_popover.dart',
+    '${registerWidgetsDir}register_workspace_tab_item.dart',
+    '${registerWidgetsDir}self_checkout_assistance_modal.dart',
+  };
+  final capabilityWidgets = <String>{
+    for (final file in listDartFiles(root, 'lib/features'))
+      if (file.path.endsWith('_capability.dart'))
+        for (final imp in extractImportDirectives(file.readAsStringSync()))
+          if (resolveLocalLibPath(toRelativePath(root, file.path), imp.uri, packageName: pkg)
+              case final target? when target.contains('/presentation/widgets/'))
+            target,
+  };
 
   for (final file in listDartFiles(root, 'lib')) {
     final rel = toRelativePath(root, file.path);
@@ -78,14 +86,18 @@ void main(List<String> args) {
     if (rel.startsWith('lib/core/routing/')) {
       for (final imp in imports) {
         final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
-        if (target != null && bannedRoutingRegisterModalImports.contains(target)) {
+        final isUnlistedRegisterWidget =
+            target != null &&
+            target.startsWith(registerWidgetsDir) &&
+            !routingRegisterWidgets.contains(target);
+        if (isUnlistedRegisterWidget || capabilityWidgets.contains(target)) {
           violations.add(
             GateViolation(
               ruleId: 'ARCH-14',
               file: rel,
               line: imp.line,
               message:
-                  'Routing must not import optional register capability widget directly (${imp.uri}). Inject it through CapabilityRegistry instead.',
+                  'Routing must not import optional capability widget directly (${imp.uri}). Inject it through CapabilityRegistry instead.',
             ),
           );
         }
@@ -233,15 +245,16 @@ void main(List<String> args) {
         );
       }
 
-      if (rel == 'lib/core/capabilities/context/register_capability_context.dart') {
-        for (final match in featureSpecificCallbackRx.allMatches(cleaned)) {
+      if (rel.startsWith('lib/core/capabilities/context/')) {
+        for (final match in contextCallbackRx.allMatches(cleaned)) {
+          if (genericContextCallbacks.contains(match.group(1))) continue;
           violations.add(
             GateViolation(
               ruleId: 'ARCH-14',
               file: rel,
               line: cleaned.substring(0, match.start).split('\n').length,
               message:
-                  'RegisterCapabilityContext must not leak feature-specific callback "${match.group(1)}". Inject feature dependencies via DI and keep slot context generic UI/UX.',
+                  'Capability context must not leak feature-specific callback "${match.group(1)}". Inject feature dependencies via DI and keep slot context generic UI/UX.',
             ),
           );
         }

@@ -184,7 +184,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     } on DioException catch (error) {
       _syncClockFromHeaders(error.response?.headers);
       final sanitized = _sanitizeErrorMessage(
-        _extractMessageFromData(error.response?.data) ?? error.message ?? 'Clearing query failed',
+        _extractMessageFromData(error.response?.data) ?? 'Clearing query failed',
       );
       throw CloudBffGatewayException(
         errorCode: _errorCodeForDioType(error.type, statusCode: error.response?.statusCode),
@@ -302,7 +302,7 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     final data = error.response?.data;
     final errorCode =
         _extractErrorCodeFromData(data) ?? _errorCodeForDioType(error.type, statusCode: statusCode);
-    final rawMessage = _extractMessageFromData(data) ?? error.message ?? errorCode;
+    final rawMessage = _extractMessageFromData(data) ?? errorCode;
     final state = _stateForDioException(error.type, statusCode: statusCode, data: data);
     final serverEventSeq = data is Map<String, dynamic>
         ? (_readInt(data, 'serverEventSeq') ?? 0)

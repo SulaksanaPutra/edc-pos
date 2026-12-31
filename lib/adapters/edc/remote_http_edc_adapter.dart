@@ -102,9 +102,9 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
       if (CancelToken.isCancel(error)) {
         return;
       }
-      yield EdcFrame(
+      yield const EdcFrame(
         phase: EdcTerminalPhase.disconnected,
-        sanitizedMessage: PanMasker.sanitize(error.message ?? 'EDC simulator unreachable'),
+        sanitizedMessage: 'EDC terminal unreachable',
         errorCode: 'EDC_DISCONNECTED',
       );
     } finally {
@@ -118,11 +118,8 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
   Future<void> cancelActiveSale() async {
     try {
       await _dio.post<Object?>('/__hal/edc/sales/cancel');
-    } on DioException catch (error) {
-      throw HalException(
-        code: HalErrorCode.disconnected,
-        message: error.message ?? 'EDC terminal unreachable',
-      );
+    } on DioException {
+      throw HalException(code: HalErrorCode.disconnected, message: 'EDC terminal unreachable');
     }
   }
 

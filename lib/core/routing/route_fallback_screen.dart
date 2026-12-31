@@ -10,16 +10,16 @@ class RouteFallbackScreen extends StatelessWidget {
   const RouteFallbackScreen({
     required this.routePath,
     required this.title,
-    required this.subtitle,
     required this.environmentLabel,
     required this.chaosEnabled,
     required this.navGuard,
+    this.subtitle,
     super.key,
   });
 
   final String routePath;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final String environmentLabel;
   final bool chaosEnabled;
   final PaymentNavGuard navGuard;
@@ -134,7 +134,7 @@ class _HeaderCard extends StatelessWidget {
   final String environmentLabel;
   final String routePath;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool isLocked;
 
   @override
@@ -198,8 +198,13 @@ class _HeaderCard extends StatelessWidget {
             ),
             SizedBox(height: Spacing.md),
             Text(title, style: PosTypography.headlineLg.copyWith(color: PosColors.onSurface)),
-            SizedBox(height: Spacing.xs),
-            Text(subtitle, style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant)),
+            if (subtitle case final subtitle?) ...<Widget>[
+              SizedBox(height: Spacing.xs),
+              Text(
+                subtitle,
+                style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+              ),
+            ],
           ],
         ),
       ),

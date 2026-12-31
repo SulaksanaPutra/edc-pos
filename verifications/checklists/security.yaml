@@ -22,7 +22,7 @@ criteria:
     verifier: verifications/tier1/security/verify_no_raw_pan_logs.dart
     question: "Are debugPrint, log, FSM streams, and SQLite audit logs free of unmasked PAN, CVV, Track-2, or PIN blocks?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_no_raw_pan_logs.dart"
-    anti_gaming_note: "Blocks raw cardNumber/pan/cvv/track2/pinBlock interpolation in logging calls and requires PanMasker.sanitize in FSM log viewer."
+    anti_gaming_note: "Checks whole multi-line log calls for card number, account number, CVV, track, and PIN names. Only the part inside PanMasker.sanitize(...) counts as masked. Log viewer widgets must also sanitize."
 
   - id: SEC-03
     constraint: must_have
@@ -46,7 +46,7 @@ criteria:
     verifier: verifications/tier1/security/verify_production_stub_scan.dart
     question: "Is lib/ free of TODO, FIXME, UnimplementedError, and placeholder stub returns?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_production_stub_scan.dart"
-    anti_gaming_note: "Catches half-finished feature stubs before merge."
+    anti_gaming_note: "Catches half-finished feature stubs, and const fixtures of any domain entity in production adapters."
 
   - id: SEC-06
     constraint: must_have
@@ -62,7 +62,7 @@ criteria:
     verifier: verifications/tier1/security/verify_chaos_release_lock.dart
     question: "Does every ENABLE_CHAOS check in lib/** also enforce !kReleaseMode?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_chaos_release_lock.dart"
-    anti_gaming_note: "Blocks release-mode chaos activation even if ENABLE_CHAOS=true is accidentally passed."
+    anti_gaming_note: "Checks each ENABLE_CHAOS use on its own: !kReleaseMode && must be in the same expression, with no ||."
 
   - id: SEC-08
     constraint: must_have
@@ -70,7 +70,7 @@ criteria:
     verifier: verifications/tier1/security/verify_uuid_case_normalization.dart
     question: "Do case-insensitive UUID deduplication guards normalize keys with .toLowerCase() before Set/Map lookup?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_uuid_case_normalization.dart"
-    anti_gaming_note: "Prevents uppercase/lowercase UUIDv7 replay bypasses."
+    anti_gaming_note: "In files with case-insensitive ID patterns, every lookup or add on a key/ID collection must receive a lowercased value, traced through local variables and helpers."
 
   - id: SEC-09
     constraint: must_have

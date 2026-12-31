@@ -5,11 +5,12 @@ void main(List<String> args) {
   final files = listDartFiles(root, 'lib/features');
   final violations = <GateViolation>[];
 
-  final modeBoolRx = RegExp(r'\b(?:isSelfCheckout|isCashierAdmin|isGuestSelfCheckout)\b');
+  final modeBoolRx = RegExp(r'\bis\w*(?:SelfCheckout|CashierAdmin|Guest)(?:Mode)?\b');
   final modeBranchRx = RegExp(
-    r'(?:==|!=)\s*AccessMode\.(?:selfCheckout|cashierAdmin)|'
-    r'AccessMode\.(?:selfCheckout|cashierAdmin)\s*(?:==|!=)|'
-    r'case\s+AccessMode\.(?:selfCheckout|cashierAdmin)',
+    r'(?:==|!=)\s*AccessMode\.\w+|'
+    r'AccessMode\.\w+\s*(?:==|!=|=>|\|\|)|'
+    r'case\s+AccessMode\.\w+|'
+    r'\bswitch\s*\(\s*(?:\w+\.)*\w*[aA]ccessMode\s*\)',
   );
   final emptyConstraintsRx = RegExp(r'\bconstraints\s*:\s*(?:const\s+)?BoxConstraints\s*\(\s*\)');
   final shrinkWrapRx = RegExp(r'\bMaterialTapTargetSize\.shrinkWrap\b');

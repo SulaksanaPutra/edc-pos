@@ -136,7 +136,7 @@ void main(List<String> args) {
     r'padding\s*:\s*(?:const\s+)?EdgeInsets\.only\s*\([^)]*\bbottom\s*:',
   );
   final interactiveSurfaceFileRx = RegExp(
-    r'_(?:modal|drawer|popover|dialog|execution_screen)\.dart$',
+    r'_(?:modal|drawer|popover|dialog|sheet|execution_screen)\.dart$',
   );
   final collectionElseRx = RegExp(r'^\s*(?:\]\s*)?else(?:\s+if\b|\s*$)');
   final staticLayoutIfRx = RegExp(r'\bif\s*\(\s*(?:isTablet|isEmbeddedInDrawer)\b');

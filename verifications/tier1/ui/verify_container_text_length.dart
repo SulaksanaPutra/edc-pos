@@ -1,27 +1,31 @@
 import '../lib/gate_utils.dart';
 
+const double _defaultFontSize = 15;
+const double _fallbackFontSize = 16;
+
+Map<String, double> _readTokenFontSizes(String root) {
+  final sizes = <String, double>{};
+  final styleRx = RegExp(
+    r'\b(\w+)\s*[=:]\s*(?:const\s+)?PosTypeStyle\(\s*fontSize:\s*(\d+(?:\.\d+)?)',
+  );
+  for (final file in listDartFiles(root, 'lib')) {
+    final rel = toRelativePath(root, file.path);
+    if (rel != 'lib/core/theme/tokens.dart' && !rel.endsWith('_profile.dart')) continue;
+    for (final m in styleRx.allMatches(stripCommentsAndStrings(file.readAsStringSync()))) {
+      final size = double.parse(m.group(2)!);
+      final known = sizes[m.group(1)!] ?? 0;
+      if (size > known) sizes[m.group(1)!] = size;
+    }
+  }
+  return sizes;
+}
+
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = listDartFiles(root, 'lib');
   final violations = <GateViolation>[];
 
-  const tokenFontSizes = <String, double>{
-    'displayLg': 32,
-    'displayMd': 28,
-    'displaySm': 24,
-    'headlineLg': 22,
-    'headlineMd': 20,
-    'titleLg': 18,
-    'titleMd': 16,
-    'titleSm': 14,
-    'bodyLg': 16,
-    'bodyMd': 14,
-    'bodySm': 12,
-    'labelLg': 14,
-    'labelMd': 12,
-    'labelSm': 11,
-    'overline': 10,
-  };
+  final tokenFontSizes = _readTokenFontSizes(root);
 
   final widthRx = RegExp(r'\bwidth\s*:\s*(\d+(?:\.\d+)?)');
   final textLiteralRx = RegExp(r'''Text\s*\(\s*(['"])((?:\\.|(?!\1).)*)\1''');
@@ -66,10 +70,10 @@ void main(List<String> args) {
         } else {
           final stm = styleTokenRx.firstMatch(textTail);
           if (stm != null) {
-            fontSize = tokenFontSizes[stm.group(1)!];
+            fontSize = tokenFontSizes[stm.group(1)!] ?? _fallbackFontSize;
           }
         }
-        fontSize ??= 14;
+        fontSize ??= tokenFontSizes['bodyMd'] ?? _defaultFontSize;
 
         final estimatedTextWidth = text.length * fontSize * avgGlyphWidthFactor;
         final maxAllowedWidth = usableWidth * maxLinesBudget;

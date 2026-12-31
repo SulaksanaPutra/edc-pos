@@ -1,51 +1,48 @@
 import '../lib/gate_utils.dart';
 
+const Set<String> _allowedLibraries = <String>{
+  'dart:async',
+  'dart:collection',
+  'dart:convert',
+  'dart:core',
+  'dart:math',
+  'dart:typed_data',
+};
+
+const Set<String> _allowedPackages = <String>{'collection', 'equatable', 'meta', 'uuid'};
+
+const List<String> _allowedLayers = <String>[
+  'lib/core/constants/',
+  'lib/core/time/',
+  'lib/domain/',
+  'lib/ports/',
+];
+
 void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final pkg = detectPackageName(root);
   final files = [...listDartFiles(root, 'lib/domain'), ...listDartFiles(root, 'lib/ports')];
   final violations = <GateViolation>[];
-  final forbiddenPackages = [
-    'dart:io',
-    'package:flutter/',
-    'package:drift/',
-    'package:dio/',
-    'package:flutter_bloc/',
-    'package:get_it/',
-    'package:shared_preferences/',
-  ];
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
     for (final imp in extractImportDirectives(file.readAsStringSync())) {
-      for (final prefix in forbiddenPackages) {
-        if (imp.uri.startsWith(prefix)) {
-          violations.add(
-            GateViolation(
-              ruleId: 'ARCH-02',
-              file: rel,
-              line: imp.line,
-              message: 'Pure domain/ports layer cannot import $prefix (${imp.uri})',
-            ),
-          );
-        }
-      }
-      final resolved = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
-      final target = resolved == null ? null : sharedLayerPath(resolved);
-      if (target != null &&
-          (target.startsWith('lib/adapters/') ||
-              target.startsWith('lib/features/') ||
-              target.startsWith('lib/core/ui/') ||
-              target.startsWith('lib/app/'))) {
-        violations.add(
-          GateViolation(
-            ruleId: 'ARCH-02',
-            file: rel,
-            line: imp.line,
-            message: 'Pure domain/ports layer cannot import $target',
-          ),
-        );
-      }
+      final local = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+      final isAllowed = local != null
+          ? _allowedLayers.any(sharedLayerPath(local).startsWith)
+          : _allowedLibraries.contains(imp.uri) ||
+                _allowedPackages.any((name) => imp.uri.startsWith('package:$name/'));
+      if (isAllowed) continue;
+      violations.add(
+        GateViolation(
+          ruleId: 'ARCH-02',
+          file: rel,
+          line: imp.line,
+          message:
+              'Pure domain/ports layer cannot import ${local ?? imp.uri}; only pure Dart packages '
+              'and lib/{domain,ports,core/constants,core/time} are allowed.',
+        ),
+      );
     }
   }
 
