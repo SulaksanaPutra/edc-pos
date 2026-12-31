@@ -66,9 +66,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
   final void Function(ShiftSession shift)? _onShiftOpened;
 
   Future<ShiftSession?> _closeIfGuestShift(ShiftSession? shift) async {
-    if (shift == null ||
-        shift.status == ShiftStatus.closed ||
-        !shift.id.startsWith('guest-shift-')) {
+    if (shift == null || shift.status == ShiftStatus.closed || !shift.isGuestShift) {
       return shift;
     }
     await _walRepository.saveShiftSession(

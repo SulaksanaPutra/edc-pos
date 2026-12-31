@@ -190,12 +190,19 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         return;
       }
       final existingShift = await wal.getActiveShift();
+      if (existingShift != null && !existingShift.isGuestShift) {
+        if (mounted) {
+          widget.coordinator.clearSession();
+          context.go(Routes.boot);
+        }
+        return;
+      }
       final ShiftSession shift;
       if (existingShift != null && existingShift.status != ShiftStatus.closed) {
         shift = existingShift;
       } else {
         shift = ShiftSession(
-          id: 'guest-shift-${clock.monotonicMs}',
+          id: '${ShiftSession.guestIdPrefix}${clock.monotonicMs}',
           terminalId: config.terminalId,
           batchNumber: widget.coordinator.nextBatchNumber,
           batchStatus: BatchStatus.open,
@@ -386,9 +393,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
   Future<void> _exitGuestSelfCheckout(BuildContext context) async {
     final shift = widget.coordinator.activeShift;
-    if (shift != null &&
-        shift.id.startsWith('guest-shift-') &&
-        shift.status != ShiftStatus.closed) {
+    if (shift != null && shift.isGuestShift && shift.status != ShiftStatus.closed) {
       final wal = widget.locator<WalRepositoryPort>();
       final clock = widget.locator<DualClock>();
       await wal.saveShiftSession(

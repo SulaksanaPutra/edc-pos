@@ -17,8 +17,10 @@ import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -131,6 +133,16 @@ class _BootRouteHostState extends State<BootRouteHost> {
       }
 
       final existingShift = await wal.getActiveShift();
+      if (existingShift != null && !existingShift.isGuestShift) {
+        if (context.mounted) {
+          PosToast.show(
+            context,
+            message: context.strings.notices.text(const Notice(NoticeCode.shiftAlreadyOpen)),
+            tone: PosToastTone.warning,
+          );
+        }
+        return;
+      }
       final ShiftSession shift;
       if (existingShift != null && existingShift.status != ShiftStatus.closed) {
         shift = existingShift;
@@ -138,7 +150,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
         final nowWallMs = clock.serverSyncedMs;
         final nowMonoMs = clock.monotonicMs;
         shift = ShiftSession(
-          id: 'guest-shift-$nowMonoMs',
+          id: '${ShiftSession.guestIdPrefix}$nowMonoMs',
           terminalId: config.terminalId,
           batchNumber: widget.coordinator.nextBatchNumber,
           batchStatus: BatchStatus.open,

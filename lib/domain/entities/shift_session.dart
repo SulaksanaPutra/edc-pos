@@ -47,6 +47,10 @@ final class ShiftSession extends Equatable {
   final int openedAtMonotonicMs;
   final int? closedAtServerMs;
 
+  static const String guestIdPrefix = 'guest-shift-';
+
+  bool get isGuestShift => id.startsWith(guestIdPrefix);
+
   ShiftSession copyWith({
     String? id,
     String? terminalId,
