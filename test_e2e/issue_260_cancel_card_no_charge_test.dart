@@ -51,14 +51,17 @@ void main() {
     expect(after['transactionCount'], before['transactionCount'], reason: 'No new charge');
     expect(after['totalMinor'], before['totalMinor']);
     expect(await readCardBalanceMinor(), openingBalanceMinor);
-    expect(await database.select(database.orders).get(), isEmpty);
+    final cancelled = await database.select(database.orders).getSingle();
+    expect(cancelled.status, OrderStatus.cancelled);
 
     final amountMinor = await _startCardPayment(tester);
     await tapCard();
     await pumpUntilFound(tester, find.byType(ReceiptConfirmedScreen));
     await reviewPause('A new card payment works');
     expect(await readCardBalanceMinor(), openingBalanceMinor - amountMinor);
-    final order = await database.select(database.orders).getSingle();
+    final orders = await database.select(database.orders).get();
+    expect(orders, hasLength(2));
+    final order = orders.singleWhere((candidate) => candidate.id != cancelled.id);
     expect(order.status, OrderStatus.paid);
     expect(order.totalMinor, amountMinor);
   });

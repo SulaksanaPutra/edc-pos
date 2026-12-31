@@ -177,7 +177,7 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
             approvalCode: result.approvalCode ?? leg.approvalCode,
           );
       if (nextState != PaymentLegState.paid) {
-        await _walRepository.updatePaymentLeg(transitioned);
+        await SinglePaymentCompleter(_walRepository).closeUnpaidLeg(transitioned);
       } else {
         await SinglePaymentCompleter(_walRepository).completePaidLeg(transitioned);
       }

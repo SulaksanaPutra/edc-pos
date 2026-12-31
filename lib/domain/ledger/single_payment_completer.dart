@@ -61,4 +61,22 @@ final class SinglePaymentCompleter {
     await _walRepository.updatePaymentLeg(paidLeg);
     return isSinglePayment;
   }
+
+  Future<void> closeUnpaidLeg(PaymentLeg unpaidLeg) async {
+    await _walRepository.updatePaymentLeg(unpaidLeg);
+    final order = await _walRepository.getOrderById(unpaidLeg.orderId);
+    if (order == null || order.status != OrderStatus.locked) {
+      return;
+    }
+    final legs = await _walRepository.getLegsForOrder(order.id);
+    if (legs.length == 1) {
+      await _walRepository.cancelLockedOrder(
+        order.copyWith(
+          status: OrderStatus.cancelled,
+          version: order.version + 1,
+          updatedAtServerMs: unpaidLeg.updatedAtServerMs,
+        ),
+      );
+    }
+  }
 }

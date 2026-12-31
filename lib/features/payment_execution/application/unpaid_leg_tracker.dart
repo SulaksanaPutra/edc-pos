@@ -2,6 +2,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 final class UnpaidLegTracker {
@@ -20,7 +21,7 @@ final class UnpaidLegTracker {
       return;
     }
     leg = updated;
-    await _update(updated);
+    await _guard(_walRepository.updatePaymentLeg(updated));
   }
 
   Future<void> closeIfUnpaid(PaymentLegState result) async {
@@ -29,19 +30,21 @@ final class UnpaidLegTracker {
       return;
     }
     leg = null;
-    await _update(
-      PaymentLegFsm.applyTransition(
-        leg: unpaid,
-        next: result,
-        incomingSeq: unpaid.serverEventSeq + 1,
-        updatedAtServerMs: _clock.serverSyncedMs,
+    await _guard(
+      SinglePaymentCompleter(_walRepository).closeUnpaidLeg(
+        PaymentLegFsm.applyTransition(
+          leg: unpaid,
+          next: result,
+          incomingSeq: unpaid.serverEventSeq + 1,
+          updatedAtServerMs: _clock.serverSyncedMs,
+        ),
       ),
     );
   }
 
-  Future<void> _update(PaymentLeg leg) async {
+  Future<void> _guard(Future<void> save) async {
     try {
-      await _walRepository.updatePaymentLeg(leg);
+      await save;
     } on Object catch (error, stackTrace) {
       onError?.call(error, stackTrace);
     }

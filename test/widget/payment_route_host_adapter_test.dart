@@ -600,7 +600,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('REGISTER'), findsOneWidget);
-    expect((await h.db.select(h.db.orders).getSingle()).status, OrderStatus.locked);
+    expect((await h.db.select(h.db.orders).getSingle()).status, OrderStatus.cancelled);
     final leg = await h.db.select(h.db.paymentLegs).getSingle();
     expect(leg.fsmState, PaymentLegState.failed);
     expect(await h.db.select(h.db.ledgerEntries).get(), isEmpty);
