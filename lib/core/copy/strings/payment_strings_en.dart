@@ -10,7 +10,7 @@ final class PaymentStringsEn extends PaymentStrings {
   String get selectPaymentMethod => 'Select Payment Method';
 
   @override
-  String get edcCardChipOrTap => 'EDC Card (Chip or Tap)';
+  String get edcCardChipOrTap => 'EDC Card';
 
   @override
   String get card => 'Card';

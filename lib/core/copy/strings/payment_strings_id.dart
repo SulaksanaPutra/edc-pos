@@ -10,7 +10,7 @@ final class PaymentStringsId extends PaymentStrings {
   String get selectPaymentMethod => 'Pilih Metode Pembayaran';
 
   @override
-  String get edcCardChipOrTap => 'Kartu EDC (Chip atau Tap)';
+  String get edcCardChipOrTap => 'Kartu EDC';
 
   @override
   String get card => 'Kartu';
