@@ -156,6 +156,12 @@ class AppRouteCoordinator extends ChangeNotifier {
     notifyListeners();
   }
 
+  CartState? takePendingCart() {
+    final pending = pendingCartState;
+    pendingCartState = null;
+    return pending;
+  }
+
   @override
   void dispose() {
     sessionContext.removeListener(notifyListeners);

@@ -164,6 +164,13 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
     }
   }
 
+  void _leaveSplitSaga(CheckoutSagaState state) {
+    if (!state.isSafeToStartOver) {
+      widget.coordinator.takePendingCart();
+    }
+    context.go(Routes.register);
+  }
+
   CheckoutCartSnapshot _pendingCartSnapshot() {
     final settings = widget.coordinator.moneySettings;
     final pending = widget.coordinator.pendingCartState;
@@ -225,7 +232,10 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                     dualClock: clock,
                     cashRoundingStep: settings.cashRoundingStep,
                   )..add(CheckoutSagaLoaded(orderId: lockedOrderId)),
-                  child: _SplitSagaView(onCompleted: _completeSplitSaga),
+                  child: _SplitSagaView(
+                    onCompleted: _completeSplitSaga,
+                    onAbandoned: _leaveSplitSaga,
+                  ),
                 )
               : BlocProvider<CheckoutStagingBloc>(
                   create: (_) =>
@@ -307,9 +317,10 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
 }
 
 class _SplitSagaView extends StatelessWidget {
-  const _SplitSagaView({required this.onCompleted});
+  const _SplitSagaView({required this.onCompleted, required this.onAbandoned});
 
   final ValueChanged<CheckoutSagaState> onCompleted;
+  final ValueChanged<CheckoutSagaState> onAbandoned;
 
   @override
   Widget build(BuildContext context) {
@@ -373,7 +384,7 @@ class _SplitSagaView extends StatelessWidget {
                     PosSecondaryButton(
                       key: const ValueKey<String>('split-saga-cancel-btn'),
                       label: context.strings.common.backToRegister,
-                      onPressed: () => context.go(Routes.register),
+                      onPressed: () => onAbandoned(state),
                     ),
                   ],
                 ],

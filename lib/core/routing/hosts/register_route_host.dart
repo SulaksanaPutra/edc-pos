@@ -97,6 +97,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       shiftId: widget.coordinator.shiftId,
       operatorId: widget.coordinator.operatorId,
       settings: widget.coordinator.moneySettings,
+      initialState: widget.coordinator.takePendingCart(),
     )..add(const CartStarted());
     final cachedConfig = widget.coordinator.terminalConfig;
     if (cachedConfig != null) {

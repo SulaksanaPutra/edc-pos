@@ -37,6 +37,21 @@ final class CheckoutSagaState extends Equatable {
       legs.isNotEmpty &&
       legs.every((leg) => leg.fsmState == PaymentLegState.initiated || leg.fsmState.isCollected);
 
+  bool get isSafeToStartOver => legs.every(
+    (leg) => switch (leg.fsmState) {
+      PaymentLegState.initiated ||
+      PaymentLegState.failed ||
+      PaymentLegState.expired ||
+      PaymentLegState.reversed => true,
+      PaymentLegState.inFlight ||
+      PaymentLegState.held ||
+      PaymentLegState.unknownTimeout ||
+      PaymentLegState.compensating ||
+      PaymentLegState.paid ||
+      PaymentLegState.settled => false,
+    },
+  );
+
   bool get isFullyPaid {
     final currentOrder = order;
     if (currentOrder == null || legs.isEmpty) {

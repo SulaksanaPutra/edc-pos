@@ -26,6 +26,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     required this.operatorId,
     required StoreMoneySettings settings,
     CouponPort? couponPort,
+    CartState? initialState,
     Uuid uuid = const Uuid(),
   }) : _clock = clock,
        _couponPort = couponPort,
@@ -35,7 +36,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
          repository: heldOrderDao,
          builder: CartOrderBuilder(uuid: uuid, shiftId: shiftId, operatorId: operatorId),
        ),
-       super(CartState(pricing: OrderPricingBreakdown.empty(settings))) {
+       super(initialState ?? CartState(pricing: OrderPricingBreakdown.empty(settings))) {
     on<CartStarted>(_onStarted);
     on<CartItemAdded>(_onItemAdded);
     on<CartCustomItemAdded>(_onCustomItemAdded);
