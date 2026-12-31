@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/pin_lockout_helper.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_scope.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -23,9 +24,9 @@ Future<bool> showTerminalLock(
   if (!context.mounted) {
     return false;
   }
-  final lockoutBloc = PinLockoutBloc(
-    dualClock: clock,
-    walRepository: wal,
+  final lockoutBloc = createPinLockout(
+    locator,
+    scope: PinAttemptScope.staff,
     terminalId: shift.terminalId,
     currency: shift.openingFloatMinor.currency,
   );

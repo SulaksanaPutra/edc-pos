@@ -39,6 +39,7 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
@@ -233,6 +234,7 @@ void main() {
 
     sl
       ..registerSingleton<WalRepositoryPort>(wal)
+      ..registerSingleton<PinAttemptLog>(PinAttemptLog())
       ..registerSingleton<DualClock>(clock)
       ..registerSingleton<PaymentGatewayPort>(gateway)
       ..registerSingleton<EdcDriverPort>(edcDriver)

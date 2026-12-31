@@ -9,6 +9,9 @@ import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_record.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_scope.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_policy.dart';
 import 'package:pos/features/boot_shift/application/pin_lockout_tier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_event.dart';
@@ -24,6 +27,8 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
     required WalRepositoryPort walRepository,
     required this.terminalId,
     required this.currency,
+    this.scope = PinAttemptScope.supervisor,
+    PinAttemptLog? attemptLog,
     String? overrideSigningSecret,
     Duration tickInterval = const Duration(milliseconds: 250),
     bool autoStartTicker = true,
@@ -32,22 +37,55 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
        _overrideSigningSecret = overrideSigningSecret,
        _tickInterval = tickInterval,
        _autoStartTicker = autoStartTicker,
-       super(const PinLockoutState()) {
+       _attemptLog = attemptLog,
+       super(_restoredState(attemptLog, scope, dualClock.monotonicMs)) {
     on<PinLockoutFailedAttemptRecorded>(_onFailedAttemptRecorded);
     on<PinLockoutSuccessRecorded>(_onSuccessRecorded);
     on<PinLockoutCountdownRefreshed>(_onCountdownRefreshed);
     on<PinLockoutSupervisorOverrideQrSubmitted>(_onSupervisorOverrideQrSubmitted);
+    if (state.isTemporaryLockout) {
+      _ensureTicker();
+    }
   }
 
   final DualClock _dualClock;
   final WalRepositoryPort _walRepository;
   final String terminalId;
   final Currency currency;
+  final PinAttemptScope scope;
+  final PinAttemptLog? _attemptLog;
   final String? _overrideSigningSecret;
   final Duration _tickInterval;
   final bool _autoStartTicker;
 
   Timer? _ticker;
+
+  static PinLockoutState _restoredState(PinAttemptLog? log, PinAttemptScope scope, int nowMs) {
+    if (log == null) {
+      return const PinLockoutState();
+    }
+    final record = log.read(scope);
+    final tier = log.activeTier(scope, nowMonotonicMs: nowMs);
+    final lockedUntilMs = tier == PinLockoutTier.unlocked ? null : record.lockedUntilMonotonicMs;
+    return PinLockoutState(
+      consecutiveFailures: record.failures,
+      tier: tier,
+      lockoutUntilMonotonicMs: lockedUntilMs,
+      remainingMs: lockedUntilMs == null ? 0 : lockedUntilMs - nowMs,
+    );
+  }
+
+  @override
+  void onChange(Change<PinLockoutState> change) {
+    super.onChange(change);
+    _attemptLog?.save(
+      scope,
+      PinAttemptRecord(
+        failures: change.nextState.consecutiveFailures,
+        lockedUntilMonotonicMs: change.nextState.lockoutUntilMonotonicMs,
+      ),
+    );
+  }
 
   void _onFailedAttemptRecorded(
     PinLockoutFailedAttemptRecorded event,

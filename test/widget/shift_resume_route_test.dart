@@ -23,6 +23,7 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
 import 'package:pos/ports/attestation_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -126,6 +127,7 @@ void main() {
       ..registerSingleton<WalRepositoryPort>(wal)
       ..registerSingleton<AttestationPort>(attestation)
       ..registerSingleton<PaymentGatewayPort>(_PaidGateway())
+      ..registerSingleton<PinAttemptLog>(PinAttemptLog())
       ..registerSingleton<DualClock>(clock);
     final router = GoRouter(
       initialLocation: Routes.boot,

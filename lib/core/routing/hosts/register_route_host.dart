@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -15,6 +16,7 @@ import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
+import 'package:pos/core/routing/hosts/pin_lockout_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_lock_helper.dart';
 import 'package:pos/core/routing/routes.dart';
@@ -31,6 +33,7 @@ import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_scope.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
@@ -275,11 +278,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
   Future<void> _openStaffOverrideUnlock(BuildContext context) async {
     final wal = widget.locator<WalRepositoryPort>();
-    final clock = widget.locator<DualClock>();
     final operators = await wal.getActiveOperators();
-    final lockoutBloc = PinLockoutBloc(
-      dualClock: clock,
-      walRepository: wal,
+    final lockoutBloc = createPinLockout(
+      widget.locator,
+      scope: PinAttemptScope.supervisor,
       terminalId: _terminalId,
       currency: widget.coordinator.moneySettings.currency,
     );
@@ -438,11 +440,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     }
 
     final wal = widget.locator<WalRepositoryPort>();
-    final clock = widget.locator<DualClock>();
     final operators = await wal.getActiveOperators();
-    final lockoutBloc = PinLockoutBloc(
-      dualClock: clock,
-      walRepository: wal,
+    final lockoutBloc = createPinLockout(
+      widget.locator,
+      scope: PinAttemptScope.supervisor,
       terminalId: _terminalId,
       currency: widget.coordinator.moneySettings.currency,
     );

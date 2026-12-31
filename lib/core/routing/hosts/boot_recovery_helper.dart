@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/routing/hosts/pin_lockout_helper.dart';
 import 'package:pos/core/routing/hosts/split_payment_helper.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_scope.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
@@ -60,9 +62,9 @@ Future<SupervisorElevationResult?> _requestSupervisorBypass(
   if (config == null || !context.mounted) {
     return null;
   }
-  final lockoutBloc = PinLockoutBloc(
-    dualClock: locator<DualClock>(),
-    walRepository: wal,
+  final lockoutBloc = createPinLockout(
+    locator,
+    scope: PinAttemptScope.supervisor,
     terminalId: terminalId,
     currency: config.moneySettings.currency,
   );

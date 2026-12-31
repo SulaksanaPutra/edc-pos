@@ -60,6 +60,8 @@ final class NoticeStringsEn extends NoticeStrings {
     NoticeCode.clockResyncFailed => 'Unable to resync server clock. Please retry.',
     NoticeCode.badgeUnknown => 'Staff badge not recognized for this terminal.',
     NoticeCode.floatNegative => 'Opening cash float cannot be negative.',
+    NoticeCode.pinTryLater => 'Too many wrong passcodes. Try again in ${notice.count} seconds.',
+    NoticeCode.pinLockedOut => 'Too many wrong passcodes. Ask your supervisor for help.',
     NoticeCode.pinAttemptFailed => 'Invalid passcode. Attempt ${notice.count} failed.',
     NoticeCode.storeSettingsMissing =>
       'Store settings are not loaded yet. Check the connection and try again.',

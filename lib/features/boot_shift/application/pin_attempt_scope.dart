@@ -1,0 +1,1 @@
+enum PinAttemptScope { staff, supervisor }

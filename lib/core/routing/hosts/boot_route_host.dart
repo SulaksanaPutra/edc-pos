@@ -21,6 +21,7 @@ import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -57,6 +58,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
       pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
           ? widget.locator<PinHashVerifier>()
           : null,
+      attemptLog: widget.locator<PinAttemptLog>(),
     );
     _openShiftBloc.add(const OpenShiftInitialized());
     if (widget.locator.isRegistered<MasterDataSyncPort>()) {

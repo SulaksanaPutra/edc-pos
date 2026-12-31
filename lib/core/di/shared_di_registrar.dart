@@ -16,6 +16,7 @@ import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/fsm/idempotency_guard.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
 import 'package:pos/features/payment_execution/capabilities/cash_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
@@ -117,5 +118,6 @@ void registerSharedDependencies(
     ..registerSingleton<IdempotencyGuard>(IdempotencyGuard(clock: clock))
     ..registerSingleton<LedgerJournalEngine>(const LedgerJournalEngine())
     ..registerSingleton<PaymentNavGuard>(PaymentNavGuard())
+    ..registerSingleton<PinAttemptLog>(PinAttemptLog())
     ..registerSingleton<LanguageSession>(languageSession);
 }

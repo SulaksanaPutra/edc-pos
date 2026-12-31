@@ -24,6 +24,7 @@ import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/saga_stepper.dart';
@@ -147,6 +148,7 @@ void main() {
 
         final locator = GetIt.asNewInstance()
           ..registerSingleton<WalRepositoryPort>(wal)
+          ..registerSingleton<PinAttemptLog>(PinAttemptLog())
           ..registerSingleton<DualClock>(FakeDualClock())
           ..registerSingleton<PaymentGatewayPort>(_UnusedGateway())
           ..registerSingleton<EdcDriverPort>(_SceneEdc(scene))

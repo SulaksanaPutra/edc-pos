@@ -60,6 +60,8 @@ final class NoticeStringsId extends NoticeStrings {
     NoticeCode.clockResyncFailed => 'Jam server gagal disinkronkan. Coba lagi.',
     NoticeCode.badgeUnknown => 'Badge staf tidak dikenali di terminal ini.',
     NoticeCode.floatNegative => 'Modal awal tidak boleh minus.',
+    NoticeCode.pinTryLater => 'PIN salah terlalu sering. Coba lagi dalam ${notice.count} detik.',
+    NoticeCode.pinLockedOut => 'PIN salah terlalu sering. Minta bantuan supervisor.',
     NoticeCode.pinAttemptFailed => 'PIN salah. Percobaan ke-${notice.count} gagal.',
     NoticeCode.storeSettingsMissing =>
       'Pengaturan toko belum dimuat. Periksa koneksi, lalu coba lagi.',

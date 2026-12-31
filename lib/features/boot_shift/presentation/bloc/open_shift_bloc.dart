@@ -7,6 +7,8 @@ import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
+import 'package:pos/features/boot_shift/application/pin_attempt_scope.dart';
 import 'package:pos/features/boot_shift/application/pin_hash_verifier.dart';
 import 'package:pos/features/boot_shift/application/staff_badge_parser.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_event.dart';
@@ -28,11 +30,13 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
     OpenShiftPreFlightSnapshot? initialPreFlight,
     OpenShiftPeripheralSnapshot? initialPeripherals,
     PinHashVerifier? pinVerifier,
+    PinAttemptLog? attemptLog,
     void Function(ShiftSession shift)? onShiftOpened,
   }) : _walRepository = walRepository,
        _attestationPort = attestationPort,
        _dualClock = dualClock,
        _pinVerifier = pinVerifier ?? defaultVerifyPinHash,
+       _attemptLog = attemptLog ?? PinAttemptLog(),
        _onShiftOpened = onShiftOpened,
        super(
          OpenShiftState(
@@ -60,6 +64,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
   final AttestationPort _attestationPort;
   final DualClock _dualClock;
   final PinHashVerifier _pinVerifier;
+  final PinAttemptLog _attemptLog;
   final void Function(ShiftSession shift)? _onShiftOpened;
 
   Future<ShiftSession?> _closeIfGuestShift(ShiftSession? shift) async {
@@ -189,10 +194,7 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
 
   void _onBadgePayloadScanned(OpenShiftBadgePayloadScanned event, Emitter<OpenShiftState> emit) {
     final matched = matchStaffBadgeOperator(event.rawPayload, state.operators);
-    if (matched != null) {
-      _selectOperator(matched, emit);
-      return;
-    }
+    if (matched != null) return _selectOperator(matched, emit);
     emit(state.copyWith(errorMessage: const Notice(NoticeCode.badgeUnknown)));
   }
 
@@ -257,15 +259,19 @@ class OpenShiftBloc extends Bloc<OpenShiftEvent, OpenShiftState> {
 
     emit(state.copyWith(isSubmitting: true, clearPinError: true, clearErrorMessage: true));
 
-    if (!_pinVerifier(operator, state.enteredPin)) {
-      final attempts = state.pinAttemptsFailed + 1;
+    final pinError = _attemptLog.check(
+      PinAttemptScope.staff,
+      nowMonotonicMs: _dualClock.monotonicMs,
+      isCorrect: () => _pinVerifier(operator, state.enteredPin),
+    );
+    if (pinError != null) {
       emit(
         state.copyWith(
           isSubmitting: false,
           enteredPin: '',
-          pinAttemptsFailed: attempts,
+          pinAttemptsFailed: _attemptLog.read(PinAttemptScope.staff).failures,
           shakeKey: state.shakeKey + 1,
-          pinError: Notice(NoticeCode.pinAttemptFailed, count: attempts),
+          pinError: pinError,
         ),
       );
       return;
