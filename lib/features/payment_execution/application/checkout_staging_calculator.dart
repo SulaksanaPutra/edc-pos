@@ -1,4 +1,5 @@
 import 'package:pos/core/constants/pos_invariants.dart';
+import 'package:pos/core/routing/routes.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
@@ -117,13 +118,13 @@ final class CheckoutStagingCalculator {
 
   String resolveTargetRoute(List<StagedTenderLeg> legs) {
     if (legs.length > 1) {
-      return '/checkout/split';
+      return Routes.checkoutSplit;
     }
     return switch (legs.first.tenderType) {
-      TenderType.cash => '/checkout/cash',
-      TenderType.edcCard => '/checkout/edc',
-      TenderType.qris => '/checkout/qris',
-      TenderType.virtualAccount => '/checkout/va',
+      TenderType.cash => Routes.checkoutCash,
+      TenderType.edcCard => Routes.checkoutEdc,
+      TenderType.qris => Routes.checkoutQris,
+      TenderType.virtualAccount => Routes.checkoutVirtualAccount,
     };
   }
 

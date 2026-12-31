@@ -2338,6 +2338,19 @@ class CartState {
     );
 
     await runCase(
+      name: 'ARCH-19 rejects hardcoded route literal',
+      verifier: 'verifications/tier1/arch/verify_route_constants.dart',
+      files: {'lib/features/a/application/a.dart': "const r = '/checkout/cash';\n"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-19 allows literals in routes.dart',
+      verifier: 'verifications/tier1/arch/verify_route_constants.dart',
+      files: {'lib/core/routing/routes.dart': "const r = '/checkout/cash';\n"},
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

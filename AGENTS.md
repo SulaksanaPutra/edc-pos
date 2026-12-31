@@ -320,6 +320,7 @@ route to `openRoutes` unless guests may see it.
   `lib/core/copy/strings/` in English and Indonesian and read it with
   `context.strings`. Indonesian may keep the English term, see
   `docs/glossary.md`.
+- **ARCH-19** (`verifications/tier1/arch/verify_route_constants.dart`): Bans quoted route paths outside `lib/core/routing/routes.dart` (adapter API paths excluded).
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through
