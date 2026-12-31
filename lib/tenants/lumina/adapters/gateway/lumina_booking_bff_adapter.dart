@@ -29,14 +29,14 @@ final class LuminaBookingBffAdapter implements LuminaBookingPort {
     } on DioException {
       return Err<List<LuminaBooking>>(
         ResultError(
-          code: NoticeCode.bookingListUnavailable.wireCode,
+          code: NoticeCode.bookingListUnavailable.wireValue,
           message: 'Unable to load today’s appointments right now. Please try again.',
         ),
       );
     } on FormatException {
       return Err<List<LuminaBooking>>(
         ResultError(
-          code: NoticeCode.bookingListUnreadable.wireCode,
+          code: NoticeCode.bookingListUnreadable.wireValue,
           message: 'Today’s appointments could not be read. Please try again.',
         ),
       );
@@ -67,14 +67,14 @@ final class LuminaBookingBffAdapter implements LuminaBookingPort {
       }
       return Err<String>(
         ResultError(
-          code: NoticeCode.checkInFailed.wireCode,
+          code: NoticeCode.checkInFailed.wireValue,
           message: 'Could not confirm check-in. Please try again.',
         ),
       );
     } on DioException {
       return Err<String>(
         ResultError(
-          code: NoticeCode.checkInFailed.wireCode,
+          code: NoticeCode.checkInFailed.wireValue,
           message: 'Unable to confirm check-in right now. Please try again.',
         ),
       );

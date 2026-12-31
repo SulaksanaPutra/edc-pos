@@ -51,8 +51,8 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
       rows.add(
         LedgerEntryRow(
           sequence: seq++,
-          debitAccount: AccountCode.merchantClearing.code,
-          creditAccount: AccountCode.grossSales.code,
+          debitAccount: AccountCode.merchantClearing.wireValue,
+          creditAccount: AccountCode.grossSales.wireValue,
           amountMinor: state.totalMinor,
           status: 'PREVIEW',
           cryptographicHash: 'preview-capture',
@@ -63,8 +63,8 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
       rows.add(
         LedgerEntryRow(
           sequence: seq++,
-          debitAccount: AccountCode.grossSales.code,
-          creditAccount: AccountCode.taxPayable.code,
+          debitAccount: AccountCode.grossSales.wireValue,
+          creditAccount: AccountCode.taxPayable.wireValue,
           amountMinor: state.taxMinor,
           status: 'PREVIEW',
           cryptographicHash: 'preview-tax',
@@ -75,8 +75,8 @@ class _CalculationDetailsPopoverState extends State<CalculationDetailsPopover> {
       rows.add(
         LedgerEntryRow(
           sequence: seq++,
-          debitAccount: AccountCode.mdrExpense.code,
-          creditAccount: AccountCode.merchantClearing.code,
+          debitAccount: AccountCode.mdrExpense.wireValue,
+          creditAccount: AccountCode.merchantClearing.wireValue,
           amountMinor: state.mdrMinor,
           status: 'PREVIEW',
           cryptographicHash: 'preview-mdr',

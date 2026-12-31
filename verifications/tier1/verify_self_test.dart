@@ -2370,6 +2370,22 @@ class CartState {
     );
 
     await runCase(
+      name: 'STY-19 rejects enum without fromWireValue',
+      verifier: 'verifications/tier1/style/verify_enum_wire_serialization.dart',
+      files: {'lib/domain/enums/a.dart': "enum A {\n  b;\n\n  final String wireValue;\n}\n"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-19 allows the wireValue pair',
+      verifier: 'verifications/tier1/style/verify_enum_wire_serialization.dart',
+      files: {
+        'lib/domain/enums/a.dart':
+            "enum A {\n  b;\n\n  final String wireValue;\n\n  static A fromWireValue(String v) => b;\n}\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

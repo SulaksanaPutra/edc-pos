@@ -177,7 +177,7 @@ final class CouponBffAdapter implements CouponPort {
       return Err<AppliedCoupon>(
         ResultError(
           message: 'Enter a coupon code to apply.',
-          code: NoticeCode.couponCodeRequired.wireCode,
+          code: NoticeCode.couponCodeRequired.wireValue,
         ),
       );
     }
@@ -196,7 +196,7 @@ final class CouponBffAdapter implements CouponPort {
         return Err<AppliedCoupon>(
           ResultError(
             message: 'Could not validate coupon. Please try again.',
-            code: NoticeCode.couponValidateFailed.wireCode,
+            code: NoticeCode.couponValidateFailed.wireValue,
           ),
         );
       }
@@ -206,7 +206,7 @@ final class CouponBffAdapter implements CouponPort {
           ResultError(
             message:
                 'Minimum order ${coupon.minSubtotalMinor.format()} required for ${coupon.code}.',
-            code: NoticeCode.couponMinSpend.wireCode,
+            code: NoticeCode.couponMinSpend.wireValue,
             amount: coupon.minSubtotalMinor,
             subject: coupon.code,
           ),
@@ -225,7 +225,7 @@ final class CouponBffAdapter implements CouponPort {
         return Err<AppliedCoupon>(
           ResultError(
             message: 'Coupon code not found. Please check and try again.',
-            code: NoticeCode.couponNotFound.wireCode,
+            code: NoticeCode.couponNotFound.wireValue,
           ),
         );
       }
@@ -233,21 +233,21 @@ final class CouponBffAdapter implements CouponPort {
         return Err<AppliedCoupon>(
           ResultError(
             message: 'This coupon cannot be applied to your order.',
-            code: NoticeCode.couponNotApplicable.wireCode,
+            code: NoticeCode.couponNotApplicable.wireValue,
           ),
         );
       }
       return Err<AppliedCoupon>(
         ResultError(
           message: 'Unable to verify coupon right now. Please try again.',
-          code: NoticeCode.couponUnreachable.wireCode,
+          code: NoticeCode.couponUnreachable.wireValue,
         ),
       );
     } on FormatException {
       return Err<AppliedCoupon>(
         ResultError(
           message: 'Invalid coupon response. Please try again.',
-          code: NoticeCode.couponInvalidResponse.wireCode,
+          code: NoticeCode.couponInvalidResponse.wireValue,
         ),
       );
     }

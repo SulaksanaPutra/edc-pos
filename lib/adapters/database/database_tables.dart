@@ -72,7 +72,7 @@ const paymentLegStateConverter = WireEnumConverter<PaymentLegState>(
   toWire: _paymentLegStateWire,
 );
 const accountCodeConverter = WireEnumConverter<AccountCode>(
-  fromWire: AccountCode.fromCode,
+  fromWire: AccountCode.fromWireValue,
   toWire: _accountCodeWire,
 );
 const ledgerEntryTypeConverter = WireEnumConverter<LedgerEntryType>(
@@ -103,7 +103,7 @@ String _discountModeWire(DiscountMode value) => value.wireValue;
 String _orderStatusWire(OrderStatus value) => value.wireValue;
 String _tenderTypeWire(TenderType value) => value.wireValue;
 String _paymentLegStateWire(PaymentLegState value) => value.wireValue;
-String _accountCodeWire(AccountCode value) => value.code;
+String _accountCodeWire(AccountCode value) => value.wireValue;
 String _ledgerEntryTypeWire(LedgerEntryType value) => value.wireValue;
 String _reasonCodeWire(StructuredReasonCode value) => value.wireValue;
 String _offlineReplayStatusWire(OfflineReplayStatus value) => value.wireValue;

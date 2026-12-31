@@ -20,7 +20,7 @@ void main() {
   for (final language in AppLanguage.values) {
     final strings = PosStrings.forLanguage(language);
 
-    test('${language.code}: every notice, payment method, and status has text', () {
+    test('${language.wireValue}: every notice, payment method, and status has text', () {
       for (final code in NoticeCode.values) {
         final text = strings.notices.text(
           Notice(code, count: 2, name: '3/8', amount: const Money(5000, idr)),

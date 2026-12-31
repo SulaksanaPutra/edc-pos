@@ -38,7 +38,7 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
       if (data == null) {
         return Err<DigitalReceiptSent>(
           ResultError(
-            code: NoticeCode.receiptSendFailed.wireCode,
+            code: NoticeCode.receiptSendFailed.wireValue,
             message: 'Could not send digital receipt. Please try again.',
           ),
         );
@@ -54,21 +54,21 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
       if (error.response?.statusCode == 400 || error.response?.statusCode == 422) {
         return Err<DigitalReceiptSent>(
           ResultError(
-            code: NoticeCode.receiptRecipientInvalid.wireCode,
+            code: NoticeCode.receiptRecipientInvalid.wireValue,
             message: 'Please check the recipient details and try again.',
           ),
         );
       }
       return Err<DigitalReceiptSent>(
         ResultError(
-          code: NoticeCode.receiptSendFailed.wireCode,
+          code: NoticeCode.receiptSendFailed.wireValue,
           message: 'Unable to send receipt right now. Please try again.',
         ),
       );
     } on FormatException {
       return Err<DigitalReceiptSent>(
         ResultError(
-          code: NoticeCode.receiptResponseInvalid.wireCode,
+          code: NoticeCode.receiptResponseInvalid.wireValue,
           message: 'Invalid server response. Please try again.',
         ),
       );
@@ -81,7 +81,7 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
   }) {
     if (destination.isEmpty) {
       return ResultError(
-        code: NoticeCode.receiptDestinationRequired.wireCode,
+        code: NoticeCode.receiptDestinationRequired.wireValue,
         message: 'Receipt destination is required.',
         subject: channel.apiValue,
       );
@@ -91,14 +91,14 @@ final class DigitalReceiptBffAdapter implements DigitalReceiptPort {
         _isValidEmail(destination)
             ? null
             : ResultError(
-                code: NoticeCode.receiptEmailInvalid.wireCode,
+                code: NoticeCode.receiptEmailInvalid.wireValue,
                 message: 'Enter a valid email address.',
               ),
       DigitalReceiptChannel.whatsapp || DigitalReceiptChannel.sms =>
         _isValidPhone(destination)
             ? null
             : ResultError(
-                code: NoticeCode.receiptPhoneInvalid.wireCode,
+                code: NoticeCode.receiptPhoneInvalid.wireValue,
                 message: 'Enter a valid phone number.',
               ),
     };

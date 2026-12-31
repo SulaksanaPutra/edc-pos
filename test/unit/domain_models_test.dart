@@ -46,9 +46,9 @@ void main() {
 
     test('AccountCode defines canonical 8-account Chart of Accounts', () {
       expect(AccountCode.values.length, equals(8));
-      expect(AccountCode.cash.code, equals('1010-CASH'));
-      expect(AccountCode.roundingAdj.code, equals('5020-ROUNDING_ADJ'));
-      expect(AccountCode.fromCode('2010-TAX_PAYABLE'), equals(AccountCode.taxPayable));
+      expect(AccountCode.cash.wireValue, equals('1010-CASH'));
+      expect(AccountCode.roundingAdj.wireValue, equals('5020-ROUNDING_ADJ'));
+      expect(AccountCode.fromWireValue('2010-TAX_PAYABLE'), equals(AccountCode.taxPayable));
     });
 
     test('TenderType restricts offline eligibility to cash and edcCard', () {

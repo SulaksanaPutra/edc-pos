@@ -322,6 +322,7 @@ route to `openRoutes` unless guests may see it.
   `docs/glossary.md`.
 - **ARCH-19** (`verifications/tier1/arch/verify_route_constants.dart`): Bans quoted route paths outside `lib/core/routing/routes.dart` (adapter API paths excluded).
 - **ARCH-20** (`verifications/tier1/arch/verify_di_port_registration.dart`): Bans concrete `*Adapter` registration types and port implementations declared in `lib/core/di/**`.
+- **STY-19** (`verifications/tier1/style/verify_enum_wire_serialization.dart`): Requires every enum in `lib/domain/enums/**` to declare `wireValue` and `static fromWireValue`.
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through

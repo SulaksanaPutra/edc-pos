@@ -73,13 +73,13 @@ enum NoticeCode {
   bookingListUnavailable('BOOKING_LIST_UNAVAILABLE'),
   bookingListUnreadable('BOOKING_LIST_UNREADABLE');
 
-  const NoticeCode(this.wireCode);
+  const NoticeCode(this.wireValue);
 
-  final String wireCode;
+  final String wireValue;
 
-  static NoticeCode? fromWire(String? wireCode) {
+  static NoticeCode? fromWireValue(String? value) {
     for (final code in NoticeCode.values) {
-      if (code.wireCode == wireCode) {
+      if (code.wireValue == value) {
         return code;
       }
     }

@@ -62,7 +62,7 @@ final class LedgerHashChain {
       journalBatchId,
       orderId,
       paymentLegId,
-      accountCode.code,
+      accountCode.wireValue,
       debitMinor.currency.code,
       debitMinor.minor.toString(),
       creditMinor.minor.toString(),

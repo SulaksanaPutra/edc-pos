@@ -128,7 +128,7 @@ void main() {
       result,
       Err<DigitalReceiptSent>(
         ResultError(
-          code: NoticeCode.receiptRecipientInvalid.wireCode,
+          code: NoticeCode.receiptRecipientInvalid.wireValue,
           message: 'Please check the recipient details and try again.',
         ),
       ),

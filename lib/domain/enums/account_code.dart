@@ -8,14 +8,14 @@ enum AccountCode {
   mdrExpense('5010-MDR_EXPENSE'),
   roundingAdj('5020-ROUNDING_ADJ');
 
-  const AccountCode(this.code);
+  const AccountCode(this.wireValue);
 
-  final String code;
+  final String wireValue;
 
-  static AccountCode fromCode(String code) {
+  static AccountCode fromWireValue(String value) {
     return AccountCode.values.firstWhere(
-      (entry) => entry.code == code,
-      orElse: () => throw ArgumentError.value(code, 'code', 'Unknown AccountCode'),
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown AccountCode'),
     );
   }
 }

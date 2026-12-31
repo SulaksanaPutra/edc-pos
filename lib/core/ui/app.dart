@@ -43,7 +43,7 @@ class PosApp extends StatefulWidget {
 
 class _PosAppState extends State<PosApp> {
   static final List<Locale> _supportedLocales = <Locale>[
-    for (final language in AppLanguage.values) Locale(language.code),
+    for (final language in AppLanguage.values) Locale(language.wireValue),
   ];
 
   bool _isBootstrapped = false;
@@ -87,7 +87,7 @@ class _PosAppState extends State<PosApp> {
         title: widget.title,
         debugShowCheckedModeBanner: false,
         theme: theme,
-        locale: Locale(language.code),
+        locale: Locale(language.wireValue),
         supportedLocales: _supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Builder(builder: (innerContext) => bootstrapBuilder(innerContext, _markReady)),
@@ -98,7 +98,7 @@ class _PosAppState extends State<PosApp> {
       title: widget.title,
       debugShowCheckedModeBanner: false,
       theme: theme,
-      locale: Locale(language.code),
+      locale: Locale(language.wireValue),
       supportedLocales: _supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: widget.router,

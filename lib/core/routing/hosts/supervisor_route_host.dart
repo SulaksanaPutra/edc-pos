@@ -63,9 +63,9 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
 
     final ledgerLines = ledgerEntries
         .map((LedgerEntry line) {
-          final parts = line.accountCode.code.split('-');
+          final parts = line.accountCode.wireValue.split('-');
           final code = parts.first;
-          final name = parts.length > 1 ? parts.sublist(1).join(' ') : line.accountCode.code;
+          final name = parts.length > 1 ? parts.sublist(1).join(' ') : line.accountCode.wireValue;
           return CoaLedgerLine(
             accountCode: code,
             accountName: name,

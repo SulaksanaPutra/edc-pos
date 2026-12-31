@@ -170,7 +170,7 @@ final class BookingBffAdapter implements BookingPort {
       return Err<Booking>(
         ResultError(
           message: 'Enter a booking code to look up your reservation.',
-          code: NoticeCode.bookingCodeRequired.wireCode,
+          code: NoticeCode.bookingCodeRequired.wireValue,
         ),
       );
     }
@@ -184,7 +184,7 @@ final class BookingBffAdapter implements BookingPort {
         return Err<Booking>(
           ResultError(
             message: 'Could not load booking details. Please try again.',
-            code: NoticeCode.bookingLoadFailed.wireCode,
+            code: NoticeCode.bookingLoadFailed.wireValue,
           ),
         );
       }
@@ -201,7 +201,7 @@ final class BookingBffAdapter implements BookingPort {
         return Err<Booking>(
           ResultError(
             message: 'Booking "$normalized" was not found.',
-            code: NoticeCode.bookingNotFound.wireCode,
+            code: NoticeCode.bookingNotFound.wireValue,
             subject: normalized,
           ),
         );
@@ -210,21 +210,21 @@ final class BookingBffAdapter implements BookingPort {
         return Err<Booking>(
           ResultError(
             message: 'Invalid booking code. Please check and try again.',
-            code: NoticeCode.bookingInvalidCode.wireCode,
+            code: NoticeCode.bookingInvalidCode.wireValue,
           ),
         );
       }
       return Err<Booking>(
         ResultError(
           message: 'Unable to verify booking right now. Please try again.',
-          code: NoticeCode.bookingUnreachable.wireCode,
+          code: NoticeCode.bookingUnreachable.wireValue,
         ),
       );
     } on FormatException {
       return Err<Booking>(
         ResultError(
           message: 'Booking details could not be read. Please try again.',
-          code: NoticeCode.bookingUnreadable.wireCode,
+          code: NoticeCode.bookingUnreadable.wireValue,
         ),
       );
     }
@@ -237,7 +237,7 @@ final class BookingBffAdapter implements BookingPort {
       return Err<Booking>(
         ResultError(
           message: 'Missing booking code.',
-          code: NoticeCode.bookingCodeRequired.wireCode,
+          code: NoticeCode.bookingCodeRequired.wireValue,
         ),
       );
     }
@@ -252,7 +252,7 @@ final class BookingBffAdapter implements BookingPort {
         return Err<Booking>(
           ResultError(
             message: 'Could not confirm check-in. Please try again.',
-            code: NoticeCode.checkInFailed.wireCode,
+            code: NoticeCode.checkInFailed.wireValue,
           ),
         );
       }
@@ -269,7 +269,7 @@ final class BookingBffAdapter implements BookingPort {
         return Err<Booking>(
           ResultError(
             message: 'Booking "$normalized" was not found.',
-            code: NoticeCode.bookingNotFound.wireCode,
+            code: NoticeCode.bookingNotFound.wireValue,
             subject: normalized,
           ),
         );
@@ -278,21 +278,21 @@ final class BookingBffAdapter implements BookingPort {
         return Err<Booking>(
           ResultError(
             message: 'This booking has already been checked in.',
-            code: NoticeCode.checkInAlreadyDone.wireCode,
+            code: NoticeCode.checkInAlreadyDone.wireValue,
           ),
         );
       }
       return Err<Booking>(
         ResultError(
           message: 'Unable to confirm check-in right now. Please try again.',
-          code: NoticeCode.checkInUnreachable.wireCode,
+          code: NoticeCode.checkInUnreachable.wireValue,
         ),
       );
     } on FormatException {
       return Err<Booking>(
         ResultError(
           message: 'Check-in response could not be read. Please try again.',
-          code: NoticeCode.checkInUnreadable.wireCode,
+          code: NoticeCode.checkInUnreadable.wireValue,
         ),
       );
     }

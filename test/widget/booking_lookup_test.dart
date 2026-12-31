@@ -160,7 +160,7 @@ base class _FakeBookingPort implements BookingPort {
     if (booking == null) {
       return Err<Booking>(
         ResultError(
-          code: NoticeCode.bookingNotFound.wireCode,
+          code: NoticeCode.bookingNotFound.wireValue,
           message: 'Booking not found.',
           subject: normalized,
         ),
@@ -176,7 +176,7 @@ base class _FakeBookingPort implements BookingPort {
     if (existing == null) {
       return Err<Booking>(
         ResultError(
-          code: NoticeCode.bookingNotFound.wireCode,
+          code: NoticeCode.bookingNotFound.wireValue,
           message: 'Booking not found.',
           subject: normalized,
         ),
@@ -185,7 +185,7 @@ base class _FakeBookingPort implements BookingPort {
     if (existing.status == BookingStatus.checkedIn) {
       return Err<Booking>(
         ResultError(
-          code: NoticeCode.checkInAlreadyDone.wireCode,
+          code: NoticeCode.checkInAlreadyDone.wireValue,
           message: 'This booking has already been checked in.',
         ),
       );

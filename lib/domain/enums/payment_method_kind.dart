@@ -7,7 +7,7 @@ enum PaymentMethodKind {
   edcCard('EDC Card'),
   split('Split Tender');
 
-  const PaymentMethodKind(this.wireLabel);
+  const PaymentMethodKind(this.wireValue);
 
   factory PaymentMethodKind.fromTender(TenderType tender) => switch (tender) {
     TenderType.cash => PaymentMethodKind.cash,
@@ -16,5 +16,12 @@ enum PaymentMethodKind {
     TenderType.edcCard => PaymentMethodKind.edcCard,
   };
 
-  final String wireLabel;
+  final String wireValue;
+
+  static PaymentMethodKind fromWireValue(String value) {
+    return PaymentMethodKind.values.firstWhere(
+      (entry) => entry.wireValue == value,
+      orElse: () => throw ArgumentError.value(value, 'value', 'Unknown PaymentMethodKind'),
+    );
+  }
 }

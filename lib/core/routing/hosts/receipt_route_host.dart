@@ -123,7 +123,7 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
         widget.coordinator.lastOrderId ??
         widget.coordinator.peekNextOrderId(clock: widget.locator<DualClock>());
     final totalMinor = widget.coordinator.lastPaidAmountMinor ?? 0;
-    final railLabel = (widget.coordinator.lastPaymentMethod ?? PaymentMethodKind.cash).wireLabel;
+    final railLabel = (widget.coordinator.lastPaymentMethod ?? PaymentMethodKind.cash).wireValue;
     final port = widget.locator<DigitalReceiptPort>();
 
     final sent = await PosModalSheet.show<DigitalReceiptSent>(

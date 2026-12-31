@@ -16,7 +16,7 @@ class SecureLanguagePreferenceAdapter implements LanguagePreferencePort {
   @override
   Future<Result<AppLanguage>> readLanguage() async {
     try {
-      return Ok<AppLanguage>(AppLanguage.fromCode(await _storage.read(key: storageKey)));
+      return Ok<AppLanguage>(AppLanguage.fromWireValue(await _storage.read(key: storageKey)));
     } on PlatformException catch (error) {
       return Err<AppLanguage>(ResultError(message: error.code, code: 'LANGUAGE_READ_FAILED'));
     } on MissingPluginException {
@@ -29,7 +29,7 @@ class SecureLanguagePreferenceAdapter implements LanguagePreferencePort {
   @override
   Future<Result<AppLanguage>> saveLanguage(AppLanguage language) async {
     try {
-      await _storage.write(key: storageKey, value: language.code);
+      await _storage.write(key: storageKey, value: language.wireValue);
       return Ok<AppLanguage>(language);
     } on PlatformException catch (error) {
       return Err<AppLanguage>(ResultError(message: error.code, code: 'LANGUAGE_SAVE_FAILED'));

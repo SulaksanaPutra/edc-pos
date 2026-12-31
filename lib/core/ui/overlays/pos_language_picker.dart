@@ -55,7 +55,7 @@ class _LanguageRow extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       child: PosPressable(
-        key: ValueKey<String>('language-option-${language.code}'),
+        key: ValueKey<String>('language-option-${language.wireValue}'),
         semanticLabel: language.nativeName,
         onTap: onTap,
         child: ConstrainedBox(

@@ -2,20 +2,20 @@ enum AppLanguage {
   english('en', 'English'),
   indonesian('id', 'Bahasa Indonesia');
 
-  const AppLanguage(this.code, this.nativeName);
+  const AppLanguage(this.wireValue, this.nativeName);
 
   static const AppLanguage fallback = AppLanguage.english;
 
-  static AppLanguage fromCode(String? code) {
-    final normalized = code?.trim().toLowerCase();
+  static AppLanguage fromWireValue(String? value) {
+    final normalized = value?.trim().toLowerCase();
     for (final language in AppLanguage.values) {
-      if (language.code == normalized) {
+      if (language.wireValue == normalized) {
         return language;
       }
     }
     return fallback;
   }
 
-  final String code;
+  final String wireValue;
   final String nativeName;
 }

@@ -132,11 +132,11 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.byKey(const ValueKey<String>('calc-details-coa-table')), findsOneWidget);
           expect(
-            find.textContaining(AccountCode.grossSales.code, findRichText: true),
+            find.textContaining(AccountCode.grossSales.wireValue, findRichText: true),
             findsWidgets,
           );
           expect(
-            find.textContaining(AccountCode.taxPayable.code, findRichText: true),
+            find.textContaining(AccountCode.taxPayable.wireValue, findRichText: true),
             findsOneWidget,
           );
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

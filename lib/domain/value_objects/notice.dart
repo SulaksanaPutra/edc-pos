@@ -9,7 +9,7 @@ final class Notice extends Equatable {
   const Notice(this.code, {this.count = 0, this.name = '', this.amount});
 
   factory Notice.fromError(ResultError error) => Notice(
-    NoticeCode.fromWire(error.code) ?? NoticeCode.genericFailure,
+    NoticeCode.fromWireValue(error.code) ?? NoticeCode.genericFailure,
     name: error.subject,
     amount: error.amount,
   );

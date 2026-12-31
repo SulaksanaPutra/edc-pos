@@ -113,7 +113,7 @@ final class _FakeQrCouponPort implements CouponPort {
       );
     }
     return Err<AppliedCoupon>(
-      ResultError(code: NoticeCode.couponNotFound.wireCode, message: 'Coupon code not found.'),
+      ResultError(code: NoticeCode.couponNotFound.wireValue, message: 'Coupon code not found.'),
     );
   }
 
