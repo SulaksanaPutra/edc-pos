@@ -16,6 +16,7 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
+import 'package:pos/core/routing/hosts/terminal_lock_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
@@ -33,9 +34,7 @@ import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/terminal_lock_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/supervisor_elevation_modal.dart';
-import 'package:pos/features/boot_shift/presentation/widgets/terminal_lock_modal.dart';
 import 'package:pos/features/payment_execution/application/cash_rounding_calculator.dart';
 import 'package:pos/features/payment_execution/application/payment_method_policy.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
@@ -405,7 +404,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   Future<void> _openTerminalLock(BuildContext context) async {
     final wal = widget.locator<WalRepositoryPort>();
     final clock = widget.locator<DualClock>();
-    final operators = await wal.getActiveOperators();
     final shift =
         widget.coordinator.activeShift ??
         await wal.getActiveShift() ??
@@ -422,45 +420,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           openedAtMonotonicMs: clock.monotonicMs,
         );
 
-    final lockoutBloc = PinLockoutBloc(
-      dualClock: clock,
-      walRepository: wal,
-      terminalId: shift.terminalId,
-      currency: shift.openingFloatMinor.currency,
-    );
-    final lockBloc = TerminalLockBloc(
-      initialShift: shift,
-      operators: operators,
-      walRepository: wal,
-      sessionContext: widget.coordinator.sessionContext,
-      lockoutBloc: lockoutBloc,
-      clock: clock,
-      pinVerifier: widget.locator.isRegistered<PinHashVerifier>()
-          ? widget.locator<PinHashVerifier>()
-          : null,
-    )..add(const TerminalLockShiftRequested());
-
     if (!context.mounted) {
-      await lockBloc.close();
-      await lockoutBloc.close();
       return;
     }
-
-    await TerminalLockModal.show(
-      context: context,
-      lockBloc: lockBloc,
-      lockoutBloc: lockoutBloc,
-      activeOwnerName: widget.coordinator.activeOperator?.displayName ?? '-',
-      terminalId: shift.terminalId,
-      onScanSupervisorOverrideQr: () {},
-      onUnlocked: () {
-        widget.coordinator.activeShift = lockBloc.state.shift;
-        Navigator.of(context, rootNavigator: true).pop();
-      },
-    );
-
-    await lockBloc.close();
-    await lockoutBloc.close();
+    await showTerminalLock(context, widget.locator, widget.coordinator, shift: shift);
   }
 
   Future<void> _openSupervisorWithRbac(BuildContext context) async {

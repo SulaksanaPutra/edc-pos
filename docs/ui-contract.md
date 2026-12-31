@@ -215,7 +215,10 @@ marked `Omit` so zero dead controls ship (`SEC-06`).
 3. **`TerminalLockModal`
    (`lib/features/boot_shift/presentation/modals/terminal_lock_modal.dart`)**
    - **Triggers:** `Lock Terminal / Switch Cashier` in `02I` Cashier Session
-     Popover (or automatic session idle lock).
+     Popover (or automatic session idle lock). Also shown on `01A` at start-up
+     when a shift was left open by a restart, after `01C` has finished. Unlocking
+     continues that shift and reloads its sales total and history from SQLite.
+     Not shown while the device security or clock check is failing.
    - **Shared Props & Behavior:** Transitions `ShiftSession.status` to `LOCKED`
      (`PopScope(canPop: false)`) while preserving the open batch and all Held
      Orders (`02F`). Accepts either the active shift owner's 6-digit PIN to

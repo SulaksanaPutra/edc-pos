@@ -347,6 +347,27 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   }
 
   @override
+  Future<List<domain.Order>> getCompletedOrders(String shiftId) async {
+    final rows =
+        await (_db.select(_db.orders)
+              ..where(
+                (t) =>
+                    t.shiftId.equals(shiftId) &
+                    t.status.isInValues(<OrderStatus>[
+                      OrderStatus.paid,
+                      OrderStatus.partiallyRefunded,
+                      OrderStatus.voided,
+                    ]),
+              )
+              ..orderBy(<OrderClauseGenerator<$OrdersTable>>[
+                (t) => OrderingTerm.desc(t.createdAtServerMs),
+                (t) => OrderingTerm.desc(t.id),
+              ]))
+            .get();
+    return _currencies.mapRows(rows, (row) => row.currencyCode, _mapOrder);
+  }
+
+  @override
   Future<List<domain.PaymentLeg>> getLegsForOrder(String orderId) async {
     final rows =
         await (_db.select(_db.paymentLegs)

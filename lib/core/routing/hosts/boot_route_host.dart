@@ -8,6 +8,7 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/boot_recovery_helper.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
+import 'package:pos/core/routing/hosts/shift_resume_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
@@ -36,7 +37,7 @@ class BootRouteHost extends StatefulWidget {
 class _BootRouteHostState extends State<BootRouteHost> {
   late final OpenShiftBloc _openShiftBloc;
   StreamSubscription<SyncResult>? _syncSubscription;
-  bool _isRecoveryOpen = false;
+  bool _isStartupDialogOpen = false;
 
   @override
   void initState() {
@@ -72,18 +73,23 @@ class _BootRouteHostState extends State<BootRouteHost> {
     super.dispose();
   }
 
-  Future<void> _recoverUnfinishedPayments(BuildContext context, String terminalId) async {
-    if (_isRecoveryOpen) {
+  Future<void> _handleStartup(BuildContext context, OpenShiftState state) async {
+    if (_isStartupDialogOpen) {
       return;
     }
-    _isRecoveryOpen = true;
-    final wasShown = await showBootRecoveryIfNeeded(
-      context,
-      widget.locator,
-      terminalId: terminalId,
-    );
-    _isRecoveryOpen = false;
-    if (wasShown && mounted && !_openShiftBloc.isClosed) {
+    _isStartupDialogOpen = true;
+    final wasRecoveryShown =
+        state.preFlight.isWalDirty &&
+        await showBootRecoveryIfNeeded(
+          context,
+          widget.locator,
+          terminalId: state.identity.terminalId,
+        );
+    if (!wasRecoveryShown && state.canResumeShift && context.mounted) {
+      await resumeOpenShift(context, widget.locator, widget.coordinator);
+    }
+    _isStartupDialogOpen = false;
+    if (wasRecoveryShown && mounted && !_openShiftBloc.isClosed) {
       _openShiftBloc.add(const OpenShiftInitialized());
     }
   }
@@ -158,10 +164,11 @@ class _BootRouteHostState extends State<BootRouteHost> {
     return BlocProvider<OpenShiftBloc>.value(
       value: _openShiftBloc,
       child: BlocListener<OpenShiftBloc, OpenShiftState>(
-        listenWhen: (previous, current) => previous.isLoading && !current.isLoading,
+        listenWhen: (previous, current) =>
+            previous.preFlight.isChecking && !current.preFlight.isChecking,
         listener: (listenerContext, state) {
-          if (state.preFlight.isWalDirty) {
-            unawaited(_recoverUnfinishedPayments(context, state.identity.terminalId));
+          if (state.committedShift == null) {
+            unawaited(_handleStartup(context, state));
           }
         },
         child: OpenShiftScreen(

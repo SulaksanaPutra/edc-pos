@@ -107,6 +107,9 @@ final class _InMemoryWal implements WalRepositoryPort {
   @override
   Future<ShiftSession?> getActiveShift() async => null;
   @override
+  Future<List<Order>> getCompletedOrders(String shiftId) async => const <Order>[];
+
+  @override
   Future<List<Order>> getHeldOrders(String shiftId) async => const <Order>[];
   @override
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({

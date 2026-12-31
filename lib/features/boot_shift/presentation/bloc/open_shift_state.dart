@@ -146,6 +146,7 @@ final class OpenShiftState extends Equatable {
   int get effectivePriorDropMinor => priorDropMinor ?? defaultFloatMinor;
   bool get isPinComplete => enteredPin.length == requiredPinLength;
   bool get isPinPadLocked => preFlight.isAttestationFatal || preFlight.isClockSkewBlocked;
+  bool get canResumeShift => hasExistingActiveShift && !preFlight.isChecking && !isPinPadLocked;
   bool get canProceedToPin =>
       preFlight.allChecksPassed &&
       !hasExistingActiveShift &&

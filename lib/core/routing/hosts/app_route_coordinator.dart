@@ -31,6 +31,7 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/saved_payment.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/supervisor_console/application/shift_sales.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -155,6 +156,14 @@ class AppRouteCoordinator extends ChangeNotifier {
     _activeSelfCheckoutSession = null;
     pendingCartState = null;
     sessionContext.clearActiveSession();
+  }
+
+  void restoreShiftSales(ShiftSales sales) {
+    totalSalesMinor = sales.totalMinor;
+    recordedHistory
+      ..clear()
+      ..addAll(sales.history);
+    notifyListeners();
   }
 
   void setPendingCart(CartState cartState, TenderType tender, {bool isSplit = false}) {
@@ -303,6 +312,7 @@ class AppRouteCoordinator extends ChangeNotifier {
           updatedAtServerMs: wallMs,
         ).copyWith(
           gatewayIntentId: gatewayIntentId,
+          edcReference: rrn,
           approvalCode: approvalCode,
           maskedPan: maskedPan,
           cardTokenHash: cardTokenHash,
