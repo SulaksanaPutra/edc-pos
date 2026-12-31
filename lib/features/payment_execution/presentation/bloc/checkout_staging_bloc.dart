@@ -24,10 +24,12 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     required DualClock clock,
     required StoreMoneySettings settings,
     IdGenerator? idGenerator,
+    Future<String> Function()? claimOrderId,
   }) : _connectivityPort = connectivityPort,
        _walRepository = walRepository,
        _clock = clock,
        _idGenerator = idGenerator ?? const Uuid().v7,
+       _claimOrderId = claimOrderId,
        _calculator = CheckoutStagingCalculator(settings),
        super(
          CheckoutStagingState(
@@ -48,6 +50,7 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
   final WalRepositoryPort _walRepository;
   final DualClock _clock;
   final IdGenerator _idGenerator;
+  final Future<String> Function()? _claimOrderId;
   final CheckoutStagingCalculator _calculator;
   StreamSubscription<ConnectivityState>? _connectivitySubscription;
   int? _lastLockAttemptMonotonicMs;
@@ -245,19 +248,23 @@ class CheckoutStagingBloc extends Bloc<CheckoutStagingEvent, CheckoutStagingStat
     );
 
     final nowServerMs = _clock.serverSyncedMs;
-    final orderId = _idGenerator();
-    final paymentLegs = _calculator.buildPaymentLegs(
-      state: state,
-      orderId: orderId,
-      nowServerMs: nowServerMs,
-      nextId: _idGenerator,
-    );
+    final String orderId;
+    final List<PaymentLeg> paymentLegs;
 
     try {
+      final claimedId = await _claimOrderId?.call();
+      orderId = claimedId ?? _idGenerator();
+      paymentLegs = _calculator.buildPaymentLegs(
+        state: state,
+        orderId: orderId,
+        nowServerMs: nowServerMs,
+        nextId: _idGenerator,
+      );
       await _walRepository.commitOrderAndLegs(
         order: _calculator.buildLockedOrder(
           state: state,
           orderId: orderId,
+          receiptNumber: claimedId == null ? state.receiptNumber : '#$claimedId',
           nowServerMs: nowServerMs,
         ),
         lineItems: _calculator.buildOrderLineItems(

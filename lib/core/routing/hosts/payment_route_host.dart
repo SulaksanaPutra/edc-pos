@@ -249,6 +249,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
                         walRepository: wal,
                         clock: clock,
                         settings: settings,
+                        claimOrderId: () => widget.coordinator.claimOrderId(wal, clock),
                       )..add(
                         CheckoutStagingStarted(
                           cartSnapshot: _pendingCartSnapshot(),

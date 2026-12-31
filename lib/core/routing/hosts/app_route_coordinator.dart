@@ -190,7 +190,8 @@ class AppRouteCoordinator extends ChangeNotifier {
     return CartOrderBuilder.formatHeldOrderId(epochMs: epochMs, sequence: orderCounter);
   }
 
-  Future<String> _claimOrderId(WalRepositoryPort walRepository, int epochMs) async {
+  Future<String> claimOrderId(WalRepositoryPort walRepository, DualClock clock) async {
+    final epochMs = clock.serverSyncedMs;
     while (true) {
       final orderId = CartOrderBuilder.formatHeldOrderId(epochMs: epochMs, sequence: orderCounter);
       orderCounter += 1;
@@ -212,7 +213,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     final cart = pendingCartState;
     final pricing = cart?.pricing;
     final currency = moneySettings.currency;
-    final orderId = await _claimOrderId(walRepository, wallMs);
+    final orderId = await claimOrderId(walRepository, clock);
 
     final order = Order(
       id: orderId,
@@ -368,9 +369,7 @@ class AppRouteCoordinator extends ChangeNotifier {
 
   void recordCompletedSaga({required Order order, required List<PaymentLeg> legs}) {
     final currency = order.totalMinor.currency;
-    final displayOrderId = peekNextOrderId();
-    orderCounter += 1;
-    lastOrderId = displayOrderId;
+    lastOrderId = order.id;
     lastPaidAmountMinor = order.totalMinor.minor;
     lastCashTenderedMinor = null;
     lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
@@ -393,8 +392,8 @@ class AppRouteCoordinator extends ChangeNotifier {
     lastOrderItems = List<OrderLineItem>.unmodifiable(<OrderLineItem>[
       for (var index = 0; index < cartItems.length; index++)
         OrderLineItem(
-          id: '$displayOrderId-line-${index + 1}',
-          orderId: displayOrderId,
+          id: '${order.id}-line-${index + 1}',
+          orderId: order.id,
           catalogItemId: cartItems[index].catalogItemId,
           sku: cartItems[index].sku,
           name: cartItems[index].name,
@@ -410,7 +409,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     recordedHistory.insert(
       0,
       TransactionHistoryEntry(
-        orderId: displayOrderId,
+        orderId: order.id,
         rrn: firstIntent ?? '-',
         authCode: firstApproval ?? '-',
         maskedPan: firstPan ?? '-',

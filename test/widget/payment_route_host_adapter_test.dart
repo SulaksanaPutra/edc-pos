@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,9 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/split_tender_orchestrator_modal.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
@@ -367,6 +371,43 @@ void main() {
 
     expect(find.byKey(const ValueKey<String>('receipt-marker')), findsOneWidget);
     expect(checkIn.calls, <(String, String?)>[('APT-104', h.coordinator.lastOrderId)]);
+  });
+
+  testWidgets('a split receipt and history use the saved order number', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1180, 820)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await buildHarness(
+      gateway: _UnusedGateway(),
+      edcDriver: SimulatedHalEdcAdapter(currency: idr, faultRegistry: FaultInjectionRegistry()),
+      tender: TenderType.cash,
+    );
+    addTearDown(() async {
+      h.router.dispose();
+      await h.db.close();
+    });
+    h.coordinator.setPendingCart(_cartWithTotal(48000), TenderType.cash, isSplit: true);
+    await tester.pumpWidget(
+      MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+    );
+    await tester.pumpAndSettle();
+    final modal = tester.element(find.byType(SplitTenderOrchestratorModal));
+    modal.read<CheckoutStagingBloc>()
+      ..add(const CheckoutStagingTenderLegAdded(TenderType.cash, amountMinor: 20000))
+      ..add(const CheckoutStagingTenderLegAdded(TenderType.cash, amountMinor: 28000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('split-lock-and-pay-btn')));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(find.byKey(const ValueKey<String>('receipt-marker')), findsOneWidget);
+    final order = await h.db.select(h.db.orders).getSingle();
+    expect(h.coordinator.lastOrderId, order.id);
+    expect(h.coordinator.recordedHistory.single.orderId, order.id);
+    expect(order.receiptNumber, '#${order.id}');
+    expect(order.id, matches(RegExp(r'^\d{11}$')));
   });
 
   test('a self-checkout guest can never start a split payment', () {

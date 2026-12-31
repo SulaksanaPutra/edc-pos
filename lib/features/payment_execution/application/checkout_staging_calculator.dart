@@ -185,12 +185,13 @@ final class CheckoutStagingCalculator {
   Order buildLockedOrder({
     required CheckoutStagingState state,
     required String orderId,
+    required String receiptNumber,
     required int nowServerMs,
   }) {
     final cart = state.cartSnapshot;
     return Order(
       id: orderId,
-      receiptNumber: state.receiptNumber,
+      receiptNumber: receiptNumber,
       shiftId: state.shiftId,
       operatorId: state.operatorId,
       note: state.orderNote,
