@@ -83,7 +83,7 @@ class TerminalHealthModal extends StatelessWidget {
             header: strings.coreChecks,
             useSubtleSurface: true,
             children: <Widget>[
-              _buildIntegrityRow(
+              _IntegrityRow(
                 strings: strings,
                 label: strings.deviceIntegrity,
                 status: integrity.isChecking
@@ -93,7 +93,7 @@ class TerminalHealthModal extends StatelessWidget {
                 warningText: strings.attentionRequired,
                 failedText: strings.securityViolation,
               ),
-              _buildIntegrityRow(
+              _IntegrityRow(
                 strings: strings,
                 label: strings.simBinding,
                 status: integrity.isChecking
@@ -103,7 +103,7 @@ class TerminalHealthModal extends StatelessWidget {
                 warningText: strings.reverify,
                 failedText: strings.mismatch,
               ),
-              _buildIntegrityRow(
+              _IntegrityRow(
                 strings: strings,
                 label: strings.clockSync,
                 status: integrity.clockSyncStatus,
@@ -111,7 +111,7 @@ class TerminalHealthModal extends StatelessWidget {
                 warningText: integrity.clockSyncLabel(strings),
                 failedText: integrity.clockSyncLabel(strings),
               ),
-              _buildIntegrityRow(
+              _IntegrityRow(
                 strings: strings,
                 label: strings.transactionJournal,
                 status: integrity.walStatus,
@@ -126,12 +126,12 @@ class TerminalHealthModal extends StatelessWidget {
             header: strings.peripherals,
             useSubtleSurface: true,
             children: <Widget>[
-              _buildPeripheralRow(
+              _PeripheralRow(
                 label: strings.edcTerminal,
                 value: peripherals.edcDisplayLabel(strings),
                 toneColor: _edcToneColor(peripherals),
               ),
-              _buildPeripheralRow(
+              _PeripheralRow(
                 label: strings.receiptPrinter,
                 value: peripherals.printerDisplayLabel(strings, context.strings.receipt),
                 toneColor: _printerToneColor(peripherals),
@@ -156,14 +156,45 @@ class TerminalHealthModal extends StatelessWidget {
     );
   }
 
-  Widget _buildIntegrityRow({
-    required BootShiftStrings strings,
-    required String label,
-    required IntegrityCheckStatus status,
-    required String verifiedText,
-    required String warningText,
-    required String failedText,
-  }) {
+  Color _edcToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
+      ? PosColors.onSurfaceVariant
+      : switch (snapshot.edcStatus) {
+          EdcHealthStatus.connected => PosColors.onSuccessContainer,
+          EdcHealthStatus.reconnecting => PosColors.onWarningContainer,
+          EdcHealthStatus.disconnected => PosColors.onErrorContainer,
+          EdcHealthStatus.checking => PosColors.onSurfaceVariant,
+        };
+
+  Color _printerToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
+      ? PosColors.onSurfaceVariant
+      : switch (snapshot.printerStatus) {
+          PrinterStatus.paperOk => PosColors.onSuccessContainer,
+          PrinterStatus.paperOut => PosColors.onErrorContainer,
+          PrinterStatus.lidOpen => PosColors.onWarningContainer,
+          PrinterStatus.lowBattery => PosColors.onWarningContainer,
+          PrinterStatus.bluetoothTimeout => PosColors.onErrorContainer,
+        };
+}
+
+class _IntegrityRow extends StatelessWidget {
+  const _IntegrityRow({
+    required this.strings,
+    required this.label,
+    required this.status,
+    required this.verifiedText,
+    required this.warningText,
+    required this.failedText,
+  });
+
+  final BootShiftStrings strings;
+  final String label;
+  final IntegrityCheckStatus status;
+  final String verifiedText;
+  final String warningText;
+  final String failedText;
+
+  @override
+  Widget build(BuildContext context) {
     final statusText = switch (status) {
       IntegrityCheckStatus.verified => verifiedText,
       IntegrityCheckStatus.warning => warningText,
@@ -221,12 +252,17 @@ class TerminalHealthModal extends StatelessWidget {
       semanticLabel: '$label: $statusText',
     );
   }
+}
 
-  Widget _buildPeripheralRow({
-    required String label,
-    required String value,
-    required Color toneColor,
-  }) {
+class _PeripheralRow extends StatelessWidget {
+  const _PeripheralRow({required this.label, required this.value, required this.toneColor});
+
+  final String label;
+  final String value;
+  final Color toneColor;
+
+  @override
+  Widget build(BuildContext context) {
     return KeyValueRow(
       label: label,
       labelMaxLines: 1,
@@ -241,23 +277,4 @@ class TerminalHealthModal extends StatelessWidget {
       ),
     );
   }
-
-  Color _edcToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
-      ? PosColors.onSurfaceVariant
-      : switch (snapshot.edcStatus) {
-          EdcHealthStatus.connected => PosColors.onSuccessContainer,
-          EdcHealthStatus.reconnecting => PosColors.onWarningContainer,
-          EdcHealthStatus.disconnected => PosColors.onErrorContainer,
-          EdcHealthStatus.checking => PosColors.onSurfaceVariant,
-        };
-
-  Color _printerToneColor(PeripheralHealthSnapshot snapshot) => snapshot.isPinging
-      ? PosColors.onSurfaceVariant
-      : switch (snapshot.printerStatus) {
-          PrinterStatus.paperOk => PosColors.onSuccessContainer,
-          PrinterStatus.paperOut => PosColors.onErrorContainer,
-          PrinterStatus.lidOpen => PosColors.onWarningContainer,
-          PrinterStatus.lowBattery => PosColors.onWarningContainer,
-          PrinterStatus.bluetoothTimeout => PosColors.onErrorContainer,
-        };
 }

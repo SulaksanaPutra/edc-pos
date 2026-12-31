@@ -67,44 +67,73 @@ class _PosAppState extends State<PosApp> {
   Widget build(BuildContext context) {
     final languageSession = widget.languageSession;
     if (languageSession == null) {
-      return _buildApp(AppLanguage.fallback);
+      return _LocalizedApp(
+        app: widget,
+        language: AppLanguage.fallback,
+        isBootstrapped: _isBootstrapped,
+        supportedLocales: _supportedLocales,
+        onReady: _markReady,
+      );
     }
     return AnimatedBuilder(
       animation: languageSession,
-      builder: (context, _) => _buildApp(languageSession.language),
+      builder: (context, _) => _LocalizedApp(
+        app: widget,
+        language: languageSession.language,
+        isBootstrapped: _isBootstrapped,
+        supportedLocales: _supportedLocales,
+        onReady: _markReady,
+      ),
     );
   }
+}
 
-  Widget _buildApp(AppLanguage language) {
+class _LocalizedApp extends StatelessWidget {
+  const _LocalizedApp({
+    required this.app,
+    required this.language,
+    required this.isBootstrapped,
+    required this.supportedLocales,
+    required this.onReady,
+  });
+
+  final PosApp app;
+  final AppLanguage language;
+  final bool isBootstrapped;
+  final List<Locale> supportedLocales;
+  final VoidCallback onReady;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = PosTheme.fromPalette(
-      widget.palette,
-      copy: widget.copy.forLanguage(language),
+      app.palette,
+      copy: app.copy.forLanguage(language),
       strings: PosStrings.forLanguage(language),
     );
-    final bootstrapBuilder = widget.bootstrapBuilder;
-    if (!_isBootstrapped && bootstrapBuilder != null) {
+    final bootstrapBuilder = app.bootstrapBuilder;
+    if (!isBootstrapped && bootstrapBuilder != null) {
       return MaterialApp(
-        title: widget.title,
+        title: app.title,
         debugShowCheckedModeBanner: false,
         theme: theme,
         locale: Locale(language.wireValue),
-        supportedLocales: _supportedLocales,
+        supportedLocales: supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: Builder(builder: (innerContext) => bootstrapBuilder(innerContext, _markReady)),
+        home: Builder(builder: (innerContext) => bootstrapBuilder(innerContext, onReady)),
       );
     }
 
     return MaterialApp.router(
-      title: widget.title,
+      title: app.title,
       debugShowCheckedModeBanner: false,
       theme: theme,
       locale: Locale(language.wireValue),
-      supportedLocales: _supportedLocales,
+      supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      routerConfig: widget.router,
+      routerConfig: app.router,
       builder: (context, child) => StoreSettingsGate(
-        sessionContext: widget.sessionContext,
-        masterDataSync: widget.masterDataSync,
+        sessionContext: app.sessionContext,
+        masterDataSync: app.masterDataSync,
         child: child ?? const SizedBox.shrink(),
       ),
     );

@@ -127,11 +127,29 @@ class PosNumericKeypad extends StatelessWidget {
     final grid = Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _buildRow(digits.sublist(0, 3)),
+        _DigitRow(
+          digits: digits.sublist(0, 3),
+          spacing: spacing,
+          mode: mode,
+          enabled: enabled,
+          onDigitPressed: onDigitPressed,
+        ),
         SizedBox(height: spacing),
-        _buildRow(digits.sublist(3, 6)),
+        _DigitRow(
+          digits: digits.sublist(3, 6),
+          spacing: spacing,
+          mode: mode,
+          enabled: enabled,
+          onDigitPressed: onDigitPressed,
+        ),
         SizedBox(height: spacing),
-        _buildRow(digits.sublist(6, 9)),
+        _DigitRow(
+          digits: digits.sublist(6, 9),
+          spacing: spacing,
+          mode: mode,
+          enabled: enabled,
+          onDigitPressed: onDigitPressed,
+        ),
         SizedBox(height: spacing),
         Row(
           children: <Widget>[
@@ -154,20 +172,37 @@ class PosNumericKeypad extends StatelessWidget {
           : grid,
     );
   }
+}
 
-  Widget _buildRow(List<String> rowDigits) {
+class _DigitRow extends StatelessWidget {
+  const _DigitRow({
+    required this.digits,
+    required this.spacing,
+    required this.mode,
+    required this.enabled,
+    required this.onDigitPressed,
+  });
+
+  final List<String> digits;
+  final double spacing;
+  final KeypadMode mode;
+  final bool enabled;
+  final ValueChanged<String> onDigitPressed;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        for (var i = 0; i < rowDigits.length; i++) ...<Widget>[
+        for (var i = 0; i < digits.length; i++) ...<Widget>[
           if (i > 0) SizedBox(width: spacing),
           Expanded(
             child: _DigitKey(
-              key: ValueKey<String>('keypad-digit-${rowDigits[i]}'),
-              label: rowDigits[i],
-              semanticLabel: rowDigits[i],
+              key: ValueKey<String>('keypad-digit-${digits[i]}'),
+              label: digits[i],
+              semanticLabel: digits[i],
               mode: mode,
               enabled: enabled,
-              onTap: () => onDigitPressed(rowDigits[i]),
+              onTap: () => onDigitPressed(digits[i]),
             ),
           ),
         ],

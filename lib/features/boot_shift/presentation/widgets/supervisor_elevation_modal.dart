@@ -1,30 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pos/core/copy/notice_text.dart';
-import 'package:pos/core/copy/strings/boot_shift_strings.dart';
-import 'package:pos/core/copy/strings/pos_strings.dart';
-import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
-import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
-import 'package:pos/core/ui/primitives/pos_currency_text.dart';
-import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
-import 'package:pos/core/ui/primitives/pos_inset_container.dart';
-import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
-import 'package:pos/core/ui/primitives/pos_pin_dots.dart';
-import 'package:pos/core/ui/primitives/pos_primary_button.dart';
-import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
-import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/core/utils/digit_entry.dart';
-import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/financial/money_formatter.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/supervisor_elevation_bloc.dart';
-import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/supervisor_details_step.dart';
+import 'package:pos/features/boot_shift/presentation/widgets/supervisor_pin_step.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_lockout_card.dart';
-
-part 'supervisor_refund_bounds_field.dart';
 
 class SupervisorElevationModal extends StatefulWidget {
   const SupervisorElevationModal({
@@ -123,156 +108,6 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
     bloc.add(const SupervisorElevationSubmitted());
   }
 
-  Widget _buildDetailsStep(SupervisorElevationBloc bloc, SupervisorElevationState state) {
-    final canContinue =
-        state.selectedReasonCode != null && state.isRefundValid && state.isVelocitySatisfied;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (state.allowedReasonCodes.isNotEmpty) ...<Widget>[
-          Text(context.strings.bootShift.reasonCode, style: PosTypography.labelLg),
-          const SizedBox(height: Spacing.xs),
-          Wrap(
-            spacing: Spacing.sm,
-            runSpacing: Spacing.xs,
-            children: state.allowedReasonCodes
-                .map(
-                  (code) => PosFilterChip(
-                    key: ValueKey<String>('reason-chip-${code.wireValue}'),
-                    label: _labelForReason(context.strings.bootShift, code),
-                    selected: state.selectedReasonCode == code,
-                    size: PosFilterChipSize.compact,
-                    onSelected: (_) => bloc.add(SupervisorElevationReasonCodeSelected(code)),
-                  ),
-                )
-                .toList(growable: false),
-          ),
-        ],
-        if (state.refundBounds case final bounds?) ...<Widget>[
-          const SizedBox(height: Spacing.md),
-          _RefundBoundsField(
-            bounds: bounds,
-            controller: _refundController,
-            errorText: !state.isRefundValid
-                ? context.strings.notices.maybeText(state.errorMessage)
-                : null,
-          ),
-          const SizedBox(height: Spacing.sm),
-          PosNumericKeypad(
-            mode: KeypadMode.currencyGrid,
-            spacing: Spacing.sm,
-            onDigitPressed: (d) => _appendRefundDigits(bloc, d),
-            onBackspace: () => _backspaceRefund(bloc),
-          ),
-        ],
-        if (state.requiresVelocityReauth) ...<Widget>[
-          const SizedBox(height: Spacing.md),
-          PosCalloutBanner(
-            key: const ValueKey<String>('velocity-reauth-banner'),
-            tone: CalloutTone.warning,
-            title: context.strings.bootShift.cardActivityTitle,
-            message: context.strings.bootShift.cardActivityMessage,
-            isLiveRegion: true,
-          ),
-          const SizedBox(height: Spacing.xs),
-          CheckboxListTile(
-            key: const ValueKey<String>('velocity-reauth-checkbox'),
-            contentPadding: EdgeInsets.zero,
-            value: state.velocityReauthConfirmed,
-            onChanged: (v) =>
-                bloc.add(SupervisorElevationVelocityReauthChanged(confirmed: v ?? false)),
-            title: Text(context.strings.bootShift.cardActivityConfirm, style: PosTypography.bodyMd),
-          ),
-        ],
-        const SizedBox(height: Spacing.md),
-        PosPrimaryButton(
-          key: const ValueKey<String>('supervisor-continue-pin-btn'),
-          label: context.strings.bootShift.continueToPin,
-          isEnabled: canContinue,
-          onPressed: () => _step.value = _ElevationStep.pin,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPinStep(
-    SupervisorElevationBloc bloc,
-    PinLockoutState lockoutState,
-    SupervisorElevationState state,
-  ) {
-    final selectedReason = state.selectedReasonCode;
-    final refundMinor = state.refundBounds != null ? state.refundAmountMinor : null;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (selectedReason != null || refundMinor != null) ...<Widget>[
-          _PinStepSummary(selectedReason: selectedReason, refundMinor: refundMinor),
-          const SizedBox(height: Spacing.md),
-        ],
-        Center(
-          child: Text(context.strings.bootShift.enterSupervisorPin, style: PosTypography.labelLg),
-        ),
-        const SizedBox(height: Spacing.lg),
-        Center(
-          child: PosPinDots(
-            enteredLength: state.enteredPin.length,
-            hasError: state.errorMessage != null || lockoutState.inlineWarning != null,
-            errorMessage: context.strings.notices.maybeText(
-              state.errorMessage ?? lockoutState.inlineWarning,
-            ),
-            shakeKey: state.shakeKey + lockoutState.shakeKey,
-          ),
-        ),
-        const SizedBox(height: Spacing.md),
-        Center(
-          child: PosNumericKeypad(
-            onDigitPressed: (digit) => bloc.add(SupervisorElevationPinDigitPressed(digit)),
-            onBackspace: () => bloc.add(const SupervisorElevationPinBackspacePressed()),
-            onClear: () => bloc.add(const SupervisorElevationPinCleared()),
-          ),
-        ),
-        const SizedBox(height: Spacing.md),
-        PosSmoothStepSwitcher(
-          animateSize: false,
-          slide: false,
-          child: _hasDetailsStep
-              ? Row(
-                  key: const ValueKey<String>('supervisor-pin-actions-with-back'),
-                  children: <Widget>[
-                    Expanded(
-                      child: PosSecondaryButton(
-                        key: const ValueKey<String>('supervisor-back-btn'),
-                        label: context.strings.common.back,
-                        onPressed: () => _step.value = _ElevationStep.details,
-                      ),
-                    ),
-                    const SizedBox(width: Spacing.md),
-                    Expanded(
-                      flex: 2,
-                      child: PosPrimaryButton(
-                        key: const ValueKey<String>('supervisor-authorize-btn'),
-                        label: context.strings.bootShift.authorizeAction,
-                        isEnabled: state.canSubmit,
-                        onPressed: () => _handleAuthorize(bloc),
-                      ),
-                    ),
-                  ],
-                )
-              : PosPrimaryButton(
-                  key: const ValueKey<String>('supervisor-authorize-btn'),
-                  label: context.strings.bootShift.authorizeAction,
-                  isEnabled: state.canSubmit,
-                  onPressed: () => _handleAuthorize(bloc),
-                ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<PinLockoutBloc, PinLockoutState>(
@@ -302,11 +137,25 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
                       : step == _ElevationStep.details
                       ? KeyedSubtree(
                           key: const ValueKey<String>('elevation-step-details'),
-                          child: _buildDetailsStep(bloc, state),
+                          child: SupervisorDetailsStep(
+                            bloc: bloc,
+                            state: state,
+                            refundController: _refundController,
+                            onRefundDigits: (d) => _appendRefundDigits(bloc, d),
+                            onRefundBackspace: () => _backspaceRefund(bloc),
+                            onContinue: () => _step.value = _ElevationStep.pin,
+                          ),
                         )
                       : KeyedSubtree(
                           key: const ValueKey<String>('elevation-step-pin'),
-                          child: _buildPinStep(bloc, lockoutState, state),
+                          child: SupervisorPinStep(
+                            bloc: bloc,
+                            lockoutState: lockoutState,
+                            state: state,
+                            hasDetailsStep: _hasDetailsStep,
+                            onBack: () => _step.value = _ElevationStep.details,
+                            onAuthorize: () => _handleAuthorize(bloc),
+                          ),
                         );
 
                   return PosSmoothStepSwitcher(child: stepChild);

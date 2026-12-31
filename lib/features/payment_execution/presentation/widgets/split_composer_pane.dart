@@ -1,10 +1,23 @@
-part of 'split_tender_orchestrator_modal.dart';
+import 'package:flutter/material.dart';
+import 'package:pos/core/copy/payment_method_labels.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
+import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_select_field.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/core/utils/digit_entry.dart';
+import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/money_formatter.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
-class _SplitComposerPane extends StatefulWidget {
-  const _SplitComposerPane({
+class SplitComposerPane extends StatefulWidget {
+  const SplitComposerPane({
     required this.state,
     required this.totalsSummary,
     required this.onAddLeg,
+    super.key,
   });
 
   final CheckoutStagingState state;
@@ -12,10 +25,10 @@ class _SplitComposerPane extends StatefulWidget {
   final void Function(TenderType tenderType, int amountMinor) onAddLeg;
 
   @override
-  State<_SplitComposerPane> createState() => _SplitComposerPaneState();
+  State<SplitComposerPane> createState() => _SplitComposerPaneState();
 }
 
-class _SplitComposerPaneState extends State<_SplitComposerPane> {
+class _SplitComposerPaneState extends State<SplitComposerPane> {
   static const int _maxDigits = 10;
 
   static const List<TenderType> _supportedMethods = <TenderType>[
@@ -38,7 +51,7 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
   }
 
   @override
-  void didUpdateWidget(covariant _SplitComposerPane oldWidget) {
+  void didUpdateWidget(covariant SplitComposerPane oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncComposerFromState(widget.state);
   }

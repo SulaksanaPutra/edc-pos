@@ -81,42 +81,6 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
     return null;
   }
 
-  Widget _buildTabSwitcher(
-    PosCopy copy,
-    List<RegisterWorkspaceTabItem>? extraTabs,
-    String activeTabId,
-  ) {
-    if (extraTabs != null) {
-      return PosSegmentedControl<String>(
-        key: const ValueKey<String>('pos-workspace-mode-switch'),
-        selectedValue: activeTabId,
-        size: SegmentedSize.cashier,
-        options: <SegmentOption<String>>[
-          SegmentOption<String>(value: _catalogTabId, label: copy.catalogTabLabel),
-          for (final tab in extraTabs) SegmentOption<String>(value: tab.id, label: tab.label),
-        ],
-        onChanged: (next) => _selectedTabIdNotifier.value = next,
-      );
-    }
-
-    return PosSegmentedControl<RegisterWorkspaceMode>(
-      key: const ValueKey<String>('pos-workspace-mode-switch'),
-      selectedValue: widget.mode,
-      size: SegmentedSize.cashier,
-      options: <SegmentOption<RegisterWorkspaceMode>>[
-        SegmentOption<RegisterWorkspaceMode>(
-          value: RegisterWorkspaceMode.catalog,
-          label: copy.catalogTabLabel,
-        ),
-        SegmentOption<RegisterWorkspaceMode>(
-          value: RegisterWorkspaceMode.keypad,
-          label: copy.keypadTabLabel,
-        ),
-      ],
-      onChanged: widget.onModeChanged,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final isTablet = PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width);
@@ -152,13 +116,32 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
                 ],
                 if (isTablet && showTabSwitcher) ...<Widget>[
                   const SizedBox(width: Spacing.md),
-                  SizedBox(width: 240, child: _buildTabSwitcher(copy, extraTabs, activeTabId)),
+                  SizedBox(
+                    width: 240,
+                    child: _TabSwitcher(
+                      copy: copy,
+                      extraTabs: extraTabs,
+                      activeTabId: activeTabId,
+                      catalogTabId: _catalogTabId,
+                      mode: widget.mode,
+                      onModeChanged: widget.onModeChanged,
+                      onTabSelected: (next) => _selectedTabIdNotifier.value = next,
+                    ),
+                  ),
                 ],
               ],
             ),
             if (!isTablet && showTabSwitcher) ...<Widget>[
               const SizedBox(height: Spacing.sm),
-              _buildTabSwitcher(copy, extraTabs, activeTabId),
+              _TabSwitcher(
+                copy: copy,
+                extraTabs: extraTabs,
+                activeTabId: activeTabId,
+                catalogTabId: _catalogTabId,
+                mode: widget.mode,
+                onModeChanged: widget.onModeChanged,
+                onTabSelected: (next) => _selectedTabIdNotifier.value = next,
+              ),
             ],
             const SizedBox(height: Spacing.sm),
             if (activeExtraTab != null)
@@ -255,6 +238,60 @@ class _PosCatalogWorkspaceState extends State<CatalogWorkspace> {
           ],
         );
       },
+    );
+  }
+}
+
+class _TabSwitcher extends StatelessWidget {
+  const _TabSwitcher({
+    required this.copy,
+    required this.extraTabs,
+    required this.activeTabId,
+    required this.catalogTabId,
+    required this.mode,
+    required this.onModeChanged,
+    required this.onTabSelected,
+  });
+
+  final PosCopy copy;
+  final List<RegisterWorkspaceTabItem>? extraTabs;
+  final String activeTabId;
+  final String catalogTabId;
+  final RegisterWorkspaceMode mode;
+  final ValueChanged<RegisterWorkspaceMode> onModeChanged;
+  final ValueChanged<String> onTabSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final extraTabs = this.extraTabs;
+    if (extraTabs != null) {
+      return PosSegmentedControl<String>(
+        key: const ValueKey<String>('pos-workspace-mode-switch'),
+        selectedValue: activeTabId,
+        size: SegmentedSize.cashier,
+        options: <SegmentOption<String>>[
+          SegmentOption<String>(value: catalogTabId, label: copy.catalogTabLabel),
+          for (final tab in extraTabs) SegmentOption<String>(value: tab.id, label: tab.label),
+        ],
+        onChanged: onTabSelected,
+      );
+    }
+
+    return PosSegmentedControl<RegisterWorkspaceMode>(
+      key: const ValueKey<String>('pos-workspace-mode-switch'),
+      selectedValue: mode,
+      size: SegmentedSize.cashier,
+      options: <SegmentOption<RegisterWorkspaceMode>>[
+        SegmentOption<RegisterWorkspaceMode>(
+          value: RegisterWorkspaceMode.catalog,
+          label: copy.catalogTabLabel,
+        ),
+        SegmentOption<RegisterWorkspaceMode>(
+          value: RegisterWorkspaceMode.keypad,
+          label: copy.keypadTabLabel,
+        ),
+      ],
+      onChanged: onModeChanged,
     );
   }
 }

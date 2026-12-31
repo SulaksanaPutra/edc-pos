@@ -382,7 +382,13 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _buildHeader(),
+          _ScannerHeader(
+            title: _modalTitle,
+            torchEnabled: _torchEnabled,
+            isBlocking: widget.isBlocking,
+            onToggleTorch: _toggleTorch,
+            onClose: _handleClose,
+          ),
           const Divider(height: 1, color: PosColors.outlineVariant),
           Padding(
             padding: const EdgeInsets.all(Spacing.xl),
@@ -390,7 +396,15 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _buildViewfinder(),
+                _ScannerViewfinder(
+                  controller: _scannerController,
+                  useMockViewfinder: widget.useMockViewfinder,
+                  mockScanPayload: widget.mockScanPayload,
+                  fallbackHint: _cameraErrorFallbackHint,
+                  guideLabel: _guideLabel,
+                  onDetect: _handleBarcodeCapture,
+                  onPayload: _handlePayload,
+                ),
                 if (feedback != null) ...<Widget>[
                   const SizedBox(height: Spacing.md),
                   PosCalloutBanner(
@@ -401,7 +415,12 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                   ),
                 ],
                 const SizedBox(height: Spacing.md),
-                _buildManualInputRow(),
+                _ManualInputRow(
+                  controller: _manualController,
+                  label: _manualLabel,
+                  submitLabel: _submitLabel,
+                  onSubmit: _submitManualInput,
+                ),
                 const SizedBox(height: Spacing.lg),
                 PosPrimaryButton(
                   label: context.strings.scanner.doneScanning,
@@ -414,44 +433,61 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       ),
     );
   }
+}
 
-  Widget _buildHeader() {
+class _ScannerHeader extends StatelessWidget {
+  const _ScannerHeader({
+    required this.title,
+    required this.torchEnabled,
+    required this.isBlocking,
+    required this.onToggleTorch,
+    required this.onClose,
+  });
+
+  final String title;
+  final bool torchEnabled;
+  final bool isBlocking;
+  final VoidCallback onToggleTorch;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.xl, Spacing.md, Spacing.sm, Spacing.md),
       child: Row(
         children: <Widget>[
           Expanded(
             child: Text(
-              _modalTitle,
+              title,
               style: PosTypography.titleMd,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           Semantics(
-            toggled: _torchEnabled,
+            toggled: torchEnabled,
             label: context.strings.scanner.toggleFlashlight,
             button: true,
             child: IconButton(
-              onPressed: _toggleTorch,
+              onPressed: onToggleTorch,
               tooltip: context.strings.scanner.toggleFlashlight,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               style: IconButton.styleFrom(
-                backgroundColor: _torchEnabled
+                backgroundColor: torchEnabled
                     ? PosColors.primaryContainer
                     : PosColors.surfaceSubtle,
-                foregroundColor: _torchEnabled ? PosColors.primary : PosColors.onSurface,
+                foregroundColor: torchEnabled ? PosColors.primary : PosColors.onSurface,
               ),
               icon: Icon(
-                _torchEnabled ? LucideIcons.flashlight : LucideIcons.flashlightOff,
+                torchEnabled ? LucideIcons.flashlight : LucideIcons.flashlightOff,
                 size: PosIconSize.lg,
               ),
             ),
           ),
-          if (!widget.isBlocking) ...<Widget>[
+          if (!isBlocking) ...<Widget>[
             const SizedBox(width: Spacing.xs),
             IconButton(
-              onPressed: _handleClose,
+              onPressed: onClose,
               tooltip: context.strings.scanner.closeScanner,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: const Icon(LucideIcons.x, color: PosColors.onSurfaceVariant),
@@ -461,10 +497,31 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       ),
     );
   }
+}
 
-  Widget _buildViewfinder() {
-    final mockPayload = widget.mockScanPayload;
-    final controller = _scannerController;
+class _ScannerViewfinder extends StatelessWidget {
+  const _ScannerViewfinder({
+    required this.controller,
+    required this.useMockViewfinder,
+    required this.mockScanPayload,
+    required this.fallbackHint,
+    required this.guideLabel,
+    required this.onDetect,
+    required this.onPayload,
+  });
+
+  final MobileScannerController? controller;
+  final bool useMockViewfinder;
+  final String? mockScanPayload;
+  final String fallbackHint;
+  final String guideLabel;
+  final void Function(BarcodeCapture capture) onDetect;
+  final ValueChanged<String> onPayload;
+
+  @override
+  Widget build(BuildContext context) {
+    final mockPayload = mockScanPayload;
+    final controller = this.controller;
 
     return AspectRatio(
       aspectRatio: 16 / 10,
@@ -475,17 +532,17 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              if (!widget.useMockViewfinder && controller != null)
+              if (!useMockViewfinder && controller != null)
                 MobileScanner(
                   controller: controller,
-                  onDetect: _handleBarcodeCapture,
+                  onDetect: onDetect,
                   errorBuilder: (context, error) =>
-                      ScannerErrorFallback(error: error, fallbackHint: _cameraErrorFallbackHint),
+                      ScannerErrorFallback(error: error, fallbackHint: fallbackHint),
                 )
               else
                 const ColoredBox(color: PosColors.onSurface),
-              if (widget.useMockViewfinder || controller == null)
-                _buildReticleOverlay()
+              if (useMockViewfinder || controller == null)
+                _ReticleOverlay(useMockViewfinder: useMockViewfinder, guideLabel: guideLabel)
               else
                 ValueListenableBuilder<MobileScannerState>(
                   valueListenable: controller,
@@ -493,10 +550,13 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                     if (scannerState.error != null) {
                       return const SizedBox.shrink();
                     }
-                    return _buildReticleOverlay();
+                    return _ReticleOverlay(
+                      useMockViewfinder: useMockViewfinder,
+                      guideLabel: guideLabel,
+                    );
                   },
                 ),
-              if (widget.useMockViewfinder && mockPayload != null)
+              if (useMockViewfinder && mockPayload != null)
                 Positioned(
                   right: Spacing.sm,
                   bottom: Spacing.sm,
@@ -508,7 +568,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
                       shape: const RoundedRectangleBorder(borderRadius: Radii.pillRadius),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () => _handlePayload(mockPayload),
+                        onTap: () => onPayload(mockPayload),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                           child: Padding(
@@ -536,8 +596,16 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       ),
     );
   }
+}
 
-  Widget _buildReticleOverlay() {
+class _ReticleOverlay extends StatelessWidget {
+  const _ReticleOverlay({required this.useMockViewfinder, required this.guideLabel});
+
+  final bool useMockViewfinder;
+  final String guideLabel;
+
+  @override
+  Widget build(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(Spacing.lg),
@@ -550,7 +618,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
               child: CustomPaint(
                 painter: const _ReticlePainter(color: PosColors.primary),
                 child: Center(
-                  child: widget.useMockViewfinder
+                  child: useMockViewfinder
                       ? const PosAnimatedIcon(
                           LucideIcons.scanQrCode,
                           size: PosIconSize.xxl,
@@ -570,7 +638,7 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.xs),
                 child: Text(
-                  _guideLabel,
+                  guideLabel,
                   textAlign: TextAlign.center,
                   style: PosTypography.labelSm.copyWith(color: PosColors.onPrimary),
                 ),
@@ -581,21 +649,36 @@ class _BarcodeAndQrScannerModalState extends State<BarcodeAndQrScannerModal> {
       ),
     );
   }
+}
 
-  Widget _buildManualInputRow() {
+class _ManualInputRow extends StatelessWidget {
+  const _ManualInputRow({
+    required this.controller,
+    required this.label,
+    required this.submitLabel,
+    required this.onSubmit,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String submitLabel;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
         Expanded(
           child: PosTextField(
-            controller: _manualController,
-            labelText: _manualLabel,
+            controller: controller,
+            labelText: label,
             isMonospace: true,
             textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submitManualInput(),
+            onSubmitted: (_) => onSubmit(),
           ),
         ),
         const SizedBox(width: Spacing.sm),
-        PosSecondaryButton(label: _submitLabel, onPressed: _submitManualInput),
+        PosSecondaryButton(label: submitLabel, onPressed: onSubmit),
       ],
     );
   }

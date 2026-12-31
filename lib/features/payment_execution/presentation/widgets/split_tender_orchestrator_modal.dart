@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/payment_method_labels.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -8,24 +7,17 @@ import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
-import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
-import 'package:pos/core/ui/primitives/pos_numeric_keypad.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
-import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
-import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
-import 'package:pos/core/utils/digit_entry.dart';
 import 'package:pos/domain/enums/tender_type.dart';
-import 'package:pos/domain/financial/money_formatter.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
-
-part 'split_composer_pane.dart';
-part 'split_leg_card.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/split_composer_pane.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/split_leg_card.dart';
 
 class SplitTenderOrchestratorModal extends StatelessWidget {
   const SplitTenderOrchestratorModal({super.key, this.onClose, this.onLocked, this.onLockedOrder});
@@ -123,7 +115,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
               )
             : null;
 
-        final composerSection = _SplitComposerPane(
+        final composerSection = SplitComposerPane(
           state: state,
           totalsSummary: totalsSummary,
           onAddLeg: (tenderType, amountMinor) =>
@@ -150,7 +142,7 @@ class SplitTenderOrchestratorModal extends StatelessWidget {
             else ...<Widget>[
               for (var index = 0; index < state.legs.length; index++) ...<Widget>[
                 if (index > 0) const SizedBox(height: Spacing.xs),
-                _SplitLegCard(
+                SplitLegCard(
                   leg: state.legs[index],
                   title: context.strings.payment.paymentNumber(
                     index + 1,

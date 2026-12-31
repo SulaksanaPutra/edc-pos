@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/copy/strings/notice_strings.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
-import 'package:pos/core/ui/primitives/pos_animated_icon.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
-import 'package:pos/core/ui/primitives/pos_qr_canvas.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
@@ -17,7 +14,7 @@ import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/notice.dart';
-import 'package:pos/features/payment_execution/presentation/widgets/virtual_account_details_card.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/qris_credential_content.dart';
 
 class DynamicQrisExecutionScreen extends StatelessWidget {
   const DynamicQrisExecutionScreen({
@@ -129,8 +126,11 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
                   key: ValueKey<String>(_isVirtualAccount ? 'va-details-box' : 'qris-canvas-box'),
                   hasBorder: true,
                   tone: _isExpired ? InsetContainerTone.warning : InsetContainerTone.neutral,
-                  child: _buildCredentialContent(
-                    context,
+                  child: QrisCredentialContent(
+                    isExpired: _isExpired,
+                    isAuthorizing: isAuthorizing,
+                    isVirtualAccount: _isVirtualAccount,
+                    hasActiveCredential: _hasActiveCredential,
                     payload: payload,
                     number: number,
                     bank: bank,
@@ -185,122 +185,6 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildCredentialContent(
-    BuildContext context, {
-    required String? payload,
-    required String? number,
-    required String bank,
-  }) {
-    if (_isExpired) {
-      return Semantics(
-        key: const ValueKey<String>('qris-expired-banner'),
-        liveRegion: true,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const PosAnimatedIcon(
-                  LucideIcons.timerOff,
-                  size: PosIconSize.hero,
-                  color: PosColors.onWarningContainer,
-                ),
-                const SizedBox(height: Spacing.sm),
-                Text(
-                  _isVirtualAccount
-                      ? context.strings.payment.vaExpired
-                      : context.strings.common.qrExpired,
-                  key: const ValueKey<String>('qris-expired-mask'),
-                  style: PosTypography.titleMd.copyWith(color: PosColors.onWarningContainer),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: Spacing.xs),
-                Text(
-                  _isVirtualAccount
-                      ? context.strings.payment.newVaHint
-                      : context.strings.payment.newQrHint,
-                  style: PosTypography.bodyMd.copyWith(color: PosColors.onWarningContainer),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (isAuthorizing) {
-      return Center(
-        key: const ValueKey<String>('qris-authorizing-spinner'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const PosAnimatedIcon(
-                LucideIcons.loaderCircle,
-                size: PosIconSize.xxl,
-                color: PosColors.primary,
-                loop: true,
-              ),
-              const SizedBox(height: Spacing.sm),
-              Text(
-                _isVirtualAccount
-                    ? context.strings.payment.generatingVa
-                    : context.strings.payment.requestingQr,
-                style: PosTypography.labelMd.copyWith(color: PosColors.onSurface),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (!_hasActiveCredential) {
-      return Center(
-        key: const ValueKey<String>('qris-awaiting-gateway'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Spacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const PosAnimatedIcon(
-                LucideIcons.cloudOff,
-                size: PosIconSize.hero,
-                color: PosColors.onWarningContainer,
-                loop: true,
-              ),
-              const SizedBox(height: Spacing.xs),
-              Text(
-                _isVirtualAccount
-                    ? context.strings.payment.awaitingVa
-                    : context.strings.payment.awaitingQr,
-                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (_isVirtualAccount && number != null) {
-      return VirtualAccountDetailsCard(bank: bank, vaNumber: number);
-    }
-
-    return Center(
-      child: PosQrCanvas(
-        key: const ValueKey<String>('qris-dynamic-qr-canvas'),
-        data: payload ?? '',
-        qrSize: 184,
-        quietZonePadding: Spacing.sm,
-        semanticLabel: context.strings.payment.qrisCodeFor(payload ?? ''),
       ),
     );
   }

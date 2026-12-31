@@ -159,272 +159,6 @@ class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProv
     });
   }
 
-  Widget _buildAnimatedVector({required Color resolvedColor, required bool effectiveLoop}) {
-    final icon = widget.icon;
-    final size = widget.size;
-    final stroke = widget.strokeWidth;
-    final iconKey = ValueKey<String>('${icon.codePoint}-$effectiveLoop');
-
-    if (icon == LucideIcons.circleCheck) {
-      return CircleCheckDrawIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.nfc) {
-      return NfcVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.cpu) {
-      return CpuIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 1100),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.clock) {
-      return Clock2Icon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 1400),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.triangleAlert) {
-      return TriangleAlertVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.layers) {
-      return LayersIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 900),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.cloudUpload) {
-      return CloudUploadIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 1200),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.hourglass) {
-      return HourglassIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 1400),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.shieldAlert) {
-      return ShieldAlertVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.headset) {
-      return HeadsetIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 1200),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.scanQrCode) {
-      return ScanQrCodeVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.shoppingCart) {
-      return ShoppingCartVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.searchX) {
-      return SearchXVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.shoppingBag) {
-      return ShoppingBagVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.circlePause) {
-      return CirclePauseIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 900),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.lock) {
-      return LockIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 2600),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.timerOff) {
-      return TimerOffVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.cloudOff) {
-      return CloudOffIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 1200),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.cameraOff) {
-      return CameraOffIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 950),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.videoOff) {
-      return VideoOffVectorIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        infiniteLoop: effectiveLoop,
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.circleAlert) {
-      return CircleAlertIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 950),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.info) {
-      return InfoIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 950),
-        controller: _controller,
-      );
-    }
-    if (icon == LucideIcons.loaderCircle) {
-      return LoaderCircleIcon(
-        key: iconKey,
-        size: size,
-        color: resolvedColor,
-        strokeWidth: stroke,
-        interactive: false,
-        infiniteLoop: effectiveLoop,
-        animationDuration: const Duration(milliseconds: 900),
-        controller: _controller,
-      );
-    }
-
-    return Icon(icon, size: size, color: resolvedColor);
-  }
-
   @override
   Widget build(BuildContext context) {
     final resolvedColor = widget.color ?? IconTheme.of(context).color ?? PosColors.onSurface;
@@ -435,7 +169,14 @@ class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProv
       duration: animationsDisabled ? Duration.zero : Motion.stateChange,
       switchInCurve: Motion.stateChangeCurve,
       switchOutCurve: Motion.stateChangeCurve,
-      child: _buildAnimatedVector(resolvedColor: resolvedColor, effectiveLoop: effectiveLoop),
+      child: _AnimatedVector(
+        icon: widget.icon,
+        size: widget.size,
+        strokeWidth: widget.strokeWidth,
+        color: resolvedColor,
+        loop: effectiveLoop,
+        controller: _controller,
+      ),
     );
     if (widget.idleNudge && !widget.loop && !animationsDisabled) {
       vector = AnimatedBuilder(
@@ -466,5 +207,287 @@ class _PosAnimatedIconState extends State<PosAnimatedIcon> with SingleTickerProv
       return vector;
     }
     return Semantics(label: label, excludeSemantics: true, child: vector);
+  }
+}
+
+class _AnimatedVector extends StatelessWidget {
+  const _AnimatedVector({
+    required this.icon,
+    required this.size,
+    required this.strokeWidth,
+    required this.color,
+    required this.loop,
+    required this.controller,
+  });
+
+  final IconData icon;
+  final double size;
+  final double strokeWidth;
+  final Color color;
+  final bool loop;
+  final AnimatedIconController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconKey = ValueKey<String>('${icon.codePoint}-$loop');
+
+    if (icon == LucideIcons.circleCheck) {
+      return CircleCheckDrawIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.nfc) {
+      return NfcVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.cpu) {
+      return CpuIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 1100),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.clock) {
+      return Clock2Icon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 1400),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.triangleAlert) {
+      return TriangleAlertVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.layers) {
+      return LayersIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 900),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.cloudUpload) {
+      return CloudUploadIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 1200),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.hourglass) {
+      return HourglassIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 1400),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.shieldAlert) {
+      return ShieldAlertVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.headset) {
+      return HeadsetIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 1200),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.scanQrCode) {
+      return ScanQrCodeVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.shoppingCart) {
+      return ShoppingCartVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.searchX) {
+      return SearchXVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.shoppingBag) {
+      return ShoppingBagVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.circlePause) {
+      return CirclePauseIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 900),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.lock) {
+      return LockIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 2600),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.timerOff) {
+      return TimerOffVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.cloudOff) {
+      return CloudOffIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 1200),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.cameraOff) {
+      return CameraOffIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 950),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.videoOff) {
+      return VideoOffVectorIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        infiniteLoop: loop,
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.circleAlert) {
+      return CircleAlertIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 950),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.info) {
+      return InfoIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 950),
+        controller: controller,
+      );
+    }
+    if (icon == LucideIcons.loaderCircle) {
+      return LoaderCircleIcon(
+        key: iconKey,
+        size: size,
+        color: color,
+        strokeWidth: strokeWidth,
+        interactive: false,
+        infiniteLoop: loop,
+        animationDuration: const Duration(milliseconds: 900),
+        controller: controller,
+      );
+    }
+
+    return Icon(icon, size: size, color: color);
   }
 }

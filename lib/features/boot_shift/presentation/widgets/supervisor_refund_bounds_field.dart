@@ -1,52 +1,16 @@
-part of 'supervisor_elevation_modal.dart';
+import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/ui/primitives/pos_text_field.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/features/boot_shift/presentation/bloc/supervisor_refund_bounds_state.dart';
 
-String _labelForReason(BootShiftStrings strings, StructuredReasonCode code) {
-  return switch (code) {
-    StructuredReasonCode.defectiveProduct => strings.reasonDefective,
-    StructuredReasonCode.customerCancellation => strings.reasonCancellation,
-    StructuredReasonCode.duplicateCharge => strings.reasonDuplicate,
-    StructuredReasonCode.fraudDispute => strings.reasonFraud,
-    StructuredReasonCode.eodVarianceApproved => strings.reasonVariance,
-    StructuredReasonCode.bootRecoveryDeferred => strings.reasonDeferred,
-  };
-}
-
-class _PinStepSummary extends StatelessWidget {
-  const _PinStepSummary({required this.selectedReason, required this.refundMinor});
-
-  final StructuredReasonCode? selectedReason;
-  final int? refundMinor;
-
-  @override
-  Widget build(BuildContext context) {
-    return PosInsetContainer(
-      key: const ValueKey<String>('supervisor-pin-summary'),
-      hasBorder: true,
-      padding: const EdgeInsets.symmetric(horizontal: Spacing.md, vertical: Spacing.sm),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: Spacing.md,
-        runSpacing: Spacing.xs,
-        children: <Widget>[
-          if (selectedReason case final reason?)
-            Text(
-              _labelForReason(context.strings.bootShift, reason),
-              style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
-            ),
-          if (refundMinor case final amount?)
-            PosCurrencyText(
-              amountMinor: amount,
-              style: PosTypography.labelLg.copyWith(color: PosColors.onSurface),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RefundBoundsField extends StatelessWidget {
-  const _RefundBoundsField({required this.bounds, required this.controller, this.errorText});
+class SupervisorRefundBoundsField extends StatelessWidget {
+  const SupervisorRefundBoundsField({
+    required this.bounds,
+    required this.controller,
+    super.key,
+    this.errorText,
+  });
 
   final SupervisorRefundBounds bounds;
   final TextEditingController controller;

@@ -159,6 +159,41 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
     }
   }
 
+  CheckoutCartSnapshot _pendingCartSnapshot() {
+    final settings = widget.coordinator.moneySettings;
+    final pending = widget.coordinator.pendingCartState;
+    if (pending == null) {
+      return CheckoutCartSnapshot(pricing: OrderPricingBreakdown.empty(settings));
+    }
+    return CheckoutCartSnapshot(
+      items: pending.items
+          .map(
+            (item) => CheckoutCartLine(
+              id: item.id,
+              sku: item.sku,
+              name: item.name,
+              unitPriceMinor: Money(item.unitPriceMinor, settings.currency),
+              quantity: item.quantity,
+              catalogItemId: item.catalogItemId,
+              customNote: item.customNote,
+            ),
+          )
+          .toList(growable: false),
+      discountMode: pending.discountMode,
+      pricing: pending.pricing,
+      mdrBasisPoints: pending.mdrBasisPoints,
+    );
+  }
+
+  void _showSplitExecution(String orderId) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _lockedSplitOrderId = orderId;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final wal = widget.locator<WalRepositoryPort>();
@@ -172,10 +207,45 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
 
     if (widget.coordinator.isSplitCheckout) {
       final lockedOrderId = _lockedSplitOrderId;
-      if (lockedOrderId != null) {
-        return _buildSplitSagaExecution(lockedOrderId: lockedOrderId, wal: wal, clock: clock);
-      }
-      return _buildSplitStaging(wal: wal, clock: clock);
+      final settings = widget.coordinator.moneySettings;
+      return Scaffold(
+        backgroundColor: PosColors.surface,
+        body: SafeArea(
+          child: lockedOrderId != null
+              ? BlocProvider<CheckoutSagaBloc>(
+                  create: (_) => CheckoutSagaBloc(
+                    walRepository: wal,
+                    paymentGateway: widget.locator<PaymentGatewayPort>(),
+                    edcDriver: widget.locator<EdcDriverPort>(),
+                    dualClock: clock,
+                    cashRoundingStep: settings.cashRoundingStep,
+                  )..add(CheckoutSagaLoaded(orderId: lockedOrderId)),
+                  child: _SplitSagaView(onCompleted: _completeSplitSaga),
+                )
+              : BlocProvider<CheckoutStagingBloc>(
+                  create: (_) =>
+                      CheckoutStagingBloc(
+                        connectivityPort: widget.locator<ConnectivityPort>(),
+                        walRepository: wal,
+                        clock: clock,
+                        settings: settings,
+                      )..add(
+                        CheckoutStagingStarted(
+                          cartSnapshot: _pendingCartSnapshot(),
+                          shiftId: widget.coordinator.shiftId,
+                          operatorId: widget.coordinator.operatorId,
+                          isEdcConnected: _isSplitEdcConnected,
+                        ),
+                      ),
+                  child: Center(
+                    child: SplitTenderOrchestratorModal(
+                      onClose: () => context.go(Routes.register),
+                      onLockedOrder: _showSplitExecution,
+                    ),
+                  ),
+                ),
+        ),
+      );
     }
 
     final body = switch (widget.coordinator.selectedTender) {
@@ -208,9 +278,20 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
               }
             },
       ),
-      TenderType.qris ||
-      TenderType.virtualAccount => _buildQrisExecution(totalMinor: totalMinor, clock: clock),
-      TenderType.edcCard => _buildEdcExecution(totalMinor: totalMinor, clock: clock),
+      TenderType.qris || TenderType.virtualAccount => _QrisExecutionRoute(
+        locator: widget.locator,
+        coordinator: widget.coordinator,
+        totalMinor: totalMinor,
+        clock: clock,
+        onSettled: _commitQrisSettlement,
+      ),
+      TenderType.edcCard => _EdcExecutionRoute(
+        locator: widget.locator,
+        coordinator: widget.coordinator,
+        totalMinor: totalMinor,
+        clock: clock,
+        onApproved: _commitEdcSettlement,
+      ),
     };
 
     return Scaffold(
@@ -218,168 +299,115 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       body: SafeArea(child: body),
     );
   }
+}
 
-  Widget _buildSplitStaging({required WalRepositoryPort wal, required DualClock clock}) {
-    final settings = widget.coordinator.moneySettings;
-    final pending = widget.coordinator.pendingCartState;
-    final cartSnapshot = pending == null
-        ? CheckoutCartSnapshot(pricing: OrderPricingBreakdown.empty(settings))
-        : CheckoutCartSnapshot(
-            items: pending.items
-                .map(
-                  (item) => CheckoutCartLine(
-                    id: item.id,
-                    sku: item.sku,
-                    name: item.name,
-                    unitPriceMinor: Money(item.unitPriceMinor, settings.currency),
-                    quantity: item.quantity,
-                    catalogItemId: item.catalogItemId,
-                    customNote: item.customNote,
-                  ),
-                )
-                .toList(growable: false),
-            discountMode: pending.discountMode,
-            pricing: pending.pricing,
-            mdrBasisPoints: pending.mdrBasisPoints,
-          );
-    return Scaffold(
-      backgroundColor: PosColors.surface,
-      body: SafeArea(
-        child: BlocProvider<CheckoutStagingBloc>(
-          create: (_) =>
-              CheckoutStagingBloc(
-                connectivityPort: widget.locator<ConnectivityPort>(),
-                walRepository: wal,
-                clock: clock,
-                settings: settings,
-              )..add(
-                CheckoutStagingStarted(
-                  cartSnapshot: cartSnapshot,
-                  shiftId: widget.coordinator.shiftId,
-                  operatorId: widget.coordinator.operatorId,
-                  isEdcConnected: _isSplitEdcConnected,
-                ),
+class _SplitSagaView extends StatelessWidget {
+  const _SplitSagaView({required this.onCompleted});
+
+  final ValueChanged<CheckoutSagaState> onCompleted;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CheckoutSagaBloc, CheckoutSagaState>(
+      listener: (context, state) {
+        if (state.status == CheckoutSagaStatus.ready) {
+          context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted());
+        } else if (state.status == CheckoutSagaStatus.completed) {
+          onCompleted(state);
+        }
+      },
+      builder: (context, state) {
+        final isFailed = state.status == CheckoutSagaStatus.failed;
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
+            child: PosSurfaceCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(context.strings.payment.executingSplit, style: PosTypography.titleMd),
+                  const SizedBox(height: Spacing.md),
+                  if (state.legs.isNotEmpty)
+                    SagaStepper(legs: state.legs, activeLegIndex: state.activeLegIndex),
+                  const SizedBox(height: Spacing.md),
+                  if (!isFailed)
+                    const Center(
+                      child: PosAnimatedIcon(
+                        LucideIcons.loaderCircle,
+                        size: PosIconSize.xxl,
+                        color: PosColors.primary,
+                        loop: true,
+                      ),
+                    )
+                  else ...<Widget>[
+                    PosCalloutBanner(
+                      key: const ValueKey<String>('split-saga-error-banner'),
+                      tone: CalloutTone.warning,
+                      title: context.strings.payment.splitNotCompleted,
+                      message: context.strings.notices.text(
+                        state.errorMessage ?? const Notice(NoticeCode.paymentNotCompleted),
+                      ),
+                      isLiveRegion: true,
+                    ),
+                    const SizedBox(height: Spacing.md),
+                    PosPrimaryButton(
+                      key: const ValueKey<String>('split-saga-retry-btn'),
+                      label: context.strings.payment.retrySplit,
+                      onPressed: () =>
+                          context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
+                    ),
+                    const SizedBox(height: Spacing.sm),
+                    PosSecondaryButton(
+                      key: const ValueKey<String>('split-saga-cancel-btn'),
+                      label: context.strings.common.backToRegister,
+                      onPressed: () => context.go(Routes.register),
+                    ),
+                  ],
+                ],
               ),
-          child: Center(
-            child: SplitTenderOrchestratorModal(
-              onClose: () => context.go(Routes.register),
-              onLockedOrder: (orderId) {
-                if (!mounted) {
-                  return;
-                }
-                setState(() {
-                  _lockedSplitOrderId = orderId;
-                });
-              },
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
+}
 
-  Widget _buildSplitSagaExecution({
-    required String lockedOrderId,
-    required WalRepositoryPort wal,
-    required DualClock clock,
-  }) {
-    return Scaffold(
-      backgroundColor: PosColors.surface,
-      body: SafeArea(
-        child: BlocProvider<CheckoutSagaBloc>(
-          create: (_) => CheckoutSagaBloc(
-            walRepository: wal,
-            paymentGateway: widget.locator<PaymentGatewayPort>(),
-            edcDriver: widget.locator<EdcDriverPort>(),
-            dualClock: clock,
-            cashRoundingStep: widget.coordinator.moneySettings.cashRoundingStep,
-          )..add(CheckoutSagaLoaded(orderId: lockedOrderId)),
-          child: BlocConsumer<CheckoutSagaBloc, CheckoutSagaState>(
-            listener: (context, state) {
-              if (state.status == CheckoutSagaStatus.ready) {
-                context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted());
-              } else if (state.status == CheckoutSagaStatus.completed) {
-                _completeSplitSaga(state);
-              }
-            },
-            builder: (context, state) {
-              final isFailed = state.status == CheckoutSagaStatus.failed;
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 540),
-                  child: PosSurfaceCard(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Text(context.strings.payment.executingSplit, style: PosTypography.titleMd),
-                        const SizedBox(height: Spacing.md),
-                        if (state.legs.isNotEmpty)
-                          SagaStepper(legs: state.legs, activeLegIndex: state.activeLegIndex),
-                        const SizedBox(height: Spacing.md),
-                        if (!isFailed)
-                          const Center(
-                            child: PosAnimatedIcon(
-                              LucideIcons.loaderCircle,
-                              size: PosIconSize.xxl,
-                              color: PosColors.primary,
-                              loop: true,
-                            ),
-                          )
-                        else ...<Widget>[
-                          PosCalloutBanner(
-                            key: const ValueKey<String>('split-saga-error-banner'),
-                            tone: CalloutTone.warning,
-                            title: context.strings.payment.splitNotCompleted,
-                            message: context.strings.notices.text(
-                              state.errorMessage ?? const Notice(NoticeCode.paymentNotCompleted),
-                            ),
-                            isLiveRegion: true,
-                          ),
-                          const SizedBox(height: Spacing.md),
-                          PosPrimaryButton(
-                            key: const ValueKey<String>('split-saga-retry-btn'),
-                            label: context.strings.payment.retrySplit,
-                            onPressed: () =>
-                                context.read<CheckoutSagaBloc>().add(const CheckoutSagaStarted()),
-                          ),
-                          const SizedBox(height: Spacing.sm),
-                          PosSecondaryButton(
-                            key: const ValueKey<String>('split-saga-cancel-btn'),
-                            label: context.strings.common.backToRegister,
-                            onPressed: () => context.go(Routes.register),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
+class _QrisExecutionRoute extends StatelessWidget {
+  const _QrisExecutionRoute({
+    required this.locator,
+    required this.coordinator,
+    required this.totalMinor,
+    required this.clock,
+    required this.onSettled,
+  });
 
-  Widget _buildQrisExecution({required int totalMinor, required DualClock clock}) {
-    final nextOrderId = widget.coordinator.peekNextOrderId();
+  final GetIt locator;
+  final AppRouteCoordinator coordinator;
+  final int totalMinor;
+  final DualClock clock;
+  final Future<void> Function(QrisPaymentExecutionState state) onSettled;
+
+  @override
+  Widget build(BuildContext context) {
+    final nextOrderId = coordinator.peekNextOrderId();
     return BlocProvider<QrisPaymentExecutionBloc>(
       create: (_) => QrisPaymentExecutionBloc(
-        paymentGateway: widget.locator<PaymentGatewayPort>(),
+        paymentGateway: locator<PaymentGatewayPort>(),
         clock: clock,
         orderId: nextOrderId,
         paymentLegId: 'leg-$nextOrderId-1',
-        tenderType: widget.coordinator.selectedTender,
-        amountMinor: Money(totalMinor, widget.coordinator.moneySettings.currency),
+        tenderType: coordinator.selectedTender,
+        amountMinor: Money(totalMinor, coordinator.moneySettings.currency),
       )..add(const QrisPaymentExecutionAuthorizationStarted()),
       child: BlocConsumer<QrisPaymentExecutionBloc, QrisPaymentExecutionState>(
         listenWhen: (previous, current) => !previous.isSettled && current.isSettled,
-        listener: (context, state) => unawaited(_commitQrisSettlement(state)),
+        listener: (context, state) => unawaited(onSettled(state)),
         builder: (context, state) {
           final bloc = context.read<QrisPaymentExecutionBloc>();
           return DynamicQrisExecutionScreen(
-            tenderType: widget.coordinator.selectedTender,
+            tenderType: coordinator.selectedTender,
             amountMinor: state.amountMinor,
             remainingTtlMs: state.remainingTtlMs,
             canCheckStatus: state.canCheckStatus,
@@ -401,17 +429,34 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       ),
     );
   }
+}
 
-  Widget _buildEdcExecution({required int totalMinor, required DualClock clock}) {
+class _EdcExecutionRoute extends StatelessWidget {
+  const _EdcExecutionRoute({
+    required this.locator,
+    required this.coordinator,
+    required this.totalMinor,
+    required this.clock,
+    required this.onApproved,
+  });
+
+  final GetIt locator;
+  final AppRouteCoordinator coordinator;
+  final int totalMinor;
+  final DualClock clock;
+  final Future<void> Function(EdcPaymentExecutionState state) onApproved;
+
+  @override
+  Widget build(BuildContext context) {
     return BlocProvider<EdcPaymentExecutionBloc>(
       create: (_) => EdcPaymentExecutionBloc(
-        edcDriver: widget.locator<EdcDriverPort>(),
+        edcDriver: locator<EdcDriverPort>(),
         clock: clock,
-        amountMinor: Money(totalMinor, widget.coordinator.moneySettings.currency),
+        amountMinor: Money(totalMinor, coordinator.moneySettings.currency),
       )..add(const EdcPaymentExecutionSaleStarted()),
       child: BlocConsumer<EdcPaymentExecutionBloc, EdcPaymentExecutionState>(
         listenWhen: (previous, current) => !previous.isApproved && current.isApproved,
-        listener: (context, state) => unawaited(_commitEdcSettlement(state)),
+        listener: (context, state) => unawaited(onApproved(state)),
         builder: (context, state) {
           final bloc = context.read<EdcPaymentExecutionBloc>();
           return EdcCardExecutionScreen(

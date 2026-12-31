@@ -2488,6 +2488,27 @@ class CartState {
     );
 
     await runCase(
+      name: 'STY-24 rejects a _build helper',
+      verifier: 'verifications/tier1/style/verify_widget_decomposition.dart',
+      files: {'lib/a.dart': 'Widget _buildRow() => w;\n'},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-24 rejects a part file',
+      verifier: 'verifications/tier1/style/verify_widget_decomposition.dart',
+      files: {'lib/a.dart': "part 'b.dart';\n"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-24 allows transitions and generated parts',
+      verifier: 'verifications/tier1/style/verify_widget_decomposition.dart',
+      files: {
+        'lib/a.dart': "part 'a.g.dart';\nWidget _buildTransition(Animation<double> a) => w;\n",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

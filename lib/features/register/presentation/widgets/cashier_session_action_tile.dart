@@ -1,7 +1,11 @@
-part of 'cashier_session_popover.dart';
+import 'package:flutter/material.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/pos_count_badge.dart';
+import 'package:pos/core/ui/primitives/pos_pressable.dart';
 
-class _SessionActionTile extends StatelessWidget {
-  const _SessionActionTile({
+class CashierSessionActionTile extends StatelessWidget {
+  const CashierSessionActionTile({
     required this.icon,
     required this.label,
     required this.onTap,

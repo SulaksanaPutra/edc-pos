@@ -1,11 +1,19 @@
-part of 'split_tender_orchestrator_modal.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/ui/primitives/pos_currency_text.dart';
+import 'package:pos/core/ui/primitives/pos_icon_button.dart';
+import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_state.dart';
 
-class _SplitLegCard extends StatelessWidget {
-  const _SplitLegCard({
+class SplitLegCard extends StatelessWidget {
+  const SplitLegCard({
     required this.leg,
     required this.title,
     required this.isUnavailable,
     required this.onRemove,
+    super.key,
   });
 
   final StagedTenderLeg leg;
