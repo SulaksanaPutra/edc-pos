@@ -137,6 +137,8 @@ final class CartOrderBuilder {
     Duration? offsetOverride,
     String? receiptNumber,
     String? note,
+    AppliedCoupon? coupon,
+    Booking? booking,
   }) {
     final orderId = uuid.v7();
     final trimmed = note?.trim();
@@ -149,6 +151,8 @@ final class CartOrderBuilder {
       shiftId: shiftId,
       operatorId: operatorId,
       note: (trimmed == null || trimmed.isEmpty) ? 'Held Order' : trimmed,
+      heldCoupon: coupon,
+      heldBooking: booking,
       subtotalMinor: pricing.subtotalMinor,
       discountMode: discountMode,
       discountMinor: pricing.discountMinor,

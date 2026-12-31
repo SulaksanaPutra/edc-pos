@@ -209,6 +209,8 @@ class Orders extends Table {
   TextColumn get shiftId => text().references(ShiftSessions, #id, onDelete: KeyAction.restrict)();
   TextColumn get operatorId => text().references(Operators, #id, onDelete: KeyAction.restrict)();
   TextColumn get note => text().nullable()();
+  TextColumn get heldCouponJson => text().nullable()();
+  TextColumn get heldBookingJson => text().nullable()();
   TextColumn get currencyCode =>
       text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   TextColumn get taxLabel => text()();

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/notice_code.dart';
@@ -68,30 +69,34 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _emitHeldSnapshot(
     Emitter<CartState> emit, {
     List<CartLineItem>? items,
-    DiscountMode? discountMode,
-    bool resetContext = false,
+    Order? resumedOrder,
     String? lastParkedOrderId,
     bool clearLastParkedOrderId = false,
   }) async {
     final (orders, itemsByOrder) = await _heldOrders.loadSnapshot(shiftId);
     if (isClosed) return;
+    final discountMode = items == null
+        ? state.discountMode
+        : resumedOrder?.discountMode ?? DiscountMode.none;
     emit(
       state.copyWith(
         items: items,
         discountMode: discountMode,
-        clearAppliedCoupon: resetContext,
-        clearCouponErrorMessage: resetContext,
-        clearActiveBooking: resetContext,
-        pricing: items != null || discountMode != null || resetContext
-            ? _builder.calculatePricing(
+        appliedCoupon: resumedOrder?.heldCoupon,
+        clearAppliedCoupon: items != null && resumedOrder?.heldCoupon == null,
+        clearCouponErrorMessage: items != null,
+        activeBooking: resumedOrder?.heldBooking,
+        clearActiveBooking: items != null && resumedOrder?.heldBooking == null,
+        pricing: items == null
+            ? null
+            : _builder.calculatePricing(
                 settings: _settings,
-                items: items ?? state.items,
-                discountMode: discountMode ?? state.discountMode,
+                items: items,
+                discountMode: discountMode,
                 mdrBasisPoints: state.mdrBasisPoints,
-                appliedCoupon: resetContext ? null : state.appliedCoupon,
-                activeBooking: resetContext ? null : state.activeBooking,
-              )
-            : null,
+                appliedCoupon: resumedOrder?.heldCoupon,
+                activeBooking: resumedOrder?.heldBooking,
+              ),
         heldOrdersCount: orders.length,
         heldOrders: orders,
         heldOrderItems: itemsByOrder,
@@ -233,21 +238,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return emit(state.copyWith(errorMessage: 'Cannot park an empty cart.'));
     }
     final parkedId = await _heldOrders.parkOrder(
-      discountMode: state.discountMode,
-      pricing: state.pricing,
-      items: state.items,
-      existingHeldOrders: state.heldOrders,
+      state: state,
       nowMs: _clock.serverSyncedMs,
       note: event.note,
       orderNumber: event.orderNumber,
     );
-    await _emitHeldSnapshot(
-      emit,
-      items: const <CartLineItem>[],
-      discountMode: DiscountMode.none,
-      resetContext: true,
-      lastParkedOrderId: parkedId,
-    );
+    await _emitHeldSnapshot(emit, items: const <CartLineItem>[], lastParkedOrderId: parkedId);
   }
 
   Future<void> _onHeldOrderResumed(CartHeldOrderResumed event, Emitter<CartState> emit) async {
@@ -261,8 +257,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     await _emitHeldSnapshot(
       emit,
       items: _builder.toCartLineItems(snapshot.lineItems),
-      discountMode: snapshot.order.discountMode,
-      resetContext: true,
+      resumedOrder: snapshot.order,
       lastParkedOrderId: parkedId,
       clearLastParkedOrderId: parkedId == null,
     );

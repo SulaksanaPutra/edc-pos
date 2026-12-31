@@ -125,7 +125,10 @@ class _HeldOrdersDrawerState extends State<HeldOrdersDrawer> {
                                       final targetId = state.heldOrders[index].id;
                                       _animateOutAndDispatch(
                                         orderId: targetId,
-                                        onComplete: () => bloc.add(CartHeldOrderResumed(targetId)),
+                                        onComplete: () {
+                                          bloc.add(CartHeldOrderResumed(targetId));
+                                          widget.onClose?.call();
+                                        },
                                       );
                                     },
                                     onRequestDiscard: () =>

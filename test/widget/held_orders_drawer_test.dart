@@ -231,6 +231,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
+        var closeCount = 0;
         final repo = _InMemoryHeldRepo();
         final cartBloc =
             CartBloc(
@@ -253,7 +254,7 @@ void main() {
             theme: PosTheme.light,
             home: BlocProvider<CartBloc>.value(
               value: cartBloc,
-              child: const Scaffold(body: HeldOrdersDrawer()),
+              child: Scaffold(body: HeldOrdersDrawer(onClose: () => closeCount += 1)),
             ),
           ),
         );
@@ -281,7 +282,7 @@ void main() {
 
         expect(cartBloc.state.heldOrdersCount, 0);
         expect(cartBloc.state.items.length, 1);
-        expect(find.text('No held orders'), findsOneWidget);
+        expect(closeCount, 1);
       },
     );
   }

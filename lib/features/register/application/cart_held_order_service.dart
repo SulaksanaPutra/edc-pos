@@ -1,7 +1,5 @@
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
-import 'package:pos/domain/enums/discount_mode.dart';
-import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
@@ -37,26 +35,25 @@ final class CartHeldOrderService {
   }
 
   Future<String> parkOrder({
-    required DiscountMode discountMode,
-    required OrderPricingBreakdown pricing,
-    required List<CartLineItem> items,
-    required List<Order> existingHeldOrders,
+    required CartState state,
     required int nowMs,
     String? note,
     String? orderNumber,
   }) async {
     final draftOrder = builder.buildHeldOrder(
-      discountMode: discountMode,
-      pricing: pricing,
+      discountMode: state.discountMode,
+      pricing: state.pricing,
       note: note,
       receiptNumber: orderNumber,
+      coupon: state.appliedCoupon,
+      booking: state.activeBooking,
       nowMs: nowMs,
-      sequence: nextSequence(nowMs, existingHeldOrders),
+      sequence: nextSequence(nowMs, state.heldOrders),
     );
     final draftLineItems = builder.toOrderLineItems(
       draftOrder.id,
-      items,
-      pricing.totalMinor.currency,
+      state.items,
+      state.pricing.totalMinor.currency,
     );
     await _repo.parkHeldOrder(order: draftOrder, lineItems: draftLineItems);
     return draftOrder.id;
@@ -74,6 +71,8 @@ final class CartHeldOrderService {
         discountMode: state.discountMode,
         pricing: state.pricing,
         note: 'Auto-parked on resume',
+        coupon: state.appliedCoupon,
+        booking: state.activeBooking,
         nowMs: nowMs,
         sequence: nextSequence(nowMs, state.heldOrders),
       );

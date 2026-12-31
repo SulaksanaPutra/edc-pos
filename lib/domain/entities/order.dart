@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/applied_coupon.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/tax_rule.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/order_status.dart';
@@ -26,15 +28,21 @@ final class Order extends Equatable {
     required this.createdAtServerMs,
     required this.updatedAtServerMs,
     this.note,
+    this.heldCoupon,
+    this.heldBooking,
   });
 
   factory Order.fromJson(Map<String, Object?> json, Currency currency) {
+    final heldCoupon = _opt<Map<String, Object?>>(json, 'heldCoupon');
+    final heldBooking = _opt<Map<String, Object?>>(json, 'heldBooking');
     return Order(
       id: _req<String>(json, 'id'),
       receiptNumber: _req<String>(json, 'receiptNumber'),
       shiftId: _req<String>(json, 'shiftId'),
       operatorId: _req<String>(json, 'operatorId'),
       note: json['note'] as String?,
+      heldCoupon: heldCoupon == null ? null : AppliedCoupon.fromJson(heldCoupon, currency),
+      heldBooking: heldBooking == null ? null : Booking.fromJson(heldBooking, currency),
       subtotalMinor: Money(_req<int>(json, 'subtotalMinor'), currency),
       discountMode: DiscountMode.fromWireValue(_req<String>(json, 'discountMode')),
       discountMinor: Money(_req<int>(json, 'discountMinor'), currency),
@@ -57,6 +65,8 @@ final class Order extends Equatable {
   final String shiftId;
   final String operatorId;
   final String? note;
+  final AppliedCoupon? heldCoupon;
+  final Booking? heldBooking;
   final Money subtotalMinor;
   final DiscountMode discountMode;
   final Money discountMinor;
@@ -78,6 +88,8 @@ final class Order extends Equatable {
     String? shiftId,
     String? operatorId,
     String? note,
+    AppliedCoupon? heldCoupon,
+    Booking? heldBooking,
     Money? subtotalMinor,
     DiscountMode? discountMode,
     Money? discountMinor,
@@ -99,6 +111,8 @@ final class Order extends Equatable {
       shiftId: shiftId ?? this.shiftId,
       operatorId: operatorId ?? this.operatorId,
       note: note ?? this.note,
+      heldCoupon: heldCoupon ?? this.heldCoupon,
+      heldBooking: heldBooking ?? this.heldBooking,
       subtotalMinor: subtotalMinor ?? this.subtotalMinor,
       discountMode: discountMode ?? this.discountMode,
       discountMinor: discountMinor ?? this.discountMinor,
@@ -123,6 +137,8 @@ final class Order extends Equatable {
       'shiftId': shiftId,
       'operatorId': operatorId,
       'note': note,
+      'heldCoupon': heldCoupon?.toJson(),
+      'heldBooking': heldBooking?.toJson(),
       'subtotalMinor': subtotalMinor.minor,
       'discountMode': discountMode.wireValue,
       'discountMinor': discountMinor.minor,
@@ -148,6 +164,8 @@ final class Order extends Equatable {
       shiftId,
       operatorId,
       note,
+      heldCoupon,
+      heldBooking,
       subtotalMinor,
       discountMode,
       discountMinor,
@@ -173,3 +191,5 @@ T _req<T>(Map<String, Object?> json, String key) {
   }
   throw FormatException('Missing or invalid $key (expected $T)');
 }
+
+T? _opt<T>(Map<String, Object?> json, String key) => json[key] == null ? null : _req<T>(json, key);

@@ -39,7 +39,7 @@ part 'app_database.g.dart';
 class PosDatabase extends _$PosDatabase {
   PosDatabase(super.executor, {this.keyStore, this.targetSchemaVersion = currentSchemaVersion});
 
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
 
   final SqlCipherKeyStore? keyStore;
   final int targetSchemaVersion;
@@ -71,6 +71,11 @@ class PosDatabase extends _$PosDatabase {
     onUpgrade: (migrator, from, to) async {
       if (from < 1 && to >= 1) {
         await migrator.createAll();
+        return;
+      }
+      if (from < 2 && to >= 2) {
+        await migrator.addColumn(orders, orders.heldCouponJson);
+        await migrator.addColumn(orders, orders.heldBookingJson);
       }
     },
   );

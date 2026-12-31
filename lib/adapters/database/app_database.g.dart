@@ -2724,6 +2724,24 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _heldCouponJsonMeta = const VerificationMeta('heldCouponJson');
+  @override
+  late final GeneratedColumn<String> heldCouponJson = GeneratedColumn<String>(
+    'held_coupon_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heldBookingJsonMeta = const VerificationMeta('heldBookingJson');
+  @override
+  late final GeneratedColumn<String> heldBookingJson = GeneratedColumn<String>(
+    'held_booking_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _currencyCodeMeta = const VerificationMeta('currencyCode');
   @override
   late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
@@ -2886,6 +2904,8 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     shiftId,
     operatorId,
     note,
+    heldCouponJson,
+    heldBookingJson,
     currencyCode,
     taxLabel,
     taxBasisPoints,
@@ -2940,6 +2960,18 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     }
     if (data.containsKey('note')) {
       context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('held_coupon_json')) {
+      context.handle(
+        _heldCouponJsonMeta,
+        heldCouponJson.isAcceptableOrUnknown(data['held_coupon_json']!, _heldCouponJsonMeta),
+      );
+    }
+    if (data.containsKey('held_booking_json')) {
+      context.handle(
+        _heldBookingJsonMeta,
+        heldBookingJson.isAcceptableOrUnknown(data['held_booking_json']!, _heldBookingJsonMeta),
+      );
     }
     if (data.containsKey('currency_code')) {
       context.handle(
@@ -3083,6 +3115,14 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
         data['${effectivePrefix}operator_id'],
       )!,
       note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      heldCouponJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}held_coupon_json'],
+      ),
+      heldBookingJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}held_booking_json'],
+      ),
       currencyCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}currency_code'],
@@ -3166,6 +3206,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   final String shiftId;
   final String operatorId;
   final String? note;
+  final String? heldCouponJson;
+  final String? heldBookingJson;
   final String currencyCode;
   final String taxLabel;
   final int taxBasisPoints;
@@ -3188,6 +3230,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     required this.shiftId,
     required this.operatorId,
     this.note,
+    this.heldCouponJson,
+    this.heldBookingJson,
     required this.currencyCode,
     required this.taxLabel,
     required this.taxBasisPoints,
@@ -3214,6 +3258,12 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     map['operator_id'] = Variable<String>(operatorId);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || heldCouponJson != null) {
+      map['held_coupon_json'] = Variable<String>(heldCouponJson);
+    }
+    if (!nullToAbsent || heldBookingJson != null) {
+      map['held_booking_json'] = Variable<String>(heldBookingJson);
     }
     map['currency_code'] = Variable<String>(currencyCode);
     map['tax_label'] = Variable<String>(taxLabel);
@@ -3247,6 +3297,12 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       shiftId: Value(shiftId),
       operatorId: Value(operatorId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      heldCouponJson: heldCouponJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heldCouponJson),
+      heldBookingJson: heldBookingJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heldBookingJson),
       currencyCode: Value(currencyCode),
       taxLabel: Value(taxLabel),
       taxBasisPoints: Value(taxBasisPoints),
@@ -3274,6 +3330,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       shiftId: serializer.fromJson<String>(json['shiftId']),
       operatorId: serializer.fromJson<String>(json['operatorId']),
       note: serializer.fromJson<String?>(json['note']),
+      heldCouponJson: serializer.fromJson<String?>(json['heldCouponJson']),
+      heldBookingJson: serializer.fromJson<String?>(json['heldBookingJson']),
       currencyCode: serializer.fromJson<String>(json['currencyCode']),
       taxLabel: serializer.fromJson<String>(json['taxLabel']),
       taxBasisPoints: serializer.fromJson<int>(json['taxBasisPoints']),
@@ -3301,6 +3359,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       'shiftId': serializer.toJson<String>(shiftId),
       'operatorId': serializer.toJson<String>(operatorId),
       'note': serializer.toJson<String?>(note),
+      'heldCouponJson': serializer.toJson<String?>(heldCouponJson),
+      'heldBookingJson': serializer.toJson<String?>(heldBookingJson),
       'currencyCode': serializer.toJson<String>(currencyCode),
       'taxLabel': serializer.toJson<String>(taxLabel),
       'taxBasisPoints': serializer.toJson<int>(taxBasisPoints),
@@ -3326,6 +3386,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     String? shiftId,
     String? operatorId,
     Value<String?> note = const Value.absent(),
+    Value<String?> heldCouponJson = const Value.absent(),
+    Value<String?> heldBookingJson = const Value.absent(),
     String? currencyCode,
     String? taxLabel,
     int? taxBasisPoints,
@@ -3348,6 +3410,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     shiftId: shiftId ?? this.shiftId,
     operatorId: operatorId ?? this.operatorId,
     note: note.present ? note.value : this.note,
+    heldCouponJson: heldCouponJson.present ? heldCouponJson.value : this.heldCouponJson,
+    heldBookingJson: heldBookingJson.present ? heldBookingJson.value : this.heldBookingJson,
     currencyCode: currencyCode ?? this.currencyCode,
     taxLabel: taxLabel ?? this.taxLabel,
     taxBasisPoints: taxBasisPoints ?? this.taxBasisPoints,
@@ -3372,6 +3436,10 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       shiftId: data.shiftId.present ? data.shiftId.value : this.shiftId,
       operatorId: data.operatorId.present ? data.operatorId.value : this.operatorId,
       note: data.note.present ? data.note.value : this.note,
+      heldCouponJson: data.heldCouponJson.present ? data.heldCouponJson.value : this.heldCouponJson,
+      heldBookingJson: data.heldBookingJson.present
+          ? data.heldBookingJson.value
+          : this.heldBookingJson,
       currencyCode: data.currencyCode.present ? data.currencyCode.value : this.currencyCode,
       taxLabel: data.taxLabel.present ? data.taxLabel.value : this.taxLabel,
       taxBasisPoints: data.taxBasisPoints.present ? data.taxBasisPoints.value : this.taxBasisPoints,
@@ -3409,6 +3477,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           ..write('shiftId: $shiftId, ')
           ..write('operatorId: $operatorId, ')
           ..write('note: $note, ')
+          ..write('heldCouponJson: $heldCouponJson, ')
+          ..write('heldBookingJson: $heldBookingJson, ')
           ..write('currencyCode: $currencyCode, ')
           ..write('taxLabel: $taxLabel, ')
           ..write('taxBasisPoints: $taxBasisPoints, ')
@@ -3436,6 +3506,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     shiftId,
     operatorId,
     note,
+    heldCouponJson,
+    heldBookingJson,
     currencyCode,
     taxLabel,
     taxBasisPoints,
@@ -3462,6 +3534,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           other.shiftId == this.shiftId &&
           other.operatorId == this.operatorId &&
           other.note == this.note &&
+          other.heldCouponJson == this.heldCouponJson &&
+          other.heldBookingJson == this.heldBookingJson &&
           other.currencyCode == this.currencyCode &&
           other.taxLabel == this.taxLabel &&
           other.taxBasisPoints == this.taxBasisPoints &&
@@ -3486,6 +3560,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
   final Value<String> shiftId;
   final Value<String> operatorId;
   final Value<String?> note;
+  final Value<String?> heldCouponJson;
+  final Value<String?> heldBookingJson;
   final Value<String> currencyCode;
   final Value<String> taxLabel;
   final Value<int> taxBasisPoints;
@@ -3509,6 +3585,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     this.shiftId = const Value.absent(),
     this.operatorId = const Value.absent(),
     this.note = const Value.absent(),
+    this.heldCouponJson = const Value.absent(),
+    this.heldBookingJson = const Value.absent(),
     this.currencyCode = const Value.absent(),
     this.taxLabel = const Value.absent(),
     this.taxBasisPoints = const Value.absent(),
@@ -3533,6 +3611,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     required String shiftId,
     required String operatorId,
     this.note = const Value.absent(),
+    this.heldCouponJson = const Value.absent(),
+    this.heldBookingJson = const Value.absent(),
     required String currencyCode,
     required String taxLabel,
     required int taxBasisPoints,
@@ -3575,6 +3655,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Expression<String>? shiftId,
     Expression<String>? operatorId,
     Expression<String>? note,
+    Expression<String>? heldCouponJson,
+    Expression<String>? heldBookingJson,
     Expression<String>? currencyCode,
     Expression<String>? taxLabel,
     Expression<int>? taxBasisPoints,
@@ -3599,6 +3681,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       if (shiftId != null) 'shift_id': shiftId,
       if (operatorId != null) 'operator_id': operatorId,
       if (note != null) 'note': note,
+      if (heldCouponJson != null) 'held_coupon_json': heldCouponJson,
+      if (heldBookingJson != null) 'held_booking_json': heldBookingJson,
       if (currencyCode != null) 'currency_code': currencyCode,
       if (taxLabel != null) 'tax_label': taxLabel,
       if (taxBasisPoints != null) 'tax_basis_points': taxBasisPoints,
@@ -3625,6 +3709,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Value<String>? shiftId,
     Value<String>? operatorId,
     Value<String?>? note,
+    Value<String?>? heldCouponJson,
+    Value<String?>? heldBookingJson,
     Value<String>? currencyCode,
     Value<String>? taxLabel,
     Value<int>? taxBasisPoints,
@@ -3649,6 +3735,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       shiftId: shiftId ?? this.shiftId,
       operatorId: operatorId ?? this.operatorId,
       note: note ?? this.note,
+      heldCouponJson: heldCouponJson ?? this.heldCouponJson,
+      heldBookingJson: heldBookingJson ?? this.heldBookingJson,
       currencyCode: currencyCode ?? this.currencyCode,
       taxLabel: taxLabel ?? this.taxLabel,
       taxBasisPoints: taxBasisPoints ?? this.taxBasisPoints,
@@ -3686,6 +3774,12 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
+    }
+    if (heldCouponJson.present) {
+      map['held_coupon_json'] = Variable<String>(heldCouponJson.value);
+    }
+    if (heldBookingJson.present) {
+      map['held_booking_json'] = Variable<String>(heldBookingJson.value);
     }
     if (currencyCode.present) {
       map['currency_code'] = Variable<String>(currencyCode.value);
@@ -3751,6 +3845,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
           ..write('shiftId: $shiftId, ')
           ..write('operatorId: $operatorId, ')
           ..write('note: $note, ')
+          ..write('heldCouponJson: $heldCouponJson, ')
+          ..write('heldBookingJson: $heldBookingJson, ')
           ..write('currencyCode: $currencyCode, ')
           ..write('taxLabel: $taxLabel, ')
           ..write('taxBasisPoints: $taxBasisPoints, ')
@@ -12299,6 +12395,8 @@ typedef $$OrdersTableCreateCompanionBuilder =
       required String shiftId,
       required String operatorId,
       Value<String?> note,
+      Value<String?> heldCouponJson,
+      Value<String?> heldBookingJson,
       required String currencyCode,
       required String taxLabel,
       required int taxBasisPoints,
@@ -12324,6 +12422,8 @@ typedef $$OrdersTableUpdateCompanionBuilder =
       Value<String> shiftId,
       Value<String> operatorId,
       Value<String?> note,
+      Value<String?> heldCouponJson,
+      Value<String?> heldBookingJson,
       Value<String> currencyCode,
       Value<String> taxLabel,
       Value<int> taxBasisPoints,
@@ -12492,6 +12592,14 @@ class $$OrdersTableFilterComposer extends Composer<_$PosDatabase, $OrdersTable> 
 
   ColumnFilters<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get heldCouponJson =>
+      $composableBuilder(column: $table.heldCouponJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get heldBookingJson => $composableBuilder(
+    column: $table.heldBookingJson,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get taxLabel =>
       $composableBuilder(column: $table.taxLabel, builder: (column) => ColumnFilters(column));
@@ -12727,6 +12835,16 @@ class $$OrdersTableOrderingComposer extends Composer<_$PosDatabase, $OrdersTable
   ColumnOrderings<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get heldCouponJson => $composableBuilder(
+    column: $table.heldCouponJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get heldBookingJson => $composableBuilder(
+    column: $table.heldBookingJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get taxLabel =>
       $composableBuilder(column: $table.taxLabel, builder: (column) => ColumnOrderings(column));
 
@@ -12859,6 +12977,12 @@ class $$OrdersTableAnnotationComposer extends Composer<_$PosDatabase, $OrdersTab
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get heldCouponJson =>
+      $composableBuilder(column: $table.heldCouponJson, builder: (column) => column);
+
+  GeneratedColumn<String> get heldBookingJson =>
+      $composableBuilder(column: $table.heldBookingJson, builder: (column) => column);
 
   GeneratedColumn<String> get taxLabel =>
       $composableBuilder(column: $table.taxLabel, builder: (column) => column);
@@ -13100,6 +13224,8 @@ class $$OrdersTableTableManager
                 Value<String> shiftId = const Value.absent(),
                 Value<String> operatorId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> heldCouponJson = const Value.absent(),
+                Value<String?> heldBookingJson = const Value.absent(),
                 Value<String> currencyCode = const Value.absent(),
                 Value<String> taxLabel = const Value.absent(),
                 Value<int> taxBasisPoints = const Value.absent(),
@@ -13123,6 +13249,8 @@ class $$OrdersTableTableManager
                 shiftId: shiftId,
                 operatorId: operatorId,
                 note: note,
+                heldCouponJson: heldCouponJson,
+                heldBookingJson: heldBookingJson,
                 currencyCode: currencyCode,
                 taxLabel: taxLabel,
                 taxBasisPoints: taxBasisPoints,
@@ -13148,6 +13276,8 @@ class $$OrdersTableTableManager
                 required String shiftId,
                 required String operatorId,
                 Value<String?> note = const Value.absent(),
+                Value<String?> heldCouponJson = const Value.absent(),
+                Value<String?> heldBookingJson = const Value.absent(),
                 required String currencyCode,
                 required String taxLabel,
                 required int taxBasisPoints,
@@ -13171,6 +13301,8 @@ class $$OrdersTableTableManager
                 shiftId: shiftId,
                 operatorId: operatorId,
                 note: note,
+                heldCouponJson: heldCouponJson,
+                heldBookingJson: heldBookingJson,
                 currencyCode: currencyCode,
                 taxLabel: taxLabel,
                 taxBasisPoints: taxBasisPoints,

@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/currency_dao.dart';
+import 'package:pos/domain/entities/applied_coupon.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/tax_rule.dart';
@@ -211,6 +214,8 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
             shiftId: order.shiftId,
             operatorId: order.operatorId,
             note: Value<String?>(order.note),
+            heldCouponJson: Value<String?>(_encode(order.heldCoupon?.toJson())),
+            heldBookingJson: Value<String?>(_encode(order.heldBooking?.toJson())),
             currencyCode: order.totalMinor.currency.code,
             taxLabel: order.tax.label,
             taxBasisPoints: order.tax.basisPoints,
@@ -255,13 +260,22 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     }
   }
 
+  static String? _encode(Map<String, Object?>? json) => json == null ? null : jsonEncode(json);
+
+  static Map<String, Object?>? _decode(String? raw) =>
+      raw == null ? null : jsonDecode(raw) as Map<String, Object?>;
+
   Order _mapOrder(OrderRow row, Currency currency) {
+    final coupon = _decode(row.heldCouponJson);
+    final booking = _decode(row.heldBookingJson);
     return Order(
       id: row.id,
       receiptNumber: row.receiptNumber,
       shiftId: row.shiftId,
       operatorId: row.operatorId,
       note: row.note,
+      heldCoupon: coupon == null ? null : AppliedCoupon.fromJson(coupon, currency),
+      heldBooking: booking == null ? null : Booking.fromJson(booking, currency),
       subtotalMinor: Money(row.subtotalMinor, currency),
       discountMode: row.discountMode,
       discountMinor: Money(row.discountMinor, currency),
