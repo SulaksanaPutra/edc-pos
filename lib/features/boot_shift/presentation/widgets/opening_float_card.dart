@@ -12,6 +12,7 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/core/utils/digit_entry.dart';
 import 'package:pos/domain/financial/money_formatter.dart';
 
 class OpeningFloatCard extends StatelessWidget {
@@ -181,12 +182,12 @@ class _CustomFloatEditorFormState extends State<_CustomFloatEditorForm> {
   }
 
   void _appendDigits(String digits) {
-    if (!RegExp(r'^\d+$').hasMatch(digits)) {
-      return;
-    }
-    final base = _rawDigits == '0' ? '' : _rawDigits;
-    final normalized = '$base$digits'.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-    if (normalized.length > _maxDigits) {
+    final normalized = DigitEntry.append(
+      current: _rawDigits,
+      digits: digits,
+      maxDigits: _maxDigits,
+    );
+    if (normalized == null) {
       return;
     }
     _rawDigits = normalized;

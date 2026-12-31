@@ -31,6 +31,15 @@ abstract final class DateTimeFormatter {
     'Des',
   ];
 
+  static String twoDigits(int value) => value.toString().padLeft(2, '0');
+
+  static String formatTime(DateTime value) => '${twoDigits(value.hour)}:${twoDigits(value.minute)}';
+
+  static String formatMinutesSeconds(int remainingMs) {
+    final totalSeconds = remainingMs <= 0 ? 0 : (remainingMs + 999) ~/ 1000;
+    return '${twoDigits(totalSeconds ~/ 60)}:${twoDigits(totalSeconds % 60)}';
+  }
+
   static String formatServerTimestamp(
     int epochMs, {
     AppLanguage language = AppLanguage.fallback,
@@ -77,9 +86,7 @@ abstract final class DateTimeFormatter {
       AppLanguage.english => _englishMonths,
       AppLanguage.indonesian => _indonesianMonths,
     };
-    final hours = value.hour.toString().padLeft(2, '0');
-    final minutes = value.minute.toString().padLeft(2, '0');
-    return '${value.day} ${months[value.month - 1]} ${value.year}, $hours:$minutes';
+    return '${value.day} ${months[value.month - 1]} ${value.year}, ${formatTime(value)}';
   }
 
   static String resolveTimeZoneLabel(Duration offset, {String timeZoneName = ''}) {
@@ -106,6 +113,6 @@ abstract final class DateTimeFormatter {
     if (minutes == 0) {
       return 'UTC$sign$hours';
     }
-    return 'UTC$sign$hours:${minutes.toString().padLeft(2, '0')}';
+    return 'UTC$sign$hours:${twoDigits(minutes)}';
   }
 }

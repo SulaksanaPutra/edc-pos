@@ -16,6 +16,7 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/core/utils/digit_entry.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/financial/money_formatter.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/pin_lockout_bloc.dart';
@@ -89,12 +90,12 @@ class _SupervisorElevationModalState extends State<SupervisorElevationModal> {
   }
 
   void _appendRefundDigits(SupervisorElevationBloc bloc, String digits) {
-    if (!RegExp(r'^\d+$').hasMatch(digits)) {
-      return;
-    }
-    final base = _rawRefundDigits == '0' ? '' : _rawRefundDigits;
-    final normalized = '$base$digits'.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-    if (normalized.length > _maxRefundDigits) {
+    final normalized = DigitEntry.append(
+      current: _rawRefundDigits,
+      digits: digits,
+      maxDigits: _maxRefundDigits,
+    );
+    if (normalized == null) {
       return;
     }
     _rawRefundDigits = normalized;

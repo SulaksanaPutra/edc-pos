@@ -3,6 +3,7 @@ import 'package:pos/core/copy/strings/common_strings.dart';
 import 'package:pos/core/copy/strings/common_strings_en.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
 
 enum CountdownVariant { pill, hero }
 
@@ -58,17 +59,13 @@ class PosCountdownBadge extends StatelessWidget {
     final totalSeconds = (clampedMs + 999) ~/ 1000;
     final hours = totalSeconds ~/ 3600;
     final minutes = (totalSeconds % 3600) ~/ 60;
-    final seconds = totalSeconds % 60;
 
     if (showHoursWhenNeeded && hours > 0) {
-      final paddedMinutes = minutes.toString().padLeft(2, '0');
+      final paddedMinutes = DateTimeFormatter.twoDigits(minutes);
       return strings.hoursMinutes(hours, paddedMinutes);
     }
 
-    final totalMinutes = totalSeconds ~/ 60;
-    final paddedMinutes = totalMinutes.toString().padLeft(2, '0');
-    final paddedSeconds = seconds.toString().padLeft(2, '0');
-    return '$paddedMinutes:$paddedSeconds';
+    return DateTimeFormatter.formatMinutesSeconds(clampedMs);
   }
 
   static _CountdownToneStyle _styleFor(CountdownTone tone) {

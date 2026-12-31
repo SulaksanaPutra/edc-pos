@@ -5,6 +5,7 @@ import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/features/register/presentation/widgets/order_line_summary_row.dart';
@@ -28,13 +29,6 @@ class HeldOrderCard extends StatelessWidget {
   final VoidCallback onRequestDiscard;
   final VoidCallback onCancelDiscard;
   final VoidCallback onConfirmDiscard;
-
-  String _formatTime(int epochMs) {
-    final dt = DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true).toLocal();
-    final hh = dt.hour.toString().padLeft(2, '0');
-    final mm = dt.minute.toString().padLeft(2, '0');
-    return '$hh:$mm';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +62,14 @@ class HeldOrderCard extends StatelessWidget {
                     ),
                     const SizedBox(height: Spacing.xxs),
                     Text(
-                      context.strings.register.heldAt(_formatTime(order.createdAtServerMs)),
+                      context.strings.register.heldAt(
+                        DateTimeFormatter.formatTime(
+                          DateTime.fromMillisecondsSinceEpoch(
+                            order.createdAtServerMs,
+                            isUtc: true,
+                          ).toLocal(),
+                        ),
+                      ),
                       style: PosTypography.labelMd.copyWith(
                         color: PosColors.onSurfaceVariant,
                         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],

@@ -13,10 +13,10 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/notice.dart';
-import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/virtual_account_details_card.dart';
 
 class DynamicQrisExecutionScreen extends StatelessWidget {
@@ -81,7 +81,7 @@ class DynamicQrisExecutionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final countdown = QrisExpiryGuard.formatCountdown(remainingTtlMs);
+    final countdown = DateTimeFormatter.formatMinutesSeconds(remainingTtlMs);
     final payload = qrPayload?.trim();
     final number = vaNumber?.trim();
     final trimmedBank = vaBank?.trim();

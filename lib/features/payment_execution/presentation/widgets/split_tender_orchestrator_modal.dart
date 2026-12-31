@@ -17,6 +17,7 @@ import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/core/utils/digit_entry.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/money_formatter.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_staging_bloc.dart';

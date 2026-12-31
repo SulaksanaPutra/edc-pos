@@ -1,3 +1,4 @@
+import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/entities/applied_coupon.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
@@ -113,8 +114,8 @@ final class CartOrderBuilder {
         ? DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true).add(offsetOverride)
         : DateTime.fromMillisecondsSinceEpoch(epochMs, isUtc: true).toLocal();
     final yyyy = dt.year.toString().padLeft(4, '0');
-    final mm = dt.month.toString().padLeft(2, '0');
-    final dd = dt.day.toString().padLeft(2, '0');
+    final mm = DateTimeFormatter.twoDigits(dt.month);
+    final dd = DateTimeFormatter.twoDigits(dt.day);
     return '$yyyy$mm$dd';
   }
 

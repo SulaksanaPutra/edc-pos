@@ -2462,6 +2462,19 @@ class CartState {
     );
 
     await runCase(
+      name: 'STY-23 rejects hand-rolled time padding',
+      verifier: 'verifications/tier1/style/verify_shared_formatting.dart',
+      files: {'lib/features/a.dart': "final t = h.toString().padLeft(2, '0');\n"},
+      expectPass: false,
+    );
+    await runCase(
+      name: 'STY-23 allows padding in core utils',
+      verifier: 'verifications/tier1/style/verify_shared_formatting.dart',
+      files: {'lib/core/utils/a.dart': "final t = h.toString().padLeft(2, '0');\n"},
+      expectPass: true,
+    );
+
+    await runCase(
       name: 'FIN-11 rejects negative amount coerced to zero',
       verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
       files: {

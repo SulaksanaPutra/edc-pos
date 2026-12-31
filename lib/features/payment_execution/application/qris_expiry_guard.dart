@@ -15,16 +15,6 @@ abstract final class QrisExpiryGuard {
   static bool isExpired({required int startedMonotonicMs, required int nowMonotonicMs}) =>
       remainingTtlMs(startedMonotonicMs: startedMonotonicMs, nowMonotonicMs: nowMonotonicMs) == 0;
 
-  static String formatCountdown(int remainingMs) {
-    final clamped = remainingMs > 0 ? remainingMs : 0;
-    final totalSeconds = clamped ~/ 1000;
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    final mm = minutes.toString().padLeft(2, '0');
-    final ss = seconds.toString().padLeft(2, '0');
-    return '$mm:$ss';
-  }
-
   static bool canManualPoll({required int? lastPollMonotonicMs, required int nowMonotonicMs}) {
     if (lastPollMonotonicMs == null) {
       return true;

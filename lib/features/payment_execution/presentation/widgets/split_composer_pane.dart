@@ -87,12 +87,12 @@ class _SplitComposerPaneState extends State<_SplitComposerPane> {
   }
 
   void _appendDigits(String digits) {
-    if (!RegExp(r'^\d+$').hasMatch(digits)) {
-      return;
-    }
-    final base = _rawDigits == '0' ? '' : _rawDigits;
-    final normalized = '$base$digits'.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-    if (normalized.length > _maxDigits) {
+    final normalized = DigitEntry.append(
+      current: _rawDigits,
+      digits: digits,
+      maxDigits: _maxDigits,
+    );
+    if (normalized == null) {
       return;
     }
     _rawDigits = normalized;

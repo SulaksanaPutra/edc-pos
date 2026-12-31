@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/dynamic_qris_execution_screen.dart';
 
@@ -9,7 +10,8 @@ import '../unit/support/store_money_fixtures.dart';
 void main() {
   test('QrisExpiryGuard enforces 5-min TTL, 5s debounce, and 60s late-webhook grace', () {
     expect(QrisExpiryGuard.remainingTtlMs(startedMonotonicMs: 1000, nowMonotonicMs: 61000), 240000);
-    expect(QrisExpiryGuard.formatCountdown(240000), '04:00');
+    expect(DateTimeFormatter.formatMinutesSeconds(240000), '04:00');
+    expect(DateTimeFormatter.formatMinutesSeconds(59500), '01:00');
     expect(QrisExpiryGuard.isExpired(startedMonotonicMs: 1000, nowMonotonicMs: 301000), isTrue);
     expect(
       QrisExpiryGuard.canManualPoll(lastPollMonotonicMs: 10000, nowMonotonicMs: 14999),

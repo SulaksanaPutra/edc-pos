@@ -1,4 +1,5 @@
 import 'package:pos/core/copy/strings/receipt_strings.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
@@ -66,12 +67,11 @@ abstract final class ReceiptPrintFormatter {
     }
 
     final time = timestamp ?? DateTime.now();
-    final hh = time.hour.toString().padLeft(2, '0');
-    final mm = time.minute.toString().padLeft(2, '0');
+    final clock = DateTimeFormatter.formatTime(time);
 
     lines
       ..add(separator)
-      ..add('${strings.printOrderNumber(orderId)} | $hh:$mm')
+      ..add('${strings.printOrderNumber(orderId)} | $clock')
       ..add(separator);
 
     for (final item in items) {
@@ -140,12 +140,11 @@ abstract final class ReceiptPrintFormatter {
     }
 
     final time = timestamp ?? DateTime.now();
-    final hh = time.hour.toString().padLeft(2, '0');
-    final mm = time.minute.toString().padLeft(2, '0');
+    final clock = DateTimeFormatter.formatTime(time);
 
     lines
       ..add(separator)
-      ..add('${strings.printCheckIn(booking.bookingCode)} | $hh:$mm')
+      ..add('${strings.printCheckIn(booking.bookingCode)} | $clock')
       ..add(separator)
       ..add('${strings.printGuest} | ${booking.guestName}');
 

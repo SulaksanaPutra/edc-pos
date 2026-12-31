@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -23,6 +22,7 @@ import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
@@ -159,10 +159,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     final minutes = (totalSeconds % 3600) ~/ 60;
     final seconds = totalSeconds % 60;
     if (hours > 0) {
-      return strings.hoursMinutes(hours, minutes.toString().padLeft(2, '0'));
+      return strings.hoursMinutes(hours, DateTimeFormatter.twoDigits(minutes));
     }
     if (minutes > 0) {
-      return strings.minutesSeconds(minutes, seconds.toString().padLeft(2, '0'));
+      return strings.minutesSeconds(minutes, DateTimeFormatter.twoDigits(seconds));
     }
     return strings.secondsShort(seconds);
   }
