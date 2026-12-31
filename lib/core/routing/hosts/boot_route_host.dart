@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
+import 'package:pos/core/routing/hosts/boot_recovery_helper.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
 import 'package:pos/core/routing/routes.dart';
@@ -35,6 +36,7 @@ class BootRouteHost extends StatefulWidget {
 class _BootRouteHostState extends State<BootRouteHost> {
   late final OpenShiftBloc _openShiftBloc;
   StreamSubscription<SyncResult>? _syncSubscription;
+  bool _isRecoveryOpen = false;
 
   @override
   void initState() {
@@ -68,6 +70,22 @@ class _BootRouteHostState extends State<BootRouteHost> {
     unawaited(_syncSubscription?.cancel());
     unawaited(_openShiftBloc.close());
     super.dispose();
+  }
+
+  Future<void> _recoverUnfinishedPayments(BuildContext context, String terminalId) async {
+    if (_isRecoveryOpen) {
+      return;
+    }
+    _isRecoveryOpen = true;
+    final wasShown = await showBootRecoveryIfNeeded(
+      context,
+      widget.locator,
+      terminalId: terminalId,
+    );
+    _isRecoveryOpen = false;
+    if (wasShown && mounted && !_openShiftBloc.isClosed) {
+      _openShiftBloc.add(const OpenShiftInitialized());
+    }
   }
 
   Future<void> _enterGuestSelfCheckout(BuildContext context) async {
@@ -139,39 +157,47 @@ class _BootRouteHostState extends State<BootRouteHost> {
   Widget build(BuildContext context) {
     return BlocProvider<OpenShiftBloc>.value(
       value: _openShiftBloc,
-      child: OpenShiftScreen(
-        onOpenTerminalHealth: () =>
-            unawaited(showTerminalHealthSheet(context, widget.locator, widget.coordinator)),
-        onLanguageTap: () => unawaited(showLanguagePicker(context, widget.coordinator)),
-        onGuestSelfCheckout: () => unawaited(_enterGuestSelfCheckout(context)),
-        onScanOperatorBadge: (scanContext) async {
-          final operators = await widget.locator<WalRepositoryPort>().getActiveOperators();
-          if (!scanContext.mounted) {
-            return null;
-          }
-          final result = await BarcodeAndQrScannerModal.show(
-            context: scanContext,
-            mode: ScannerMode.operatorBadgeScan,
-            operators: operators,
-            onScanResult: (res) => Navigator.of(scanContext).pop(res),
-            onClose: () => Navigator.of(scanContext).pop(),
-          );
-          return result?.rawPayload;
-        },
-        onAuthenticated: (shift) async {
-          widget.coordinator
-            ..isGuestSelfCheckout = false
-            ..activeShift = shift;
-          final wal = widget.locator<WalRepositoryPort>();
-          widget.coordinator.terminalConfig = await wal.getTerminalConfig();
-          final operators = await wal.getActiveOperators();
-          widget.coordinator.activeOperator = operators
-              .where((op) => op.id == shift.activeOperatorId)
-              .firstOrNull;
-          if (context.mounted) {
-            context.go(Routes.register);
+      child: BlocListener<OpenShiftBloc, OpenShiftState>(
+        listenWhen: (previous, current) => previous.isLoading && !current.isLoading,
+        listener: (listenerContext, state) {
+          if (state.preFlight.isWalDirty) {
+            unawaited(_recoverUnfinishedPayments(context, state.identity.terminalId));
           }
         },
+        child: OpenShiftScreen(
+          onOpenTerminalHealth: () =>
+              unawaited(showTerminalHealthSheet(context, widget.locator, widget.coordinator)),
+          onLanguageTap: () => unawaited(showLanguagePicker(context, widget.coordinator)),
+          onGuestSelfCheckout: () => unawaited(_enterGuestSelfCheckout(context)),
+          onScanOperatorBadge: (scanContext) async {
+            final operators = await widget.locator<WalRepositoryPort>().getActiveOperators();
+            if (!scanContext.mounted) {
+              return null;
+            }
+            final result = await BarcodeAndQrScannerModal.show(
+              context: scanContext,
+              mode: ScannerMode.operatorBadgeScan,
+              operators: operators,
+              onScanResult: (res) => Navigator.of(scanContext).pop(res),
+              onClose: () => Navigator.of(scanContext).pop(),
+            );
+            return result?.rawPayload;
+          },
+          onAuthenticated: (shift) async {
+            widget.coordinator
+              ..isGuestSelfCheckout = false
+              ..activeShift = shift;
+            final wal = widget.locator<WalRepositoryPort>();
+            widget.coordinator.terminalConfig = await wal.getTerminalConfig();
+            final operators = await wal.getActiveOperators();
+            widget.coordinator.activeOperator = operators
+                .where((op) => op.id == shift.activeOperatorId)
+                .firstOrNull;
+            if (context.mounted) {
+              context.go(Routes.register);
+            }
+          },
+        ),
       ),
     );
   }

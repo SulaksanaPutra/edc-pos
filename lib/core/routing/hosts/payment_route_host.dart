@@ -104,7 +104,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       clock: widget.locator<DualClock>(),
       amountMinor: state.amountMinor,
       tenderType: widget.coordinator.selectedTender,
-      idempotencyKey: state.idempotencyKey,
+      savedPayment: state.savedPayment,
       gatewayIntentId: settlement.gatewayIntentId ?? state.gatewayIntentId,
       approvalCode: settlement.approvalCode,
       rrn: settlement.rrn,
@@ -131,7 +131,7 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       clock: widget.locator<DualClock>(),
       amountMinor: state.amountMinor,
       tenderType: TenderType.edcCard,
-      idempotencyKey: state.idempotencyKey,
+      savedPayment: state.savedPayment,
       approvalCode: approved.approvalCode,
       rrn: approved.stan,
       maskedPan: approved.maskedPan,
@@ -416,13 +416,19 @@ class _QrisExecutionRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nextOrderId = coordinator.peekNextOrderId();
+    final walRepository = locator<WalRepositoryPort>();
     return BlocProvider<QrisPaymentExecutionBloc>(
       create: (_) => QrisPaymentExecutionBloc(
         paymentGateway: locator<PaymentGatewayPort>(),
         clock: clock,
-        orderId: nextOrderId,
-        paymentLegId: 'leg-$nextOrderId-1',
+        walRepository: walRepository,
+        buildPayment: (idempotencyKey) => coordinator.buildPendingPayment(
+          walRepository: walRepository,
+          clock: clock,
+          amountMinor: totalMinor,
+          tenderType: coordinator.selectedTender,
+          idempotencyKey: idempotencyKey,
+        ),
         tenderType: coordinator.selectedTender,
         amountMinor: Money(totalMinor, coordinator.moneySettings.currency),
       )..add(const QrisPaymentExecutionAuthorizationStarted()),
@@ -473,9 +479,18 @@ class _EdcExecutionRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final walRepository = locator<WalRepositoryPort>();
     return BlocProvider<EdcPaymentExecutionBloc>(
       create: (_) => EdcPaymentExecutionBloc(
         edcDriver: locator<EdcDriverPort>(),
+        walRepository: walRepository,
+        buildPayment: (idempotencyKey) => coordinator.buildPendingPayment(
+          walRepository: walRepository,
+          clock: clock,
+          amountMinor: totalMinor,
+          tenderType: TenderType.edcCard,
+          idempotencyKey: idempotencyKey,
+        ),
         clock: clock,
         amountMinor: Money(totalMinor, coordinator.moneySettings.currency),
       )..add(const EdcPaymentExecutionSaleStarted()),
@@ -498,6 +513,7 @@ class _EdcExecutionRoute extends StatelessWidget {
             idempotencyKey: state.idempotencyKey,
             isVelocityLocked: state.isVelocityLocked,
             terminalErrorMessage: state.terminalErrorMessage,
+            isSaveFailed: state.isSaveFailed,
             onRetryWithIdempotencyKey: (key) =>
                 bloc.add(EdcPaymentExecutionSaleStarted(reuseIdempotencyKey: key)),
             cancelStatus: state.cancelStatus,

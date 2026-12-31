@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
-import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
-import 'package:pos/domain/enums/exception_status.dart';
-import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/boot_shift/application/boot_recovery_phase.dart';
+import 'package:pos/features/boot_shift/application/unresolved_payment_review.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_event.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_state.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -140,7 +139,9 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
         return;
       }
       final elapsed = _currentElapsedMonotonicMs() ?? state.elapsedMonotonicMs;
-      final nextState = result.state;
+      final nextState = result.state == PaymentLegState.settled
+          ? PaymentLegState.paid
+          : result.state;
       final isCommitReady =
           nextState == PaymentLegState.paid ||
           nextState == PaymentLegState.reversed ||
@@ -166,18 +167,27 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
         );
         return;
       }
-      final nextSeq = result.serverEventSeq;
       final transitioned =
           PaymentLegFsm.applyTransition(
             leg: leg,
             next: nextState,
-            incomingSeq: nextSeq,
+            incomingSeq: result.serverEventSeq,
             updatedAtServerMs: _dualClock.serverSyncedMs,
           ).copyWith(
             gatewayIntentId: result.gatewayIntentId ?? leg.gatewayIntentId,
             approvalCode: result.approvalCode ?? leg.approvalCode,
           );
-      await _walRepository.updatePaymentLeg(transitioned);
+      if (nextState != PaymentLegState.paid) {
+        await _walRepository.updatePaymentLeg(transitioned);
+      } else if (!await SinglePaymentCompleter(_walRepository).completePaidLeg(transitioned)) {
+        await _walRepository.saveExceptionEvent(
+          unresolvedPaymentReview(
+            id: _uuid.v7(),
+            leg: transitioned,
+            createdAtServerMs: _dualClock.serverSyncedMs,
+          ),
+        );
+      }
       if (isClosed) {
         return;
       }
@@ -240,27 +250,30 @@ class BootRecoveryBloc extends Bloc<BootRecoveryEvent, BootRecoveryState> {
       return;
     }
     final elevation = event.elevation;
-    if (elevation.reasonCode != StructuredReasonCode.bootRecoveryDeferred) {
-      return;
-    }
+    if (elevation.reasonCode != StructuredReasonCode.bootRecoveryDeferred) return;
     final leg = currentState.activeLeg;
     if (leg == null) {
       return;
     }
     final eventId = _uuid.v7();
-    final exceptionEvent = ExceptionEvent(
-      id: eventId,
-      type: ExceptionType.stuckCompensation,
-      orderId: leg.orderId,
-      paymentLegId: leg.id,
-      gatewayRef: leg.edcReference ?? leg.idempotencyKey,
-      amountMinor: leg.amountMinor,
-      status: ExceptionStatus.open,
-      reasonCode: StructuredReasonCode.bootRecoveryDeferred,
-      resolvedBySupervisorId: elevation.supervisorId,
-      createdAtServerMs: _dualClock.serverSyncedMs,
+    await _walRepository.saveExceptionEvent(
+      unresolvedPaymentReview(
+        id: eventId,
+        leg: leg,
+        createdAtServerMs: _dualClock.serverSyncedMs,
+        supervisorId: elevation.supervisorId,
+      ),
     );
-    await _walRepository.saveExceptionEvent(exceptionEvent);
+    await _walRepository.updatePaymentLeg(
+      PaymentLegFsm.applyTransition(
+        leg: leg,
+        next: leg.fsmState == PaymentLegState.compensating
+            ? PaymentLegState.failed
+            : PaymentLegState.expired,
+        incomingSeq: leg.serverEventSeq + 1,
+        updatedAtServerMs: _dualClock.serverSyncedMs,
+      ),
+    );
     if (isClosed) {
       return;
     }

@@ -47,6 +47,8 @@ final class NoticeStringsId extends NoticeStrings {
     NoticeCode.splitPaymentFailed => 'Pembayaran ${notice.count} tidak berhasil.',
     NoticeCode.splitTotalMismatch =>
       'Jumlah pembayaran tidak sama dengan total order. Minta supervisor untuk cek.',
+    NoticeCode.paymentSaveFailed =>
+      'Order gagal disimpan, jadi pelanggan belum ditagih. Silakan coba lagi.',
     NoticeCode.splitSaveFailed =>
       'Pelanggan sudah membayar, tapi order belum tersimpan. '
           'Jangan tagih lagi. Coba simpan lagi.',

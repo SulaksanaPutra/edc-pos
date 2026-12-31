@@ -7,10 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/edc/hal_exceptions.dart';
 import 'package:pos/adapters/edc/remote_http_edc_adapter.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/order.dart';
+import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/edc_cancel_status.dart';
+import 'package:pos/features/payment_execution/application/saved_payment.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_bloc.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 import 'support/store_money_fixtures.dart';
 
@@ -29,13 +38,16 @@ final class _FakeEdc extends Fake implements EdcDriverPort {
   final StreamController<EdcFrame> frames = StreamController<EdcFrame>();
   int cancelCount = 0;
   bool failsToCancel = false;
+  int startCount = 0;
 
   void send(EdcTerminalPhase phase, {String? approvalCode}) =>
       frames.add(EdcFrame(phase: phase, sanitizedMessage: phase.name, approvalCode: approvalCode));
 
   @override
-  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) =>
-      frames.stream;
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) {
+    startCount++;
+    return frames.stream;
+  }
 
   @override
   Future<void> cancelActiveSale() async {
@@ -46,9 +58,71 @@ final class _FakeEdc extends Fake implements EdcDriverPort {
   }
 }
 
-EdcPaymentExecutionBloc _bloc(EdcDriverPort driver, {Duration? cancelTimeout}) =>
+final class _FakeWal extends Fake implements WalRepositoryPort {
+  final List<PaymentLeg> saved = <PaymentLeg>[];
+  final List<PaymentLeg> updated = <PaymentLeg>[];
+  bool failsToSave = false;
+  Completer<void>? saveGate;
+
+  @override
+  Future<void> commitOrderAndLegs({
+    required Order order,
+    required List<OrderLineItem> lineItems,
+    required List<PaymentLeg> legs,
+  }) async {
+    await saveGate?.future;
+    if (failsToSave) {
+      throw StateError('disk full');
+    }
+    saved.addAll(legs);
+  }
+
+  @override
+  Future<void> updatePaymentLeg(PaymentLeg leg) async => updated.add(leg);
+}
+
+Future<SavedPayment> _payment(String idempotencyKey) async => SavedPayment(
+  lineItems: const <OrderLineItem>[],
+  order: const Order(
+    id: 'ord-1',
+    receiptNumber: '#ord-1',
+    shiftId: 'shift-1',
+    operatorId: 'op-1',
+    subtotalMinor: Money(133200, idr),
+    discountMode: DiscountMode.none,
+    discountMinor: zeroIdr,
+    netTaxableMinor: Money(133200, idr),
+    tax: idrTax,
+    taxMinor: zeroIdr,
+    cashRoundingMinor: zeroIdr,
+    mdrMinor: zeroIdr,
+    totalMinor: Money(133200, idr),
+    refundableRemainingMinor: Money(133200, idr),
+    status: OrderStatus.locked,
+    version: 1,
+    createdAtServerMs: 1735000000000,
+    updatedAtServerMs: 1735000000000,
+  ),
+  leg: PaymentLeg(
+    id: 'leg-1',
+    orderId: 'ord-1',
+    legIndex: 1,
+    idempotencyKey: idempotencyKey,
+    tenderType: TenderType.edcCard,
+    amountMinor: const Money(133200, idr),
+    fsmState: PaymentLegState.inFlight,
+    fsmRank: PaymentLegState.inFlight.rank,
+    serverEventSeq: 0,
+    createdAtServerMs: 1735000000000,
+    updatedAtServerMs: 1735000000000,
+  ),
+);
+
+EdcPaymentExecutionBloc _bloc(EdcDriverPort driver, {Duration? cancelTimeout, _FakeWal? wal}) =>
     EdcPaymentExecutionBloc(
       edcDriver: driver,
+      walRepository: wal ?? _FakeWal(),
+      buildPayment: _payment,
       clock: _FixedClock(),
       amountMinor: const Money(133200, idr),
       cancelTimeout: cancelTimeout ?? const Duration(seconds: 5),
@@ -60,6 +134,7 @@ Future<EdcPaymentExecutionState> _until(EdcPaymentExecutionBloc bloc, EdcCancelS
 void main() {
   group('EdcPaymentExecutionBloc cancel', () {
     late _FakeEdc edc;
+    late _FakeWal wal;
     late EdcPaymentExecutionBloc bloc;
 
     Future<void> startWaiting() async {
@@ -71,7 +146,8 @@ void main() {
 
     setUp(() {
       edc = _FakeEdc();
-      bloc = _bloc(edc);
+      wal = _FakeWal();
+      bloc = _bloc(edc, wal: wal);
     });
 
     tearDown(() async => bloc.close());
@@ -87,6 +163,43 @@ void main() {
       await pumpEventQueue();
       expect(bloc.state.cancelStatus, EdcCancelStatus.cancelled);
       expect(bloc.state.isApproved, isFalse);
+      expect(wal.updated.single.fsmState, PaymentLegState.failed);
+    });
+
+    test('does not charge when the payment cannot be saved, and can try again', () async {
+      wal.failsToSave = true;
+      bloc.add(const EdcPaymentExecutionSaleStarted());
+      await pumpEventQueue();
+      expect(edc.startCount, 0);
+      expect(bloc.state.isSaveFailed, isTrue);
+
+      wal.failsToSave = false;
+      bloc.add(EdcPaymentExecutionSaleStarted(reuseIdempotencyKey: bloc.state.idempotencyKey));
+      await pumpEventQueue();
+      expect(edc.startCount, 1);
+      expect(bloc.state.isSaveFailed, isFalse);
+      expect(wal.saved, hasLength(1));
+    });
+
+    test('a retry after a decline keeps the same saved payment', () async {
+      await startWaiting();
+      edc.send(EdcTerminalPhase.declined);
+      await pumpEventQueue();
+      expect(wal.updated, isEmpty);
+      expect(wal.saved.single.idempotencyKey, bloc.state.idempotencyKey);
+      expect(bloc.state.savedPayment?.leg, wal.saved.single);
+    });
+
+    test('a payment left while it is being saved is never charged', () async {
+      wal.saveGate = Completer<void>();
+      bloc.add(const EdcPaymentExecutionSaleStarted());
+      await pumpEventQueue();
+      bloc.add(const EdcPaymentExecutionSaleCancelled());
+      await pumpEventQueue();
+      wal.saveGate!.complete();
+      await pumpEventQueue();
+      expect(edc.startCount, 0);
+      expect(wal.updated.single.fsmState, PaymentLegState.failed);
     });
 
     test('keeps an approval that arrives after the cancel', () async {
@@ -126,10 +239,11 @@ void main() {
 
     test('says so when the terminal never answers, and still accepts a late approval', () async {
       await bloc.close();
-      bloc = _bloc(edc, cancelTimeout: const Duration(milliseconds: 20));
+      bloc = _bloc(edc, wal: wal, cancelTimeout: const Duration(milliseconds: 20));
       await startWaiting();
       bloc.add(const EdcPaymentExecutionSaleCancelled());
       await _until(bloc, EdcCancelStatus.unconfirmed);
+      expect(wal.updated, isEmpty);
       edc.send(EdcTerminalPhase.approved);
       await pumpEventQueue();
       expect(bloc.state.cancelStatus, EdcCancelStatus.charged);

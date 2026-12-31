@@ -394,6 +394,9 @@ final class PaymentStringsEn extends PaymentStrings {
   String get retrySplit => 'Retry Split Payment';
 
   @override
+  String get paymentNotStarted => 'Payment Not Started';
+
+  @override
   String get orderNotSaved => 'Payment Received, Order Not Saved';
 
   @override

@@ -103,9 +103,8 @@ The gate can run automatically in two places:
 - **Rigid Coding Style (`verifications/checklists/coding-style.yaml`)**:
   `STY-01`, `STY-02`, `STY-03`, `STY-04`, `STY-05`, `STY-06`, `STY-07`, `STY-08`
 
-`DB-02` requires every card or gateway charge to be saved locally first.
-`_knownGaps` in its verifier lists the two flows that still charge first (single
-card and single QRIS/Virtual Account payment). Do not add to that list.
+`DB-02` requires every card or gateway charge to be saved locally first. It has
+no exceptions. Do not add any.
 
 `ARCH-08` fails when a verifier or a checklist trigger names a `lib/` path that
 does not exist. When you move a file, update the rules that name it.

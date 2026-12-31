@@ -40,17 +40,19 @@ final class SupervisorConsoleHistoryStatusSelected extends SupervisorConsoleEven
   List<Object?> get props => <Object?>[status];
 }
 
-final class SupervisorConsoleExceptionRefunded extends SupervisorConsoleEvent {
-  const SupervisorConsoleExceptionRefunded({
+final class SupervisorConsoleExceptionResolved extends SupervisorConsoleEvent {
+  const SupervisorConsoleExceptionResolved({
     required this.exceptionId,
     required this.supervisorId,
     required this.resolvedAtServerMs,
+    this.isRefunded = true,
   });
 
   final String exceptionId;
   final String supervisorId;
   final int resolvedAtServerMs;
+  final bool isRefunded;
 
   @override
-  List<Object?> get props => <Object?>[exceptionId, supervisorId, resolvedAtServerMs];
+  List<Object?> get props => <Object?>[exceptionId, supervisorId, resolvedAtServerMs, isRefunded];
 }

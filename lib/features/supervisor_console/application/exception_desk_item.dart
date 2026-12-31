@@ -11,6 +11,8 @@ final class ExceptionDeskItem {
     required this.targetOrderAlreadyPaid,
   });
 
+  static const String unresolvedPaymentType = 'unresolvedTimeout';
+
   final String exceptionId;
   final String exceptionType;
   final String orderId;
@@ -19,6 +21,8 @@ final class ExceptionDeskItem {
   final bool targetOrderAlreadyPaid;
 
   bool get isChargedAfterCancel => exceptionType == ExceptionType.chargedAfterCancel.name;
+
+  bool get isUnresolvedPayment => exceptionType == unresolvedPaymentType;
 
   String primaryActionLabel(SupervisorStrings strings) {
     if (exceptionType == 'lateQris') {

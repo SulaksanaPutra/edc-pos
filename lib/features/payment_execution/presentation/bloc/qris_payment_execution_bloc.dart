@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
+import 'package:pos/features/payment_execution/application/saved_payment.dart';
+import 'package:pos/features/payment_execution/application/unpaid_leg_tracker.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_state.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
 export 'package:pos/features/payment_execution/presentation/bloc/qris_payment_execution_event.dart';
@@ -20,8 +24,8 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
   QrisPaymentExecutionBloc({
     required PaymentGatewayPort paymentGateway,
     required DualClock clock,
-    required String orderId,
-    required String paymentLegId,
+    required WalRepositoryPort walRepository,
+    required SavedPaymentBuilder buildPayment,
     required TenderType tenderType,
     required Money amountMinor,
     Uuid? uuid,
@@ -31,14 +35,16 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
   }) : _paymentGateway = paymentGateway,
        _clock = clock,
        _amount = amountMinor,
-       _orderId = orderId,
-       _paymentLegId = paymentLegId,
+       _walRepository = walRepository,
+       _buildPayment = buildPayment,
+       _unpaidLeg = UnpaidLegTracker(walRepository: walRepository, clock: clock),
        _tenderType = tenderType,
        _uuid = uuid ?? const Uuid(),
        _pollInterval = pollInterval,
        _countdownInterval = countdownInterval,
        _enableAutoPoll = enableAutoPoll,
        super(QrisPaymentExecutionState(amountMinor: amountMinor.minor)) {
+    _unpaidLeg.onError = addError;
     on<QrisPaymentExecutionAuthorizationStarted>(_onAuthorizationStarted);
     on<QrisPaymentExecutionStatusCheckRequested>(_onStatusCheckRequested);
     on<QrisPaymentExecutionCountdownTicked>(_onCountdownTicked);
@@ -47,9 +53,10 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
   final PaymentGatewayPort _paymentGateway;
   final DualClock _clock;
   final Money _amount;
-  final String _orderId;
-  final String _paymentLegId;
+  final WalRepositoryPort _walRepository;
+  final SavedPaymentBuilder _buildPayment;
   final TenderType _tenderType;
+  final UnpaidLegTracker _unpaidLeg;
   final Uuid _uuid;
   final Duration _pollInterval;
   final Duration _countdownInterval;
@@ -59,6 +66,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
   Timer? _countdownTimer;
   int? _startedMonotonicMs;
   int? _lastManualPollMonotonicMs;
+  bool _isClosing = false;
 
   bool _canManualPollAt(int nowMs) => QrisExpiryGuard.canManualPoll(
     lastPollMonotonicMs: _lastManualPollMonotonicMs,
@@ -87,15 +95,41 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       ),
     );
 
+    final PaymentLeg leg;
+    try {
+      final payment = await _buildPayment(idempotencyKey);
+      leg = payment.leg;
+      await _walRepository.commitOrderAndLegs(
+        order: payment.order,
+        lineItems: payment.lineItems,
+        legs: <PaymentLeg>[leg],
+      );
+      _unpaidLeg.leg = leg;
+      if (!isClosed) emit(state.copyWith(savedPayment: payment));
+    } on Object catch (error, stackTrace) {
+      addError(error, stackTrace);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isAuthorizing: false,
+          errorMessage: const Notice(NoticeCode.paymentSaveFailed),
+        ),
+      );
+      return;
+    }
+    if (_isClosing || isClosed) return _unpaidLeg.closeIfUnpaid(PaymentLegState.failed);
+
     final result = await _paymentGateway.authorize(
       GatewayPaymentRequest(
-        orderId: _orderId,
-        paymentLegId: _paymentLegId,
+        orderId: leg.orderId,
+        paymentLegId: leg.id,
         idempotencyKey: idempotencyKey,
         tenderType: _tenderType,
         amountMinor: _amount,
       ),
     );
+    await _unpaidLeg.saveReference(result.gatewayIntentId);
+    await _unpaidLeg.closeIfUnpaid(result.state);
     if (isClosed) return;
 
     if (result.state == PaymentLegState.paid || result.state == PaymentLegState.settled) {
@@ -113,48 +147,17 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       return;
     }
 
-    if (_tenderType == TenderType.virtualAccount) {
-      final vaNumber = result.vaNumber?.trim();
-      if (vaNumber == null || vaNumber.isEmpty) {
-        emit(
-          state.copyWith(
-            isAuthorizing: false,
-            gatewayIntentId: result.gatewayIntentId,
-            clearVaNumber: true,
-            clearVaBank: true,
-            canCheckStatus: false,
-            errorMessage: const Notice(NoticeCode.vaUnavailable),
-          ),
-        );
-        return;
-      }
-
-      _startedMonotonicMs = _clock.monotonicMs;
-      _lastManualPollMonotonicMs = null;
+    final isVirtualAccount = _tenderType == TenderType.virtualAccount;
+    final paymentCode = (isVirtualAccount ? result.vaNumber : result.qrPayload)?.trim();
+    if (paymentCode == null || paymentCode.isEmpty) {
       emit(
         state.copyWith(
           isAuthorizing: false,
           gatewayIntentId: result.gatewayIntentId,
-          vaNumber: vaNumber,
-          vaBank: result.vaBank?.trim(),
-          remainingTtlMs: QrisExpiryGuard.qrTtlMs,
-          canCheckStatus: true,
-          clearErrorMessage: true,
-        ),
-      );
-      _startTimers();
-      return;
-    }
-
-    final qrPayload = result.qrPayload?.trim();
-    if (qrPayload == null || qrPayload.isEmpty) {
-      emit(
-        state.copyWith(
-          isAuthorizing: false,
-          gatewayIntentId: result.gatewayIntentId,
-          clearQrPayload: true,
           canCheckStatus: false,
-          errorMessage: const Notice(NoticeCode.qrUnavailable),
+          errorMessage: Notice(
+            isVirtualAccount ? NoticeCode.vaUnavailable : NoticeCode.qrUnavailable,
+          ),
         ),
       );
       return;
@@ -166,7 +169,9 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       state.copyWith(
         isAuthorizing: false,
         gatewayIntentId: result.gatewayIntentId,
-        qrPayload: qrPayload,
+        qrPayload: isVirtualAccount ? null : paymentCode,
+        vaNumber: isVirtualAccount ? paymentCode : null,
+        vaBank: isVirtualAccount ? result.vaBank?.trim() : null,
         remainingTtlMs: QrisExpiryGuard.qrTtlMs,
         canCheckStatus: true,
         clearErrorMessage: true,
@@ -201,17 +206,32 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       ),
     );
 
+    final checkedKey = state.idempotencyKey;
+    final checkedPayment = state.savedPayment;
     final result = await _paymentGateway.queryStatus(
-      idempotencyKey: state.idempotencyKey,
+      idempotencyKey: checkedKey,
       gatewayIntentId: intentId,
     );
+    final isCurrent = state.idempotencyKey == checkedKey;
+    if (isCurrent && result.serverEventSeq > 0) {
+      await _unpaidLeg.closeIfUnpaid(result.state);
+    }
     if (isClosed) return;
 
     if (result.state == PaymentLegState.paid || result.state == PaymentLegState.settled) {
       _stopTimers();
-      emit(state.copyWith(isPolling: false, settlementResult: result, clearErrorMessage: true));
+      emit(
+        state.copyWith(
+          isPolling: false,
+          idempotencyKey: checkedKey,
+          savedPayment: checkedPayment,
+          settlementResult: result,
+          clearErrorMessage: true,
+        ),
+      );
       return;
     }
+    if (!isCurrent) return;
 
     if (result.state == PaymentLegState.failed || result.state == PaymentLegState.expired) {
       _stopTimers();
@@ -248,8 +268,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
     Emitter<QrisPaymentExecutionState> emit,
   ) {
     if (isClosed || state.isSettled) {
-      _stopTimers();
-      return;
+      return _stopTimers();
     }
     final startedMs = _startedMonotonicMs;
     if (startedMs == null) return;
@@ -299,6 +318,7 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
 
   @override
   Future<void> close() {
+    _isClosing = true;
     _stopTimers();
     return super.close();
   }

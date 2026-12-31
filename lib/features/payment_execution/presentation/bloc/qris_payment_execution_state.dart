@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/qris_expiry_guard.dart';
+import 'package:pos/features/payment_execution/application/saved_payment.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 
 final class QrisPaymentExecutionState extends Equatable {
@@ -17,6 +18,7 @@ final class QrisPaymentExecutionState extends Equatable {
     this.canCheckStatus = true,
     this.errorMessage,
     this.settlementResult,
+    this.savedPayment,
   });
 
   final int amountMinor;
@@ -31,6 +33,7 @@ final class QrisPaymentExecutionState extends Equatable {
   final bool canCheckStatus;
   final Notice? errorMessage;
   final GatewayPaymentResult? settlementResult;
+  final SavedPayment? savedPayment;
 
   bool get isSettled => settlementResult != null;
   bool get isExpired => remainingTtlMs <= 0;
@@ -53,6 +56,7 @@ final class QrisPaymentExecutionState extends Equatable {
     Notice? errorMessage,
     bool clearErrorMessage = false,
     GatewayPaymentResult? settlementResult,
+    SavedPayment? savedPayment,
   }) {
     return QrisPaymentExecutionState(
       amountMinor: amountMinor ?? this.amountMinor,
@@ -67,6 +71,7 @@ final class QrisPaymentExecutionState extends Equatable {
       canCheckStatus: canCheckStatus ?? this.canCheckStatus,
       errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
       settlementResult: settlementResult ?? this.settlementResult,
+      savedPayment: savedPayment ?? this.savedPayment,
     );
   }
 
@@ -84,5 +89,6 @@ final class QrisPaymentExecutionState extends Equatable {
     canCheckStatus,
     errorMessage,
     settlementResult,
+    savedPayment,
   ];
 }

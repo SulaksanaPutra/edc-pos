@@ -122,12 +122,13 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
             SupervisorTab.exceptions => OperationalExceptionDesk(
               items: state.exceptions,
               onRequestSupervisorAction: (item) {
-                if (item.isChargedAfterCancel) {
+                if (item.isChargedAfterCancel || item.isUnresolvedPayment) {
                   _supervisorBloc.add(
-                    SupervisorConsoleExceptionRefunded(
+                    SupervisorConsoleExceptionResolved(
                       exceptionId: item.exceptionId,
                       supervisorId: widget.coordinator.operatorId,
                       resolvedAtServerMs: widget.locator<DualClock>().serverSyncedMs,
+                      isRefunded: item.isChargedAfterCancel,
                     ),
                   );
                 }

@@ -7,7 +7,6 @@ import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/exception_event.dart';
-import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
@@ -17,23 +16,25 @@ import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/access_mode.dart';
-import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/exception_type.dart';
-import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/payment_execution/application/saved_payment.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+import 'package:uuid/uuid.dart';
 
 class AppRouteCoordinator extends ChangeNotifier {
   AppRouteCoordinator({
@@ -46,6 +47,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     this.sessionContext.addListener(notifyListeners);
   }
 
+  static const Uuid _uuid = Uuid();
   final SessionContext sessionContext;
   final LanguageSession _languageSession;
   AccessMode _accessMode;
@@ -179,36 +181,29 @@ class AppRouteCoordinator extends ChangeNotifier {
     return CartOrderBuilder.formatHeldOrderId(epochMs: epochMs, sequence: orderCounter);
   }
 
-  Future<void> recordAndPersistPayment({
+  Future<String> _claimOrderId(WalRepositoryPort walRepository, int epochMs) async {
+    while (true) {
+      final orderId = CartOrderBuilder.formatHeldOrderId(epochMs: epochMs, sequence: orderCounter);
+      orderCounter += 1;
+      if (await walRepository.getOrderById(orderId) == null) {
+        return orderId;
+      }
+    }
+  }
+
+  Future<SavedPayment> buildPendingPayment({
     required WalRepositoryPort walRepository,
     required DualClock clock,
     required int amountMinor,
     required TenderType tenderType,
-    String? idempotencyKey,
-    String? gatewayIntentId,
-    String? approvalCode,
-    String? rrn,
-    String? maskedPan,
-    String? cardTokenHash,
-    bool isChargedAfterCancel = false,
-    int? cashTenderedMinor,
+    required String idempotencyKey,
     int cashRoundingMinor = 0,
   }) async {
     final wallMs = clock.serverSyncedMs;
-    final orderId = CartOrderBuilder.formatHeldOrderId(epochMs: wallMs, sequence: orderCounter);
-    orderCounter += 1;
-    lastOrderId = orderId;
-    lastPaidAmountMinor = amountMinor;
-    lastCashTenderedMinor = cashTenderedMinor;
-    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
-    lastBooking = pendingCartState?.activeBooking;
-    lastPaymentMethod = PaymentMethodKind.fromTender(tenderType);
-    lastSplitLegs = const <PaymentLeg>[];
-    totalSalesMinor += amountMinor;
-
-    final nowMs = clock.monotonicMs;
-    final pricing = pendingCartState?.pricing;
+    final cart = pendingCartState;
+    final pricing = cart?.pricing;
     final currency = moneySettings.currency;
+    final orderId = await _claimOrderId(walRepository, wallMs);
 
     final order = Order(
       id: orderId,
@@ -225,47 +220,106 @@ class AppRouteCoordinator extends ChangeNotifier {
       mdrMinor: pricing?.mdrMinor ?? Money.zero(currency),
       totalMinor: Money(amountMinor, currency),
       refundableRemainingMinor: Money(amountMinor, currency),
-      status: OrderStatus.paid,
+      status: OrderStatus.locked,
       version: 1,
       createdAtServerMs: wallMs,
       updatedAtServerMs: wallMs,
     );
-
     final leg = PaymentLeg(
       id: 'leg-$orderId-1',
       orderId: orderId,
       legIndex: 1,
-      idempotencyKey: idempotencyKey ?? 'idem-$orderId-$nowMs',
+      idempotencyKey: idempotencyKey,
       tenderType: tenderType,
       amountMinor: Money(amountMinor, currency),
-      fsmState: PaymentLegState.paid,
-      fsmRank: PaymentLegState.paid.rank,
-      serverEventSeq: 1,
-      gatewayIntentId: gatewayIntentId,
-      approvalCode: approvalCode,
-      maskedPan: maskedPan,
-      cardTokenHash: cardTokenHash,
+      fsmState: PaymentLegState.inFlight,
+      fsmRank: PaymentLegState.inFlight.rank,
+      serverEventSeq: 0,
       createdAtServerMs: wallMs,
       updatedAtServerMs: wallMs,
     );
+    final cartItems = cart?.items ?? const <CartLineItem>[];
+    return SavedPayment(
+      order: order,
+      leg: leg,
+      lineItems: List<OrderLineItem>.unmodifiable(<OrderLineItem>[
+        for (var index = 0; index < cartItems.length; index++)
+          OrderLineItem(
+            id: '$orderId-line-${index + 1}',
+            orderId: orderId,
+            catalogItemId: cartItems[index].catalogItemId,
+            sku: cartItems[index].sku,
+            name: cartItems[index].name,
+            unitPriceMinor: Money(cartItems[index].unitPriceMinor, currency),
+            quantity: cartItems[index].quantity,
+            lineTotalMinor: Money(cartItems[index].lineTotalMinor, currency),
+            customNote: cartItems[index].customNote,
+          ),
+      ]),
+    );
+  }
 
-    final cartItems = pendingCartState?.items ?? const <CartLineItem>[];
-    final items = <OrderLineItem>[
-      for (var index = 0; index < cartItems.length; index++)
-        OrderLineItem(
-          id: '$orderId-line-${index + 1}',
-          orderId: orderId,
-          catalogItemId: cartItems[index].catalogItemId,
-          sku: cartItems[index].sku,
-          name: cartItems[index].name,
-          unitPriceMinor: Money(cartItems[index].unitPriceMinor, currency),
-          quantity: cartItems[index].quantity,
-          lineTotalMinor: Money(cartItems[index].lineTotalMinor, currency),
-          customNote: cartItems[index].customNote,
-        ),
-    ];
+  Future<void> recordAndPersistPayment({
+    required WalRepositoryPort walRepository,
+    required DualClock clock,
+    required int amountMinor,
+    required TenderType tenderType,
+    SavedPayment? savedPayment,
+    String? gatewayIntentId,
+    String? approvalCode,
+    String? rrn,
+    String? maskedPan,
+    String? cardTokenHash,
+    bool isChargedAfterCancel = false,
+    int? cashTenderedMinor,
+    int cashRoundingMinor = 0,
+  }) async {
+    final wallMs = clock.serverSyncedMs;
+    final payment =
+        savedPayment ??
+        await buildPendingPayment(
+          walRepository: walRepository,
+          clock: clock,
+          amountMinor: amountMinor,
+          tenderType: tenderType,
+          idempotencyKey: 'idem-${_uuid.v7()}',
+          cashRoundingMinor: cashRoundingMinor,
+        );
+    final orderId = payment.order.id;
+    lastOrderId = orderId;
+    lastPaidAmountMinor = amountMinor;
+    lastCashTenderedMinor = cashTenderedMinor;
+    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
+    lastBooking = pendingCartState?.activeBooking;
+    lastPaymentMethod = PaymentMethodKind.fromTender(tenderType);
+    lastSplitLegs = const <PaymentLeg>[];
+    totalSalesMinor += amountMinor;
 
-    await walRepository.commitOrderAndLegs(order: order, lineItems: items, legs: <PaymentLeg>[leg]);
+    final leg =
+        PaymentLegFsm.applyTransition(
+          leg: payment.leg,
+          next: PaymentLegState.paid,
+          incomingSeq: payment.leg.serverEventSeq + 1,
+          updatedAtServerMs: wallMs,
+        ).copyWith(
+          gatewayIntentId: gatewayIntentId,
+          approvalCode: approvalCode,
+          maskedPan: maskedPan,
+          cardTokenHash: cardTokenHash,
+        );
+    final order = payment.order.copyWith(
+      status: OrderStatus.paid,
+      version: savedPayment == null ? payment.order.version : payment.order.version + 1,
+      updatedAtServerMs: wallMs,
+    );
+
+    if (savedPayment == null) {
+      await walRepository.commitOrderAndLegs(
+        order: order,
+        lineItems: payment.lineItems,
+        legs: <PaymentLeg>[leg],
+      );
+    }
     if (isChargedAfterCancel) {
       await walRepository.saveExceptionEvent(
         ExceptionEvent(
@@ -281,37 +335,10 @@ class AppRouteCoordinator extends ChangeNotifier {
       );
     }
     lastOrder = order;
-    lastOrderItems = List<OrderLineItem>.unmodifiable(items);
+    lastOrderItems = payment.lineItems;
     lastApprovalCode = approvalCode;
     lastMaskedPan = maskedPan;
-    await walRepository.appendLedgerBatch(<LedgerEntry>[
-      LedgerEntry(
-        id: 'led-$orderId-1',
-        journalBatchId: 'batch-$orderId',
-        orderId: orderId,
-        paymentLegId: leg.id,
-        accountCode: tenderType == TenderType.cash
-            ? AccountCode.cash
-            : AccountCode.merchantClearing,
-        debitMinor: Money(amountMinor, currency),
-        creditMinor: Money.zero(currency),
-        entryType: LedgerEntryType.capture,
-        entryHash: 'hash-$orderId-1',
-        createdAtServerMs: wallMs,
-      ),
-      LedgerEntry(
-        id: 'led-$orderId-2',
-        journalBatchId: 'batch-$orderId',
-        orderId: orderId,
-        paymentLegId: leg.id,
-        accountCode: AccountCode.grossSales,
-        debitMinor: Money.zero(currency),
-        creditMinor: Money(amountMinor, currency),
-        entryType: LedgerEntryType.capture,
-        entryHash: 'hash-$orderId-2',
-        createdAtServerMs: wallMs,
-      ),
-    ]);
+    await SinglePaymentCompleter(walRepository).completePaidLeg(leg);
 
     recordedHistory.insert(
       0,

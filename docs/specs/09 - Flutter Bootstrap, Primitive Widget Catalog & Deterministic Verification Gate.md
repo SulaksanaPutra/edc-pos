@@ -536,7 +536,7 @@ fvm dart run verifications/tier2/verify_prod_chaos_stripped.dart
 | Rule ID | Tier | Verifier | Deterministic Enforcement Rule & Anti-Gaming Note |
 |----|----|----|----|
 | DB-01 | 1 | test/unit/sqlcipher_pragma_test.dart | Database open hook injects PRAGMA journal_mode = WAL, PRAGMA synchronous = FULL, PRAGMA foreign_keys = ON, PRAGMA busy_timeout = 5000, and Keystore-derived SQLCipher key before migrations. |
-| DB-02 | 1 | verify_wal_before_io.dart | Static verification that every charge through EdcDriverPort or PaymentGatewayPort is saved to SQLite WAL first, in the same function or in every caller. `_knownGaps` lists the flows still to fix. |
+| DB-02 | 1 | verify_wal_before_io.dart | Static verification that every charge through EdcDriverPort or PaymentGatewayPort is saved to SQLite WAL first, in the same function or in every caller. |
 | DB-03 | 1 | test/unit/drift_migration_test.dart | Drift schema migration test validates schemaVersion upgrades cleanly with zero data loss and enforces UNIQUE(idempotency_key) constraint. |
 | DB-04 | 1 | verify_no_raw_sql_outside_dao.dart | Zero customSelect / customStatement calls outside lib/adapters/database/daos/\*\*. |
 | DB-05 | 1 | test/unit/offline_cap_test.dart | Store-and-forward offline queue hard-blocks new offline authorizations when queuedCount \>= 10 OR exposureMinor \> the store's offline cap OR item TTL exceeds 4 hours. |

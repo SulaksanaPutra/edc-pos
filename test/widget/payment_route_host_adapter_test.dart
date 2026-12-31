@@ -25,12 +25,14 @@ import 'package:pos/core/utils/fault_injection_registry.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
+import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
@@ -51,6 +53,7 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
   _StatefulMockoonHttpAdapter({this.disconnected = false});
 
   bool disconnected;
+  void Function()? onCharge;
   final Map<String, String> intentStates = <String, String>{};
   int authorizeCalls = 0;
   int statusCalls = 0;
@@ -70,6 +73,7 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
     }
 
     if (options.method == 'POST' && options.path == '/v1/payments/authorize') {
+      onCharge?.call();
       authorizeCalls += 1;
       final body = options.data as Map<String, Object?>;
       final intentId = 'qris-mock-$authorizeCalls';
@@ -81,6 +85,8 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
         'state': 'PENDING',
         'serverEventSeq': 1,
         'qrPayload': '00020101021226610014ID.CO.QRIS.WWW54${amount}62180114${orderId}6304ABCD',
+        'vaNumber': '88010001',
+        'vaBank': 'BCA',
       });
     }
 
@@ -115,6 +121,12 @@ final class _StatefulMockoonHttpAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+CloudBffGatewayAdapter _mockGateway(_StatefulMockoonHttpAdapter mockoon) => CloudBffGatewayAdapter(
+  storeSettings: const FixedStoreSettings(),
+  dio: Dio(BaseOptions(baseUrl: 'http://mockoon.local'))..httpClientAdapter = mockoon,
+  clock: FakeDualClock(),
+);
+
 CartState _cartWithTotal(int totalMinor, {Booking? activeBooking}) {
   return CartState(
     activeBooking: activeBooking,
@@ -140,10 +152,13 @@ final class _UnusedGateway extends Fake implements PaymentGatewayPort {}
 final class _ManualEdc extends Fake implements EdcDriverPort {
   final StreamController<EdcFrame> frames = StreamController<EdcFrame>();
   int cancelCount = 0;
+  void Function()? onCharge;
 
   @override
-  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) =>
-      frames.stream;
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) {
+    onCharge?.call();
+    return frames.stream;
+  }
 
   @override
   Future<void> cancelActiveSale() async => cancelCount++;
@@ -292,6 +307,15 @@ void main() {
       expect(h.coordinator.recordedHistory, hasLength(1));
       expect(h.coordinator.recordedHistory.first.authCode, 'APPR-MOCK-77');
       expect(h.coordinator.recordedHistory.first.rrn, 'RRN-MOCK-8899');
+      final order = await h.db.select(h.db.orders).getSingle();
+      expect(order.id, h.coordinator.lastOrderId);
+      expect(order.status, OrderStatus.paid);
+      expect(order.version, h.coordinator.lastOrder?.version);
+      final leg = await h.db.select(h.db.paymentLegs).getSingle();
+      expect(leg.fsmState, PaymentLegState.paid);
+      expect(leg.gatewayIntentId, 'qris-mock-1');
+      expect(leg.approvalCode, 'APPR-MOCK-77');
+      expect(await h.db.select(h.db.ledgerEntries).get(), hasLength(2));
     },
   );
 
@@ -434,6 +458,78 @@ void main() {
     },
   );
 
+  for (final tender in <TenderType>[
+    TenderType.edcCard,
+    TenderType.qris,
+    TenderType.virtualAccount,
+  ]) {
+    testWidgets('a ${tender.name} payment is in the database before the charge starts', (
+      tester,
+    ) async {
+      final edc = _ManualEdc();
+      final mockoon = _StatefulMockoonHttpAdapter();
+      final h = await buildHarness(gateway: _mockGateway(mockoon), edcDriver: edc, tender: tender);
+      addTearDown(() async {
+        h.router.dispose();
+        await h.db.close();
+      });
+      Future<List<PaymentLeg>>? legsAtCharge;
+      void probe() => legsAtCharge ??= h.sl<WalRepositoryPort>().getUnresolvedLegs();
+      edc.onCharge = probe;
+      mockoon.onCharge = probe;
+
+      await tester.pumpWidget(
+        MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final leg = (await legsAtCharge!).single;
+      expect(leg.tenderType, tender);
+      expect(leg.amountMinor, const Money(48000, idr));
+      expect(leg.fsmState, PaymentLegState.inFlight);
+      final order = await h.sl<WalRepositoryPort>().getOrderById(leg.orderId);
+      expect(order?.status, OrderStatus.locked);
+    });
+  }
+
+  testWidgets('an unpaid QR stays saved after leaving, and the next order gets a new number', (
+    tester,
+  ) async {
+    final mockoon = _StatefulMockoonHttpAdapter();
+    final h = await buildHarness(
+      gateway: _mockGateway(mockoon),
+      edcDriver: _ManualEdc(),
+      tender: TenderType.qris,
+    );
+    addTearDown(() async {
+      h.router.dispose();
+      await h.db.close();
+    });
+    await tester.pumpWidget(
+      MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    h.router.go(Routes.register);
+    await tester.pumpAndSettle();
+
+    final wal = h.sl<WalRepositoryPort>();
+    final unpaid = (await wal.getUnresolvedLegs()).single;
+    expect(unpaid.gatewayIntentId, 'qris-mock-1');
+
+    h.coordinator.orderCounter = 1;
+    await h.coordinator.recordAndPersistPayment(
+      walRepository: wal,
+      clock: h.sl<DualClock>(),
+      amountMinor: 48000,
+      tenderType: TenderType.cash,
+      cashTenderedMinor: 50000,
+    );
+    expect(h.coordinator.lastOrderId, isNot(unpaid.orderId));
+    expect((await wal.getOrderById(h.coordinator.lastOrderId!))?.status, OrderStatus.paid);
+  });
+
   testWidgets('a cancelled card payment returns to the register only once confirmed', (
     tester,
   ) async {
@@ -463,7 +559,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('REGISTER'), findsOneWidget);
-    expect(await h.db.select(h.db.orders).get(), isEmpty);
+    expect((await h.db.select(h.db.orders).getSingle()).status, OrderStatus.locked);
+    final leg = await h.db.select(h.db.paymentLegs).getSingle();
+    expect(leg.fsmState, PaymentLegState.failed);
+    expect(await h.db.select(h.db.ledgerEntries).get(), isEmpty);
   });
 
   testWidgets('a card approved after the cancel is saved and sent to the supervisor', (
@@ -509,7 +608,7 @@ void main() {
     final console = SupervisorConsoleBloc(walRepository: wal);
     addTearDown(console.close);
     console.add(
-      SupervisorConsoleExceptionRefunded(
+      SupervisorConsoleExceptionResolved(
         exceptionId: review.id,
         supervisorId: 'op-test-01',
         resolvedAtServerMs: 1735000000000,

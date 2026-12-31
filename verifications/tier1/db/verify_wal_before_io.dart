@@ -2,11 +2,6 @@ import 'dart:io';
 
 import '../lib/gate_utils.dart';
 
-const Map<String, int> _knownGaps = <String, int>{
-  'lib/features/payment_execution/presentation/bloc/edc_payment_execution_bloc.dart': 1,
-  'lib/features/payment_execution/presentation/bloc/qris_payment_execution_bloc.dart': 1,
-};
-
 final RegExp _walWriteRx = RegExp(
   r'\b_?(?:\w+\.)?\w*[wW]alRepository(?:Port>\(\))?\s*\.\s*'
   r'(?:insert|persist|record|write|save|update|commit|append|enqueue|mark)'
@@ -112,26 +107,6 @@ void main(List<String> args) {
       final function = enclosing.first;
       if (!_isSavedBefore(function.body, io.start - function.bodyOffset)) {
         checkCallers(unit, function, io.start);
-      }
-    }
-  }
-
-  for (final MapEntry(key: file, value: allowed) in _knownGaps.entries) {
-    if (!File('$root/$file').existsSync()) continue;
-    final found = violations.where((v) => v.file == file).toList();
-    if (found.length < allowed) {
-      violations.add(
-        GateViolation(
-          ruleId: 'DB-02',
-          file: file,
-          line: 1,
-          message: 'This file now saves first. Remove it from _knownGaps in the DB-02 verifier.',
-        ),
-      );
-    } else if (found.length == allowed) {
-      violations.removeWhere(found.contains);
-      for (final gap in found) {
-        stdout.writeln('KNOWN GAP $gap');
       }
     }
   }

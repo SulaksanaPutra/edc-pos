@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/copy/strings/notice_strings.dart';
 import 'package:pos/core/copy/strings/payment_strings.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
@@ -9,6 +10,8 @@ import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/edc_cancel_status.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/presentation/widgets/edc_payment_actions.dart';
@@ -20,6 +23,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
     required this.idempotencyKey,
     this.isVelocityLocked = false,
     this.terminalErrorMessage,
+    this.isSaveFailed = false,
     this.onRetryWithIdempotencyKey,
     this.onCancel,
     this.cancelStatus = EdcCancelStatus.none,
@@ -32,6 +36,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
   final String idempotencyKey;
   final bool isVelocityLocked;
   final String? terminalErrorMessage;
+  final bool isSaveFailed;
   final ValueChanged<String>? onRetryWithIdempotencyKey;
   final VoidCallback? onCancel;
   final EdcCancelStatus cancelStatus;
@@ -67,7 +72,8 @@ class EdcCardExecutionScreen extends StatelessWidget {
       !_isCancelling &&
           (phase == EdcCardPhase.cardRemovedEarly ||
               phase == EdcCardPhase.multiCardCollision ||
-              _hasTerminalError);
+              _hasTerminalError ||
+              isSaveFailed);
 
   bool get _showTerminalErrorInMainCard =>
       _hasTerminalError &&
@@ -128,8 +134,9 @@ class EdcCardExecutionScreen extends StatelessWidget {
 
   String _headline(PaymentStrings strings) {
     final cancelHeadline = _cancelHeadline(strings);
-    if (cancelHeadline != null) {
-      return cancelHeadline;
+    if (cancelHeadline != null) return cancelHeadline;
+    if (isSaveFailed) {
+      return strings.paymentNotStarted;
     }
     if (_showTerminalErrorInMainCard) {
       return _isDeclinedError ? strings.cardDeclined : strings.edcAttention;
@@ -144,10 +151,11 @@ class EdcCardExecutionScreen extends StatelessWidget {
     };
   }
 
-  String _subtitle(PaymentStrings strings) {
+  String _subtitle(PaymentStrings strings, NoticeStrings notices) {
     final cancelSubtitle = _cancelSubtitle(strings);
-    if (cancelSubtitle != null) {
-      return cancelSubtitle;
+    if (cancelSubtitle != null) return cancelSubtitle;
+    if (isSaveFailed) {
+      return notices.text(const Notice(NoticeCode.paymentSaveFailed));
     }
     if (_showTerminalErrorInMainCard) {
       return _terminalErrorSubtitle(strings);
@@ -169,7 +177,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
     if (_isCancelling) {
       return LucideIcons.clock;
     }
-    if (_showTerminalErrorInMainCard) {
+    if (_showTerminalErrorInMainCard || isSaveFailed) {
       return LucideIcons.triangleAlert;
     }
     return switch (phase) {
@@ -185,6 +193,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings.payment;
+    final subtitle = _subtitle(strings, context.strings.notices);
     return PopScope(
       canPop: !_isHardLocked,
       child: Center(
@@ -246,7 +255,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                           switchInCurve: Motion.surfaceEnterCurve,
                           switchOutCurve: Motion.surfaceExitCurve,
                           child: Column(
-                            key: ValueKey<String>('${_headline(strings)}|${_subtitle(strings)}'),
+                            key: ValueKey<String>('${_headline(strings)}|$subtitle'),
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
                               Text(
@@ -261,7 +270,7 @@ class EdcCardExecutionScreen extends StatelessWidget {
                               ),
                               SizedBox(height: Spacing.xs),
                               Text(
-                                _subtitle(strings),
+                                subtitle,
                                 style: PosTypography.bodyMd.copyWith(
                                   color: _isFaultState
                                       ? PosColors.onWarningContainer

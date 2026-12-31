@@ -391,6 +391,9 @@ final class PaymentStringsId extends PaymentStrings {
   String get retrySplit => 'Coba Lagi Split Payment';
 
   @override
+  String get paymentNotStarted => 'Pembayaran Belum Dimulai';
+
+  @override
   String get orderNotSaved => 'Sudah Dibayar, Order Belum Tersimpan';
 
   @override

@@ -32,6 +32,7 @@ enum NoticeCode {
   splitNotReady('SPLIT_NOT_READY'),
   splitPaymentFailed('SPLIT_PAYMENT_FAILED'),
   splitTotalMismatch('SPLIT_TOTAL_MISMATCH'),
+  paymentSaveFailed('PAYMENT_SAVE_FAILED'),
   splitSaveFailed('SPLIT_SAVE_FAILED'),
   splitPaymentUnconfirmed('SPLIT_PAYMENT_UNCONFIRMED'),
   shiftAlreadyOpen('SHIFT_ALREADY_OPEN'),

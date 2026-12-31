@@ -126,6 +126,7 @@ abstract class PaymentStrings {
   String get executingSplit;
   String get splitNotCompleted;
   String get retrySplit;
+  String get paymentNotStarted;
   String get orderNotSaved;
   String get saveOrderAgain;
 }

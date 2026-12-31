@@ -47,6 +47,8 @@ final class NoticeStringsEn extends NoticeStrings {
     NoticeCode.splitPaymentFailed => 'Payment ${notice.count} did not go through.',
     NoticeCode.splitTotalMismatch =>
       'The payments do not match the order total. Ask a supervisor to review.',
+    NoticeCode.paymentSaveFailed =>
+      'The order could not be saved, so the customer was not charged. Please try again.',
     NoticeCode.splitSaveFailed =>
       'The customer has already been charged, but the order is not saved yet. '
           'Do not charge them again. Try saving again.',
