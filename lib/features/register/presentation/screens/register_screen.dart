@@ -140,8 +140,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
     await PosModalSheet.show<void>(
       context: context,
       padding: EdgeInsets.zero,
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.78,
+      child: _MobileCartSheet(
         child: BlocProvider<CartBloc>.value(
           value: cartBloc,
           child: CartPanel(
@@ -246,4 +245,42 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
       ),
     );
   }
+}
+
+class _MobileCartSheet extends StatefulWidget {
+  const _MobileCartSheet({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_MobileCartSheet> createState() => _MobileCartSheetState();
+}
+
+class _MobileCartSheetState extends State<_MobileCartSheet> {
+  static const double _heightFactor = 0.78;
+
+  bool _isClosing = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isClosing || !PosResponsiveScaffold.isTabletWidth(MediaQuery.sizeOf(context).width)) {
+      return;
+    }
+    final route = ModalRoute.of(context);
+    if (route == null) {
+      return;
+    }
+    _isClosing = true;
+    final navigator = Navigator.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) {
+        navigator.removeRoute(route);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(height: MediaQuery.sizeOf(context).height * _heightFactor, child: widget.child);
 }
