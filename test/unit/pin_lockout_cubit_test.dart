@@ -172,6 +172,27 @@ void main() {
       },
     );
 
+    test('refuses every override QR when no signing secret is provisioned', () async {
+      final unprovisioned = PinLockoutBloc(
+        dualClock: clock,
+        walRepository: wal,
+        terminalId: terminalId,
+        autoStartTicker: false,
+      );
+      addTearDown(unprovisioned.close);
+      for (var i = 0; i < 4; i++) {
+        unprovisioned.add(const PinLockoutFailedAttemptRecorded());
+      }
+      unprovisioned.add(const PinLockoutSupervisorOverrideQrSubmitted('any-code'));
+      await pumpEventQueue();
+
+      expect(unprovisioned.state.isKeypadLocked, isTrue);
+      expect(
+        unprovisioned.state.overrideError,
+        'Supervisor QR unlock is not set up on this terminal.',
+      );
+    });
+
     test('failure 4 enforces 30s monotonic cooldown immune to OS wall-clock jumps', () async {
       for (var i = 0; i < 4; i++) {
         bloc.add(const PinLockoutFailedAttemptRecorded());

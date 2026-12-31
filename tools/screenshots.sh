@@ -4,6 +4,7 @@ set -euo pipefail
 # Captures POS UI screenshots across all routes, tabs, modals,
 # drawers, empty/error states, and simulated soft-keyboard-open states
 # for both landscape tablet (1180x820) and portrait Smart EDC (390x844).
+# Saved as tools/screenshots/<orientation>/<tenant>/<area>/<screen>/<name>.png
 #
 # Usage:
 #   ./tools/screenshots.sh [--clean] [--filter <pattern>] [--orientation <both|landscape|portrait>] [--help]
@@ -47,7 +48,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      sed -n '3,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '3,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -127,12 +128,13 @@ print_inventory() {
   echo "=== Screenshot Inventory: $label ($base_dir/) ==="
   if [[ -d "$base_dir" ]]; then
     local total=0
-    for dir in "$base_dir"/*/; do
+    for dir in "$base_dir"/*/*/; do
       [[ -d "$dir" ]] || continue
       local dir_name
-      dir_name="$(basename "$dir")"
+      dir_name="${dir#"$base_dir"/}"
+      dir_name="${dir_name%/}"
       local count
-      count=$(find "$dir" -maxdepth 1 -type f -name '*.png' | wc -l | tr -d ' ')
+      count=$(find "$dir" -type f -name '*.png' | wc -l | tr -d ' ')
       total=$((total + count))
       printf "  %-28s %3d PNGs\n" "${dir_name}/" "$count"
     done

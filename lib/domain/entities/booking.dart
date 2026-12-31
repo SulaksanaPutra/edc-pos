@@ -28,32 +28,27 @@ final class Booking extends Equatable {
       throw const FormatException('Missing or invalid guestName');
     }
     final totalAmountMinor = _req<int>(json, 'totalAmountMinor');
-    final paidAmountMinor = json['paidAmountMinor'] as int? ?? 0;
-    final remainingRaw = json['remainingBalanceMinor'] as int?;
+    final paidAmountMinor = _opt<int>(json, 'paidAmountMinor') ?? 0;
+    final remainingRaw = _opt<int>(json, 'remainingBalanceMinor');
     final computedRemaining = totalAmountMinor - paidAmountMinor;
     final remainingBalanceMinor = remainingRaw ?? (computedRemaining > 0 ? computedRemaining : 0);
+    if (totalAmountMinor < 0 || paidAmountMinor < 0 || remainingBalanceMinor < 0) {
+      throw const FormatException('Booking amounts must not be negative');
+    }
     final statusRaw = _req<String>(json, 'status').trim();
     if (statusRaw.isEmpty) {
       throw const FormatException('Missing or invalid status');
     }
-    final rawItems = json['items'];
-    final items = rawItems is List<Object?>
-        ? rawItems
-              .whereType<Map<Object?, Object?>>()
-              .map(
-                (entry) => BookingLineItem.fromJson(
-                  entry.map((key, value) => MapEntry<String, Object?>(key.toString(), value)),
-                ),
-              )
-              .toList(growable: false)
-        : const <BookingLineItem>[];
+    final items = (_opt<List<Object?>>(json, 'items') ?? const <Object?>[])
+        .map(_parseItem)
+        .toList(growable: false);
 
     return Booking(
       bookingCode: bookingCode,
       guestName: guestName,
-      totalAmountMinor: Money(totalAmountMinor >= 0 ? totalAmountMinor : 0),
-      paidAmountMinor: Money(paidAmountMinor >= 0 ? paidAmountMinor : 0),
-      remainingBalanceMinor: Money(remainingBalanceMinor >= 0 ? remainingBalanceMinor : 0),
+      totalAmountMinor: Money(totalAmountMinor),
+      paidAmountMinor: Money(paidAmountMinor),
+      remainingBalanceMinor: Money(remainingBalanceMinor),
       status: BookingStatus.fromWireValue(statusRaw),
       items: items,
       scheduledTimeLabel: _optNonEmptyString(json, 'scheduledTimeLabel'),
@@ -126,6 +121,17 @@ T _req<T>(Map<String, Object?> json, String key) {
   }
   throw FormatException('Missing or invalid $key (expected $T)');
 }
+
+BookingLineItem _parseItem(Object? entry) {
+  if (entry is Map<Object?, Object?>) {
+    return BookingLineItem.fromJson(
+      entry.map((key, value) => MapEntry<String, Object?>(key.toString(), value)),
+    );
+  }
+  throw const FormatException('Invalid booking item');
+}
+
+T? _opt<T>(Map<String, Object?> json, String key) => json[key] == null ? null : _req<T>(json, key);
 
 String? _optNonEmptyString(Map<String, Object?> json, String key) {
   final value = json[key];

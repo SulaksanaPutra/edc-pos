@@ -13,6 +13,7 @@ import 'package:pos/core/ui/primitives/pos_empty_state.dart';
 import 'package:pos/core/ui/primitives/pos_filter_chip.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 import 'package:pos/tenants/lumina/features/register/presentation/bloc/lumina_booking_lookup_bloc.dart';
@@ -88,120 +89,140 @@ class LuminaBookingLookupModal extends StatelessWidget {
                 ),
                 const SizedBox(height: Spacing.md),
               ],
-              if (state.phase == LuminaBookingLookupPhase.loading && bookings.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: Spacing.xl),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (bookings.isEmpty) ...<Widget>[
-                PosEmptyState(
-                  icon: LucideIcons.calendarHeart,
-                  title: 'No ${copy.bookingNoun}s Scheduled',
-                  message: 'Today’s ${copy.bookingNoun.toLowerCase()} list is empty.',
-                ),
-                const SizedBox(height: Spacing.md),
-                PosSecondaryButton(
-                  key: const ValueKey<String>('lumina-booking-retry-btn'),
-                  label: 'Refresh',
-                  leadingIcon: LucideIcons.refreshCw,
-                  onPressed: () => bloc.add(const LuminaBookingLookupLoaded()),
-                ),
-              ] else ...<Widget>[
-                if (stylists.isNotEmpty) ...<Widget>[
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: <Widget>[
-                        PosFilterChip(
-                          key: const ValueKey<String>('salon-stylist-chip-all'),
-                          label: 'All Stylists',
-                          size: PosFilterChipSize.compact,
-                          selected: state.selectedStylist == null,
-                          onSelected: (_) =>
-                              bloc.add(const LuminaBookingLookupStylistSelected(null)),
-                        ),
-                        const SizedBox(width: Spacing.xs),
-                        for (final stylist in stylists) ...<Widget>[
-                          PosFilterChip(
-                            key: ValueKey<String>('salon-stylist-chip-$stylist'),
-                            label: stylist,
-                            size: PosFilterChipSize.compact,
-                            selected: state.selectedStylist == stylist,
-                            onSelected: (_) =>
-                                bloc.add(LuminaBookingLookupStylistSelected(stylist)),
-                          ),
-                          const SizedBox(width: Spacing.xs),
-                        ],
-                      ],
-                    ),
+              PosSmoothStepSwitcher(
+                child: switch ((bookings.isEmpty, state.phase)) {
+                  (true, LuminaBookingLookupPhase.loading) => const Padding(
+                    key: ValueKey<String>('lumina-booking-loading'),
+                    padding: EdgeInsets.symmetric(vertical: Spacing.xl),
+                    child: Center(child: CircularProgressIndicator()),
                   ),
-                  const SizedBox(height: Spacing.md),
-                ],
-                for (final item in bookings) ...<Widget>[
-                  PosSurfaceCard(
-                    key: ValueKey<String>('salon-appt-${item.code}'),
-                    onTap: state.isBusy || !item.canCheckIn
-                        ? null
-                        : item.hasBalanceDue
-                        ? () => _addToTicket(context, item)
-                        : () => bloc.add(LuminaBookingLookupFreeCheckInConfirmed(item)),
-                    semanticLabel: !item.canCheckIn
-                        ? '${item.clientName}, ${item.serviceName}, ${item.statusLabel}'
-                        : item.hasBalanceDue
-                        ? 'Add ${item.serviceName} for ${item.clientName} to ticket'
-                        : 'Check in ${item.clientName} for ${item.serviceName}',
-                    child: Row(
-                      children: <Widget>[
-                        const PosIconBadge(icon: LucideIcons.sparkles, size: IconBadgeSize.lg),
-                        const SizedBox(width: Spacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  (true, _) => Column(
+                    key: const ValueKey<String>('lumina-booking-empty'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      PosEmptyState(
+                        icon: LucideIcons.calendarHeart,
+                        title: 'No ${copy.bookingNoun}s Scheduled',
+                        message: 'Today’s ${copy.bookingNoun.toLowerCase()} list is empty.',
+                      ),
+                      const SizedBox(height: Spacing.md),
+                      PosSecondaryButton(
+                        key: const ValueKey<String>('lumina-booking-retry-btn'),
+                        label: 'Refresh',
+                        leadingIcon: LucideIcons.refreshCw,
+                        onPressed: () => bloc.add(const LuminaBookingLookupLoaded()),
+                      ),
+                    ],
+                  ),
+                  (false, _) => Column(
+                    key: const ValueKey<String>('lumina-booking-list'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (stylists.isNotEmpty) ...<Widget>[
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
                             children: <Widget>[
-                              Text(
-                                '${item.clientName} · ${item.timeSlot}',
-                                style: PosTypography.titleMd.copyWith(color: palette.onSurface),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              PosFilterChip(
+                                key: const ValueKey<String>('salon-stylist-chip-all'),
+                                label: 'All Stylists',
+                                size: PosFilterChipSize.compact,
+                                selected: state.selectedStylist == null,
+                                onSelected: (_) =>
+                                    bloc.add(const LuminaBookingLookupStylistSelected(null)),
                               ),
-                              const SizedBox(height: Spacing.xxs),
-                              Text(
-                                '${item.serviceName} with ${item.stylistName} (${item.code})',
-                                style: PosTypography.bodyMd.copyWith(
-                                  color: palette.onSurfaceVariant,
+                              const SizedBox(width: Spacing.xs),
+                              for (final stylist in stylists) ...<Widget>[
+                                PosFilterChip(
+                                  key: ValueKey<String>('salon-stylist-chip-$stylist'),
+                                  label: stylist,
+                                  size: PosFilterChipSize.compact,
+                                  selected: state.selectedStylist == stylist,
+                                  onSelected: (_) =>
+                                      bloc.add(LuminaBookingLookupStylistSelected(stylist)),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                const SizedBox(width: Spacing.xs),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: Spacing.md),
+                      ],
+                      for (final item in bookings) ...<Widget>[
+                        PosSurfaceCard(
+                          key: ValueKey<String>('salon-appt-${item.code}'),
+                          onTap: state.isBusy || !item.canCheckIn
+                              ? null
+                              : item.hasBalanceDue
+                              ? () => _addToTicket(context, item)
+                              : () => bloc.add(LuminaBookingLookupFreeCheckInConfirmed(item)),
+                          semanticLabel: !item.canCheckIn
+                              ? '${item.clientName}, ${item.serviceName}, ${item.statusLabel}'
+                              : item.hasBalanceDue
+                              ? 'Add ${item.serviceName} for ${item.clientName} to ticket'
+                              : 'Check in ${item.clientName} for ${item.serviceName}',
+                          child: Row(
+                            children: <Widget>[
+                              const PosIconBadge(
+                                icon: LucideIcons.sparkles,
+                                size: IconBadgeSize.lg,
+                              ),
+                              const SizedBox(width: Spacing.md),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      '${item.clientName} · ${item.timeSlot}',
+                                      style: PosTypography.titleMd.copyWith(
+                                        color: palette.onSurface,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: Spacing.xxs),
+                                    Text(
+                                      '${item.serviceName} with ${item.stylistName} (${item.code})',
+                                      style: PosTypography.bodyMd.copyWith(
+                                        color: palette.onSurfaceVariant,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: Spacing.md),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    item.statusLabel,
+                                    style: PosTypography.labelSm.copyWith(
+                                      color: item.statusLabel == 'Arrived'
+                                          ? palette.onSuccessContainer
+                                          : palette.onPrimaryContainer,
+                                    ),
+                                  ),
+                                  const SizedBox(height: Spacing.xxs),
+                                  PosCurrencyText(
+                                    amountMinor: item.price.minor,
+                                    style: PosTypography.titleMd.copyWith(color: palette.primary),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: Spacing.md),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              item.statusLabel,
-                              style: PosTypography.labelSm.copyWith(
-                                color: item.statusLabel == 'Arrived'
-                                    ? palette.onSuccessContainer
-                                    : palette.onPrimaryContainer,
-                              ),
-                            ),
-                            const SizedBox(height: Spacing.xxs),
-                            PosCurrencyText(
-                              amountMinor: item.price.minor,
-                              style: PosTypography.titleMd.copyWith(color: palette.primary),
-                            ),
-                          ],
-                        ),
+                        const SizedBox(height: Spacing.sm),
                       ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: Spacing.sm),
-                ],
-              ],
+                },
+              ),
             ],
           );
         },

@@ -20,7 +20,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
     required DualClock dualClock,
     required WalRepositoryPort walRepository,
     required this.terminalId,
-    required String overrideSigningSecret,
+    String? overrideSigningSecret,
     Duration tickInterval = const Duration(milliseconds: 250),
     bool autoStartTicker = true,
   }) : _dualClock = dualClock,
@@ -38,7 +38,7 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
   final DualClock _dualClock;
   final WalRepositoryPort _walRepository;
   final String terminalId;
-  final String _overrideSigningSecret;
+  final String? _overrideSigningSecret;
   final Duration _tickInterval;
   final bool _autoStartTicker;
 
@@ -149,10 +149,15 @@ class PinLockoutBloc extends Bloc<PinLockoutEvent, PinLockoutState> {
     PinLockoutSupervisorOverrideQrSubmitted event,
     Emitter<PinLockoutState> emit,
   ) async {
+    final signingSecret = _overrideSigningSecret;
+    if (signingSecret == null || signingSecret.isEmpty) {
+      emit(state.copyWith(overrideError: 'Supervisor QR unlock is not set up on this terminal.'));
+      return;
+    }
     final verification = PinLockoutPolicy.verifySignedPayload(
       rawPayload: event.rawPayload,
       expectedTerminalId: terminalId,
-      signingSecret: _overrideSigningSecret,
+      signingSecret: signingSecret,
       usedNonces: state.usedNonces,
     );
 

@@ -75,7 +75,7 @@ void main(List<String> args) {
 
   final manifestRawLines = manifestFile.readAsStringSync().split('\n');
   final manifestEntries = <String>{};
-  final pngPathRx = RegExp(r'^screenshots/[a-zA-Z0-9_\-]+/[a-zA-Z0-9_\-]+\.png$');
+  final pngPathRx = RegExp(r'^screenshots/(?:[a-z0-9_]+/){3}[a-zA-Z0-9_\-]+\.png$');
 
   for (var i = 0; i < manifestRawLines.length; i++) {
     final trimmed = manifestRawLines[i].trim();
@@ -88,7 +88,9 @@ void main(List<String> args) {
           ruleId: 'UI-16',
           file: manifestRel,
           line: i + 1,
-          message: 'Invalid manifest entry "$trimmed". Expected screenshots/<group>/<name>.png.',
+          message:
+              'Invalid manifest entry "$trimmed". Expected '
+              'screenshots/<tenant>/<area>/<screen>/<name>.png.',
         ),
       );
       continue;
@@ -106,7 +108,7 @@ void main(List<String> args) {
   }
 
   final testSource = testFile.readAsStringSync();
-  final captureRx = RegExp(r"screenshots/[a-zA-Z0-9_\-]+/[a-zA-Z0-9_\-]+\.png");
+  final captureRx = RegExp(r"screenshots/(?:[a-zA-Z0-9_\-]+/)+[a-zA-Z0-9_\-]+\.png");
   final testCaptureEntries = <String>{};
   for (final m in captureRx.allMatches(testSource)) {
     testCaptureEntries.add(m.group(0)!);

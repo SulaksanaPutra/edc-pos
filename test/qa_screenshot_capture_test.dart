@@ -80,6 +80,7 @@ import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/receipt_confirmed_screen.dart';
+import 'package:pos/features/register/application/bloc_register_cart_gateway.dart';
 import 'package:pos/features/register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
@@ -114,6 +115,11 @@ import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
+import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
+import 'package:pos/tenants/lumina/features/register/presentation/bloc/lumina_booking_lookup_bloc.dart';
+import 'package:pos/tenants/lumina/features/register/presentation/widgets/lumina_booking_lookup_modal.dart';
+import 'package:pos/tenants/lumina/lumina_profile.dart';
+import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
 
 final class _FakeBookingPort implements BookingPort {
   @override
@@ -149,6 +155,20 @@ final class _FakeBookingPort implements BookingPort {
 
   @override
   Future<void> dispose() async {}
+}
+
+final class _FakeLuminaBookingPort implements LuminaBookingPort {
+  const _FakeLuminaBookingPort(this.bookings);
+
+  final List<LuminaBooking> bookings;
+
+  @override
+  Future<Result<List<LuminaBooking>>> listTodayBookings() async =>
+      Ok<List<LuminaBooking>>(bookings);
+
+  @override
+  Future<Result<String>> confirmCheckIn({required String bookingCode, String? orderId}) async =>
+      Ok<String>(bookingCode);
 }
 
 class _MockWalRepository extends Mock implements WalRepositoryPort {}
@@ -344,11 +364,12 @@ Widget _wrapScreen({
   required GlobalKey boundaryKey,
   required Widget child,
   double keyboardHeight = 0,
+  ThemeData? theme,
 }) {
   return MaterialApp(
     key: ValueKey<GlobalKey>(boundaryKey),
     debugShowCheckedModeBanner: false,
-    theme: PosTheme.light,
+    theme: theme ?? PosTheme.light,
     builder: (context, inner) {
       final base = MediaQuery.of(context);
       return RepaintBoundary(
@@ -674,7 +695,7 @@ void main() {
         catalogItemCount: 38,
       ),
     );
-    await _capture(tester, key1, 'screenshots/bootstrap/bootstrap_loading.png');
+    await _capture(tester, key1, 'screenshots/default/boot_shift/startup/bootstrap_loading.png');
 
     cubit.emit(
       const AppBootstrapState(
@@ -684,7 +705,7 @@ void main() {
         errorMessage: 'Connection timed out while fetching master data (BFF 504).',
       ),
     );
-    await _capture(tester, key1, 'screenshots/bootstrap/bootstrap_error.png');
+    await _capture(tester, key1, 'screenshots/default/boot_shift/startup/bootstrap_error.png');
 
     unawaited(cubit.close());
     unawaited(progressCtrl.close());
@@ -742,7 +763,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_default.png');
+    await _capture(
+      tester,
+      kDefault,
+      'screenshots/default/boot_shift/open_shift/open_shift_default.png',
+    );
 
     if (_isPortrait) {
       await tester.tap(find.byKey(const ValueKey<String>('open-shift-login-cta')));
@@ -756,7 +781,11 @@ void main() {
       ..add(const OpenShiftPinDigitPressed('2'))
       ..add(const OpenShiftPinDigitPressed('3'));
     await tester.pump();
-    await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_active.png');
+    await _capture(
+      tester,
+      kDefault,
+      'screenshots/default/boot_shift/open_shift/open_shift_pin_active.png',
+    );
 
     cubitDefault
       ..add(const OpenShiftPinDigitPressed('9'))
@@ -764,7 +793,11 @@ void main() {
       ..add(const OpenShiftPinDigitPressed('9'))
       ..add(const OpenShiftSubmitted());
     await tester.pump();
-    await _capture(tester, kDefault, 'screenshots/boot_open_shift/open_shift_pin_error.png');
+    await _capture(
+      tester,
+      kDefault,
+      'screenshots/default/boot_shift/open_shift/open_shift_pin_error.png',
+    );
 
     if (_isPortrait) {
       await tester.tap(find.byTooltip('Close'));
@@ -801,7 +834,7 @@ void main() {
     await _capture(
       tester,
       floatKey,
-      'screenshots/boot_open_shift/open_shift_float_modal_focused.png',
+      'screenshots/default/boot_shift/open_shift/open_shift_float_modal_focused.png',
     );
 
     final backspaceKey = find.byKey(const ValueKey<String>('keypad-backspace'));
@@ -813,7 +846,7 @@ void main() {
     await _capture(
       tester,
       floatKey,
-      'screenshots/boot_open_shift/open_shift_float_modal_error.png',
+      'screenshots/default/boot_shift/open_shift/open_shift_float_modal_error.png',
     );
 
     await tester.tap(find.text('Cancel'));
@@ -833,7 +866,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEmpty, 'screenshots/boot_open_shift/open_shift_empty.png');
+    await _capture(
+      tester,
+      kEmpty,
+      'screenshots/default/boot_shift/open_shift/open_shift_empty.png',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     unawaited(cubitEmpty.close());
@@ -886,7 +923,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_unresolved.png');
+    await _capture(
+      tester,
+      kRec,
+      'screenshots/default/boot_shift/boot_recovery/boot_recovery_unresolved.png',
+    );
 
     recCubit.emit(
       const BootRecoveryState(
@@ -897,7 +938,11 @@ void main() {
         statusMessage: 'Checking latest payment status with the gateway...',
       ),
     );
-    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_inquiring.png');
+    await _capture(
+      tester,
+      kRec,
+      'screenshots/default/boot_shift/boot_recovery/boot_recovery_inquiring.png',
+    );
 
     recCubit.emit(
       const BootRecoveryState(
@@ -908,7 +953,11 @@ void main() {
         errorMessage: 'Gateway did not respond. Retry inquiry or request supervisor bypass.',
       ),
     );
-    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_inquiry_failed.png');
+    await _capture(
+      tester,
+      kRec,
+      'screenshots/default/boot_shift/boot_recovery/boot_recovery_inquiry_failed.png',
+    );
 
     recCubit.emit(
       const BootRecoveryState(
@@ -918,7 +967,11 @@ void main() {
         statusMessage: 'All unresolved payments have been reconciled. You may open a shift.',
       ),
     );
-    await _capture(tester, kRec, 'screenshots/boot_open_shift/boot_recovery_resolved.png');
+    await _capture(
+      tester,
+      kRec,
+      'screenshots/default/boot_shift/boot_recovery/boot_recovery_resolved.png',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     unawaited(recCubit.close());
@@ -948,7 +1001,11 @@ void main() {
     );
     await tester.tap(find.byType(OperatorSelectField));
     await tester.pumpAndSettle();
-    await _capture(tester, kOpMenu, 'screenshots/boot_open_shift/operator_select_popover.png');
+    await _capture(
+      tester,
+      kOpMenu,
+      'screenshots/default/boot_shift/operator_select/operator_select_popover.png',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
 
@@ -971,7 +1028,11 @@ void main() {
         totalSteps: 5,
       ),
     );
-    await _capture(tester, kReprov, 'screenshots/boot_open_shift/sqlite_reprovision_progress.png');
+    await _capture(
+      tester,
+      kReprov,
+      'screenshots/default/boot_shift/startup/sqlite_reprovision_progress.png',
+    );
 
     reprovCtrl.add(
       const SyncProgressSnapshot(
@@ -981,7 +1042,11 @@ void main() {
         totalSteps: 5,
       ),
     );
-    await _capture(tester, kReprov, 'screenshots/boot_open_shift/sqlite_reprovision_completed.png');
+    await _capture(
+      tester,
+      kReprov,
+      'screenshots/default/boot_shift/startup/sqlite_reprovision_completed.png',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await reprovCtrl.close();
@@ -1011,7 +1076,7 @@ void main() {
     await _capture(
       tester,
       kLockCooldown,
-      'screenshots/boot_open_shift/terminal_lockout_cooldown.png',
+      'screenshots/default/boot_shift/terminal_lock/terminal_lockout_cooldown.png',
     );
 
     final kLockHard = GlobalKey();
@@ -1035,7 +1100,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kLockHard, 'screenshots/boot_open_shift/terminal_lockout_hard.png');
+    await _capture(
+      tester,
+      kLockHard,
+      'screenshots/default/boot_shift/terminal_lock/terminal_lockout_hard.png',
+    );
 
     final kHealth = GlobalKey();
     await tester.pumpWidget(
@@ -1065,7 +1134,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kHealth, 'screenshots/boot_open_shift/terminal_health_modal.png');
+    await _capture(
+      tester,
+      kHealth,
+      'screenshots/default/boot_shift/terminal_health/terminal_health_modal.png',
+    );
 
     final walLock = _MockWalRepository();
     when(() => walLock.saveShiftSession(any())).thenAnswer((_) async {});
@@ -1105,7 +1178,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kLockModal, 'screenshots/boot_open_shift/terminal_lock_modal.png');
+    await _capture(
+      tester,
+      kLockModal,
+      'screenshots/default/boot_shift/terminal_lock/terminal_lock_modal.png',
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     unawaited(lockCubit.close());
@@ -1145,7 +1222,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kElev, 'screenshots/boot_open_shift/supervisor_elevation_default.png');
+    await _capture(
+      tester,
+      kElev,
+      'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_default.png',
+    );
 
     final kElevFocused = GlobalKey();
     await tester.pumpWidget(
@@ -1175,7 +1256,7 @@ void main() {
     await _capture(
       tester,
       kElevFocused,
-      'screenshots/boot_open_shift/supervisor_elevation_focused.png',
+      'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_focused.png',
     );
 
     final continuePinBtn = find.byKey(const ValueKey<String>('supervisor-continue-pin-btn'));
@@ -1186,7 +1267,7 @@ void main() {
     await _capture(
       tester,
       kElevFocused,
-      'screenshots/boot_open_shift/supervisor_elevation_pin_step.png',
+      'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_pin_step.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -1231,7 +1312,7 @@ void main() {
     await _capture(
       tester,
       kElevVel,
-      'screenshots/boot_open_shift/supervisor_elevation_velocity_reauth.png',
+      'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_velocity_reauth.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -1273,7 +1354,7 @@ void main() {
     await _capture(
       tester,
       kElevConsole,
-      'screenshots/boot_open_shift/supervisor_elevation_console_details.png',
+      'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_console_details.png',
     );
     final consoleContinueBtn = find.byKey(const ValueKey<String>('supervisor-continue-pin-btn'));
     if (consoleContinueBtn.evaluate().isNotEmpty) {
@@ -1283,7 +1364,7 @@ void main() {
     await _capture(
       tester,
       kElevConsole,
-      'screenshots/boot_open_shift/supervisor_elevation_console_pin.png',
+      'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_console_pin.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -1325,7 +1406,7 @@ void main() {
     await _capture(
       tester,
       kElevLocked,
-      'screenshots/boot_open_shift/supervisor_elevation_locked_out.png',
+      'screenshots/default/boot_shift/supervisor_unlock/supervisor_elevation_locked_out.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -1353,7 +1434,7 @@ void main() {
     await _capture(
       tester,
       kBadge,
-      'screenshots/boot_open_shift/operator_badge_scanner_default.png',
+      'screenshots/default/boot_shift/operator_select/operator_badge_scanner_default.png',
     );
 
     final kBadgeKb = GlobalKey();
@@ -1381,7 +1462,7 @@ void main() {
     await _capture(
       tester,
       kBadgeKb,
-      'screenshots/boot_open_shift/operator_badge_scanner_keyboard_open.png',
+      'screenshots/default/boot_shift/operator_select/operator_badge_scanner_keyboard_open.png',
       keyboardHeight: _keyboardHeight,
     );
   });
@@ -1467,7 +1548,7 @@ void main() {
 
       final kDefault = GlobalKey();
       await pumpRegister(kDefault, size: _defaultSize, catalog: _seedCatalog, addCartItems: true);
-      await _capture(tester, kDefault, 'screenshots/register/register_default.png');
+      await _capture(tester, kDefault, 'screenshots/default/register/catalog/register_default.png');
 
       final kEmpty = GlobalKey();
       await pumpRegister(
@@ -1476,7 +1557,7 @@ void main() {
         catalog: const <CatalogItem>[],
         addCartItems: false,
       );
-      await _capture(tester, kEmpty, 'screenshots/register/register_empty.png');
+      await _capture(tester, kEmpty, 'screenshots/default/register/catalog/register_empty.png');
 
       final kSearch = GlobalKey();
       await pumpRegister(kSearch, size: _defaultSize, catalog: _seedCatalog, addCartItems: true);
@@ -1484,7 +1565,11 @@ void main() {
       await tester.tap(searchField);
       await tester.enterText(searchField, 'Latte');
       await tester.pump();
-      await _capture(tester, kSearch, 'screenshots/register/register_search_focused.png');
+      await _capture(
+        tester,
+        kSearch,
+        'screenshots/default/register/search/register_search_focused.png',
+      );
 
       final kSearchKb = GlobalKey();
       await pumpRegister(
@@ -1498,7 +1583,7 @@ void main() {
       await _capture(
         tester,
         kSearchKb,
-        'screenshots/register/register_search_keyboard_open.png',
+        'screenshots/default/register/search/register_search_keyboard_open.png',
         keyboardHeight: _keyboardHeight,
       );
 
@@ -1509,7 +1594,11 @@ void main() {
         await tester.tap(keypadTab.first);
         await tester.pumpAndSettle();
       }
-      await _capture(tester, kKeypad, 'screenshots/register/register_keypad_tab.png');
+      await _capture(
+        tester,
+        kKeypad,
+        'screenshots/default/register/keypad/register_keypad_tab.png',
+      );
 
       final kKeypadKb = GlobalKey();
       await pumpRegister(
@@ -1530,7 +1619,7 @@ void main() {
       await _capture(
         tester,
         kKeypadKb,
-        'screenshots/register/register_keypad_note_keyboard_open.png',
+        'screenshots/default/register/keypad/register_keypad_note_keyboard_open.png',
         keyboardHeight: _keyboardHeight,
       );
 
@@ -1538,13 +1627,21 @@ void main() {
       await tester.pump();
       final kMobile = GlobalKey();
       await pumpRegister(kMobile, size: _mobileSize, catalog: _seedCatalog, addCartItems: true);
-      await _capture(tester, kMobile, 'screenshots/register/register_mobile_default.png');
+      await _capture(
+        tester,
+        kMobile,
+        'screenshots/default/register/catalog/register_mobile_default.png',
+      );
 
       final dockFinder = find.byKey(const ValueKey<String>('pos-review-cart-btn'));
       expect(dockFinder, findsOneWidget);
       await tester.tap(dockFinder);
       await tester.pumpAndSettle();
-      await _capture(tester, kMobile, 'screenshots/register/register_mobile_cart_sheet.png');
+      await _capture(
+        tester,
+        kMobile,
+        'screenshots/default/register/cart/register_mobile_cart_sheet.png',
+      );
 
       _setViewport(tester, _defaultSize);
 
@@ -1604,7 +1701,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _capture(tester, kHeldPop, 'screenshots/register/held_orders_drawer_default.png');
+      await _capture(
+        tester,
+        kHeldPop,
+        'screenshots/default/register/held_orders/held_orders_drawer_default.png',
+      );
 
       final kHeldKb = GlobalKey();
       await tester.pumpWidget(
@@ -1625,7 +1726,7 @@ void main() {
       await _capture(
         tester,
         kHeldKb,
-        'screenshots/register/held_orders_drawer_keyboard_open.png',
+        'screenshots/default/register/held_orders/held_orders_drawer_keyboard_open.png',
         keyboardHeight: _keyboardHeight,
       );
 
@@ -1650,7 +1751,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _capture(tester, kHeldEmpty, 'screenshots/register/held_orders_drawer_empty.png');
+      await _capture(
+        tester,
+        kHeldEmpty,
+        'screenshots/default/register/held_orders/held_orders_drawer_empty.png',
+      );
 
       final cartHoldModal =
           CartBloc(
@@ -1677,7 +1782,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _capture(tester, kHoldModal, 'screenshots/register/hold_order_modal_default.png');
+      await _capture(
+        tester,
+        kHoldModal,
+        'screenshots/default/register/held_orders/hold_order_modal_default.png',
+      );
 
       final kHoldModalKb = GlobalKey();
       await tester.pumpWidget(
@@ -1701,7 +1810,7 @@ void main() {
       await _capture(
         tester,
         kHoldModalKb,
-        'screenshots/register/hold_order_modal_keyboard_open.png',
+        'screenshots/default/register/held_orders/hold_order_modal_keyboard_open.png',
         keyboardHeight: _keyboardHeight,
       );
       unawaited(cartHoldModal.close());
@@ -1744,7 +1853,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _capture(tester, kSku, 'screenshots/register/sku_scanner_modal_default.png');
+      await _capture(
+        tester,
+        kSku,
+        'screenshots/default/register/sku_scanner/sku_scanner_modal_default.png',
+      );
 
       final kSkuKb = GlobalKey();
       await tester.pumpWidget(
@@ -1771,7 +1884,7 @@ void main() {
       await _capture(
         tester,
         kSkuKb,
-        'screenshots/register/sku_scanner_modal_keyboard_open.png',
+        'screenshots/default/register/sku_scanner/sku_scanner_modal_keyboard_open.png',
         keyboardHeight: _keyboardHeight,
       );
 
@@ -1799,7 +1912,7 @@ void main() {
       await _capture(
         tester,
         kBookingDefault,
-        'screenshots/register/booking_lookup_modal_default.png',
+        'screenshots/default/register/booking_lookup/booking_lookup_modal_default.png',
       );
 
       final bookingCubitFound = BookingLookupBloc(
@@ -1821,11 +1934,79 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _capture(tester, kBookingFound, 'screenshots/register/booking_lookup_modal_found.png');
+      await _capture(
+        tester,
+        kBookingFound,
+        'screenshots/default/register/booking_lookup/booking_lookup_modal_found.png',
+      );
       await tester.runAsync(() async {
         await bookingCubitDefault.close();
         await bookingCubitFound.close();
       });
+
+      const luminaBookings = <LuminaBooking>[
+        LuminaBooking(
+          code: 'APT-104',
+          clientName: 'Maya Kartika',
+          stylistName: 'Nadia',
+          serviceName: 'Balayage Color',
+          timeSlot: '10:30 AM',
+          price: Money(65000000),
+          statusLabel: 'Arrived',
+        ),
+        LuminaBooking(
+          code: 'APT-108',
+          clientName: 'Dewi Lestari',
+          stylistName: 'Rina',
+          serviceName: 'Japanese Head Spa',
+          timeSlot: '11:00 AM',
+          price: Money(35000000),
+          statusLabel: 'Checked In',
+        ),
+      ];
+      for (final (bookings, path) in <(List<LuminaBooking>, String)>[
+        (
+          luminaBookings,
+          'screenshots/lumina/register/booking_lookup/booking_lookup_modal_default.png',
+        ),
+        (
+          const <LuminaBooking>[],
+          'screenshots/lumina/register/booking_lookup/booking_lookup_modal_empty.png',
+        ),
+      ]) {
+        final luminaBloc = LuminaBookingLookupBloc(bookingPort: _FakeLuminaBookingPort(bookings))
+          ..add(const LuminaBookingLookupLoaded());
+        final luminaCart = CartBloc(
+          heldOrderDao: _FakeHeldOrderRepo(),
+          clock: FakeDualClock(),
+          shiftId: 'shift-qa',
+          operatorId: 'op-qa',
+        );
+        await tester.pump();
+        final kLumina = GlobalKey();
+        await tester.pumpWidget(
+          _wrapScreen(
+            boundaryKey: kLumina,
+            theme: PosTheme.fromPalette(
+              LuminaProfile.profile.palette,
+              copy: LuminaProfile.profile.copy,
+            ),
+            child: Scaffold(
+              backgroundColor: PosColors.scrim,
+              body: BlocProvider<LuminaBookingLookupBloc>.value(
+                value: luminaBloc,
+                child: LuminaBookingLookupModal(cartGateway: BlocRegisterCartGateway(luminaCart)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _capture(tester, kLumina, path);
+        await tester.runAsync(() async {
+          await luminaBloc.close();
+          await luminaCart.close();
+        });
+      }
 
       final couponRedeemCubit = CouponRedeemBloc(terminalId: 'POS-TERM-01');
       final kCouponModal = GlobalKey();
@@ -1845,7 +2026,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _capture(tester, kCouponModal, 'screenshots/register/coupon_redeem_modal_default.png');
+      await _capture(
+        tester,
+        kCouponModal,
+        'screenshots/default/register/cart/coupon_redeem_modal_default.png',
+      );
       await tester.runAsync(couponRedeemCubit.close);
 
       final kSessionPop = GlobalKey();
@@ -1873,7 +2058,11 @@ void main() {
           ),
         ),
       );
-      await _capture(tester, kSessionPop, 'screenshots/register/cashier_session_popover.png');
+      await _capture(
+        tester,
+        kSessionPop,
+        'screenshots/default/register/session_menu/cashier_session_popover.png',
+      );
 
       cartSku.add(CartItemAdded(_seedCatalog[0]));
       await tester.pump();
@@ -1902,7 +2091,11 @@ void main() {
           ),
         ),
       );
-      await _capture(tester, kCalcPop, 'screenshots/register/calculation_details_popover.png');
+      await _capture(
+        tester,
+        kCalcPop,
+        'screenshots/default/register/cart/calculation_details_popover.png',
+      );
 
       unawaited(catSku.close());
       unawaited(cartSku.close());
@@ -1937,7 +2130,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kChoose, 'screenshots/payment/choose_method_modal.png');
+    await _capture(
+      tester,
+      kChoose,
+      'screenshots/default/payment/choose_method/choose_method_modal.png',
+    );
 
     final kCash = GlobalKey();
     await tester.pumpWidget(
@@ -1955,7 +2152,7 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kCash, 'screenshots/payment/cash_tender_default.png');
+    await _capture(tester, kCash, 'screenshots/default/payment/cash/cash_tender_default.png');
 
     final hundredBtn = find.text('Rp 150.000');
     if (hundredBtn.evaluate().isNotEmpty) {
@@ -1964,7 +2161,7 @@ void main() {
       await tester.tap(find.text('Rp 100.000').first);
     }
     await tester.pump();
-    await _capture(tester, kCash, 'screenshots/payment/cash_tender_active_input.png');
+    await _capture(tester, kCash, 'screenshots/default/payment/cash/cash_tender_active_input.png');
 
     final kQris = GlobalKey();
     await tester.pumpWidget(
@@ -1985,7 +2182,7 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kQris, 'screenshots/payment/qris_execution_waiting.png');
+    await _capture(tester, kQris, 'screenshots/default/payment/qris/qris_execution_waiting.png');
 
     final kQrisErr = GlobalKey();
     await tester.pumpWidget(
@@ -2006,7 +2203,7 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kQrisErr, 'screenshots/payment/qris_execution_error.png');
+    await _capture(tester, kQrisErr, 'screenshots/default/payment/qris/qris_execution_error.png');
 
     final kQrisAuth = GlobalKey();
     await tester.pumpWidget(
@@ -2027,7 +2224,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kQrisAuth, 'screenshots/payment/qris_execution_authorizing.png');
+    await _capture(
+      tester,
+      kQrisAuth,
+      'screenshots/default/payment/qris/qris_execution_authorizing.png',
+    );
 
     final kVa = GlobalKey();
     await tester.pumpWidget(
@@ -2050,7 +2251,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kVa, 'screenshots/payment/virtual_account_waiting.png');
+    await _capture(
+      tester,
+      kVa,
+      'screenshots/default/payment/virtual_account/virtual_account_waiting.png',
+    );
 
     final kVaErr = GlobalKey();
     await tester.pumpWidget(
@@ -2072,7 +2277,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kVaErr, 'screenshots/payment/virtual_account_error.png');
+    await _capture(
+      tester,
+      kVaErr,
+      'screenshots/default/payment/virtual_account/virtual_account_error.png',
+    );
 
     final kVaAuth = GlobalKey();
     await tester.pumpWidget(
@@ -2094,7 +2303,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kVaAuth, 'screenshots/payment/virtual_account_authorizing.png');
+    await _capture(
+      tester,
+      kVaAuth,
+      'screenshots/default/payment/virtual_account/virtual_account_authorizing.png',
+    );
 
     final kEdc = GlobalKey();
     await tester.pumpWidget(
@@ -2112,7 +2325,7 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEdc, 'screenshots/payment/edc_card_waiting.png');
+    await _capture(tester, kEdc, 'screenshots/default/payment/edc_card/edc_card_waiting.png');
 
     final kEdcErr = GlobalKey();
     await tester.pumpWidget(
@@ -2131,7 +2344,7 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEdcErr, 'screenshots/payment/edc_card_error.png');
+    await _capture(tester, kEdcErr, 'screenshots/default/payment/edc_card/edc_card_error.png');
 
     final kEdcDeclined = GlobalKey();
     await tester.pumpWidget(
@@ -2150,7 +2363,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEdcDeclined, 'screenshots/payment/edc_card_declined.png');
+    await _capture(
+      tester,
+      kEdcDeclined,
+      'screenshots/default/payment/edc_card/edc_card_declined.png',
+    );
 
     final kEdcRead = GlobalKey();
     await tester.pumpWidget(
@@ -2168,7 +2385,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEdcRead, 'screenshots/payment/edc_card_reading_chip.png');
+    await _capture(
+      tester,
+      kEdcRead,
+      'screenshots/default/payment/edc_card/edc_card_reading_chip.png',
+    );
 
     final kEdcAuth = GlobalKey();
     await tester.pumpWidget(
@@ -2186,7 +2407,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEdcAuth, 'screenshots/payment/edc_card_authorizing.png');
+    await _capture(
+      tester,
+      kEdcAuth,
+      'screenshots/default/payment/edc_card/edc_card_authorizing.png',
+    );
 
     final kEdcMulti = GlobalKey();
     await tester.pumpWidget(
@@ -2204,7 +2429,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEdcMulti, 'screenshots/payment/edc_card_multi_collision.png');
+    await _capture(
+      tester,
+      kEdcMulti,
+      'screenshots/default/payment/edc_card/edc_card_multi_collision.png',
+    );
 
     final kEdcOffline = GlobalKey();
     await tester.pumpWidget(
@@ -2222,7 +2451,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEdcOffline, 'screenshots/payment/edc_card_offline_queued.png');
+    await _capture(
+      tester,
+      kEdcOffline,
+      'screenshots/default/payment/edc_card/edc_card_offline_queued.png',
+    );
 
     final conn = _MockConnectivity();
     final connCtrl = StreamController<ConnectivityState>.broadcast();
@@ -2286,7 +2519,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await _capture(tester, kSplit, 'screenshots/payment/split_tender_default.png');
+    await _capture(
+      tester,
+      kSplit,
+      'screenshots/default/payment/split_payment/split_tender_default.png',
+    );
 
     final kSplitFocused = GlobalKey();
     await tester.pumpWidget(
@@ -2310,7 +2547,11 @@ void main() {
         ..add(const TenderLegAdded(TenderType.qris, amountMinor: 122000));
       await tester.pumpAndSettle();
     }
-    await _capture(tester, kSplitFocused, 'screenshots/payment/split_tender_focused.png');
+    await _capture(
+      tester,
+      kSplitFocused,
+      'screenshots/default/payment/split_payment/split_tender_focused.png',
+    );
     unawaited(splitBloc.close());
     unawaited(connCtrl.close());
 
@@ -2329,7 +2570,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kComp, 'screenshots/payment/split_compensation_active.png');
+    await _capture(
+      tester,
+      kComp,
+      'screenshots/default/payment/split_refund/split_compensation_active.png',
+    );
 
     final kCompRev = GlobalKey();
     await tester.pumpWidget(
@@ -2347,7 +2592,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kCompRev, 'screenshots/payment/split_compensation_reversed.png');
+    await _capture(
+      tester,
+      kCompRev,
+      'screenshots/default/payment/split_refund/split_compensation_reversed.png',
+    );
 
     final kCompFail = GlobalKey();
     await tester.pumpWidget(
@@ -2366,7 +2615,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kCompFail, 'screenshots/payment/split_compensation_failed.png');
+    await _capture(
+      tester,
+      kCompFail,
+      'screenshots/default/payment/split_refund/split_compensation_failed.png',
+    );
 
     final kTimeout = GlobalKey();
     await tester.pumpWidget(
@@ -2389,7 +2642,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kTimeout, 'screenshots/payment/unknown_timeout_recovery.png');
+    await _capture(
+      tester,
+      kTimeout,
+      'screenshots/default/payment/timeout_recovery/unknown_timeout_recovery.png',
+    );
   });
 
   testWidgets('5. Receipt & Offline route captures (04A, 04B, Printer Switch, Offline Queue)', (
@@ -2414,7 +2671,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kReceipt, 'screenshots/receipt/receipt_confirmed_default.png');
+    await _capture(
+      tester,
+      kReceipt,
+      'screenshots/default/receipt/confirmed/receipt_confirmed_default.png',
+    );
 
     final kFault = GlobalKey();
     await tester.pumpWidget(
@@ -2432,7 +2693,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kFault, 'screenshots/receipt/printer_fault_recovery.png');
+    await _capture(
+      tester,
+      kFault,
+      'screenshots/default/receipt/printer/printer_fault_recovery.png',
+    );
 
     final kSwitch = GlobalKey();
     await tester.pumpWidget(
@@ -2470,7 +2735,7 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kSwitch, 'screenshots/receipt/printer_switch_modal.png');
+    await _capture(tester, kSwitch, 'screenshots/default/receipt/printer/printer_switch_modal.png');
 
     final kOffline = GlobalKey();
     await tester.pumpWidget(
@@ -2491,7 +2756,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kOffline, 'screenshots/receipt/offline_queue_modal.png');
+    await _capture(
+      tester,
+      kOffline,
+      'screenshots/default/receipt/offline_queue/offline_queue_modal.png',
+    );
   });
 
   testWidgets('6. Supervisor Console route captures (05A-05D, Detail Drawer, Keyboard Open)', (
@@ -2572,7 +2841,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kExc, 'screenshots/supervisor/supervisor_exceptions_default.png');
+    await _capture(
+      tester,
+      kExc,
+      'screenshots/default/supervisor/exceptions/supervisor_exceptions_default.png',
+    );
 
     final kExcEmpty = GlobalKey();
     await tester.pumpWidget(
@@ -2595,7 +2868,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kExcEmpty, 'screenshots/supervisor/supervisor_exceptions_empty.png');
+    await _capture(
+      tester,
+      kExcEmpty,
+      'screenshots/default/supervisor/exceptions/supervisor_exceptions_empty.png',
+    );
 
     final kHist = GlobalKey();
     await tester.pumpWidget(
@@ -2623,7 +2900,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kHist, 'screenshots/supervisor/supervisor_history_default.png');
+    await _capture(
+      tester,
+      kHist,
+      'screenshots/default/supervisor/transactions/supervisor_history_default.png',
+    );
 
     final kHistEmpty = GlobalKey();
     await tester.pumpWidget(
@@ -2651,7 +2932,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kHistEmpty, 'screenshots/supervisor/supervisor_history_empty.png');
+    await _capture(
+      tester,
+      kHistEmpty,
+      'screenshots/default/supervisor/transactions/supervisor_history_empty.png',
+    );
 
     final kHistKb = GlobalKey();
     await tester.pumpWidget(
@@ -2687,7 +2972,7 @@ void main() {
     await _capture(
       tester,
       kHistKb,
-      'screenshots/supervisor/supervisor_history_keyboard_open.png',
+      'screenshots/default/supervisor/transactions/supervisor_history_keyboard_open.png',
       keyboardHeight: _keyboardHeight,
     );
 
@@ -2742,7 +3027,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kDetail, 'screenshots/supervisor/transaction_detail_drawer.png');
+    await _capture(
+      tester,
+      kDetail,
+      'screenshots/default/supervisor/transactions/transaction_detail_drawer.png',
+    );
 
     final kEodBal = GlobalKey();
     await tester.pumpWidget(
@@ -2773,7 +3062,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEodBal, 'screenshots/supervisor/supervisor_eod_balanced.png');
+    await _capture(
+      tester,
+      kEodBal,
+      'screenshots/default/supervisor/end_of_day/supervisor_eod_balanced.png',
+    );
 
     final kEodVar = GlobalKey();
     await tester.pumpWidget(
@@ -2804,7 +3097,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kEodVar, 'screenshots/supervisor/supervisor_eod_variance.png');
+    await _capture(
+      tester,
+      kEodVar,
+      'screenshots/default/supervisor/end_of_day/supervisor_eod_variance.png',
+    );
   });
 
   testWidgets('7. Chaos Console route captures (06A & 06B)', (tester) async {
@@ -2831,7 +3128,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kChaos, 'screenshots/chaos/chaos_cockpit_default.png');
+    await _capture(
+      tester,
+      kChaos,
+      'screenshots/default/chaos_console/cockpit/chaos_cockpit_default.png',
+    );
 
     final kLedger = GlobalKey();
     await tester.pumpWidget(
@@ -2872,7 +3173,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kLedger, 'screenshots/chaos/ledger_live_viewer_default.png');
+    await _capture(
+      tester,
+      kLedger,
+      'screenshots/default/chaos_console/ledger/ledger_live_viewer_default.png',
+    );
 
     final kLedgerEmpty = GlobalKey();
     await tester.pumpWidget(
@@ -2888,7 +3193,11 @@ void main() {
         ),
       ),
     );
-    await _capture(tester, kLedgerEmpty, 'screenshots/chaos/ledger_live_viewer_empty.png');
+    await _capture(
+      tester,
+      kLedgerEmpty,
+      'screenshots/default/chaos_console/ledger/ledger_live_viewer_empty.png',
+    );
   });
 
   testWidgets('8. Self-Checkout', (tester) async {
@@ -2947,7 +3256,7 @@ void main() {
     await _capture(
       tester,
       kSelfCheckout,
-      'screenshots/self_checkout/self_checkout_register_default.png',
+      'screenshots/default/self_checkout/register/self_checkout_register_default.png',
     );
     addTearDown(() async {
       await cartBloc.close();
@@ -2974,7 +3283,7 @@ void main() {
     await _capture(
       tester,
       kAssistDefault,
-      'screenshots/self_checkout/self_checkout_assistance_default.png',
+      'screenshots/default/self_checkout/assistance/self_checkout_assistance_default.png',
     );
 
     final kAssistSent = GlobalKey();
@@ -2997,7 +3306,7 @@ void main() {
     await _capture(
       tester,
       kAssistSent,
-      'screenshots/self_checkout/self_checkout_assistance_requested.png',
+      'screenshots/default/self_checkout/assistance/self_checkout_assistance_requested.png',
     );
 
     final scLockoutCubit = PinLockoutBloc(
@@ -3035,7 +3344,7 @@ void main() {
     await _capture(
       tester,
       kScUnlock,
-      'screenshots/self_checkout/self_checkout_staff_unlock_details.png',
+      'screenshots/default/self_checkout/staff_unlock/self_checkout_staff_unlock_details.png',
     );
     final scContinueBtn = find.byKey(const ValueKey<String>('supervisor-continue-pin-btn'));
     if (scContinueBtn.evaluate().isNotEmpty) {
@@ -3045,7 +3354,7 @@ void main() {
     await _capture(
       tester,
       kScUnlock,
-      'screenshots/self_checkout/self_checkout_staff_unlock_pin.png',
+      'screenshots/default/self_checkout/staff_unlock/self_checkout_staff_unlock_pin.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

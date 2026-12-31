@@ -259,7 +259,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       dualClock: clock,
       walRepository: wal,
       terminalId: _terminalId,
-      overrideSigningSecret: 'staging-override-secret',
     );
     final elevationBloc = SupervisorElevationBloc(
       operators: operators,
@@ -410,7 +409,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       dualClock: clock,
       walRepository: wal,
       terminalId: shift.terminalId,
-      overrideSigningSecret: 'staging-override-secret',
     );
     final lockBloc = TerminalLockBloc(
       initialShift: shift,
@@ -460,7 +458,6 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       dualClock: clock,
       walRepository: wal,
       terminalId: _terminalId,
-      overrideSigningSecret: 'staging-override-secret',
     );
     final elevationBloc = SupervisorElevationBloc(
       operators: operators,

@@ -20,12 +20,15 @@ final class BookingLineItem extends Equatable {
       throw const FormatException('Missing or invalid name');
     }
     final unitPriceMinor = _req<int>(json, 'unitPriceMinor');
-    final quantity = json['quantity'] as int? ?? 1;
+    final quantity = _opt<int>(json, 'quantity') ?? 1;
+    if (unitPriceMinor < 0 || quantity <= 0) {
+      throw const FormatException('Invalid unitPriceMinor or quantity');
+    }
     return BookingLineItem(
       sku: sku,
       name: name,
-      unitPriceMinor: Money(unitPriceMinor >= 0 ? unitPriceMinor : 0),
-      quantity: quantity > 0 ? quantity : 1,
+      unitPriceMinor: Money(unitPriceMinor),
+      quantity: quantity,
       catalogItemId: _optNonEmptyString(json, 'catalogItemId'),
       customNote: _optNonEmptyString(json, 'customNote'),
     );
@@ -67,6 +70,8 @@ T _req<T>(Map<String, Object?> json, String key) {
   }
   throw FormatException('Missing or invalid $key (expected $T)');
 }
+
+T? _opt<T>(Map<String, Object?> json, String key) => json[key] == null ? null : _req<T>(json, key);
 
 String? _optNonEmptyString(Map<String, Object?> json, String key) {
   final value = json[key];

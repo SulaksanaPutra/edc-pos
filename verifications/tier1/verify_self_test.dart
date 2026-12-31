@@ -620,11 +620,12 @@ class CartState {
         'tools/screenshots.sh':
             '#!/usr/bin/env bash\n'
             'echo "missing check"\n',
-        'tools/screenshot_manifest.txt': 'screenshots/boot/a.png\nscreenshots/boot/stale.png\n',
+        'tools/screenshot_manifest.txt':
+            'screenshots/default/boot/main/a.png\nscreenshots/default/boot/main/stale.png\n',
         'test/qa_screenshot_capture_test.dart':
             "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
-            "final p = 'screenshots/boot/a.png';\n"
-            "final q = 'screenshots/boot/unlisted.png';\n",
+            "final p = 'screenshots/default/boot/main/a.png';\n"
+            "final q = 'screenshots/default/boot/main/unlisted.png';\n",
         'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
         'lib/features/boot/presentation/widgets/b_modal.dart': 'class BModal {}',
         'lib/core/routing/app_route_hosts.dart':
@@ -641,6 +642,26 @@ class CartState {
             'TEST_FILE="test/qa_screenshot_capture_test.dart"\n'
             'MANIFEST_FILE="tools/screenshot_manifest.txt"\n'
             'if [[ ! -s "\$rel_path" ]]; then exit 1; fi\n',
+        'tools/screenshot_manifest.txt': 'screenshots/default/boot/main/a.png\n',
+        'test/qa_screenshot_capture_test.dart':
+            "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
+            "final title = 'Unlock Staff Controls';\n"
+            "final p = 'screenshots/default/boot/main/a.png';\n",
+        'lib/features/boot/presentation/screens/a_screen.dart': 'class AScreen {}',
+        'lib/core/routing/app_route_hosts.dart':
+            "final m = SupervisorElevationModal(title: 'Unlock Staff Controls');",
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'UI-16 rejects a screenshot outside tenant/area/screen folders',
+      verifier: 'verifications/tier1/ui/verify_screenshot_coverage.dart',
+      files: {
+        'tools/screenshots.sh':
+            '#!/usr/bin/env bash\n'
+            'TEST_FILE="test/qa_screenshot_capture_test.dart"\n'
+            'MANIFEST_FILE="tools/screenshot_manifest.txt"\n'
+            'if [[ ! -s "\$rel_path" ]]; then exit 1; fi\n',
         'tools/screenshot_manifest.txt': 'screenshots/boot/a.png\n',
         'test/qa_screenshot_capture_test.dart':
             "import 'package:pos/features/boot/presentation/screens/a_screen.dart';\n"
@@ -650,7 +671,7 @@ class CartState {
         'lib/core/routing/app_route_hosts.dart':
             "final m = SupervisorElevationModal(title: 'Unlock Staff Controls');",
       },
-      expectPass: true,
+      expectPass: false,
     );
 
     await runCase(
