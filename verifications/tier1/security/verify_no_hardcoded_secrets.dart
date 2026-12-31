@@ -18,6 +18,13 @@ void main(List<String> args) {
       RegExp(r'''PRAGMA\s+key\s*=\s*['"][^'"]+['"]''', caseSensitive: false),
       'Hardcoded SQLCipher PRAGMA key (must derive from Keystore)',
     ),
+    (
+      RegExp(
+        r'''\b\w*(?:secret|password|passphrase|apiKey|privateKey)\s*[:=]\s*['"][^'"\s$]{6,}['"]''',
+        caseSensitive: false,
+      ),
+      'Hardcoded secret literal (provision it per device or inject it from configuration)',
+    ),
   ];
 
   for (final file in files) {

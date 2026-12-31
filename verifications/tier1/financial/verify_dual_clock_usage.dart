@@ -19,10 +19,11 @@ void main(List<String> args) {
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
     if (allowedClockAdapters.contains(rel)) continue;
+    final layer = sharedLayerPath(rel);
     final isGuardedLayer =
-        rel.startsWith('lib/domain/') ||
-        rel.startsWith('lib/adapters/') ||
-        rel.startsWith('lib/core/time/');
+        layer.startsWith('lib/domain/') ||
+        layer.startsWith('lib/adapters/') ||
+        layer.startsWith('lib/core/time/');
     if (!isGuardedLayer && !ttlFileRx.hasMatch(rel)) continue;
 
     final lines = stripCommentsAndStrings(file.readAsStringSync()).split('\n');

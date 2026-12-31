@@ -17,10 +17,12 @@ void main(List<String> args) {
       if (target != null) {
         graph[rel]!.add(target);
       }
+      final layer = sharedLayerPath(rel);
+      final targetLayer = target == null ? null : sharedLayerPath(target);
 
-      if (rel.startsWith('lib/adapters/')) {
-        if (target != null &&
-            (target.startsWith('lib/features/') || target.startsWith('lib/core/ui/'))) {
+      if (layer.startsWith('lib/adapters/')) {
+        if (targetLayer != null &&
+            (targetLayer.startsWith('lib/features/') || targetLayer.startsWith('lib/core/ui/'))) {
           violations.add(
             GateViolation(
               ruleId: 'ARCH-01',
@@ -31,8 +33,8 @@ void main(List<String> args) {
           );
         }
       }
-      if (rel.startsWith('lib/features/')) {
-        if (target != null && target.startsWith('lib/adapters/')) {
+      if (layer.startsWith('lib/features/')) {
+        if (targetLayer != null && targetLayer.startsWith('lib/adapters/')) {
           violations.add(
             GateViolation(
               ruleId: 'ARCH-01',

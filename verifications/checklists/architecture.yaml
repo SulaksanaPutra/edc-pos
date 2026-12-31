@@ -6,6 +6,7 @@ path_triggers:
   - "test/**"
   - "AGENTS.md"
   - "analysis_options.yaml"
+  - "tools/run.sh"
   - "verifications/checklists/*.yaml"
   - "verifications/tier1/arch/**"
 
@@ -121,3 +122,19 @@ criteria:
     question: "Are tenant profiles purely declarative, capability overrides DI-bound, capability implementations placed in capabilities/, and slot contracts pure UI/UX without flag branching?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_tenant_and_capability_boundaries.dart"
     anti_gaming_note: "Enforces one-way tenant isolation, declarative PosTenantProfile with unified enabledCapabilities, DI-only PosTenantModule binding, capabilities/ placement, pure application/ layer, PosCapability inheritance, generic RegisterCapabilityContext, and zero hasCapability() branching."
+
+  - id: ARCH-15
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/arch/verify_capability_guest_access.dart
+    question: "Does every capability explicitly declare its allowed access modes, and does lib/core enforce them?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_capability_guest_access.dart"
+    anti_gaming_note: "Requires an abstract allowedAccessModes on PosCapability, an override in every shared and tenant capability, and at least one reader in lib/core/."
+
+  - id: ARCH-16
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/arch/verify_tenant_id_required.dart
+    question: "Is TENANT_ID mandatory with no silent default tenant in lib/ or tools/run.sh?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/arch/verify_tenant_id_required.dart"
+    anti_gaming_note: "Bans defaultValue on the TENANT_ID define, tenantId ?? literal fallbacks, and a default echo in resolve_env_tenant."

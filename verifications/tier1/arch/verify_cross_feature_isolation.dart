@@ -7,7 +7,7 @@ void main(List<String> args) {
   final violations = <GateViolation>[];
 
   String? featureOf(String rel) {
-    final m = RegExp(r'^lib/features/([^/]+)/').firstMatch(rel);
+    final m = RegExp(r'^lib/features/([^/]+)/').firstMatch(sharedLayerPath(rel));
     return m?.group(1);
   }
 

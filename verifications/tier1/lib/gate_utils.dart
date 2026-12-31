@@ -71,18 +71,40 @@ List<File> listAllRepoDartFiles(
   return results;
 }
 
-List<File> listDartFiles(String root, String subDir, {bool includeGenerated = false}) {
-  final dir = Directory('$root/$subDir');
-  if (!dir.existsSync()) return <File>[];
-  final results = <File>[];
-  for (final entity in dir.listSync(recursive: true, followLinks: false)) {
-    if (entity is! File) continue;
-    final p = normalizePath(entity.path);
-    if (!p.endsWith('.dart')) continue;
-    if (!includeGenerated && (p.endsWith('.g.dart') || p.endsWith('.freezed.dart'))) {
-      continue;
+final RegExp _tenantMirroredDirRx = RegExp(r'^lib/((?:features|domain|ports|adapters)(?:/.*)?)$');
+final RegExp _tenantLayerPathRx = RegExp(
+  r'^lib/tenants/[^/]+/((?:features|domain|ports|adapters)/.*)$',
+);
+
+String sharedLayerPath(String relPath) {
+  final match = _tenantLayerPathRx.firstMatch(relPath);
+  return match == null ? relPath : 'lib/${match.group(1)}';
+}
+
+List<Directory> _withTenantMirrors(String root, String subDir) {
+  final dirs = <Directory>[Directory('$root/$subDir')];
+  final mirrored = _tenantMirroredDirRx.firstMatch(normalizePath(subDir))?.group(1);
+  final tenantsDir = Directory('$root/lib/tenants');
+  if (mirrored != null && tenantsDir.existsSync()) {
+    for (final tenant in tenantsDir.listSync(followLinks: false).whereType<Directory>()) {
+      dirs.add(Directory('${tenant.path}/$mirrored'));
     }
-    results.add(entity);
+  }
+  return dirs.where((dir) => dir.existsSync()).toList();
+}
+
+List<File> listDartFiles(String root, String subDir, {bool includeGenerated = false}) {
+  final results = <File>[];
+  for (final dir in _withTenantMirrors(root, subDir)) {
+    for (final entity in dir.listSync(recursive: true, followLinks: false)) {
+      if (entity is! File) continue;
+      final p = normalizePath(entity.path);
+      if (!p.endsWith('.dart')) continue;
+      if (!includeGenerated && (p.endsWith('.g.dart') || p.endsWith('.freezed.dart'))) {
+        continue;
+      }
+      results.add(entity);
+    }
   }
   results.sort((a, b) => normalizePath(a.path).compareTo(normalizePath(b.path)));
   return results;

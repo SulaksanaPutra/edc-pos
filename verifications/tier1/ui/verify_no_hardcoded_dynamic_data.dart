@@ -4,7 +4,10 @@ void main(List<String> args) {
   final root = resolveProjectRoot(args);
   final files = <dynamic>[
     ...listDartFiles(root, 'lib/features'),
-    ...listDartFiles(root, 'lib/tenants'),
+    ...listDartFiles(
+      root,
+      'lib/tenants',
+    ).where((f) => !sharedLayerPath(toRelativePath(root, f.path)).startsWith('lib/features/')),
     ...listDartFiles(root, 'lib/core/capabilities'),
     ...listDartFiles(root, 'lib/core/ui'),
     ...listDartFiles(root, 'lib/core/routing'),

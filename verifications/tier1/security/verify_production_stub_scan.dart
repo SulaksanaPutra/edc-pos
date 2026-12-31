@@ -19,7 +19,8 @@ void main(List<String> args) {
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    final isProdAdapter = rel.startsWith('lib/adapters/') && !simulatedAdapterFileRx.hasMatch(rel);
+    final isProdAdapter =
+        sharedLayerPath(rel).startsWith('lib/adapters/') && !simulatedAdapterFileRx.hasMatch(rel);
     final lines = file.readAsStringSync().split('\n');
     for (var i = 0; i < lines.length; i++) {
       for (final (rx, reason) in stubPatterns) {

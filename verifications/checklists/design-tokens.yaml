@@ -5,6 +5,7 @@ path_triggers:
   - "lib/core/theme/**"
   - "lib/core/ui/**"
   - "lib/features/**"
+  - "lib/tenants/**"
   - "verifications/tier1/tokens/**"
 
 criteria:

@@ -1956,6 +1956,273 @@ class CartState {
       files: {'lib/domain/entities/a.dart': 'final class A extends Equatable {}\n'},
       expectPass: true,
     );
+
+    await runCase(
+      name: 'STY-07 scans tenant features',
+      verifier: 'verifications/tier1/style/verify_no_late_or_bang.dart',
+      files: {
+        'lib/tenants/demo/features/register/capabilities/demo_a_capability.dart':
+            r"""void f(String? a) { print(a!); }
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'DB-08 scans tenant adapters',
+      verifier: 'verifications/tier1/db/verify_adapter_stream_and_bff_hygiene.dart',
+      files: {
+        'lib/tenants/demo/adapters/gateway/demo_bff_adapter.dart':
+            r"""class A { A(this._dio); final Dio? _dio; }
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'STY-18 scans tenant entities',
+      verifier: 'verifications/tier1/style/verify_entity_conventions.dart',
+      files: {
+        'lib/tenants/demo/domain/entities/demo_a.dart': r"""class DemoA {}
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-01 rejects tenant feature importing tenant adapter',
+      verifier: 'verifications/tier1/arch/verify_layer_boundaries.dart',
+      files: {
+        'lib/tenants/demo/features/register/demo_a.dart':
+            r"""import 'package:pos/tenants/demo/adapters/gateway/demo_b_adapter.dart';
+""",
+        'lib/tenants/demo/adapters/gateway/demo_b_adapter.dart': r"""class B {}
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-02 rejects tenant port importing tenant feature',
+      verifier: 'verifications/tier1/arch/verify_domain_purity.dart',
+      files: {
+        'lib/tenants/demo/ports/demo_a_port.dart':
+            r"""import 'package:pos/tenants/demo/features/register/demo_b.dart';
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-06 guards tenant adapters',
+      verifier: 'verifications/tier1/financial/verify_dual_clock_usage.dart',
+      files: {
+        'lib/tenants/demo/adapters/gateway/demo_a_adapter.dart': r"""final n = DateTime.now();
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-15 rejects contract without allowedAccessModes',
+      verifier: 'verifications/tier1/arch/verify_capability_guest_access.dart',
+      files: {
+        'lib/core/capabilities/contracts/pos_capability.dart':
+            r"""abstract interface class PosCapability { String get id; }
+""",
+        'lib/core/capabilities/capability_registry.dart':
+            r"""bool f(PosCapability c, AccessMode m) => c.allowedAccessModes.contains(m);
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-15 rejects tenant capability without override',
+      verifier: 'verifications/tier1/arch/verify_capability_guest_access.dart',
+      files: {
+        'lib/core/capabilities/contracts/pos_capability.dart':
+            r"""abstract interface class PosCapability { String get id; Set<AccessMode> get allowedAccessModes; }
+""",
+        'lib/core/capabilities/capability_registry.dart':
+            r"""bool f(PosCapability c, AccessMode m) => c.allowedAccessModes.contains(m);
+""",
+        'lib/tenants/demo/features/register/capabilities/demo_a_capability.dart': r"""class A {}
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-15 rejects declared but unenforced access modes',
+      verifier: 'verifications/tier1/arch/verify_capability_guest_access.dart',
+      files: {
+        'lib/core/capabilities/contracts/pos_capability.dart':
+            r"""abstract interface class PosCapability { String get id; Set<AccessMode> get allowedAccessModes; }
+""",
+        'lib/tenants/demo/features/register/capabilities/demo_a_capability.dart':
+            r"""class A { Set<AccessMode> get allowedAccessModes => const {}; }
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-15 allows declared and enforced access modes',
+      verifier: 'verifications/tier1/arch/verify_capability_guest_access.dart',
+      files: {
+        'lib/core/capabilities/contracts/pos_capability.dart':
+            r"""abstract interface class PosCapability { String get id; Set<AccessMode> get allowedAccessModes; }
+""",
+        'lib/core/capabilities/capability_registry.dart':
+            r"""bool f(PosCapability c, AccessMode m) => c.allowedAccessModes.contains(m);
+""",
+        'lib/tenants/demo/features/register/capabilities/demo_a_capability.dart':
+            r"""class A { Set<AccessMode> get allowedAccessModes => const {}; }
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'ARCH-16 rejects default TENANT_ID',
+      verifier: 'verifications/tier1/arch/verify_tenant_id_required.dart',
+      files: {
+        'lib/tenants/tenant_resolver.dart':
+            r"""const t = String.fromEnvironment('TENANT_ID', defaultValue: 'default');
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-16 rejects default tenant in run.sh',
+      verifier: 'verifications/tier1/arch/verify_tenant_id_required.dart',
+      files: {
+        'tools/run.sh': r"""resolve_env_tenant() {
+  echo "default"
+}
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'ARCH-16 allows mandatory TENANT_ID',
+      verifier: 'verifications/tier1/arch/verify_tenant_id_required.dart',
+      files: {
+        'lib/tenants/tenant_resolver.dart': r"""const t = String.fromEnvironment('TENANT_ID');
+""",
+        'tools/run.sh': r"""resolve_env_tenant() {
+  echo "$val"
+  echo "TENANT_ID is required" >&2
+  return 1
+}
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'FIN-11 rejects negative amount coerced to zero',
+      verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
+      files: {
+        'lib/domain/entities/a.dart': r"""final p = Money(priceMinor >= 0 ? priceMinor : 0);
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-11 rejects dropped malformed entries in tenant adapters',
+      verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
+      files: {
+        'lib/tenants/demo/adapters/gateway/demo_bff_adapter.dart':
+            r"""final a = raw.whereType<Map<Object?, Object?>>();
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-11 allows rejecting negative amounts',
+      verifier: 'verifications/tier1/financial/verify_strict_payload_parsing.dart',
+      files: {
+        'lib/domain/entities/a.dart':
+            r"""void f(int priceMinor) { if (priceMinor < 0) throw const FormatException('x'); }
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'DB-10 rejects raw DioException message',
+      verifier: 'verifications/tier1/db/verify_bff_error_copy.dart',
+      files: {
+        'lib/tenants/demo/adapters/gateway/demo_bff_adapter.dart':
+            r"""void f() { try { g(); } on DioException catch (e) { if (a) { h(); } r(e.message ?? 'x'); } }
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'DB-10 allows plain copy',
+      verifier: 'verifications/tier1/db/verify_bff_error_copy.dart',
+      files: {
+        'lib/adapters/gateway/a_bff_adapter.dart':
+            r"""void f() { try { g(); } on DioException catch (e) { r(e.response, 'Try again.'); } on FormatException catch (e) { r(e.message); } }
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'UI-26 rejects E2E key without a payment rail',
+      verifier: 'verifications/tier1/ui/verify_tender_key_consistency.dart',
+      files: {
+        'lib/features/payment_execution/capabilities/cash_rail_capability.dart':
+            r"""final class C implements PaymentRailCapability { String get id => 'rail_cash'; }
+""",
+        'test_e2e/a_test.dart': r"""final k = 'tender-option-cash';
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'UI-26 allows E2E key of a real payment rail',
+      verifier: 'verifications/tier1/ui/verify_tender_key_consistency.dart',
+      files: {
+        'lib/features/payment_execution/capabilities/cash_rail_capability.dart':
+            r"""final class C implements PaymentRailCapability { String get id => 'rail_cash'; }
+""",
+        'test_e2e/a_test.dart': r"""final k = 'tender-option-rail_cash';
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'SEC-03 rejects hardcoded secret argument',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart': r"""final b = B(overrideSigningSecret: 'staging-override-secret');
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'SEC-03 allows injected secret and UI copy',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart':
+            r"""final b = B(overrideSigningSecret: config.secret, passwordLabel: 'Password');
+""",
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

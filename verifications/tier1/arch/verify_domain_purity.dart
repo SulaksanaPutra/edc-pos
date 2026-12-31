@@ -30,7 +30,8 @@ void main(List<String> args) {
           );
         }
       }
-      final target = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+      final resolved = resolveLocalLibPath(rel, imp.uri, packageName: pkg);
+      final target = resolved == null ? null : sharedLayerPath(resolved);
       if (target != null &&
           (target.startsWith('lib/adapters/') ||
               target.startsWith('lib/features/') ||

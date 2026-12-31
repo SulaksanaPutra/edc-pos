@@ -29,7 +29,9 @@ void main(List<String> args) {
       );
     }
 
-    final isFeatureApplication = RegExp(r'^lib/features/[^/]+/application/').hasMatch(rel);
+    final isFeatureApplication = RegExp(
+      r'^lib/features/[^/]+/application/',
+    ).hasMatch(sharedLayerPath(rel));
     final isStagingMain = rel == 'lib/main_staging.dart';
     final isRouting = rel.startsWith('lib/core/routing/');
 

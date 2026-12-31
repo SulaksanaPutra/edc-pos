@@ -253,3 +253,24 @@ dart run verifications/tier2/verify_prod_chaos_stripped.dart --apk=build/app/out
   (`verifications/tier1/tokens/verify_semantic_container_pairs.dart`): Enforces
   matching semantic tones between containers (`*Container`, `primary`, `error`)
   and their text, icon, and border colors.
+- **ARCH-15** (`verifications/tier1/arch/verify_capability_guest_access.dart`):
+  Requires `PosCapability` to declare `Set<AccessMode> get allowedAccessModes;`,
+  every shared and tenant capability to override it, and `lib/core/**` to
+  enforce it.
+- **ARCH-16** (`verifications/tier1/arch/verify_tenant_id_required.dart`): Bans
+  any default tenant fallback for `TENANT_ID` in `lib/**` and `tools/run.sh`.
+- **FIN-11**
+  (`verifications/tier1/financial/verify_strict_payload_parsing.dart`): Bans
+  turning negative `*Minor` amounts into `0` and dropping malformed entries with
+  `whereType<Map...>` in domain and adapter code.
+- **SEC-09** (`flutter test test/widget/tenant_guest_access_test.dart`):
+  Requires split payment and cash to be unavailable to self-checkout guests for
+  every registered tenant.
+- **DB-10** (`verifications/tier1/db/verify_bff_error_copy.dart`): Bans raw
+  `DioException` text in `*_bff_adapter.dart` results.
+- **UI-26** (`verifications/tier1/ui/verify_tender_key_consistency.dart`):
+  Requires `tender-option-*` keys in `test_e2e/**` to match real payment rails.
+
+Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
+mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through
+`listDartFiles` in `verifications/tier1/lib/gate_utils.dart`.

@@ -334,7 +334,7 @@ void main(List<String> args) {
       }
     }
 
-    if (rel.startsWith('lib/features/')) {
+    if (sharedLayerPath(rel).startsWith('lib/features/')) {
       for (final overlayName in const <String>[
         'PosModalSheet',
         'PosSlideOverDrawer',

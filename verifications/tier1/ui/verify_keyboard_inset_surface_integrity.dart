@@ -19,7 +19,7 @@ void main(List<String> args) {
     final rel = toRelativePath(root, file.path);
     final clean = stripCommentsAndStrings(file.readAsStringSync());
 
-    if (rel.startsWith('lib/features/')) {
+    if (sharedLayerPath(rel).startsWith('lib/features/')) {
       for (final m in rawViewInsetsRx.allMatches(clean)) {
         violations.add(
           GateViolation(
