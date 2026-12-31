@@ -14,7 +14,7 @@ dart run verifications/tier1/run_tier1_local.dart --aspect=changed
 # 2. Targeted aspect run: architecture | coding-style | design-tokens | financial-invariants | db-hal | security | ui-ux
 dart run verifications/tier1/run_tier1_local.dart --aspect=design-tokens
 
-# 3. Full pre-PR Tier 1 deterministic gate (run by hand; zero warnings allowed)
+# 3. Full pre-PR Tier 1 deterministic gate (also run by the pre-push hook and CI; zero warnings allowed)
 dart run verifications/tier1/run_tier1_local.dart --strict
 
 # 4. Self-test proving every deterministic gate catches synthetic violations
@@ -34,6 +34,14 @@ a pass without exit code `0`. Do not treat exit code `3` as a pass. Raw output o
 every check is in `build/tier1/tier1_raw.log`. Do not lower a rule's tier to skip
 it; `lowerTierRuleIds` in `verifications/tier1/lib/gate_utils.dart` lists the only
 rules outside Tier 1.
+
+The gate runs automatically in two places:
+
+- `tools/hooks/pre-push` runs `--strict` on the commits being pushed. Install it
+  once per clone with `./tools/run.sh install-hooks`. Do not bypass it with
+  `git push --no-verify` unless the user asks.
+- `.github/workflows/tier1.yml` runs `--strict` and the self-test on every pull
+  request and on `main`.
 
 ## Non-Negotiable Architecture & Product Invariants
 

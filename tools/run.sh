@@ -18,6 +18,7 @@ set -euo pipefail
 #   ./run.sh tier1              # Tier 1 changed-files gate
 #   ./run.sh tier1-strict       # Tier 1 full strict gate (run before a PR)
 #   ./run.sh self-test          # Tier 1 self-test (synthetic violations)
+#   ./run.sh install-hooks      # Run the Tier 1 gate before every git push
 #   ./run.sh golden             # Tier 2 visual golden audit
 #   ./run.sh build-apk          # Build release APK + chaos-strip audit
 #   ./run.sh devices            # List connected Flutter devices
@@ -716,6 +717,10 @@ run_action() {
     self-test)
       echo "Running Tier 1 Self-Test"
       "${DART_CMD[@]}" run verifications/tier1/verify_self_test.dart
+      ;;
+    install-hooks)
+      git config core.hooksPath tools/hooks
+      echo "Installed: git push now runs the Tier 1 gate first"
       ;;
     golden)
       echo "Running Tier 2 Visual Golden Audit"

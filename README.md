@@ -87,3 +87,9 @@ dart run verifications/tier1/run_tier1_local.dart --strict
 dart run verifications/tier1/verify_self_test.dart
 dart run verifications/tier2/golden_audit_runner.dart
 ```
+
+Run this once after cloning so that `git push` runs the Tier 1 gate first (about 2 minutes):
+
+```bash
+./tools/run.sh install-hooks
+```

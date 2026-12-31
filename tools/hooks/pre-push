@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Runs the full Tier 1 gate on every commit being pushed.
+# Install once per clone: ./tools/run.sh install-hooks
+set -euo pipefail
+
+shas=()
+while read -r _ local_sha _ _; do
+  [[ -z "$local_sha" || "$local_sha" =~ ^0+$ ]] && continue
+  commit="$(git rev-parse --verify --quiet "${local_sha}^{commit}")" || continue
+  [[ " ${shas[*]:-} " == *" $commit "* ]] || shas+=("$commit")
+done
+[[ ${#shas[@]} -eq 0 ]] && exit 0
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+# Git exports GIT_DIR and friends to hooks. The gate runs git in other folders,
+# so these must not leak into it.
+while read -r name; do unset "$name"; done < <(git rev-parse --local-env-vars)
+
+# Apps such as GitHub Desktop may start hooks without the terminal's PATH.
+if ! command -v flutter >/dev/null 2>&1; then
+  shell_path="$("${SHELL:-/bin/zsh}" -ilc 'printf "\n%s\n" "$PATH"' </dev/null 2>/dev/null | tail -n 1)" || true
+  export PATH="${shell_path:-$PATH}"
+fi
+if ! command -v flutter >/dev/null 2>&1; then
+  echo "pre-push: flutter was not found, so the Tier 1 gate cannot run. Push stopped." >&2
+  exit 1
+fi
+
+scratch=""
+cleanup() {
+  [[ -z "$scratch" ]] && return
+  git -C "$repo_root" worktree remove --force "$scratch/tree" >/dev/null 2>&1 || true
+  rm -rf "$scratch"
+  git -C "$repo_root" worktree prune
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+run_gate() {
+  local dart_cmd=(dart)
+  if command -v fvm >/dev/null 2>&1 && [[ -d "$repo_root/.fvm" ]]; then
+    dart_cmd=(fvm dart)
+  fi
+  "${dart_cmd[@]}" run verifications/tier1/run_tier1_local.dart --strict
+}
+
+for sha in "${shas[@]}"; do
+  short="$(git rev-parse --short "$sha")"
+  echo "pre-push: running the Tier 1 gate on $short (about 2 minutes)"
+  if [[ "$sha" == "$(git rev-parse HEAD)" && -z "$(git status --porcelain)" ]]; then
+    run_gate </dev/null || failed=1
+  else
+    echo "pre-push: your folder differs from $short, so a clean copy is checked instead"
+    scratch="$(mktemp -d)"
+    git worktree add --quiet --detach "$scratch/tree" "$sha"
+    (
+      cd "$scratch/tree" &&
+        flutter pub get --enforce-lockfile >/dev/null &&
+        run_gate
+    ) </dev/null || failed=1
+    cleanup
+    scratch=""
+  fi
+  if [[ "${failed:-0}" == 1 ]]; then
+    echo "pre-push: $short failed the Tier 1 gate. Push stopped." >&2
+    exit 1
+  fi
+done

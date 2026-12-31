@@ -1,0 +1,52 @@
+name: Tier 1
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tier1-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Tier 1 gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.35.6
+          cache: true
+
+      - name: Install SQLite for database tests
+        run: sudo apt-get update && sudo apt-get install --yes libsqlite3-dev
+
+      - name: Install packages
+        run: flutter pub get --enforce-lockfile
+
+      - name: Run strict gate
+        run: dart run verifications/tier1/run_tier1_local.dart --strict
+
+      - name: Run gate self-test
+        if: ${{ !cancelled() }}
+        run: dart run verifications/tier1/verify_self_test.dart
+
+      - name: Upload raw check output
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tier1-raw-log
+          path: build/tier1/tier1_raw.log
+          if-no-files-found: warn
+          retention-days: 14
