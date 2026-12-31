@@ -38,3 +38,11 @@ final class EdcPaymentExecutionStreamErrorReceived extends EdcPaymentExecutionEv
   @override
   List<Object?> get props => <Object?>[errorMessage];
 }
+
+final class EdcPaymentExecutionStreamEnded extends EdcPaymentExecutionEvent {
+  const EdcPaymentExecutionStreamEnded();
+}
+
+final class EdcPaymentExecutionCancelTimedOut extends EdcPaymentExecutionEvent {
+  const EdcPaymentExecutionCancelTimedOut();
+}

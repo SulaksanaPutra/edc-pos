@@ -33,6 +33,9 @@ class OperationalExceptionDesk extends StatelessWidget {
         normalized == 'declinedofflinereplay') {
       return strings.offlineDeclined;
     }
+    if (normalized == 'chargedaftercancel') {
+      return strings.chargedAfterCancel;
+    }
     if (normalized == 'eodmismatch') {
       return strings.dayTotalsMismatch;
     }

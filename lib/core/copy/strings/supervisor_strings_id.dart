@@ -187,5 +187,11 @@ final class SupervisorStringsId extends SupervisorStrings {
   String get actionVoidRefund => 'Void & Refund';
 
   @override
+  String get chargedAfterCancel => 'Terpotong Setelah Dibatalkan';
+
+  @override
+  String get actionMarkRefunded => 'Tandai Sudah Refund';
+
+  @override
   String get actionAcknowledge => 'Konfirmasi & Rekonsiliasi';
 }

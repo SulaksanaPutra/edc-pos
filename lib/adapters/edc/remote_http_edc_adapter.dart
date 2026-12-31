@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:pos/adapters/edc/hal_exceptions.dart';
 import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/edc_driver_port.dart';
@@ -29,10 +30,31 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
   };
 
   @override
-  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) async* {
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) {
     final cancelToken = CancelToken();
     _activeSaleToken = cancelToken;
+    final controller = StreamController<EdcFrame>();
+    StreamSubscription<EdcFrame>? frames;
+    controller
+      ..onListen = () {
+        frames = _readSale(idempotencyKey, amountMinor, cancelToken).listen(
+          controller.add,
+          onError: controller.addError,
+          onDone: () => unawaited(controller.close()),
+        );
+      }
+      ..onCancel = () {
+        cancelToken.cancel('No longer listening');
+        return frames?.cancel();
+      };
+    return controller.stream;
+  }
 
+  Stream<EdcFrame> _readSale(
+    String idempotencyKey,
+    Money amountMinor,
+    CancelToken cancelToken,
+  ) async* {
     try {
       final response = await _dio.post<ResponseBody>(
         '/__hal/edc/sales/stream',
@@ -78,11 +100,6 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
       }
     } on DioException catch (error) {
       if (CancelToken.isCancel(error)) {
-        yield const EdcFrame(
-          phase: EdcTerminalPhase.declined,
-          sanitizedMessage: 'Sale cancelled',
-          errorCode: 'CANCELLED',
-        );
         return;
       }
       yield EdcFrame(
@@ -99,12 +116,13 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
 
   @override
   Future<void> cancelActiveSale() async {
-    _activeSaleToken?.cancel('Cancelled by operator');
-    _activeSaleToken = null;
     try {
       await _dio.post<Object?>('/__hal/edc/sales/cancel');
-    } on DioException {
-      return;
+    } on DioException catch (error) {
+      throw HalException(
+        code: HalErrorCode.disconnected,
+        message: error.message ?? 'EDC terminal unreachable',
+      );
     }
   }
 
@@ -159,5 +177,8 @@ class RemoteHttpEdcAdapter implements EdcDriverPort {
   }
 
   @override
-  Future<void> dispose() => cancelActiveSale();
+  Future<void> dispose() async {
+    _activeSaleToken?.cancel('Disposed');
+    _activeSaleToken = null;
+  }
 }

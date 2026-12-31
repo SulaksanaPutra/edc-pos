@@ -293,6 +293,29 @@ final class PaymentStringsEn extends PaymentStrings {
   String get cancelTransaction => 'Cancel Transaction';
 
   @override
+  String get cancellingCard => 'Cancelling Payment';
+
+  @override
+  String get cancellingCardHint => 'Please wait. Do not tap a card.';
+
+  @override
+  String get cancelUnconfirmed => 'Cancel Not Confirmed';
+
+  @override
+  String get cancelUnconfirmedHint =>
+      'The card may still be charged. Check the card terminal before taking another payment.';
+
+  @override
+  String get chargedAfterCancel => 'Card Was Charged';
+
+  @override
+  String get chargedAfterCancelHint =>
+      'The card was approved before the cancel arrived. Do not charge again. Ask a supervisor to refund it.';
+
+  @override
+  String get cancelAgain => 'Try Cancel Again';
+
+  @override
   String get expiredBadge => 'Expired 00:00';
 
   @override

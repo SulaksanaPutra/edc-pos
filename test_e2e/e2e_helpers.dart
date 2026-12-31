@@ -112,36 +112,39 @@ Future<void> resetSimulator({required int cardBalanceMinor}) async {
   await _simulator.post<Object?>('/__sim/printer/clear');
 }
 
-Future<void> tapCardOnTerminal(WidgetTester tester, {required int amountMinor}) async {
+Future<void> tapCard() => _simulator.post<Object?>(
+  '/__sim/edc/action',
+  data: const <String, Object?>{'action': 'tap_card'},
+  options: Options(validateStatus: (_) => true),
+);
+
+Future<int> waitForCardRequest(WidgetTester tester) async {
   final deadline = DateTime.now().add(const Duration(seconds: 15));
   while (DateTime.now().isBefore(deadline)) {
     await tester.pump(const Duration(milliseconds: 200));
     final sale = (await readCardTerminal())['activeSale'] as Map<String, Object?>?;
     if (sale != null) {
-      expect(sale['amountMinor'], amountMinor, reason: 'Amount asked by the card terminal');
-      await _simulator.post<Object?>(
-        '/__sim/edc/action',
-        data: const <String, Object?>{'action': 'tap_card'},
-      );
-      return;
+      return sale['amountMinor']! as int;
     }
   }
   throw TestFailure('The card terminal never asked for a card');
 }
 
+Future<void> tapCardOnTerminal(WidgetTester tester, {required int amountMinor}) async {
+  expect(
+    await waitForCardRequest(tester),
+    amountMinor,
+    reason: 'Amount asked by the card terminal',
+  );
+  await tapCard();
+}
+
 Future<void> disconnectCardTerminal(WidgetTester tester) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 15));
-  while (DateTime.now().isBefore(deadline)) {
-    await tester.pump(const Duration(milliseconds: 200));
-    if ((await readCardTerminal())['activeSale'] != null) {
-      await _simulator.post<Object?>(
-        '/__sim/controls',
-        data: const <String, Object?>{'edcOnline': false},
-      );
-      return;
-    }
-  }
-  throw TestFailure('The card terminal never asked for a card');
+  await waitForCardRequest(tester);
+  await _simulator.post<Object?>(
+    '/__sim/controls',
+    data: const <String, Object?>{'edcOnline': false},
+  );
 }
 
 Future<void> addProducts(WidgetTester tester) async {

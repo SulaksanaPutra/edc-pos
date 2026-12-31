@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/pan_masker.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/payment_execution/application/edc_cancel_status.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/edc_payment_execution_event.dart';
@@ -21,6 +22,7 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     required Money amountMinor,
     EdcCardVelocityGuard? velocityGuard,
     Uuid? uuid,
+    this.cancelTimeout = const Duration(seconds: 10),
   }) : _edcDriver = edcDriver,
        _clock = clock,
        _amount = amountMinor,
@@ -31,6 +33,8 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     on<EdcPaymentExecutionSaleCancelled>(_onSaleCancelled);
     on<EdcPaymentExecutionFrameReceived>(_onFrameReceived);
     on<EdcPaymentExecutionStreamErrorReceived>(_onStreamErrorReceived);
+    on<EdcPaymentExecutionStreamEnded>(_onStreamEnded);
+    on<EdcPaymentExecutionCancelTimedOut>(_onCancelTimedOut);
   }
 
   final EdcDriverPort _edcDriver;
@@ -38,14 +42,19 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
   final Money _amount;
   final EdcCardVelocityGuard _velocityGuard;
   final Uuid _uuid;
+  final Duration cancelTimeout;
 
   StreamSubscription<EdcFrame>? _saleSubscription;
+  Timer? _cancelTimer;
+  bool _isSaleOpen = false;
+  bool _hasTerminalStarted = false;
+  bool _isListening = false;
 
   Future<void> _onSaleStarted(
     EdcPaymentExecutionSaleStarted event,
     Emitter<EdcPaymentExecutionState> emit,
   ) async {
-    if (isClosed || state.isApproved) {
+    if (isClosed || state.isApproved || state.isCancelPending) {
       return;
     }
 
@@ -73,6 +82,9 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
       ),
     );
 
+    _isSaleOpen = true;
+    _hasTerminalStarted = false;
+    _isListening = true;
     _saleSubscription = _edcDriver
         .startSale(idempotencyKey: key, amountMinor: _amount)
         .listen(
@@ -90,6 +102,11 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
               );
             }
           },
+          onDone: () {
+            if (!isClosed) {
+              add(const EdcPaymentExecutionStreamEnded());
+            }
+          },
         );
   }
 
@@ -101,6 +118,12 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
       return;
     }
     final frame = event.frame;
+    _hasTerminalStarted |= frame.phase != EdcTerminalPhase.disconnected;
+    if (state.isCancelPending) {
+      _onFrameAfterCancel(frame, emit);
+      return;
+    }
+    _isSaleOpen = !_endsSale(frame.phase);
     switch (frame.phase) {
       case EdcTerminalPhase.idle:
       case EdcTerminalPhase.waitingForCard:
@@ -128,11 +151,65 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     }
   }
 
+  bool _endsSale(EdcTerminalPhase phase) => switch (phase) {
+    EdcTerminalPhase.approved ||
+    EdcTerminalPhase.declined ||
+    EdcTerminalPhase.earlyChipPull ||
+    EdcTerminalPhase.nfcClash => true,
+    EdcTerminalPhase.idle ||
+    EdcTerminalPhase.waitingForCard ||
+    EdcTerminalPhase.readingChip ||
+    EdcTerminalPhase.authorizing ||
+    EdcTerminalPhase.disconnected => false,
+  };
+
+  void _onFrameAfterCancel(EdcFrame frame, Emitter<EdcPaymentExecutionState> emit) {
+    if (_endsSale(frame.phase)) {
+      _isSaleOpen = false;
+      _cancelTimer?.cancel();
+      final isCharged = frame.phase == EdcTerminalPhase.approved;
+      emit(
+        state.copyWith(
+          approvedFrame: isCharged ? frame : null,
+          cancelStatus: isCharged ? EdcCancelStatus.charged : EdcCancelStatus.cancelled,
+        ),
+      );
+      return;
+    }
+    if (frame.phase == EdcTerminalPhase.disconnected) {
+      _emitUnconfirmed(emit);
+    }
+  }
+
+  void _emitUnconfirmed(Emitter<EdcPaymentExecutionState> emit) {
+    _cancelTimer?.cancel();
+    if (state.cancelStatus == EdcCancelStatus.cancelling) {
+      emit(state.copyWith(cancelStatus: EdcCancelStatus.unconfirmed));
+    }
+  }
+
+  void _onStreamEnded(
+    EdcPaymentExecutionStreamEnded event,
+    Emitter<EdcPaymentExecutionState> emit,
+  ) {
+    _isListening = false;
+    _emitUnconfirmed(emit);
+  }
+
+  void _onCancelTimedOut(
+    EdcPaymentExecutionCancelTimedOut event,
+    Emitter<EdcPaymentExecutionState> emit,
+  ) => _emitUnconfirmed(emit);
+
   void _onStreamErrorReceived(
     EdcPaymentExecutionStreamErrorReceived event,
     Emitter<EdcPaymentExecutionState> emit,
   ) {
     if (isClosed) {
+      return;
+    }
+    if (state.isCancelPending) {
+      _emitUnconfirmed(emit);
       return;
     }
     emit(
@@ -144,20 +221,48 @@ class EdcPaymentExecutionBloc extends Bloc<EdcPaymentExecutionEvent, EdcPaymentE
     EdcPaymentExecutionSaleCancelled event,
     Emitter<EdcPaymentExecutionState> emit,
   ) async {
-    await _saleSubscription?.cancel();
-    _saleSubscription = null;
+    if (state.isApproved || state.cancelStatus == EdcCancelStatus.cancelling) {
+      return;
+    }
+    if (!_isSaleOpen) {
+      emit(state.copyWith(cancelStatus: EdcCancelStatus.cancelled));
+      return;
+    }
+    emit(state.copyWith(cancelStatus: EdcCancelStatus.cancelling));
+    _cancelTimer?.cancel();
+    _cancelTimer = Timer(cancelTimeout, () {
+      if (!isClosed) {
+        add(const EdcPaymentExecutionCancelTimedOut());
+      }
+    });
     try {
       await _edcDriver.cancelActiveSale();
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
+      addError(error, stackTrace);
       if (isClosed) {
         return;
       }
-      emit(state.copyWith(terminalErrorMessage: PanMasker.sanitize(error.toString())));
+      _emitUnconfirmed(emit);
+      return;
     }
+    if (isClosed || _isListening || !state.isCancelPending) {
+      return;
+    }
+    if (_hasTerminalStarted) {
+      _emitUnconfirmed(emit);
+      return;
+    }
+    _cancelTimer?.cancel();
+    _isSaleOpen = false;
+    emit(state.copyWith(cancelStatus: EdcCancelStatus.cancelled));
   }
 
   @override
   Future<void> close() async {
+    _cancelTimer?.cancel();
+    if (_isSaleOpen && state.cancelStatus == EdcCancelStatus.none) {
+      unawaited(_edcDriver.cancelActiveSale().onError(addError));
+    }
     await _saleSubscription?.cancel();
     _saleSubscription = null;
     return super.close();

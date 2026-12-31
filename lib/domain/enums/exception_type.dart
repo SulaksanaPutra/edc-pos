@@ -3,7 +3,8 @@ enum ExceptionType {
   pendingAutoReversal('pendingAutoReversal'),
   declinedOfflineReplay('declinedOfflineReplay'),
   stuckCompensation('stuckCompensation'),
-  eodMismatch('eodMismatch');
+  eodMismatch('eodMismatch'),
+  chargedAfterCancel('chargedAfterCancel');
 
   const ExceptionType(this.wireValue);
 

@@ -60,5 +60,7 @@ abstract class SupervisorStrings {
   String get actionAttach;
   String get actionRetryReversal;
   String get actionVoidRefund;
+  String get chargedAfterCancel;
+  String get actionMarkRefunded;
   String get actionAcknowledge;
 }

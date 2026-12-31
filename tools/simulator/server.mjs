@@ -515,9 +515,23 @@ function emitEdcFrame(frame, { terminal = false } = {}) {
   });
 }
 
+const CARD_ACTIONS = new Set([
+  'tap_card',
+  'reading_chip',
+  'authorizing',
+  'approve',
+  'decline',
+  'early_pull',
+  'nfc_clash',
+]);
+
 function applyEdcAction(action, overrides = {}) {
   const sale = state.edc.activeSale;
   const profile = CARD_PROFILES[state.controls.edcCardProfile] || CARD_PROFILES.visa;
+
+  if (CARD_ACTIONS.has(action) && !sale) {
+    return { ok: false, error: 'No sale is waiting for a card' };
+  }
 
   if (action === 'tap_card') {
     if (!state.controls.edcOnline) {

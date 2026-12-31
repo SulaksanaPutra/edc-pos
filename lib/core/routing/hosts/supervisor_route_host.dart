@@ -121,7 +121,17 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
           final tabContent = switch (state.activeTab) {
             SupervisorTab.exceptions => OperationalExceptionDesk(
               items: state.exceptions,
-              onRequestSupervisorAction: (_) {},
+              onRequestSupervisorAction: (item) {
+                if (item.isChargedAfterCancel) {
+                  _supervisorBloc.add(
+                    SupervisorConsoleExceptionRefunded(
+                      exceptionId: item.exceptionId,
+                      supervisorId: widget.coordinator.operatorId,
+                      resolvedAtServerMs: widget.locator<DualClock>().serverSyncedMs,
+                    ),
+                  );
+                }
+              },
             ),
             SupervisorTab.historyReversals => TransactionHistoryView(
               entries: widget.coordinator.recordedHistory,

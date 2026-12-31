@@ -2011,7 +2011,8 @@
           triggerDeclined('READER OFFLINE', { silentServer: true });
           return;
         }
-        if (!edc.activeSale && state.activeSaleKey && edc.phase === 'IDLE') {
+        const cancelled = edc.phase === 'DECLINED' && edc.history?.[0]?.errorCode === 'CANCELLED';
+        if (!edc.activeSale && state.activeSaleKey && (edc.phase === 'IDLE' || cancelled)) {
           state.activeSaleKey = null;
           state.activeSaleToken = null;
           if (state.mode !== 'APPROVED') {

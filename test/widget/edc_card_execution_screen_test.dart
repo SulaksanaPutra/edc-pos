@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/core/theme/theme.dart';
+import 'package:pos/features/payment_execution/application/edc_cancel_status.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
 import 'package:pos/features/payment_execution/application/edc_card_velocity_guard.dart';
 import 'package:pos/features/payment_execution/presentation/screens/edc_card_execution_screen.dart';
@@ -189,4 +190,45 @@ void main() {
     expect(find.text('Please try another card or payment method.'), findsOneWidget);
     expect(find.textContaining('INSUFFICIENT'), findsNothing);
   });
+
+  for (final (status, title, buttons) in <(EdcCancelStatus, String, List<String>)>[
+    (EdcCancelStatus.cancelling, 'Cancelling Payment', <String>['edc-cancel-btn']),
+    (
+      EdcCancelStatus.unconfirmed,
+      'Cancel Not Confirmed',
+      <String>['edc-cancel-again-btn', 'edc-leave-btn'],
+    ),
+    (EdcCancelStatus.charged, 'Card Was Charged', <String>['edc-leave-btn']),
+  ]) {
+    testWidgets('shows what happened when the cancel is ${status.name}', (tester) async {
+      var cancels = 0;
+      var leaves = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: idrMoneyBuilder,
+          theme: PosTheme.light,
+          home: Scaffold(
+            body: EdcCardExecutionScreen(
+              amountMinor: 133200,
+              phase: EdcCardPhase.waitingForCard,
+              idempotencyKey: 'key-1',
+              cancelStatus: status,
+              onRetryWithIdempotencyKey: (_) {},
+              onCancel: () => cancels++,
+              onLeave: () => leaves++,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(title), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('edc-idempotent-retry-btn')), findsNothing);
+      for (final key in buttons) {
+        await tester.tap(find.byKey(ValueKey<String>(key)));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(cancels, status == EdcCancelStatus.unconfirmed ? 1 : 0);
+      expect(leaves, status == EdcCancelStatus.cancelling ? 0 : 1);
+    });
+  }
 }

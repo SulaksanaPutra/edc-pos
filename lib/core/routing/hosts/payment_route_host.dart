@@ -24,6 +24,7 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
+import 'package:pos/features/payment_execution/application/edc_cancel_status.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_state.dart';
@@ -135,7 +136,11 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
       rrn: approved.stan,
       maskedPan: approved.maskedPan,
       cardTokenHash: approved.cardTokenHash,
+      isChargedAfterCancel: state.cancelStatus == EdcCancelStatus.charged,
     );
+    if (state.cancelStatus == EdcCancelStatus.charged) {
+      return;
+    }
     _confirmActiveBookingCheckIn(activeBookingCode, widget.coordinator.lastOrderId);
     if (mounted) {
       context.go(Routes.receipt);
@@ -462,8 +467,16 @@ class _EdcExecutionRoute extends StatelessWidget {
         amountMinor: Money(totalMinor, coordinator.moneySettings.currency),
       )..add(const EdcPaymentExecutionSaleStarted()),
       child: BlocConsumer<EdcPaymentExecutionBloc, EdcPaymentExecutionState>(
-        listenWhen: (previous, current) => !previous.isApproved && current.isApproved,
-        listener: (context, state) => unawaited(onApproved(state)),
+        listenWhen: (previous, current) =>
+            !previous.isApproved && current.isApproved ||
+            previous.cancelStatus != current.cancelStatus,
+        listener: (context, state) {
+          if (state.isApproved) {
+            unawaited(onApproved(state));
+          } else if (state.cancelStatus == EdcCancelStatus.cancelled) {
+            context.go(Routes.register);
+          }
+        },
         builder: (context, state) {
           final bloc = context.read<EdcPaymentExecutionBloc>();
           return EdcCardExecutionScreen(
@@ -474,12 +487,9 @@ class _EdcExecutionRoute extends StatelessWidget {
             terminalErrorMessage: state.terminalErrorMessage,
             onRetryWithIdempotencyKey: (key) =>
                 bloc.add(EdcPaymentExecutionSaleStarted(reuseIdempotencyKey: key)),
-            onCancel: () {
-              bloc.add(const EdcPaymentExecutionSaleCancelled());
-              if (context.mounted) {
-                context.go(Routes.register);
-              }
-            },
+            cancelStatus: state.cancelStatus,
+            onCancel: () => bloc.add(const EdcPaymentExecutionSaleCancelled()),
+            onLeave: () => context.go(Routes.register),
           );
         },
       ),

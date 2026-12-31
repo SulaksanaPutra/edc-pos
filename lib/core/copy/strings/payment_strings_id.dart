@@ -290,6 +290,29 @@ final class PaymentStringsId extends PaymentStrings {
   String get cancelTransaction => 'Batalkan Transaksi';
 
   @override
+  String get cancellingCard => 'Membatalkan Pembayaran';
+
+  @override
+  String get cancellingCardHint => 'Mohon tunggu. Jangan tap kartu.';
+
+  @override
+  String get cancelUnconfirmed => 'Pembatalan Belum Pasti';
+
+  @override
+  String get cancelUnconfirmedHint =>
+      'Kartu mungkin masih terpotong. Cek terminal kartu sebelum menerima pembayaran lain.';
+
+  @override
+  String get chargedAfterCancel => 'Kartu Sudah Terpotong';
+
+  @override
+  String get chargedAfterCancelHint =>
+      'Kartu disetujui sebelum pembatalan diterima. Jangan tagih lagi. Minta supervisor untuk refund.';
+
+  @override
+  String get cancelAgain => 'Coba Batalkan Lagi';
+
+  @override
   String get expiredBadge => 'Habis 00:00';
 
   @override

@@ -7,11 +7,11 @@ import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_icon_badge.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
-import 'package:pos/core/ui/primitives/pos_primary_button.dart';
-import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/core/ui/primitives/pos_surface_card.dart';
+import 'package:pos/features/payment_execution/application/edc_cancel_status.dart';
 import 'package:pos/features/payment_execution/application/edc_card_phase.dart';
+import 'package:pos/features/payment_execution/presentation/widgets/edc_payment_actions.dart';
 
 class EdcCardExecutionScreen extends StatelessWidget {
   const EdcCardExecutionScreen({
@@ -22,6 +22,8 @@ class EdcCardExecutionScreen extends StatelessWidget {
     this.terminalErrorMessage,
     this.onRetryWithIdempotencyKey,
     this.onCancel,
+    this.cancelStatus = EdcCancelStatus.none,
+    this.onLeave,
     super.key,
   });
 
@@ -32,8 +34,19 @@ class EdcCardExecutionScreen extends StatelessWidget {
   final String? terminalErrorMessage;
   final ValueChanged<String>? onRetryWithIdempotencyKey;
   final VoidCallback? onCancel;
+  final EdcCancelStatus cancelStatus;
+  final VoidCallback? onLeave;
 
-  bool get _isHardLocked => phase == EdcCardPhase.readingChip || phase == EdcCardPhase.authorizing;
+  bool get _needsReview =>
+      cancelStatus == EdcCancelStatus.unconfirmed || cancelStatus == EdcCancelStatus.charged;
+
+  bool get _isCancelling =>
+      cancelStatus == EdcCancelStatus.cancelling || cancelStatus == EdcCancelStatus.cancelled;
+
+  bool get _isHardLocked =>
+      cancelStatus != EdcCancelStatus.none ||
+      phase == EdcCardPhase.readingChip ||
+      phase == EdcCardPhase.authorizing;
 
   static final RegExp _rawErrorCodePattern = RegExp(r'\s*\([A-Z]{2,}-\d+\)');
 
@@ -50,9 +63,11 @@ class EdcCardExecutionScreen extends StatelessWidget {
   bool get _hasTerminalError => _sanitizedTerminalErrorMessage != null;
 
   bool get _isFaultState =>
-      phase == EdcCardPhase.cardRemovedEarly ||
-      phase == EdcCardPhase.multiCardCollision ||
-      _hasTerminalError;
+      _needsReview ||
+      !_isCancelling &&
+          (phase == EdcCardPhase.cardRemovedEarly ||
+              phase == EdcCardPhase.multiCardCollision ||
+              _hasTerminalError);
 
   bool get _showTerminalErrorInMainCard =>
       _hasTerminalError &&
@@ -97,7 +112,25 @@ class EdcCardExecutionScreen extends StatelessWidget {
     return normalized.isEmpty ? strings.tryAnotherCard : strings.terminalProblem;
   }
 
+  String? _cancelHeadline(PaymentStrings strings) => switch (cancelStatus) {
+    EdcCancelStatus.none => null,
+    EdcCancelStatus.cancelling || EdcCancelStatus.cancelled => strings.cancellingCard,
+    EdcCancelStatus.unconfirmed => strings.cancelUnconfirmed,
+    EdcCancelStatus.charged => strings.chargedAfterCancel,
+  };
+
+  String? _cancelSubtitle(PaymentStrings strings) => switch (cancelStatus) {
+    EdcCancelStatus.none => null,
+    EdcCancelStatus.cancelling || EdcCancelStatus.cancelled => strings.cancellingCardHint,
+    EdcCancelStatus.unconfirmed => strings.cancelUnconfirmedHint,
+    EdcCancelStatus.charged => strings.chargedAfterCancelHint,
+  };
+
   String _headline(PaymentStrings strings) {
+    final cancelHeadline = _cancelHeadline(strings);
+    if (cancelHeadline != null) {
+      return cancelHeadline;
+    }
     if (_showTerminalErrorInMainCard) {
       return _isDeclinedError ? strings.cardDeclined : strings.edcAttention;
     }
@@ -112,6 +145,10 @@ class EdcCardExecutionScreen extends StatelessWidget {
   }
 
   String _subtitle(PaymentStrings strings) {
+    final cancelSubtitle = _cancelSubtitle(strings);
+    if (cancelSubtitle != null) {
+      return cancelSubtitle;
+    }
     if (_showTerminalErrorInMainCard) {
       return _terminalErrorSubtitle(strings);
     }
@@ -126,6 +163,12 @@ class EdcCardExecutionScreen extends StatelessWidget {
   }
 
   IconData get _icon {
+    if (_needsReview) {
+      return LucideIcons.triangleAlert;
+    }
+    if (_isCancelling) {
+      return LucideIcons.clock;
+    }
     if (_showTerminalErrorInMainCard) {
       return LucideIcons.triangleAlert;
     }
@@ -243,19 +286,14 @@ class EdcCardExecutionScreen extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: Spacing.md),
-                  if (_isFaultState)
-                    PosPrimaryButton(
-                      key: const ValueKey<String>('edc-idempotent-retry-btn'),
-                      label: strings.retryCardRead,
-                      onPressed: isVelocityLocked || onRetryWithIdempotencyKey == null
-                          ? null
-                          : () => onRetryWithIdempotencyKey?.call(idempotencyKey),
-                    ),
-                  if (_isFaultState) const SizedBox(height: Spacing.sm),
-                  PosSecondaryButton(
-                    key: const ValueKey<String>('edc-cancel-btn'),
-                    label: strings.cancelTransaction,
-                    onPressed: _isHardLocked ? null : onCancel,
+                  EdcPaymentActions(
+                    cancelStatus: cancelStatus,
+                    onRetry: !_isFaultState || _needsReview
+                        ? null
+                        : () => onRetryWithIdempotencyKey?.call(idempotencyKey),
+                    isRetryEnabled: !isVelocityLocked && onRetryWithIdempotencyKey != null,
+                    onCancel: _isHardLocked && !_needsReview ? null : onCancel,
+                    onLeave: onLeave,
                   ),
                 ],
               ),

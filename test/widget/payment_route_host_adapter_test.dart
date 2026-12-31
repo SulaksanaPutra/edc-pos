@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -27,13 +28,16 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/financial/order_pricing_breakdown.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
@@ -129,6 +133,20 @@ CartState _cartWithTotal(int totalMinor, {Booking? activeBooking}) {
       hasCashTender: false,
     ),
   );
+}
+
+final class _UnusedGateway extends Fake implements PaymentGatewayPort {}
+
+final class _ManualEdc extends Fake implements EdcDriverPort {
+  final StreamController<EdcFrame> frames = StreamController<EdcFrame>();
+  int cancelCount = 0;
+
+  @override
+  Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) =>
+      frames.stream;
+
+  @override
+  Future<void> cancelActiveSale() async => cancelCount++;
 }
 
 final class _RecordingCheckInPort implements BookingCheckInPort {
@@ -415,6 +433,94 @@ void main() {
       expect(h.coordinator.recordedHistory.first.maskedPan, contains('1114'));
     },
   );
+
+  testWidgets('a cancelled card payment returns to the register only once confirmed', (
+    tester,
+  ) async {
+    final edc = _ManualEdc();
+    final h = await buildHarness(
+      gateway: _UnusedGateway(),
+      edcDriver: edc,
+      tender: TenderType.edcCard,
+    );
+    addTearDown(() async {
+      h.router.dispose();
+      await h.db.close();
+    });
+    await tester.pumpWidget(
+      MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('edc-cancel-btn')));
+    await tester.pump();
+    await tester.pump(Motion.surfaceEnter);
+    expect(edc.cancelCount, 1);
+    expect(find.text('Cancelling Payment'), findsOneWidget);
+    expect(find.text('REGISTER'), findsNothing);
+
+    edc.frames.add(
+      const EdcFrame(phase: EdcTerminalPhase.declined, sanitizedMessage: 'Sale cancelled'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('REGISTER'), findsOneWidget);
+    expect(await h.db.select(h.db.orders).get(), isEmpty);
+  });
+
+  testWidgets('a card approved after the cancel is saved and sent to the supervisor', (
+    tester,
+  ) async {
+    final edc = _ManualEdc();
+    final h = await buildHarness(
+      gateway: _UnusedGateway(),
+      edcDriver: edc,
+      tender: TenderType.edcCard,
+    );
+    addTearDown(() async {
+      h.router.dispose();
+      await h.db.close();
+    });
+    await tester.pumpWidget(
+      MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('edc-cancel-btn')));
+    await tester.pump();
+    edc.frames.add(
+      const EdcFrame(
+        phase: EdcTerminalPhase.approved,
+        sanitizedMessage: 'Approved',
+        approvalCode: '667382',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Card Was Charged'), findsOneWidget);
+    expect((await h.db.select(h.db.orders).getSingle()).status, OrderStatus.paid);
+
+    final wal = h.sl<WalRepositoryPort>();
+    final review = (await wal.getOpenExceptions()).single;
+    expect(review.orderId, h.coordinator.lastOrderId);
+    expect(review.amountMinor, const Money(48000, idr));
+    expect(review.gatewayRef, '667382');
+
+    await tester.tap(find.byKey(const ValueKey<String>('edc-leave-btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('REGISTER'), findsOneWidget);
+
+    final console = SupervisorConsoleBloc(walRepository: wal);
+    addTearDown(console.close);
+    console.add(
+      SupervisorConsoleExceptionRefunded(
+        exceptionId: review.id,
+        supervisorId: 'op-test-01',
+        resolvedAtServerMs: 1735000000000,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(await wal.getOpenExceptions(), isEmpty);
+    final saved = await h.db.select(h.db.exceptionEvents).getSingle();
+    expect(saved.status, ExceptionStatus.refunded);
+    expect(saved.resolvedBySupervisorId, 'op-test-01');
+  });
 
   testWidgets(
     'EDC PaymentRouteHost surfaces disconnected fault and never settles locally when simulator is disconnected',

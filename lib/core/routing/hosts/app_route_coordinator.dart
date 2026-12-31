@@ -6,6 +6,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
@@ -19,6 +20,8 @@ import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/exception_status.dart';
+import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
@@ -175,6 +178,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     String? rrn,
     String? maskedPan,
     String? cardTokenHash,
+    bool isChargedAfterCancel = false,
   }) async {
     final wallMs = clock.serverSyncedMs;
     final orderId = CartOrderBuilder.formatHeldOrderId(epochMs: wallMs, sequence: orderCounter);
@@ -247,6 +251,20 @@ class AppRouteCoordinator extends ChangeNotifier {
     ];
 
     await walRepository.commitOrderAndLegs(order: order, lineItems: items, legs: <PaymentLeg>[leg]);
+    if (isChargedAfterCancel) {
+      await walRepository.saveExceptionEvent(
+        ExceptionEvent(
+          id: 'charged-after-cancel-$orderId',
+          type: ExceptionType.chargedAfterCancel,
+          orderId: orderId,
+          paymentLegId: leg.id,
+          gatewayRef: approvalCode ?? rrn ?? leg.idempotencyKey,
+          amountMinor: leg.amountMinor,
+          status: ExceptionStatus.open,
+          createdAtServerMs: wallMs,
+        ),
+      );
+    }
     lastOrder = order;
     lastOrderItems = List<OrderLineItem>.unmodifiable(items);
     lastApprovalCode = approvalCode;

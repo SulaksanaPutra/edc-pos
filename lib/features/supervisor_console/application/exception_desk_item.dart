@@ -1,4 +1,5 @@
 import 'package:pos/core/copy/strings/supervisor_strings.dart';
+import 'package:pos/domain/enums/exception_type.dart';
 
 final class ExceptionDeskItem {
   const ExceptionDeskItem({
@@ -17,6 +18,8 @@ final class ExceptionDeskItem {
   final int amountMinor;
   final bool targetOrderAlreadyPaid;
 
+  bool get isChargedAfterCancel => exceptionType == ExceptionType.chargedAfterCancel.name;
+
   String primaryActionLabel(SupervisorStrings strings) {
     if (exceptionType == 'lateQris') {
       return targetOrderAlreadyPaid ? strings.actionAutoRefund : strings.actionAttach;
@@ -26,6 +29,9 @@ final class ExceptionDeskItem {
     }
     if (exceptionType == 'declinedOfflineReplay') {
       return strings.actionVoidRefund;
+    }
+    if (isChargedAfterCancel) {
+      return strings.actionMarkRefunded;
     }
     return strings.actionAcknowledge;
   }

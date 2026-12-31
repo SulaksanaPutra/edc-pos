@@ -93,6 +93,13 @@ abstract class PaymentStrings {
   String get attemptLimitMessage;
   String get retryCardRead;
   String get cancelTransaction;
+  String get cancellingCard;
+  String get cancellingCardHint;
+  String get cancelUnconfirmed;
+  String get cancelUnconfirmedHint;
+  String get chargedAfterCancel;
+  String get chargedAfterCancelHint;
+  String get cancelAgain;
   String get expiredBadge;
   String expiresIn(String countdown);
   String get temporarilyUnavailable;

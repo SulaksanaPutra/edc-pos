@@ -186,5 +186,11 @@ final class SupervisorStringsEn extends SupervisorStrings {
   String get actionVoidRefund => 'Void & Refund';
 
   @override
+  String get chargedAfterCancel => 'Charged After Cancel';
+
+  @override
+  String get actionMarkRefunded => 'Mark as Refunded';
+
+  @override
   String get actionAcknowledge => 'Acknowledge & Reconcile';
 }
