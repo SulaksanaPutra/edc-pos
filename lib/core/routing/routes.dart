@@ -10,6 +10,8 @@ final class Routes {
 
   static const Set<String> coreRoutes = <String>{boot, register, payment, receipt, supervisor};
 
+  static const Set<String> openRoutes = <String>{boot, register, payment, receipt, chaos};
+
   static const Set<String> stagingRoutes = <String>{
     boot,
     register,

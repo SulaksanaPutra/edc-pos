@@ -52,6 +52,27 @@ void main(List<String> args) {
     }
   }
 
+  final rawFragmentRx = RegExp(
+    r'\bCustomExpression\b|\.\s*(?:runSelect|runInsert|runUpdate|runDelete|runCustom)\s*\(',
+  );
+  for (final file in listDartFiles(root, 'lib')) {
+    final rel = toRelativePath(root, file.path);
+    if (rel.endsWith('/daos/pragma_dao.dart')) continue;
+    final stripped = stripCommentsAndStrings(file.readAsStringSync());
+    for (final m in rawFragmentRx.allMatches(stripped)) {
+      violations.add(
+        GateViolation(
+          ruleId: 'DB-09',
+          file: rel,
+          line: lineNumberAtOffset(stripped, m.start),
+          message:
+              'Raw SQL text (${m.group(0)}) allows injection; use typed Drift expressions '
+              'such as column.equals(value).',
+        ),
+      );
+    }
+  }
+
   final repoWrapperRx = RegExp(
     r'class\s+\w*RepositoryImpl\s+implements\s+\w*Port\b[\s\S]*?\b\w+Dao\b',
   );

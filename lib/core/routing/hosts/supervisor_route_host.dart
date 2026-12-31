@@ -47,6 +47,7 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
 
   @override
   void dispose() {
+    widget.coordinator.revokeSupervisorAccess();
     unawaited(_supervisorBloc.close());
     super.dispose();
   }

@@ -80,14 +80,20 @@ rules outside Tier 1.
 - **Rigid Coding Style (`verifications/checklists/coding-style.yaml`)**:
   `STY-01`, `STY-02`, `STY-03`, `STY-04`, `STY-05`, `STY-06`, `STY-07`, `STY-08`
 
+Any new route is denied by default: `AppRouteCoordinator.evaluateAccessRedirect`
+lets only `Routes.openRoutes` through without supervisor access. Do not add a
+route to `openRoutes` unless guests may see it.
+
 ## Hardened Coding-Sense Tier 1 Gates (Additive Deterministic Rules)
 
 - **STY-09** (`verifications/tier1/style/verify_bloc_async_emit_guard.dart`):
   Every `emit()` after `await` in `*_bloc.dart` / `*_cubit.dart` must be guarded
   by `isClosed`.
 - **STY-10** (`verifications/tier1/style/verify_error_handling_hygiene.dart`):
-  Bans silent empty `catch (...) {}` blocks and synchronous `throw` inside
-  non-`async*` `Stream`-returning methods.
+  Bans silent empty `catch (...) {}` blocks, catch-all blocks that end by
+  returning a default value (`0`, `null`, `false`, `[]`), any catch in
+  `lib/adapters/database/**` that does not surface the error, and synchronous
+  `throw` inside non-`async*` `Stream`-returning methods.
 - **STY-11** (`verifications/tier1/style/verify_no_hardcoded_runner_pass.dart`):
   Bans hardcoded `const` `passed: true` result lists in `*_runner.dart` files.
 - **FIN-08**
@@ -176,7 +182,8 @@ rules outside Tier 1.
 - **DB-09**
   (`verifications/tier1/db/verify_drift_orm_and_dao_layering.dart`):
   Requires `@DriftDatabase(tables: [...])` on `PosDatabase` (zero empty
-  `allTables`), Drift ORM query builders instead of raw SQL in non-pragma DAOs,
+  `allTables`), Drift ORM query builders instead of raw SQL in non-pragma DAOs, no
+  `CustomExpression` or raw executor calls anywhere in `lib/**`,
   and direct DAO-to-Port implementation with zero pass-through
   `*RepositoryImpl` wrappers.
 - **UI-13** (`verifications/tier1/ui/verify_screen_composition_rules.dart`):

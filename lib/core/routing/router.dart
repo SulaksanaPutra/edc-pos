@@ -114,7 +114,9 @@ GoRouter createPosRouter({
   return GoRouter(
     initialLocation: initialLocation,
     refreshListenable: navGuard,
-    redirect: navGuard.redirect,
+    redirect: (context, state) =>
+        navGuard.redirect(context, state) ??
+        coordinator.evaluateAccessRedirect(state.matchedLocation),
     routes: routes,
     errorBuilder: (context, state) => RouteFallbackScreen(
       routePath: state.uri.toString(),

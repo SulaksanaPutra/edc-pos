@@ -25,16 +25,43 @@ void main(List<String> args) {
       ),
       'Hardcoded secret literal (provision it per device or inject it from configuration)',
     ),
+    (
+      RegExp(
+        r'''['"](?:Bearer|Basic)\s+[A-Za-z0-9._~+/=\-]{6,}|['"](?:Bearer|Basic)\s*['"]\s*\+?\s*['"]''',
+        caseSensitive: false,
+      ),
+      'Hardcoded authorization credential (inject the token at runtime)',
+    ),
+    (
+      RegExp(
+        r'''['"](?:proxy-)?(?:authorization|x-api-key|api-key|x-auth-token|x-access-token)['"]\s*\]?\s*[:=]\s*r?['"][^'"$]{6,}['"]''',
+        caseSensitive: false,
+      ),
+      'Hardcoded credential header (inject the value at runtime)',
+    ),
+    (
+      RegExp(
+        r'''\b\w*(?:access|auth|bearer|refresh|api)_?token\s*[:=]\s*r?['"][^'"\s$]{6,}['"]''',
+        caseSensitive: false,
+      ),
+      'Hardcoded token literal (inject the token at runtime)',
+    ),
+    (RegExp(r'\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}'), 'Hardcoded signed token'),
   ];
 
   for (final file in files) {
     final rel = toRelativePath(root, file.path);
-    final lines = file.readAsStringSync().split('\n');
-    for (var i = 0; i < lines.length; i++) {
-      for (final (rx, reason) in secretPatterns) {
-        if (rx.hasMatch(lines[i])) {
-          violations.add(GateViolation(ruleId: 'SEC-03', file: rel, line: i + 1, message: reason));
-        }
+    final source = file.readAsStringSync();
+    for (final (rx, reason) in secretPatterns) {
+      for (final match in rx.allMatches(source)) {
+        violations.add(
+          GateViolation(
+            ruleId: 'SEC-03',
+            file: rel,
+            line: lineNumberAtOffset(source, match.start),
+            message: reason,
+          ),
+        );
       }
     }
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/booking.dart';
@@ -16,6 +17,7 @@ import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
+import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -36,6 +38,7 @@ class AppRouteCoordinator extends ChangeNotifier {
 
   final SessionContext sessionContext;
   AccessMode _accessMode;
+  bool _hasSupervisorPinGrant = false;
   SelfCheckoutSession? _activeSelfCheckoutSession;
   CartState? pendingCartState;
   TenderType selectedTender = TenderType.cash;
@@ -89,7 +92,23 @@ class AppRouteCoordinator extends ChangeNotifier {
   String get shiftId => activeShift?.id ?? '';
   String get operatorId => activeOperator?.id ?? activeShift?.activeOperatorId ?? '';
 
+  bool get canOpenSupervisorConsole =>
+      _hasSupervisorPinGrant ||
+      (!isGuestSelfCheckout && activeOperator?.role == OperatorRole.supervisor);
+
+  void grantSupervisorAccess() => _hasSupervisorPinGrant = true;
+
+  void revokeSupervisorAccess() => _hasSupervisorPinGrant = false;
+
+  String? evaluateAccessRedirect(String targetLocation) {
+    if (Routes.openRoutes.contains(targetLocation) || canOpenSupervisorConsole) {
+      return null;
+    }
+    return Routes.register;
+  }
+
   void clearSession() {
+    revokeSupervisorAccess();
     _accessMode = AccessMode.cashierAdmin;
     _activeSelfCheckoutSession = null;
     pendingCartState = null;

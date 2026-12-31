@@ -78,7 +78,7 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: verifications/tier1/db/verify_drift_orm_and_dao_layering.dart
-    question: "Does PosDatabase register Drift tables via @DriftDatabase(tables: [...]), do non-pragma DAOs use Drift ORM builders instead of raw SQL, and do DAOs implement their *Port directly without pass-through *RepositoryImpl wrappers?"
+    question: "Does PosDatabase register Drift tables via @DriftDatabase(tables: [...]), do non-pragma DAOs use Drift ORM builders instead of raw SQL (including CustomExpression), and do DAOs implement their *Port directly without pass-through *RepositoryImpl wrappers?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/db/verify_drift_orm_and_dao_layering.dart"
     anti_gaming_note: "Eliminates unused Drift Table definitions and enforces a single direct DAO-to-Port layering pattern."
 

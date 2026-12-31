@@ -2393,6 +2393,205 @@ class CartState {
       },
       expectPass: true,
     );
+
+    await runCase(
+      name: 'SEC-03 rejects bearer token literal',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart': r"""
+final h = {'Authorization': 'Bearer abc123def456'};
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'SEC-03 rejects bearer token split across literals',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart': r"""
+final h = 'Bearer '
+    'abc123def456';
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'SEC-03 rejects credential header literal on the next line',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart': r"""
+final h = {'X-Api-Key':
+    'abc123def456'};
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'SEC-03 rejects credential header assignment',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart': r"""
+void f(h) => h['Authorization'] = 'abc123def456';
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'SEC-03 rejects access token literal',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart': r"""
+const accessToken = 'abc123def456';
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'SEC-03 allows runtime bearer token',
+      verifier: 'verifications/tier1/security/verify_no_hardcoded_secrets.dart',
+      files: {
+        'lib/a.dart': r"""
+final h = {'Authorization': 'Bearer $token'};
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'DB-09 rejects CustomExpression',
+      verifier: 'verifications/tier1/db/verify_drift_orm_and_dao_layering.dart',
+      files: {
+        'lib/adapters/database/daos/a_dao.dart': r"""
+class ADao { final e = CustomExpression<bool>("note = '$note'"); }
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'DB-09 rejects raw executor calls outside DAOs',
+      verifier: 'verifications/tier1/db/verify_drift_orm_and_dao_layering.dart',
+      files: {
+        'lib/adapters/gateway/a.dart': r"""
+void f(db) => db.executor.runSelect('SELECT 1', const []);
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'DB-09 allows typed Drift expression',
+      verifier: 'verifications/tier1/db/verify_drift_orm_and_dao_layering.dart',
+      files: {
+        'lib/adapters/database/daos/a_dao.dart': r"""
+class ADao { Object f(t, String note) => t.note.equals(note); }
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-10 rejects catch-all returning 0',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/features/a/application/a.dart': r"""
+Future<int> a() async {
+  try {
+    return await b();
+  } on Object {
+    return 0;
+  }
+}
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'STY-10 rejects logged catch-all returning an empty list',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/features/a/application/a.dart': r"""
+Future<int> a() async {
+  try {
+    return await b();
+  } catch (e) {
+    log('$e');
+    return const <int>[];
+  }
+}
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'STY-10 rejects typed catch hiding a database error',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/adapters/database/daos/a_dao.dart': r"""
+Future<int> a() async {
+  try {
+    return await b();
+  } on SqliteException {
+    return 0;
+  }
+}
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'STY-10 rejects catchError in database code',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/adapters/database/daos/a_dao.dart': r"""
+Future<int> a() => b().catchError((_) => 0);
+""",
+      },
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'STY-10 allows typed fallback outside the database',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/adapters/edc/a.dart': r"""
+Future<int> a() async {
+  try {
+    return await b();
+  } on MissingPluginException {
+    return 0;
+  }
+}
+""",
+      },
+      expectPass: true,
+    );
+
+    await runCase(
+      name: 'STY-10 allows database rethrow',
+      verifier: 'verifications/tier1/style/verify_error_handling_hygiene.dart',
+      files: {
+        'lib/adapters/database/daos/a_dao.dart': r"""
+Future<int> a() async {
+  try {
+    return await b();
+  } on Object {
+    log('failed');
+    rethrow;
+  }
+}
+""",
+      },
+      expectPass: true,
+    );
   } finally {
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   }

@@ -23,7 +23,6 @@ import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
-import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -446,7 +445,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   }
 
   Future<void> _openSupervisorWithRbac(BuildContext context) async {
-    if (widget.coordinator.activeOperator?.role == OperatorRole.supervisor) {
+    if (widget.coordinator.canOpenSupervisorConsole) {
       context.go(Routes.supervisor);
       return;
     }
@@ -495,6 +494,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     await lockoutBloc.close();
 
     if ((authorized ?? false) && context.mounted) {
+      widget.coordinator.grantSupervisorAccess();
       context.go(Routes.supervisor);
     }
   }
