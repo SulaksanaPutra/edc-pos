@@ -37,16 +37,23 @@ class BottomCartDock extends StatelessWidget {
                       style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                     ),
                     const SizedBox(height: Spacing.xs),
-                    PosCurrencyText(amountMinor: state.totalMinor, style: PosTypography.titleMd),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: PosCurrencyText(
+                        amountMinor: state.totalMinor,
+                        style: PosTypography.titleMd,
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: Spacing.md),
-              SizedBox(
-                width: 156,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 156),
                 child: PosPrimaryButton(
                   key: const ValueKey<String>('pos-review-cart-btn'),
                   label: buttonLabel,
+                  isExpanded: false,
                   enableTapGuard: false,
                   onPressed: onReviewCart,
                 ),
