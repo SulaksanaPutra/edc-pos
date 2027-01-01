@@ -241,6 +241,31 @@ void main() {
     expect(LedgerJournalEngine.verifyLedger(ledger, currency: idr).isValid, isTrue);
   }
 
+  for (final first in TenderType.values) {
+    for (final second in TenderType.values) {
+      test('${first.wireValue} then ${second.wireValue} collects each part for real', () async {
+        bank.code = PaymentLegState.paid;
+        final tenders = <TenderType>[first, second];
+        final bloc = await start(tenders);
+        expect(bloc.state.status, CheckoutSagaStatus.completed);
+        expect(
+          terminal.saleCount,
+          tenders.where((tender) => tender == TenderType.edcCard).length,
+          reason: 'every card part must be charged on the card terminal',
+        );
+        expect(
+          bank.authorizeCount,
+          tenders
+              .where((tender) => tender != TenderType.edcCard && tender != TenderType.cash)
+              .length,
+        );
+        expect(await legStates(), everyElement(PaymentLegState.paid));
+        final ledger = await wal.getLedgerEntriesForOrder('ord-1');
+        expect(LedgerJournalEngine.verifyLedger(ledger, currency: idr).isValid, isTrue);
+      });
+    }
+  }
+
   for (final (tender, value) in const <(TenderType, String)>[
     (TenderType.qris, 'QR-1'),
     (TenderType.virtualAccount, 'VA-1'),

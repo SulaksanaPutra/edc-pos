@@ -16,13 +16,14 @@ import 'package:pos/features/register/presentation/widgets/product_tile.dart';
 
 import 'e2e_helpers.dart';
 
-typedef SplitCase = ({int cashMinor, int cardMinor});
+typedef SplitCase = ({int cashMinor, int cardMinor, bool isCardFirst});
 
 const int _openingCardBalanceMinor = 10000;
 
 const List<SplitCase> _cases = <SplitCase>[
-  (cashMinor: 500, cardMinor: 905),
-  (cashMinor: 1000, cardMinor: 405),
+  (cashMinor: 500, cardMinor: 905, isCardFirst: false),
+  (cashMinor: 1000, cardMinor: 405, isCardFirst: false),
+  (cashMinor: 500, cardMinor: 905, isCardFirst: true),
 ];
 
 String _dollars(int minor) => '\$${(minor / 100).toStringAsFixed(2)}';
@@ -55,10 +56,21 @@ void main() {
       final cashLabel = common.tender(TenderType.cash);
       final cardLabel = common.tender(TenderType.edcCard);
 
-      await addCashPayment(tester, split.cashMinor);
-      await reviewPause('Cash payment added');
-      await addRemainingOnCard(tester, cardLabel);
-      await reviewPause('Card payment added, ready to pay');
+      if (split.isCardFirst) {
+        await selectSplitMethod(
+          tester,
+          from: TenderType.cash,
+          to: TenderType.edcCard,
+          label: cardLabel,
+        );
+        await addSplitAmount(tester, split.cardMinor);
+        await addRemaining(tester, from: TenderType.edcCard, to: TenderType.cash, label: cashLabel);
+      } else {
+        await addSplitAmount(tester, split.cashMinor);
+        await reviewPause('Cash payment added');
+        await addRemainingOnCard(tester, cardLabel);
+      }
+      await reviewPause('Both payments added, ready to pay');
       final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
       await tester.ensureVisible(payButton);
       await settle(tester);

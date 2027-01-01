@@ -57,7 +57,7 @@ void main() {
     await _startNextSale(tester);
     await tapKey(tester, 'cart-split-payment-btn');
     await pumpUntilFound(tester, find.byKey(const ValueKey<String>('split-composer-amount')));
-    await addCashPayment(tester, 200);
+    await addSplitAmount(tester, 200);
     await addRemainingOnCard(tester, 'EDC Card');
     expect(find.byType(SplitLegCard), findsNWidgets(2));
     final cardPartMinor = tester

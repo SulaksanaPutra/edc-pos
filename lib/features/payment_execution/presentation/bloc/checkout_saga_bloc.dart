@@ -8,7 +8,6 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
-import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/domain/value_objects/money.dart';
@@ -55,8 +54,6 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     on<CheckoutSagaCodeCheckRequested>(_onCodeCheckRequested);
     on<CheckoutSagaPaymentCancelled>(_onPaymentCancelled);
   }
-
-  static const int holdLeaseTtlMs = CheckoutSagaLegExecutor.holdLeaseTtlMs;
 
   final WalRepositoryPort _walRepository;
   final DualClock _dualClock;
@@ -146,8 +143,6 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     try {
       await _collectPayments(progress, emit);
       if (isClosed || state.status == CheckoutSagaStatus.failed) return;
-      await _commitHolds(progress, emit);
-      if (isClosed || state.status == CheckoutSagaStatus.failed) return;
       if (!progress.isFullyPaid) {
         _emitFailed(emit, const Notice(NoticeCode.splitTotalMismatch), progress);
         return;
@@ -178,7 +173,6 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         if (isClosed) return;
         continue;
       }
-      final needsHold = i < legs.length - 1 && legs[i].tenderType == TenderType.edcCard;
       final inFlight = PaymentLegFsm.applyTransition(
         leg: legs[i],
         next: PaymentLegState.inFlight,
@@ -188,25 +182,16 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       await _walRepository.updatePaymentLeg(inFlight);
       if (isClosed) return;
       legs[i] = inFlight;
-      _emitProgress(
-        emit,
-        progress,
-        status: i < legs.length - 1
-            ? CheckoutSagaStatus.holdingLeg
-            : CheckoutSagaStatus.executingLeg,
-        activeLegIndex: i,
+      _emitProgress(emit, progress, status: CheckoutSagaStatus.executingLeg, activeLegIndex: i);
+      legs[i] = await _legExecutor.captureLeg(
+        leg: inFlight,
+        onCode: (code) {
+          if (!isClosed) emit(state.copyWith(paymentCode: code));
+        },
       );
-      legs[i] = needsHold
-          ? await _legExecutor.reserveHold(order: progress.order, leg: inFlight)
-          : await _legExecutor.captureLeg(
-              leg: inFlight,
-              onCode: (code) {
-                if (!isClosed) emit(state.copyWith(paymentCode: code));
-              },
-            );
       await progress.saveLeg(i, createdAtServerMs: _dualClock.serverSyncedMs);
       if (isClosed) return;
-      if (legs[i].fsmState != (needsHold ? PaymentLegState.held : PaymentLegState.paid)) {
+      if (legs[i].fsmState != PaymentLegState.paid) {
         _emitFailed(emit, progress.interruptionNotice, progress);
         return;
       }
@@ -228,21 +213,6 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
   Future<void> close() {
     unawaited(_legExecutor.close().onError(addError));
     return super.close();
-  }
-
-  Future<void> _commitHolds(CheckoutSagaProgress progress, Emitter<CheckoutSagaState> emit) async {
-    _emitProgress(emit, progress, status: CheckoutSagaStatus.committingHolds);
-    final legs = progress.legs;
-    for (var i = 0; i < legs.length; i++) {
-      if (legs[i].fsmState != PaymentLegState.held) continue;
-      legs[i] = await _legExecutor.commitHold(leg: legs[i]);
-      await progress.saveLeg(i, createdAtServerMs: _dualClock.serverSyncedMs);
-      if (isClosed) return;
-      if (legs[i].fsmState != PaymentLegState.paid) {
-        _emitFailed(emit, progress.interruptionNotice, progress);
-        return;
-      }
-    }
   }
 
   Future<void> _onExternalEventReceived(

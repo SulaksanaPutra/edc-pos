@@ -293,7 +293,7 @@ Future<void> resumeFirstHeldOrder(WidgetTester tester) async {
   await settle(tester);
 }
 
-Future<void> addCashPayment(WidgetTester tester, int amountMinor) async {
+Future<void> addSplitAmount(WidgetTester tester, int amountMinor) async {
   final backspace = find.byKey(const ValueKey<String>('keypad-backspace'));
   for (var i = 0; i < 6; i++) {
     await tapVisible(tester, backspace);

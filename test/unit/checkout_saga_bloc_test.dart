@@ -214,8 +214,11 @@ final class _FakeGateway implements PaymentGatewayPort {
 }
 
 final class _FakeEdc implements EdcDriverPort {
+  int saleCount = 0;
+
   @override
   Stream<EdcFrame> startSale({required String idempotencyKey, required Money amountMinor}) async* {
+    saleCount++;
     yield const EdcFrame(phase: EdcTerminalPhase.authorizing, sanitizedMessage: 'Authorizing');
     yield const EdcFrame(
       phase: EdcTerminalPhase.approved,
@@ -301,97 +304,94 @@ void main() {
     await bloc.close();
   });
 
-  test(
-    'multi-leg split-tender reserves 180s hold, commits on final leg PAID, and rejects FM-03 regressive event',
-    () async {
-      final wal = _InMemoryWal();
-      const order = Order(
-        tax: idrTax,
-        id: 'ord-split-1',
-        receiptNumber: 'INV-002',
-        shiftId: 'shift-1',
-        operatorId: 'op-1',
-        subtotalMinor: Money(100000, idr),
-        discountMode: DiscountMode.none,
-        discountMinor: zeroIdr,
-        netTaxableMinor: Money(100000, idr),
-        taxMinor: Money(11000, idr),
-        cashRoundingMinor: zeroIdr,
-        mdrMinor: Money(700, idr),
-        totalMinor: Money(111000, idr),
-        refundableRemainingMinor: Money(111000, idr),
-        status: OrderStatus.locked,
-        version: 1,
-        createdAtServerMs: 1735000000000,
-        updatedAtServerMs: 1735000000000,
-      );
-      const leg1 = PaymentLeg(
-        id: 'leg-held-1',
-        orderId: 'ord-split-1',
-        legIndex: 0,
-        idempotencyKey: 'idem-held-1',
-        tenderType: TenderType.edcCard,
-        amountMinor: Money(51000, idr),
-        fsmState: PaymentLegState.initiated,
-        fsmRank: 0,
-        serverEventSeq: 0,
-        createdAtServerMs: 1735000000000,
-        updatedAtServerMs: 1735000000000,
-      );
-      const leg2 = PaymentLeg(
-        id: 'leg-card-2',
-        orderId: 'ord-split-1',
-        legIndex: 1,
-        idempotencyKey: 'idem-card-2',
-        tenderType: TenderType.edcCard,
-        amountMinor: Money(60000, idr),
-        fsmState: PaymentLegState.initiated,
-        fsmRank: 0,
-        serverEventSeq: 0,
-        createdAtServerMs: 1735000000000,
-        updatedAtServerMs: 1735000000000,
-      );
-      await wal.commitOrderAndLegs(
-        order: order,
-        lineItems: const <OrderLineItem>[],
-        legs: <PaymentLeg>[leg1, leg2],
-      );
+  test('a split charges each card once and rejects an older event (FM-03)', () async {
+    final wal = _InMemoryWal();
+    const order = Order(
+      tax: idrTax,
+      id: 'ord-split-1',
+      receiptNumber: 'INV-002',
+      shiftId: 'shift-1',
+      operatorId: 'op-1',
+      subtotalMinor: Money(100000, idr),
+      discountMode: DiscountMode.none,
+      discountMinor: zeroIdr,
+      netTaxableMinor: Money(100000, idr),
+      taxMinor: Money(11000, idr),
+      cashRoundingMinor: zeroIdr,
+      mdrMinor: Money(700, idr),
+      totalMinor: Money(111000, idr),
+      refundableRemainingMinor: Money(111000, idr),
+      status: OrderStatus.locked,
+      version: 1,
+      createdAtServerMs: 1735000000000,
+      updatedAtServerMs: 1735000000000,
+    );
+    const leg1 = PaymentLeg(
+      id: 'leg-card-1',
+      orderId: 'ord-split-1',
+      legIndex: 0,
+      idempotencyKey: 'idem-card-1',
+      tenderType: TenderType.edcCard,
+      amountMinor: Money(51000, idr),
+      fsmState: PaymentLegState.initiated,
+      fsmRank: 0,
+      serverEventSeq: 0,
+      createdAtServerMs: 1735000000000,
+      updatedAtServerMs: 1735000000000,
+    );
+    const leg2 = PaymentLeg(
+      id: 'leg-card-2',
+      orderId: 'ord-split-1',
+      legIndex: 1,
+      idempotencyKey: 'idem-card-2',
+      tenderType: TenderType.edcCard,
+      amountMinor: Money(60000, idr),
+      fsmState: PaymentLegState.initiated,
+      fsmRank: 0,
+      serverEventSeq: 0,
+      createdAtServerMs: 1735000000000,
+      updatedAtServerMs: 1735000000000,
+    );
+    await wal.commitOrderAndLegs(
+      order: order,
+      lineItems: const <OrderLineItem>[],
+      legs: <PaymentLeg>[leg1, leg2],
+    );
 
-      final bloc = CheckoutSagaBloc(
-        cashRoundingStep: idrStoreMoney.cashRoundingStep,
-        walRepository: wal,
-        paymentGateway: _FakeGateway(),
-        edcDriver: _FakeEdc(),
-        dualClock: _FakeClock(),
-      )..add(const CheckoutSagaLoaded(orderId: 'ord-split-1'));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      bloc.add(const CheckoutSagaStarted());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+    final edc = _FakeEdc();
+    final bloc = CheckoutSagaBloc(
+      cashRoundingStep: idrStoreMoney.cashRoundingStep,
+      walRepository: wal,
+      paymentGateway: _FakeGateway(),
+      edcDriver: edc,
+      dualClock: _FakeClock(),
+    )..add(const CheckoutSagaLoaded(orderId: 'ord-split-1'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const CheckoutSagaStarted());
+    await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      expect(bloc.state.status, CheckoutSagaStatus.completed);
-      expect(bloc.state.order?.status, OrderStatus.paid);
-      expect(bloc.state.legs.first.expiresAtMonotonicMs, 50000 + CheckoutSagaBloc.holdLeaseTtlMs);
+    expect(bloc.state.status, CheckoutSagaStatus.completed);
+    expect(bloc.state.order?.status, OrderStatus.paid);
+    expect(edc.saleCount, 2);
 
-      final verification = LedgerJournalEngine.verifyLedger(currency: idr, wal.ledger);
-      expect(verification.isValid, isTrue);
-      expect(wal.ledger.any((e) => e.accountCode == AccountCode.walletEscrow), isTrue);
-      expect(wal.ledger.any((e) => e.accountCode == AccountCode.unsettledHold), isTrue);
-      expect(wal.ledger.any((e) => e.accountCode == AccountCode.mdrExpense), isTrue);
+    final verification = LedgerJournalEngine.verifyLedger(currency: idr, wal.ledger);
+    expect(verification.isValid, isTrue);
+    expect(wal.ledger.any((e) => e.accountCode == AccountCode.unsettledHold), isFalse);
+    expect(wal.ledger.any((e) => e.accountCode == AccountCode.mdrExpense), isTrue);
 
-      final callsBefore = wal.updateLegCalls;
-      bloc.add(
-        const CheckoutSagaExternalEventReceived(
-          paymentLegId: 'leg-held-1',
-          incomingState: PaymentLegState.inFlight,
-          serverEventSeq: 99,
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(bloc.state.rejectedEventCount, 1);
-      expect(wal.updateLegCalls, callsBefore);
-      expect(bloc.state.legs.first.fsmState, PaymentLegState.paid);
+    final callsBefore = wal.updateLegCalls;
+    bloc.add(
+      const CheckoutSagaExternalEventReceived(
+        paymentLegId: 'leg-card-1',
+        incomingState: PaymentLegState.inFlight,
+        serverEventSeq: 99,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(bloc.state.rejectedEventCount, 1);
+    expect(wal.updateLegCalls, callsBefore);
+    expect(bloc.state.legs.first.fsmState, PaymentLegState.paid);
 
-      await bloc.close();
-    },
-  );
+    await bloc.close();
+  });
 }

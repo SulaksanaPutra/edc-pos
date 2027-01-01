@@ -90,26 +90,25 @@ void main() {
     expect(await store.orders(), hasLength(1));
   });
 
-  test(
-    'FM-05: when the second payment is declined, a reserved first payment is given back',
-    () async {
-      store.faults.arm(ChaosFaultId.splitTenderLeg2Decline);
-      final split = await store.runSplit('ord-split', <TenderType>[
-        TenderType.edcCard,
-        TenderType.virtualAccount,
-      ]);
-      expect(split.status, CheckoutSagaStatus.failed);
-      await store.closeSplit('ord-split');
+  test('FM-05: parts already paid go to a supervisor when the last one is declined', () async {
+    store.faults.arm(ChaosFaultId.splitTenderLeg2Decline);
+    final split = await store.runSplit('ord-split', <TenderType>[
+      TenderType.edcCard,
+      TenderType.qris,
+      TenderType.virtualAccount,
+    ]);
+    expect(split.status, CheckoutSagaStatus.failed);
+    await store.closeSplit('ord-split');
 
-      expect((await store.wal.getOrderById('ord-split'))?.status, OrderStatus.cancelled);
-      expect(await store.wal.getUnresolvedLegs(), isEmpty);
-      expect(await store.bookedSales(), zeroIdr);
-      expect(
-        (await store.gateway.fetchClearingSummary('BATCH-SIM-001')).qrisWalletTotalMinor,
-        zeroIdr,
-      );
-    },
-  );
+    expect((await store.wal.getOrderById('ord-split'))?.status, OrderStatus.cancelled);
+    expect(await store.wal.getUnresolvedLegs(), isEmpty);
+    expect(await store.bookedSales(), zeroIdr);
+    expect((await store.edc.queryBatchTotals()).transactionCount, 1);
+    expect(
+      (await store.wal.getOpenExceptions()).map((review) => review.paymentLegId),
+      unorderedEquals(<String>['ord-split-leg-0', 'ord-split-leg-1']),
+    );
+  });
 
   test('FM-05: a QR the customer already paid goes to a supervisor when the rest fails', () async {
     store.faults.arm(ChaosFaultId.splitTenderLeg2Decline);

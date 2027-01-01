@@ -36,7 +36,7 @@ Future<void> _startSplitPayment(WidgetTester tester) async {
   final modal = find.byType(SplitTenderOrchestratorModal);
   await pumpUntilFound(tester, modal);
   final cardLabel = tester.element(modal).strings.common.tender(TenderType.edcCard);
-  await addCashPayment(tester, _cashMinor);
+  await addSplitAmount(tester, _cashMinor);
   await addRemainingOnCard(tester, cardLabel);
   final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
   await tester.ensureVisible(payButton);

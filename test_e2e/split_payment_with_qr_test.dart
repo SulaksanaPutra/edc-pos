@@ -29,7 +29,7 @@ Future<void> _startSplit(WidgetTester tester, {required bool isQrFirst}) async {
   final qrLabel = common.tender(TenderType.qris);
   if (isQrFirst) {
     await selectSplitMethod(tester, from: TenderType.cash, to: TenderType.qris, label: qrLabel);
-    await addCashPayment(tester, _firstAmountMinor);
+    await addSplitAmount(tester, _firstAmountMinor);
     await addRemaining(
       tester,
       from: TenderType.qris,
@@ -37,7 +37,7 @@ Future<void> _startSplit(WidgetTester tester, {required bool isQrFirst}) async {
       label: common.tender(TenderType.cash),
     );
   } else {
-    await addCashPayment(tester, _firstAmountMinor);
+    await addSplitAmount(tester, _firstAmountMinor);
     await addRemaining(tester, from: TenderType.cash, to: TenderType.qris, label: qrLabel);
   }
   final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
