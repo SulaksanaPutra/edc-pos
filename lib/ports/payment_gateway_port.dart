@@ -10,6 +10,7 @@ class GatewayPaymentRequest {
     required this.tenderType,
     required this.amountMinor,
     this.maskedCardHash,
+    this.resellerId,
   });
 
   final String orderId;
@@ -18,6 +19,7 @@ class GatewayPaymentRequest {
   final TenderType tenderType;
   final Money amountMinor;
   final String? maskedCardHash;
+  final String? resellerId;
 }
 
 class GatewayPaymentResult {

@@ -8,6 +8,7 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/boot_recovery_helper.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
+import 'package:pos/core/routing/hosts/reseller_booking_helper.dart';
 import 'package:pos/core/routing/hosts/reseller_sign_in_helper.dart';
 import 'package:pos/core/routing/hosts/shift_resume_helper.dart';
 import 'package:pos/core/routing/hosts/split_payment_helper.dart';
@@ -84,11 +85,13 @@ class _BootRouteHostState extends State<BootRouteHost> {
       return;
     }
     _isStartupDialogOpen = true;
+    final locator = widget.locator;
     try {
       await _recoverPreviousSession(context, state);
     } finally {
       _isStartupDialogOpen = false;
     }
+    await createMissingResellerBookings(locator);
   }
 
   Future<void> _recoverPreviousSession(BuildContext context, OpenShiftState state) async {

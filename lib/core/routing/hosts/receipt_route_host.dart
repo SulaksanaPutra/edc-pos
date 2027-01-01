@@ -19,6 +19,7 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/domain/entities/reseller_booking_request.dart';
 import 'package:pos/domain/enums/payment_method_kind.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
@@ -26,8 +27,11 @@ import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/receipt_offline/presentation/bloc/receipt_host_bloc.dart';
 import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
+import 'package:pos/features/reseller/presentation/bloc/reseller_booking_bloc.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_card.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
+import 'package:pos/ports/reseller_booking_port.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -43,18 +47,33 @@ class ReceiptRouteHost extends StatefulWidget {
 
 class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
   late final ReceiptHostBloc _receiptBloc;
+  ResellerBookingBloc? _resellerBookingBloc;
 
   @override
   void initState() {
     super.initState();
     _receiptBloc = ReceiptHostBloc();
+    final order = widget.coordinator.lastOrder;
+    if (order?.resellerBooking != null && widget.locator.isRegistered<ResellerBookingPort>()) {
+      _resellerBookingBloc = ResellerBookingBloc(
+        bookingPort: widget.locator<ResellerBookingPort>(),
+        orderId: order!.id,
+      )..add(const ResellerBookingCreationRequested());
+      return;
+    }
     unawaited(_printReceipt(silentOnError: true));
   }
 
   @override
   void dispose() {
     unawaited(_receiptBloc.close());
+    unawaited(_resellerBookingBloc?.close());
     super.dispose();
+  }
+
+  void _onResellerBookingCreated(ResellerBookingState state) {
+    widget.coordinator.lastBooking = state.booking;
+    unawaited(_printReceipt(silentOnError: true));
   }
 
   Future<void> _printReceipt({bool silentOnError = false}) async {
@@ -157,6 +176,8 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
 
   @override
   Widget build(BuildContext context) {
+    final resellerBookingBloc = _resellerBookingBloc;
+    final resellerBooking = widget.coordinator.lastOrder?.resellerBooking;
     return BlocProvider<ReceiptHostBloc>.value(
       value: _receiptBloc,
       child: BlocBuilder<ReceiptHostBloc, ReceiptHostState>(
@@ -171,6 +192,13 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
                 amountMinor: widget.coordinator.lastPaidAmountMinor ?? 0,
                 changeDueMinor: widget.coordinator.lastChangeDueMinor,
                 printCount: state.printCount,
+                details: resellerBookingBloc == null || resellerBooking == null
+                    ? null
+                    : _ResellerBookingDetails(
+                        bloc: resellerBookingBloc,
+                        request: resellerBooking,
+                        onCreated: _onResellerBookingCreated,
+                      ),
                 isSelfCheckout: widget.coordinator.accessMode.isSelfCheckout,
                 onPrintReceipt: () => unawaited(_printReceipt()),
                 onSendDigitalReceipt: widget.locator.isRegistered<DigitalReceiptPort>()
@@ -199,6 +227,30 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       ),
     );
   }
+}
+
+class _ResellerBookingDetails extends StatelessWidget {
+  const _ResellerBookingDetails({
+    required this.bloc,
+    required this.request,
+    required this.onCreated,
+  });
+
+  final ResellerBookingBloc bloc;
+  final ResellerBookingRequest request;
+  final ValueChanged<ResellerBookingState> onCreated;
+
+  @override
+  Widget build(BuildContext context) => BlocConsumer<ResellerBookingBloc, ResellerBookingState>(
+    bloc: bloc,
+    listenWhen: (previous, current) => previous.booking == null && current.booking != null,
+    listener: (_, state) => onCreated(state),
+    builder: (_, state) => ResellerBookingCard(
+      request: request,
+      state: state,
+      onRetry: () => bloc.add(const ResellerBookingCreationRequested()),
+    ),
+  );
 }
 
 class _DigitalReceiptModalContent extends StatefulWidget {

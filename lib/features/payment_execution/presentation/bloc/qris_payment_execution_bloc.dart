@@ -104,16 +104,15 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
       ),
     );
 
-    final PaymentLeg leg;
+    final SavedPayment payment;
     try {
-      final payment = await _buildPayment(idempotencyKey);
-      leg = payment.leg;
+      payment = await _buildPayment(idempotencyKey);
       await _walRepository.commitOrderAndLegs(
         order: payment.order,
         lineItems: payment.lineItems,
-        legs: <PaymentLeg>[leg],
+        legs: <PaymentLeg>[payment.leg],
       );
-      _unpaidLeg.leg = leg;
+      _unpaidLeg.leg = payment.leg;
       if (!isClosed) emit(state.copyWith(savedPayment: payment));
     } on Object catch (error, stackTrace) {
       addError(error, stackTrace);
@@ -134,11 +133,12 @@ class QrisPaymentExecutionBloc extends Bloc<QrisPaymentExecutionEvent, QrisPayme
 
     final result = await _paymentGateway.authorize(
       GatewayPaymentRequest(
-        orderId: leg.orderId,
-        paymentLegId: leg.id,
+        orderId: payment.order.id,
+        paymentLegId: payment.leg.id,
         idempotencyKey: idempotencyKey,
         tenderType: _tenderType,
         amountMinor: _amount,
+        resellerId: payment.order.resellerId,
       ),
     );
     await _unpaidLeg.saveReference(result.gatewayIntentId);

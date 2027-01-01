@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/currency_dao.dart';
@@ -15,6 +17,7 @@ import 'package:pos/domain/entities/order.dart' as domain;
 import 'package:pos/domain/entities/order_line_item.dart' as domain;
 import 'package:pos/domain/entities/payment_leg.dart' as domain;
 import 'package:pos/domain/entities/refund_record.dart' as domain;
+import 'package:pos/domain/entities/reseller_booking_request.dart';
 import 'package:pos/domain/entities/shift_session.dart' as domain;
 import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/entities/tax_rule.dart';
@@ -259,6 +262,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
               receiptNumber: order.receiptNumber,
               shiftId: Value<String?>(order.shiftId),
               resellerId: Value<String?>(order.resellerId),
+              resellerBookingJson: Value<String?>(_encodeBooking(order.resellerBooking)),
               operatorId: order.operatorId,
               note: Value<String?>(order.note),
               currencyCode: order.totalMinor.currency.code,
@@ -923,6 +927,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
       receiptNumber: row.receiptNumber,
       shiftId: row.shiftId,
       resellerId: row.resellerId,
+      resellerBooking: _decodeBooking(row.resellerBookingJson),
       operatorId: row.operatorId,
       note: row.note,
       subtotalMinor: Money(row.subtotalMinor, currency),
@@ -941,6 +946,12 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
       updatedAtServerMs: row.updatedAtServerMs,
     );
   }
+
+  static String? _encodeBooking(ResellerBookingRequest? booking) =>
+      booking == null ? null : jsonEncode(booking.toJson());
+
+  static ResellerBookingRequest? _decodeBooking(String? raw) =>
+      raw == null ? null : ResellerBookingRequest.fromJson(jsonDecode(raw) as Map<String, Object?>);
 
   domain.PaymentLeg _mapPaymentLeg(PaymentLegRow row, Currency currency) {
     return domain.PaymentLeg(

@@ -238,6 +238,7 @@ class AppRouteCoordinator extends ChangeNotifier {
       receiptNumber: '#$orderId',
       shiftId: _accessMode.isReseller ? null : shiftId,
       resellerId: _resellerSession?.reseller.id,
+      resellerBooking: _accessMode.isReseller ? resellerBookingDraft.toRequest(language) : null,
       operatorId: operatorId,
       subtotalMinor: pricing?.subtotalMinor ?? Money(amountMinor, currency),
       discountMode: pricing?.discountMode ?? DiscountMode.none,
@@ -322,7 +323,10 @@ class AppRouteCoordinator extends ChangeNotifier {
     lastBooking = pendingCartState?.activeBooking;
     lastPaymentMethod = PaymentMethodKind.fromTender(tenderType);
     lastSplitLegs = const <PaymentLeg>[];
-    totalSalesMinor += amountMinor;
+    final isShiftSale = payment.order.shiftId != null;
+    if (isShiftSale) {
+      totalSalesMinor += amountMinor;
+    }
 
     final leg =
         PaymentLegFsm.applyTransition(
@@ -370,18 +374,21 @@ class AppRouteCoordinator extends ChangeNotifier {
     lastMaskedPan = maskedPan;
     await SinglePaymentCompleter(walRepository).completePaidLeg(leg);
 
-    recordedHistory.insert(
-      0,
-      TransactionHistoryEntry(
-        orderId: orderId,
-        rrn: rrn ?? gatewayIntentId ?? '-',
-        authCode: approvalCode ?? '-',
-        maskedPan: maskedPan ?? '-',
-        paymentMethod: PaymentMethodKind.fromTender(tenderType),
-        status: TransactionStatus.settled,
-        amountMinor: amountMinor,
-      ),
-    );
+    if (isShiftSale) {
+      recordedHistory.insert(
+        0,
+        TransactionHistoryEntry(
+          orderId: orderId,
+          rrn: rrn ?? gatewayIntentId ?? '-',
+          authCode: approvalCode ?? '-',
+          maskedPan: maskedPan ?? '-',
+          paymentMethod: PaymentMethodKind.fromTender(tenderType),
+          status: TransactionStatus.settled,
+          amountMinor: amountMinor,
+        ),
+      );
+    }
+    resellerBookingDraft = const ResellerBookingDraft();
     pendingCartState = null;
     notifyListeners();
   }

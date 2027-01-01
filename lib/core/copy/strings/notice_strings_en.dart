@@ -106,6 +106,8 @@ final class NoticeStringsEn extends NoticeStrings {
     NoticeCode.bookingListUnavailable =>
       'Unable to load today’s appointments right now. Please try again.',
     NoticeCode.bookingListUnreadable => 'Today’s appointments could not be read. Please try again.',
+    NoticeCode.resellerBookingNotCreated =>
+      'The customer has paid, but the booking is not ready yet. Do not charge again. We will keep trying.',
     NoticeCode.resellerSignInRefused => 'The reseller code or PIN is not correct.',
     NoticeCode.resellerSignInUnavailable =>
       'Unable to sign in right now. Check the connection and try again.',

@@ -229,6 +229,10 @@ final class CloudBffGatewayAdapter implements PaymentGatewayPort {
     if (maskedCardHash != null && maskedCardHash.isNotEmpty) {
       payload['maskedCardHash'] = maskedCardHash;
     }
+    final resellerId = request.resellerId;
+    if (resellerId != null) {
+      payload['resellerId'] = resellerId;
+    }
     return payload;
   }
 

@@ -88,6 +88,17 @@ abstract final class ReceiptPrintFormatter {
       lines.add(separator);
     }
 
+    final resellerBooking = order?.resellerBooking;
+    if (resellerBooking != null) {
+      if (booking != null) {
+        lines.add(strings.printCheckIn(booking.bookingCode));
+      }
+      lines
+        ..add('${strings.printGuest} | ${resellerBooking.guestName}')
+        ..add(resellerBooking.scheduledTimeLabel)
+        ..add(separator);
+    }
+
     if (order != null) {
       lines.add('${strings.printSubtotal} | ${order.subtotalMinor.format()}');
       if (order.discountMinor.isPositive) {

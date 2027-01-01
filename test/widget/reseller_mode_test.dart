@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,7 @@ import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
@@ -48,7 +50,63 @@ const CatalogItem _tour = CatalogItem(
   unitPriceMinor: Money(150000, idr),
 );
 
-typedef _App = ({GoRouter router, PosDatabase db, GetIt locator});
+typedef _App = ({GoRouter router, PosDatabase db, GetIt locator, _Backend backend});
+
+final class _Backend {
+  late final StubBff bff = StubBff(_reply);
+  String paymentState = 'PENDING';
+  bool canCreateBooking = true;
+
+  int count(String path) => bff.requests.where((request) => request.path == path).length;
+
+  Object? sent(String path) => bff.requests.firstWhere((request) => request.path == path).data;
+
+  StubReply? _reply(RequestOptions options) {
+    final data = options.data;
+    final path = options.path;
+    if (path == '/v1/resellers/bookings') {
+      return canCreateBooking
+          ? (
+              statusCode: 201,
+              body: <String, Object?>{
+                'bookingCode': 'BK-TEST',
+                'guestName': 'Test Customer',
+                'totalAmountMinor': 150000,
+                'paidAmountMinor': 150000,
+                'remainingBalanceMinor': 0,
+                'status': 'paid',
+              },
+            )
+          : null;
+    }
+    if (path.startsWith('/v1/payments/')) {
+      if (path.endsWith('/void')) {
+        paymentState = 'REVERSED';
+      }
+      return (
+        statusCode: 200,
+        body: <String, Object?>{
+          'state': paymentState,
+          'serverEventSeq': paymentState == 'PENDING' ? 1 : 2,
+          'gatewayIntentId': 'qris-1',
+          'qrPayload': 'QR-TEST',
+        },
+      );
+    }
+    final isCorrect = data is Map<String, Object?> && data['pin'] == '123456';
+    return isCorrect
+        ? (
+            statusCode: 201,
+            body: <String, Object?>{
+              'accessToken': 'token-1',
+              'resellerId': 'reseller-01',
+              'displayName': 'Test Reseller',
+              'shortName': 'Reseller T',
+            },
+          )
+        : (statusCode: 401, body: <String, Object?>{});
+  }
+}
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
@@ -72,26 +130,12 @@ Future<_App> _pumpBoot(
     operators: const <Operator>[_cashier],
     catalogItems: const <CatalogItem>[_tour],
   );
-  final bff = StubBff((options) {
-    final data = options.data;
-    final isCorrect = data is Map<String, Object?> && data['pin'] == '123456';
-    return isCorrect
-        ? (
-            statusCode: 201,
-            body: <String, Object?>{
-              'accessToken': 'token-1',
-              'resellerId': 'reseller-01',
-              'displayName': 'Test Reseller',
-              'shortName': 'Reseller T',
-            },
-          )
-        : (statusCode: 401, body: <String, Object?>{});
-  });
+  final backend = _Backend();
   await registerStagingDependencies(
     tenant: tenant,
     locator: sl,
     databaseOverride: db,
-    bffDioOverride: bff.dio,
+    bffDioOverride: backend.bff.dio,
     deferInitialSync: true,
   );
   final router = createPosRouter(
@@ -112,7 +156,7 @@ Future<_App> _pumpBoot(
     ),
   );
   await _settle(tester);
-  return (router: router, db: db, locator: sl);
+  return (router: router, db: db, locator: sl, backend: backend);
 }
 
 Finder _key(String value) => find.byKey(ValueKey<String>(value));
@@ -147,6 +191,16 @@ Future<void> _fillBookingTime(WidgetTester tester) async {
   day.onChanged!(day.options[1].value);
   tester.widget<PosSelectField<int>>(_key('reseller-booking-time')).onChanged!(9 * 60);
   await _settle(tester);
+}
+
+Future<void> _startQrPayment(WidgetTester tester) async {
+  await _signIn(tester);
+  await _tap(tester, find.text('Sunrise Walk').first);
+  await _tap(tester, _key('cart-charge-btn'));
+  await tester.enterText(_key('reseller-booking-name'), 'Test Customer');
+  await _fillBookingTime(tester);
+  await _tap(tester, _key('reseller-booking-continue'));
+  await _tap(tester, _key('tender-option-rail_qris'));
 }
 
 void main() {
@@ -239,5 +293,71 @@ void main() {
 
     expect(_key('guest-self-checkout-cta'), findsOneWidget);
     expect(_key('reseller-sign-in-cta'), findsNothing);
+  });
+
+  testWidgets('a paid sale shows the booking code, customer and time', (tester) async {
+    final app = await _pumpBoot(tester);
+    await _startQrPayment(tester);
+    expect(app.backend.sent('/v1/payments/authorize'), containsPair('resellerId', 'reseller-01'));
+    expect(app.backend.count('/v1/resellers/bookings'), 0);
+
+    app.backend.paymentState = 'PAID';
+    await tester.pump(const Duration(seconds: 3));
+    await _settle(tester);
+    expect(find.byType(ReceiptConfirmedScreen), findsOneWidget);
+    expect(find.text('BK-TEST'), findsOneWidget);
+    expect(find.text('Test Customer'), findsOneWidget);
+    expect(find.textContaining('09:00'), findsOneWidget);
+    expect(app.backend.count('/v1/resellers/bookings'), 1);
+    expect(tester.takeException(), isNull);
+
+    await _tap(tester, _key('receipt-start-new-sale-btn'));
+    expect(find.byType(RegisterScreen), findsOneWidget);
+    expect(app.backend.count('/v1/resellers/bookings'), 1);
+  });
+
+  testWidgets('a cancelled payment creates no booking', (tester) async {
+    final app = await _pumpBoot(tester);
+    await _startQrPayment(tester);
+
+    await _tap(tester, _key('qris-cancel-btn'));
+    expect(find.byType(RegisterScreen), findsOneWidget);
+    expect(app.backend.count('/v1/resellers/bookings'), 0);
+
+    await _tap(tester, _key('cart-charge-btn'));
+    expect(find.text('Test Customer'), findsOneWidget);
+  });
+
+  testWidgets('a booking that fails can be tried again without a new charge', (tester) async {
+    final app = await _pumpBoot(tester);
+    app.backend.canCreateBooking = false;
+    await _startQrPayment(tester);
+    app.backend.paymentState = 'PAID';
+    await tester.pump(const Duration(seconds: 3));
+    await _settle(tester);
+    expect(find.textContaining('Do not charge again'), findsOneWidget);
+    expect(find.text('BK-TEST'), findsNothing);
+
+    app.backend.canCreateBooking = true;
+    await _tap(tester, _key('reseller-booking-retry'));
+    expect(find.text('BK-TEST'), findsOneWidget);
+    expect(app.backend.count('/v1/payments/authorize'), 1);
+  });
+
+  testWidgets('a paid sale without a booking gets one on the next start', (tester) async {
+    final app = await _pumpBoot(tester);
+    app.backend.canCreateBooking = false;
+    await _startQrPayment(tester);
+    app.backend.paymentState = 'PAID';
+    await tester.pump(const Duration(seconds: 3));
+    await _settle(tester);
+    final failedAttempts = app.backend.count('/v1/resellers/bookings');
+
+    app.backend.canCreateBooking = true;
+    app.router.go(Routes.boot);
+    await _settle(tester);
+    expect(find.byType(OpenShiftScreen), findsOneWidget);
+    expect(app.backend.count('/v1/resellers/bookings'), failedAttempts + 1);
+    expect(app.backend.count('/v1/payments/authorize'), 1);
   });
 }

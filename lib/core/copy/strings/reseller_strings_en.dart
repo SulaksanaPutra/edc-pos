@@ -59,4 +59,10 @@ final class ResellerStringsEn extends ResellerStrings {
 
   @override
   String get continueToPayment => 'Continue to Payment';
+
+  @override
+  String get bookingCode => 'Booking Code';
+
+  @override
+  String get creatingBooking => 'Creating the booking…';
 }

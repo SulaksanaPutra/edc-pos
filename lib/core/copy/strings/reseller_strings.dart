@@ -19,4 +19,6 @@ abstract class ResellerStrings {
   String get noteHint;
   String get timePast;
   String get continueToPayment;
+  String get bookingCode;
+  String get creatingBooking;
 }

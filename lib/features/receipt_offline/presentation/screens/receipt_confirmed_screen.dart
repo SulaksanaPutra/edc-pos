@@ -19,6 +19,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
     this.isSelfCheckout = false,
     this.onPrintReceipt,
     this.onSendDigitalReceipt,
+    this.details,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
   final VoidCallback onStartNewSale;
   final VoidCallback? onPrintReceipt;
   final ValueChanged<DigitalReceiptChannel>? onSendDigitalReceipt;
+  final Widget? details;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +145,7 @@ class ReceiptConfirmedScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               heroCard,
+              if (details case final details?) ...<Widget>[SizedBox(height: Spacing.md), details],
               SizedBox(height: Spacing.md),
               digitalCard,
               SizedBox(height: Spacing.md),

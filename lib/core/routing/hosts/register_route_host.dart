@@ -17,6 +17,7 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
 import 'package:pos/core/routing/hosts/pin_lockout_helper.dart';
+import 'package:pos/core/routing/hosts/reseller_booking_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_lock_helper.dart';
 import 'package:pos/core/routing/routes.dart';
@@ -113,6 +114,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     unawaited(_refreshCounters());
     if (widget.coordinator.accessMode.isSelfCheckout) {
       unawaited(_ensureSelfCheckoutSession());
+    }
+    if (widget.coordinator.accessMode.isReseller) {
+      unawaited(createMissingResellerBookings(widget.locator));
     }
     if (widget.locator.isRegistered<MasterDataSyncPort>()) {
       _syncSubscription = widget.locator<MasterDataSyncPort>().dataChangedStream.listen((_) {

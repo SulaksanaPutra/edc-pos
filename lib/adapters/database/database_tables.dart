@@ -216,6 +216,8 @@ class Orders extends Table {
   TextColumn get note => text().nullable()();
   TextColumn get heldCouponJson => text().nullable()();
   TextColumn get heldBookingJson => text().nullable()();
+  TextColumn get resellerBookingJson => text().nullable()();
+  TextColumn get resellerBookingCode => text().nullable()();
   TextColumn get currencyCode =>
       text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   TextColumn get taxLabel => text()();

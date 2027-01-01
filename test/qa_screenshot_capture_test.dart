@@ -27,6 +27,7 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/reseller_booking_request.dart';
 import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
@@ -110,8 +111,10 @@ import 'package:pos/features/register/presentation/widgets/replace_booking_modal
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';
 import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
+import 'package:pos/features/reseller/presentation/bloc/reseller_booking_bloc.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_sign_in_bloc.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_card.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
@@ -2955,6 +2958,50 @@ void main() {
       kReceipt,
       'screenshots/default/receipt/confirmed/receipt_confirmed_default.png',
     );
+
+    const resellerRequest = ResellerBookingRequest(
+      guestName: 'Dewi Lestari',
+      scheduledAtMs: 1905382800000,
+      scheduledTimeLabel: '21 May 2030, 09:00 WITA',
+    );
+    for (final (path, state) in <(String, ResellerBookingState)>[
+      (
+        'screenshots/default/reseller/receipt/reseller_receipt_created.png',
+        ResellerBookingState(
+          booking: Booking(
+            bookingCode: 'BK-48213',
+            guestName: resellerRequest.guestName,
+            totalAmountMinor: const Money(150000, idr),
+            paidAmountMinor: const Money(150000, idr),
+            remainingBalanceMinor: const Money(0, idr),
+            status: BookingStatus.paid,
+          ),
+        ),
+      ),
+      (
+        'screenshots/default/reseller/receipt/reseller_receipt_not_created.png',
+        const ResellerBookingState(errorNotice: Notice(NoticeCode.resellerBookingNotCreated)),
+      ),
+    ]) {
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: key,
+          child: Scaffold(
+            backgroundColor: PosColors.surface,
+            body: ReceiptConfirmedScreen(
+              orderId: '20261201043',
+              amountMinor: 150000,
+              printCount: 1,
+              details: ResellerBookingCard(request: resellerRequest, state: state, onRetry: () {}),
+              onPrintReceipt: () {},
+              onStartNewSale: () {},
+            ),
+          ),
+        ),
+      );
+      await _capture(tester, key, path);
+    }
 
     final kReceiptIndonesian = GlobalKey();
     await tester.pumpWidget(

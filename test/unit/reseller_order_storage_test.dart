@@ -227,13 +227,15 @@ void main() {
     )).single['sql']!.toString();
     final columns = (await old.pragmaDao.selectRows(
       'PRAGMA table_info(orders)',
-    )).map((row) => row['name']).where((name) => name != 'reseller_id').join(', ');
+    )).map((row) => row['name']).where((name) => !'$name'.startsWith('reseller_')).join(', ');
     final oldTable = table
         .replaceFirst(RegExp(', "reseller_id"[^,]*'), '')
+        .replaceFirst(RegExp(', "reseller_booking_json"[^,]*'), '')
+        .replaceFirst(RegExp(', "reseller_booking_code"[^,]*'), '')
         .replaceFirst(RegExp(r', CHECK \(.*reseller_id.*?\)\)'), '')
         .replaceFirst('"shift_id" TEXT NULL', '"shift_id" TEXT NOT NULL')
         .replaceFirst('"orders"', '"orders_v2"');
-    expect(oldTable, isNot(contains('reseller_id')));
+    expect(oldTable, isNot(contains('reseller_')));
     expect(oldTable, contains('"shift_id" TEXT NOT NULL'));
     for (final statement in <String>[
       'PRAGMA foreign_keys = OFF',
@@ -259,5 +261,36 @@ void main() {
       legs: <PaymentLeg>[_leg(reseller, PaymentLegState.inFlight)],
     );
     expect(await updated.pragmaDao.selectRows('PRAGMA foreign_key_check'), isEmpty);
+  });
+
+  test('reseller orders saved before bookings existed are kept after the update', () async {
+    final folder = await Directory.systemTemp.createTemp('pos_migration');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/pos.sqlite');
+
+    final old = PosDatabase(NativeDatabase(file));
+    await seedStore(old);
+    final order = _order('RS-1', resellerId: 'op-cashier');
+    final oldWal = WalDao(old);
+    await oldWal.insertOperatorIfAbsent(_cashier);
+    await oldWal.commitOrderAndLegs(
+      order: order,
+      lineItems: const <OrderLineItem>[],
+      legs: <PaymentLeg>[_leg(order, PaymentLegState.paid)],
+    );
+    for (final statement in <String>[
+      'ALTER TABLE orders DROP COLUMN reseller_booking_json',
+      'ALTER TABLE orders DROP COLUMN reseller_booking_code',
+      'PRAGMA user_version = 3',
+    ]) {
+      await old.pragmaDao.executeStatement(statement);
+    }
+    await old.close();
+
+    final updated = PosDatabase(NativeDatabase(file));
+    addTearDown(updated.close);
+    final saved = await WalDao(updated).getOrderById('RS-1');
+    expect(saved?.resellerId, 'op-cashier');
+    expect(saved?.resellerBooking, isNull);
   });
 }

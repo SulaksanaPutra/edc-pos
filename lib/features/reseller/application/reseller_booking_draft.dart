@@ -1,4 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
+import 'package:pos/domain/entities/reseller_booking_request.dart';
+import 'package:pos/domain/enums/app_language.dart';
 
 final class ResellerBookingDraft extends Equatable {
   const ResellerBookingDraft({this.guestName = '', this.day, this.minuteOfDay, this.note = ''});
@@ -23,6 +26,21 @@ final class ResellerBookingDraft extends Equatable {
 
   bool isReadyAt(int nowServerMs) =>
       guestName.trim().isNotEmpty && scheduledAt != null && !isPastAt(nowServerMs);
+
+  ResellerBookingRequest toRequest(AppLanguage language) {
+    final time = scheduledAt;
+    final name = guestName.trim();
+    if (time == null || name.isEmpty) {
+      throw StateError('A reseller sale needs a customer name and a time.');
+    }
+    final trimmedNote = note.trim();
+    return ResellerBookingRequest(
+      guestName: name,
+      scheduledAtMs: time.millisecondsSinceEpoch,
+      scheduledTimeLabel: DateTimeFormatter.formatDateTime(time, language: language),
+      note: trimmedNote.isEmpty ? null : trimmedNote,
+    );
+  }
 
   ResellerBookingDraft copyWith({
     String? guestName,

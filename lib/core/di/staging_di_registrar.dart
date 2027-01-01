@@ -10,6 +10,7 @@ import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/coupon_bff_adapter.dart';
 import 'package:pos/adapters/gateway/digital_receipt_bff_adapter.dart';
 import 'package:pos/adapters/gateway/reseller_bff_adapter.dart';
+import 'package:pos/adapters/gateway/reseller_booking_bff_adapter.dart';
 import 'package:pos/adapters/gateway/self_checkout_bff_adapter.dart';
 import 'package:pos/adapters/gateway/simulated_connectivity_adapter.dart';
 import 'package:pos/adapters/gateway/system_dual_clock_adapter.dart';
@@ -32,12 +33,14 @@ import 'package:pos/ports/connectivity_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/digital_receipt_port.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/language_preference_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/process_lifecycle_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/reseller_account_port.dart';
+import 'package:pos/ports/reseller_booking_port.dart';
 import 'package:pos/ports/self_checkout_session_port.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
@@ -153,6 +156,14 @@ Future<GetIt> registerStagingDependencies({
 
   sl
     ..registerSingleton<FaultInjectionRegistry>(faultRegistry)
+    ..registerSingleton<ResellerBookingPort>(
+      ResellerBookingBffAdapter(
+        dio: bffDio,
+        database: database,
+        walRepository: walRepository,
+        orderItems: sl<HeldOrderRepositoryPort>(),
+      ),
+    )
     ..registerSingleton<PaymentGatewayPort>(
       CloudBffGatewayAdapter(dio: bffDio, storeSettings: walRepository, clock: clock),
     )
