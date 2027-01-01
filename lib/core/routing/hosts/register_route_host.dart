@@ -54,6 +54,8 @@ import 'package:pos/features/register/presentation/widgets/calculation_details_p
 import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
+import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
@@ -549,7 +551,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             orderNumber: nextOrderNumber,
             onCheckoutRequested: () {
               final cartState = innerContext.read<CartBloc>().state;
-              _openChoosePaymentModal(innerContext, cartState);
+              unawaited(_startCheckout(innerContext, cartState));
             },
             onOrderNumberConsumed: () {
               widget.coordinator.orderCounter += 1;
@@ -659,12 +661,29 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             },
             onCharge: () {
               final cartState = innerContext.read<CartBloc>().state;
-              _openChoosePaymentModal(innerContext, cartState);
+              unawaited(_startCheckout(innerContext, cartState));
             },
           );
         },
       ),
     );
+  }
+
+  Future<void> _startCheckout(BuildContext innerContext, CartState cartState) async {
+    if (widget.coordinator.accessMode.isReseller) {
+      final bloc = ResellerBookingFormBloc(
+        clock: widget.locator<DualClock>(),
+        initialDraft: widget.coordinator.resellerBookingDraft,
+      );
+      await ResellerBookingFormModal.show(innerContext, bloc);
+      final form = bloc.state;
+      widget.coordinator.resellerBookingDraft = form.draft;
+      unawaited(bloc.close());
+      if (!form.isConfirmed || !innerContext.mounted) {
+        return;
+      }
+    }
+    _openChoosePaymentModal(innerContext, cartState);
   }
 
   void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {

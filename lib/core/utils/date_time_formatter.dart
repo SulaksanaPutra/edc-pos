@@ -35,6 +35,17 @@ abstract final class DateTimeFormatter {
 
   static String formatTime(DateTime value) => '${twoDigits(value.hour)}:${twoDigits(value.minute)}';
 
+  static String formatMinuteOfDay(int minutes) =>
+      '${twoDigits(minutes ~/ 60)}:${twoDigits(minutes % 60)}';
+
+  static String formatDate(DateTime value, {AppLanguage language = AppLanguage.fallback}) {
+    final months = switch (language) {
+      AppLanguage.english => _englishMonths,
+      AppLanguage.indonesian => _indonesianMonths,
+    };
+    return '${value.day} ${months[value.month - 1]} ${value.year}';
+  }
+
   static String formatMinutesSeconds(int remainingMs) {
     final totalSeconds = remainingMs <= 0 ? 0 : (remainingMs + 999) ~/ 1000;
     return '${twoDigits(totalSeconds ~/ 60)}:${twoDigits(totalSeconds % 60)}';
@@ -81,13 +92,8 @@ abstract final class DateTimeFormatter {
     return '$formatted $zoneLabel';
   }
 
-  static String _formatLocal(DateTime value, AppLanguage language) {
-    final months = switch (language) {
-      AppLanguage.english => _englishMonths,
-      AppLanguage.indonesian => _indonesianMonths,
-    };
-    return '${value.day} ${months[value.month - 1]} ${value.year}, ${formatTime(value)}';
-  }
+  static String _formatLocal(DateTime value, AppLanguage language) =>
+      '${formatDate(value, language: language)}, ${formatTime(value)}';
 
   static String resolveTimeZoneLabel(Duration offset, {String timeZoneName = ''}) {
     if (offset == const Duration(hours: 7)) {

@@ -32,6 +32,7 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/payment_execution/application/saved_payment.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
+import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
 import 'package:pos/features/supervisor_console/application/shift_sales.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
@@ -57,6 +58,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   SelfCheckoutSession? _activeSelfCheckoutSession;
   ResellerSession? _resellerSession;
   CartState? pendingCartState;
+  ResellerBookingDraft resellerBookingDraft = const ResellerBookingDraft();
   TenderType selectedTender = TenderType.cash;
   bool isSplitCheckout = false;
   String? lastOrderId;
@@ -169,6 +171,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     _accessMode = AccessMode.cashierAdmin;
     _activeSelfCheckoutSession = null;
     _resellerSession = null;
+    resellerBookingDraft = const ResellerBookingDraft();
     pendingCartState = null;
     sessionContext.clearActiveSession();
   }

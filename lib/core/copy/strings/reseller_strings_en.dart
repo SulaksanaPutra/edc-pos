@@ -23,4 +23,40 @@ final class ResellerStringsEn extends ResellerStrings {
 
   @override
   String get signOut => 'Sign Out';
+
+  @override
+  String get bookingTitle => 'Booking Details';
+
+  @override
+  String get customerName => 'Customer name';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get selectDate => 'Choose a date';
+
+  @override
+  String get selectTime => 'Choose a time';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get optionalNote => 'Note (optional)';
+
+  @override
+  String get noteHint => 'e.g., Pick up at the hotel';
+
+  @override
+  String get timePast => 'This time has already passed. Choose a later time.';
+
+  @override
+  String get continueToPayment => 'Continue to Payment';
 }

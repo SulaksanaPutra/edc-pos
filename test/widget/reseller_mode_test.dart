@@ -11,6 +11,7 @@ import 'package:pos/core/routing/router.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
@@ -20,6 +21,7 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -140,6 +142,13 @@ Future<void> _enterPin(WidgetTester tester, String pin) async {
   await _tap(tester, _key('reseller-sign-in-submit'));
 }
 
+Future<void> _fillBookingTime(WidgetTester tester) async {
+  final day = tester.widget<PosSelectField<DateTime>>(_key('reseller-booking-day'));
+  day.onChanged!(day.options[1].value);
+  tester.widget<PosSelectField<int>>(_key('reseller-booking-time')).onChanged!(9 * 60);
+  await _settle(tester);
+}
+
 void main() {
   testWidgets('a reseller signs in and out without a shift or a cash float', (tester) async {
     final app = await _pumpBoot(tester);
@@ -172,6 +181,15 @@ void main() {
     expect(_key('pos-keypad-slot'), findsNothing);
 
     await _tap(tester, _key('cart-charge-btn'));
+    expect(find.byType(ResellerBookingFormModal), findsOneWidget);
+    await tester.enterText(_key('reseller-booking-name'), 'Test Customer');
+    await _tap(tester, find.byTooltip('Close'));
+    expect(_key('tender-option-rail_qris'), findsNothing);
+
+    await _tap(tester, _key('cart-charge-btn'));
+    expect(find.text('Test Customer'), findsOneWidget);
+    await _fillBookingTime(tester);
+    await _tap(tester, _key('reseller-booking-continue'));
     expect(_key('tender-option-rail_qris'), findsOneWidget);
     expect(_key('tender-option-rail_virtual_account'), findsOneWidget);
     expect(_key('tender-option-rail_cash'), findsNothing);

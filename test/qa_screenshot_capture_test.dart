@@ -109,7 +109,10 @@ import 'package:pos/features/register/presentation/widgets/hold_order_modal.dart
 import 'package:pos/features/register/presentation/widgets/replace_booking_modal.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';
+import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
+import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_sign_in_bloc.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
@@ -2249,6 +2252,42 @@ void main() {
         'screenshots/default/reseller/sign_in/reseller_sign_in_refused.png',
       );
       await tester.runAsync(resellerSignInBloc.close);
+
+      final kResellerBooking = GlobalKey();
+      final formNow = DateTime(2030, 5, 20, 10, 5);
+      final resellerFormBloc = ResellerBookingFormBloc(
+        clock: FakeDualClock(initialServerSyncedMs: formNow.millisecondsSinceEpoch),
+        initialDraft: const ResellerBookingDraft(),
+      );
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kResellerBooking,
+          child: Scaffold(
+            backgroundColor: PosColors.surfaceSubtle,
+            body: Center(
+              child: BlocProvider<ResellerBookingFormBloc>.value(
+                value: resellerFormBloc,
+                child: const ResellerBookingFormModal(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _capture(
+        tester,
+        kResellerBooking,
+        'screenshots/default/reseller/booking_form/reseller_booking_form_default.png',
+      );
+      resellerFormBloc
+        ..add(ResellerBookingFormDaySelected(DateTime(2030, 5, 20)))
+        ..add(const ResellerBookingFormTimeSelected(9 * 60));
+      await tester.pumpAndSettle();
+      await _capture(
+        tester,
+        kResellerBooking,
+        'screenshots/default/reseller/booking_form/reseller_booking_form_time_past.png',
+      );
+      await tester.runAsync(resellerFormBloc.close);
 
       cartSku.add(CartItemAdded(_seedCatalog[0]));
       await tester.pump();
