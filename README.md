@@ -89,6 +89,7 @@ Each build serves one store, chosen with `TENANT_ID`.
 | --- | --- | --- | --- |
 | `default` | Dummy Store (coffee shop) | USD | Sales tax 8.25% |
 | `lumina` | Lumina Salon & Spa | IDR | PPN (VAT) 11% |
+| `senja` | Kolam Senja (pool and day club) | IDR | Tax & Service 17.59% |
 
 These values come from the mock backend in
 [`tools/mockoon/bff_mockoon.json`](tools/mockoon/bff_mockoon.json). To change the
@@ -123,7 +124,8 @@ To try the reseller side, hold down the welcome text for a second, enter the
 supervisor PIN `123456`, choose **Continue as Reseller**, and sign in with code `RS-001` and
 PIN `123456`. These only work with the mock backend.
 
-To run the salon, set `TENANT_ID=lumina` in `.env.local` and start it again.
+To run the salon or the day club, set `TENANT_ID=lumina` or `TENANT_ID=senja` in
+`.env.local` and start it again.
 
 Other useful commands:
 

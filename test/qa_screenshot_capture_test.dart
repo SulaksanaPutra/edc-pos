@@ -149,6 +149,7 @@ import 'package:pos/tenants/lumina/features/register/presentation/bloc/lumina_bo
 import 'package:pos/tenants/lumina/features/register/presentation/widgets/lumina_booking_lookup_modal.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
+import 'package:pos/tenants/senja/senja_profile.dart';
 
 import 'unit/support/end_of_day_fixtures.dart';
 import 'unit/support/store_money_fixtures.dart';
@@ -1562,6 +1563,8 @@ void main() {
         required bool addCartItems,
         double keyboardHeight = 0,
         ThemeData? theme,
+        String storeName = 'Dummy Store',
+        Booking? booking,
         Future<void> Function(CartBloc cart, CatalogBloc cat)? afterPump,
       }) async {
         _setViewport(tester, size);
@@ -1592,6 +1595,9 @@ void main() {
             ..add(CartItemAdded(catalog[0]))
             ..add(CartItemAdded(catalog[1]));
         }
+        if (booking != null) {
+          cartBloc.add(CartBookingApplied(booking));
+        }
 
         await tester.pumpWidget(
           _wrapScreen(
@@ -1605,7 +1611,7 @@ void main() {
                 BlocProvider<CustomAmountKeypadBloc>(create: (_) => CustomAmountKeypadBloc()),
               ],
               child: RegisterScreen(
-                storeName: 'Dummy Store',
+                storeName: storeName,
                 registerLabel: 'Reg 01',
                 cashierShortName: 'Ayu P.',
                 orderNumber: '20261201042',
@@ -1652,6 +1658,32 @@ void main() {
         kIndonesian,
         'screenshots/default/register/language/register_indonesian.png',
       );
+
+      PosTokenResolver.activate(SenjaProfile.profile.tokens);
+      final kSeatCredit = GlobalKey();
+      await pumpRegister(
+        kSeatCredit,
+        size: _defaultSize,
+        catalog: _seedCatalog,
+        addCartItems: true,
+        theme: PosTheme.build(copy: SenjaProfile.profile.copy.english),
+        storeName: 'Kolam Senja',
+        booking: const Booking(
+          bookingCode: 'BK-5H2M-7P9X',
+          guestName: 'Ayu Lestari',
+          totalAmountMinor: Money(2000000, idr),
+          paidAmountMinor: Money(2000000, idr),
+          remainingBalanceMinor: zeroIdr,
+          creditMinor: Money(2000000, idr),
+          status: BookingStatus.paid,
+        ),
+      );
+      await _capture(
+        tester,
+        kSeatCredit,
+        'screenshots/senja/register/catalog/register_seat_credit.png',
+      );
+      PosTokenResolver.activate(PosTokenResolver.defaults);
 
       final kLanguage = GlobalKey();
       await tester.pumpWidget(

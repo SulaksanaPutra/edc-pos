@@ -109,3 +109,4 @@ screenshots/default/supervisor/transactions/supervisor_history_keyboard_open.png
 screenshots/default/supervisor/transactions/transaction_detail_drawer.png
 screenshots/lumina/register/booking_lookup/booking_lookup_modal_default.png
 screenshots/lumina/register/booking_lookup/booking_lookup_modal_empty.png
+screenshots/senja/register/catalog/register_seat_credit.png

@@ -15,6 +15,7 @@ import 'package:pos/tenants/default/default_profile.dart';
 import 'package:pos/tenants/lumina/features/register/capabilities/lumina_product_card_capability.dart';
 import 'package:pos/tenants/lumina/lumina_module.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
+import 'package:pos/tenants/senja/senja_profile.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
 
 import 'support/store_money_fixtures.dart';
@@ -42,6 +43,7 @@ void main() {
   test('TenantResolver resolves registered tenants and throws on unknown or empty IDs', () {
     expect(TenantResolver.resolve(tenantId: 'default').profile.id, DefaultProfile.profile.id);
     expect(TenantResolver.resolve(tenantId: 'lumina').profile.id, LuminaProfile.profile.id);
+    expect(TenantResolver.resolve(tenantId: 'senja').profile.id, SenjaProfile.profile.id);
     expect(() => TenantResolver.resolve(tenantId: 'unknown_tenant'), throwsA(isA<StateError>()));
     expect(() => TenantResolver.resolve(tenantId: ''), throwsA(isA<StateError>()));
     expect(TenantResolver.tryResolve(tenantId: ''), isNull);

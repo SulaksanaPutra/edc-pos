@@ -1,6 +1,7 @@
 import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/tenants/default/default_module.dart';
 import 'package:pos/tenants/lumina/lumina_module.dart';
+import 'package:pos/tenants/senja/senja_module.dart';
 
 abstract final class TenantResolver {
   static const String activeTenantId = String.fromEnvironment('TENANT_ID');
@@ -8,6 +9,7 @@ abstract final class TenantResolver {
   static final Map<String, PosTenantModule> _tenants = <String, PosTenantModule>{
     DefaultModule.instance.profile.id: DefaultModule.instance,
     LuminaModule.instance.profile.id: LuminaModule.instance,
+    SenjaModule.instance.profile.id: SenjaModule.instance,
   };
 
   static List<PosTenantModule> get registeredModules =>

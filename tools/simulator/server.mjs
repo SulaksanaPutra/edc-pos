@@ -153,7 +153,13 @@ function seatCreditBooking(bookingCode, guestName, creditMinor, notes) {
   ];
 }
 
-function createDefaultBookings() {
+function createDefaultBookings(tenantId) {
+  if (tenantId === 'senja') {
+    return new Map([
+      seatCreditBooking('BK-5H2M-7P9X', 'Ayu Lestari', 2000000, 'Hammock 4, seat for 2'),
+      seatCreditBooking('BK-8T6K-3W4D', 'Bima Santoso', 3500000, 'Daybed 2, seat for 4'),
+    ]);
+  }
   return new Map([
     seatCreditBooking('BK-4C8S-2N6R', 'Maya Hartono', simMoney.units(2), 'Table 7, minimum spend paid online'),
     [
@@ -789,7 +795,7 @@ async function loadStore(tenantId) {
   simMoney.use(storeConfig.moneySettings);
   state.store = { tenantId, config: storeConfig };
   state.controls.cardBalanceMinor = simMoney.units(10);
-  state.bookings = createDefaultBookings();
+  state.bookings = createDefaultBookings(tenantId);
   state.bookingSessions.clear();
   state.coupons = coupons;
   state.couponSessions.clear();
@@ -1191,7 +1197,7 @@ async function handleSimApi(req, res, url) {
   }
 
   if (method === 'POST' && pathname === '/__sim/bookings/reset') {
-    state.bookings = createDefaultBookings();
+    state.bookings = createDefaultBookings(state.store?.tenantId);
     state.bookingSessions.clear();
     broadcast('bookings', Array.from(state.bookings.values()));
     sendJson(res, 200, { ok: true, bookings: Array.from(state.bookings.values()) });

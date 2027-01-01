@@ -48,6 +48,38 @@
           "callbacks": []
         },
         {
+          "uuid": "bcf9a882-b7ce-5404-b715-6e3e351c9ced",
+          "body": "{\n  \"terminalId\": \"Senja-001\",\n  \"storeName\": \"Kolam Senja\",\n  \"branchCode\": \"senja-001\",\n  \"registerLabel\": \"Pool Bar 01\",\n  \"defaultFloatMinor\": 1000000,\n  \"inventoryTrackingEnabled\": false,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"IDR\",\n      \"numericCode\": \"360\",\n      \"symbol\": \"Rp\",\n      \"decimalDigits\": 0,\n      \"groupSeparator\": \".\",\n      \"decimalSeparator\": \",\"\n    },\n    \"tax\": {\n      \"label\": \"Tax & Service\",\n      \"basisPoints\": 1759\n    },\n    \"cashRoundingStepMinor\": 50,\n    \"quickCashMinor\": [\n      100000,\n      500000,\n      1000000\n    ],\n    \"customAmountPresetsMinor\": [\n      25000,\n      50000,\n      100000,\n      250000\n    ],\n    \"offlineMaxSingleTicketMinor\": 1000000,\n    \"offlineMaxCumulativeExposureMinor\": 5000000\n  }\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "TerminalConfig (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "senja",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "20000001-0000-4000-8000-000000000001",
           "body": "{\n  \"terminalId\": \"Test-001\",\n  \"storeName\": \"Dummy Store\",\n  \"branchCode\": \"test-001\",\n  \"registerLabel\": \"Register 01\",\n  \"defaultFloatMinor\": 20000,\n  \"inventoryTrackingEnabled\": true,\n  \"moneySettings\": {\n    \"currency\": {\n      \"code\": \"USD\",\n      \"numericCode\": \"840\",\n      \"symbol\": \"$\",\n      \"decimalDigits\": 2,\n      \"groupSeparator\": \",\",\n      \"decimalSeparator\": \".\"\n    },\n    \"tax\": {\n      \"label\": \"Sales tax\",\n      \"basisPoints\": 825\n    },\n    \"cashRoundingStepMinor\": 5,\n    \"quickCashMinor\": [\n      1000,\n      2000,\n      5000,\n      10000\n    ],\n    \"customAmountPresetsMinor\": [\n      100,\n      500,\n      1000,\n      2000\n    ],\n    \"offlineMaxSingleTicketMinor\": 5000,\n    \"offlineMaxCumulativeExposureMinor\": 20000\n  },\n  \"bookingHours\": {\n    \"opensAtMinute\": 480,\n    \"closesAtMinute\": 1440,\n    \"slotMinutes\": 15\n  }\n}",
           "latency": 0,
@@ -152,6 +184,38 @@
           "callbacks": []
         },
         {
+          "uuid": "857fffb2-04b8-5836-8028-3d3deb77025b",
+          "body": "[\n  {\n    \"id\": \"snj-entry\",\n    \"sku\": \"ENTRY\",\n    \"name\": \"Entry with One Drink\",\n    \"category_id\": \"cat-entry\",\n    \"category_name\": \"Entry\",\n    \"unitPriceMinor\": 212603,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-sun\",\n    \"sku\": \"CKT-SUN\",\n    \"name\": \"Sunset Spritz\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 165000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-coc\",\n    \"sku\": \"CKT-COC\",\n    \"name\": \"Coconut Mojito\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 155000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-bev-coc\",\n    \"sku\": \"BEV-COC\",\n    \"name\": \"Fresh Young Coconut\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 65000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-bev-kom\",\n    \"sku\": \"BEV-KOM\",\n    \"name\": \"Ginger Kombucha\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 75000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-bev-bin\",\n    \"sku\": \"BEV-BIN\",\n    \"name\": \"Cold Lager\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 70000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-nas\",\n    \"sku\": \"FD-NAS\",\n    \"name\": \"Nasi Goreng Kampung\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 145000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-tac\",\n    \"sku\": \"FD-TAC\",\n    \"name\": \"Grilled Fish Tacos\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 165000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-sal\",\n    \"sku\": \"FD-SAL\",\n    \"name\": \"Papaya Salad\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 110000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-piz\",\n    \"sku\": \"FD-PIZ\",\n    \"name\": \"Margherita Pizza\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 175000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-btl-ros\",\n    \"sku\": \"BTL-ROS\",\n    \"name\": \"Rosé Bottle\",\n    \"category_id\": \"cat-bottles\",\n    \"category_name\": \"Bottles\",\n    \"unitPriceMinor\": 1150000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-btl-spk\",\n    \"sku\": \"BTL-SPK\",\n    \"name\": \"Sparkling Wine Bottle\",\n    \"category_id\": \"cat-bottles\",\n    \"category_name\": \"Bottles\",\n    \"unitPriceMinor\": 1350000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Catalog Items (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "senja",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "20000001-0000-4000-8000-000000000003",
           "body": "[\n  { \"id\": \"cat-bev-01\", \"sku\": \"BEV-ESP\", \"name\": \"Double Espresso\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 400, \"thumbnail_url\": null, \"stockCount\": 120, \"isActive\": true },\n  { \"id\": \"cat-bev-02\", \"sku\": \"BEV-LAT\", \"name\": \"Oat Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 500, \"thumbnail_url\": null, \"stockCount\": 85, \"isActive\": true },\n  { \"id\": \"cat-bev-03\", \"sku\": \"BEV-V60\", \"name\": \"Kintamani V60 Pour Over\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 550, \"thumbnail_url\": null, \"stockCount\": 40, \"isActive\": true },\n  { \"id\": \"cat-bev-04\", \"sku\": \"BEV-CBR\", \"name\": \"Cold Brew Tonic\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 475, \"thumbnail_url\": null, \"stockCount\": 60, \"isActive\": true },\n  { \"id\": \"cat-bev-05\", \"sku\": \"BEV-MTC\", \"name\": \"Uji Matcha Latte\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 525, \"thumbnail_url\": null, \"stockCount\": 55, \"isActive\": true },\n  { \"id\": \"cat-bev-06\", \"sku\": \"BEV-CHC\", \"name\": \"Single-Origin Bali Cacao\", \"category_id\": \"cat-bev\", \"category_name\": \"Beverages\", \"unitPriceMinor\": 475, \"thumbnail_url\": null, \"stockCount\": 45, \"isActive\": true },\n  { \"id\": \"cat-pst-01\", \"sku\": \"PST-CRS\", \"name\": \"Butter Croissant\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 425, \"thumbnail_url\": null, \"stockCount\": 32, \"isActive\": true },\n  { \"id\": \"cat-pst-02\", \"sku\": \"PST-KGL\", \"name\": \"Kouign-Amann\", \"category_id\": \"cat-pst\", \"category_name\": \"Pastries\", \"unitPriceMinor\": 450, \"thumbnail_url\": null, \"stockCount\": 24, \"isActive\": true },\n  { \"id\": \"cat-mrc-01\", \"sku\": \"MRC-BNS\", \"name\": \"Kintamani Natural 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 800, \"thumbnail_url\": null, \"stockCount\": 18, \"isActive\": true },\n  { \"id\": \"cat-mrc-02\", \"sku\": \"MRC-FLR\", \"name\": \"Flores Bajawa Washed 250g\", \"category_id\": \"cat-mrc\", \"category_name\": \"Beans & Merch\", \"unitPriceMinor\": 700, \"thumbnail_url\": null, \"stockCount\": 15, \"isActive\": true }\n]",
           "latency": 0,
@@ -208,6 +272,38 @@
               "target": "header",
               "modifier": "x-tenant-id",
               "value": "lumina",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "e57567f7-f04e-53b5-9d7a-ea17595557eb",
+          "body": "[\n  {\n    \"id\": \"cat-entry\",\n    \"name\": \"Entry\"\n  },\n  {\n    \"id\": \"cat-drinks\",\n    \"name\": \"Cocktails & Drinks\"\n  },\n  {\n    \"id\": \"cat-food\",\n    \"name\": \"Food\"\n  },\n  {\n    \"id\": \"cat-bottles\",\n    \"name\": \"Bottles\"\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Catalog Categories (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "senja",
               "invert": false,
               "operator": "equals"
             }
@@ -884,6 +980,38 @@
           "callbacks": []
         },
         {
+          "uuid": "ac1a87ec-8d48-5f63-b2e6-bf1f5b4d9922",
+          "body": "[\n  {\n    \"code\": \"SENJA10\",\n    \"label\": \"Sunset Hour 10% off\",\n    \"discountType\": \"PERCENTAGE\",\n    \"basisPoints\": 1000,\n    \"minSubtotalMinor\": 0\n  },\n  {\n    \"code\": \"POOL50K\",\n    \"label\": \"Rp 50.000 off\",\n    \"discountType\": \"FIXED\",\n    \"fixedAmountMinor\": 50000,\n    \"minSubtotalMinor\": 500000\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Active Coupons (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "senja",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
           "uuid": "20000001-0000-4000-8000-000000000017",
           "body": "[\n  { \"code\": \"MEMBER10\", \"label\": \"Member 10% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1000, \"minSubtotalMinor\": 0 },\n  { \"code\": \"WELCOME15\", \"label\": \"Welcome 15% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 1500, \"minSubtotalMinor\": 500 },\n  { \"code\": \"SAVE1\", \"label\": \"$1 off\", \"discountType\": \"FIXED\", \"fixedAmountMinor\": 100, \"minSubtotalMinor\": 500 },\n  { \"code\": \"KOPI20\", \"label\": \"Coffee Promo 20% off\", \"discountType\": \"PERCENTAGE\", \"basisPoints\": 2000, \"minSubtotalMinor\": 0 }\n]",
           "latency": 0,
@@ -1025,6 +1153,84 @@
               "target": "body",
               "modifier": "code",
               "value": "GLOW15",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "8bbdef86-dff9-53b9-b7e9-5776410fc822",
+          "body": "{\n  \"valid\": true,\n  \"code\": \"POOL50K\",\n  \"label\": \"Rp 50.000 off\",\n  \"discountType\": \"FIXED\",\n  \"fixedAmountMinor\": 50000,\n  \"minSubtotalMinor\": 500000\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon POOL50K (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "senja",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "POOL50K",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "ad1ccf64-3c5a-5bf0-832c-eec7104fd147",
+          "body": "{\n  \"valid\": true,\n  \"code\": \"SENJA10\",\n  \"label\": \"Sunset Hour 10% off\",\n  \"discountType\": \"PERCENTAGE\",\n  \"basisPoints\": 1000,\n  \"minSubtotalMinor\": 0\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Coupon SENJA10 (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "senja",
+              "invert": false,
+              "operator": "equals"
+            },
+            {
+              "target": "body",
+              "modifier": "code",
+              "value": "SENJA10",
               "invert": false,
               "operator": "equals"
             }
@@ -1421,6 +1627,38 @@
               "target": "header",
               "modifier": "x-tenant-id",
               "value": "lumina",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "403800fe-51ea-5d1b-b393-4cb1c18e8c4a",
+          "body": "[]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "No Resellers (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "senja",
               "invert": false,
               "operator": "equals"
             }
