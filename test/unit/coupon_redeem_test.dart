@@ -43,7 +43,7 @@ ResponseBody _jsonResponse(Object body, {int statusCode = 200}) {
 
 void main() {
   group('AppliedCoupon & OrderPricingCalculator', () {
-    test('percentage coupon computes integer discount and PPN 11%', () {
+    test('percentage coupon computes integer discount and VAT 11%', () {
       const coupon = AppliedCoupon(
         minSubtotalMinor: zeroIdr,
         code: 'MEMBER10',

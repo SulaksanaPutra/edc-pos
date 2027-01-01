@@ -66,7 +66,7 @@ The top status row maintains visibility of system health, active operator identi
 
   - **Subtotal:** Sum of net line items in minor units.
 
-  - **Tax:** Itemized display with an explicit badge indicating the applied rule (e.g., PPN 11% \[Banker's Round\]).
+  - **Tax:** Itemized display with an explicit badge indicating the applied rule (e.g., VAT 11% \[Banker's Round\]).
 
   - **Vouchers & Points:** Deductions rendered in negative values with rule annotations.
 

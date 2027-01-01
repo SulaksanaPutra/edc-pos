@@ -13,7 +13,7 @@ This glossary defines the canonical domain, accounting, hardware, and resilience
 - **Kala Roastery Seed Catalog**: The locally seeded Drift product catalog, terminal configuration (`storeName`, `registerLabel`, `terminalId`), and demo staff roster used by the self-contained client runtime.
 - **Opening Float**: The physical cash balance verified in the register drawer when opening a shift (int64 minor units).
 - **Order (`Order`)**: A customer basket snapshot (`OrderStatus`) containing line items, optional order-level discount (`None` or `Member 10%`), store tax, internal MDR estimate, cash rounding adjustment, refundable remaining balance, and optimistic concurrency `version`.
-- **Store Tax (`TaxRule`)**: Tax label and rate in basis points sent by the backend (e.g. `PPN` at `1100`), applied over `netTaxable = subtotal - orderDiscount` with integer Banker's Rounding (round-half-to-even). Each order keeps the rule it was priced with.
+- **Store Tax (`TaxRule`)**: Tax label and rate in basis points sent by the backend (e.g. VAT at `1100`, labelled `PPN` in Indonesian stores), applied over `netTaxable = subtotal - orderDiscount` with integer Banker's Rounding (round-half-to-even). Each order keeps the rule it was priced with.
 - **Session Context**: The single runtime source of truth for active terminal identity (`terminalId`, `storeName`, `registerLabel`), active shift ID, and active authenticated operator, consumed uniformly across Screens 01–06.
 
 ---

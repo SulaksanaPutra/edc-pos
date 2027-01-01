@@ -3208,7 +3208,7 @@ void main() {
                 ),
                 CoaLedgerLine(
                   accountCode: '2200',
-                  accountName: 'PPN Output Tax',
+                  accountName: 'VAT Output Tax',
                   debitMinor: 0,
                   creditMinor: 10780,
                 ),
@@ -3366,7 +3366,7 @@ void main() {
               LiveLedgerRow(
                 sequence: 104,
                 accountCode: '2200',
-                accountName: 'PPN Output Tax',
+                accountName: 'VAT Output Tax',
                 debitMinor: 0,
                 creditMinor: 10780,
                 entryHashPrefix: 'c9d40e55',

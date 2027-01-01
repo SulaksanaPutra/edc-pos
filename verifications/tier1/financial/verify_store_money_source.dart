@@ -37,7 +37,8 @@ final List<(RegExp, String)> _literalRules = <(RegExp, String)>[
 final List<(RegExp, String)> _codeRules = <(RegExp, String)>[
   (
     RegExp(
-      r'\b\w*(?:[tT]ax(?:Rate|Percent|BasisPoints)|ppn\w*|[cC]ashRounding(?:Step|Increment|Abs)|'
+      r'\b\w*(?:[tT]ax(?:Rate|Percent|BasisPoints)|ppn\w*|(?:(?<![A-Za-z])vat|Vat)(?![a-z])\w*|'
+      r'[cC]ashRounding(?:Step|Increment|Abs)|'
       r'[qQ]uickCash|[dD]enominations|[aA]mountPresets|[pP]resetsMinor|offlineMax\w*Minor|[dD]efaultFloat)\w*'
       r'\s*[=:]\s*(?:const\s+)?(?:Money\s*\(\s*)?(?:<\w+>\s*)?[\[{]?\s*[1-9]',
     ),

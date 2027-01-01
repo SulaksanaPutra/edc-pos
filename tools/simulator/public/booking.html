@@ -455,7 +455,10 @@
       }
     });
 
-    $('btn-clear-qr-preview').addEventListener('click', clearQrPreview);
+    $('btn-clear-qr-preview').addEventListener('click', () => {
+      clearQrPreview();
+      $('status-banner').classList.add('hidden');
+    });
 
     $('btn-reset-demo').addEventListener('click', async () => {
       await fetch('/__sim/bookings/reset', { method: 'POST' });

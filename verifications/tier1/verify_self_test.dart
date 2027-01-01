@@ -508,7 +508,7 @@ Future<void> run() async {
     await runCase(
       name: 'STY-02 allows int basis points in lib/domain/',
       verifier: 'verifications/tier1/style/verify_zero_double_domain.dart',
-      files: {'lib/domain/financial/calc.dart': 'const int ppnBps = 1100;'},
+      files: {'lib/domain/financial/calc.dart': 'const int vatBps = 1100;'},
       expectPass: true,
     );
 
@@ -2765,8 +2765,29 @@ class CartState {
     await runCase(
       name: 'FIN-12 rejects hardcoded tax label',
       verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/core/copy/strings/a.dart': r'''final a = "VAT 11%";'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded Indonesian tax label',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
       files: {'lib/core/copy/strings/a.dart': r'''final a = "PPN 11%";'''},
       expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 rejects hardcoded VAT rate',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''const int vatBps = 1100;'''},
+      expectPass: false,
+    );
+
+    await runCase(
+      name: 'FIN-12 allows numbers on names that only contain the letters vat',
+      verifier: 'verifications/tier1/financial/verify_store_money_source.dart',
+      files: {'lib/features/a/domain/a.dart': r'''const int elevation = 2;'''},
+      expectPass: true,
     );
 
     await runCase(

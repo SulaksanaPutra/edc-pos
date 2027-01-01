@@ -150,7 +150,7 @@ void main() {
   });
 
   group('OrderPricingCalculator', () {
-    test('computes member10 + PPN 11% with optional Rp 50 cash rounding', () {
+    test('computes member10 + VAT 11% with optional Rp 50 cash rounding', () {
       final nonCash = OrderPricingCalculator.calculate(
         settings: idrStoreMoney,
         subtotalMinor: const Money(164000, idr),
