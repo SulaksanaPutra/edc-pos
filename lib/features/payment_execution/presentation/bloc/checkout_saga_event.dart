@@ -37,3 +37,11 @@ final class CheckoutSagaExternalEventReceived extends CheckoutSagaEvent {
   @override
   List<Object?> get props => <Object?>[paymentLegId, incomingState, serverEventSeq, approvalCode];
 }
+
+final class CheckoutSagaCodeCheckRequested extends CheckoutSagaEvent {
+  const CheckoutSagaCodeCheckRequested();
+}
+
+final class CheckoutSagaPaymentCancelled extends CheckoutSagaEvent {
+  const CheckoutSagaPaymentCancelled();
+}

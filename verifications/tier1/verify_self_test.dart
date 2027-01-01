@@ -3888,6 +3888,71 @@ class H { H(this.p); final PaymentGatewayPort p;
       expectPass: false,
     );
     await runCase(
+      name: 'FIN-13 rejects a payment started in a helper and never cancelled',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class PayBloc extends Bloc<E, S> {
+  PayBloc(this._collector) { on<PayStarted>(_onStarted); }
+  final Collector _collector;
+  Future<void> _onStarted(E e, F f) async { await _collector.collect(r); }
+}
+''',
+        'lib/features/a/application/collector.dart': r'''
+class Collector {
+  Collector(this._gateway);
+  final PaymentGatewayPort _gateway;
+  Future<void> stop() => _gateway.voidPayment(id);
+  Future<void> collect(r) async { await _gateway.authorize(r); }
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 rejects a card sale started in a helper and never cancelled',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class PayBloc extends Bloc<E, S> {
+  PayBloc(this._runner) { on<PayStarted>((e, f) => _runner.run(r)); }
+  final Runner _runner;
+}
+''',
+        'lib/features/a/application/runner.dart': r'''
+class Runner {
+  Runner(this._edc);
+  final EdcDriverPort _edc;
+  Future<void> run(r) async { await _edc.startSale(r).last; }
+}
+''',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'FIN-13 allows a payment started and cancelled in a helper',
+      verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
+      files: {
+        'lib/features/a/presentation/bloc/pay_bloc.dart': r'''
+class PayBloc extends Bloc<E, S> {
+  PayBloc(this._collector) { on<PayStarted>(_onStarted); on<PayCancelled>((e, f) => _collector.stop()); }
+  final Collector _collector;
+  Future<void> _onStarted(E e, F f) async { await _collector.collect(r); }
+  Future<void> close() { _collector.stop(); return super.close(); }
+}
+''',
+        'lib/features/a/application/collector.dart': r'''
+class Collector {
+  Collector(this._gateway);
+  final PaymentGatewayPort _gateway;
+  Future<void> stop() => _gateway.voidPayment(id);
+  Future<void> collect(r) async { await _gateway.authorize(r); }
+}
+''',
+      },
+      expectPass: true,
+    );
+    await runCase(
       name: 'FIN-13 allows a cancel through a shared helper',
       verifier: 'verifications/tier1/financial/verify_abandoned_payment_cancel.dart',
       files: {

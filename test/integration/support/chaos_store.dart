@@ -206,6 +206,19 @@ final class ChaosStore {
   }
 
   Future<CheckoutSagaState> runSplit(String orderId, List<TenderType> tenders) async {
+    final bloc = await _startSplit(orderId, tenders);
+    await bloc.close();
+    return bloc.state;
+  }
+
+  Future<CheckoutSagaState> runSplitUntilPowerLoss(String orderId, List<TenderType> tenders) async {
+    final bloc = await _startSplit(orderId, tenders);
+    addTearDown(bloc.close);
+    await losePowerAndRestart();
+    return bloc.state;
+  }
+
+  Future<CheckoutSagaBloc> _startSplit(String orderId, List<TenderType> tenders) async {
     final total = Money(10000 * tenders.length, idr);
     final nowMs = clock.serverSyncedMs;
     await wal.commitOrderAndLegs(
@@ -257,8 +270,7 @@ final class ChaosStore {
     await settle();
     bloc.add(const CheckoutSagaStarted());
     await settle();
-    await bloc.close();
-    return bloc.state;
+    return bloc;
   }
 
   Future<List<Order>> orders() async {

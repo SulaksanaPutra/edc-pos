@@ -326,11 +326,11 @@ void main() {
         updatedAtServerMs: 1735000000000,
       );
       const leg1 = PaymentLeg(
-        id: 'leg-qris-1',
+        id: 'leg-held-1',
         orderId: 'ord-split-1',
         legIndex: 0,
-        idempotencyKey: 'idem-qris-1',
-        tenderType: TenderType.qris,
+        idempotencyKey: 'idem-held-1',
+        tenderType: TenderType.edcCard,
         amountMinor: Money(51000, idr),
         fsmState: PaymentLegState.initiated,
         fsmRank: 0,
@@ -381,7 +381,7 @@ void main() {
       final callsBefore = wal.updateLegCalls;
       bloc.add(
         const CheckoutSagaExternalEventReceived(
-          paymentLegId: 'leg-qris-1',
+          paymentLegId: 'leg-held-1',
           incomingState: PaymentLegState.inFlight,
           serverEventSeq: 99,
         ),

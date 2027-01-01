@@ -4,23 +4,52 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/features/payment_execution/application/code_payment_collector.dart';
+import 'package:pos/features/payment_execution/application/split_payment_code.dart';
 import 'package:pos/ports/edc_driver_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
+import 'package:pos/ports/wal_repository_port.dart';
 
 final class CheckoutSagaLegExecutor {
-  const CheckoutSagaLegExecutor({
+  CheckoutSagaLegExecutor({
+    required WalRepositoryPort walRepository,
     required PaymentGatewayPort paymentGateway,
     required EdcDriverPort edcDriver,
     required DualClock dualClock,
+    Duration codeTickInterval = const Duration(seconds: 1),
   }) : _paymentGateway = paymentGateway,
        _edcDriver = edcDriver,
-       _dualClock = dualClock;
+       _dualClock = dualClock,
+       _codeCollector = CodePaymentCollector(
+         walRepository: walRepository,
+         paymentGateway: paymentGateway,
+         dualClock: dualClock,
+         tickInterval: codeTickInterval,
+       );
 
   static const int holdLeaseTtlMs = 180000;
 
   final PaymentGatewayPort _paymentGateway;
   final EdcDriverPort _edcDriver;
   final DualClock _dualClock;
+  final CodePaymentCollector _codeCollector;
+  bool _isCardSaleRunning = false;
+
+  void checkCode() => _codeCollector.requestCheck();
+
+  Future<void> cancelPayment() async {
+    _codeCollector.cancel();
+    await _cancelCardSale();
+  }
+
+  Future<void> close() async {
+    _codeCollector.close();
+    await _cancelCardSale();
+  }
+
+  Future<void> _cancelCardSale() async {
+    if (_isCardSaleRunning) await _edcDriver.cancelActiveSale();
+  }
 
   Future<PaymentLeg> reserveHold({required Order order, required PaymentLeg leg}) async {
     final holdResult = await _paymentGateway.hold(
@@ -62,7 +91,10 @@ final class CheckoutSagaLegExecutor {
     ).copyWith(approvalCode: commitResult.approvalCode ?? leg.approvalCode);
   }
 
-  Future<PaymentLeg> captureLeg({required Order order, required PaymentLeg leg}) async {
+  Future<PaymentLeg> captureLeg({
+    required PaymentLeg leg,
+    required void Function(SplitPaymentCode code) onCode,
+  }) async {
     if (leg.tenderType == TenderType.cash) {
       return PaymentLegFsm.applyTransition(
         leg: leg,
@@ -73,11 +105,16 @@ final class CheckoutSagaLegExecutor {
     }
     if (leg.tenderType == TenderType.edcCard) {
       EdcFrame? lastFrame;
-      await for (final frame in _edcDriver.startSale(
-        idempotencyKey: leg.idempotencyKey,
-        amountMinor: leg.amountMinor,
-      )) {
-        lastFrame = frame;
+      _isCardSaleRunning = true;
+      try {
+        await for (final frame in _edcDriver.startSale(
+          idempotencyKey: leg.idempotencyKey,
+          amountMinor: leg.amountMinor,
+        )) {
+          lastFrame = frame;
+        }
+      } finally {
+        _isCardSaleRunning = false;
       }
       return PaymentLegFsm.applyTransition(
         leg: leg,
@@ -101,26 +138,6 @@ final class CheckoutSagaLegExecutor {
         cardTokenHash: lastFrame?.cardTokenHash ?? leg.cardTokenHash,
       );
     }
-    final result = await _paymentGateway.authorize(
-      GatewayPaymentRequest(
-        orderId: order.id,
-        paymentLegId: leg.id,
-        idempotencyKey: leg.idempotencyKey,
-        tenderType: leg.tenderType,
-        amountMinor: leg.amountMinor,
-      ),
-    );
-    final nextSeq = result.serverEventSeq > leg.serverEventSeq
-        ? result.serverEventSeq
-        : leg.serverEventSeq + 1;
-    return PaymentLegFsm.applyTransition(
-      leg: leg,
-      next: result.state,
-      incomingSeq: nextSeq,
-      updatedAtServerMs: _dualClock.serverSyncedMs,
-    ).copyWith(
-      gatewayIntentId: result.gatewayIntentId ?? leg.gatewayIntentId,
-      approvalCode: result.approvalCode ?? leg.approvalCode,
-    );
+    return _codeCollector.collect(leg: leg, onCode: onCode);
   }
 }

@@ -6,6 +6,7 @@ import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
+import 'package:pos/features/payment_execution/application/split_payment_code.dart';
 
 final class CheckoutSagaState extends Equatable {
   const CheckoutSagaState({
@@ -17,6 +18,7 @@ final class CheckoutSagaState extends Equatable {
     this.lastLedgerHash = LedgerJournalEngine.genesisHash,
     this.rejectedEventCount = 0,
     this.errorMessage,
+    this.paymentCode,
   });
 
   final CheckoutSagaStatus status;
@@ -27,6 +29,7 @@ final class CheckoutSagaState extends Equatable {
   final String lastLedgerHash;
   final int rejectedEventCount;
   final Notice? errorMessage;
+  final SplitPaymentCode? paymentCode;
 
   int get paidTotalMinor => legs
       .where((leg) => leg.fsmState == PaymentLegState.paid)
@@ -71,6 +74,8 @@ final class CheckoutSagaState extends Equatable {
     int? rejectedEventCount,
     Notice? errorMessage,
     bool clearErrorMessage = false,
+    SplitPaymentCode? paymentCode,
+    bool clearPaymentCode = false,
   }) {
     return CheckoutSagaState(
       status: status ?? this.status,
@@ -81,6 +86,7 @@ final class CheckoutSagaState extends Equatable {
       lastLedgerHash: lastLedgerHash ?? this.lastLedgerHash,
       rejectedEventCount: rejectedEventCount ?? this.rejectedEventCount,
       errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+      paymentCode: clearPaymentCode ? null : (paymentCode ?? this.paymentCode),
     );
   }
 
@@ -94,5 +100,6 @@ final class CheckoutSagaState extends Equatable {
     lastLedgerHash,
     rejectedEventCount,
     errorMessage,
+    paymentCode,
   ];
 }

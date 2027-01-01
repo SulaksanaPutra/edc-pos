@@ -6,6 +6,9 @@ final RegExp _portRx = RegExp(r'\b(?:PaymentGatewayPort|EdcDriverPort)\b');
 final RegExp _cancelHandlerRx = RegExp(r'\bon<\w*Cancel\w*>\s*\(\s*');
 final RegExp _cancelCallbackRx = RegExp(r'\bonCancel\w*\s*:\s*');
 final RegExp _navigationRx = RegExp(r'\.\s*(?:go|goNamed|pop|maybePop|push\w*)\s*\(');
+final RegExp _wordRx = RegExp(r'\w+');
+final RegExp _calledRx = RegExp(r'(\.\s*)?\b(\w+)\s*\(');
+final RegExp _thisCallRx = RegExp(r'(?<![\w.])this\.(\w+)\s*\(');
 final RegExp _requestRx = RegExp(r'\.\s*add\s*\(');
 
 const Map<String, ({String start, String cancel})> _portCalls =
@@ -15,10 +18,11 @@ const Map<String, ({String start, String cancel})> _portCalls =
     };
 
 class _Class {
-  _Class(this.file, this.fileCode, this.name, this.start, this.end);
+  _Class(this.file, this.fileCode, this.fileWords, this.name, this.start, this.end);
 
   final String file;
   final String fileCode;
+  final Set<String> fileWords;
   final String name;
   final int start;
   final int end;
@@ -26,14 +30,27 @@ class _Class {
   late final String code = fileCode.substring(start, end);
   late final List<DartFunction> functions = findFunctions(code);
 
-  Iterable<RegExpMatch> callsOn(String port, String method) {
+  final Map<String, List<RegExpMatch>> _calls = <String, List<RegExpMatch>>{};
+
+  List<RegExpMatch> callsOn(String port, String method) => _calls.putIfAbsent('$port $method', () {
     final names = <String>{
       for (final m in _portNameRx.allMatches(code))
         if (m.group(1) == port) RegExp.escape(m.group(2)!),
     };
     final receivers = <String>[...names, '\\w+<$port>\\(\\)'].join('|');
-    return RegExp('(?<!\\w)(?:$receivers)[!?]?\\s*\\.\\s*(?:$method)\\s*\\(').allMatches(code);
+    return RegExp(
+      '(?<!\\w)(?:$receivers)[!?]?\\s*\\.\\s*(?:$method)\\s*\\(',
+    ).allMatches(code).toList(growable: false);
+  });
+}
+
+({Set<String> own, Set<String> other}) _callsIn(String body) {
+  final own = <String>{for (final m in _thisCallRx.allMatches(body)) m.group(1)!};
+  final other = <String>{};
+  for (final m in _calledRx.allMatches(body)) {
+    (m.group(1) == null ? own : other).add(m.group(2)!);
   }
+  return (own: own, other: other);
 }
 
 String _argumentAt(String code, int start) {
@@ -57,12 +74,13 @@ void main(List<String> args) {
     final shared = sharedLayerPath(rel);
     if (shared.startsWith('lib/adapters/') || shared.startsWith('lib/ports/')) continue;
     final code = stripCommentsAndStrings(file.readAsStringSync());
+    final words = <String>{for (final m in _wordRx.allMatches(code)) m.group(0)!};
     for (final m in _classRx.allMatches(code)) {
       final open = code.indexOf('{', m.end);
       if (open < 0) continue;
       final close = matchingCloseIndex(code, open);
       final end = close < code.length ? close + 1 : code.length;
-      classes.add(_Class(rel, code, m.group(1)!, m.start, end));
+      classes.add(_Class(rel, code, words, m.group(1)!, m.start, end));
     }
     if (!_portRx.hasMatch(code)) continue;
     final functions = findFunctions(code);
@@ -88,18 +106,27 @@ void main(List<String> args) {
     }
   }
 
-  bool reachesCancel(_Class owner, String body, String port, Set<String> visited) {
-    for (final call in owner.callsOn(port, _portCalls[port]!.cancel)) {
-      if (body.contains(call.group(0)!)) return true;
-    }
-    for (final target in classes) {
-      final isOwn = identical(target, owner);
-      if (!isOwn && !RegExp('\\b${target.name}\\b').hasMatch(owner.fileCode)) continue;
+  final classesByName = <String, List<_Class>>{};
+  for (final target in classes) {
+    classesByName.putIfAbsent(target.name, () => <_Class>[]).add(target);
+  }
+
+  bool reachesCall(
+    _Class owner,
+    String body,
+    String port,
+    String method, [
+    Set<DartFunction>? seen,
+  ]) {
+    if (owner.callsOn(port, method).any((call) => body.contains(call.group(0)!))) return true;
+    final visited = seen ?? <DartFunction>{};
+    final called = _callsIn(body);
+    final targets = <_Class>{owner, for (final word in owner.fileWords) ...?classesByName[word]};
+    for (final target in targets) {
+      final names = identical(target, owner) ? called.own : called.other;
       for (final function in target.functions) {
-        final receiver = isOwn ? r'(?<![\w.])(?:this\.)?' : r'\.\s*';
-        if (!RegExp('$receiver${RegExp.escape(function.name)}\\s*\\(').hasMatch(body)) continue;
-        if (!visited.add('${target.file}:${target.name}.${function.name}')) continue;
-        if (reachesCancel(target, function.body, port, visited)) return true;
+        if (!names.contains(function.name) || !visited.add(function)) continue;
+        if (reachesCall(target, function.body, port, method, visited)) return true;
       }
     }
     return false;
@@ -110,7 +137,10 @@ void main(List<String> args) {
     if (!RegExp(r'\b(?:Bloc|Cubit)<').hasMatch(header)) continue;
     for (final MapEntry(key: port, value: calls) in _portCalls.entries) {
       final starts = bloc.callsOn(port, calls.start);
-      if (starts.isEmpty) continue;
+      final startsInHelper = bloc.functions.any(
+        (function) => reachesCall(bloc, function.body, port, calls.start),
+      );
+      if (starts.isEmpty && !startsInHelper) continue;
       final cancelBodies = <String>[
         for (final m in _cancelHandlerRx.allMatches(bloc.code))
           () {
@@ -133,12 +163,12 @@ void main(List<String> args) {
         ('the cashier cancels', cancelBodies),
         ('the screen closes', closeBodies),
       ]) {
-        if (bodies.any((body) => reachesCancel(bloc, body, port, <String>{}))) continue;
+        if (bodies.any((body) => reachesCall(bloc, body, port, calls.cancel))) continue;
         violations.add(
           GateViolation(
             ruleId: 'FIN-13',
             file: bloc.file,
-            line: lineNumberAtOffset(bloc.fileCode, bloc.start + starts.first.start),
+            line: lineNumberAtOffset(bloc.fileCode, bloc.start + (starts.firstOrNull?.start ?? 0)),
             message:
                 '${bloc.name} starts a payment but does not cancel it when $moment. The customer '
                 'can still pay. Send a cancel request to $port.',

@@ -393,6 +393,86 @@ void main() {
     expect(checkIn.calls, <(String, String?)>[('APT-104', h.coordinator.lastOrderId)]);
   });
 
+  for (final size in const <Size>[Size(1180, 820), Size(390, 844)]) {
+    testWidgets('a split shows its QR and finishes once the customer pays at $size', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final mockoon = _StatefulMockoonHttpAdapter();
+      final h = await buildHarness(
+        gateway: _mockGateway(mockoon),
+        edcDriver: SimulatedHalEdcAdapter(currency: idr, faultRegistry: FaultInjectionRegistry()),
+        tender: TenderType.cash,
+      );
+      addTearDown(() async {
+        h.router.dispose();
+        await h.db.close();
+      });
+      h.coordinator.setPendingCart(_cartWithTotal(48000), TenderType.cash, isSplit: true);
+      await tester.pumpWidget(
+        MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+      );
+      await tester.pumpAndSettle();
+      tester.element(find.byType(SplitTenderOrchestratorModal)).read<CheckoutStagingBloc>()
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.cash, amountMinor: 20000))
+        ..add(const CheckoutStagingTenderLegAdded(TenderType.qris, amountMinor: 28000));
+      await tester.pumpAndSettle();
+      final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
+      await tester.ensureVisible(payButton);
+      await tester.tap(payButton);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+
+      expect(find.byKey(const ValueKey<String>('qris-dynamic-qr-canvas')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('saga-step-capsule-1')), findsOneWidget);
+      expect(mockoon.authorizeCalls, 1);
+
+      mockoon.intentStates['qris-mock-1'] = 'PAID';
+      final check = find.byKey(const ValueKey<String>('qris-check-status-btn'));
+      await tester.ensureVisible(check);
+      await tester.tap(check);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.byKey(const ValueKey<String>('receipt-marker')), findsOneWidget);
+      expect(mockoon.cancelledCodes, isEmpty);
+    });
+  }
+
+  testWidgets('leaving a split while its QR is open cancels the QR', (tester) async {
+    final mockoon = _StatefulMockoonHttpAdapter();
+    final h = await buildHarness(
+      gateway: _mockGateway(mockoon),
+      edcDriver: SimulatedHalEdcAdapter(currency: idr, faultRegistry: FaultInjectionRegistry()),
+      tender: TenderType.cash,
+    );
+    addTearDown(() async {
+      h.router.dispose();
+      await h.db.close();
+    });
+    h.coordinator.setPendingCart(_cartWithTotal(48000), TenderType.cash, isSplit: true);
+    await tester.pumpWidget(
+      MaterialApp.router(builder: idrMoneyBuilder, theme: PosTheme.light, routerConfig: h.router),
+    );
+    await tester.pumpAndSettle();
+    tester.element(find.byType(SplitTenderOrchestratorModal)).read<CheckoutStagingBloc>()
+      ..add(const CheckoutStagingTenderLegAdded(TenderType.cash, amountMinor: 20000))
+      ..add(const CheckoutStagingTenderLegAdded(TenderType.qris, amountMinor: 28000));
+    await tester.pumpAndSettle();
+    final payButton = find.byKey(const ValueKey<String>('split-lock-and-pay-btn'));
+    await tester.ensureVisible(payButton);
+    await tester.tap(payButton);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await _leavePayment(tester);
+    expect(mockoon.cancelledCodes, <String>['qris-mock-1']);
+  });
+
   testWidgets('a split receipt and history use the saved order number', (tester) async {
     tester.view
       ..physicalSize = const Size(1180, 820)

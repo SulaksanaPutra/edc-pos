@@ -90,22 +90,50 @@ void main() {
     expect(await store.orders(), hasLength(1));
   });
 
-  test('FM-05: when the second payment is declined, the first is given back', () async {
+  test(
+    'FM-05: when the second payment is declined, a reserved first payment is given back',
+    () async {
+      store.faults.arm(ChaosFaultId.splitTenderLeg2Decline);
+      final split = await store.runSplit('ord-split', <TenderType>[
+        TenderType.edcCard,
+        TenderType.virtualAccount,
+      ]);
+      expect(split.status, CheckoutSagaStatus.failed);
+      await store.closeSplit('ord-split');
+
+      expect((await store.wal.getOrderById('ord-split'))?.status, OrderStatus.cancelled);
+      expect(await store.wal.getUnresolvedLegs(), isEmpty);
+      expect(await store.bookedSales(), zeroIdr);
+      expect(
+        (await store.gateway.fetchClearingSummary('BATCH-SIM-001')).qrisWalletTotalMinor,
+        zeroIdr,
+      );
+    },
+  );
+
+  test('FM-05: a QR the customer already paid goes to a supervisor when the rest fails', () async {
     store.faults.arm(ChaosFaultId.splitTenderLeg2Decline);
-    final split = await store.runSplit('ord-split', <TenderType>[
-      TenderType.qris,
-      TenderType.virtualAccount,
-    ]);
-    expect(split.status, CheckoutSagaStatus.failed);
+    await store.runSplit('ord-split', <TenderType>[TenderType.qris, TenderType.virtualAccount]);
     await store.closeSplit('ord-split');
 
     expect((await store.wal.getOrderById('ord-split'))?.status, OrderStatus.cancelled);
-    expect(await store.wal.getUnresolvedLegs(), isEmpty);
+    expect((await store.wal.getOpenExceptions()).single.paymentLegId, 'ord-split-leg-0');
     expect(await store.bookedSales(), zeroIdr);
-    expect(
-      (await store.gateway.fetchClearingSummary('BATCH-SIM-001')).qrisWalletTotalMinor,
-      zeroIdr,
-    );
+  });
+
+  test('FM-05: power loss while the customer pays a split QR is settled after restart', () async {
+    store.faults.arm(ChaosFaultId.delayedQrisWebhookPostExpiry);
+    final split = await store.runSplitUntilPowerLoss('ord-split', <TenderType>[
+      TenderType.cash,
+      TenderType.qris,
+    ]);
+    expect(split.paymentCode, isNotNull);
+    expect((await store.wal.getUnresolvedLegs()).single.gatewayIntentId, isNotNull);
+    await store.checkUnfinishedPayments();
+    expect(await store.wal.getUnresolvedLegs(), isEmpty);
+    expect(await store.closeSplit('ord-split'), SplitPaymentClosure.cancelled);
+    expect((await store.wal.getOpenExceptions()).single.paymentLegId, 'ord-split-leg-0');
+    expect(await store.wal.getOpenSplitOrderIds(), isEmpty);
   });
 
   test('FM-05: a split interrupted by power loss is closed after restart', () async {

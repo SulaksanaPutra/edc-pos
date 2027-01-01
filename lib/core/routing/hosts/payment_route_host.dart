@@ -26,6 +26,8 @@ import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/payment_execution/application/cash_settlement_journal.dart';
 import 'package:pos/features/payment_execution/application/checkout_saga_status.dart';
 import 'package:pos/features/payment_execution/application/edc_cancel_status.dart';
+import 'package:pos/features/payment_execution/application/qris_cancel_status.dart';
+import 'package:pos/features/payment_execution/application/split_payment_code.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_bloc.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_event.dart';
 import 'package:pos/features/payment_execution/presentation/bloc/checkout_saga_state.dart';
@@ -341,6 +343,10 @@ class _SplitSagaView extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        final code = state.paymentCode;
+        if (code != null) {
+          return _SplitCodeView(state: state, code: code);
+        }
         final isFailed = state.status == CheckoutSagaStatus.failed;
         final isSaveFailure = state.errorMessage?.code == NoticeCode.splitSaveFailed;
         return Center(
@@ -401,6 +407,51 @@ class _SplitSagaView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _SplitCodeView extends StatelessWidget {
+  const _SplitCodeView({required this.state, required this.code});
+
+  final CheckoutSagaState state;
+  final SplitPaymentCode code;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<CheckoutSagaBloc>();
+    final isVirtualAccount = code.tenderType == TenderType.virtualAccount;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 540),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.all(Spacing.md),
+              child: SagaStepper(legs: state.legs, activeLegIndex: state.activeLegIndex),
+            ),
+            Flexible(
+              child: DynamicQrisExecutionScreen(
+                key: ValueKey<String>('split-code-${state.activeLegIndex}'),
+                tenderType: code.tenderType,
+                amountMinor: code.amount.minor,
+                remainingTtlMs: code.remainingTtlMs,
+                canCheckStatus: code.canCheckStatus,
+                qrPayload: isVirtualAccount ? null : code.value,
+                vaNumber: isVirtualAccount ? code.value : null,
+                vaBank: code.bank,
+                cancelStatus: code.isCancelling
+                    ? QrisCancelStatus.cancelling
+                    : QrisCancelStatus.none,
+                onCheckStatus: () => bloc.add(const CheckoutSagaCodeCheckRequested()),
+                onCancel: () => bloc.add(const CheckoutSagaPaymentCancelled()),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

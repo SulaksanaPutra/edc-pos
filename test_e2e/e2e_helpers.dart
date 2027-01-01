@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/domain/enums/app_language.dart';
+import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/boot_shift/presentation/widgets/terminal_health_modal.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
@@ -303,13 +304,30 @@ Future<void> addCashPayment(WidgetTester tester, int amountMinor) async {
   await tapVisible(tester, find.byKey(const ValueKey<String>('split-add-btn')));
 }
 
-Future<void> addRemainingOnCard(WidgetTester tester, String cardLabel) async {
-  await tapVisible(tester, find.byKey(const ValueKey<String>('split-method-select-cash')));
-  final card = find.text(cardLabel);
-  await pumpUntilFound(tester, card);
-  await tapVisible(tester, card.last);
-  await pumpUntilFound(tester, find.byKey(const ValueKey<String>('split-method-select-edcCard')));
+Future<void> addRemainingOnCard(WidgetTester tester, String cardLabel) =>
+    addRemaining(tester, from: TenderType.cash, to: TenderType.edcCard, label: cardLabel);
+
+Future<void> addRemaining(
+  WidgetTester tester, {
+  required TenderType from,
+  required TenderType to,
+  required String label,
+}) async {
+  await selectSplitMethod(tester, from: from, to: to, label: label);
   await tapVisible(tester, find.byKey(const ValueKey<String>('split-add-btn')));
+}
+
+Future<void> selectSplitMethod(
+  WidgetTester tester, {
+  required TenderType from,
+  required TenderType to,
+  required String label,
+}) async {
+  await tapVisible(tester, find.byKey(ValueKey<String>('split-method-select-${from.name}')));
+  final option = find.text(label);
+  await pumpUntilFound(tester, option);
+  await tapVisible(tester, option.last);
+  await pumpUntilFound(tester, find.byKey(ValueKey<String>('split-method-select-${to.name}')));
 }
 
 Future<void> signInAsStaff(WidgetTester tester) async {

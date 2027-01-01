@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
@@ -41,6 +43,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
        _legExecutor =
            legExecutor ??
            CheckoutSagaLegExecutor(
+             walRepository: walRepository,
              paymentGateway: paymentGateway,
              edcDriver: edcDriver,
              dualClock: dualClock,
@@ -49,6 +52,8 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
     on<CheckoutSagaLoaded>(_onLoaded);
     on<CheckoutSagaStarted>(_onStarted);
     on<CheckoutSagaExternalEventReceived>(_onExternalEventReceived);
+    on<CheckoutSagaCodeCheckRequested>(_onCodeCheckRequested);
+    on<CheckoutSagaPaymentCancelled>(_onPaymentCancelled);
   }
 
   static const int holdLeaseTtlMs = CheckoutSagaLegExecutor.holdLeaseTtlMs;
@@ -75,6 +80,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         ledgerEntries: List<LedgerEntry>.unmodifiable(progress.entries),
         lastLedgerHash: progress.lastHash,
         errorMessage: errorMessage,
+        clearPaymentCode: true,
       ),
     );
   }
@@ -172,7 +178,7 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
         if (isClosed) return;
         continue;
       }
-      final needsHold = i < legs.length - 1 && legs[i].tenderType != TenderType.cash;
+      final needsHold = i < legs.length - 1 && legs[i].tenderType == TenderType.edcCard;
       final inFlight = PaymentLegFsm.applyTransition(
         leg: legs[i],
         next: PaymentLegState.inFlight,
@@ -192,7 +198,12 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       );
       legs[i] = needsHold
           ? await _legExecutor.reserveHold(order: progress.order, leg: inFlight)
-          : await _legExecutor.captureLeg(order: progress.order, leg: inFlight);
+          : await _legExecutor.captureLeg(
+              leg: inFlight,
+              onCode: (code) {
+                if (!isClosed) emit(state.copyWith(paymentCode: code));
+              },
+            );
       await progress.saveLeg(i, createdAtServerMs: _dualClock.serverSyncedMs);
       if (isClosed) return;
       if (legs[i].fsmState != (needsHold ? PaymentLegState.held : PaymentLegState.paid)) {
@@ -201,6 +212,22 @@ class CheckoutSagaBloc extends Bloc<CheckoutSagaEvent, CheckoutSagaState> {
       }
       _emitProgress(emit, progress);
     }
+  }
+
+  void _onCodeCheckRequested(
+    CheckoutSagaCodeCheckRequested event,
+    Emitter<CheckoutSagaState> emit,
+  ) => _legExecutor.checkCode();
+
+  Future<void> _onPaymentCancelled(
+    CheckoutSagaPaymentCancelled event,
+    Emitter<CheckoutSagaState> emit,
+  ) => _legExecutor.cancelPayment().onError(addError);
+
+  @override
+  Future<void> close() {
+    unawaited(_legExecutor.close().onError(addError));
+    return super.close();
   }
 
   Future<void> _commitHolds(CheckoutSagaProgress progress, Emitter<CheckoutSagaState> emit) async {
