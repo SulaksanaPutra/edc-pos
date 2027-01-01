@@ -24,7 +24,7 @@ final class EndOfDayTotalsLoader {
   Future<EndOfDayTotals> load(ShiftSession shift) async {
     final paidLegs = await _walRepository.getPaidLegsInBatch(shift.batchNumber);
     final heldOrders = await _walRepository.getHeldOrders(shift.id);
-    final unfinishedPayments = await _walRepository.getUnresolvedLegs();
+    final unfinishedPaymentCount = await _countUnfinishedStorePayments();
     Money? terminalCard;
     AcquirerClearingSummary? bank;
     try {
@@ -38,12 +38,24 @@ final class EndOfDayTotalsLoader {
       openingFloat: shift.openingFloatMinor,
       paidLegs: paidLegs,
       heldOrderCount: heldOrders.length,
-      unfinishedPaymentCount: unfinishedPayments
-          .where((leg) => leg.fsmState != PaymentLegState.initiated)
-          .length,
+      unfinishedPaymentCount: unfinishedPaymentCount,
       terminalCard: terminalCard,
       bankCard: bank?.cardTotalMinor,
       bankDigital: bank?.qrisWalletTotalMinor,
     );
+  }
+
+  Future<int> _countUnfinishedStorePayments() async {
+    var count = 0;
+    for (final leg in await _walRepository.getUnresolvedLegs()) {
+      if (leg.fsmState == PaymentLegState.initiated) {
+        continue;
+      }
+      final order = await _walRepository.getOrderById(leg.orderId);
+      if (order?.resellerId == null) {
+        count += 1;
+      }
+    }
+    return count;
   }
 }

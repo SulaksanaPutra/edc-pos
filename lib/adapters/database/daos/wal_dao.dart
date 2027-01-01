@@ -257,7 +257,8 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
             OrdersCompanion.insert(
               id: order.id,
               receiptNumber: order.receiptNumber,
-              shiftId: order.shiftId,
+              shiftId: Value<String?>(order.shiftId),
+              resellerId: Value<String?>(order.resellerId),
               operatorId: order.operatorId,
               note: Value<String?>(order.note),
               currencyCode: order.totalMinor.currency.code,
@@ -921,6 +922,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
       id: row.id,
       receiptNumber: row.receiptNumber,
       shiftId: row.shiftId,
+      resellerId: row.resellerId,
       operatorId: row.operatorId,
       note: row.note,
       subtotalMinor: Money(row.subtotalMinor, currency),

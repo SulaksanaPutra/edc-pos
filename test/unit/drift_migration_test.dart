@@ -21,7 +21,7 @@ void main() {
       addTearDown(db.close);
 
       final orderFks = await db.pragmaDao.listForeignKeys('orders');
-      expect(orderFks.length, equals(3));
+      expect(orderFks.length, equals(4));
 
       final legFks = await db.pragmaDao.listForeignKeys('payment_legs');
       expect(legFks.length, equals(2));

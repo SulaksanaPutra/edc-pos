@@ -2696,11 +2696,23 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
   late final GeneratedColumn<String> shiftId = GeneratedColumn<String>(
     'shift_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES shift_sessions (id) ON DELETE RESTRICT',
+    ),
+  );
+  static const VerificationMeta _resellerIdMeta = const VerificationMeta('resellerId');
+  @override
+  late final GeneratedColumn<String> resellerId = GeneratedColumn<String>(
+    'reseller_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES operators (id) ON DELETE RESTRICT',
     ),
   );
   static const VerificationMeta _operatorIdMeta = const VerificationMeta('operatorId');
@@ -2902,6 +2914,7 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     id,
     receiptNumber,
     shiftId,
+    resellerId,
     operatorId,
     note,
     heldCouponJson,
@@ -2947,8 +2960,12 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     }
     if (data.containsKey('shift_id')) {
       context.handle(_shiftIdMeta, shiftId.isAcceptableOrUnknown(data['shift_id']!, _shiftIdMeta));
-    } else if (isInserting) {
-      context.missing(_shiftIdMeta);
+    }
+    if (data.containsKey('reseller_id')) {
+      context.handle(
+        _resellerIdMeta,
+        resellerId.isAcceptableOrUnknown(data['reseller_id']!, _resellerIdMeta),
+      );
     }
     if (data.containsKey('operator_id')) {
       context.handle(
@@ -3109,7 +3126,11 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
       shiftId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}shift_id'],
-      )!,
+      ),
+      resellerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reseller_id'],
+      ),
       operatorId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}operator_id'],
@@ -3203,7 +3224,8 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
 class OrderRow extends DataClass implements Insertable<OrderRow> {
   final String id;
   final String receiptNumber;
-  final String shiftId;
+  final String? shiftId;
+  final String? resellerId;
   final String operatorId;
   final String? note;
   final String? heldCouponJson;
@@ -3227,7 +3249,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   const OrderRow({
     required this.id,
     required this.receiptNumber,
-    required this.shiftId,
+    this.shiftId,
+    this.resellerId,
     required this.operatorId,
     this.note,
     this.heldCouponJson,
@@ -3254,7 +3277,12 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['receipt_number'] = Variable<String>(receiptNumber);
-    map['shift_id'] = Variable<String>(shiftId);
+    if (!nullToAbsent || shiftId != null) {
+      map['shift_id'] = Variable<String>(shiftId);
+    }
+    if (!nullToAbsent || resellerId != null) {
+      map['reseller_id'] = Variable<String>(resellerId);
+    }
     map['operator_id'] = Variable<String>(operatorId);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
@@ -3294,7 +3322,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     return OrdersCompanion(
       id: Value(id),
       receiptNumber: Value(receiptNumber),
-      shiftId: Value(shiftId),
+      shiftId: shiftId == null && nullToAbsent ? const Value.absent() : Value(shiftId),
+      resellerId: resellerId == null && nullToAbsent ? const Value.absent() : Value(resellerId),
       operatorId: Value(operatorId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       heldCouponJson: heldCouponJson == null && nullToAbsent
@@ -3327,7 +3356,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     return OrderRow(
       id: serializer.fromJson<String>(json['id']),
       receiptNumber: serializer.fromJson<String>(json['receiptNumber']),
-      shiftId: serializer.fromJson<String>(json['shiftId']),
+      shiftId: serializer.fromJson<String?>(json['shiftId']),
+      resellerId: serializer.fromJson<String?>(json['resellerId']),
       operatorId: serializer.fromJson<String>(json['operatorId']),
       note: serializer.fromJson<String?>(json['note']),
       heldCouponJson: serializer.fromJson<String?>(json['heldCouponJson']),
@@ -3356,7 +3386,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'receiptNumber': serializer.toJson<String>(receiptNumber),
-      'shiftId': serializer.toJson<String>(shiftId),
+      'shiftId': serializer.toJson<String?>(shiftId),
+      'resellerId': serializer.toJson<String?>(resellerId),
       'operatorId': serializer.toJson<String>(operatorId),
       'note': serializer.toJson<String?>(note),
       'heldCouponJson': serializer.toJson<String?>(heldCouponJson),
@@ -3383,7 +3414,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   OrderRow copyWith({
     String? id,
     String? receiptNumber,
-    String? shiftId,
+    Value<String?> shiftId = const Value.absent(),
+    Value<String?> resellerId = const Value.absent(),
     String? operatorId,
     Value<String?> note = const Value.absent(),
     Value<String?> heldCouponJson = const Value.absent(),
@@ -3407,7 +3439,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   }) => OrderRow(
     id: id ?? this.id,
     receiptNumber: receiptNumber ?? this.receiptNumber,
-    shiftId: shiftId ?? this.shiftId,
+    shiftId: shiftId.present ? shiftId.value : this.shiftId,
+    resellerId: resellerId.present ? resellerId.value : this.resellerId,
     operatorId: operatorId ?? this.operatorId,
     note: note.present ? note.value : this.note,
     heldCouponJson: heldCouponJson.present ? heldCouponJson.value : this.heldCouponJson,
@@ -3434,6 +3467,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       id: data.id.present ? data.id.value : this.id,
       receiptNumber: data.receiptNumber.present ? data.receiptNumber.value : this.receiptNumber,
       shiftId: data.shiftId.present ? data.shiftId.value : this.shiftId,
+      resellerId: data.resellerId.present ? data.resellerId.value : this.resellerId,
       operatorId: data.operatorId.present ? data.operatorId.value : this.operatorId,
       note: data.note.present ? data.note.value : this.note,
       heldCouponJson: data.heldCouponJson.present ? data.heldCouponJson.value : this.heldCouponJson,
@@ -3475,6 +3509,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           ..write('id: $id, ')
           ..write('receiptNumber: $receiptNumber, ')
           ..write('shiftId: $shiftId, ')
+          ..write('resellerId: $resellerId, ')
           ..write('operatorId: $operatorId, ')
           ..write('note: $note, ')
           ..write('heldCouponJson: $heldCouponJson, ')
@@ -3504,6 +3539,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     id,
     receiptNumber,
     shiftId,
+    resellerId,
     operatorId,
     note,
     heldCouponJson,
@@ -3532,6 +3568,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           other.id == this.id &&
           other.receiptNumber == this.receiptNumber &&
           other.shiftId == this.shiftId &&
+          other.resellerId == this.resellerId &&
           other.operatorId == this.operatorId &&
           other.note == this.note &&
           other.heldCouponJson == this.heldCouponJson &&
@@ -3557,7 +3594,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
 class OrdersCompanion extends UpdateCompanion<OrderRow> {
   final Value<String> id;
   final Value<String> receiptNumber;
-  final Value<String> shiftId;
+  final Value<String?> shiftId;
+  final Value<String?> resellerId;
   final Value<String> operatorId;
   final Value<String?> note;
   final Value<String?> heldCouponJson;
@@ -3583,6 +3621,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     this.id = const Value.absent(),
     this.receiptNumber = const Value.absent(),
     this.shiftId = const Value.absent(),
+    this.resellerId = const Value.absent(),
     this.operatorId = const Value.absent(),
     this.note = const Value.absent(),
     this.heldCouponJson = const Value.absent(),
@@ -3608,7 +3647,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
   OrdersCompanion.insert({
     required String id,
     required String receiptNumber,
-    required String shiftId,
+    this.shiftId = const Value.absent(),
+    this.resellerId = const Value.absent(),
     required String operatorId,
     this.note = const Value.absent(),
     this.heldCouponJson = const Value.absent(),
@@ -3632,7 +3672,6 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        receiptNumber = Value(receiptNumber),
-       shiftId = Value(shiftId),
        operatorId = Value(operatorId),
        currencyCode = Value(currencyCode),
        taxLabel = Value(taxLabel),
@@ -3653,6 +3692,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Expression<String>? id,
     Expression<String>? receiptNumber,
     Expression<String>? shiftId,
+    Expression<String>? resellerId,
     Expression<String>? operatorId,
     Expression<String>? note,
     Expression<String>? heldCouponJson,
@@ -3679,6 +3719,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       if (id != null) 'id': id,
       if (receiptNumber != null) 'receipt_number': receiptNumber,
       if (shiftId != null) 'shift_id': shiftId,
+      if (resellerId != null) 'reseller_id': resellerId,
       if (operatorId != null) 'operator_id': operatorId,
       if (note != null) 'note': note,
       if (heldCouponJson != null) 'held_coupon_json': heldCouponJson,
@@ -3706,7 +3747,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
   OrdersCompanion copyWith({
     Value<String>? id,
     Value<String>? receiptNumber,
-    Value<String>? shiftId,
+    Value<String?>? shiftId,
+    Value<String?>? resellerId,
     Value<String>? operatorId,
     Value<String?>? note,
     Value<String?>? heldCouponJson,
@@ -3733,6 +3775,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       id: id ?? this.id,
       receiptNumber: receiptNumber ?? this.receiptNumber,
       shiftId: shiftId ?? this.shiftId,
+      resellerId: resellerId ?? this.resellerId,
       operatorId: operatorId ?? this.operatorId,
       note: note ?? this.note,
       heldCouponJson: heldCouponJson ?? this.heldCouponJson,
@@ -3768,6 +3811,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     }
     if (shiftId.present) {
       map['shift_id'] = Variable<String>(shiftId.value);
+    }
+    if (resellerId.present) {
+      map['reseller_id'] = Variable<String>(resellerId.value);
     }
     if (operatorId.present) {
       map['operator_id'] = Variable<String>(operatorId.value);
@@ -3843,6 +3889,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
           ..write('id: $id, ')
           ..write('receiptNumber: $receiptNumber, ')
           ..write('shiftId: $shiftId, ')
+          ..write('resellerId: $resellerId, ')
           ..write('operatorId: $operatorId, ')
           ..write('note: $note, ')
           ..write('heldCouponJson: $heldCouponJson, ')
@@ -10647,19 +10694,35 @@ final class $$OperatorsTableReferences
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
-  static MultiTypedResultKey<$OrdersTable, List<OrderRow>> _ordersRefsTable(_$PosDatabase db) =>
+  static MultiTypedResultKey<$OrdersTable, List<OrderRow>> _resellerOrdersTable(_$PosDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.orders,
+        aliasName: $_aliasNameGenerator(db.operators.id, db.orders.resellerId),
+      );
+
+  $$OrdersTableProcessedTableManager get resellerOrders {
+    final manager = $$OrdersTableTableManager(
+      $_db,
+      $_db.orders,
+    ).filter((f) => f.resellerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_resellerOrdersTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$OrdersTable, List<OrderRow>> _operatedOrdersTable(_$PosDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.orders,
         aliasName: $_aliasNameGenerator(db.operators.id, db.orders.operatorId),
       );
 
-  $$OrdersTableProcessedTableManager get ordersRefs {
+  $$OrdersTableProcessedTableManager get operatedOrders {
     final manager = $$OrdersTableTableManager(
       $_db,
       $_db.orders,
     ).filter((f) => f.operatorId.id.sqlEquals($_itemColumn<String>('id')!));
 
-    final cache = $_typedResult.readTableOrNull(_ordersRefsTable($_db));
+    final cache = $_typedResult.readTableOrNull(_operatedOrdersTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
@@ -10749,7 +10812,25 @@ class $$OperatorsTableFilterComposer extends Composer<_$PosDatabase, $OperatorsT
     return f(composer);
   }
 
-  Expression<bool> ordersRefs(Expression<bool> Function($$OrdersTableFilterComposer f) f) {
+  Expression<bool> resellerOrders(Expression<bool> Function($$OrdersTableFilterComposer f) f) {
+    final $$OrdersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.orders,
+      getReferencedColumn: (t) => t.resellerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OrdersTableFilterComposer(
+            $db: $db,
+            $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> operatedOrders(Expression<bool> Function($$OrdersTableFilterComposer f) f) {
     final $$OrdersTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
@@ -10881,7 +10962,27 @@ class $$OperatorsTableAnnotationComposer extends Composer<_$PosDatabase, $Operat
     return f(composer);
   }
 
-  Expression<T> ordersRefs<T extends Object>(
+  Expression<T> resellerOrders<T extends Object>(
+    Expression<T> Function($$OrdersTableAnnotationComposer a) f,
+  ) {
+    final $$OrdersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.orders,
+      getReferencedColumn: (t) => t.resellerId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OrdersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.orders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> operatedOrders<T extends Object>(
     Expression<T> Function($$OrdersTableAnnotationComposer a) f,
   ) {
     final $$OrdersTableAnnotationComposer composer = $composerBuilder(
@@ -10938,7 +11039,8 @@ class $$OperatorsTableTableManager
           PrefetchHooks Function({
             bool ownedShiftSessions,
             bool activeShiftSessions,
-            bool ordersRefs,
+            bool resellerOrders,
+            bool operatedOrders,
             bool refundRecordsRefs,
           })
         > {
@@ -10994,7 +11096,8 @@ class $$OperatorsTableTableManager
               ({
                 ownedShiftSessions = false,
                 activeShiftSessions = false,
-                ordersRefs = false,
+                resellerOrders = false,
+                operatedOrders = false,
                 refundRecordsRefs = false,
               }) {
                 return PrefetchHooks(
@@ -11002,7 +11105,8 @@ class $$OperatorsTableTableManager
                   explicitlyWatchedTables: [
                     if (ownedShiftSessions) db.shiftSessions,
                     if (activeShiftSessions) db.shiftSessions,
-                    if (ordersRefs) db.orders,
+                    if (resellerOrders) db.orders,
+                    if (operatedOrders) db.orders,
                     if (refundRecordsRefs) db.refundRecords,
                   ],
                   addJoins: null,
@@ -11028,12 +11132,22 @@ class $$OperatorsTableTableManager
                               referencedItems.where((e) => e.activeOperatorId == item.id),
                           typedResults: items,
                         ),
-                      if (ordersRefs)
+                      if (resellerOrders)
                         await $_getPrefetchedData<OperatorRow, $OperatorsTable, OrderRow>(
                           currentTable: table,
-                          referencedTable: $$OperatorsTableReferences._ordersRefsTable(db),
+                          referencedTable: $$OperatorsTableReferences._resellerOrdersTable(db),
                           managerFromTypedResult: (p0) =>
-                              $$OperatorsTableReferences(db, table, p0).ordersRefs,
+                              $$OperatorsTableReferences(db, table, p0).resellerOrders,
+                          referencedItemsForCurrentItem: (item, referencedItems) =>
+                              referencedItems.where((e) => e.resellerId == item.id),
+                          typedResults: items,
+                        ),
+                      if (operatedOrders)
+                        await $_getPrefetchedData<OperatorRow, $OperatorsTable, OrderRow>(
+                          currentTable: table,
+                          referencedTable: $$OperatorsTableReferences._operatedOrdersTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$OperatorsTableReferences(db, table, p0).operatedOrders,
                           referencedItemsForCurrentItem: (item, referencedItems) =>
                               referencedItems.where((e) => e.operatorId == item.id),
                           typedResults: items,
@@ -11071,7 +11185,8 @@ typedef $$OperatorsTableProcessedTableManager =
       PrefetchHooks Function({
         bool ownedShiftSessions,
         bool activeShiftSessions,
-        bool ordersRefs,
+        bool resellerOrders,
+        bool operatedOrders,
         bool refundRecordsRefs,
       })
     >;
@@ -12392,7 +12507,8 @@ typedef $$OrdersTableCreateCompanionBuilder =
     OrdersCompanion Function({
       required String id,
       required String receiptNumber,
-      required String shiftId,
+      Value<String?> shiftId,
+      Value<String?> resellerId,
       required String operatorId,
       Value<String?> note,
       Value<String?> heldCouponJson,
@@ -12419,7 +12535,8 @@ typedef $$OrdersTableUpdateCompanionBuilder =
     OrdersCompanion Function({
       Value<String> id,
       Value<String> receiptNumber,
-      Value<String> shiftId,
+      Value<String?> shiftId,
+      Value<String?> resellerId,
       Value<String> operatorId,
       Value<String?> note,
       Value<String?> heldCouponJson,
@@ -12449,14 +12566,29 @@ final class $$OrdersTableReferences extends BaseReferences<_$PosDatabase, $Order
   static $ShiftSessionsTable _shiftIdTable(_$PosDatabase db) =>
       db.shiftSessions.createAlias($_aliasNameGenerator(db.orders.shiftId, db.shiftSessions.id));
 
-  $$ShiftSessionsTableProcessedTableManager get shiftId {
-    final $_column = $_itemColumn<String>('shift_id')!;
-
+  $$ShiftSessionsTableProcessedTableManager? get shiftId {
+    final $_column = $_itemColumn<String>('shift_id');
+    if ($_column == null) return null;
     final manager = $$ShiftSessionsTableTableManager(
       $_db,
       $_db.shiftSessions,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_shiftIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $OperatorsTable _resellerIdTable(_$PosDatabase db) =>
+      db.operators.createAlias($_aliasNameGenerator(db.orders.resellerId, db.operators.id));
+
+  $$OperatorsTableProcessedTableManager? get resellerId {
+    final $_column = $_itemColumn<String>('reseller_id');
+    if ($_column == null) return null;
+    final manager = $$OperatorsTableTableManager(
+      $_db,
+      $_db.operators,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_resellerIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
@@ -12671,6 +12803,24 @@ class $$OrdersTableFilterComposer extends Composer<_$PosDatabase, $OrdersTable> 
           $$ShiftSessionsTableFilterComposer(
             $db: $db,
             $table: $db.shiftSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$OperatorsTableFilterComposer get resellerId {
+    final $$OperatorsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.resellerId,
+      referencedTable: $db.operators,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OperatorsTableFilterComposer(
+            $db: $db,
+            $table: $db.operators,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -12924,6 +13074,24 @@ class $$OrdersTableOrderingComposer extends Composer<_$PosDatabase, $OrdersTable
     return composer;
   }
 
+  $$OperatorsTableOrderingComposer get resellerId {
+    final $$OperatorsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.resellerId,
+      referencedTable: $db.operators,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OperatorsTableOrderingComposer(
+            $db: $db,
+            $table: $db.operators,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   $$OperatorsTableOrderingComposer get operatorId {
     final $$OperatorsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13039,6 +13207,24 @@ class $$OrdersTableAnnotationComposer extends Composer<_$PosDatabase, $OrdersTab
           $$ShiftSessionsTableAnnotationComposer(
             $db: $db,
             $table: $db.shiftSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$OperatorsTableAnnotationComposer get resellerId {
+    final $$OperatorsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.resellerId,
+      referencedTable: $db.operators,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OperatorsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.operators,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -13199,6 +13385,7 @@ class $$OrdersTableTableManager
           OrderRow,
           PrefetchHooks Function({
             bool shiftId,
+            bool resellerId,
             bool operatorId,
             bool currencyCode,
             bool orderLineItemsRefs,
@@ -13221,7 +13408,8 @@ class $$OrdersTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> receiptNumber = const Value.absent(),
-                Value<String> shiftId = const Value.absent(),
+                Value<String?> shiftId = const Value.absent(),
+                Value<String?> resellerId = const Value.absent(),
                 Value<String> operatorId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String?> heldCouponJson = const Value.absent(),
@@ -13247,6 +13435,7 @@ class $$OrdersTableTableManager
                 id: id,
                 receiptNumber: receiptNumber,
                 shiftId: shiftId,
+                resellerId: resellerId,
                 operatorId: operatorId,
                 note: note,
                 heldCouponJson: heldCouponJson,
@@ -13273,7 +13462,8 @@ class $$OrdersTableTableManager
               ({
                 required String id,
                 required String receiptNumber,
-                required String shiftId,
+                Value<String?> shiftId = const Value.absent(),
+                Value<String?> resellerId = const Value.absent(),
                 required String operatorId,
                 Value<String?> note = const Value.absent(),
                 Value<String?> heldCouponJson = const Value.absent(),
@@ -13299,6 +13489,7 @@ class $$OrdersTableTableManager
                 id: id,
                 receiptNumber: receiptNumber,
                 shiftId: shiftId,
+                resellerId: resellerId,
                 operatorId: operatorId,
                 note: note,
                 heldCouponJson: heldCouponJson,
@@ -13326,6 +13517,7 @@ class $$OrdersTableTableManager
           prefetchHooksCallback:
               ({
                 shiftId = false,
+                resellerId = false,
                 operatorId = false,
                 currencyCode = false,
                 orderLineItemsRefs = false,
@@ -13366,6 +13558,18 @@ class $$OrdersTableTableManager
                                     currentColumn: table.shiftId,
                                     referencedTable: $$OrdersTableReferences._shiftIdTable(db),
                                     referencedColumn: $$OrdersTableReferences._shiftIdTable(db).id,
+                                  )
+                                  as T;
+                        }
+                        if (resellerId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.resellerId,
+                                    referencedTable: $$OrdersTableReferences._resellerIdTable(db),
+                                    referencedColumn: $$OrdersTableReferences
+                                        ._resellerIdTable(db)
+                                        .id,
                                   )
                                   as T;
                         }
@@ -13470,6 +13674,7 @@ typedef $$OrdersTableProcessedTableManager =
       OrderRow,
       PrefetchHooks Function({
         bool shiftId,
+        bool resellerId,
         bool operatorId,
         bool currencyCode,
         bool orderLineItemsRefs,

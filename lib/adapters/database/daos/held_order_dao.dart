@@ -166,10 +166,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
       affectedShiftId = order.shiftId;
       snapshot = HeldOrderSnapshot(order: order, lineItems: items);
     });
-    final shiftId = affectedShiftId;
-    if (shiftId != null) {
-      _notifyChanged(shiftId);
-    }
+    _notifyChanged(affectedShiftId);
     return snapshot;
   }
 
@@ -211,7 +208,8 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
           OrdersCompanion.insert(
             id: order.id,
             receiptNumber: order.receiptNumber,
-            shiftId: order.shiftId,
+            shiftId: Value<String?>(order.shiftId),
+            resellerId: Value<String?>(order.resellerId),
             operatorId: order.operatorId,
             note: Value<String?>(order.note),
             heldCouponJson: Value<String?>(_encode(order.heldCoupon?.toJson())),
@@ -254,8 +252,8 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
     }
   }
 
-  void _notifyChanged(String shiftId) {
-    if (!_changes.isClosed) {
+  void _notifyChanged(String? shiftId) {
+    if (shiftId != null && !_changes.isClosed) {
       _changes.add(shiftId);
     }
   }
@@ -272,6 +270,7 @@ class HeldOrderDao implements HeldOrderRepositoryPort {
       id: row.id,
       receiptNumber: row.receiptNumber,
       shiftId: row.shiftId,
+      resellerId: row.resellerId,
       operatorId: row.operatorId,
       note: row.note,
       heldCoupon: coupon == null ? null : AppliedCoupon.fromJson(coupon, currency),

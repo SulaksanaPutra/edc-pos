@@ -30,15 +30,25 @@ final class Order extends Equatable {
     this.note,
     this.heldCoupon,
     this.heldBooking,
-  });
+    this.resellerId,
+  }) : assert(
+         (shiftId == null) != (resellerId == null),
+         'An order belongs to either a shift or a reseller.',
+       );
 
   factory Order.fromJson(Map<String, Object?> json, Currency currency) {
     final heldCoupon = _opt<Map<String, Object?>>(json, 'heldCoupon');
     final heldBooking = _opt<Map<String, Object?>>(json, 'heldBooking');
+    final shiftId = _opt<String>(json, 'shiftId');
+    final resellerId = _opt<String>(json, 'resellerId');
+    if ((shiftId == null) == (resellerId == null)) {
+      throw const FormatException('An order needs either a shiftId or a resellerId');
+    }
     return Order(
       id: _req<String>(json, 'id'),
       receiptNumber: _req<String>(json, 'receiptNumber'),
-      shiftId: _req<String>(json, 'shiftId'),
+      shiftId: shiftId,
+      resellerId: resellerId,
       operatorId: _req<String>(json, 'operatorId'),
       note: json['note'] as String?,
       heldCoupon: heldCoupon == null ? null : AppliedCoupon.fromJson(heldCoupon, currency),
@@ -62,7 +72,8 @@ final class Order extends Equatable {
 
   final String id;
   final String receiptNumber;
-  final String shiftId;
+  final String? shiftId;
+  final String? resellerId;
   final String operatorId;
   final String? note;
   final AppliedCoupon? heldCoupon;
@@ -85,7 +96,6 @@ final class Order extends Equatable {
   Order copyWith({
     String? id,
     String? receiptNumber,
-    String? shiftId,
     String? operatorId,
     String? note,
     AppliedCoupon? heldCoupon,
@@ -108,7 +118,8 @@ final class Order extends Equatable {
     return Order(
       id: id ?? this.id,
       receiptNumber: receiptNumber ?? this.receiptNumber,
-      shiftId: shiftId ?? this.shiftId,
+      shiftId: shiftId,
+      resellerId: resellerId,
       operatorId: operatorId ?? this.operatorId,
       note: note ?? this.note,
       heldCoupon: heldCoupon ?? this.heldCoupon,
@@ -135,6 +146,7 @@ final class Order extends Equatable {
       'id': id,
       'receiptNumber': receiptNumber,
       'shiftId': shiftId,
+      'resellerId': resellerId,
       'operatorId': operatorId,
       'note': note,
       'heldCoupon': heldCoupon?.toJson(),
@@ -162,6 +174,7 @@ final class Order extends Equatable {
       id,
       receiptNumber,
       shiftId,
+      resellerId,
       operatorId,
       note,
       heldCoupon,

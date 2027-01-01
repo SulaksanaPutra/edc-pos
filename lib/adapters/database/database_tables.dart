@@ -206,7 +206,12 @@ class ShiftSessions extends Table {
 class Orders extends Table {
   TextColumn get id => text()();
   TextColumn get receiptNumber => text()();
-  TextColumn get shiftId => text().references(ShiftSessions, #id, onDelete: KeyAction.restrict)();
+  TextColumn get shiftId =>
+      text().nullable().references(ShiftSessions, #id, onDelete: KeyAction.restrict)();
+  @ReferenceName('resellerOrders')
+  TextColumn get resellerId =>
+      text().nullable().references(Operators, #id, onDelete: KeyAction.restrict)();
+  @ReferenceName('operatedOrders')
   TextColumn get operatorId => text().references(Operators, #id, onDelete: KeyAction.restrict)();
   TextColumn get note => text().nullable()();
   TextColumn get heldCouponJson => text().nullable()();
@@ -231,6 +236,11 @@ class Orders extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => <Column<Object>>{id};
+
+  @override
+  List<String> get customConstraints => const <String>[
+    'CHECK ((shift_id IS NULL) <> (reseller_id IS NULL))',
+  ];
 }
 
 @DataClassName('OrderLineItemRow')
