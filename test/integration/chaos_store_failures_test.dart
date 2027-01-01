@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pos/adapters/database/daos/order_reversal_dao.dart';
 import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
@@ -207,6 +208,7 @@ void main() {
   Future<EndOfDayClosing> closeWith(int countedMinor) async => EndOfDayClosing(
     totals: await EndOfDayTotalsLoader(
       walRepository: store.wal,
+      reversals: OrderReversalDao(store.db),
       edcDriver: store.edc,
       paymentGateway: store.gateway,
     ).load(store.shift),

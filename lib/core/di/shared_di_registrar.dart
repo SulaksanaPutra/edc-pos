@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/held_order_dao.dart';
+import 'package:pos/adapters/database/daos/order_reversal_dao.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/contracts/pos_capability.dart';
@@ -30,6 +31,7 @@ import 'package:pos/features/register/capabilities/product_card_capability.dart'
 import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/coupon_port.dart';
+import 'package:pos/ports/order_reversal_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
 import 'package:pos/ports/store_settings_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
@@ -114,6 +116,7 @@ void registerSharedDependencies(
     ..registerSingleton<PosDatabase>(database)
     ..registerSingleton<DualClock>(clock)
     ..registerSingleton<WalRepositoryPort>(walRepository)
+    ..registerSingleton<OrderReversalPort>(OrderReversalDao(database))
     ..registerSingleton<SessionContext>(SessionContext(walRepository: walRepository))
     ..registerSingleton<HeldOrderRepositoryPort>(HeldOrderDao(database))
     ..registerSingleton<IdempotencyGuard>(IdempotencyGuard(clock: clock))

@@ -3,17 +3,22 @@ import 'package:pos/domain/entities/exception_event.dart';
 import 'package:pos/domain/enums/exception_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
+import 'package:pos/features/supervisor_console/application/shift_sales_loader.dart';
 import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_event.dart';
 import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_state.dart';
+import 'package:pos/ports/order_reversal_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 export 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_event.dart';
 export 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_state.dart';
 
 class SupervisorConsoleBloc extends Bloc<SupervisorConsoleEvent, SupervisorConsoleState> {
-  SupervisorConsoleBloc({required WalRepositoryPort walRepository})
-    : _walRepository = walRepository,
-      super(const SupervisorConsoleState()) {
+  SupervisorConsoleBloc({
+    required WalRepositoryPort walRepository,
+    required OrderReversalPort reversals,
+  }) : _walRepository = walRepository,
+       _reversals = reversals,
+       super(const SupervisorConsoleState()) {
     on<SupervisorConsoleExceptionsLoadRequested>(_onExceptionsLoadRequested);
     on<SupervisorConsoleExceptionResolved>(_onExceptionResolved);
     on<SupervisorConsoleTabSelected>(_onTabSelected);
@@ -22,6 +27,7 @@ class SupervisorConsoleBloc extends Bloc<SupervisorConsoleEvent, SupervisorConso
   }
 
   final WalRepositoryPort _walRepository;
+  final OrderReversalPort _reversals;
 
   Future<void> _onExceptionsLoadRequested(
     SupervisorConsoleExceptionsLoadRequested event,
@@ -74,11 +80,17 @@ class SupervisorConsoleBloc extends Bloc<SupervisorConsoleEvent, SupervisorConso
     emit(state.copyWith(activeTab: event.tab));
   }
 
-  void _onHistoryQueryChanged(
+  Future<void> _onHistoryQueryChanged(
     SupervisorConsoleHistoryQueryChanged event,
     Emitter<SupervisorConsoleState> emit,
-  ) {
+  ) async {
     emit(state.copyWith(historyQuery: event.query));
+    final orders = await _reversals.findSettledOrders(event.query);
+    final matches = await ShiftSalesLoader(_walRepository).toHistory(orders);
+    if (isClosed || state.historyQuery != event.query) {
+      return;
+    }
+    emit(state.copyWith(settledMatches: matches));
   }
 
   void _onHistoryStatusSelected(

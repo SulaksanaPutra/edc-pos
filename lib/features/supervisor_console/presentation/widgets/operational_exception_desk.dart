@@ -25,7 +25,10 @@ class OperationalExceptionDesk extends StatelessWidget {
     if (normalized == 'lateqris' || normalized == 'latewebhookcapture') {
       return strings.lateQris;
     }
-    if (normalized == 'stuckcompensation' || normalized == 'pendingautoreversal') {
+    if (normalized == 'pendingautoreversal') {
+      return strings.moneyReturnUnconfirmed;
+    }
+    if (normalized == 'stuckcompensation') {
       return strings.pendingSplitReversal;
     }
     if (normalized == 'offlinedeclined' ||

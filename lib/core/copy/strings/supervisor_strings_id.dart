@@ -251,4 +251,86 @@ final class SupervisorStringsId extends SupervisorStrings {
 
   @override
   String get actionAcknowledge => 'Konfirmasi & Rekonsiliasi';
+
+  @override
+  String get moneyReturnUnconfirmed => 'Pengembalian Uang Belum Pasti';
+
+  @override
+  String get approveVoid => 'Setujui Void';
+
+  @override
+  String get approveVoidSummary => 'Batalkan penjualan ini dan kembalikan semua uang.';
+
+  @override
+  String get approveRefund => 'Setujui Refund';
+
+  @override
+  String get approveRefundSummary => 'Kembalikan uang penjualan ini ke pelanggan.';
+
+  @override
+  String get returningMoney => 'Mengembalikan Uang';
+
+  @override
+  String get returningMoneyMessage => 'Menunggu bank. Jangan tutup layar ini.';
+
+  @override
+  String get returnOnTerminal => 'Gunakan Terminal Kartu';
+
+  @override
+  String get terminalReference => 'Nomor referensi di slip terminal';
+
+  @override
+  String get terminalReferenceRequired => 'Masukkan nomor referensi dari slip terminal.';
+
+  @override
+  String get confirmReturn => 'Konfirmasi';
+
+  @override
+  String get saleVoided => 'Penjualan Sudah Di-void';
+
+  @override
+  String get saleRefunded => 'Refund Selesai';
+
+  @override
+  String get saleReversedMessage => 'Penjualan dan catatannya sudah diperbarui.';
+
+  @override
+  String get moneyPartlyReturned => 'Baru Sebagian Uang Dikembalikan';
+
+  @override
+  String get moneyNotReturned => 'Belum Selesai';
+
+  @override
+  String get handBackCash => 'Serahkan uang tunai';
+
+  @override
+  String get returnedAsCredit => 'Kembali sebagai kredit booking';
+
+  @override
+  String get bankUnconfirmed =>
+      'Bank belum memberi kepastian. Uang mungkin sudah dikirim, jadi coba lagi dari tab Exception. Pelanggan tidak akan dibayar dua kali.';
+
+  @override
+  String get bankRefused =>
+      'Bank menolak mengembalikan pembayaran ini. Tidak ada uang yang dikembalikan.';
+
+  @override
+  String get cardNotConfirmed =>
+      'Pembayaran kartu belum dipastikan kembali. Coba lagi setelah ada slip dari terminal.';
+
+  @override
+  String get reversalNotAllowed =>
+      'Jumlah ini tidak bisa dikembalikan lagi. Buka lagi penjualannya untuk memeriksa.';
+
+  @override
+  String get reversalNotSaved =>
+      'Penjualan tidak bisa diperbarui. Buka lagi sebelum mengembalikan uang.';
+
+  @override
+  String voidOnTerminal(String amount, String card) =>
+      'Void $amount untuk $card di terminal kartu. Lalu ketik nomor referensi dari slip.';
+
+  @override
+  String refundOnTerminal(String amount, String card) =>
+      'Refund $amount ke $card di terminal kartu. Lalu ketik nomor referensi dari slip.';
 }

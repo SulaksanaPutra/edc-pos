@@ -24,11 +24,13 @@ final class ExceptionDeskItem {
 
   bool get isUnresolvedPayment => exceptionType == unresolvedPaymentType;
 
+  bool get isPendingReturn => exceptionType == ExceptionType.pendingAutoReversal.name;
+
   String primaryActionLabel(SupervisorStrings strings) {
     if (exceptionType == 'lateQris') {
       return targetOrderAlreadyPaid ? strings.actionAutoRefund : strings.actionAttach;
     }
-    if (exceptionType == 'pendingAutoReversal' || exceptionType == 'stuckCompensation') {
+    if (isPendingReturn || exceptionType == 'stuckCompensation') {
       return strings.actionRetryReversal;
     }
     if (exceptionType == 'declinedOfflineReplay') {

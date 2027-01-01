@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/order_reversal_dao.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/boot_route_host.dart';
@@ -191,7 +192,7 @@ void main() {
     await tapKey(tester, 'boot-recovery-acknowledge-btn');
     expect(find.text('Unresolved Payment Found'), findsNothing);
 
-    final console = SupervisorConsoleBloc(walRepository: wal)
+    final console = SupervisorConsoleBloc(walRepository: wal, reversals: OrderReversalDao(db))
       ..add(const SupervisorConsoleExceptionsLoadRequested());
     addTearDown(console.close);
     await _settle(tester);

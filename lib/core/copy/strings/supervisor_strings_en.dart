@@ -252,4 +252,86 @@ final class SupervisorStringsEn extends SupervisorStrings {
 
   @override
   String get actionAcknowledge => 'Acknowledge & Reconcile';
+
+  @override
+  String get moneyReturnUnconfirmed => 'Money Return Not Confirmed';
+
+  @override
+  String get approveVoid => 'Approve Void';
+
+  @override
+  String get approveVoidSummary => 'Cancel this sale and return all of the money.';
+
+  @override
+  String get approveRefund => 'Approve Refund';
+
+  @override
+  String get approveRefundSummary => 'Return money for this sale to the customer.';
+
+  @override
+  String get returningMoney => 'Returning Money';
+
+  @override
+  String get returningMoneyMessage => 'Waiting for the bank. Keep this screen open.';
+
+  @override
+  String get returnOnTerminal => 'Use the Card Terminal';
+
+  @override
+  String get terminalReference => 'Reference number on the terminal slip';
+
+  @override
+  String get terminalReferenceRequired => 'Enter the reference number from the terminal slip.';
+
+  @override
+  String get confirmReturn => 'Confirm';
+
+  @override
+  String get saleVoided => 'Sale Voided';
+
+  @override
+  String get saleRefunded => 'Refund Complete';
+
+  @override
+  String get saleReversedMessage => 'The sale and its records are updated.';
+
+  @override
+  String get moneyPartlyReturned => 'Only Part of the Money Was Returned';
+
+  @override
+  String get moneyNotReturned => 'Not Completed';
+
+  @override
+  String get handBackCash => 'Hand back in cash';
+
+  @override
+  String get returnedAsCredit => 'Returned as booking credit';
+
+  @override
+  String get bankUnconfirmed =>
+      'The bank did not confirm. The money may already be on its way, so try again from the Exceptions tab. The customer will not be paid twice.';
+
+  @override
+  String get bankRefused =>
+      'The bank refused to return this payment. No money was returned for it.';
+
+  @override
+  String get cardNotConfirmed =>
+      'The card payment was not confirmed as returned. Try again when you have the terminal slip.';
+
+  @override
+  String get reversalNotAllowed =>
+      'This amount can no longer be returned. Open the sale again to check it.';
+
+  @override
+  String get reversalNotSaved =>
+      'The sale could not be updated. Open it again before you return any money.';
+
+  @override
+  String voidOnTerminal(String amount, String card) =>
+      'Void $amount for $card on the card terminal. Then type the reference number from the slip.';
+
+  @override
+  String refundOnTerminal(String amount, String card) =>
+      'Refund $amount to $card on the card terminal. Then type the reference number from the slip.';
 }

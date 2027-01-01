@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/order_reversal_dao.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/operator.dart';
@@ -178,6 +179,7 @@ void main() {
 
     final totals = await EndOfDayTotalsLoader(
       walRepository: wal,
+      reversals: OrderReversalDao(db),
       edcDriver: _Terminal(),
       paymentGateway: _PaidGateway(),
     ).load(_shift);

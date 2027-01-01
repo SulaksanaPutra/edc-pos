@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/order_reversal_dao.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/edc/simulated_hal_edc_adapter.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
@@ -783,7 +784,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('REGISTER'), findsOneWidget);
 
-    final console = SupervisorConsoleBloc(walRepository: wal);
+    final console = SupervisorConsoleBloc(walRepository: wal, reversals: OrderReversalDao(h.db));
     addTearDown(console.close);
     console.add(
       SupervisorConsoleExceptionResolved(

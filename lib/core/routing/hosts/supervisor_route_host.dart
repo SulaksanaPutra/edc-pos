@@ -7,21 +7,24 @@ import 'package:go_router/go_router.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/end_of_day_tab_host.dart';
+import 'package:pos/core/routing/hosts/order_reversal_helper.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
+import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
+import 'package:pos/features/supervisor_console/application/shift_sales_loader.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
-import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/bloc/supervisor_console_bloc.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
+import 'package:pos/ports/order_reversal_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
 class SupervisorRouteHost extends StatefulWidget {
@@ -36,12 +39,15 @@ class SupervisorRouteHost extends StatefulWidget {
 
 class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
   late final SupervisorConsoleBloc _supervisorBloc;
+  bool _isReversing = false;
 
   @override
   void initState() {
     super.initState();
-    _supervisorBloc = SupervisorConsoleBloc(walRepository: widget.locator<WalRepositoryPort>())
-      ..add(const SupervisorConsoleExceptionsLoadRequested());
+    _supervisorBloc = SupervisorConsoleBloc(
+      walRepository: widget.locator<WalRepositoryPort>(),
+      reversals: widget.locator<OrderReversalPort>(),
+    )..add(const SupervisorConsoleExceptionsLoadRequested());
   }
 
   @override
@@ -53,8 +59,12 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
 
   Future<void> _openTransactionDetail(TransactionHistoryEntry entry) async {
     final wal = widget.locator<WalRepositoryPort>();
+    final order = await wal.getOrderById(entry.orderId);
+    final shift = await widget.locator<OrderReversalPort>().getShiftOfOrder(entry.orderId);
+    final plan = await createOrderReversalPlanner(widget.locator).plan(entry.orderId);
+    final operators = await wal.getActiveOperators();
     final ledgerEntries = await wal.getLedgerEntriesForOrder(entry.orderId);
-    if (!mounted) {
+    if (!mounted || order == null) {
       return;
     }
 
@@ -72,12 +82,13 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
         })
         .toList(growable: false);
 
-    final operatorId = widget.coordinator.operatorId;
-    final operatorName = widget.coordinator.activeOperator?.shortName;
-    final terminalId = widget.coordinator.terminalConfig?.terminalId ?? '-';
-    final isVoided = entry.status == TransactionStatus.voided;
-    final refundedMinor = isVoided ? entry.amountMinor : 0;
-    final availableMinor = entry.amountMinor - refundedMinor;
+    final operatorName = operators
+        .where((operator) => operator.id == order.operatorId)
+        .firstOrNull
+        ?.shortName;
+    final availableMinor = order.refundableRemainingMinor.minor;
+    final refundedMinor =
+        order.totalMinor.minor + (order.depositPaidMinor?.minor ?? 0) - availableMinor;
 
     await PosSlideOverDrawer.show<void>(
       context: context,
@@ -85,23 +96,72 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
       child: TransactionDetailDrawer(
         orderId: entry.orderId,
         status: entry.status,
-        operatorId: operatorId,
+        operatorId: order.operatorId,
         operatorName: operatorName,
-        timestampLabel: entry.timestampLabel,
+        timestampLabel: DateTimeFormatter.formatServerTimestamp(
+          order.createdAtServerMs,
+          language: widget.coordinator.language,
+        ),
         paymentMethod: entry.paymentMethod,
         maskedPan: entry.maskedPan,
         rrn: entry.rrn,
         authCode: entry.authCode,
-        tid: terminalId,
+        tid: shift?.terminalId ?? '-',
         originalMinor: entry.amountMinor,
         refundedMinor: refundedMinor,
         availableMinor: availableMinor,
-        batchOpen: widget.coordinator.activeShift?.batchStatus != BatchStatus.settled,
+        batchOpen: shift?.batchStatus != BatchStatus.settled,
         ledgerLines: ledgerLines,
         isEmbeddedInDrawer: true,
-        onTriggerReversal: () => Navigator.of(context).maybePop(),
+        onTriggerReversal: plan == null
+            ? null
+            : () {
+                Navigator.of(context, rootNavigator: true).pop();
+                unawaited(_reverseOrder(entry.orderId));
+              },
       ),
     );
+  }
+
+  Future<void> _reverseOrder(String orderId) async {
+    if (_isReversing) {
+      return;
+    }
+    _isReversing = true;
+    try {
+      final plan = await createOrderReversalPlanner(widget.locator).plan(orderId);
+      if (!mounted) {
+        return;
+      }
+      if (plan != null) {
+        await reverseOrder(
+          context,
+          widget.locator,
+          plan: plan,
+          terminalId: widget.coordinator.terminalConfig?.terminalId ?? '-',
+        );
+      }
+      await _refreshSales();
+    } finally {
+      _isReversing = false;
+    }
+  }
+
+  Future<void> _refreshSales() async {
+    final shiftId = widget.coordinator.activeShift?.id;
+    if (shiftId != null) {
+      final sales = await ShiftSalesLoader(widget.locator<WalRepositoryPort>()).load(shiftId);
+      if (!mounted) {
+        return;
+      }
+      setState(() => widget.coordinator.restoreShiftSales(sales));
+    }
+    if (!mounted) {
+      return;
+    }
+    _supervisorBloc
+      ..add(const SupervisorConsoleExceptionsLoadRequested())
+      ..add(SupervisorConsoleHistoryQueryChanged(_supervisorBloc.state.historyQuery));
   }
 
   @override
@@ -117,6 +177,10 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
             SupervisorTab.exceptions => OperationalExceptionDesk(
               items: state.exceptions,
               onRequestSupervisorAction: (item) {
+                if (item.isPendingReturn) {
+                  unawaited(_reverseOrder(item.orderId));
+                  return;
+                }
                 if (item.isChargedAfterCancel || item.isUnresolvedPayment) {
                   _supervisorBloc.add(
                     SupervisorConsoleExceptionResolved(
@@ -131,6 +195,7 @@ class _SupervisorRouteHostState extends State<SupervisorRouteHost> {
             ),
             SupervisorTab.historyReversals => TransactionHistoryView(
               entries: widget.coordinator.recordedHistory,
+              settledMatches: state.settledMatches,
               searchQuery: state.historyQuery,
               selectedStatus: state.historyStatus,
               onSearchChanged: (value) =>

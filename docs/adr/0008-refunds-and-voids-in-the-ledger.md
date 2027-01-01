@@ -18,10 +18,15 @@ The ledger engine could build refund and void batches, but nothing saved them. `
 - **A request that is sent again posts nothing.** It is recognized by its `idempotencyKey`. The same key with another amount, payment, or order is refused.
 - **Ledger rows are read in the order they were saved.** Sorting by time and ID broke the hash chain when rows had the same time.
 
+- **Money is returned before the sale is saved.** `OrderReversalRunner` asks the bank to return QRIS and virtual account payments. For a card, the supervisor voids or refunds it on the terminal and types its reference number. Cash is handed back after the save.
+- **A bank request is saved before it is sent**, as an open `pendingAutoReversal` exception. `commitReversalRequest` refuses it if the order changed, so the bank is not asked. With no clear answer it stays open, blocks closing the shift, and is sent again with the same key, so the customer is not paid twice.
+- **Closing the shift moves its `PAID` payments to `SETTLED`**, in the same transaction. Before this, no sale could pass `RefundVoidGuard.validateRefund`.
+- **Refunds count in the End of Day totals of the shift that pays them**, not the shift that made the sale.
+
 Schema version 7 makes `payment_leg_id` and `gateway_refund_ref` optional in `refund_records`.
 
 ## Limits
 
-- No screen calls these methods yet. The void and refund button in Transaction Details only closes the drawer.
+- The app cannot check a typed card reference number with the terminal.
 - The backend has no call to release a claimed booking, so a returned credit is only in the local ledger.
-- `applyRefundWithOcc` does not check that the batch is settled. Callers must use `RefundVoidGuard.validateRefund` first.
+- `applyRefundWithOcc` does not check that the batch is settled. `OrderReversalRunner` checks it with `RefundVoidGuard.validateRefund` first.

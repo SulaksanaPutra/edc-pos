@@ -14,6 +14,7 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_language_picker.dart';
+import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
 import 'package:pos/core/ui/overlays/pos_slide_over_drawer.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/core/utils/session_context.dart';
@@ -127,12 +128,17 @@ import 'package:pos/features/reseller/presentation/widgets/reseller_session_popo
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
+import 'package:pos/features/supervisor_console/application/reversal_outcome.dart';
+import 'package:pos/features/supervisor_console/application/reversal_part.dart';
+import 'package:pos/features/supervisor_console/application/reversal_problem.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/operational_exception_desk.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/reversal_card_reference_form.dart';
+import 'package:pos/features/supervisor_console/presentation/widgets/reversal_result.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_detail_drawer.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/transaction_history_view.dart';
 import 'package:pos/ports/attestation_port.dart';
@@ -1450,6 +1456,62 @@ void main() {
       tester,
       kElevClosing,
       'screenshots/default/supervisor/end_of_day/supervisor_eod_approval.png',
+    );
+
+    final kElevVoid = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElevVoid,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationBloc>.value(value: consoleElevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: consoleLockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              key: UniqueKey(),
+              title: 'Approve Void',
+              actionSummary: 'Cancel this sale and return all of the money.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kElevVoid,
+      'screenshots/default/supervisor/transactions/supervisor_void_approval.png',
+    );
+
+    final kElevRefund = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kElevRefund,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<SupervisorElevationBloc>.value(value: consoleElevCubit),
+              BlocProvider<PinLockoutBloc>.value(value: consoleLockoutCubit),
+            ],
+            child: SupervisorElevationModal(
+              key: UniqueKey(),
+              title: 'Approve Refund',
+              actionSummary: 'Return money for this sale to the customer.',
+              terminalId: 'AGT-9942',
+              onScanSupervisorOverrideQr: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kElevRefund,
+      'screenshots/default/supervisor/transactions/supervisor_refund_approval.png',
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -3534,6 +3596,134 @@ void main() {
       tester,
       kDetail,
       'screenshots/default/supervisor/transactions/transaction_detail_drawer.png',
+    );
+
+    final kVoidCard = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kVoidCard,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: PosModalSheet(
+            isBlocking: true,
+            maxWidth: 520,
+            title: 'Use the Card Terminal',
+            child: ReversalCardReferenceForm(
+              part: ReversalPart(
+                amount: const Money(108780, idr),
+                leg: PaymentLeg(
+                  id: 'leg-edcCard',
+                  orderId: '20261201042',
+                  legIndex: 0,
+                  idempotencyKey: 'pay-edcCard',
+                  tenderType: TenderType.edcCard,
+                  amountMinor: const Money(108780, idr),
+                  maskedPan: '4532 •••• •••• 1188',
+                  fsmState: PaymentLegState.paid,
+                  fsmRank: PaymentLegState.paid.rank,
+                  serverEventSeq: 1,
+                  createdAtServerMs: 1735000000000,
+                  updatedAtServerMs: 1735000000000,
+                ),
+              ),
+              isVoid: true,
+              isReferenceMissing: false,
+              onSubmitted: (_) {},
+              onCancelled: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kVoidCard,
+      'screenshots/default/supervisor/transactions/transaction_void_card_reference.png',
+    );
+
+    final kVoidDone = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kVoidDone,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: PosModalSheet(
+            isBlocking: true,
+            maxWidth: 520,
+            title: 'Void Transaction',
+            child: ReversalResult(
+              outcome: ReversalOutcome(
+                returned: <ReversalPart>[
+                  ReversalPart(
+                    amount: const Money(58780, idr),
+                    leg: PaymentLeg(
+                      id: 'leg-edcCard',
+                      orderId: '20261201042',
+                      legIndex: 0,
+                      idempotencyKey: 'pay-edcCard',
+                      tenderType: TenderType.edcCard,
+                      amountMinor: const Money(58780, idr),
+                      fsmState: PaymentLegState.paid,
+                      fsmRank: PaymentLegState.paid.rank,
+                      serverEventSeq: 1,
+                      createdAtServerMs: 1735000000000,
+                      updatedAtServerMs: 1735000000000,
+                    ),
+                  ),
+                  ReversalPart(
+                    amount: const Money(50000, idr),
+                    leg: PaymentLeg(
+                      id: 'leg-cash',
+                      orderId: '20261201042',
+                      legIndex: 0,
+                      idempotencyKey: 'pay-cash',
+                      tenderType: TenderType.cash,
+                      amountMinor: const Money(50000, idr),
+                      fsmState: PaymentLegState.paid,
+                      fsmRank: PaymentLegState.paid.rank,
+                      serverEventSeq: 1,
+                      createdAtServerMs: 1735000000000,
+                      updatedAtServerMs: 1735000000000,
+                    ),
+                  ),
+                ],
+              ),
+              isVoid: true,
+              onDone: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kVoidDone,
+      'screenshots/default/supervisor/transactions/transaction_void_result.png',
+    );
+
+    final kRefundUnsure = GlobalKey();
+    await tester.pumpWidget(
+      _wrapScreen(
+        boundaryKey: kRefundUnsure,
+        child: Scaffold(
+          backgroundColor: PosColors.scrim,
+          body: PosModalSheet(
+            isBlocking: true,
+            maxWidth: 520,
+            title: 'Issue Refund',
+            child: ReversalResult(
+              outcome: const ReversalOutcome(problem: ReversalProblem.bankUnconfirmed),
+              isVoid: false,
+              onDone: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await _capture(
+      tester,
+      kRefundUnsure,
+      'screenshots/default/supervisor/transactions/transaction_refund_unconfirmed.png',
     );
 
     final kEodBal = GlobalKey();

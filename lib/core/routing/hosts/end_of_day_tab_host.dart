@@ -22,6 +22,7 @@ import 'package:pos/features/supervisor_console/application/end_of_day_closing.d
 import 'package:pos/features/supervisor_console/presentation/bloc/end_of_day_bloc.dart';
 import 'package:pos/features/supervisor_console/presentation/widgets/end_of_day_reconciliation_view.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/order_reversal_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -53,6 +54,7 @@ class _EndOfDayTabHostState extends State<EndOfDayTabHost> {
     super.initState();
     _bloc = EndOfDayBloc(
       walRepository: widget.locator<WalRepositoryPort>(),
+      reversals: widget.locator<OrderReversalPort>(),
       edcDriver: widget.locator<EdcDriverPort>(),
       paymentGateway: widget.locator<PaymentGatewayPort>(),
       clock: widget.locator<DualClock>(),

@@ -51,7 +51,7 @@ class TransactionDetailDrawer extends StatelessWidget {
   final int availableMinor;
   final bool batchOpen;
   final List<CoaLedgerLine> ledgerLines;
-  final VoidCallback onTriggerReversal;
+  final VoidCallback? onTriggerReversal;
 
   String _displayOperator(SupervisorStrings strings) {
     final explicitName = operatorName?.trim();
@@ -226,7 +226,7 @@ class TransactionDetailDrawer extends StatelessWidget {
         PosPrimaryButton(
           key: const ValueKey<String>('drawer-reversal-cta'),
           label: batchOpen ? strings.voidTransaction : strings.issueRefund,
-          onPressed: availableMinor > 0 ? onTriggerReversal : null,
+          onPressed: onTriggerReversal,
         ),
       ],
     );

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/order_reversal_dao.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/supervisor_route_host.dart';
@@ -25,6 +26,7 @@ import 'package:pos/domain/ledger/sha256_hasher.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/order_reversal_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -127,6 +129,7 @@ void main() {
     }
     final sl = GetIt.asNewInstance()
       ..registerSingleton<WalRepositoryPort>(wal)
+      ..registerSingleton<OrderReversalPort>(OrderReversalDao(db))
       ..registerSingleton<PinAttemptLog>(PinAttemptLog())
       ..registerSingleton<DualClock>(clock)
       ..registerSingleton<EdcDriverPort>(_Terminal(terminalTotalMinor))

@@ -9,6 +9,7 @@ final class EndOfDayTotals extends Equatable {
     required this.paidLegs,
     required this.heldOrderCount,
     required this.unfinishedPaymentCount,
+    this.refundsByTender = const <TenderType, Money>{},
     this.terminalCard,
     this.bankCard,
     this.bankDigital,
@@ -18,6 +19,7 @@ final class EndOfDayTotals extends Equatable {
   final List<PaymentLeg> paidLegs;
   final int heldOrderCount;
   final int unfinishedPaymentCount;
+  final Map<TenderType, Money> refundsByTender;
   final Money? terminalCard;
   final Money? bankCard;
   final Money? bankDigital;
@@ -34,7 +36,11 @@ final class EndOfDayTotals extends Equatable {
 
   Money _sum(Set<TenderType> tenders) => paidLegs
       .where((leg) => tenders.contains(leg.tenderType))
-      .fold<Money>(Money.zero(openingFloat.currency), (sum, leg) => sum + leg.amountMinor);
+      .fold<Money>(_refunds(tenders), (sum, leg) => sum + leg.amountMinor);
+
+  Money _refunds(Set<TenderType> tenders) => refundsByTender.entries
+      .where((refund) => tenders.contains(refund.key))
+      .fold<Money>(Money.zero(openingFloat.currency), (sum, refund) => sum - refund.value);
 
   @override
   List<Object?> get props => <Object?>[
@@ -42,6 +48,7 @@ final class EndOfDayTotals extends Equatable {
     paidLegs,
     heldOrderCount,
     unfinishedPaymentCount,
+    refundsByTender,
     terminalCard,
     bankCard,
     bankDigital,

@@ -52,6 +52,10 @@ abstract interface class WalRepositoryPort {
   Future<void> appendLedgerBatch(List<LedgerEntry> entries);
   Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId);
   Future<void> applyRefundWithOcc({required RefundRecord refund, required int expectedVersion});
+  Future<void> commitReversalRequest({
+    required ExceptionEvent request,
+    required int expectedVersion,
+  });
   Future<void> applyVoidWithOcc({required OrderVoid orderVoid, required int expectedVersion});
   Future<void> enqueueOfflineItem(OfflineQueueItem item);
   Future<List<OfflineQueueItem>> getOfflineQueue();

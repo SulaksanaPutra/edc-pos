@@ -10,6 +10,7 @@ import 'package:pos/features/supervisor_console/application/eod_closure_gate_eng
 import 'package:pos/features/supervisor_console/presentation/bloc/end_of_day_event.dart';
 import 'package:pos/features/supervisor_console/presentation/bloc/end_of_day_state.dart';
 import 'package:pos/ports/edc_driver_port.dart';
+import 'package:pos/ports/order_reversal_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -19,11 +20,13 @@ export 'package:pos/features/supervisor_console/presentation/bloc/end_of_day_sta
 class EndOfDayBloc extends Bloc<EndOfDayEvent, EndOfDayState> {
   EndOfDayBloc({
     required WalRepositoryPort walRepository,
+    required OrderReversalPort reversals,
     required EdcDriverPort edcDriver,
     required PaymentGatewayPort paymentGateway,
     required DualClock clock,
     required ShiftSession shift,
   }) : _walRepository = walRepository,
+       _reversals = reversals,
        _edcDriver = edcDriver,
        _paymentGateway = paymentGateway,
        _clock = clock,
@@ -35,6 +38,7 @@ class EndOfDayBloc extends Bloc<EndOfDayEvent, EndOfDayState> {
   }
 
   final WalRepositoryPort _walRepository;
+  final OrderReversalPort _reversals;
   final EdcDriverPort _edcDriver;
   final PaymentGatewayPort _paymentGateway;
   final DualClock _clock;
@@ -45,6 +49,7 @@ class EndOfDayBloc extends Bloc<EndOfDayEvent, EndOfDayState> {
     try {
       final totals = await EndOfDayTotalsLoader(
         walRepository: _walRepository,
+        reversals: _reversals,
         edcDriver: _edcDriver,
         paymentGateway: _paymentGateway,
         onSourceError: addError,

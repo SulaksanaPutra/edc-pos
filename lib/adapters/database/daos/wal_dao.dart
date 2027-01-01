@@ -187,7 +187,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
     if (row == null) {
       return null;
     }
-    return _mapShift(row, await _currencies.byCode(row.currencyCode));
+    return shiftFromRow(row, await _currencies.byCode(row.currencyCode));
   }
 
   @override
@@ -596,6 +596,24 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   }
 
   @override
+  Future<void> commitReversalRequest({
+    required domain.ExceptionEvent request,
+    required int expectedVersion,
+  }) => _db.transaction(() async {
+    final orderId = request.orderId;
+    final order = orderId == null ? null : await getOrderById(orderId);
+    final canReverse =
+        order != null &&
+        order.version == expectedVersion &&
+        (order.status == OrderStatus.paid || order.status == OrderStatus.partiallyRefunded) &&
+        request.amountMinor <= order.refundableRemainingMinor;
+    if (!canReverse) {
+      throw ConcurrentRefundException('Order $orderId changed after version $expectedVersion.');
+    }
+    await saveExceptionEvent(request);
+  });
+
+  @override
   Future<void> applyVoidWithOcc({
     required OrderVoid orderVoid,
     required int expectedVersion,
@@ -686,21 +704,21 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
     final row = await (_db.select(
       _db.refundRecords,
     )..where((t) => t.idempotencyKey.equals(idempotencyKey))).getSingleOrNull();
-    if (row == null) {
-      return null;
-    }
-    return domain.RefundRecord(
-      id: row.id,
-      orderId: row.orderId,
-      paymentLegId: row.paymentLegId,
-      idempotencyKey: row.idempotencyKey,
-      amountMinor: Money(row.amountMinor, await _currencies.byCode(row.currencyCode)),
-      reasonCode: row.reasonCode,
-      authorizedBySupervisorId: row.authorizedBySupervisorId,
-      gatewayRefundRef: row.gatewayRefundRef,
-      createdAtServerMs: row.createdAtServerMs,
-    );
+    return row == null ? null : refundFromRow(row, await _currencies.byCode(row.currencyCode));
   }
+
+  static domain.RefundRecord refundFromRow(RefundRecordRow row, Currency currency) =>
+      domain.RefundRecord(
+        id: row.id,
+        orderId: row.orderId,
+        paymentLegId: row.paymentLegId,
+        idempotencyKey: row.idempotencyKey,
+        amountMinor: Money(row.amountMinor, currency),
+        reasonCode: row.reasonCode,
+        authorizedBySupervisorId: row.authorizedBySupervisorId,
+        gatewayRefundRef: row.gatewayRefundRef,
+        createdAtServerMs: row.createdAtServerMs,
+      );
 
   Future<void> _insertRefundRecord(domain.RefundRecord refund) => _db
       .into(_db.refundRecords)
@@ -925,6 +943,17 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   }) => _db.transaction(() async {
     await saveEodReconciliation(reconciliation);
     await saveShiftSession(shift);
+    for (final leg in await getPaidLegsInBatch(shift.batchNumber)) {
+      if (leg.fsmState == PaymentLegState.paid) {
+        await updatePaymentLeg(
+          leg.copyWith(
+            fsmState: PaymentLegState.settled,
+            fsmRank: PaymentLegState.settled.rank,
+            updatedAtServerMs: shift.closedAtServerMs,
+          ),
+        );
+      }
+    }
   });
 
   @override
@@ -1031,7 +1060,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
     }
   }
 
-  domain.ShiftSession _mapShift(ShiftSessionRow row, Currency currency) {
+  static domain.ShiftSession shiftFromRow(ShiftSessionRow row, Currency currency) {
     return domain.ShiftSession(
       id: row.id,
       terminalId: row.terminalId,

@@ -52,6 +52,12 @@ final class _NoopWal implements WalRepositoryPort {
   }) async {}
 
   @override
+  Future<void> commitReversalRequest({
+    required ExceptionEvent request,
+    required int expectedVersion,
+  }) async {}
+
+  @override
   Future<void> applyVoidWithOcc({
     required OrderVoid orderVoid,
     required int expectedVersion,

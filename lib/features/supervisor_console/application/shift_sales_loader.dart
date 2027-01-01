@@ -14,14 +14,19 @@ final class ShiftSalesLoader {
 
   Future<ShiftSales> load(String shiftId) async {
     final orders = await _walRepository.getCompletedOrders(shiftId);
-    final history = <TransactionHistoryEntry>[
-      for (final order in orders) _toEntry(order, await _walRepository.getLegsForOrder(order.id)),
-    ];
+    final history = await toHistory(orders);
     return ShiftSales(
-      totalMinor: history.fold<int>(0, (sum, entry) => sum + entry.amountMinor),
+      totalMinor: history
+          .where((entry) => entry.status != TransactionStatus.voided)
+          .fold<int>(0, (sum, entry) => sum + entry.amountMinor),
       history: history,
     );
   }
+
+  Future<List<TransactionHistoryEntry>> toHistory(List<Order> orders) async =>
+      <TransactionHistoryEntry>[
+        for (final order in orders) _toEntry(order, await _walRepository.getLegsForOrder(order.id)),
+      ];
 
   TransactionHistoryEntry _toEntry(Order order, List<PaymentLeg> legs) {
     return TransactionHistoryEntry(

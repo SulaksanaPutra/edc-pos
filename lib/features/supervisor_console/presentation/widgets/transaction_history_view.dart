@@ -21,6 +21,7 @@ class TransactionHistoryView extends StatefulWidget {
     required this.onStatusSelected,
     required this.onSelectEntry,
     required this.onOpenReceiptQrScan,
+    this.settledMatches = const <TransactionHistoryEntry>[],
     super.key,
   });
 
@@ -32,6 +33,7 @@ class TransactionHistoryView extends StatefulWidget {
   ];
 
   final List<TransactionHistoryEntry> entries;
+  final List<TransactionHistoryEntry> settledMatches;
   final String searchQuery;
   final TransactionStatus? selectedStatus;
   final ValueChanged<String> onSearchChanged;
@@ -88,6 +90,13 @@ class _TransactionHistoryViewState extends State<TransactionHistoryView> {
     final filtered = widget.entries
         .where(
           (entry) => entry.matches(query: widget.searchQuery, statusFilter: widget.selectedStatus),
+        )
+        .followedBy(
+          widget.settledMatches.where(
+            (match) =>
+                (widget.selectedStatus == null || match.status == widget.selectedStatus) &&
+                !widget.entries.any((entry) => entry.orderId == match.orderId),
+          ),
         )
         .toList(growable: false);
 
