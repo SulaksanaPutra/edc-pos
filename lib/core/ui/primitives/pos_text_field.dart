@@ -21,6 +21,8 @@ class PosTextField extends StatelessWidget {
     this.isMonospace = false,
     this.keyboardType,
     this.textInputAction,
+    this.autocorrect = true,
+    this.textCapitalization = TextCapitalization.none,
     this.scrollPadding = const EdgeInsets.only(bottom: 96),
     this.onChanged,
     this.onSubmitted,
@@ -52,6 +54,8 @@ class PosTextField extends StatelessWidget {
        isMonospace = false,
        keyboardType = TextInputType.none,
        textInputAction = null,
+       autocorrect = false,
+       textCapitalization = TextCapitalization.none,
        onChanged = null;
 
   final TextEditingController? controller;
@@ -71,6 +75,8 @@ class PosTextField extends StatelessWidget {
   final bool isMonospace;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final bool autocorrect;
+  final TextCapitalization textCapitalization;
   final EdgeInsets scrollPadding;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -130,6 +136,9 @@ class PosTextField extends StatelessWidget {
         enableInteractiveSelection: enableInteractiveSelection,
         keyboardType: keyboardType,
         textInputAction: textInputAction,
+        autocorrect: autocorrect,
+        enableSuggestions: autocorrect,
+        textCapitalization: textCapitalization,
         scrollPadding: scrollPadding,
         style: textStyle,
         decoration: decoration,
@@ -147,6 +156,9 @@ class PosTextField extends StatelessWidget {
       enableInteractiveSelection: enableInteractiveSelection,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
+      autocorrect: autocorrect,
+      enableSuggestions: autocorrect,
+      textCapitalization: textCapitalization,
       scrollPadding: scrollPadding,
       style: textStyle,
       decoration: decoration,

@@ -22,7 +22,7 @@ final class BootShiftStringsId extends BootShiftStrings {
   String get continueAsGuest => 'Lanjut sebagai Tamu';
 
   @override
-  String get signInAsReseller => 'Masuk sebagai Reseller';
+  String get continueAsReseller => 'Lanjut sebagai Reseller';
 
   @override
   String get editFloat => 'Ubah Modal Awal';

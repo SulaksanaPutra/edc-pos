@@ -211,7 +211,9 @@ void main() {
 
     await _signIn(tester);
     expect(find.byType(RegisterScreen), findsOneWidget);
-    expect(find.textContaining('Reseller T'), findsOneWidget);
+    expect(find.textContaining('Reseller: Reseller T'), findsOneWidget);
+    expect(find.textContaining('Cashier:'), findsNothing);
+    expect(find.textContaining('custom amount'), findsNothing);
     expect(await WalDao(app.db).getActiveShift(), isNull);
 
     await _tap(tester, find.textContaining('Reseller T'));
@@ -284,7 +286,7 @@ void main() {
     app.locator<LanguageSession>().selectForGuest(AppLanguage.indonesian);
     await _settle(tester);
 
-    expect(find.text('Masuk sebagai Reseller'), findsOneWidget);
+    expect(find.text('Lanjut sebagai Reseller'), findsOneWidget);
     await _tap(tester, _key('reseller-sign-in-cta'));
     expect(find.text('Masuk Reseller'), findsOneWidget);
     expect(find.text('Kode reseller'), findsOneWidget);

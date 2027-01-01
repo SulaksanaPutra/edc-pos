@@ -102,6 +102,8 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
                 labelText: strings.customerName,
                 keyboardType: TextInputType.name,
                 textInputAction: TextInputAction.done,
+                autocorrect: false,
+                textCapitalization: TextCapitalization.words,
                 onChanged: (name) => bloc.add(ResellerBookingFormNameChanged(name)),
               ),
               SizedBox(height: Spacing.md),

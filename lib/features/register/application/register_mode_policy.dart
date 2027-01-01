@@ -65,7 +65,7 @@ final class RegisterModePolicy {
         primaryCheckoutLabel: copy.chargeLabel,
         mobileDockLabel: copy.mobileDockLabel,
         emptyCartTitle: copy.emptyCartTitle,
-        emptyCartMessage: copy.emptyCartMessage,
+        emptyCartMessage: copy.resellerEmptyCartMessage,
         searchHint: copy.searchHint,
       ),
     };

@@ -6,7 +6,7 @@ abstract class BootShiftStrings {
   String get operatorCaption;
   String get scanBadge;
   String get continueAsGuest;
-  String get signInAsReseller;
+  String get continueAsReseller;
   String get editFloat;
   String get floatCaption;
   String get editFloatAmount;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/capabilities/contracts/catalog_card_capability.dart';
 import 'package:pos/core/copy/pos_copy.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/ui/layout/pos_responsive_scaffold.dart';
 import 'package:pos/core/ui/layout/pos_top_status_bar.dart';
 import 'package:pos/core/ui/overlays/pos_modal_sheet.dart';
@@ -183,6 +184,9 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
             storeName: widget.storeName,
             registerLabel: widget.registerLabel,
             cashierShortName: widget.cashierShortName,
+            sessionLine: widget.accessMode.isReseller
+                ? context.strings.common.resellerLine(widget.registerLabel, widget.cashierShortName)
+                : null,
             exceptionCount: widget.exceptionCount,
             isOffline: widget.isOffline,
             offlineQueuedCount: widget.offlineQueuedCount,

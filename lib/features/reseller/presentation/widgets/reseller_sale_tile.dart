@@ -3,7 +3,6 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
-import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/entities/reseller_sale.dart';
 import 'package:pos/domain/enums/reseller_sale_status.dart';
 
@@ -20,8 +19,8 @@ class ResellerSaleTile extends StatelessWidget {
       ResellerSaleStatus.partiallyRefunded => strings.partlyRefunded,
       ResellerSaleStatus.refunded => strings.refunded,
     };
-    return PosSurfaceCard(
-      padding: EdgeInsets.all(Spacing.md),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

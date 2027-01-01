@@ -25,6 +25,7 @@ abstract class CommonStrings {
   String get systemReady;
   String get printer;
   String cashierLine(String register, String cashier);
+  String resellerLine(String register, String reseller);
   String terminalCashierLine(String terminal, String cashier);
   String get systemFault;
   String get systemAlert;

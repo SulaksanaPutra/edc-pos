@@ -37,6 +37,7 @@ class PosTopStatusBar extends StatelessWidget {
   }) : variant = TopStatusBarVariant.preShift,
        registerLabel = '',
        cashierShortName = '',
+       sessionLine = null,
        exceptionCount = 0,
        isOffline = false,
        offlineQueuedCount = 0,
@@ -63,6 +64,7 @@ class PosTopStatusBar extends StatelessWidget {
     required this.registerLabel,
     required this.cashierShortName,
     super.key,
+    this.sessionLine,
     this.exceptionCount = 0,
     this.isOffline = false,
     this.offlineQueuedCount = 0,
@@ -105,6 +107,7 @@ class PosTopStatusBar extends StatelessWidget {
     this.isBackLocked = false,
     this.onBack,
   }) : variant = TopStatusBarVariant.paymentExecution,
+       sessionLine = null,
        storeName = '',
        branchCode = '',
        terminalId = '',
@@ -144,6 +147,7 @@ class PosTopStatusBar extends StatelessWidget {
     this.offlineQueuedCount = 0,
     this.onOfflineQueueTap,
   }) : variant = TopStatusBarVariant.receiptPostAuth,
+       sessionLine = null,
        storeName = '',
        branchCode = '',
        registerLabel = '',
@@ -185,6 +189,7 @@ class PosTopStatusBar extends StatelessWidget {
     required this.onTabChanged,
     super.key,
   }) : variant = TopStatusBarVariant.supervisorConsole,
+       sessionLine = null,
        storeName = '',
        branchCode = '',
        terminalId = '',
@@ -220,6 +225,7 @@ class PosTopStatusBar extends StatelessWidget {
     this.warningMessage = 'STAGING: Fault Injection Active · Mock HAL',
     this.buildBadge = 'staging_mock · MOCK_HAL_V2',
   }) : variant = TopStatusBarVariant.chaosStagingGuard,
+       sessionLine = null,
        storeName = '',
        branchCode = '',
        terminalId = '',
@@ -259,6 +265,7 @@ class PosTopStatusBar extends StatelessWidget {
   final String terminalId;
   final String registerLabel;
   final String cashierShortName;
+  final String? sessionLine;
   final int exceptionCount;
   final bool isOffline;
   final int offlineQueuedCount;
@@ -434,7 +441,8 @@ class _ActiveRegisterContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final healthAlertTone = _highestHealthAlertTone(bar);
-    final cashierLine = strings.cashierLine(bar.registerLabel, bar.cashierShortName);
+    final cashierLine =
+        bar.sessionLine ?? strings.cashierLine(bar.registerLabel, bar.cashierShortName);
     final sessionLabel = switch (healthAlertTone) {
       StatusTone.critical => '${bar.storeName} · $cashierLine · ${strings.systemFault}',
       StatusTone.warning => '${bar.storeName} · $cashierLine · ${strings.systemAlert}',

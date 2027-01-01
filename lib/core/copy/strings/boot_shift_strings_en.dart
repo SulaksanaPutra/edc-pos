@@ -22,7 +22,7 @@ final class BootShiftStringsEn extends BootShiftStrings {
   String get continueAsGuest => 'Continue as Guest';
 
   @override
-  String get signInAsReseller => 'Sign In as Reseller';
+  String get continueAsReseller => 'Continue as Reseller';
 
   @override
   String get editFloat => 'Edit Opening Cash Float';

@@ -7,6 +7,7 @@ import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_empty_state.dart';
 import 'package:pos/core/ui/primitives/pos_icon_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/entities/reseller_sales_summary.dart';
 import 'package:pos/domain/value_objects/notice.dart';
@@ -46,15 +47,7 @@ class ResellerSalesScreen extends StatelessWidget {
               foregroundColor: PosColors.onSurface,
               onPressed: onBackToRegister,
             ),
-            SizedBox(width: Spacing.sm),
-            Expanded(
-              child: Text(
-                strings.reseller.mySales,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
-              ),
-            ),
+            const Spacer(),
             PosIconButton(
               key: const ValueKey<String>('reseller-sales-refresh-btn'),
               icon: LucideIcons.refreshCw,
@@ -123,18 +116,24 @@ class _SalesContent extends StatelessWidget {
         ),
         SizedBox(height: Spacing.sm),
         Expanded(
-          child: summary.sales.isEmpty
-              ? PosEmptyState(
-                  key: const ValueKey<String>('reseller-sales-empty'),
-                  icon: LucideIcons.receiptText,
-                  title: strings.reseller.noSales,
-                  message: strings.reseller.noSalesHint,
-                )
-              : ListView.separated(
-                  itemCount: summary.sales.length,
-                  separatorBuilder: (_, _) => SizedBox(height: Spacing.sm),
-                  itemBuilder: (_, index) => ResellerSaleTile(sale: summary.sales[index]),
-                ),
+          child: PosSurfaceCard(
+            key: const ValueKey<String>('reseller-recent-sales'),
+            padding: EdgeInsets.zero,
+            child: summary.sales.isEmpty
+                ? PosEmptyState(
+                    key: const ValueKey<String>('reseller-sales-empty'),
+                    icon: LucideIcons.receiptText,
+                    title: strings.reseller.noSales,
+                    message: strings.reseller.noSalesHint,
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.zero,
+                    itemCount: summary.sales.length,
+                    separatorBuilder: (_, _) =>
+                        Divider(height: 1, thickness: 1, color: PosColors.outlineVariant),
+                    itemBuilder: (_, index) => ResellerSaleTile(sale: summary.sales[index]),
+                  ),
+          ),
         ),
       ],
     );

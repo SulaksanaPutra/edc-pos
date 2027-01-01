@@ -53,6 +53,8 @@ class ResellerSignInModal extends StatelessWidget {
                 hintText: strings.codeHint,
                 enabled: !state.isSubmitting,
                 textInputAction: TextInputAction.done,
+                autocorrect: false,
+                textCapitalization: TextCapitalization.characters,
                 onChanged: (code) => bloc.add(ResellerSignInCodeChanged(code)),
               ),
               SizedBox(height: Spacing.xl),

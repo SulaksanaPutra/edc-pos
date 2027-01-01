@@ -17,6 +17,7 @@ final class PosCopy extends ThemeExtension<PosCopy> {
     this.selfCheckoutMobileDockLabel = 'View Basket & Pay',
     this.emptyCartTitle = 'No items in cart',
     this.emptyCartMessage = 'Select a product or enter a custom amount to start an order.',
+    this.resellerEmptyCartMessage = 'Select a product to start an order.',
     this.selfCheckoutEmptyCartTitle = 'Scan your first item to begin',
     this.selfCheckoutEmptyCartMessage =
         'Scan a barcode or tap an item on the left to add it to your basket.',
@@ -50,6 +51,7 @@ final class PosCopy extends ThemeExtension<PosCopy> {
   final String selfCheckoutMobileDockLabel;
   final String emptyCartTitle;
   final String emptyCartMessage;
+  final String resellerEmptyCartMessage;
   final String selfCheckoutEmptyCartTitle;
   final String selfCheckoutEmptyCartMessage;
   final String catalogTabLabel;
@@ -81,6 +83,7 @@ final class PosCopy extends ThemeExtension<PosCopy> {
     String? selfCheckoutMobileDockLabel,
     String? emptyCartTitle,
     String? emptyCartMessage,
+    String? resellerEmptyCartMessage,
     String? selfCheckoutEmptyCartTitle,
     String? selfCheckoutEmptyCartMessage,
     String? catalogTabLabel,
@@ -111,6 +114,7 @@ final class PosCopy extends ThemeExtension<PosCopy> {
       selfCheckoutMobileDockLabel: selfCheckoutMobileDockLabel ?? this.selfCheckoutMobileDockLabel,
       emptyCartTitle: emptyCartTitle ?? this.emptyCartTitle,
       emptyCartMessage: emptyCartMessage ?? this.emptyCartMessage,
+      resellerEmptyCartMessage: resellerEmptyCartMessage ?? this.resellerEmptyCartMessage,
       selfCheckoutEmptyCartTitle: selfCheckoutEmptyCartTitle ?? this.selfCheckoutEmptyCartTitle,
       selfCheckoutEmptyCartMessage:
           selfCheckoutEmptyCartMessage ?? this.selfCheckoutEmptyCartMessage,

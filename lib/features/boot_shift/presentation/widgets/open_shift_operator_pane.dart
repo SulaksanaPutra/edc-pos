@@ -114,7 +114,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
             SizedBox(height: Spacing.sm),
             PosSecondaryButton(
               key: const ValueKey<String>('reseller-sign-in-cta'),
-              label: context.strings.bootShift.signInAsReseller,
+              label: context.strings.bootShift.continueAsReseller,
               isExpanded: true,
               onPressed: state.isSubmitting ? null : onReseller,
             ),

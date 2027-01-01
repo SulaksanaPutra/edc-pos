@@ -168,7 +168,7 @@ void main() {
   testWidgets('the screen is shown in Indonesian', (tester) async {
     await _pumpSales(tester, _sales, language: AppLanguage.indonesian);
     await tester.pumpAndSettle();
-    expect(find.text('Penjualan Saya'), findsOneWidget);
+    expect(find.text('Penjualan Saya'), findsNothing);
     expect(find.text('Komisi hari ini'), findsOneWidget);
     expect(find.text('Belum ada penjualan'), findsOneWidget);
   });

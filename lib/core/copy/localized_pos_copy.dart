@@ -19,6 +19,7 @@ final class LocalizedPosCopy {
       selfCheckoutMobileDockLabel: 'Lihat Keranjang & Bayar',
       emptyCartTitle: 'Keranjang masih kosong',
       emptyCartMessage: 'Pilih produk atau masukkan jumlah manual untuk mulai order.',
+      resellerEmptyCartMessage: 'Pilih produk untuk mulai order.',
       selfCheckoutEmptyCartTitle: 'Scan item pertama untuk mulai',
       selfCheckoutEmptyCartMessage:
           'Scan barcode atau tap item di sebelah kiri untuk menambahkannya ke keranjang.',

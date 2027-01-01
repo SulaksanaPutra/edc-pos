@@ -79,6 +79,9 @@ final class CommonStringsId extends CommonStrings {
   String cashierLine(String register, String cashier) => '$register · Kasir: $cashier';
 
   @override
+  String resellerLine(String register, String reseller) => '$register · Reseller: $reseller';
+
+  @override
   String terminalCashierLine(String terminal, String cashier) =>
       'Terminal $terminal · Kasir: $cashier';
 
