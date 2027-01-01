@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import './public/money.js';
 import { buildQrisPayload } from './qris.mjs';
+import { ResellerDesk } from './resellers.mjs';
 
 const { simMoney } = globalThis;
 
@@ -337,6 +338,12 @@ const state = {
   couponSessions: new Map(),
   logs: [],
 };
+
+const resellerDesk = new ResellerDesk({
+  bookings: () => state.bookings,
+  findPayment: (gatewayIntentId) => state.intents.get(gatewayIntentId),
+  createBookingCode: () => generateBookingCode(state.bookings),
+});
 
 const uiClients = new Set();
 const bookingScanClients = new Set();
@@ -682,7 +689,9 @@ function applyEdcAction(action, overrides = {}) {
     case 'new-batch':
       state.edc.transactionCount = 0;
       state.edc.totalMinor = 0;
-      state.intents.clear();
+      for (const [intentId, intent] of state.intents) {
+        if (!intent.resellerId) state.intents.delete(intentId);
+      }
       return { ok: true };
     default:
       return { ok: false, error: `Unknown EDC action: ${action}` };
@@ -752,10 +761,12 @@ async function loadCoupons(tenantId) {
 }
 
 async function loadStore(tenantId) {
-  const [storeConfig, coupons] = await Promise.all([
+  const [storeConfig, coupons, resellers] = await Promise.all([
     fetchFromMockoon('/v1/terminal/config', tenantId),
     loadCoupons(tenantId),
+    fetchFromMockoon('/v1/mock/resellers', tenantId),
   ]);
+  resellerDesk.load(resellers);
   simMoney.use(storeConfig.moneySettings);
   state.store = { tenantId, config: storeConfig };
   state.controls.cardBalanceMinor = simMoney.units(10);
@@ -828,7 +839,7 @@ function addQrisPayload(method, pathname, reqJson, resJson) {
   return true;
 }
 
-function capturePaymentIntent(method, pathname, reqJson, resJson) {
+function capturePaymentIntent(method, pathname, reqJson, resJson, reqHeaders = {}) {
   if (!resJson || typeof resJson !== 'object') return;
 
   if (method === 'POST' && (pathname === '/v1/payments/authorize' || pathname === '/v1/payments/holds')) {
@@ -838,6 +849,7 @@ function capturePaymentIntent(method, pathname, reqJson, resJson) {
         tenderType: reqJson?.tenderType || 'qris',
         amountMinor: Number(reqJson?.amountMinor || 0),
         orderId: reqJson?.orderId || null,
+        resellerId: reqJson?.resellerId || null,
         idempotencyKey: reqJson?.idempotencyKey || null,
         state: resJson.state || (pathname.endsWith('/holds') ? 'HELD' : 'PENDING'),
         qrPayload: resJson.qrPayload || null,
@@ -854,6 +866,15 @@ function capturePaymentIntent(method, pathname, reqJson, resJson) {
   const intentMatch = pathname.match(/^\/v1\/payments\/(?:holds\/)?([^/]+)\/(commit|release|void|refund|status)$/);
   if (intentMatch) {
     const intentId = decodeURIComponent(intentMatch[1]);
+    if (resJson.state === 'REVERSED') {
+      const isRefund = intentMatch[2] === 'refund';
+      const isRecorded = resellerDesk.recordRefund({
+        gatewayIntentId: intentId,
+        amountMinor: isRefund ? reqJson?.amountMinor : undefined,
+        requestKey: reqHeaders['idempotency-key'],
+      });
+      if (isRecorded) broadcast('bookings', Array.from(state.bookings.values()));
+    }
     if (resJson.state) {
       upsertIntent({
         gatewayIntentId: intentId,
@@ -1457,7 +1478,7 @@ async function handleProxy(req, res, url) {
     const resJson = parseJsonSafe(resText);
 
     const hasQrisPayload = addQrisPayload(method, url.pathname, reqJson, resJson);
-    capturePaymentIntent(method, url.pathname, reqJson, resJson);
+    capturePaymentIntent(method, url.pathname, reqJson, resJson, req.headers);
     pushLog({
       source: 'pos-bff',
       method,
@@ -1769,6 +1790,48 @@ async function handleBookingsApi(req, res, url) {
   return false;
 }
 
+async function handleResellersApi(req, res, url) {
+  const method = req.method || 'GET';
+  const pathname = url.pathname;
+  const reqJson = parseJsonSafe((await readBody(req)).toString('utf8')) || {};
+  const salesMatch = pathname.match(/^\/v1\/resellers\/([^/]+)\/sales$/);
+
+  if (state.controls.bffLatencyMs > 0) {
+    await sleep(state.controls.bffLatencyMs);
+  }
+  let result = {
+    statusCode: 404,
+    body: { errorCode: 'NOT_FOUND', errorMessage: 'Unknown reseller endpoint.' },
+  };
+  if (!state.controls.bffOnline) {
+    result = {
+      statusCode: 503,
+      body: { errorCode: 'SIM_BFF_OFFLINE', errorMessage: 'Cloud BFF simulator switch is OFF' },
+    };
+  } else if (method === 'POST' && pathname === '/v1/resellers/sessions') {
+    result = resellerDesk.signIn(reqJson);
+  } else if (method === 'POST' && pathname === '/v1/resellers/bookings') {
+    result = resellerDesk.createBooking(reqJson);
+    if (result.isNew) broadcast('bookings', Array.from(state.bookings.values()));
+  } else if (method === 'GET' && salesMatch) {
+    result = resellerDesk.listSales({
+      resellerId: decodeURIComponent(salesMatch[1]),
+      accessToken: String(req.headers.authorization || '').replace(/^Bearer /, ''),
+    });
+  }
+  const isSignIn = pathname === '/v1/resellers/sessions';
+  pushLog({
+    source: 'pos-bff',
+    method,
+    path: pathname,
+    statusCode: result.statusCode,
+    latencyMs: state.controls.bffLatencyMs,
+    requestBody: isSignIn ? { resellerCode: reqJson.resellerCode } : reqJson,
+    responseBody: isSignIn ? { resellerId: result.body.resellerId } : result.body,
+  });
+  sendJson(res, result.statusCode, result.body);
+}
+
 async function handleCouponSessionsApi(req, res, url) {
   const pathname = url.pathname;
   const method = req.method || 'GET';
@@ -1961,7 +2024,9 @@ function handleClearingSummary(res, pathname) {
   const match = pathname.match(/^\/v1\/clearing\/batches\/([^/]+)\/summary$/);
   if (!match) return false;
   const qrisWalletTotalMinor = Array.from(state.intents.values())
-    .filter((intent) => intent.state === 'PAID' && intent.tenderType !== 'edcCard')
+    .filter((intent) =>
+        intent.state === 'PAID' && intent.tenderType !== 'edcCard' && !intent.resellerId,
+    )
     .reduce((sum, intent) => sum + Number(intent.amountMinor || 0), 0);
   sendJson(res, 200, {
     batchId: decodeURIComponent(match[1]),
@@ -1999,6 +2064,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/v1/bookings')) {
       const handled = await handleBookingsApi(req, res, url);
       if (handled) return;
+    }
+    if (url.pathname.startsWith('/v1/resellers/')) {
+      await handleResellersApi(req, res, url);
+      return;
     }
     if (url.pathname.startsWith('/v1/coupons/sessions')) {
       const handled = await handleCouponSessionsApi(req, res, url);

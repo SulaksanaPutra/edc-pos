@@ -4016,6 +4016,25 @@ class CardBloc extends Bloc<E, S> {
       },
       expectPass: true,
     );
+    for (final (name, source, expectPass) in const [
+      ('rejects a commission rate', 'const int commissionBasisPoints = 1000;', false),
+      ('rejects a calculated commission', 'final c = sale.commission * 2;', false),
+      ('rejects a commission total', 'final t = sum + sale.commissionMinor.minor;', false),
+      ('rejects a written commission', 'const int commissionMinor = 500;', false),
+      (
+        'allows showing a commission',
+        "final a = Money(_req<int>(json, 'commissionMinor'), currency);\n"
+            'final b = Row(label: s.commission, amountMinor: sale.commissionMinor.minor);',
+        true,
+      ),
+    ]) {
+      await runCase(
+        name: 'FIN-14 $name',
+        verifier: 'verifications/tier1/financial/verify_backend_commission.dart',
+        files: {'lib/features/a/application/a.dart': source},
+        expectPass: expectPass,
+      );
+    }
     for (final (name, path, content, isCompressed, expectPass) in const [
       (
         'rejects compressed chaos code',

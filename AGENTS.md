@@ -332,6 +332,11 @@ route to `openRoutes` unless guests may see it.
   the terminal or bank from its cancel handler and from `close()`, and bans
   `onCancel` callbacks that only change screens in files that use payment ports.
   Payments started through a helper class count too.
+- **FIN-14**
+  (`verifications/tier1/financial/verify_backend_commission.dart`): Bans
+  commission rates, arithmetic on commission values (sums included), and written
+  commission amounts in `lib/**`. The backend calculates commission and its
+  totals; the app only shows them.
 - **SEC-09** (`flutter test test/widget/tenant_guest_access_test.dart`):
   Requires split payment and cash to be unavailable to self-checkout guests for
   every registered tenant.

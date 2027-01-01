@@ -1392,6 +1392,74 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "10000001-0000-4000-8000-000000000101",
+      "type": "http",
+      "documentation": "Reseller accounts and commission rates, read by the device simulator",
+      "method": "get",
+      "endpoint": "v1/mock/resellers",
+      "responses": [
+        {
+          "uuid": "20000001-0000-4000-8000-000000000101",
+          "body": "[]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "No Resellers (lumina)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "header",
+              "modifier": "x-tenant-id",
+              "value": "lumina",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "AND",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "20000001-0000-4000-8000-000000000102",
+          "body": "[\n  {\n    \"id\": \"reseller-01\",\n    \"code\": \"RS-001\",\n    \"displayName\": \"Komang Adi\",\n    \"shortName\": \"Komang A.\",\n    \"pinHash\": \"f002e6d045ca025d5049ede8191e7cadbf4e759741581875d335e6dfcd1d4263\",\n    \"commissionBasisPoints\": 1000\n  },\n  {\n    \"id\": \"reseller-02\",\n    \"code\": \"RS-002\",\n    \"displayName\": \"Putri Lestari\",\n    \"shortName\": \"Putri L.\",\n    \"pinHash\": \"7331c05b1dda1ccfee14b8753f4894f8e30dfd4cf5f381ccc87581807889c59b\",\n    \"commissionBasisPoints\": 1250\n  }\n]",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Resellers",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -1478,6 +1546,10 @@
     {
       "type": "route",
       "uuid": "10000001-0000-4000-8000-000000000021"
+    },
+    {
+      "type": "route",
+      "uuid": "10000001-0000-4000-8000-000000000101"
     }
   ],
   "proxyMode": false,

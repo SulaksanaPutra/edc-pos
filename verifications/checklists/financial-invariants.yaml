@@ -118,3 +118,11 @@ criteria:
     question: "Is every started card or code payment cancelled at the terminal or bank when the cashier cancels or leaves?"
     evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_abandoned_payment_cancel.dart"
     anti_gaming_note: "Every Bloc or Cubit that starts a payment on PaymentGatewayPort or EdcDriverPort must reach a cancel request on that port from its cancel handler and from close(). Payments started through a helper class count too. Files that use those ports may not have an onCancel callback that only changes screens."
+
+  - id: FIN-14
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/financial/verify_backend_commission.dart
+    question: "Is commission only calculated by the backend, with no rate or commission arithmetic in the app?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/financial/verify_backend_commission.dart"
+    anti_gaming_note: "Bans commission rate names, arithmetic on any commission value (sums included), and commission amounts written in lib/**. Every total must come from the backend."
