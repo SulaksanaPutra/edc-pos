@@ -243,6 +243,7 @@ void main() {
       'INSERT INTO orders_v2 ($columns) SELECT $columns FROM orders',
       'DROP TABLE orders',
       'ALTER TABLE orders_v2 RENAME TO orders',
+      'ALTER TABLE terminal_configs DROP COLUMN booking_hours_json',
       'PRAGMA user_version = 2',
     ]) {
       await old.pragmaDao.executeStatement(statement);
@@ -281,6 +282,7 @@ void main() {
     for (final statement in <String>[
       'ALTER TABLE orders DROP COLUMN reseller_booking_json',
       'ALTER TABLE orders DROP COLUMN reseller_booking_code',
+      'ALTER TABLE terminal_configs DROP COLUMN booking_hours_json',
       'PRAGMA user_version = 3',
     ]) {
       await old.pragmaDao.executeStatement(statement);
@@ -292,5 +294,8 @@ void main() {
     final saved = await WalDao(updated).getOrderById('RS-1');
     expect(saved?.resellerId, 'op-cashier');
     expect(saved?.resellerBooking, isNull);
+    expect((await WalDao(updated).getTerminalConfig())?.bookingHours, isNull);
+    await seedStore(updated);
+    expect((await WalDao(updated).getTerminalConfig())?.bookingHours, testBookingHours);
   });
 }

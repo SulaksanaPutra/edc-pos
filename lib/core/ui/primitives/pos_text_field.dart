@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/core/utils/currency_input_formatter.dart';
 import 'package:pos/domain/financial/money_formatter.dart';
 
 class PosTextField extends StatelessWidget {
@@ -28,6 +30,7 @@ class PosTextField extends StatelessWidget {
     this.onSubmitted,
     super.key,
   }) : _showsCurrencyPrefix = false,
+       _formatsCurrency = false,
        assert(
          controller == null || initialValue == null,
          'Cannot provide both controller and initialValue.',
@@ -47,6 +50,7 @@ class PosTextField extends StatelessWidget {
        hintText = null,
        prefixText = null,
        _showsCurrencyPrefix = true,
+       _formatsCurrency = false,
        readOnly = true,
        autofocus = false,
        showCursor = false,
@@ -58,6 +62,32 @@ class PosTextField extends StatelessWidget {
        textCapitalization = TextCapitalization.none,
        onChanged = null;
 
+  const PosTextField.currencyInput({
+    required this.labelText,
+    required this.controller,
+    required this.onChanged,
+    this.focusNode,
+    this.errorText,
+    this.enabled = true,
+    this.scrollPadding = const EdgeInsets.only(bottom: 96),
+    super.key,
+  }) : initialValue = null,
+       hintText = null,
+       helperText = null,
+       prefixText = null,
+       _showsCurrencyPrefix = true,
+       _formatsCurrency = true,
+       readOnly = false,
+       autofocus = false,
+       showCursor = null,
+       enableInteractiveSelection = null,
+       isMonospace = false,
+       keyboardType = TextInputType.number,
+       textInputAction = TextInputAction.done,
+       autocorrect = false,
+       textCapitalization = TextCapitalization.none,
+       onSubmitted = null;
+
   final TextEditingController? controller;
   final String? initialValue;
   final FocusNode? focusNode;
@@ -67,6 +97,7 @@ class PosTextField extends StatelessWidget {
   final String? errorText;
   final String? prefixText;
   final bool _showsCurrencyPrefix;
+  final bool _formatsCurrency;
   final bool enabled;
   final bool readOnly;
   final bool autofocus;
@@ -149,6 +180,9 @@ class PosTextField extends StatelessWidget {
 
     return TextField(
       controller: controller,
+      inputFormatters: _formatsCurrency
+          ? <TextInputFormatter>[CurrencyInputFormatter(context.storeMoney.currency)]
+          : null,
       focusNode: focusNode,
       enabled: enabled,
       readOnly: readOnly,

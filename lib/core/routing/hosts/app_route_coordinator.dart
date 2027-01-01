@@ -200,7 +200,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   }
 
   int amountDueNowMinor(CartState cart) => _accessMode.isReseller
-      ? resellerBookingDraft.paymentPlan.dueNow(cart.pricing.totalMinor).minor
+      ? resellerBookingDraft.dueNow(cart.pricing.totalMinor).minor
       : cart.totalMinor;
 
   CartState? takePendingCart() {

@@ -144,13 +144,14 @@ final class _Backend {
     String orderId,
     String paymentId, {
     required int totalMinor,
-    String plan = 'full',
+    int? partMinor,
     String resellerId = _komang,
   }) => post('/v1/resellers/bookings', {
     'resellerId': resellerId,
     'orderId': orderId,
     'gatewayIntentId': paymentId,
-    'paymentPlan': plan,
+    'paymentPlan': partMinor == null ? 'full' : 'partial',
+    'dueNowMinor': partMinor ?? totalMinor,
     'totalAmountMinor': totalMinor,
     ..._details('Ayu Lestari'),
   });
@@ -165,6 +166,7 @@ final class _Backend {
     {
       'requestId': requestId,
       'paymentPlan': 'at_check_in',
+      'dueNowMinor': 0,
       'totalAmountMinor': totalMinor,
       ..._details(guestName),
     },
@@ -286,25 +288,40 @@ void main() {
     expect(own.body['sales'], isEmpty);
   });
 
-  test('half paid earns half the commission now and the rest at check-in', () async {
-    final paymentId = await backend.payFor('RS-1', 628, resellerId: _komang);
+  test('a part payment earns its share of the commission now and the rest at check-in', () async {
+    final paymentId = await backend.payFor('RS-1', 300, resellerId: _komang);
     final wrongPlan = await backend.createBooking('RS-1', paymentId, totalMinor: 1255);
     expect(wrongPlan.status, 409);
     expect(wrongPlan.body['errorCode'], 'PAYMENT_AMOUNT_MISMATCH');
 
-    final booking = await backend.createBooking('RS-1', paymentId, totalMinor: 1255, plan: 'half');
+    for (final wrongAmount in <int>[0, 627, 1255]) {
+      final refused = await backend.createBooking(
+        'RS-1',
+        paymentId,
+        totalMinor: 1255,
+        partMinor: wrongAmount,
+      );
+      expect(refused.status, 409);
+    }
+
+    final booking = await backend.createBooking(
+      'RS-1',
+      paymentId,
+      totalMinor: 1255,
+      partMinor: 300,
+    );
     expect(booking.body['status'], 'deposit_paid');
-    expect(booking.body['paidAmountMinor'], 628);
-    expect(booking.body['remainingBalanceMinor'], 627);
+    expect(booking.body['paidAmountMinor'], 300);
+    expect(booking.body['remainingBalanceMinor'], 955);
 
     final token = await backend.signIn('RS-001');
     var sales = await backend.salesOf(token);
     var sale = (sales['sales']! as List<Object?>).single! as Map<String, Object?>;
     expect(sale['status'], 'partly_paid');
-    expect(sale['commissionMinor'], 63);
-    expect(sale['commissionPendingMinor'], 63);
-    expect(sales['todaySalesMinor'], 628);
-    expect(sales['todayCommissionMinor'], 63);
+    expect(sale['commissionMinor'], 30);
+    expect(sale['commissionPendingMinor'], 96);
+    expect(sales['todaySalesMinor'], 300);
+    expect(sales['todayCommissionMinor'], 30);
 
     await backend.checkIn(booking.body['bookingCode'], 'POS-9');
     sales = await backend.salesOf(token);
@@ -316,9 +333,9 @@ void main() {
     expect(sales['todayCommissionMinor'], 126);
   });
 
-  test('a refund of half paid cancels the booking and the waiting commission', () async {
+  test('a refund of a part payment cancels the booking and the waiting commission', () async {
     final paymentId = await backend.payFor('RS-1', 500, resellerId: _komang);
-    await backend.createBooking('RS-1', paymentId, totalMinor: 1000, plan: 'half');
+    await backend.createBooking('RS-1', paymentId, totalMinor: 1000, partMinor: 500);
     await backend.post('/v1/payments/$paymentId/refund', {'amountMinor': 500}, 'refund-1');
 
     final sales = await backend.salesOf(await backend.signIn('RS-001'));

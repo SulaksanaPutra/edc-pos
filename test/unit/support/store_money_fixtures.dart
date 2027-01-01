@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/domain/entities/booking_hours.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/store_money_settings.dart';
@@ -79,6 +80,12 @@ const StoreMoneySettings jpyStoreMoney = StoreMoneySettings(
   offlineMaxCumulativeExposure: Money(20000, jpy),
 );
 
+const BookingHours testBookingHours = BookingHours(
+  opensAtMinute: 480,
+  closesAtMinute: 1440,
+  slotMinutes: 15,
+);
+
 const TerminalConfig idrTerminalConfig = TerminalConfig(
   terminalId: 'TERM-TEST-01',
   branchCode: 'BR-01',
@@ -86,6 +93,7 @@ const TerminalConfig idrTerminalConfig = TerminalConfig(
   registerLabel: 'Register 1',
   defaultFloatMinor: Money(1500000, idr),
   moneySettings: idrStoreMoney,
+  bookingHours: testBookingHours,
 );
 
 Future<void> seedStore(

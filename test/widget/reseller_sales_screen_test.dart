@@ -143,7 +143,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Half paid'), findsOneWidget);
+    expect(find.text('Partly paid'), findsOneWidget);
     expect(_textIn('reseller-paid-so-far', '75.000'), findsOneWidget);
     expect(_textIn('reseller-commission-pending', '7.499'), findsOneWidget);
     await tester.scrollUntilVisible(

@@ -25,7 +25,7 @@ erDiagram
 ### 1.1 Configuration & Custody Entities
 
 - **`TerminalConfig`** (locally seeded singleton in Drift):
-  - `terminalId` (e.g., `AGT-9942`), `storeName` (e.g., `Kala Roastery`), `branchCode` (e.g., `#104`), `registerLabel` (e.g., `Reg 01`), `defaultFloatMinor` (int64, `>= 0`), `moneySettings` (`StoreMoneySettings` from the backend: currency, tax, cash rounding step, cash suggestions, offline limits), `inventoryTrackingEnabled` (`false` by default).
+  - `terminalId` (e.g., `AGT-9942`), `storeName` (e.g., `Kala Roastery`), `branchCode` (e.g., `#104`), `registerLabel` (e.g., `Reg 01`), `defaultFloatMinor` (int64, `>= 0`), `moneySettings` (`StoreMoneySettings` from the backend: currency, tax, cash rounding step, cash suggestions, offline limits), `bookingHours` (`BookingHours?` from the backend: opening and closing minute of the day, and minutes between booking times; resellers cannot sign in without it), `inventoryTrackingEnabled` (`false` by default).
 - **`Operator`** (locally seeded staff roster):
   - `id` (UUIDv7), `displayName` (e.g., `Sarah Kusuma`, `Rina Santoso`, `Dimas R.`), `shortName`, `role` (`staff | supervisor | guest`), `pinHash` (salted hash of mandatory 6-digit PIN), `isActive`.
 - **`CatalogItem`** (locally seeded Kala Roastery menu):

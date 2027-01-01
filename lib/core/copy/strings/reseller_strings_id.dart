@@ -125,7 +125,10 @@ final class ResellerStringsId extends ResellerStrings {
   String get bookingCreated => 'Booking Dibuat';
 
   @override
-  String get halfPaid => 'Dibayar setengah';
+  String get partlyPaid => 'Dibayar sebagian';
+
+  @override
+  String get fullyPaid => 'Lunas';
 
   @override
   String get notPaidYet => 'Belum dibayar';
@@ -137,9 +140,15 @@ final class ResellerStringsId extends ResellerStrings {
   String get commissionPending => 'Komisi setelah check-in';
 
   @override
+  String get partAmountMissing => 'Masukkan jumlahnya.';
+
+  @override
+  String partAmountTooHigh(String total) => 'Masukkan kurang dari $total.';
+
+  @override
   String paymentPlan(ResellerPaymentPlan plan) => switch (plan) {
     ResellerPaymentPlan.full => 'Bayar Lunas',
-    ResellerPaymentPlan.half => 'Bayar Setengah',
+    ResellerPaymentPlan.partial => 'Bayar Sebagian',
     ResellerPaymentPlan.atCheckIn => 'Saat Check-in',
   };
 }

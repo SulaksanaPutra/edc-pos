@@ -48,6 +48,7 @@ const ResellerBookingRequest _request = ResellerBookingRequest(
   scheduledTimeLabel: '17 Mar 2030, 09:00',
   totalMinor: _price,
   paymentPlan: ResellerPaymentPlan.full,
+  dueNowMinor: _price,
   note: 'Window seat',
 );
 
@@ -207,6 +208,7 @@ void main() {
       'orderId': 'RS-1',
       'gatewayIntentId': 'qris-1',
       'paymentPlan': 'full',
+      'dueNowMinor': 150000,
       'totalAmountMinor': 150000,
       'guestName': 'Test Customer',
       'scheduledAtMs': 1900000000000,
@@ -311,20 +313,31 @@ void main() {
     );
   });
 
-  test('half rounds up, and both parts add up to the total', () {
+  test('a part payment starts at half, and both parts add up to the total', () {
     const total = Money(1255, idr);
-    expect(ResellerPaymentPlan.half.dueNow(total).minor, 628);
-    final request = ResellerBookingDraft(
+    final draft = ResellerBookingDraft(
       guestName: 'Test',
       day: DateTime(2030, 5, 21),
       minuteOfDay: 540,
-      paymentPlan: ResellerPaymentPlan.half,
-    ).toRequest(AppLanguage.english, totalMinor: total);
-    expect(request.dueAtCheckInMinor.minor, 627);
+      paymentPlan: ResellerPaymentPlan.partial,
+    );
+    expect(draft.dueNow(total).minor, 628);
+
+    final request = draft
+        .copyWith(partAmountMinor: const Money(300, idr))
+        .toRequest(AppLanguage.english, totalMinor: total);
+    expect(request.dueNowMinor.minor, 300);
+    expect(request.dueAtCheckInMinor.minor, 955);
     expect(ResellerBookingRequest.fromJson(request.toJson(), idr), request);
+
+    for (final amount in const <Money>[zeroIdr, total, Money(1256, idr)]) {
+      final invalid = draft.copyWith(partAmountMinor: amount);
+      expect(invalid.isReadyAt(0, total: total), isFalse);
+      expect(() => invalid.toRequest(AppLanguage.english, totalMinor: total), throwsStateError);
+    }
   });
 
-  test('a half-paid sale charges half but books the full total', () async {
+  test('a part payment charges the chosen amount but books the full total', () async {
     final config = (await wal.getTerminalConfig())!;
     final coordinator = AppRouteCoordinator()..startResellerSession(_session, config);
     addTearDown(coordinator.dispose);
@@ -340,7 +353,8 @@ void main() {
         guestName: 'Test Customer',
         day: DateTime(2030, 5, 21),
         minuteOfDay: 540,
-        paymentPlan: ResellerPaymentPlan.half,
+        paymentPlan: ResellerPaymentPlan.partial,
+        partAmountMinor: const Money(40000, idr),
       )
       ..setPendingCart(cart, TenderType.qris);
 
@@ -352,13 +366,13 @@ void main() {
       tenderType: TenderType.qris,
       idempotencyKey: 'key-3',
     );
-    expect(dueNow, (pricing.totalMinor.minor + 1) ~/ 2);
+    expect(dueNow, 40000);
     expect(saved.leg.amountMinor.minor, dueNow);
     expect(saved.order.resellerBooking?.totalMinor, pricing.totalMinor);
-    expect(saved.order.resellerBooking?.paymentPlan, ResellerPaymentPlan.half);
+    expect(saved.order.resellerBooking?.dueNowMinor.minor, 40000);
   });
 
-  test('the receipt of a half-paid sale shows the total, what was paid and what is left', () {
+  test('the receipt of a partly paid sale shows the total, what was paid and what is left', () {
     final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
       orderId: 'RS-1',
       totalMinor: const Money(75000, idr),
@@ -367,7 +381,11 @@ void main() {
       printCountBeforeIncrement: 0,
       order: Order.fromJson(<String, Object?>{
         ..._order.toJson(),
-        'resellerBooking': <String, Object?>{..._request.toJson(), 'paymentPlan': 'half'},
+        'resellerBooking': <String, Object?>{
+          ..._request.toJson(),
+          'paymentPlan': 'partial',
+          'dueNowMinor': 75000,
+        },
       }, idr),
     );
     expect(lines, contains('TOTAL | ${_price.format()}'));

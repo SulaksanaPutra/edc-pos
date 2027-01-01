@@ -42,9 +42,12 @@ abstract class ResellerStrings {
   String get couponNeedsFullPayment;
   String get createBooking;
   String get bookingCreated;
-  String get halfPaid;
+  String get partlyPaid;
+  String get fullyPaid;
   String get notPaidYet;
   String get paidSoFar;
   String get commissionPending;
+  String get partAmountMissing;
+  String partAmountTooHigh(String total);
   String paymentPlan(ResellerPaymentPlan plan);
 }

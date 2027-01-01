@@ -29,10 +29,12 @@ import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/enums/batch_status.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/boot_shift/application/pin_attempt_scope.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/open_shift_bloc.dart';
@@ -681,7 +683,17 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
 
   Future<void> _startCheckout(BuildContext innerContext, CartState cartState) async {
     if (widget.coordinator.accessMode.isReseller) {
+      final bookingHours = widget.coordinator.terminalConfig?.bookingHours;
+      if (bookingHours == null) {
+        PosToast.show(
+          innerContext,
+          message: innerContext.strings.notices.text(const Notice(NoticeCode.storeSettingsMissing)),
+          tone: PosToastTone.warning,
+        );
+        return;
+      }
       final bloc = ResellerBookingFormBloc(
+        bookingHours: bookingHours,
         clock: widget.locator<DualClock>(),
         initialDraft: widget.coordinator.resellerBookingDraft,
         totalMinor: cartState.pricing.totalMinor,

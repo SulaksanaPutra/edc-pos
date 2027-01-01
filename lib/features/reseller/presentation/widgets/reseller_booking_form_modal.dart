@@ -31,8 +31,6 @@ class ResellerBookingFormModal extends StatefulWidget {
 
 class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
   static const int _bookableDays = 90;
-  static const int _minutesPerDay = 24 * 60;
-  static const int _minutesPerStep = 15;
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
@@ -52,10 +50,11 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
     super.dispose();
   }
 
-  List<PosSelectOption<DateTime>> _dayOptions(BuildContext context, DateTime today) {
+  List<PosSelectOption<DateTime>> _dayOptions(BuildContext context, ResellerBookingFormBloc bloc) {
+    final today = bloc.today;
     final strings = context.strings.reseller;
     return <PosSelectOption<DateTime>>[
-      for (var offset = 0; offset < _bookableDays; offset++)
+      for (var offset = bloc.hasTimesToday ? 0 : 1; offset < _bookableDays; offset++)
         PosSelectOption<DateTime>(
           value: DateTime(today.year, today.month, today.day + offset),
           label: DateTimeFormatter.formatDate(
@@ -70,11 +69,6 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
         ),
     ];
   }
-
-  List<PosSelectOption<int>> get _timeOptions => <PosSelectOption<int>>[
-    for (var minutes = 0; minutes < _minutesPerDay; minutes += _minutesPerStep)
-      PosSelectOption<int>(value: minutes, label: DateTimeFormatter.formatMinuteOfDay(minutes)),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +121,7 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
                       key: const ValueKey<String>('reseller-booking-day'),
                       labelText: strings.date,
                       placeholder: strings.selectDate,
-                      options: _dayOptions(context, bloc.today),
+                      options: _dayOptions(context, bloc),
                       value: draft.day,
                       onChanged: (day) => bloc.add(ResellerBookingFormDaySelected(day)),
                     ),
@@ -139,7 +133,13 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
                       key: const ValueKey<String>('reseller-booking-time'),
                       labelText: strings.time,
                       placeholder: strings.selectTime,
-                      options: _timeOptions,
+                      options: <PosSelectOption<int>>[
+                        for (final minutes in bloc.openMinutes)
+                          PosSelectOption<int>(
+                            value: minutes,
+                            label: DateTimeFormatter.formatMinuteOfDay(minutes),
+                          ),
+                      ],
                       value: draft.minuteOfDay,
                       onChanged: (minutes) => bloc.add(ResellerBookingFormTimeSelected(minutes)),
                     ),
@@ -168,9 +168,12 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
               SizedBox(height: Spacing.md),
               ResellerPaymentPlanField(
                 total: bloc.totalMinor,
-                plan: draft.paymentPlan,
+                draft: draft,
                 canPayLater: bloc.canPayLater,
-                onChanged: (plan) => bloc.add(ResellerBookingFormPlanSelected(plan)),
+                enabled: !state.isCreating,
+                onPlanSelected: (plan) => bloc.add(ResellerBookingFormPlanSelected(plan)),
+                onPartAmountChanged: (amount) =>
+                    bloc.add(ResellerBookingFormPartAmountChanged(amount)),
               ),
               if (errorNotice != null) ...<Widget>[
                 SizedBox(height: Spacing.sm),

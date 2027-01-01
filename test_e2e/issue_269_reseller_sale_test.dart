@@ -8,7 +8,7 @@ import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
-import 'package:pos/features/reseller/presentation/widgets/reseller_sale_tile.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_sale_card.dart';
 import 'package:pos/main_staging.dart' as app;
 
 import 'e2e_helpers.dart';
@@ -105,9 +105,9 @@ void main() {
 
     await _openResellerMenu(tester);
     await tapKey(tester, 'session-action-reseller-sales');
-    await pumpUntilFound(tester, find.byType(ResellerSaleTile));
+    await pumpUntilFound(tester, find.byType(ResellerSaleCard));
     final sale = tester
-        .widgetList<ResellerSaleTile>(find.byType(ResellerSaleTile))
+        .widgetList<ResellerSaleCard>(find.byType(ResellerSaleCard))
         .map((tile) => tile.sale)
         .singleWhere((entry) => entry.bookingCode == bookingCode);
     expect(sale.guestName, _customer);
@@ -117,13 +117,13 @@ void main() {
 
     await addProduct(tester, kSplitProducts.first);
     await tapKey(tester, 'cart-charge-btn');
-    await _fillBooking(tester, plan: 'half');
+    await _fillBooking(tester, plan: 'partial');
     await tapKey(tester, 'tender-option-rail_qris');
     await pumpUntilFound(tester, _key('qris-canvas-box'));
     await payQris(tester);
-    final halfPaidCode = await _readBookingCode(tester);
+    final partlyPaidCode = await _readBookingCode(tester);
     expect(_key('reseller-balance-due'), findsOneWidget);
-    await reviewPause('Half paid, booking $halfPaidCode created');
+    await reviewPause('Partly paid, booking $partlyPaidCode created');
     await tapKey(tester, 'receipt-start-new-sale-btn');
 
     await addProduct(tester, kSplitProducts.first);
@@ -152,7 +152,7 @@ void main() {
     await pumpUntilFound(tester, _key('booking-checked-in-banner'));
     await tapKey(tester, 'booking-done-btn');
 
-    await _payBalanceAtStore(tester, halfPaidCode);
+    await _payBalanceAtStore(tester, partlyPaidCode);
     await _payBalanceAtStore(tester, unpaidCode);
   });
 }

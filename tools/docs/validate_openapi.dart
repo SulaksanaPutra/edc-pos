@@ -681,6 +681,27 @@ components:
         - qris
         - virtualAccount
         - cash
+    BookingHours:
+      type: object
+      description: >-
+        Times a reseller can book, in minutes after midnight. Omit it when the
+        store takes no reseller bookings.
+      required:
+        - opensAtMinute
+        - closesAtMinute
+        - slotMinutes
+      properties:
+        closesAtMinute:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        opensAtMinute:
+          type: integer
+          minimum: 0
+          maximum: 1439
+        slotMinutes:
+          type: integer
+          minimum: 1
     TerminalConfig:
       type: object
       required:
@@ -692,6 +713,8 @@ components:
         - inventoryTrackingEnabled
         - moneySettings
       properties:
+        bookingHours:
+          $ref: '#/components/schemas/BookingHours'
         branchCode:
           type: string
         defaultFloatMinor:

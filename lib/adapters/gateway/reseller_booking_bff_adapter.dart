@@ -135,6 +135,7 @@ final class ResellerBookingBffAdapter implements ResellerBookingPort {
 
   static Map<String, Object?> _describe(ResellerBookingRequest request) => <String, Object?>{
     'paymentPlan': request.paymentPlan.wireValue,
+    'dueNowMinor': request.dueNowMinor.minor,
     'totalAmountMinor': request.totalMinor.minor,
     'guestName': request.guestName,
     'scheduledAtMs': request.scheduledAtMs,

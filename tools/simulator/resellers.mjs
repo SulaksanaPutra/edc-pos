@@ -67,9 +67,11 @@ function saleDetails({ guestName, scheduledTimeLabel, totalAmountMinor }) {
   return { guestName, scheduledTimeLabel, amountMinor: totalAmountMinor };
 }
 
-function dueNowFor(paymentPlan, totalMinor) {
+function dueNowFor({ paymentPlan, dueNowMinor }, totalMinor) {
   if (paymentPlan === 'full') return totalMinor;
-  return paymentPlan === 'half' ? Math.ceil(totalMinor / 2) : null;
+  const isPart =
+    paymentPlan === 'partial' && isPositiveInteger(dueNowMinor) && dueNowMinor < totalMinor;
+  return isPart ? dueNowMinor : null;
 }
 
 function paidBy(payments) {
@@ -144,7 +146,7 @@ export class ResellerDesk {
     }
     const details = parseDetails(request);
     if (!details) return incompleteBooking();
-    if (payment.amountMinor !== dueNowFor(request.paymentPlan, details.totalAmountMinor)) {
+    if (payment.amountMinor !== dueNowFor(request, details.totalAmountMinor)) {
       return refusal(409, 'PAYMENT_AMOUNT_MISMATCH', 'The payment does not match the booking.');
     }
     const soldAtMs = this.now();

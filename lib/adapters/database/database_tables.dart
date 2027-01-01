@@ -131,6 +131,7 @@ class TerminalConfigs extends Table {
   TextColumn get currencyCode =>
       text().references(Currencies, #code, onDelete: KeyAction.restrict)();
   TextColumn get moneySettingsJson => text()();
+  TextColumn get bookingHoursJson => text().nullable()();
   IntColumn get defaultFloatMinor => integer()();
   BoolColumn get inventoryTrackingEnabled => boolean().withDefault(const Constant<bool>(false))();
 

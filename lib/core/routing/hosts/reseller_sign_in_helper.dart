@@ -29,11 +29,12 @@ Future<void> signInReseller(
     return;
   }
   final isCashierShiftOpen = openShift != null && !openShift.isGuestShift;
-  if (config == null || isCashierShiftOpen) {
+  final hasBookingSettings = config?.bookingHours != null;
+  if (config == null || !hasBookingSettings || isCashierShiftOpen) {
     PosToast.show(
       context,
       message: context.strings.notices.text(
-        Notice(config == null ? NoticeCode.storeSettingsMissing : NoticeCode.shiftAlreadyOpen),
+        Notice(hasBookingSettings ? NoticeCode.shiftAlreadyOpen : NoticeCode.storeSettingsMissing),
       ),
       tone: PosToastTone.warning,
     );

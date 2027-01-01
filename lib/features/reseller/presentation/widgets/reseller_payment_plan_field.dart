@@ -2,28 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_segmented_control.dart';
+import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/domain/enums/reseller_payment_plan.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_amount_row.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_part_amount_field.dart';
 
 class ResellerPaymentPlanField extends StatelessWidget {
   const ResellerPaymentPlanField({
     required this.total,
-    required this.plan,
+    required this.draft,
     required this.canPayLater,
-    required this.onChanged,
+    required this.enabled,
+    required this.onPlanSelected,
+    required this.onPartAmountChanged,
     super.key,
   });
 
   final Money total;
-  final ResellerPaymentPlan plan;
+  final ResellerBookingDraft draft;
   final bool canPayLater;
-  final ValueChanged<ResellerPaymentPlan> onChanged;
+  final bool enabled;
+  final ValueChanged<ResellerPaymentPlan> onPlanSelected;
+  final ValueChanged<Money> onPartAmountChanged;
 
   @override
   Widget build(BuildContext context) {
     final strings = context.strings.reseller;
-    final dueNow = plan.dueNow(total);
+    final dueNow = draft.dueNow(total);
+    final isPartial = draft.paymentPlan == ResellerPaymentPlan.partial;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -36,8 +44,8 @@ class ResellerPaymentPlanField extends StatelessWidget {
           PosSegmentedControl<ResellerPaymentPlan>(
             key: const ValueKey<String>('reseller-payment-plan'),
             semanticLabel: strings.payment,
-            selectedValue: plan,
-            onChanged: onChanged,
+            selectedValue: draft.paymentPlan,
+            onChanged: onPlanSelected,
             options: <SegmentOption<ResellerPaymentPlan>>[
               for (final option in ResellerPaymentPlan.values)
                 SegmentOption<ResellerPaymentPlan>(
@@ -54,16 +62,31 @@ class ResellerPaymentPlanField extends StatelessWidget {
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurface),
           ),
         SizedBox(height: Spacing.sm),
-        ResellerAmountRow(
-          key: const ValueKey<String>('reseller-pay-now'),
-          label: strings.payNow,
-          amountMinor: dueNow.minor,
+        PosSmoothStepSwitcher(
+          slide: false,
+          child: isPartial
+              ? Padding(
+                  key: const ValueKey<String>('reseller-pay-part'),
+                  padding: EdgeInsets.only(top: Spacing.xs, bottom: Spacing.sm),
+                  child: ResellerPartAmountField(
+                    amount: dueNow,
+                    total: total,
+                    enabled: enabled,
+                    onChanged: onPartAmountChanged,
+                  ),
+                )
+              : ResellerAmountRow(
+                  key: const ValueKey<String>('reseller-pay-now'),
+                  label: strings.payNow,
+                  amountMinor: dueNow.minor,
+                ),
         ),
-        ResellerAmountRow(
-          key: const ValueKey<String>('reseller-pay-at-check-in'),
-          label: strings.payAtCheckIn,
-          amountMinor: (total - dueNow).minor,
-        ),
+        if (draft.isAmountValidFor(total))
+          ResellerAmountRow(
+            key: const ValueKey<String>('reseller-pay-at-check-in'),
+            label: strings.payAtCheckIn,
+            amountMinor: (total - dueNow).minor,
+          ),
       ],
     );
   }

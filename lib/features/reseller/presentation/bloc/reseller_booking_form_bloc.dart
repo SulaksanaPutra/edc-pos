@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_hours.dart';
 import 'package:pos/domain/enums/reseller_payment_plan.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/notice.dart';
@@ -18,6 +19,7 @@ class ResellerBookingFormBloc extends Bloc<ResellerBookingFormEvent, ResellerBoo
   ResellerBookingFormBloc({
     required DualClock clock,
     required ResellerBookingDraft initialDraft,
+    required this.bookingHours,
     required this.totalMinor,
     required UnpaidBookingCreator createUnpaidBooking,
     this.canPayLater = true,
@@ -29,6 +31,7 @@ class ResellerBookingFormBloc extends Bloc<ResellerBookingFormEvent, ResellerBoo
                ? initialDraft
                : initialDraft.copyWith(paymentPlan: ResellerPaymentPlan.full),
            nowServerMs: clock.serverSyncedMs,
+           total: totalMinor,
          ),
        ) {
     on<ResellerBookingFormNameChanged>(
@@ -48,11 +51,15 @@ class ResellerBookingFormBloc extends Bloc<ResellerBookingFormEvent, ResellerBoo
         _change(emit, state.draft.copyWith(paymentPlan: event.plan));
       }
     });
+    on<ResellerBookingFormPartAmountChanged>(
+      (event, emit) => _change(emit, state.draft.copyWith(partAmountMinor: event.amount)),
+    );
     on<ResellerBookingFormSubmitted>(_onSubmitted);
   }
 
   final DualClock _clock;
   final UnpaidBookingCreator _createUnpaidBooking;
+  final BookingHours bookingHours;
   final Money totalMinor;
   final bool canPayLater;
 
@@ -61,9 +68,27 @@ class ResellerBookingFormBloc extends Bloc<ResellerBookingFormEvent, ResellerBoo
     return DateTime(now.year, now.month, now.day);
   }
 
+  bool get hasTimesToday => _openMinutes(state.draft.copyWith(day: today)).isNotEmpty;
+
+  List<int> get openMinutes => _openMinutes(state.draft);
+
+  List<int> _openMinutes(ResellerBookingDraft draft) {
+    final nowServerMs = _clock.serverSyncedMs;
+    return <int>[
+      for (final minute in bookingHours.startMinutes)
+        if (!draft.copyWith(minuteOfDay: minute).isPastAt(nowServerMs)) minute,
+    ];
+  }
+
   void _change(Emitter<ResellerBookingFormState> emit, ResellerBookingDraft draft) {
     if (!state.isCreating) {
-      emit(ResellerBookingFormState.checked(draft, nowServerMs: _clock.serverSyncedMs));
+      emit(
+        ResellerBookingFormState.checked(
+          draft,
+          nowServerMs: _clock.serverSyncedMs,
+          total: totalMinor,
+        ),
+      );
     }
   }
 
@@ -76,15 +101,29 @@ class ResellerBookingFormBloc extends Bloc<ResellerBookingFormEvent, ResellerBoo
     if (state.isCreating || state.isConfirmed) {
       return;
     }
-    if (!draft.isReadyAt(nowServerMs)) {
-      emit(ResellerBookingFormState.checked(draft, nowServerMs: nowServerMs));
+    if (!draft.isReadyAt(nowServerMs, total: totalMinor)) {
+      emit(ResellerBookingFormState.checked(draft, nowServerMs: nowServerMs, total: totalMinor));
       return;
     }
     if (draft.paymentPlan != ResellerPaymentPlan.atCheckIn) {
-      emit(ResellerBookingFormState.checked(draft, nowServerMs: nowServerMs, isConfirmed: true));
+      emit(
+        ResellerBookingFormState.checked(
+          draft,
+          nowServerMs: nowServerMs,
+          total: totalMinor,
+          isConfirmed: true,
+        ),
+      );
       return;
     }
-    emit(ResellerBookingFormState.checked(draft, nowServerMs: nowServerMs, isCreating: true));
+    emit(
+      ResellerBookingFormState.checked(
+        draft,
+        nowServerMs: nowServerMs,
+        total: totalMinor,
+        isCreating: true,
+      ),
+    );
     final result = await _createUnpaidBooking(draft);
     if (isClosed) {
       return;
@@ -93,12 +132,14 @@ class ResellerBookingFormBloc extends Bloc<ResellerBookingFormEvent, ResellerBoo
       Ok(:final value) => ResellerBookingFormState.checked(
         draft,
         nowServerMs: _clock.serverSyncedMs,
+        total: totalMinor,
         isConfirmed: true,
         createdBooking: value,
       ),
       Err(:final error) => ResellerBookingFormState.checked(
         draft,
         nowServerMs: _clock.serverSyncedMs,
+        total: totalMinor,
         errorNotice: Notice.fromError(error),
       ),
     });

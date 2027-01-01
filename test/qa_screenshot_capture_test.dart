@@ -2273,6 +2273,7 @@ void main() {
       final resellerFormBloc = ResellerBookingFormBloc(
         clock: FakeDualClock(initialServerSyncedMs: formNow.millisecondsSinceEpoch),
         initialDraft: const ResellerBookingDraft(),
+        bookingHours: testBookingHours,
         totalMinor: const Money(150000, idr),
         createUnpaidBooking: (_) async => const Err<Booking>(ResultError(message: 'offline')),
       );
@@ -2306,12 +2307,12 @@ void main() {
       );
       resellerFormBloc
         ..add(ResellerBookingFormDaySelected(DateTime(2030, 5, 21)))
-        ..add(const ResellerBookingFormPlanSelected(ResellerPaymentPlan.half));
+        ..add(const ResellerBookingFormPlanSelected(ResellerPaymentPlan.partial));
       await tester.pumpAndSettle();
       await _capture(
         tester,
         kResellerBooking,
-        'screenshots/default/reseller/booking_form/reseller_booking_form_half.png',
+        'screenshots/default/reseller/booking_form/reseller_booking_form_part.png',
       );
       await tester.runAsync(resellerFormBloc.close);
 
@@ -3078,6 +3079,7 @@ void main() {
       scheduledTimeLabel: '21 May 2030, 09:00 WITA',
       totalMinor: Money(150000, idr),
       paymentPlan: ResellerPaymentPlan.full,
+      dueNowMinor: Money(150000, idr),
     );
     for (final (path, state) in <(String, ResellerBookingState)>[
       (

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
-import 'package:pos/core/ui/primitives/pos_status_pill.dart';
+import 'package:pos/core/ui/primitives/pos_surface_card.dart';
 import 'package:pos/domain/entities/reseller_sale.dart';
 import 'package:pos/domain/enums/reseller_sale_status.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_amount_row.dart';
 
-class ResellerSaleTile extends StatelessWidget {
-  const ResellerSaleTile({required this.sale, super.key});
+class ResellerSaleCard extends StatelessWidget {
+  const ResellerSaleCard({required this.sale, super.key});
 
   final ResellerSale sale;
 
@@ -17,15 +17,18 @@ class ResellerSaleTile extends StatelessWidget {
     final strings = context.strings.reseller;
     final statusLabel = switch (sale.status) {
       ResellerSaleStatus.unpaid => strings.notPaidYet,
-      ResellerSaleStatus.partlyPaid => strings.halfPaid,
-      ResellerSaleStatus.paid => null,
+      ResellerSaleStatus.partlyPaid => strings.partlyPaid,
+      ResellerSaleStatus.paid => strings.fullyPaid,
       ResellerSaleStatus.partiallyRefunded => strings.partlyRefunded,
       ResellerSaleStatus.refunded => strings.refunded,
     };
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: Spacing.lg, vertical: Spacing.md),
+    final secondaryStyle = PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant);
+    return PosSurfaceCard(
+      padding: EdgeInsets.all(Spacing.md),
+      borderRadius: Radii.controlRadius,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,15 +48,22 @@ class ResellerSaleTile extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: Spacing.xs),
-          Text(
-            sale.scheduledTimeLabel,
-            style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
+          SizedBox(height: Spacing.xxs),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: Text(sale.scheduledTimeLabel, style: secondaryStyle)),
+              SizedBox(width: Spacing.sm),
+              Text(statusLabel, style: secondaryStyle),
+            ],
           ),
+          SizedBox(height: Spacing.xxs),
           Text(
             sale.bookingCode,
             style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
           ),
+          SizedBox(height: Spacing.sm),
+          Divider(height: 1, color: PosColors.outlineVariant),
           SizedBox(height: Spacing.sm),
           if (sale.paidAmountMinor.isPositive && sale.paidAmountMinor < sale.amountMinor)
             ResellerAmountRow(
@@ -75,13 +85,6 @@ class ResellerSaleTile extends StatelessWidget {
               amountMinor: sale.commissionReversedMinor.minor,
               color: PosColors.error,
             ),
-          if (statusLabel != null) ...<Widget>[
-            SizedBox(height: Spacing.sm),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: PosStatusPill(label: statusLabel, tone: StatusTone.warning),
-            ),
-          ],
         ],
       ),
     );

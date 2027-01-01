@@ -103,6 +103,8 @@ class PosSegmentedControl<T> extends StatelessWidget {
                               key: option.itemKey,
                               onTap: () => onChanged(option.value),
                               borderRadius: Radii.smRadius,
+                              splashFactory: NoSplash.splashFactory,
+                              highlightColor: Colors.transparent,
                               child: AnimatedContainer(
                                 duration: Motion.stateChange,
                                 curve: Motion.stateChangeCurve,
@@ -110,11 +112,13 @@ class PosSegmentedControl<T> extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? PosColors.surfaceContainer
-                                      : Colors.transparent,
+                                      : PosColors.surfaceContainer.withValues(alpha: 0),
                                   borderRadius: Radii.smRadius,
-                                  border: isSelected
-                                      ? Border.all(color: PosColors.outlineVariant)
-                                      : null,
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? PosColors.outlineVariant
+                                        : PosColors.outlineVariant.withValues(alpha: 0),
+                                  ),
                                 ),
                                 padding: EdgeInsets.symmetric(horizontal: Spacing.sm),
                                 child: Row(

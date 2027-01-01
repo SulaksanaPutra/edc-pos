@@ -10,6 +10,7 @@ final class ResellerBookingRequest extends Equatable {
     required this.scheduledTimeLabel,
     required this.totalMinor,
     required this.paymentPlan,
+    required this.dueNowMinor,
     this.note,
   });
 
@@ -20,6 +21,7 @@ final class ResellerBookingRequest extends Equatable {
         scheduledTimeLabel: _req<String>(json, 'scheduledTimeLabel'),
         totalMinor: Money(_req<int>(json, 'totalMinor'), currency),
         paymentPlan: ResellerPaymentPlan.fromWireValue(_req<String>(json, 'paymentPlan')),
+        dueNowMinor: Money(_req<int>(json, 'dueNowMinor'), currency),
         note: json['note'] == null ? null : _req<String>(json, 'note'),
       );
 
@@ -28,9 +30,8 @@ final class ResellerBookingRequest extends Equatable {
   final String scheduledTimeLabel;
   final Money totalMinor;
   final ResellerPaymentPlan paymentPlan;
+  final Money dueNowMinor;
   final String? note;
-
-  Money get dueNowMinor => paymentPlan.dueNow(totalMinor);
 
   Money get dueAtCheckInMinor => totalMinor - dueNowMinor;
 
@@ -40,6 +41,7 @@ final class ResellerBookingRequest extends Equatable {
     'scheduledTimeLabel': scheduledTimeLabel,
     'totalMinor': totalMinor.minor,
     'paymentPlan': paymentPlan.wireValue,
+    'dueNowMinor': dueNowMinor.minor,
     'note': note,
   };
 
@@ -50,6 +52,7 @@ final class ResellerBookingRequest extends Equatable {
     scheduledTimeLabel,
     totalMinor,
     paymentPlan,
+    dueNowMinor,
     note,
   ];
 }

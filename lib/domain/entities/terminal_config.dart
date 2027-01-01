@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/booking_hours.dart';
 import 'package:pos/domain/entities/store_money_settings.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
@@ -10,6 +11,7 @@ final class TerminalConfig extends Equatable {
     required this.registerLabel,
     required this.defaultFloatMinor,
     required this.moneySettings,
+    this.bookingHours,
     this.inventoryTrackingEnabled = false,
   });
 
@@ -24,6 +26,9 @@ final class TerminalConfig extends Equatable {
       registerLabel: _req<String>(json, 'registerLabel'),
       defaultFloatMinor: Money(_req<int>(json, 'defaultFloatMinor'), moneySettings.currency),
       moneySettings: moneySettings,
+      bookingHours: json['bookingHours'] == null
+          ? null
+          : BookingHours.fromJson(_req<Map<String, Object?>>(json, 'bookingHours')),
       inventoryTrackingEnabled: (json['inventoryTrackingEnabled'] as bool?) ?? false,
     );
   }
@@ -34,6 +39,7 @@ final class TerminalConfig extends Equatable {
   final String registerLabel;
   final Money defaultFloatMinor;
   final StoreMoneySettings moneySettings;
+  final BookingHours? bookingHours;
   final bool inventoryTrackingEnabled;
 
   TerminalConfig copyWith({
@@ -43,6 +49,7 @@ final class TerminalConfig extends Equatable {
     String? registerLabel,
     Money? defaultFloatMinor,
     StoreMoneySettings? moneySettings,
+    BookingHours? bookingHours,
     bool? inventoryTrackingEnabled,
   }) {
     return TerminalConfig(
@@ -52,6 +59,7 @@ final class TerminalConfig extends Equatable {
       registerLabel: registerLabel ?? this.registerLabel,
       defaultFloatMinor: defaultFloatMinor ?? this.defaultFloatMinor,
       moneySettings: moneySettings ?? this.moneySettings,
+      bookingHours: bookingHours ?? this.bookingHours,
       inventoryTrackingEnabled: inventoryTrackingEnabled ?? this.inventoryTrackingEnabled,
     );
   }
@@ -64,6 +72,7 @@ final class TerminalConfig extends Equatable {
       'registerLabel': registerLabel,
       'defaultFloatMinor': defaultFloatMinor.minor,
       'moneySettings': moneySettings.toJson(),
+      'bookingHours': bookingHours?.toJson(),
       'inventoryTrackingEnabled': inventoryTrackingEnabled,
     };
   }
@@ -77,6 +86,7 @@ final class TerminalConfig extends Equatable {
       registerLabel,
       defaultFloatMinor,
       moneySettings,
+      bookingHours,
       inventoryTrackingEnabled,
     ];
   }

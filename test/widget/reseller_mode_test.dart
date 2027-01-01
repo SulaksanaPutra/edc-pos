@@ -18,6 +18,7 @@ import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/core/utils/session_context.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/reseller_payment_plan.dart';
@@ -73,11 +74,7 @@ final class _Backend {
     final path = options.path;
     if (path == '/v1/resellers/bookings') {
       final total = (data as Map<String, Object?>)['totalAmountMinor']! as int;
-      final paid = switch (data['paymentPlan']) {
-        'full' => total,
-        'half' => (total + 1) ~/ 2,
-        _ => 0,
-      };
+      final paid = data['dueNowMinor']! as int;
       return canCreateBooking
           ? (
               statusCode: 201,
@@ -277,6 +274,20 @@ void main() {
     expect(find.byType(SupervisorConsoleScreen), findsNothing);
   });
 
+  testWidgets('a reseller cannot sign in until the store sends its booking hours', (tester) async {
+    final app = await _pumpBoot(tester);
+    await seedStore(
+      app.db,
+      config: TerminalConfig.fromJson(idrTerminalConfig.toJson()..remove('bookingHours')),
+    );
+
+    await _tap(tester, _key('reseller-sign-in-cta'));
+    expect(find.byType(ResellerSignInModal), findsNothing);
+    expect(find.textContaining('Store settings are not loaded yet'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await _settle(tester);
+  });
+
   testWidgets('a wrong PIN is refused, clears the PIN, and can be tried again', (tester) async {
     await _pumpBoot(tester, size: const Size(390, 844));
 
@@ -339,22 +350,21 @@ void main() {
     expect(app.backend.count('/v1/resellers/bookings'), 1);
   });
 
-  testWidgets('half is charged now, and a cancelled payment does not change the cart', (
+  testWidgets('the chosen part is charged now, and a cancelled payment does not change the cart', (
     tester,
   ) async {
     final app = await _pumpBoot(tester);
     await _openBookingForm(tester);
-    await _tap(tester, _key('reseller-plan-half'));
+    await _tap(tester, _key('reseller-plan-partial'));
     final bloc = tester
         .element(find.byType(ResellerPaymentPlanField))
         .read<ResellerBookingFormBloc>();
     final total = bloc.totalMinor.minor;
+    await tester.enterText(_key('reseller-part-amount'), '40000');
+    await _settle(tester);
     await _tap(tester, _key('reseller-booking-continue'));
     await _tap(tester, _key('tender-option-rail_qris'));
-    expect(
-      app.backend.sent('/v1/payments/authorize'),
-      containsPair('amountMinor', (total + 1) ~/ 2),
-    );
+    expect(app.backend.sent('/v1/payments/authorize'), containsPair('amountMinor', 40000));
 
     await _tap(tester, _key('qris-cancel-btn'));
     await _tap(tester, _key('cart-charge-btn'));
@@ -362,20 +372,22 @@ void main() {
         .element(find.byType(ResellerPaymentPlanField))
         .read<ResellerBookingFormBloc>();
     expect(reopened.totalMinor.minor, total);
-    expect(reopened.state.draft.paymentPlan, ResellerPaymentPlan.half);
+    expect(reopened.state.draft.paymentPlan, ResellerPaymentPlan.partial);
+    expect(reopened.state.draft.partAmountMinor?.minor, 40000);
+    expect(find.text('40.000'), findsOneWidget);
   });
 
-  testWidgets('a half-paid sale shows what is left to pay', (tester) async {
+  testWidgets('a partly paid sale shows what is left to pay', (tester) async {
     final app = await _pumpBoot(tester);
     await _openBookingForm(tester);
-    await _tap(tester, _key('reseller-plan-half'));
+    await _tap(tester, _key('reseller-plan-partial'));
     await _tap(tester, _key('reseller-booking-continue'));
     await _tap(tester, _key('tender-option-rail_qris'));
     app.backend.paymentState = 'PAID';
     await tester.pump(const Duration(seconds: 3));
     await _settle(tester);
 
-    expect(app.backend.sent('/v1/resellers/bookings'), containsPair('paymentPlan', 'half'));
+    expect(app.backend.sent('/v1/resellers/bookings'), containsPair('paymentPlan', 'partial'));
     expect(find.text('BK-TEST'), findsOneWidget);
     expect(_key('reseller-balance-due'), findsOneWidget);
   });

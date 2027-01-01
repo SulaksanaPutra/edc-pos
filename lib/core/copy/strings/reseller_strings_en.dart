@@ -125,7 +125,10 @@ final class ResellerStringsEn extends ResellerStrings {
   String get bookingCreated => 'Booking Created';
 
   @override
-  String get halfPaid => 'Half paid';
+  String get partlyPaid => 'Partly paid';
+
+  @override
+  String get fullyPaid => 'Paid';
 
   @override
   String get notPaidYet => 'Not paid yet';
@@ -137,9 +140,15 @@ final class ResellerStringsEn extends ResellerStrings {
   String get commissionPending => 'Commission after check-in';
 
   @override
+  String get partAmountMissing => 'Enter an amount.';
+
+  @override
+  String partAmountTooHigh(String total) => 'Enter less than $total.';
+
+  @override
   String paymentPlan(ResellerPaymentPlan plan) => switch (plan) {
     ResellerPaymentPlan.full => 'Pay in Full',
-    ResellerPaymentPlan.half => 'Pay Half',
+    ResellerPaymentPlan.partial => 'Pay Part',
     ResellerPaymentPlan.atCheckIn => 'At Check-In',
   };
 }

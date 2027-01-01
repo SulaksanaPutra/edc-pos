@@ -414,6 +414,15 @@ class $TerminalConfigsTable extends TerminalConfigs
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _bookingHoursJsonMeta = const VerificationMeta('bookingHoursJson');
+  @override
+  late final GeneratedColumn<String> bookingHoursJson = GeneratedColumn<String>(
+    'booking_hours_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _defaultFloatMinorMeta = const VerificationMeta(
     'defaultFloatMinor',
   );
@@ -448,6 +457,7 @@ class $TerminalConfigsTable extends TerminalConfigs
     registerLabel,
     currencyCode,
     moneySettingsJson,
+    bookingHoursJson,
     defaultFloatMinor,
     inventoryTrackingEnabled,
   ];
@@ -514,6 +524,12 @@ class $TerminalConfigsTable extends TerminalConfigs
     } else if (isInserting) {
       context.missing(_moneySettingsJsonMeta);
     }
+    if (data.containsKey('booking_hours_json')) {
+      context.handle(
+        _bookingHoursJsonMeta,
+        bookingHoursJson.isAcceptableOrUnknown(data['booking_hours_json']!, _bookingHoursJsonMeta),
+      );
+    }
     if (data.containsKey('default_float_minor')) {
       context.handle(
         _defaultFloatMinorMeta,
@@ -567,6 +583,10 @@ class $TerminalConfigsTable extends TerminalConfigs
         DriftSqlType.string,
         data['${effectivePrefix}money_settings_json'],
       )!,
+      bookingHoursJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}booking_hours_json'],
+      ),
       defaultFloatMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}default_float_minor'],
@@ -591,6 +611,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
   final String registerLabel;
   final String currencyCode;
   final String moneySettingsJson;
+  final String? bookingHoursJson;
   final int defaultFloatMinor;
   final bool inventoryTrackingEnabled;
   const TerminalConfigRow({
@@ -600,6 +621,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     required this.registerLabel,
     required this.currencyCode,
     required this.moneySettingsJson,
+    this.bookingHoursJson,
     required this.defaultFloatMinor,
     required this.inventoryTrackingEnabled,
   });
@@ -612,6 +634,9 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     map['register_label'] = Variable<String>(registerLabel);
     map['currency_code'] = Variable<String>(currencyCode);
     map['money_settings_json'] = Variable<String>(moneySettingsJson);
+    if (!nullToAbsent || bookingHoursJson != null) {
+      map['booking_hours_json'] = Variable<String>(bookingHoursJson);
+    }
     map['default_float_minor'] = Variable<int>(defaultFloatMinor);
     map['inventory_tracking_enabled'] = Variable<bool>(inventoryTrackingEnabled);
     return map;
@@ -625,6 +650,9 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       registerLabel: Value(registerLabel),
       currencyCode: Value(currencyCode),
       moneySettingsJson: Value(moneySettingsJson),
+      bookingHoursJson: bookingHoursJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bookingHoursJson),
       defaultFloatMinor: Value(defaultFloatMinor),
       inventoryTrackingEnabled: Value(inventoryTrackingEnabled),
     );
@@ -639,6 +667,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       registerLabel: serializer.fromJson<String>(json['registerLabel']),
       currencyCode: serializer.fromJson<String>(json['currencyCode']),
       moneySettingsJson: serializer.fromJson<String>(json['moneySettingsJson']),
+      bookingHoursJson: serializer.fromJson<String?>(json['bookingHoursJson']),
       defaultFloatMinor: serializer.fromJson<int>(json['defaultFloatMinor']),
       inventoryTrackingEnabled: serializer.fromJson<bool>(json['inventoryTrackingEnabled']),
     );
@@ -653,6 +682,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       'registerLabel': serializer.toJson<String>(registerLabel),
       'currencyCode': serializer.toJson<String>(currencyCode),
       'moneySettingsJson': serializer.toJson<String>(moneySettingsJson),
+      'bookingHoursJson': serializer.toJson<String?>(bookingHoursJson),
       'defaultFloatMinor': serializer.toJson<int>(defaultFloatMinor),
       'inventoryTrackingEnabled': serializer.toJson<bool>(inventoryTrackingEnabled),
     };
@@ -665,6 +695,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     String? registerLabel,
     String? currencyCode,
     String? moneySettingsJson,
+    Value<String?> bookingHoursJson = const Value.absent(),
     int? defaultFloatMinor,
     bool? inventoryTrackingEnabled,
   }) => TerminalConfigRow(
@@ -674,6 +705,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     registerLabel: registerLabel ?? this.registerLabel,
     currencyCode: currencyCode ?? this.currencyCode,
     moneySettingsJson: moneySettingsJson ?? this.moneySettingsJson,
+    bookingHoursJson: bookingHoursJson.present ? bookingHoursJson.value : this.bookingHoursJson,
     defaultFloatMinor: defaultFloatMinor ?? this.defaultFloatMinor,
     inventoryTrackingEnabled: inventoryTrackingEnabled ?? this.inventoryTrackingEnabled,
   );
@@ -687,6 +719,9 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
       moneySettingsJson: data.moneySettingsJson.present
           ? data.moneySettingsJson.value
           : this.moneySettingsJson,
+      bookingHoursJson: data.bookingHoursJson.present
+          ? data.bookingHoursJson.value
+          : this.bookingHoursJson,
       defaultFloatMinor: data.defaultFloatMinor.present
           ? data.defaultFloatMinor.value
           : this.defaultFloatMinor,
@@ -705,6 +740,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
           ..write('registerLabel: $registerLabel, ')
           ..write('currencyCode: $currencyCode, ')
           ..write('moneySettingsJson: $moneySettingsJson, ')
+          ..write('bookingHoursJson: $bookingHoursJson, ')
           ..write('defaultFloatMinor: $defaultFloatMinor, ')
           ..write('inventoryTrackingEnabled: $inventoryTrackingEnabled')
           ..write(')'))
@@ -719,6 +755,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
     registerLabel,
     currencyCode,
     moneySettingsJson,
+    bookingHoursJson,
     defaultFloatMinor,
     inventoryTrackingEnabled,
   );
@@ -732,6 +769,7 @@ class TerminalConfigRow extends DataClass implements Insertable<TerminalConfigRo
           other.registerLabel == this.registerLabel &&
           other.currencyCode == this.currencyCode &&
           other.moneySettingsJson == this.moneySettingsJson &&
+          other.bookingHoursJson == this.bookingHoursJson &&
           other.defaultFloatMinor == this.defaultFloatMinor &&
           other.inventoryTrackingEnabled == this.inventoryTrackingEnabled);
 }
@@ -743,6 +781,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
   final Value<String> registerLabel;
   final Value<String> currencyCode;
   final Value<String> moneySettingsJson;
+  final Value<String?> bookingHoursJson;
   final Value<int> defaultFloatMinor;
   final Value<bool> inventoryTrackingEnabled;
   final Value<int> rowid;
@@ -753,6 +792,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     this.registerLabel = const Value.absent(),
     this.currencyCode = const Value.absent(),
     this.moneySettingsJson = const Value.absent(),
+    this.bookingHoursJson = const Value.absent(),
     this.defaultFloatMinor = const Value.absent(),
     this.inventoryTrackingEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -764,6 +804,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     required String registerLabel,
     required String currencyCode,
     required String moneySettingsJson,
+    this.bookingHoursJson = const Value.absent(),
     required int defaultFloatMinor,
     this.inventoryTrackingEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -781,6 +822,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     Expression<String>? registerLabel,
     Expression<String>? currencyCode,
     Expression<String>? moneySettingsJson,
+    Expression<String>? bookingHoursJson,
     Expression<int>? defaultFloatMinor,
     Expression<bool>? inventoryTrackingEnabled,
     Expression<int>? rowid,
@@ -792,6 +834,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
       if (registerLabel != null) 'register_label': registerLabel,
       if (currencyCode != null) 'currency_code': currencyCode,
       if (moneySettingsJson != null) 'money_settings_json': moneySettingsJson,
+      if (bookingHoursJson != null) 'booking_hours_json': bookingHoursJson,
       if (defaultFloatMinor != null) 'default_float_minor': defaultFloatMinor,
       if (inventoryTrackingEnabled != null) 'inventory_tracking_enabled': inventoryTrackingEnabled,
       if (rowid != null) 'rowid': rowid,
@@ -805,6 +848,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     Value<String>? registerLabel,
     Value<String>? currencyCode,
     Value<String>? moneySettingsJson,
+    Value<String?>? bookingHoursJson,
     Value<int>? defaultFloatMinor,
     Value<bool>? inventoryTrackingEnabled,
     Value<int>? rowid,
@@ -816,6 +860,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
       registerLabel: registerLabel ?? this.registerLabel,
       currencyCode: currencyCode ?? this.currencyCode,
       moneySettingsJson: moneySettingsJson ?? this.moneySettingsJson,
+      bookingHoursJson: bookingHoursJson ?? this.bookingHoursJson,
       defaultFloatMinor: defaultFloatMinor ?? this.defaultFloatMinor,
       inventoryTrackingEnabled: inventoryTrackingEnabled ?? this.inventoryTrackingEnabled,
       rowid: rowid ?? this.rowid,
@@ -843,6 +888,9 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
     if (moneySettingsJson.present) {
       map['money_settings_json'] = Variable<String>(moneySettingsJson.value);
     }
+    if (bookingHoursJson.present) {
+      map['booking_hours_json'] = Variable<String>(bookingHoursJson.value);
+    }
     if (defaultFloatMinor.present) {
       map['default_float_minor'] = Variable<int>(defaultFloatMinor.value);
     }
@@ -864,6 +912,7 @@ class TerminalConfigsCompanion extends UpdateCompanion<TerminalConfigRow> {
           ..write('registerLabel: $registerLabel, ')
           ..write('currencyCode: $currencyCode, ')
           ..write('moneySettingsJson: $moneySettingsJson, ')
+          ..write('bookingHoursJson: $bookingHoursJson, ')
           ..write('defaultFloatMinor: $defaultFloatMinor, ')
           ..write('inventoryTrackingEnabled: $inventoryTrackingEnabled, ')
           ..write('rowid: $rowid')
@@ -10345,6 +10394,7 @@ typedef $$TerminalConfigsTableCreateCompanionBuilder =
       required String registerLabel,
       required String currencyCode,
       required String moneySettingsJson,
+      Value<String?> bookingHoursJson,
       required int defaultFloatMinor,
       Value<bool> inventoryTrackingEnabled,
       Value<int> rowid,
@@ -10357,6 +10407,7 @@ typedef $$TerminalConfigsTableUpdateCompanionBuilder =
       Value<String> registerLabel,
       Value<String> currencyCode,
       Value<String> moneySettingsJson,
+      Value<String?> bookingHoursJson,
       Value<int> defaultFloatMinor,
       Value<bool> inventoryTrackingEnabled,
       Value<int> rowid,
@@ -10422,6 +10473,11 @@ class $$TerminalConfigsTableFilterComposer extends Composer<_$PosDatabase, $Term
 
   ColumnFilters<String> get moneySettingsJson => $composableBuilder(
     column: $table.moneySettingsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bookingHoursJson => $composableBuilder(
+    column: $table.bookingHoursJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10502,6 +10558,11 @@ class $$TerminalConfigsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get bookingHoursJson => $composableBuilder(
+    column: $table.bookingHoursJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get defaultFloatMinor => $composableBuilder(
     column: $table.defaultFloatMinor,
     builder: (column) => ColumnOrderings(column),
@@ -10554,6 +10615,9 @@ class $$TerminalConfigsTableAnnotationComposer
 
   GeneratedColumn<String> get moneySettingsJson =>
       $composableBuilder(column: $table.moneySettingsJson, builder: (column) => column);
+
+  GeneratedColumn<String> get bookingHoursJson =>
+      $composableBuilder(column: $table.bookingHoursJson, builder: (column) => column);
 
   GeneratedColumn<int> get defaultFloatMinor =>
       $composableBuilder(column: $table.defaultFloatMinor, builder: (column) => column);
@@ -10634,6 +10698,7 @@ class $$TerminalConfigsTableTableManager
                 Value<String> registerLabel = const Value.absent(),
                 Value<String> currencyCode = const Value.absent(),
                 Value<String> moneySettingsJson = const Value.absent(),
+                Value<String?> bookingHoursJson = const Value.absent(),
                 Value<int> defaultFloatMinor = const Value.absent(),
                 Value<bool> inventoryTrackingEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10644,6 +10709,7 @@ class $$TerminalConfigsTableTableManager
                 registerLabel: registerLabel,
                 currencyCode: currencyCode,
                 moneySettingsJson: moneySettingsJson,
+                bookingHoursJson: bookingHoursJson,
                 defaultFloatMinor: defaultFloatMinor,
                 inventoryTrackingEnabled: inventoryTrackingEnabled,
                 rowid: rowid,
@@ -10656,6 +10722,7 @@ class $$TerminalConfigsTableTableManager
                 required String registerLabel,
                 required String currencyCode,
                 required String moneySettingsJson,
+                Value<String?> bookingHoursJson = const Value.absent(),
                 required int defaultFloatMinor,
                 Value<bool> inventoryTrackingEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -10666,6 +10733,7 @@ class $$TerminalConfigsTableTableManager
                 registerLabel: registerLabel,
                 currencyCode: currencyCode,
                 moneySettingsJson: moneySettingsJson,
+                bookingHoursJson: bookingHoursJson,
                 defaultFloatMinor: defaultFloatMinor,
                 inventoryTrackingEnabled: inventoryTrackingEnabled,
                 rowid: rowid,

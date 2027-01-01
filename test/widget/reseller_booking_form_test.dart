@@ -8,6 +8,7 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/core/ui/store_money_scope.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_hours.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/booking_status.dart';
 import 'package:pos/domain/enums/notice_code.dart';
@@ -37,10 +38,12 @@ ResellerBookingFormBloc _bloc([
   ResellerBookingDraft draft = const ResellerBookingDraft(),
   UnpaidBookingCreator? create,
   bool canPayLater = true,
+  BookingHours bookingHours = testBookingHours,
 ]) {
   final bloc = ResellerBookingFormBloc(
     clock: FakeDualClock(initialServerSyncedMs: _now.millisecondsSinceEpoch),
     initialDraft: draft,
+    bookingHours: bookingHours,
     totalMinor: const Money(150001, idr),
     canPayLater: canPayLater,
     createUnpaidBooking: create ?? (_) async => const Ok<Booking>(_booking),
@@ -139,6 +142,57 @@ void main() {
     expect(bloc.state.draft.day, DateTime(2030, 5, 20));
   });
 
+  testWidgets('only the times from the store settings are offered', (tester) async {
+    await _pumpForm(
+      tester,
+      _bloc(
+        const ResellerBookingDraft(),
+        null,
+        true,
+        const BookingHours(opensAtMinute: 600, closesAtMinute: 720, slotMinutes: 30),
+      ),
+    );
+    final labels = tester
+        .widget<PosSelectField<int>>(_key('reseller-booking-time'))
+        .options
+        .map((option) => option.label);
+    expect(labels, <String>['10:00', '10:30', '11:00', '11:30']);
+  });
+
+  testWidgets('times that have passed today are hidden', (tester) async {
+    await _pumpForm(tester, _bloc(ResellerBookingDraft(guestName: 'Test', day: _now)));
+    List<int> times() => tester
+        .widget<PosSelectField<int>>(_key('reseller-booking-time'))
+        .options
+        .map((option) => option.value)
+        .toList();
+    expect(times().first, 10 * 60 + 15);
+
+    await _pick(tester, 'reseller-booking-day', DateTime(2030, 5, 21));
+    expect(times().first, 8 * 60);
+    await _pick(tester, 'reseller-booking-time', 9 * 60);
+
+    await _pick(tester, 'reseller-booking-day', DateTime(2030, 5, 20));
+    expect(times().first, 10 * 60 + 15);
+    expect(_key('reseller-booking-time-past'), findsOneWidget);
+    expect(_canContinue(tester), isFalse);
+  });
+
+  testWidgets('today is not offered once its last time has passed', (tester) async {
+    await _pumpForm(
+      tester,
+      _bloc(
+        const ResellerBookingDraft(),
+        null,
+        true,
+        const BookingHours(opensAtMinute: 480, closesAtMinute: 600, slotMinutes: 15),
+      ),
+    );
+    final days = tester.widget<PosSelectField<DateTime>>(_key('reseller-booking-day')).options;
+    expect(days.first.value, DateTime(2030, 5, 21));
+    expect(days.first.subtitle, 'Tomorrow');
+  });
+
   testWidgets('closing the form keeps what was entered', (tester) async {
     final bloc = _bloc();
     await _pumpForm(tester, bloc);
@@ -172,10 +226,10 @@ void main() {
         find.descendant(of: _key(key), matching: find.textContaining(text, findRichText: true));
 
     expect(amount('reseller-pay-now', '150.001'), findsOneWidget);
-    await tester.ensureVisible(_key('reseller-plan-half'));
-    await tester.tap(_key('reseller-plan-half'));
+    await tester.ensureVisible(_key('reseller-plan-partial'));
+    await tester.tap(_key('reseller-plan-partial'));
     await tester.pumpAndSettle();
-    expect(amount('reseller-pay-now', '75.001'), findsOneWidget);
+    expect(find.text('75.001'), findsOneWidget);
     expect(amount('reseller-pay-at-check-in', '75.000'), findsOneWidget);
     expect(find.text('Continue to Payment'), findsOneWidget);
 
@@ -183,6 +237,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(amount('reseller-pay-at-check-in', '150.001'), findsOneWidget);
     expect(find.text('Create Booking'), findsOneWidget);
+  });
+
+  testWidgets('the reseller chooses how much is paid now', (tester) async {
+    final bloc = _bloc(
+      ResellerBookingDraft(
+        guestName: 'Test Customer',
+        day: DateTime(2030, 5, 21),
+        minuteOfDay: 540,
+        paymentPlan: ResellerPaymentPlan.partial,
+      ),
+    );
+    await _pumpForm(tester, bloc);
+    final field = _key('reseller-part-amount');
+    final atCheckIn = _key('reseller-pay-at-check-in');
+    expect(_canContinue(tester), isTrue);
+
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    final input = tester.widget<EditableText>(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+    expect(input.controller.selection.textInside(input.controller.text), '75.001');
+
+    await tester.enterText(field, '40000');
+    await tester.pumpAndSettle();
+    expect(find.text('40.000'), findsOneWidget);
+    expect(
+      find.descendant(of: atCheckIn, matching: find.textContaining('110.001', findRichText: true)),
+      findsOneWidget,
+    );
+    expect(_canContinue(tester), isTrue);
+
+    await tester.enterText(field, '');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter an amount.'), findsOneWidget);
+    expect(_canContinue(tester), isFalse);
+
+    await tester.enterText(field, '150001');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Enter less than'), findsOneWidget);
+    expect(atCheckIn, findsNothing);
+    expect(_canContinue(tester), isFalse);
+
+    await tester.tap(_key('reseller-plan-full'));
+    await tester.pumpAndSettle();
+    expect(_canContinue(tester), isTrue);
+  });
+
+  testWidgets('the amount stays visible above a phone keyboard', (tester) async {
+    await _pumpForm(
+      tester,
+      _bloc(const ResellerBookingDraft(paymentPlan: ResellerPaymentPlan.partial)),
+    );
+    await tester.ensureVisible(_key('reseller-part-amount'));
+    await tester.tap(_key('reseller-part-amount'));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    for (final key in <String>['reseller-part-amount', 'reseller-booking-continue']) {
+      expect(tester.getRect(_key(key)).bottom, lessThanOrEqualTo(844 - 336));
+    }
   });
 
   testWidgets('a booking without payment that fails stays open and can be tried again', (
@@ -221,7 +338,7 @@ void main() {
 
   testWidgets('an order with a coupon is paid in full now', (tester) async {
     final bloc = _bloc(
-      const ResellerBookingDraft(paymentPlan: ResellerPaymentPlan.half),
+      const ResellerBookingDraft(paymentPlan: ResellerPaymentPlan.partial),
       null,
       false,
     );
@@ -237,6 +354,6 @@ void main() {
     expect(find.text('Detail Booking'), findsOneWidget);
     expect(find.text('Nama pelanggan'), findsOneWidget);
     expect(find.text('Lanjut ke Pembayaran'), findsOneWidget);
-    expect(find.text('Bayar Setengah'), findsOneWidget);
+    expect(find.text('Bayar Sebagian'), findsOneWidget);
   });
 }

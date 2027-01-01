@@ -122,6 +122,41 @@ void main() {
       expect(selected, 'keypad');
     });
 
+    testWidgets('PosSegmentedControl never darkens while the selection moves', (tester) async {
+      var selected = 'catalog';
+      await tester.pumpWidget(
+        _wrap(
+          StatefulBuilder(
+            builder: (context, setState) => PosSegmentedControl<String>(
+              selectedValue: selected,
+              options: const <SegmentOption<String>>[
+                SegmentOption<String>(value: 'catalog', label: 'Catalog'),
+                SegmentOption<String>(value: 'keypad', label: 'Keypad'),
+              ],
+              onChanged: (value) => setState(() => selected = value),
+            ),
+          ),
+        ),
+      );
+      final labelPosition = tester.getTopLeft(find.text('Catalog'));
+
+      await tester.tap(find.text('Keypad'));
+      await tester.pump();
+      await tester.pump(Motion.stateChange ~/ 2);
+
+      final segments = tester.widgetList<DecoratedBox>(
+        find.descendant(of: find.byType(AnimatedContainer), matching: find.byType(DecoratedBox)),
+      );
+      expect(segments, hasLength(2));
+      for (final segment in segments) {
+        final color = (segment.decoration as BoxDecoration).color;
+        expect(color?.withValues(alpha: 1), PosColors.surfaceContainer);
+        expect(color?.a, inExclusiveRange(0, 1));
+      }
+      expect(tester.getTopLeft(find.text('Catalog')).dy, labelPosition.dy);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('PosFilterChip toggles selection with >= 48dp hit target', (tester) async {
       var selected = false;
       await tester.pumpWidget(
