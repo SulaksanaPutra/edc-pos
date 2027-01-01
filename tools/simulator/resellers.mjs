@@ -37,6 +37,56 @@ function parseItems(items) {
   return isValid ? parsed : null;
 }
 
+function parseDetails(request) {
+  const guestName = text(request.guestName);
+  const scheduledTimeLabel = text(request.scheduledTimeLabel);
+  const items = parseItems(request.items);
+  const isComplete =
+    guestName &&
+    scheduledTimeLabel &&
+    items &&
+    isPositiveInteger(request.scheduledAtMs) &&
+    isPositiveInteger(request.totalAmountMinor);
+  return isComplete
+    ? {
+        guestName,
+        totalAmountMinor: request.totalAmountMinor,
+        items,
+        scheduledTimeLabel,
+        scheduledAtMs: request.scheduledAtMs,
+        notes: text(request.notes) || null,
+      }
+    : null;
+}
+
+function incompleteBooking() {
+  return refusal(400, 'BOOKING_INCOMPLETE', 'The booking needs a name, a time, items and a total.');
+}
+
+function saleDetails({ guestName, scheduledTimeLabel, totalAmountMinor }) {
+  return { guestName, scheduledTimeLabel, amountMinor: totalAmountMinor };
+}
+
+function dueNowFor(paymentPlan, totalMinor) {
+  if (paymentPlan === 'full') return totalMinor;
+  return paymentPlan === 'half' ? Math.ceil(totalMinor / 2) : null;
+}
+
+function paidBy(payments) {
+  return payments.reduce((total, payment) => total + payment.amountMinor, 0);
+}
+
+function keptFrom(payments) {
+  return payments.reduce((total, payment) => total + payment.amountMinor - payment.refundedMinor, 0);
+}
+
+function statusOf({ amountMinor, paidAmountMinor, keptMinor }) {
+  if (paidAmountMinor === 0) return 'unpaid';
+  if (keptMinor === 0) return 'refunded';
+  if (keptMinor < paidAmountMinor) return 'partially_refunded';
+  return paidAmountMinor < amountMinor ? 'partly_paid' : 'paid';
+}
+
 export class ResellerDesk {
   constructor({ bookings, findPayment, createBookingCode, now = Date.now }) {
     this.bookings = bookings;
@@ -49,7 +99,7 @@ export class ResellerDesk {
   load(accounts) {
     this.accounts = new Map(accounts.map((account) => [account.id, account]));
     this.sessions = new Map();
-    this.salesByPayment = new Map();
+    this.sales = new Map();
     this.refundKeys = new Set();
   }
 
@@ -73,59 +123,123 @@ export class ResellerDesk {
     };
   }
 
-  createBooking(request = {}) {
+  createBooking(request = {}, accessToken = '') {
+    return request.paymentPlan === 'at_check_in'
+      ? this.#createUnpaidBooking(request, accessToken)
+      : this.#createPaidBooking(request);
+  }
+
+  #createPaidBooking(request) {
     const account = this.accounts.get(request.resellerId);
     const payment = this.findPayment(request.gatewayIntentId);
     if (!account || payment?.resellerId !== account.id || payment.orderId !== request.orderId) {
       return refusal(403, 'RESELLER_PAYMENT_MISMATCH', 'This payment does not belong to the sale.');
     }
-    const existing = this.salesByPayment.get(payment.gatewayIntentId);
+    const existing = this.sales.get(payment.gatewayIntentId);
     if (existing) {
       return { statusCode: 200, body: this.bookings().get(existing.bookingCode) };
     }
     if (payment.state !== 'PAID') {
       return refusal(409, 'PAYMENT_NOT_COMPLETE', 'The customer has not finished paying.');
     }
-    const guestName = text(request.guestName);
-    const scheduledTimeLabel = text(request.scheduledTimeLabel);
-    const items = parseItems(request.items);
-    if (!guestName || !scheduledTimeLabel || !isPositiveInteger(request.scheduledAtMs) || !items) {
-      return refusal(400, 'BOOKING_INCOMPLETE', 'The booking needs a name, a time and items.');
+    const details = parseDetails(request);
+    if (!details) return incompleteBooking();
+    if (payment.amountMinor !== dueNowFor(request.paymentPlan, details.totalAmountMinor)) {
+      return refusal(409, 'PAYMENT_AMOUNT_MISMATCH', 'The payment does not match the booking.');
     }
+    const soldAtMs = this.now();
+    return this.#saveNewSale(payment.gatewayIntentId, account, details, {
+      soldAtMs,
+      payments: [
+        {
+          orderId: payment.orderId,
+          amountMinor: payment.amountMinor,
+          refundedMinor: 0,
+          paidAtMs: soldAtMs,
+        },
+      ],
+    });
+  }
+
+  #createUnpaidBooking(request, accessToken) {
+    const account = this.accounts.get(this.sessions.get(accessToken));
+    if (!account) {
+      return refusal(401, 'RESELLER_SIGN_IN_REQUIRED', 'Sign in again to create this booking.');
+    }
+    const requestId = text(request.requestId);
+    const details = parseDetails(request);
+    if (!details || !requestId) return incompleteBooking();
+    const saleKey = `${account.id}:${requestId}`;
+    const existing = this.sales.get(saleKey);
+    if (!existing) {
+      return this.#saveNewSale(saleKey, account, details, {
+        soldAtMs: this.now(),
+        payments: [],
+      });
+    }
+    const booking = this.bookings().get(existing.bookingCode);
+    if (booking?.status !== 'pending_payment') return { statusCode: 200, body: booking };
+    const updated = { ...booking, ...details, remainingBalanceMinor: details.totalAmountMinor };
+    this.bookings().set(booking.bookingCode, updated);
+    Object.assign(existing, saleDetails(details));
+    return { statusCode: 200, body: updated, isChanged: true };
+  }
+
+  #saveNewSale(saleKey, account, details, { soldAtMs, payments }) {
+    const paidAmountMinor = paidBy(payments);
+    const remainingBalanceMinor = details.totalAmountMinor - paidAmountMinor;
     const booking = {
       bookingCode: this.createBookingCode(),
-      guestName,
-      totalAmountMinor: payment.amountMinor,
-      paidAmountMinor: payment.amountMinor,
-      remainingBalanceMinor: 0,
-      status: 'paid',
-      items,
-      scheduledTimeLabel,
-      scheduledAtMs: request.scheduledAtMs,
-      notes: text(request.notes) || null,
+      ...details,
+      paidAmountMinor,
+      remainingBalanceMinor,
+      status:
+        remainingBalanceMinor === 0
+          ? 'paid'
+          : paidAmountMinor > 0
+            ? 'deposit_paid'
+            : 'pending_payment',
     };
     this.bookings().set(booking.bookingCode, booking);
-    this.salesByPayment.set(payment.gatewayIntentId, {
+    this.sales.set(saleKey, {
       resellerId: account.id,
       bookingCode: booking.bookingCode,
-      guestName,
-      scheduledTimeLabel,
-      soldAtMs: this.now(),
-      amountMinor: payment.amountMinor,
-      refundedMinor: 0,
+      ...saleDetails(details),
+      soldAtMs,
+      payments,
       commissionBasisPoints: account.commissionBasisPoints,
     });
-    return { statusCode: 201, body: booking, isNew: true };
+    return { statusCode: 201, body: booking, isChanged: true };
+  }
+
+  recordCheckIn({ bookingCode, orderId }) {
+    const sale = [...this.sales.values()].find((entry) => entry.bookingCode === bookingCode);
+    const balanceMinor = sale ? sale.amountMinor - paidBy(sale.payments) : 0;
+    if (balanceMinor > 0) {
+      sale.payments.push({
+        orderId: orderId || null,
+        amountMinor: balanceMinor,
+        refundedMinor: 0,
+        paidAtMs: this.now(),
+      });
+    }
   }
 
   recordRefund({ gatewayIntentId, amountMinor, requestKey }) {
-    const sale = this.salesByPayment.get(gatewayIntentId);
+    const orderId = this.findPayment(gatewayIntentId)?.orderId;
+    const sale = [...this.sales.values()].find((entry) =>
+      entry.payments.some((payment) => orderId && payment.orderId === orderId),
+    );
     if (!sale || (requestKey && this.refundKeys.has(requestKey))) return false;
     if (requestKey) this.refundKeys.add(requestKey);
-    const remaining = sale.amountMinor - sale.refundedMinor;
-    sale.refundedMinor += Math.min(remaining, isPositiveInteger(amountMinor) ? amountMinor : remaining);
+    const payment = sale.payments.find((entry) => entry.orderId === orderId);
+    const remaining = payment.amountMinor - payment.refundedMinor;
+    payment.refundedMinor += Math.min(
+      remaining,
+      isPositiveInteger(amountMinor) ? amountMinor : remaining,
+    );
     const booking = this.bookings().get(sale.bookingCode);
-    if (sale.refundedMinor === sale.amountMinor && booking && booking.status !== 'checked_in') {
+    if (keptFrom(sale.payments) === 0 && booking && booking.status !== 'checked_in') {
       this.bookings().set(sale.bookingCode, { ...booking, status: 'cancelled' });
     }
     return true;
@@ -139,32 +253,42 @@ export class ResellerDesk {
     if (signedInId !== resellerId) {
       return refusal(403, 'RESELLER_SALES_FORBIDDEN', 'You can only see your own sales.');
     }
-    const sales = [...this.salesByPayment.values()]
-      .filter((sale) => sale.resellerId === resellerId)
-      .reverse()
-      .map((sale) => this.#describe(sale));
+    const ownSales = [...this.sales.values()].filter((sale) => sale.resellerId === resellerId);
     const today = new Date(this.now()).toDateString();
-    const todaySales = sales.filter((sale) => new Date(sale.soldAtMs).toDateString() === today);
-    const sum = (pick) => todaySales.reduce((total, sale) => total + pick(sale), 0);
+    const isToday = (payment) => new Date(payment.paidAtMs).toDateString() === today;
+    const sum = (pick) => ownSales.reduce((total, sale) => total + pick(sale), 0);
     return {
       statusCode: 200,
       body: {
-        todaySalesMinor: sum((sale) => sale.amountMinor - sale.refundedMinor),
-        todayCommissionMinor: sum((sale) => sale.commissionMinor - sale.commissionReversedMinor),
-        sales,
+        todaySalesMinor: sum((sale) => keptFrom(sale.payments.filter(isToday))),
+        todayCommissionMinor: sum(
+          ({ payments, commissionBasisPoints }) =>
+            commissionFor(keptFrom(payments), commissionBasisPoints) -
+            commissionFor(
+              keptFrom(payments.filter((payment) => !isToday(payment))),
+              commissionBasisPoints,
+            ),
+        ),
+        sales: ownSales.reverse().map((sale) => this.#describe(sale)),
       },
     };
   }
 
-  #describe({ resellerId: _, commissionBasisPoints, ...sale }) {
-    const commissionMinor = commissionFor(sale.amountMinor, commissionBasisPoints);
-    const keptMinor = commissionFor(sale.amountMinor - sale.refundedMinor, commissionBasisPoints);
-    const isRefunded = sale.refundedMinor === sale.amountMinor;
+  #describe({ resellerId: _, commissionBasisPoints, payments, ...sale }) {
+    const paidAmountMinor = paidBy(payments);
+    const keptMinor = keptFrom(payments);
+    const isCancelled = this.bookings().get(sale.bookingCode)?.status === 'cancelled';
+    const commissionMinor = commissionFor(paidAmountMinor, commissionBasisPoints);
     return {
       ...sale,
+      paidAmountMinor,
+      refundedMinor: paidAmountMinor - keptMinor,
       commissionMinor,
-      commissionReversedMinor: commissionMinor - keptMinor,
-      status: isRefunded ? 'refunded' : sale.refundedMinor > 0 ? 'partially_refunded' : 'paid',
+      commissionPendingMinor: isCancelled
+        ? 0
+        : commissionFor(sale.amountMinor, commissionBasisPoints) - commissionMinor,
+      commissionReversedMinor: commissionMinor - commissionFor(keptMinor, commissionBasisPoints),
+      status: statusOf({ amountMinor: sale.amountMinor, paidAmountMinor, keptMinor }),
     };
   }
 }

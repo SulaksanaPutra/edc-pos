@@ -6,19 +6,44 @@ import 'package:pos/core/theme/theme.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
+import 'package:pos/core/ui/store_money_scope.dart';
+import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/app_language.dart';
+import 'package:pos/domain/enums/booking_status.dart';
+import 'package:pos/domain/enums/notice_code.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
+
+import '../unit/support/store_money_fixtures.dart';
 
 final DateTime _now = DateTime(2030, 5, 20, 10, 5);
 
 Finder _key(String value) => find.byKey(ValueKey<String>(value));
 
-ResellerBookingFormBloc _bloc([ResellerBookingDraft draft = const ResellerBookingDraft()]) {
+const Booking _booking = Booking(
+  bookingCode: 'BK-TEST',
+  guestName: 'Test Customer',
+  totalAmountMinor: Money(150001, idr),
+  paidAmountMinor: zeroIdr,
+  remainingBalanceMinor: Money(150001, idr),
+  status: BookingStatus.pendingPayment,
+);
+
+ResellerBookingFormBloc _bloc([
+  ResellerBookingDraft draft = const ResellerBookingDraft(),
+  UnpaidBookingCreator? create,
+  bool canPayLater = true,
+]) {
   final bloc = ResellerBookingFormBloc(
     clock: FakeDualClock(initialServerSyncedMs: _now.millisecondsSinceEpoch),
     initialDraft: draft,
+    totalMinor: const Money(150001, idr),
+    canPayLater: canPayLater,
+    createUnpaidBooking: create ?? (_) async => const Ok<Booking>(_booking),
   );
   addTearDown(bloc.close);
   return bloc;
@@ -37,6 +62,7 @@ Future<void> _pumpForm(
       theme: PosTheme.light.copyWith(
         extensions: <ThemeExtension<dynamic>>[PosStrings.forLanguage(language)],
       ),
+      builder: (_, child) => StoreMoneyScope(settings: idrStoreMoney, child: child!),
       home: Scaffold(
         body: BlocProvider<ResellerBookingFormBloc>.value(
           value: bloc,
@@ -139,11 +165,78 @@ void main() {
     }
   });
 
+  testWidgets('each payment choice shows what is paid now and at check-in', (tester) async {
+    final bloc = _bloc();
+    await _pumpForm(tester, bloc);
+    Finder amount(String key, String text) =>
+        find.descendant(of: _key(key), matching: find.textContaining(text, findRichText: true));
+
+    expect(amount('reseller-pay-now', '150.001'), findsOneWidget);
+    await tester.ensureVisible(_key('reseller-plan-half'));
+    await tester.tap(_key('reseller-plan-half'));
+    await tester.pumpAndSettle();
+    expect(amount('reseller-pay-now', '75.001'), findsOneWidget);
+    expect(amount('reseller-pay-at-check-in', '75.000'), findsOneWidget);
+    expect(find.text('Continue to Payment'), findsOneWidget);
+
+    await tester.tap(_key('reseller-plan-at_check_in'));
+    await tester.pumpAndSettle();
+    expect(amount('reseller-pay-at-check-in', '150.001'), findsOneWidget);
+    expect(find.text('Create Booking'), findsOneWidget);
+  });
+
+  testWidgets('a booking without payment that fails stays open and can be tried again', (
+    tester,
+  ) async {
+    var attempts = 0;
+    final bloc = _bloc(
+      ResellerBookingDraft(
+        guestName: 'Test Customer',
+        day: DateTime(2030, 5, 21),
+        minuteOfDay: 540,
+        paymentPlan: ResellerPaymentPlan.atCheckIn,
+      ),
+      (_) async {
+        attempts += 1;
+        return attempts == 1
+            ? Err<Booking>(
+                ResultError(code: NoticeCode.resellerBookingNotSaved.wireValue, message: 'offline'),
+              )
+            : const Ok<Booking>(_booking);
+      },
+    );
+    await _pumpForm(tester, bloc);
+
+    await tester.tap(_key('reseller-booking-continue'));
+    await tester.pumpAndSettle();
+    expect(_key('reseller-booking-not-saved'), findsOneWidget);
+    expect(bloc.state.isConfirmed, isFalse);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(_key('reseller-booking-continue'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResellerBookingFormModal), findsNothing);
+    expect(bloc.state.createdBooking, _booking);
+  });
+
+  testWidgets('an order with a coupon is paid in full now', (tester) async {
+    final bloc = _bloc(
+      const ResellerBookingDraft(paymentPlan: ResellerPaymentPlan.half),
+      null,
+      false,
+    );
+    await _pumpForm(tester, bloc);
+    expect(_key('reseller-payment-plan'), findsNothing);
+    expect(_key('reseller-plan-coupon-note'), findsOneWidget);
+    expect(bloc.state.draft.paymentPlan, ResellerPaymentPlan.full);
+  });
+
   testWidgets('the form is shown in Indonesian', (tester) async {
     await _pumpForm(tester, _bloc(), language: AppLanguage.indonesian);
 
     expect(find.text('Detail Booking'), findsOneWidget);
     expect(find.text('Nama pelanggan'), findsOneWidget);
     expect(find.text('Lanjut ke Pembayaran'), findsOneWidget);
+    expect(find.text('Bayar Setengah'), findsOneWidget);
   });
 }

@@ -4,20 +4,22 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_callout_banner.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
-import 'package:pos/domain/entities/reseller_booking_request.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_state.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_amount_row.dart';
 
 class ResellerBookingCard extends StatelessWidget {
   const ResellerBookingCard({
-    required this.request,
+    required this.guestName,
+    required this.scheduledTimeLabel,
     required this.state,
-    required this.onRetry,
     super.key,
+    this.onRetry,
   });
 
-  final ResellerBookingRequest request;
+  final String guestName;
+  final String scheduledTimeLabel;
   final ResellerBookingState state;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -64,16 +66,25 @@ class ResellerBookingCard extends StatelessWidget {
             ),
           SizedBox(height: Spacing.md),
           Text(
-            request.guestName,
+            guestName,
             textAlign: TextAlign.center,
             style: PosTypography.titleMd.copyWith(color: PosColors.onSurface),
           ),
           SizedBox(height: Spacing.xs),
           Text(
-            request.scheduledTimeLabel,
+            scheduledTimeLabel,
             textAlign: TextAlign.center,
             style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
           ),
+          if (booking != null && booking.hasBalanceDue) ...<Widget>[
+            SizedBox(height: Spacing.md),
+            ResellerAmountRow(
+              key: const ValueKey<String>('reseller-balance-due'),
+              label: strings.payAtCheckIn,
+              amountMinor: booking.remainingBalanceMinor.minor,
+              color: PosColors.onSurface,
+            ),
+          ],
         ],
       ),
     );

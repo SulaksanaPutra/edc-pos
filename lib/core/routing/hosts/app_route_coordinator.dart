@@ -59,6 +59,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   ResellerSession? _resellerSession;
   CartState? pendingCartState;
   ResellerBookingDraft resellerBookingDraft = const ResellerBookingDraft();
+  String? _unpaidBookingRequestId;
   TenderType selectedTender = TenderType.cash;
   bool isSplitCheckout = false;
   String? lastOrderId;
@@ -171,7 +172,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     _accessMode = AccessMode.cashierAdmin;
     _activeSelfCheckoutSession = null;
     _resellerSession = null;
-    resellerBookingDraft = const ResellerBookingDraft();
+    clearResellerBooking();
     pendingCartState = null;
     sessionContext.clearActiveSession();
   }
@@ -190,6 +191,17 @@ class AppRouteCoordinator extends ChangeNotifier {
     isSplitCheckout = isSplit && _accessMode.isCashierAdmin;
     notifyListeners();
   }
+
+  String get unpaidBookingRequestId => _unpaidBookingRequestId ??= _uuid.v7();
+
+  void clearResellerBooking() {
+    resellerBookingDraft = const ResellerBookingDraft();
+    _unpaidBookingRequestId = null;
+  }
+
+  int amountDueNowMinor(CartState cart) => _accessMode.isReseller
+      ? resellerBookingDraft.paymentPlan.dueNow(cart.pricing.totalMinor).minor
+      : cart.totalMinor;
 
   CartState? takePendingCart() {
     final pending = pendingCartState;
@@ -238,7 +250,12 @@ class AppRouteCoordinator extends ChangeNotifier {
       receiptNumber: '#$orderId',
       shiftId: _accessMode.isReseller ? null : shiftId,
       resellerId: _resellerSession?.reseller.id,
-      resellerBooking: _accessMode.isReseller ? resellerBookingDraft.toRequest(language) : null,
+      resellerBooking: _accessMode.isReseller
+          ? resellerBookingDraft.toRequest(
+              language,
+              totalMinor: pricing?.totalMinor ?? Money(amountMinor, currency),
+            )
+          : null,
       operatorId: operatorId,
       subtotalMinor: pricing?.subtotalMinor ?? Money(amountMinor, currency),
       discountMode: pricing?.discountMode ?? DiscountMode.none,
@@ -388,7 +405,7 @@ class AppRouteCoordinator extends ChangeNotifier {
         ),
       );
     }
-    resellerBookingDraft = const ResellerBookingDraft();
+    clearResellerBooking();
     pendingCartState = null;
     notifyListeners();
   }

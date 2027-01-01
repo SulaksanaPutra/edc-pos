@@ -1,4 +1,6 @@
 enum ResellerSaleStatus {
+  unpaid('unpaid'),
+  partlyPaid('partly_paid'),
   paid('paid'),
   partiallyRefunded('partially_refunded'),
   refunded('refunded');

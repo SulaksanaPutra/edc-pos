@@ -2,11 +2,15 @@ import 'package:dio/dio.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/reseller_booking_dao.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/reseller_booking_request.dart';
+import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/reseller_booking_port.dart';
@@ -23,6 +27,8 @@ final class ResellerBookingBffAdapter implements ResellerBookingPort {
        _walRepository = walRepository,
        _orderItems = orderItems;
 
+  static const String _path = '/v1/resellers/bookings';
+
   final Dio _dio;
   final ResellerBookingDao _bookings;
   final WalRepositoryPort _walRepository;
@@ -38,7 +44,7 @@ final class ResellerBookingBffAdapter implements ResellerBookingPort {
         return _notCreated<Booking>();
       }
       final response = await _dio.post<Map<String, Object?>>(
-        '/v1/resellers/bookings',
+        _path,
         data: _serialize(order, paidLeg, await _orderItems.getLineItemsForOrder(orderId)),
       );
       final booking = Booking.fromJson(
@@ -49,6 +55,42 @@ final class ResellerBookingBffAdapter implements ResellerBookingPort {
       return Ok<Booking>(booking);
     } on Object {
       return _notCreated<Booking>();
+    }
+  }
+
+  @override
+  Future<Result<Booking>> createUnpaidBooking({
+    required ResellerSession session,
+    required String requestId,
+    required ResellerBookingRequest request,
+    required List<BookingLineItem> items,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, Object?>>(
+        _path,
+        data: <String, Object?>{
+          'requestId': requestId,
+          ..._describe(request),
+          'items': <Map<String, Object?>>[
+            for (final item in items)
+              _serializeItem(item.sku, item.name, item.unitPriceMinor, item.quantity),
+          ],
+        },
+        options: Options(
+          headers: <String, Object?>{'Authorization': 'Bearer ${session.accessToken}'},
+        ),
+      );
+      return Ok<Booking>(
+        Booking.fromJson(response.data ?? const <String, Object?>{}, request.totalMinor.currency),
+      );
+    } on DioException catch (error) {
+      return _notSaved(
+        error.response?.statusCode == 401
+            ? NoticeCode.resellerSignInExpired
+            : NoticeCode.resellerBookingNotSaved,
+      );
+    } on Object {
+      return _notSaved(NoticeCode.resellerBookingNotSaved);
     }
   }
 
@@ -83,21 +125,42 @@ final class ResellerBookingBffAdapter implements ResellerBookingPort {
       'resellerId': order.resellerId,
       'orderId': order.id,
       'gatewayIntentId': paidLeg.gatewayIntentId,
-      'guestName': request.guestName,
-      'scheduledAtMs': request.scheduledAtMs,
-      'scheduledTimeLabel': request.scheduledTimeLabel,
-      'notes': request.note,
+      ..._describe(request),
       'items': <Map<String, Object?>>[
         for (final item in items)
-          <String, Object?>{
-            'sku': item.sku,
-            'name': item.name,
-            'unitPriceMinor': item.unitPriceMinor.minor,
-            'quantity': item.quantity,
-          },
+          _serializeItem(item.sku, item.name, item.unitPriceMinor, item.quantity),
       ],
     };
   }
+
+  static Map<String, Object?> _describe(ResellerBookingRequest request) => <String, Object?>{
+    'paymentPlan': request.paymentPlan.wireValue,
+    'totalAmountMinor': request.totalMinor.minor,
+    'guestName': request.guestName,
+    'scheduledAtMs': request.scheduledAtMs,
+    'scheduledTimeLabel': request.scheduledTimeLabel,
+    'notes': request.note,
+  };
+
+  static Map<String, Object?> _serializeItem(
+    String sku,
+    String name,
+    Money unitPrice,
+    int quantity,
+  ) => <String, Object?>{
+    'sku': sku,
+    'name': name,
+    'unitPriceMinor': unitPrice.minor,
+    'quantity': quantity,
+  };
+
+  static Err<Booking> _notSaved(NoticeCode code) => Err<Booking>(
+    ResultError(
+      code: code.wireValue,
+      message: 'The booking was not created.',
+      retryable: code == NoticeCode.resellerBookingNotSaved,
+    ),
+  );
 
   static Err<T> _notCreated<T>() => Err<T>(
     ResultError(

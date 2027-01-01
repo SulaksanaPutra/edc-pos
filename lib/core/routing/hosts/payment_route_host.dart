@@ -217,12 +217,13 @@ class _PaymentRouteHostState extends State<PaymentRouteHost> {
   Widget build(BuildContext context) {
     final wal = widget.locator<WalRepositoryPort>();
     final clock = widget.locator<DualClock>();
-    final pricing = widget.coordinator.pendingCartState?.pricing;
+    final pendingCart = widget.coordinator.pendingCartState;
+    final pricing = pendingCart?.pricing;
     final grossMinusTax = pricing == null
         ? 0
         : (pricing.preRoundingTotalMinor.minor - pricing.taxMinor.minor);
     final taxMinor = pricing?.taxMinor.minor ?? 0;
-    final totalMinor = pricing?.totalMinor.minor ?? 0;
+    final totalMinor = pendingCart == null ? 0 : widget.coordinator.amountDueNowMinor(pendingCart);
 
     if (widget.coordinator.isSplitCheckout) {
       final lockedOrderId = _lockedSplitOrderId;

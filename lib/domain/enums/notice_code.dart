@@ -80,6 +80,7 @@ enum NoticeCode {
   resellerSignInRefused('RESELLER_SIGN_IN_REFUSED'),
   resellerSignInUnavailable('RESELLER_SIGN_IN_UNAVAILABLE'),
   resellerBookingNotCreated('RESELLER_BOOKING_NOT_CREATED'),
+  resellerBookingNotSaved('RESELLER_BOOKING_NOT_SAVED'),
   resellerSalesUnavailable('RESELLER_SALES_UNAVAILABLE'),
   resellerSignInExpired('RESELLER_SIGN_IN_EXPIRED');
 

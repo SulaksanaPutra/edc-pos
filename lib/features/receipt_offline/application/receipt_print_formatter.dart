@@ -120,9 +120,15 @@ abstract final class ReceiptPrintFormatter {
       }
     }
 
-    lines
-      ..add('${strings.printTotal} | ${totalMinor.format()}')
-      ..add(separator);
+    if (resellerBooking != null && resellerBooking.dueAtCheckInMinor.isPositive) {
+      lines
+        ..add('${strings.printTotal} | ${resellerBooking.totalMinor.format()}')
+        ..add('${strings.printPaidLine} | ${totalMinor.format()}')
+        ..add('${strings.printBalanceDue} | ${resellerBooking.dueAtCheckInMinor.format()}');
+    } else {
+      lines.add('${strings.printTotal} | ${totalMinor.format()}');
+    }
+    lines.add(separator);
 
     final panSuffix = (maskedPan != null && maskedPan.trim().isNotEmpty) ? ' $maskedPan' : '';
     lines.add('${strings.printPaid(railLabel.toUpperCase())}$panSuffix');

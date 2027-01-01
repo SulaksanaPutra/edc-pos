@@ -5,6 +5,7 @@ import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/domain/entities/reseller_sale.dart';
 import 'package:pos/domain/enums/reseller_sale_status.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_amount_row.dart';
 
 class ResellerSaleTile extends StatelessWidget {
   const ResellerSaleTile({required this.sale, super.key});
@@ -14,7 +15,9 @@ class ResellerSaleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings.reseller;
-    final refundLabel = switch (sale.status) {
+    final statusLabel = switch (sale.status) {
+      ResellerSaleStatus.unpaid => strings.notPaidYet,
+      ResellerSaleStatus.partlyPaid => strings.halfPaid,
       ResellerSaleStatus.paid => null,
       ResellerSaleStatus.partiallyRefunded => strings.partlyRefunded,
       ResellerSaleStatus.refunded => strings.refunded,
@@ -52,43 +55,35 @@ class ResellerSaleTile extends StatelessWidget {
             style: PosTypography.monoSm.copyWith(color: PosColors.onSurfaceVariant),
           ),
           SizedBox(height: Spacing.sm),
-          _AmountRow(label: strings.commission, amountMinor: sale.commissionMinor.minor),
+          if (sale.paidAmountMinor.isPositive && sale.paidAmountMinor < sale.amountMinor)
+            ResellerAmountRow(
+              key: const ValueKey<String>('reseller-paid-so-far'),
+              label: strings.paidSoFar,
+              amountMinor: sale.paidAmountMinor.minor,
+            ),
+          ResellerAmountRow(label: strings.commission, amountMinor: sale.commissionMinor.minor),
+          if (sale.commissionPendingMinor.isPositive)
+            ResellerAmountRow(
+              key: const ValueKey<String>('reseller-commission-pending'),
+              label: strings.commissionPending,
+              amountMinor: sale.commissionPendingMinor.minor,
+            ),
           if (sale.commissionReversedMinor.isPositive)
-            _AmountRow(
+            ResellerAmountRow(
               key: const ValueKey<String>('reseller-commission-reversed'),
               label: strings.commissionReversed,
               amountMinor: sale.commissionReversedMinor.minor,
               color: PosColors.error,
             ),
-          if (refundLabel != null) ...<Widget>[
+          if (statusLabel != null) ...<Widget>[
             SizedBox(height: Spacing.sm),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: PosStatusPill(label: refundLabel, tone: StatusTone.warning),
+              child: PosStatusPill(label: statusLabel, tone: StatusTone.warning),
             ),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _AmountRow extends StatelessWidget {
-  const _AmountRow({required this.label, required this.amountMinor, this.color, super.key});
-
-  final String label;
-  final int amountMinor;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = PosTypography.labelMd.copyWith(color: color ?? PosColors.onSurfaceVariant);
-    return Row(
-      children: <Widget>[
-        Expanded(child: Text(label, style: style)),
-        SizedBox(width: Spacing.sm),
-        PosCurrencyText(amountMinor: amountMinor, style: style),
-      ],
     );
   }
 }

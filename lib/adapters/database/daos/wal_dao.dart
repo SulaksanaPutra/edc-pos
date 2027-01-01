@@ -927,7 +927,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
       receiptNumber: row.receiptNumber,
       shiftId: row.shiftId,
       resellerId: row.resellerId,
-      resellerBooking: _decodeBooking(row.resellerBookingJson),
+      resellerBooking: _decodeBooking(row.resellerBookingJson, currency),
       operatorId: row.operatorId,
       note: row.note,
       subtotalMinor: Money(row.subtotalMinor, currency),
@@ -950,8 +950,9 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   static String? _encodeBooking(ResellerBookingRequest? booking) =>
       booking == null ? null : jsonEncode(booking.toJson());
 
-  static ResellerBookingRequest? _decodeBooking(String? raw) =>
-      raw == null ? null : ResellerBookingRequest.fromJson(jsonDecode(raw) as Map<String, Object?>);
+  static ResellerBookingRequest? _decodeBooking(String? raw, Currency currency) => raw == null
+      ? null
+      : ResellerBookingRequest.fromJson(jsonDecode(raw) as Map<String, Object?>, currency);
 
   domain.PaymentLeg _mapPaymentLeg(PaymentLegRow row, Currency currency) {
     return domain.PaymentLeg(

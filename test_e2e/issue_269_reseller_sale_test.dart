@@ -30,12 +30,13 @@ Future<void> _signInAsReseller(WidgetTester tester) async {
   await pumpUntilFound(tester, find.byType(RegisterScreen));
 }
 
-Future<void> _fillBooking(WidgetTester tester) async {
+Future<void> _fillBooking(WidgetTester tester, {String plan = 'full'}) async {
   await _typeInto(tester, 'reseller-booking-name', _customer);
   final day = tester.widget<PosSelectField<DateTime>>(_key('reseller-booking-day'));
   day.onChanged!(day.options[1].value);
   tester.widget<PosSelectField<int>>(_key('reseller-booking-time')).onChanged!(9 * 60);
   await settle(tester);
+  await tapKey(tester, 'reseller-plan-$plan');
   await tapKey(tester, 'reseller-booking-continue');
 }
 
@@ -45,6 +46,34 @@ Future<void> _typeInto(WidgetTester tester, String key, String text) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pump(const Duration(seconds: 1));
   await settle(tester);
+}
+
+Future<String> _readBookingCode(WidgetTester tester) async {
+  await pumpUntilFound(tester, _key('reseller-booking-code'));
+  return tester.widget<SelectableText>(_key('reseller-booking-code')).data!;
+}
+
+Future<void> _payBalanceAtStore(WidgetTester tester, String bookingCode) async {
+  final before = await readResellerSale('RS-001', bookingCode);
+  final pending = before['commissionPendingMinor']! as int;
+  expect(pending, greaterThan(0));
+  await tapKey(tester, 'pos-booking-lookup-btn');
+  await _typeInto(tester, 'booking-code-input', bookingCode);
+  await tapKey(tester, 'booking-find-btn');
+  await tapKey(tester, 'booking-proceed-payment-btn');
+  await choosePaymentMethod(tester, 'rail_qris');
+  await pumpUntilFound(tester, _key('qris-canvas-box'));
+  final balance = (before['amountMinor']! as int) - (before['paidAmountMinor']! as int);
+  expect(await readLatestQrisAmountMinor(), balance);
+  await payQris(tester);
+  await pumpUntilFound(tester, find.byType(ReceiptConfirmedScreen));
+  await settle(tester);
+  final after = await readResellerSale('RS-001', bookingCode);
+  expect(after['status'], 'paid');
+  expect(after['commissionPendingMinor'], 0);
+  expect(after['commissionMinor'], (before['commissionMinor']! as int) + pending);
+  await reviewPause('Customer paid the rest of $bookingCode, commission complete');
+  await tapKey(tester, 'receipt-start-new-sale-btn');
 }
 
 void main() {
@@ -70,8 +99,7 @@ void main() {
     await pumpUntilFound(tester, _key('qris-canvas-box'));
     await payQris(tester);
     await pumpUntilFound(tester, find.byType(ReceiptConfirmedScreen));
-    await pumpUntilFound(tester, _key('reseller-booking-code'));
-    final bookingCode = tester.widget<SelectableText>(_key('reseller-booking-code')).data!;
+    final bookingCode = await _readBookingCode(tester);
     await reviewPause('Customer paid, booking $bookingCode created');
     await tapKey(tester, 'receipt-start-new-sale-btn');
 
@@ -86,6 +114,24 @@ void main() {
     expect(sale.commissionMinor.isPositive, isTrue);
     await reviewPause('Reseller sees the commission');
     await tapKey(tester, 'reseller-sales-back-btn');
+
+    await addProduct(tester, kSplitProducts.first);
+    await tapKey(tester, 'cart-charge-btn');
+    await _fillBooking(tester, plan: 'half');
+    await tapKey(tester, 'tender-option-rail_qris');
+    await pumpUntilFound(tester, _key('qris-canvas-box'));
+    await payQris(tester);
+    final halfPaidCode = await _readBookingCode(tester);
+    expect(_key('reseller-balance-due'), findsOneWidget);
+    await reviewPause('Half paid, booking $halfPaidCode created');
+    await tapKey(tester, 'receipt-start-new-sale-btn');
+
+    await addProduct(tester, kSplitProducts.first);
+    await tapKey(tester, 'cart-charge-btn');
+    await _fillBooking(tester, plan: 'at_check_in');
+    final unpaidCode = await _readBookingCode(tester);
+    await reviewPause('Booking $unpaidCode created without a payment');
+    await tapKey(tester, 'reseller-booking-created-done');
 
     await _openResellerMenu(tester);
     await tapKey(tester, 'session-action-reseller-sign-out');
@@ -104,5 +150,9 @@ void main() {
     );
     await tapKey(tester, 'booking-confirm-checkin-btn');
     await pumpUntilFound(tester, _key('booking-checked-in-banner'));
+    await tapKey(tester, 'booking-done-btn');
+
+    await _payBalanceAtStore(tester, halfPaidCode);
+    await _payBalanceAtStore(tester, unpaidCode);
   });
 }

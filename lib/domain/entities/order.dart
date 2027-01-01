@@ -54,7 +54,7 @@ final class Order extends Equatable {
       resellerId: resellerId,
       resellerBooking: resellerBooking == null
           ? null
-          : ResellerBookingRequest.fromJson(resellerBooking),
+          : ResellerBookingRequest.fromJson(resellerBooking, currency),
       operatorId: _req<String>(json, 'operatorId'),
       note: json['note'] as String?,
       heldCoupon: heldCoupon == null ? null : AppliedCoupon.fromJson(heldCoupon, currency),

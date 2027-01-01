@@ -1744,6 +1744,7 @@ async function handleBookingsApi(req, res, url) {
       checkedInAt: new Date().toISOString(),
     };
     state.bookings.set(code, updated);
+    resellerDesk.recordCheckIn({ bookingCode: code, orderId: updated.checkedInOrderId });
     broadcast('bookings', Array.from(state.bookings.values()));
     pushLog({
       source: 'pos-bff',
@@ -1794,6 +1795,7 @@ async function handleResellersApi(req, res, url) {
   const method = req.method || 'GET';
   const pathname = url.pathname;
   const reqJson = parseJsonSafe((await readBody(req)).toString('utf8')) || {};
+  const accessToken = String(req.headers.authorization || '').replace(/^Bearer /, '');
   const salesMatch = pathname.match(/^\/v1\/resellers\/([^/]+)\/sales$/);
 
   if (state.controls.bffLatencyMs > 0) {
@@ -1811,12 +1813,12 @@ async function handleResellersApi(req, res, url) {
   } else if (method === 'POST' && pathname === '/v1/resellers/sessions') {
     result = resellerDesk.signIn(reqJson);
   } else if (method === 'POST' && pathname === '/v1/resellers/bookings') {
-    result = resellerDesk.createBooking(reqJson);
-    if (result.isNew) broadcast('bookings', Array.from(state.bookings.values()));
+    result = resellerDesk.createBooking(reqJson, accessToken);
+    if (result.isChanged) broadcast('bookings', Array.from(state.bookings.values()));
   } else if (method === 'GET' && salesMatch) {
     result = resellerDesk.listSales({
       resellerId: decodeURIComponent(salesMatch[1]),
-      accessToken: String(req.headers.authorization || '').replace(/^Bearer /, ''),
+      accessToken,
     });
   }
   const isSignIn = pathname === '/v1/resellers/sessions';

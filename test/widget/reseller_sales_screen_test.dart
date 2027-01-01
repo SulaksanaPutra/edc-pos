@@ -30,18 +30,27 @@ const ResellerSession _session = ResellerSession(
   accessToken: 'token-1',
 );
 
-Map<String, Object?> _sale(String name, String status, {int refunded = 0, int reversed = 0}) =>
-    <String, Object?>{
-      'bookingCode': 'BK-$status',
-      'guestName': name,
-      'scheduledTimeLabel': '21 May 2030, 09:00',
-      'soldAtMs': 1900000000000,
-      'amountMinor': 150000,
-      'refundedMinor': refunded,
-      'commissionMinor': 15000,
-      'commissionReversedMinor': reversed,
-      'status': status,
-    };
+Map<String, Object?> _sale(
+  String name,
+  String status, {
+  int refunded = 0,
+  int reversed = 0,
+  int paid = 150000,
+  int commission = 15000,
+  int pending = 0,
+}) => <String, Object?>{
+  'bookingCode': 'BK-$status',
+  'guestName': name,
+  'scheduledTimeLabel': '21 May 2030, 09:00',
+  'soldAtMs': 1900000000000,
+  'amountMinor': 150000,
+  'paidAmountMinor': paid,
+  'refundedMinor': refunded,
+  'commissionMinor': commission,
+  'commissionPendingMinor': pending,
+  'commissionReversedMinor': reversed,
+  'status': status,
+};
 
 StubReply _sales([List<Map<String, Object?>> sales = const <Map<String, Object?>>[]]) => (
   statusCode: 200,
@@ -119,6 +128,30 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Commission taken back'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('commission that waits for check-in is shown apart from earned commission', (
+    tester,
+  ) async {
+    await _pumpSales(
+      tester,
+      () => _sales(<Map<String, Object?>>[
+        _sale('Half Customer', 'partly_paid', paid: 75000, commission: 7501, pending: 7499),
+        _sale('Later Customer', 'unpaid', paid: 0, commission: 0, pending: 15000),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Half paid'), findsOneWidget);
+    expect(_textIn('reseller-paid-so-far', '75.000'), findsOneWidget);
+    expect(_textIn('reseller-commission-pending', '7.499'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Not paid yet'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(_textIn('reseller-commission-pending', '15.000'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

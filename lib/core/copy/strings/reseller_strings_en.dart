@@ -1,4 +1,5 @@
 import 'package:pos/core/copy/strings/reseller_strings.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
 
 final class ResellerStringsEn extends ResellerStrings {
   const ResellerStringsEn();
@@ -104,4 +105,41 @@ final class ResellerStringsEn extends ResellerStrings {
 
   @override
   String get refreshSales => 'Refresh';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get payNow => 'Pay now';
+
+  @override
+  String get payAtCheckIn => 'Pay at check-in';
+
+  @override
+  String get couponNeedsFullPayment => 'Orders with a coupon are paid in full now.';
+
+  @override
+  String get createBooking => 'Create Booking';
+
+  @override
+  String get bookingCreated => 'Booking Created';
+
+  @override
+  String get halfPaid => 'Half paid';
+
+  @override
+  String get notPaidYet => 'Not paid yet';
+
+  @override
+  String get paidSoFar => 'Paid so far';
+
+  @override
+  String get commissionPending => 'Commission after check-in';
+
+  @override
+  String paymentPlan(ResellerPaymentPlan plan) => switch (plan) {
+    ResellerPaymentPlan.full => 'Pay in Full',
+    ResellerPaymentPlan.half => 'Pay Half',
+    ResellerPaymentPlan.atCheckIn => 'At Check-In',
+  };
 }

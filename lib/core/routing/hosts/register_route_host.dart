@@ -56,6 +56,7 @@ import 'package:pos/features/register/presentation/widgets/cashier_session_popov
 import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_created_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
 import 'package:pos/ports/coupon_port.dart';
@@ -683,6 +684,10 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       final bloc = ResellerBookingFormBloc(
         clock: widget.locator<DualClock>(),
         initialDraft: widget.coordinator.resellerBookingDraft,
+        totalMinor: cartState.pricing.totalMinor,
+        canPayLater: cartState.discountMinor == 0,
+        createUnpaidBooking: (draft) =>
+            createUnpaidResellerBooking(widget.locator, widget.coordinator, draft, cartState),
       );
       await ResellerBookingFormModal.show(innerContext, bloc);
       final form = bloc.state;
@@ -691,12 +696,19 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       if (!form.isConfirmed || !innerContext.mounted) {
         return;
       }
+      final createdBooking = form.createdBooking;
+      if (createdBooking != null) {
+        widget.coordinator.clearResellerBooking();
+        innerContext.read<CartBloc>().add(const CartCleared());
+        await ResellerBookingCreatedModal.show(innerContext, createdBooking);
+        return;
+      }
     }
     _openChoosePaymentModal(innerContext, cartState);
   }
 
   void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {
-    final totalMinor = cartState.pricing.totalMinor.minor;
+    final totalMinor = widget.coordinator.amountDueNowMinor(cartState);
     final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
         ? widget.locator<ActiveTenantCapabilities>().forAccessMode(widget.coordinator.accessMode)
         : null;

@@ -219,6 +219,12 @@ Future<String> tryToPayLatestCode() async {
   return status.data!['state']! as String;
 }
 
+Future<int> readLatestQrisAmountMinor() async =>
+    ((await readSimulatorState())['intents']! as List<Object?>)
+            .cast<Map<String, Object?>>()
+            .firstWhere((intent) => intent['tenderType'] == 'qris')['amountMinor']!
+        as int;
+
 Future<void> payQris(WidgetTester tester) async {
   final intents = ((await readSimulatorState())['intents']! as List<Object?>)
       .cast<Map<String, Object?>>();
@@ -230,6 +236,22 @@ Future<void> payQris(WidgetTester tester) async {
     data: const <String, Object?>{'state': 'PAID'},
   );
   await tapKey(tester, 'qris-check-status-btn');
+}
+
+Future<Map<String, Object?>> readResellerSale(String resellerCode, String bookingCode) async {
+  final session = await _simulator.post<Map<String, Object?>>(
+    '/v1/resellers/sessions',
+    data: <String, Object?>{'resellerCode': resellerCode, 'pin': kDemoPin},
+  );
+  final sales = await _simulator.get<Map<String, Object?>>(
+    '/v1/resellers/${session.data!['resellerId']}/sales',
+    options: Options(
+      headers: <String, Object?>{'Authorization': 'Bearer ${session.data!['accessToken']}'},
+    ),
+  );
+  return (sales.data!['sales']! as List<Object?>).cast<Map<String, Object?>>().singleWhere(
+    (sale) => sale['bookingCode'] == bookingCode,
+  );
 }
 
 Future<void> clearRequestLog() => _simulator.post<Object?>('/__sim/logs/clear');

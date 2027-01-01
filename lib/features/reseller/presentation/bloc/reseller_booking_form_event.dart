@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
 
 sealed class ResellerBookingFormEvent extends Equatable {
   const ResellerBookingFormEvent();
@@ -41,6 +42,15 @@ final class ResellerBookingFormNoteChanged extends ResellerBookingFormEvent {
 
   @override
   List<Object?> get props => <Object?>[note];
+}
+
+final class ResellerBookingFormPlanSelected extends ResellerBookingFormEvent {
+  const ResellerBookingFormPlanSelected(this.plan);
+
+  final ResellerPaymentPlan plan;
+
+  @override
+  List<Object?> get props => <Object?>[plan];
 }
 
 final class ResellerBookingFormSubmitted extends ResellerBookingFormEvent {

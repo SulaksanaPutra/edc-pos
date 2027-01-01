@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -19,13 +20,17 @@ import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/register/presentation/widgets/cart_line_row.dart';
+import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
 import 'package:pos/features/reseller/presentation/screens/reseller_sales_screen.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_created_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_payment_plan_field.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -67,16 +72,26 @@ final class _Backend {
     final data = options.data;
     final path = options.path;
     if (path == '/v1/resellers/bookings') {
+      final total = (data as Map<String, Object?>)['totalAmountMinor']! as int;
+      final paid = switch (data['paymentPlan']) {
+        'full' => total,
+        'half' => (total + 1) ~/ 2,
+        _ => 0,
+      };
       return canCreateBooking
           ? (
               statusCode: 201,
               body: <String, Object?>{
                 'bookingCode': 'BK-TEST',
                 'guestName': 'Test Customer',
-                'totalAmountMinor': 150000,
-                'paidAmountMinor': 150000,
-                'remainingBalanceMinor': 0,
-                'status': 'paid',
+                'totalAmountMinor': total,
+                'paidAmountMinor': paid,
+                'remainingBalanceMinor': total - paid,
+                'status': paid == total
+                    ? 'paid'
+                    : paid == 0
+                    ? 'pending_payment'
+                    : 'deposit_paid',
               },
             )
           : null;
@@ -196,13 +211,17 @@ Future<void> _fillBookingTime(WidgetTester tester) async {
 }
 
 Future<void> _startQrPayment(WidgetTester tester) async {
+  await _openBookingForm(tester);
+  await _tap(tester, _key('reseller-booking-continue'));
+  await _tap(tester, _key('tender-option-rail_qris'));
+}
+
+Future<void> _openBookingForm(WidgetTester tester) async {
   await _signIn(tester);
   await _tap(tester, find.text('Sunrise Walk').first);
   await _tap(tester, _key('cart-charge-btn'));
   await tester.enterText(_key('reseller-booking-name'), 'Test Customer');
   await _fillBookingTime(tester);
-  await _tap(tester, _key('reseller-booking-continue'));
-  await _tap(tester, _key('tender-option-rail_qris'));
 }
 
 void main() {
@@ -318,6 +337,63 @@ void main() {
     await _tap(tester, _key('receipt-start-new-sale-btn'));
     expect(find.byType(RegisterScreen), findsOneWidget);
     expect(app.backend.count('/v1/resellers/bookings'), 1);
+  });
+
+  testWidgets('half is charged now, and a cancelled payment does not change the cart', (
+    tester,
+  ) async {
+    final app = await _pumpBoot(tester);
+    await _openBookingForm(tester);
+    await _tap(tester, _key('reseller-plan-half'));
+    final bloc = tester
+        .element(find.byType(ResellerPaymentPlanField))
+        .read<ResellerBookingFormBloc>();
+    final total = bloc.totalMinor.minor;
+    await _tap(tester, _key('reseller-booking-continue'));
+    await _tap(tester, _key('tender-option-rail_qris'));
+    expect(
+      app.backend.sent('/v1/payments/authorize'),
+      containsPair('amountMinor', (total + 1) ~/ 2),
+    );
+
+    await _tap(tester, _key('qris-cancel-btn'));
+    await _tap(tester, _key('cart-charge-btn'));
+    final reopened = tester
+        .element(find.byType(ResellerPaymentPlanField))
+        .read<ResellerBookingFormBloc>();
+    expect(reopened.totalMinor.minor, total);
+    expect(reopened.state.draft.paymentPlan, ResellerPaymentPlan.half);
+  });
+
+  testWidgets('a half-paid sale shows what is left to pay', (tester) async {
+    final app = await _pumpBoot(tester);
+    await _openBookingForm(tester);
+    await _tap(tester, _key('reseller-plan-half'));
+    await _tap(tester, _key('reseller-booking-continue'));
+    await _tap(tester, _key('tender-option-rail_qris'));
+    app.backend.paymentState = 'PAID';
+    await tester.pump(const Duration(seconds: 3));
+    await _settle(tester);
+
+    expect(app.backend.sent('/v1/resellers/bookings'), containsPair('paymentPlan', 'half'));
+    expect(find.text('BK-TEST'), findsOneWidget);
+    expect(_key('reseller-balance-due'), findsOneWidget);
+  });
+
+  testWidgets('pay at check-in creates the booking without a payment', (tester) async {
+    final app = await _pumpBoot(tester);
+    await _openBookingForm(tester);
+    await _tap(tester, _key('reseller-plan-at_check_in'));
+    await _tap(tester, _key('reseller-booking-continue'));
+
+    expect(find.byType(ResellerBookingCreatedModal), findsOneWidget);
+    expect(find.text('BK-TEST'), findsOneWidget);
+    expect(app.backend.count('/v1/payments/authorize'), 0);
+    expect(app.backend.count('/v1/resellers/bookings'), 1);
+
+    await _tap(tester, _key('reseller-booking-created-done'));
+    expect(find.byType(RegisterScreen), findsOneWidget);
+    expect(find.byType(CartLineRow), findsNothing);
   });
 
   testWidgets('a cancelled payment creates no booking', (tester) async {

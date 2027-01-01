@@ -43,6 +43,7 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/payment_method_kind.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
 import 'package:pos/domain/enums/reseller_sale_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
@@ -120,6 +121,7 @@ import 'package:pos/features/reseller/presentation/bloc/reseller_sales_state.dar
 import 'package:pos/features/reseller/presentation/bloc/reseller_sign_in_bloc.dart';
 import 'package:pos/features/reseller/presentation/screens/reseller_sales_screen.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_card.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_booking_created_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
@@ -2271,6 +2273,8 @@ void main() {
       final resellerFormBloc = ResellerBookingFormBloc(
         clock: FakeDualClock(initialServerSyncedMs: formNow.millisecondsSinceEpoch),
         initialDraft: const ResellerBookingDraft(),
+        totalMinor: const Money(150000, idr),
+        createUnpaidBooking: (_) async => const Err<Booking>(ResultError(message: 'offline')),
       );
       await tester.pumpWidget(
         _wrapScreen(
@@ -2300,22 +2304,62 @@ void main() {
         kResellerBooking,
         'screenshots/default/reseller/booking_form/reseller_booking_form_time_past.png',
       );
+      resellerFormBloc
+        ..add(ResellerBookingFormDaySelected(DateTime(2030, 5, 21)))
+        ..add(const ResellerBookingFormPlanSelected(ResellerPaymentPlan.half));
+      await tester.pumpAndSettle();
+      await _capture(
+        tester,
+        kResellerBooking,
+        'screenshots/default/reseller/booking_form/reseller_booking_form_half.png',
+      );
       await tester.runAsync(resellerFormBloc.close);
+
+      final kBookingCreated = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kBookingCreated,
+          child: Scaffold(
+            backgroundColor: PosColors.surfaceSubtle,
+            body: const Center(
+              child: ResellerBookingCreatedModal(
+                booking: Booking(
+                  bookingCode: 'BK-48213',
+                  guestName: 'Dewi Lestari',
+                  scheduledTimeLabel: '21 May 2030, 09:00 WITA',
+                  totalAmountMinor: Money(150000, idr),
+                  paidAmountMinor: Money(0, idr),
+                  remainingBalanceMinor: Money(150000, idr),
+                  status: BookingStatus.pendingPayment,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _capture(
+        tester,
+        kBookingCreated,
+        'screenshots/default/reseller/booking_form/reseller_booking_created.png',
+      );
 
       Money rupiah(int minor) => Money(minor, idr);
       ResellerSale resellerSale(
         String name,
         ResellerSaleStatus status,
         int refunded,
-        int reversed,
-      ) => ResellerSale(
+        int reversed, {
+        int paid = 150000,
+      }) => ResellerSale(
         bookingCode: 'BK-48213',
         guestName: name,
         scheduledTimeLabel: '21 May 2030, 09:00 WITA',
         soldAtMs: 1905382800000,
         amountMinor: rupiah(150000),
+        paidAmountMinor: rupiah(paid),
         refundedMinor: rupiah(refunded),
-        commissionMinor: rupiah(15000),
+        commissionMinor: rupiah(paid ~/ 10),
+        commissionPendingMinor: rupiah((150000 - paid) ~/ 10),
         commissionReversedMinor: rupiah(reversed),
         status: status,
       );
@@ -2324,10 +2368,12 @@ void main() {
           'screenshots/default/reseller/my_sales/my_sales_default.png',
           ResellerSalesState(
             summary: ResellerSalesSummary(
-              todaySalesMinor: rupiah(300000),
-              todayCommissionMinor: rupiah(25000),
+              todaySalesMinor: rupiah(325000),
+              todayCommissionMinor: rupiah(32500),
               sales: <ResellerSale>[
                 resellerSale('Dewi Lestari', ResellerSaleStatus.paid, 0, 0),
+                resellerSale('Ketut Wirawan', ResellerSaleStatus.partlyPaid, 0, 0, paid: 75000),
+                resellerSale('Sari Utami', ResellerSaleStatus.unpaid, 0, 0, paid: 0),
                 resellerSale('Budi Santoso', ResellerSaleStatus.partiallyRefunded, 50000, 5000),
                 resellerSale('Maya Kartika', ResellerSaleStatus.refunded, 150000, 15000),
               ],
@@ -3030,6 +3076,8 @@ void main() {
       guestName: 'Dewi Lestari',
       scheduledAtMs: 1905382800000,
       scheduledTimeLabel: '21 May 2030, 09:00 WITA',
+      totalMinor: Money(150000, idr),
+      paymentPlan: ResellerPaymentPlan.full,
     );
     for (final (path, state) in <(String, ResellerBookingState)>[
       (
@@ -3060,7 +3108,12 @@ void main() {
               orderId: '20261201043',
               amountMinor: 150000,
               printCount: 1,
-              details: ResellerBookingCard(request: resellerRequest, state: state, onRetry: () {}),
+              details: ResellerBookingCard(
+                guestName: resellerRequest.guestName,
+                scheduledTimeLabel: resellerRequest.scheduledTimeLabel,
+                state: state,
+                onRetry: () {},
+              ),
               onPrintReceipt: () {},
               onStartNewSale: () {},
             ),

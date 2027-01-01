@@ -10,8 +10,10 @@ final class ResellerSale extends Equatable {
     required this.scheduledTimeLabel,
     required this.soldAtMs,
     required this.amountMinor,
+    required this.paidAmountMinor,
     required this.refundedMinor,
     required this.commissionMinor,
+    required this.commissionPendingMinor,
     required this.commissionReversedMinor,
     required this.status,
   });
@@ -22,8 +24,10 @@ final class ResellerSale extends Equatable {
     scheduledTimeLabel: _req<String>(json, 'scheduledTimeLabel'),
     soldAtMs: _req<int>(json, 'soldAtMs'),
     amountMinor: _amount(json, 'amountMinor', currency),
+    paidAmountMinor: _amount(json, 'paidAmountMinor', currency),
     refundedMinor: _amount(json, 'refundedMinor', currency),
     commissionMinor: _amount(json, 'commissionMinor', currency),
+    commissionPendingMinor: _amount(json, 'commissionPendingMinor', currency),
     commissionReversedMinor: _amount(json, 'commissionReversedMinor', currency),
     status: ResellerSaleStatus.fromWireValue(_req<String>(json, 'status')),
   );
@@ -33,8 +37,10 @@ final class ResellerSale extends Equatable {
   final String scheduledTimeLabel;
   final int soldAtMs;
   final Money amountMinor;
+  final Money paidAmountMinor;
   final Money refundedMinor;
   final Money commissionMinor;
+  final Money commissionPendingMinor;
   final Money commissionReversedMinor;
   final ResellerSaleStatus status;
 
@@ -44,8 +50,10 @@ final class ResellerSale extends Equatable {
     'scheduledTimeLabel': scheduledTimeLabel,
     'soldAtMs': soldAtMs,
     'amountMinor': amountMinor.minor,
+    'paidAmountMinor': paidAmountMinor.minor,
     'refundedMinor': refundedMinor.minor,
     'commissionMinor': commissionMinor.minor,
+    'commissionPendingMinor': commissionPendingMinor.minor,
     'commissionReversedMinor': commissionReversedMinor.minor,
     'status': status.wireValue,
   };
@@ -57,8 +65,10 @@ final class ResellerSale extends Equatable {
     scheduledTimeLabel,
     soldAtMs,
     amountMinor,
+    paidAmountMinor,
     refundedMinor,
     commissionMinor,
+    commissionPendingMinor,
     commissionReversedMinor,
     status,
   ];

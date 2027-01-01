@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
 
 final class ResellerBookingFormState extends Equatable {
@@ -7,19 +9,28 @@ final class ResellerBookingFormState extends Equatable {
     this.isTimePast = false,
     this.canContinue = false,
     this.isConfirmed = false,
+    this.isCreating = false,
+    this.createdBooking,
+    this.errorNotice,
   });
 
   factory ResellerBookingFormState.checked(
     ResellerBookingDraft draft, {
     required int nowServerMs,
-    bool isSubmitted = false,
+    bool isConfirmed = false,
+    bool isCreating = false,
+    Booking? createdBooking,
+    Notice? errorNotice,
   }) {
     final isReady = draft.isReadyAt(nowServerMs);
     return ResellerBookingFormState(
       draft: draft,
       isTimePast: draft.isPastAt(nowServerMs),
-      canContinue: isReady,
-      isConfirmed: isReady && isSubmitted,
+      canContinue: isReady && !isCreating,
+      isConfirmed: isConfirmed,
+      isCreating: isCreating,
+      createdBooking: createdBooking,
+      errorNotice: errorNotice,
     );
   }
 
@@ -27,7 +38,18 @@ final class ResellerBookingFormState extends Equatable {
   final bool isTimePast;
   final bool canContinue;
   final bool isConfirmed;
+  final bool isCreating;
+  final Booking? createdBooking;
+  final Notice? errorNotice;
 
   @override
-  List<Object?> get props => <Object?>[draft, isTimePast, canContinue, isConfirmed];
+  List<Object?> get props => <Object?>[
+    draft,
+    isTimePast,
+    canContinue,
+    isConfirmed,
+    isCreating,
+    createdBooking,
+    errorNotice,
+  ];
 }

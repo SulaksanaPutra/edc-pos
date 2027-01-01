@@ -1,3 +1,5 @@
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
+
 abstract class ResellerStrings {
   const ResellerStrings();
   String get signInTitle;
@@ -34,4 +36,15 @@ abstract class ResellerStrings {
   String get salesUnavailable;
   String get loadingSales;
   String get refreshSales;
+  String get payment;
+  String get payNow;
+  String get payAtCheckIn;
+  String get couponNeedsFullPayment;
+  String get createBooking;
+  String get bookingCreated;
+  String get halfPaid;
+  String get notPaidYet;
+  String get paidSoFar;
+  String get commissionPending;
+  String paymentPlan(ResellerPaymentPlan plan);
 }

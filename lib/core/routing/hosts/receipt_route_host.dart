@@ -246,7 +246,8 @@ class _ResellerBookingDetails extends StatelessWidget {
     listenWhen: (previous, current) => previous.booking == null && current.booking != null,
     listener: (_, state) => onCreated(state),
     builder: (_, state) => ResellerBookingCard(
-      request: request,
+      guestName: request.guestName,
+      scheduledTimeLabel: request.scheduledTimeLabel,
       state: state,
       onRetry: () => bloc.add(const ResellerBookingCreationRequested()),
     ),

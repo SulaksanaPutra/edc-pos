@@ -8,7 +8,9 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_select_field.dart';
 import 'package:pos/core/ui/primitives/pos_text_field.dart';
 import 'package:pos/core/utils/date_time_formatter.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_payment_plan_field.dart';
 
 class ResellerBookingFormModal extends StatefulWidget {
   const ResellerBookingFormModal({super.key});
@@ -83,12 +85,20 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
       listener: (listenerContext, _) => Navigator.of(listenerContext).pop(),
       builder: (modalContext, state) {
         final draft = state.draft;
+        final errorNotice = state.errorNotice;
         return PosModalSheet(
           title: strings.bookingTitle,
-          onClose: () => Navigator.of(modalContext).pop(),
+          onClose: () {
+            if (!state.isCreating) {
+              Navigator.of(modalContext).pop();
+            }
+          },
           footer: PosPrimaryButton(
             key: const ValueKey<String>('reseller-booking-continue'),
-            label: strings.continueToPayment,
+            label: draft.paymentPlan == ResellerPaymentPlan.atCheckIn
+                ? strings.createBooking
+                : strings.continueToPayment,
+            isLoading: state.isCreating,
             isEnabled: state.canContinue,
             onPressed: () => bloc.add(const ResellerBookingFormSubmitted()),
           ),
@@ -100,6 +110,7 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
                 key: const ValueKey<String>('reseller-booking-name'),
                 controller: _nameController,
                 labelText: strings.customerName,
+                enabled: !state.isCreating,
                 keyboardType: TextInputType.name,
                 textInputAction: TextInputAction.done,
                 autocorrect: false,
@@ -149,10 +160,27 @@ class _ResellerBookingFormModalState extends State<ResellerBookingFormModal> {
                 key: const ValueKey<String>('reseller-booking-note'),
                 controller: _noteController,
                 labelText: strings.optionalNote,
+                enabled: !state.isCreating,
                 hintText: strings.noteHint,
                 textInputAction: TextInputAction.done,
                 onChanged: (note) => bloc.add(ResellerBookingFormNoteChanged(note)),
               ),
+              SizedBox(height: Spacing.md),
+              ResellerPaymentPlanField(
+                total: bloc.totalMinor,
+                plan: draft.paymentPlan,
+                canPayLater: bloc.canPayLater,
+                onChanged: (plan) => bloc.add(ResellerBookingFormPlanSelected(plan)),
+              ),
+              if (errorNotice != null) ...<Widget>[
+                SizedBox(height: Spacing.sm),
+                PosCalloutBanner(
+                  key: const ValueKey<String>('reseller-booking-not-saved'),
+                  tone: CalloutTone.critical,
+                  title: context.strings.notices.text(errorNotice),
+                  isLiveRegion: true,
+                ),
+              ],
             ],
           ),
         );

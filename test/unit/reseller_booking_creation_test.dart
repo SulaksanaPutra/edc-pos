@@ -6,9 +6,11 @@ import 'package:pos/adapters/database/daos/held_order_dao.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/gateway/cloud_bff_gateway_adapter.dart';
 import 'package:pos/adapters/gateway/reseller_booking_bff_adapter.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/time/fake_dual_clock.dart';
 import 'package:pos/domain/entities/booking.dart';
+import 'package:pos/domain/entities/booking_line_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
@@ -17,14 +19,19 @@ import 'package:pos/domain/entities/reseller_booking_request.dart';
 import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
+import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/financial/order_pricing_calculator.dart';
 import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/payment_execution/application/saved_payment.dart';
+import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
+import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_bloc.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
@@ -39,7 +46,20 @@ const ResellerBookingRequest _request = ResellerBookingRequest(
   guestName: 'Test Customer',
   scheduledAtMs: 1900000000000,
   scheduledTimeLabel: '17 Mar 2030, 09:00',
+  totalMinor: _price,
+  paymentPlan: ResellerPaymentPlan.full,
   note: 'Window seat',
+);
+
+const ResellerSession _session = ResellerSession(
+  reseller: Operator(
+    id: 'reseller-01',
+    displayName: 'Test Reseller',
+    shortName: 'Reseller',
+    role: OperatorRole.reseller,
+    pinHash: 'none',
+  ),
+  accessToken: 'token-1',
 );
 
 const Order _order = Order(
@@ -103,6 +123,14 @@ final class _FailsOnce implements ResellerBookingPort {
         ? const Err<Booking>(ResultError(code: 'RESELLER_BOOKING_NOT_CREATED', message: 'offline'))
         : Ok<Booking>(Booking.fromJson(_created.body, idr));
   }
+
+  @override
+  Future<Result<Booking>> createUnpaidBooking({
+    required ResellerSession session,
+    required String requestId,
+    required ResellerBookingRequest request,
+    required List<BookingLineItem> items,
+  }) => throw UnimplementedError();
 
   @override
   Future<Result<int>> createMissingBookings() async => const Ok<int>(0);
@@ -178,6 +206,8 @@ void main() {
       'resellerId': 'reseller-01',
       'orderId': 'RS-1',
       'gatewayIntentId': 'qris-1',
+      'paymentPlan': 'full',
+      'totalAmountMinor': 150000,
       'guestName': 'Test Customer',
       'scheduledAtMs': 1900000000000,
       'scheduledTimeLabel': '17 Mar 2030, 09:00',
@@ -269,32 +299,110 @@ void main() {
       minuteOfDay: 9 * 60,
       note: ' ',
     );
-    final request = draft.toRequest(AppLanguage.indonesian);
+    final request = draft.toRequest(AppLanguage.indonesian, totalMinor: _price);
     expect(request.guestName, 'Test Customer');
     expect(request.scheduledTimeLabel, startsWith('21 Mei 2030, 09:00'));
     expect(request.note, isNull);
     expect(
-      () => const ResellerBookingDraft(guestName: 'A').toRequest(AppLanguage.english),
+      () => const ResellerBookingDraft(
+        guestName: 'A',
+      ).toRequest(AppLanguage.english, totalMinor: _price),
       throwsStateError,
     );
   });
 
+  test('half rounds up, and both parts add up to the total', () {
+    const total = Money(1255, idr);
+    expect(ResellerPaymentPlan.half.dueNow(total).minor, 628);
+    final request = ResellerBookingDraft(
+      guestName: 'Test',
+      day: DateTime(2030, 5, 21),
+      minuteOfDay: 540,
+      paymentPlan: ResellerPaymentPlan.half,
+    ).toRequest(AppLanguage.english, totalMinor: total);
+    expect(request.dueAtCheckInMinor.minor, 627);
+    expect(ResellerBookingRequest.fromJson(request.toJson(), idr), request);
+  });
+
+  test('a half-paid sale charges half but books the full total', () async {
+    final config = (await wal.getTerminalConfig())!;
+    final coordinator = AppRouteCoordinator()..startResellerSession(_session, config);
+    addTearDown(coordinator.dispose);
+    final pricing = OrderPricingCalculator.calculate(
+      subtotalMinor: _price,
+      discountMode: DiscountMode.none,
+      hasCashTender: false,
+      settings: config.moneySettings,
+    );
+    final cart = CartState(pricing: pricing);
+    coordinator
+      ..resellerBookingDraft = ResellerBookingDraft(
+        guestName: 'Test Customer',
+        day: DateTime(2030, 5, 21),
+        minuteOfDay: 540,
+        paymentPlan: ResellerPaymentPlan.half,
+      )
+      ..setPendingCart(cart, TenderType.qris);
+
+    final dueNow = coordinator.amountDueNowMinor(cart);
+    final saved = await coordinator.buildPendingPayment(
+      walRepository: wal,
+      clock: FakeDualClock(),
+      amountMinor: dueNow,
+      tenderType: TenderType.qris,
+      idempotencyKey: 'key-3',
+    );
+    expect(dueNow, (pricing.totalMinor.minor + 1) ~/ 2);
+    expect(saved.leg.amountMinor.minor, dueNow);
+    expect(saved.order.resellerBooking?.totalMinor, pricing.totalMinor);
+    expect(saved.order.resellerBooking?.paymentPlan, ResellerPaymentPlan.half);
+  });
+
+  test('the receipt of a half-paid sale shows the total, what was paid and what is left', () {
+    final lines = ReceiptPrintFormatter.formatItemizedReceiptLines(
+      orderId: 'RS-1',
+      totalMinor: const Money(75000, idr),
+      railLabel: 'QRIS',
+      strings: PosStrings.forLanguage(AppLanguage.english).receipt,
+      printCountBeforeIncrement: 0,
+      order: Order.fromJson(<String, Object?>{
+        ..._order.toJson(),
+        'resellerBooking': <String, Object?>{..._request.toJson(), 'paymentPlan': 'half'},
+      }, idr),
+    );
+    expect(lines, contains('TOTAL | ${_price.format()}'));
+    expect(lines, contains('Paid | ${const Money(75000, idr).format()}'));
+    expect(lines, contains('Balance Due | ${const Money(75000, idr).format()}'));
+  });
+
+  test('pay at check-in is booked with the sign-in, and a failure is explained', () async {
+    Future<Result<Booking>> create() => adapter().createUnpaidBooking(
+      session: _session,
+      requestId: 'req-1',
+      request: _request,
+      items: const <BookingLineItem>[
+        BookingLineItem(sku: 'TOUR-1', name: 'Sunrise Walk', unitPriceMinor: _price, quantity: 2),
+      ],
+    );
+
+    expect(await create(), isA<Ok<Booking>>());
+    final sent = bff.requests.single;
+    expect(sent.headers['Authorization'], 'Bearer token-1');
+    expect(sent.data, containsPair('requestId', 'req-1'));
+    expect(sent.data, containsPair('totalAmountMinor', 150000));
+
+    bff.onRequest = (_) => null;
+    expect(
+      (await create() as Err<Booking>).error.code,
+      NoticeCode.resellerBookingNotSaved.wireValue,
+    );
+    bff.onRequest = (_) => (statusCode: 401, body: <String, Object?>{});
+    expect((await create() as Err<Booking>).error.code, NoticeCode.resellerSignInExpired.wireValue);
+  });
+
   test('a reseller sale is saved with its booking and left out of shift sales', () async {
     final config = (await wal.getTerminalConfig())!;
-    final coordinator = AppRouteCoordinator()
-      ..startResellerSession(
-        const ResellerSession(
-          reseller: Operator(
-            id: 'reseller-01',
-            displayName: 'Test Reseller',
-            shortName: 'Reseller',
-            role: OperatorRole.reseller,
-            pinHash: 'none',
-          ),
-          accessToken: 'token-1',
-        ),
-        config,
-      );
+    final coordinator = AppRouteCoordinator()..startResellerSession(_session, config);
     addTearDown(coordinator.dispose);
     final clock = FakeDualClock();
     Future<SavedPayment> build() => coordinator.buildPendingPayment(

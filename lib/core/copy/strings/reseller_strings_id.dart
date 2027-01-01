@@ -1,4 +1,5 @@
 import 'package:pos/core/copy/strings/reseller_strings.dart';
+import 'package:pos/domain/enums/reseller_payment_plan.dart';
 
 final class ResellerStringsId extends ResellerStrings {
   const ResellerStringsId();
@@ -104,4 +105,41 @@ final class ResellerStringsId extends ResellerStrings {
 
   @override
   String get refreshSales => 'Muat ulang';
+
+  @override
+  String get payment => 'Pembayaran';
+
+  @override
+  String get payNow => 'Bayar sekarang';
+
+  @override
+  String get payAtCheckIn => 'Bayar saat check-in';
+
+  @override
+  String get couponNeedsFullPayment => 'Order dengan voucher dibayar lunas sekarang.';
+
+  @override
+  String get createBooking => 'Buat Booking';
+
+  @override
+  String get bookingCreated => 'Booking Dibuat';
+
+  @override
+  String get halfPaid => 'Dibayar setengah';
+
+  @override
+  String get notPaidYet => 'Belum dibayar';
+
+  @override
+  String get paidSoFar => 'Sudah dibayar';
+
+  @override
+  String get commissionPending => 'Komisi setelah check-in';
+
+  @override
+  String paymentPlan(ResellerPaymentPlan plan) => switch (plan) {
+    ResellerPaymentPlan.full => 'Bayar Lunas',
+    ResellerPaymentPlan.half => 'Bayar Setengah',
+    ResellerPaymentPlan.atCheckIn => 'Saat Check-in',
+  };
 }
