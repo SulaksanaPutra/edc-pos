@@ -28,6 +28,8 @@ import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/reseller_booking_request.dart';
+import 'package:pos/domain/entities/reseller_sale.dart';
+import 'package:pos/domain/entities/reseller_sales_summary.dart';
 import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
@@ -41,6 +43,7 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/payment_method_kind.dart';
+import 'package:pos/domain/enums/reseller_sale_status.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
@@ -113,7 +116,9 @@ import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dar
 import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_bloc.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bloc.dart';
+import 'package:pos/features/reseller/presentation/bloc/reseller_sales_state.dart';
 import 'package:pos/features/reseller/presentation/bloc/reseller_sign_in_bloc.dart';
+import 'package:pos/features/reseller/presentation/screens/reseller_sales_screen.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_card.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
@@ -643,6 +648,10 @@ final class _RefusingResellerAccounts implements ResellerAccountPort {
   }) async => Err<ResellerSession>(
     ResultError(code: NoticeCode.resellerSignInRefused.wireValue, message: 'Refused'),
   );
+
+  @override
+  Future<Result<ResellerSalesSummary>> getSales(ResellerSession session) =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -2211,6 +2220,7 @@ void main() {
               anchorRect: const Rect.fromLTWH(20, 16, 200, 48),
               resellerName: 'Test Reseller',
               onClose: () {},
+              onOpenSales: () {},
               onSignOut: () {},
             ),
           ),
@@ -2291,6 +2301,63 @@ void main() {
         'screenshots/default/reseller/booking_form/reseller_booking_form_time_past.png',
       );
       await tester.runAsync(resellerFormBloc.close);
+
+      Money rupiah(int minor) => Money(minor, idr);
+      ResellerSale resellerSale(
+        String name,
+        ResellerSaleStatus status,
+        int refunded,
+        int reversed,
+      ) => ResellerSale(
+        bookingCode: 'BK-48213',
+        guestName: name,
+        scheduledTimeLabel: '21 May 2030, 09:00 WITA',
+        soldAtMs: 1905382800000,
+        amountMinor: rupiah(150000),
+        refundedMinor: rupiah(refunded),
+        commissionMinor: rupiah(15000),
+        commissionReversedMinor: rupiah(reversed),
+        status: status,
+      );
+      for (final (path, state) in <(String, ResellerSalesState)>[
+        (
+          'screenshots/default/reseller/my_sales/my_sales_default.png',
+          ResellerSalesState(
+            summary: ResellerSalesSummary(
+              todaySalesMinor: rupiah(300000),
+              todayCommissionMinor: rupiah(25000),
+              sales: <ResellerSale>[
+                resellerSale('Dewi Lestari', ResellerSaleStatus.paid, 0, 0),
+                resellerSale('Budi Santoso', ResellerSaleStatus.partiallyRefunded, 50000, 5000),
+                resellerSale('Maya Kartika', ResellerSaleStatus.refunded, 150000, 15000),
+              ],
+            ),
+          ),
+        ),
+        (
+          'screenshots/default/reseller/my_sales/my_sales_empty.png',
+          ResellerSalesState(
+            summary: ResellerSalesSummary(
+              todaySalesMinor: rupiah(0),
+              todayCommissionMinor: rupiah(0),
+              sales: const <ResellerSale>[],
+            ),
+          ),
+        ),
+        (
+          'screenshots/default/reseller/my_sales/my_sales_offline.png',
+          const ResellerSalesState(errorNotice: Notice(NoticeCode.resellerSalesUnavailable)),
+        ),
+      ]) {
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          _wrapScreen(
+            boundaryKey: key,
+            child: ResellerSalesScreen(state: state, onRefresh: () {}, onBackToRegister: () {}),
+          ),
+        );
+        await _capture(tester, key, path);
+      }
 
       cartSku.add(CartItemAdded(_seedCatalog[0]));
       await tester.pump();

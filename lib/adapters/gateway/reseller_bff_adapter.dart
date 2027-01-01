@@ -2,21 +2,28 @@ import 'package:dio/dio.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/entities/reseller_sales_summary.dart';
 import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/ports/reseller_account_port.dart';
+import 'package:pos/ports/store_settings_port.dart';
 
 final class ResellerBffAdapter implements ResellerAccountPort {
-  ResellerBffAdapter({required Dio dio, required PosDatabase database})
-    : _dio = dio,
-      _masterData = MasterDataDao(database);
+  ResellerBffAdapter({
+    required Dio dio,
+    required PosDatabase database,
+    required StoreSettingsPort storeSettings,
+  }) : _dio = dio,
+       _masterData = MasterDataDao(database),
+       _storeSettings = storeSettings;
 
   static const String _noLocalPin = 'reseller:signs-in-online';
 
   final Dio _dio;
   final MasterDataDao _masterData;
+  final StoreSettingsPort _storeSettings;
 
   @override
   Future<Result<ResellerSession>> signIn({
@@ -42,6 +49,31 @@ final class ResellerBffAdapter implements ResellerAccountPort {
     }
   }
 
+  @override
+  Future<Result<ResellerSalesSummary>> getSales(ResellerSession session) async {
+    try {
+      final currency = (await _storeSettings.requireMoneySettings()).currency;
+      final response = await _dio.get<Map<String, Object?>>(
+        '/v1/resellers/${Uri.encodeComponent(session.reseller.id)}/sales',
+        options: Options(
+          headers: <String, Object?>{'Authorization': 'Bearer ${session.accessToken}'},
+        ),
+      );
+      return Ok<ResellerSalesSummary>(
+        ResellerSalesSummary.fromJson(response.data ?? const <String, Object?>{}, currency),
+      );
+    } on DioException catch (error) {
+      return _error(
+        error.response?.statusCode == 401
+            ? NoticeCode.resellerSignInExpired
+            : NoticeCode.resellerSalesUnavailable,
+        'The sales could not be loaded.',
+      );
+    } on Object {
+      return _error(NoticeCode.resellerSalesUnavailable, 'The sales could not be read.');
+    }
+  }
+
   ResellerSession _parseSession(Map<String, Object?>? json) {
     return ResellerSession(
       accessToken: _requireText(json, 'accessToken'),
@@ -64,11 +96,16 @@ final class ResellerBffAdapter implements ResellerAccountPort {
     throw FormatException('Missing or invalid $key');
   }
 
-  Err<ResellerSession> _signInError(NoticeCode code) => Err<ResellerSession>(
+  static Err<ResellerSession> _signInError(NoticeCode code) =>
+      _error(code, 'Reseller sign-in did not complete.');
+
+  static Err<T> _error<T>(NoticeCode code, String message) => Err<T>(
     ResultError(
       code: code.wireValue,
-      message: 'Reseller sign-in did not complete.',
-      retryable: code == NoticeCode.resellerSignInUnavailable,
+      message: message,
+      retryable:
+          code == NoticeCode.resellerSignInUnavailable ||
+          code == NoticeCode.resellerSalesUnavailable,
     ),
   );
 }

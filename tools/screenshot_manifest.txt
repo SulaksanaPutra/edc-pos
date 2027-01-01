@@ -83,6 +83,9 @@ screenshots/default/register/sku_scanner/sku_scanner_modal_default.png
 screenshots/default/register/sku_scanner/sku_scanner_modal_keyboard_open.png
 screenshots/default/reseller/booking_form/reseller_booking_form_default.png
 screenshots/default/reseller/booking_form/reseller_booking_form_time_past.png
+screenshots/default/reseller/my_sales/my_sales_default.png
+screenshots/default/reseller/my_sales/my_sales_empty.png
+screenshots/default/reseller/my_sales/my_sales_offline.png
 screenshots/default/reseller/receipt/reseller_receipt_created.png
 screenshots/default/reseller/receipt/reseller_receipt_not_created.png
 screenshots/default/reseller/session_menu/reseller_session_popover.png

@@ -23,6 +23,8 @@ import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
 import 'package:pos/features/receipt_offline/presentation/screens/receipt_confirmed_screen.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/register/presentation/widgets/cart_line_row.dart';
+import 'package:pos/features/reseller/presentation/screens/reseller_sales_screen.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
@@ -359,5 +361,19 @@ void main() {
     expect(find.byType(OpenShiftScreen), findsOneWidget);
     expect(app.backend.count('/v1/resellers/bookings'), failedAttempts + 1);
     expect(app.backend.count('/v1/payments/authorize'), 1);
+  });
+
+  testWidgets('My Sales opens from the menu, and coming back keeps the cart', (tester) async {
+    await _pumpBoot(tester);
+    await _signIn(tester);
+    await _tap(tester, find.text('Sunrise Walk').first);
+
+    await _tap(tester, find.textContaining('Reseller T'));
+    await _tap(tester, _key('session-action-reseller-sales'));
+    expect(find.byType(ResellerSalesScreen), findsOneWidget);
+
+    await _tap(tester, _key('reseller-sales-back-btn'));
+    expect(find.byType(RegisterScreen), findsOneWidget);
+    expect(find.byType(CartLineRow), findsOneWidget);
   });
 }

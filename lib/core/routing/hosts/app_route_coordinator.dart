@@ -159,10 +159,10 @@ class AppRouteCoordinator extends ChangeNotifier {
   void revokeSupervisorAccess() => _approvedBySupervisorId = null;
 
   String? evaluateAccessRedirect(String targetLocation) {
-    if (Routes.openRoutes.contains(targetLocation) || canOpenSupervisorConsole) {
-      return null;
-    }
-    return Routes.register;
+    final isAllowed = targetLocation == Routes.resellerSales
+        ? _accessMode.isReseller && _resellerSession != null
+        : Routes.openRoutes.contains(targetLocation) || canOpenSupervisorConsole;
+    return isAllowed ? null : Routes.register;
   }
 
   void clearSession() {

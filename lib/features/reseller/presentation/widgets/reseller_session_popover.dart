@@ -10,6 +10,7 @@ class ResellerSessionPopover extends StatelessWidget {
   const ResellerSessionPopover({
     required this.anchorRect,
     required this.resellerName,
+    required this.onOpenSales,
     required this.onSignOut,
     required this.onClose,
     super.key,
@@ -17,6 +18,7 @@ class ResellerSessionPopover extends StatelessWidget {
 
   final Rect anchorRect;
   final String resellerName;
+  final VoidCallback onOpenSales;
   final VoidCallback onSignOut;
   final VoidCallback onClose;
 
@@ -50,6 +52,12 @@ class ResellerSessionPopover extends StatelessWidget {
             ),
           ),
           SizedBox(height: Spacing.sm),
+          PosMenuTile(
+            key: const ValueKey<String>('session-action-reseller-sales'),
+            icon: LucideIcons.chartColumn,
+            label: strings.reseller.mySales,
+            onTap: onOpenSales,
+          ),
           PosMenuTile(
             key: const ValueKey<String>('session-action-reseller-sign-out'),
             icon: LucideIcons.logOut,

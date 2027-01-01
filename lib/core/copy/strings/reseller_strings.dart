@@ -21,4 +21,17 @@ abstract class ResellerStrings {
   String get continueToPayment;
   String get bookingCode;
   String get creatingBooking;
+  String get mySales;
+  String get todaySales;
+  String get todayCommission;
+  String get recentSales;
+  String get commission;
+  String get commissionReversed;
+  String get refunded;
+  String get partlyRefunded;
+  String get noSales;
+  String get noSalesHint;
+  String get salesUnavailable;
+  String get loadingSales;
+  String get refreshSales;
 }

@@ -65,4 +65,43 @@ final class ResellerStringsEn extends ResellerStrings {
 
   @override
   String get creatingBooking => 'Creating the booking…';
+
+  @override
+  String get mySales => 'My Sales';
+
+  @override
+  String get todaySales => "Today's sales";
+
+  @override
+  String get todayCommission => "Today's commission";
+
+  @override
+  String get recentSales => 'Recent Sales';
+
+  @override
+  String get commission => 'Commission';
+
+  @override
+  String get commissionReversed => 'Commission taken back';
+
+  @override
+  String get refunded => 'Refunded';
+
+  @override
+  String get partlyRefunded => 'Partly refunded';
+
+  @override
+  String get noSales => 'No sales yet';
+
+  @override
+  String get noSalesHint => 'Bookings you sell will show here.';
+
+  @override
+  String get salesUnavailable => 'Cannot show your sales';
+
+  @override
+  String get loadingSales => 'Loading your sales';
+
+  @override
+  String get refreshSales => 'Refresh';
 }

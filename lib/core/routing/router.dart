@@ -7,12 +7,14 @@ import 'package:pos/core/routing/hosts/boot_route_host.dart';
 import 'package:pos/core/routing/hosts/payment_route_host.dart';
 import 'package:pos/core/routing/hosts/receipt_route_host.dart';
 import 'package:pos/core/routing/hosts/register_route_host.dart';
+import 'package:pos/core/routing/hosts/reseller_sales_route_host.dart';
 import 'package:pos/core/routing/hosts/supervisor_route_host.dart';
 import 'package:pos/core/routing/payment_nav_guard.dart';
 import 'package:pos/core/routing/route_fallback_screen.dart';
 import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/utils/language_session.dart';
 import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -102,6 +104,22 @@ GoRouter createPosRouter({
               chaosEnabled: chaosEnabled,
               navGuard: navGuard,
             ),
+    ),
+    GoRoute(
+      path: Routes.resellerSales,
+      builder: (context, state) => switch ((locator, coordinator.resellerSession)) {
+        (final GetIt sl, final ResellerSession session) => ResellerSalesRouteHost(
+          locator: sl,
+          session: session,
+        ),
+        (_, null) || (null, _) => RouteFallbackScreen(
+          routePath: Routes.resellerSales,
+          title: context.strings.reseller.mySales,
+          environmentLabel: environmentLabel,
+          chaosEnabled: chaosEnabled,
+          navGuard: navGuard,
+        ),
+      },
     ),
   ];
 

@@ -117,7 +117,9 @@ Future<GetIt> registerProductionDependencies({
     ..registerSingleton<SelfCheckoutSessionPort>(
       SelfCheckoutBffAdapter(clock: clock, dio: dio, storeSettings: walRepository),
     )
-    ..registerSingleton<ResellerAccountPort>(ResellerBffAdapter(dio: dio, database: database))
+    ..registerSingleton<ResellerAccountPort>(
+      ResellerBffAdapter(dio: dio, database: database, storeSettings: walRepository),
+    )
     ..registerSingleton<CouponPort>(couponAdapter)
     ..registerSingleton<BookingPort>(bookingAdapter)
     ..registerSingleton<BookingCheckInPort>(

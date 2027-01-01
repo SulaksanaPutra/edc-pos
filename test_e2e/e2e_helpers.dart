@@ -372,6 +372,10 @@ Future<void> launchAndOpenShift(WidgetTester tester, {bool inspectHealthModal = 
     }
   }
 
+  await logInAndOpenShift(tester);
+}
+
+Future<void> logInAndOpenShift(WidgetTester tester) async {
   final loginButton = find.byKey(const ValueKey<String>('open-shift-login-cta'));
   if (loginButton.evaluate().isNotEmpty) {
     await tapVisible(tester, loginButton);

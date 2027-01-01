@@ -65,4 +65,43 @@ final class ResellerStringsId extends ResellerStrings {
 
   @override
   String get creatingBooking => 'Membuat booking…';
+
+  @override
+  String get mySales => 'Penjualan Saya';
+
+  @override
+  String get todaySales => 'Penjualan hari ini';
+
+  @override
+  String get todayCommission => 'Komisi hari ini';
+
+  @override
+  String get recentSales => 'Penjualan Terbaru';
+
+  @override
+  String get commission => 'Komisi';
+
+  @override
+  String get commissionReversed => 'Komisi ditarik kembali';
+
+  @override
+  String get refunded => 'Sudah di-refund';
+
+  @override
+  String get partlyRefunded => 'Di-refund sebagian';
+
+  @override
+  String get noSales => 'Belum ada penjualan';
+
+  @override
+  String get noSalesHint => 'Booking yang Anda jual akan muncul di sini.';
+
+  @override
+  String get salesUnavailable => 'Penjualan tidak bisa ditampilkan';
+
+  @override
+  String get loadingSales => 'Memuat penjualan Anda';
+
+  @override
+  String get refreshSales => 'Muat ulang';
 }

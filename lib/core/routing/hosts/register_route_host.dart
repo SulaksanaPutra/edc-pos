@@ -414,6 +414,11 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       builder: (dialogContext) => ResellerSessionPopover(
         anchorRect: anchorRect,
         resellerName: reseller?.displayName ?? '-',
+        onOpenSales: () {
+          Navigator.of(dialogContext).pop();
+          widget.coordinator.pendingCartState = _cartBloc.state;
+          context.go(Routes.resellerSales);
+        },
         onClose: () => Navigator.of(dialogContext).pop(),
         onSignOut: () {
           Navigator.of(dialogContext).pop();

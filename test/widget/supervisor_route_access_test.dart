@@ -20,6 +20,7 @@ import 'package:pos/domain/enums/exception_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/reseller/presentation/screens/reseller_sales_screen.dart';
 import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/tenants/default/default_module.dart';
@@ -119,7 +120,10 @@ void main() {
     );
     expect(_registeredPaths(production), Routes.coreRoutes);
     expect(_registeredPaths(staging), Routes.stagingRoutes);
-    expect(Routes.stagingRoutes.difference(Routes.openRoutes), const <String>{Routes.supervisor});
+    expect(Routes.stagingRoutes.difference(Routes.openRoutes), const <String>{
+      Routes.supervisor,
+      Routes.resellerSales,
+    });
   });
 
   final denied = <(String, Operator?, AccessMode)>[
@@ -138,6 +142,7 @@ void main() {
       for (final path in _registeredPaths(router).difference(Routes.openRoutes)) {
         await _go(tester, router, path);
         expect(find.byType(SupervisorConsoleScreen), findsNothing, reason: path);
+        expect(find.byType(ResellerSalesScreen), findsNothing, reason: path);
         expect(find.byType(RegisterScreen), findsOneWidget, reason: path);
       }
     });

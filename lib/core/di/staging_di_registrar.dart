@@ -137,7 +137,9 @@ Future<GetIt> registerStagingDependencies({
     ..registerSingleton<SelfCheckoutSessionPort>(
       SelfCheckoutBffAdapter(clock: clock, dio: bffDio, storeSettings: walRepository),
     )
-    ..registerSingleton<ResellerAccountPort>(ResellerBffAdapter(dio: bffDio, database: database))
+    ..registerSingleton<ResellerAccountPort>(
+      ResellerBffAdapter(dio: bffDio, database: database, storeSettings: walRepository),
+    )
     ..registerSingleton<CouponPort>(couponAdapter)
     ..registerSingleton<BookingPort>(bookingAdapter)
     ..registerSingleton<BookingCheckInPort>(

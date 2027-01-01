@@ -53,6 +53,7 @@ void main() {
   Future<Result<ResellerSession>> signIn(StubBff bff) => ResellerBffAdapter(
     dio: bff.dio,
     database: db,
+    storeSettings: WalDao(db),
   ).signIn(resellerCode: ' RS-001 ', pin: '123456');
 
   test('signing in saves the reseller without adding them to the cashier list', () async {

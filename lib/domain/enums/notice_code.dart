@@ -79,7 +79,9 @@ enum NoticeCode {
   bookingListUnreadable('BOOKING_LIST_UNREADABLE'),
   resellerSignInRefused('RESELLER_SIGN_IN_REFUSED'),
   resellerSignInUnavailable('RESELLER_SIGN_IN_UNAVAILABLE'),
-  resellerBookingNotCreated('RESELLER_BOOKING_NOT_CREATED');
+  resellerBookingNotCreated('RESELLER_BOOKING_NOT_CREATED'),
+  resellerSalesUnavailable('RESELLER_SALES_UNAVAILABLE'),
+  resellerSignInExpired('RESELLER_SIGN_IN_EXPIRED');
 
   const NoticeCode(this.wireValue);
 
