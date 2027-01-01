@@ -1,3 +1,4 @@
+import 'package:pos/domain/financial/money_rounding.dart';
 import 'package:pos/features/supervisor_console/application/reversal_execution_result.dart';
 
 final class VoidRefundEngine {
@@ -113,10 +114,14 @@ final class VoidRefundEngine {
       );
     }
     final alreadyRefundedMinor = originalAmountMinor - refundableRemainingMinor;
-    final previouslyAllocatedTax = (originalTaxMinor * alreadyRefundedMinor) ~/ originalAmountMinor;
-    final proRataTax = requestedRefundMinor == refundableRemainingMinor
-        ? originalTaxMinor - previouslyAllocatedTax
-        : (originalTaxMinor * requestedRefundMinor) ~/ originalAmountMinor;
+    int taxReturnedAt(int refundedMinor) => MoneyRounding.proportionalShare(
+      total: originalTaxMinor,
+      part: refundedMinor,
+      whole: originalAmountMinor,
+    );
+    final proRataTax =
+        taxReturnedAt(alreadyRefundedMinor + requestedRefundMinor) -
+        taxReturnedAt(alreadyRefundedMinor);
     return ReversalExecutionResult(
       accepted: true,
       errorCode: '',

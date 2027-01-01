@@ -4,7 +4,6 @@ import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/wal_dao.dart';
 import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
-import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
@@ -12,16 +11,15 @@ import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
-import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
-import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/domain/value_objects/money.dart';
 
 import 'support/store_money_fixtures.dart';
@@ -187,32 +185,19 @@ void main() {
 
       expect((await repo.getUnresolvedLegs()).length, 1);
 
-      final refundEntries = <LedgerEntry>[
-        const LedgerEntry(
-          id: 'le-r1',
-          journalBatchId: 'jb-r1',
-          orderId: 'ord-1',
-          paymentLegId: 'leg-1',
-          accountCode: AccountCode.grossSales,
-          debitMinor: Money(40000, idr),
-          creditMinor: zeroIdr,
-          entryType: LedgerEntryType.refund,
-          entryHash: 'hash-1',
-          createdAtServerMs: 1700000000500,
-        ),
-        const LedgerEntry(
-          id: 'le-r2',
-          journalBatchId: 'jb-r1',
-          orderId: 'ord-1',
-          paymentLegId: 'leg-1',
-          accountCode: AccountCode.merchantClearing,
-          debitMinor: zeroIdr,
-          creditMinor: Money(40000, idr),
-          entryType: LedgerEntryType.refund,
-          entryHash: 'hash-2',
-          createdAtServerMs: 1700000000500,
-        ),
-      ];
+      await repo.appendLedgerBatch(
+        const LedgerJournalEngine()
+            .buildCaptureBatch(
+              journalBatchId: 'jb-sale',
+              orderId: 'ord-1',
+              paymentLegId: 'leg-1',
+              tenderType: TenderType.edcCard,
+              amountMinor: const Money(100000, idr),
+              previousHash: LedgerJournalEngine.genesisHash,
+              createdAtServerMs: 1700000000200,
+            )
+            .entries,
+      );
 
       await repo.applyRefundWithOcc(
         refund: const RefundRecord(
@@ -227,7 +212,6 @@ void main() {
           createdAtServerMs: 1700000000500,
         ),
         expectedVersion: 1,
-        ledgerEntries: refundEntries,
       );
 
       final updatedOrder = await repo.getOrderById('ord-1');
@@ -248,7 +232,6 @@ void main() {
             createdAtServerMs: 1700000000600,
           ),
           expectedVersion: 1,
-          ledgerEntries: refundEntries,
         ),
         throwsA(isA<ConcurrentRefundException>()),
       );

@@ -321,7 +321,7 @@ class RefundRecords extends Table {
   TextColumn get id => text()();
   TextColumn get orderId => text().references(Orders, #id, onDelete: KeyAction.restrict)();
   TextColumn get paymentLegId =>
-      text().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
+      text().nullable().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
   TextColumn get idempotencyKey => text().customConstraint('NOT NULL UNIQUE')();
   TextColumn get currencyCode =>
       text().references(Currencies, #code, onDelete: KeyAction.restrict)();
@@ -329,7 +329,7 @@ class RefundRecords extends Table {
   TextColumn get reasonCode => text().map(reasonCodeConverter)();
   TextColumn get authorizedBySupervisorId =>
       text().references(Operators, #id, onDelete: KeyAction.restrict)();
-  TextColumn get gatewayRefundRef => text()();
+  TextColumn get gatewayRefundRef => text().nullable()();
   IntColumn get createdAtServerMs => integer()();
 
   @override

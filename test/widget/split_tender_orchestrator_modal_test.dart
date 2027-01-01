@@ -15,6 +15,7 @@ import 'package:pos/domain/entities/offline_queue_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/order_void.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -73,7 +74,12 @@ final class _FakeWal implements WalRepositoryPort {
   Future<void> applyRefundWithOcc({
     required RefundRecord refund,
     required int expectedVersion,
-    required List<LedgerEntry> ledgerEntries,
+  }) async {}
+
+  @override
+  Future<void> applyVoidWithOcc({
+    required OrderVoid orderVoid,
+    required int expectedVersion,
   }) async {}
   @override
   Future<void> checkpointWalTruncate() async {}

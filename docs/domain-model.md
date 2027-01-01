@@ -46,7 +46,7 @@ erDiagram
     - `cashRoundingMinor` (signed int64, at most half a `cashRoundingStep`, `0` unless tender includes Cash)
     - `mdrMinor` (internal merchant expense estimate; **never** added to customer total)
     - `totalMinor` (`netTaxableMinor + taxMinor + cashRoundingMinor`)
-    - `refundableRemainingMinor` (initialized to `totalMinor` upon `PAID`, decremented atomically via OCC)
+    - `refundableRemainingMinor` (starts as `totalMinor + depositPaidMinor`, decremented atomically via OCC)
   - `status` (`OrderStatus`), `version` (int, starts at `1`, incremented on every OCC mutation), `createdAtServerMs`, `updatedAtServerMs`.
 - **`OrderLineItem`**:
   - `id` (UUIDv7), `orderId` (FK -> `Order`), `catalogItemId` (nullable for ad-hoc Custom Amount Keypad items), `sku`, `name`, `unitPriceMinor` (`> 0`), `quantity` (`> 0`), `lineTotalMinor` (`unitPriceMinor * quantity`), `customNote` (nullable).
@@ -60,7 +60,7 @@ erDiagram
 - **`LedgerEntry`** (append-only, immutable):
   - `id` (UUIDv7), `journalBatchId` (UUIDv7 grouping all balanced lines of one atomic event), `orderId` (FK -> `Order`, `ON DELETE RESTRICT`), `paymentLegId` (FK -> `PaymentLeg`, `ON DELETE RESTRICT`), `accountCode` (canonical CoA enum), `debitMinor` (`>= 0`), `creditMinor` (`>= 0`), `entryType` (`capture | taxAccrual | mdrExpense | cashRounding | hold | releaseHold | voidTransaction | refund`), `entryHash` (SHA-256 chain digest), `createdAtServerMs`.
 - **`RefundRecord`** (append-only, immutable):
-  - `id` (UUIDv7), `orderId` (FK -> `Order`), `paymentLegId` (FK -> `PaymentLeg`), `idempotencyKey` (`UUIDv7`, `UNIQUE`), `amountMinor` (`> 0`), `reasonCode` (`StructuredReasonCode`), `authorizedBySupervisorId` (FK -> `Operator`), `gatewayRefundRef`, `createdAtServerMs`.
+  - `id` (UUIDv7), `orderId` (FK -> `Order`), `paymentLegId` (nullable FK -> `PaymentLeg`, empty when booking credit is returned), `idempotencyKey` (`UNIQUE`), `amountMinor` (`> 0`), `reasonCode` (`StructuredReasonCode`), `authorizedBySupervisorId` (FK -> `Operator`), `gatewayRefundRef` (nullable), `createdAtServerMs`. A Void writes one row per payment, plus one for credit (`ADR-0008`).
 - **`OfflineQueueItem`**:
   - `id` (UUIDv7), `paymentLegId` (FK -> `PaymentLeg`), `payloadJson` (sanitized/tokenized JSON; zero raw PAN/CVV/PIN), `maskedCardHash` (nullable, for 2/hr offline velocity enforcement), `queuedAtMonotonicMs`, `ttlMs` (`14400000` = 4h), `retryCount`, `replayStatus` (`queued | syncing | settled | declinedOnReplay | expired`), `lastError` (nullable).
 - **`ExceptionEvent`**:
@@ -127,7 +127,7 @@ stateDiagram-v2
 - `draft`: Active cart in Register (`02A`) or parked as a Held Order (`02F`, `note != null`). Mutable.
 - `locked`: Snapshot committed to WAL with minted `orderId` and `PaymentLeg(INITIATED)` rows. Cart items and amounts are **immutable**.
 - `paid`: All required `PaymentLeg` rows reached `PAID` (or `SETTLED`) and `SUM(paidLegs.amountMinor) == order.totalMinor`.
-- `partiallyRefunded`: One or more `RefundRecord` entries applied against a `SETTLED` order with `0 < refundableRemainingMinor < totalMinor`.
+- `partiallyRefunded`: One or more `RefundRecord` entries applied against a `SETTLED` order with `0 < refundableRemainingMinor < totalMinor + depositPaidMinor`.
 - `voided`: All legs reversed via pre-settlement Void (`batchStatus == OPEN`) OR full post-settlement refund completed (`refundableRemainingMinor == 0`).
 - `cancelled`: Order aborted before capture or rolled back completely via split-tender compensation saga; zero net financial capture.
 
@@ -174,8 +174,9 @@ stateDiagram-v2
 | **Hold (Split Leg 1 Reserve)** | `1030-WALLET_ESCROW` | `2020-UNSETTLED_HOLD` | `leg.amountMinor` |
 | **Hold Commit (On Final Leg Paid)** | `2020-UNSETTLED_HOLD` | `4010-GROSS_SALES` | `leg.amountMinor` |
 | **Release Hold (Compensation)** | `2020-UNSETTLED_HOLD` | `1030-WALLET_ESCROW` | `leg.amountMinor` |
-| **Pre-Settlement Void** | Exact mirror (swap DR/CR) of original capture/tax/mdr/rounding batch | — | Full leg amount |
-| **Post-Settlement Refund** | `4010-GROSS_SALES` (+ pro-rata `2010-TAX_PAYABLE`) | `1020-MERCHANT_CLEARING` (or `1010-CASH`) | `refundAmountMinor` |
+| **Pre-Settlement Void** | Exact mirror (swap DR/CR) of every ledger row of the order, credit included | — | Full order |
+| **Post-Settlement Refund** | `4010-GROSS_SALES` (+ pro-rata `2010-TAX_PAYABLE`) | The account that received the payment (`1010`, `1020`, or `1030`) | `refundAmountMinor` |
+| **Booking Credit Returned** | `4010-GROSS_SALES` (+ pro-rata `2010-TAX_PAYABLE`) | `2030-CUSTOMER_DEPOSITS` | `refundAmountMinor`, only after all payments are returned |
 
 ### 3.3 Persistence, Durability & Dual-Clock Laws
 6. **SQLCipher Hardening:** Every DB connection applies `PRAGMA key`, `PRAGMA cipher_compatibility = 4`, `PRAGMA journal_mode = WAL`, `PRAGMA synchronous = FULL`, `PRAGMA foreign_keys = ON`, `PRAGMA busy_timeout = 5000` prior to migrations.

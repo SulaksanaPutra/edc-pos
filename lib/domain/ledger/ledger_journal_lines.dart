@@ -151,17 +151,17 @@ abstract final class LedgerJournalLines {
     ];
   }
 
-  static List<LedgerLineSpec> voidMirror(List<LedgerEntry> originalEntries) {
-    if (originalEntries.isEmpty) {
-      throw ArgumentError.value(originalEntries, 'originalEntries', 'must not be empty');
-    }
+  static List<LedgerLineSpec> mirror(
+    List<LedgerEntry> originalEntries, {
+    required LedgerEntryType entryType,
+  }) {
     return <LedgerLineSpec>[
       for (final entry in originalEntries)
         LedgerLineSpec(
           accountCode: entry.accountCode,
           debitMinor: entry.creditMinor,
           creditMinor: entry.debitMinor,
-          entryType: LedgerEntryType.voidTransaction,
+          entryType: entryType,
           orderId: entry.orderId,
           paymentLegId: entry.paymentLegId,
         ),
@@ -169,7 +169,8 @@ abstract final class LedgerJournalLines {
   }
 
   static List<LedgerLineSpec> refund({
-    required TenderType tenderType,
+    required AccountCode sourceAccount,
+    required AccountCode salesAccount,
     required Money refundAmountMinor,
     required Money taxAdjustmentMinor,
   }) {
@@ -186,7 +187,7 @@ abstract final class LedgerJournalLines {
     return <LedgerLineSpec>[
       if (netSalesReversalMinor.isPositive)
         LedgerLineSpec.debit(
-          accountCode: AccountCode.grossSales,
+          accountCode: salesAccount,
           amountMinor: netSalesReversalMinor,
           entryType: LedgerEntryType.refund,
         ),
@@ -197,7 +198,7 @@ abstract final class LedgerJournalLines {
           entryType: LedgerEntryType.refund,
         ),
       LedgerLineSpec.credit(
-        accountCode: LedgerHashChain.assetAccountForTender(tenderType),
+        accountCode: sourceAccount,
         amountMinor: refundAmountMinor,
         entryType: LedgerEntryType.refund,
       ),

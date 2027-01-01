@@ -229,30 +229,36 @@ final class LedgerJournalEngine {
       paymentLegId: originalEntries.first.paymentLegId,
       previousHash: previousHash,
       createdAtServerMs: createdAtServerMs,
-      lines: LedgerJournalLines.voidMirror(originalEntries),
+      lines: LedgerJournalLines.mirror(originalEntries, entryType: LedgerEntryType.voidTransaction),
     );
   }
 
   LedgerBatchResult buildRefundBatch({
     required String journalBatchId,
     required String orderId,
-    required String paymentLegId,
-    required TenderType tenderType,
+    required String? paymentLegId,
+    required AccountCode sourceAccount,
     required Money refundAmountMinor,
     required Money taxAdjustmentMinor,
     required String previousHash,
     required int createdAtServerMs,
+    AccountCode salesAccount = AccountCode.grossSales,
+    List<LedgerEntry> roundingEntries = const <LedgerEntry>[],
   }) => _commit(
     journalBatchId: journalBatchId,
     orderId: orderId,
     paymentLegId: paymentLegId,
     previousHash: previousHash,
     createdAtServerMs: createdAtServerMs,
-    lines: LedgerJournalLines.refund(
-      tenderType: tenderType,
-      refundAmountMinor: refundAmountMinor,
-      taxAdjustmentMinor: taxAdjustmentMinor,
-    ),
+    lines: <LedgerLineSpec>[
+      ...LedgerJournalLines.refund(
+        sourceAccount: sourceAccount,
+        salesAccount: salesAccount,
+        refundAmountMinor: refundAmountMinor,
+        taxAdjustmentMinor: taxAdjustmentMinor,
+      ),
+      ...LedgerJournalLines.mirror(roundingEntries, entryType: LedgerEntryType.refund),
+    ],
   );
 
   LedgerBatchResult buildCompleteSaleBatch({

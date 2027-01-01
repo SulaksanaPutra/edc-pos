@@ -15,6 +15,7 @@ import 'package:pos/domain/entities/offline_queue_item.dart' as domain;
 import 'package:pos/domain/entities/operator.dart' as domain;
 import 'package:pos/domain/entities/order.dart' as domain;
 import 'package:pos/domain/entities/order_line_item.dart' as domain;
+import 'package:pos/domain/entities/order_void.dart';
 import 'package:pos/domain/entities/payment_leg.dart' as domain;
 import 'package:pos/domain/entities/refund_record.dart' as domain;
 import 'package:pos/domain/entities/reseller_booking_request.dart';
@@ -29,6 +30,9 @@ import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
+import 'package:pos/domain/fsm/payment_leg_fsm.dart';
+import 'package:pos/domain/ledger/order_reversal_journal.dart';
+import 'package:pos/domain/ledger/reversal_rejected_exception.dart';
 import 'package:pos/domain/value_objects/currency.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/store_settings_port.dart';
@@ -508,8 +512,7 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
         await (_db.select(_db.ledgerEntries)
               ..where((t) => t.orderId.equals(orderId))
               ..orderBy(<OrderClauseGenerator<$LedgerEntriesTable>>[
-                (t) => OrderingTerm.asc(t.createdAtServerMs),
-                (t) => OrderingTerm.asc(t.id),
+                (t) => OrderingTerm.asc(t.rowId),
               ]))
             .get();
     return _currencies.mapRows(rows, (row) => row.currencyCode, _mapLedgerEntry);
@@ -519,19 +522,32 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
   Future<void> applyRefundWithOcc({
     required domain.RefundRecord refund,
     required int expectedVersion,
-    required List<domain.LedgerEntry> ledgerEntries,
   }) async {
     if (!refund.amountMinor.isPositive) {
       throw ArgumentError.value(refund.amountMinor, 'refund.amountMinor', 'must be positive');
     }
-    _validateBalancedLedgerBatch(ledgerEntries);
 
     await _db.transaction(() async {
+      final earlier = await _reversalByKey(refund.idempotencyKey);
+      if (earlier != null) {
+        if (earlier.orderId == refund.orderId &&
+            earlier.paymentLegId == refund.paymentLegId &&
+            earlier.amountMinor == refund.amountMinor) {
+          return;
+        }
+        throw ReversalRejectedException(
+          'Refund key ${refund.idempotencyKey} was already used for another refund.',
+        );
+      }
       final target =
           await (_db.select(_db.orders)
                 ..where(
                   (t) =>
                       t.id.equals(refund.orderId) &
+                      t.status.isInValues(const <OrderStatus>[
+                        OrderStatus.paid,
+                        OrderStatus.partiallyRefunded,
+                      ]) &
                       t.refundableRemainingMinor.isBiggerOrEqualValue(refund.amountMinor.minor) &
                       t.version.equals(expectedVersion),
                 )
@@ -545,6 +561,9 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
         );
       }
 
+      final batch = OrderReversalJournal(
+        await getLedgerEntriesForOrder(refund.orderId),
+      ).buildRefund(refund);
       final nextRemaining = target.refundableRemainingMinor - refund.amountMinor.minor;
       final nextStatus = nextRemaining == 0 ? OrderStatus.voided : OrderStatus.partiallyRefunded;
 
@@ -571,28 +590,134 @@ class WalDao implements WalRepositoryPort, StoreSettingsPort {
         );
       }
 
-      await _db
-          .into(_db.refundRecords)
-          .insert(
-            RefundRecordsCompanion.insert(
-              id: refund.id,
-              orderId: refund.orderId,
-              paymentLegId: refund.paymentLegId,
-              idempotencyKey: refund.idempotencyKey,
-              currencyCode: refund.amountMinor.currency.code,
-              amountMinor: refund.amountMinor.minor,
-              reasonCode: refund.reasonCode,
-              authorizedBySupervisorId: refund.authorizedBySupervisorId,
-              gatewayRefundRef: refund.gatewayRefundRef,
-              createdAtServerMs: refund.createdAtServerMs,
-            ),
-          );
-
-      for (final entry in ledgerEntries) {
-        await _insertLedgerEntry(entry);
-      }
+      await _insertRefundRecord(refund);
+      await appendLedgerBatch(batch.entries);
     });
   }
+
+  @override
+  Future<void> applyVoidWithOcc({
+    required OrderVoid orderVoid,
+    required int expectedVersion,
+  }) async {
+    await _db.transaction(() async {
+      final order = await getOrderById(orderVoid.orderId);
+      if (order == null) {
+        throw ConcurrentRefundException('Order ${orderVoid.orderId} does not exist.');
+      }
+      final legs = await getLegsForOrder(order.id);
+      for (final key in <String>[
+        for (final leg in legs) _voidKey(orderVoid, leg.id),
+        _voidKey(orderVoid, null),
+      ]) {
+        if ((await _reversalByKey(key))?.orderId == order.id) {
+          return;
+        }
+      }
+      if (order.status != OrderStatus.paid || order.version != expectedVersion) {
+        throw ConcurrentRefundException(
+          'Order ${order.id} is not paid at version $expectedVersion.',
+        );
+      }
+      final shiftId = order.shiftId;
+      final shift = shiftId == null
+          ? null
+          : await (_db.select(
+              _db.shiftSessions,
+            )..where((t) => t.id.equals(shiftId))).getSingleOrNull();
+      if (shift?.batchStatus != BatchStatus.open) {
+        throw ReversalRejectedException('Order ${order.id} is not in an open batch.');
+      }
+
+      final paidLegs = legs
+          .where((leg) => leg.fsmState == PaymentLegState.paid)
+          .toList(growable: false);
+      final credit = order.depositPaidMinor;
+      final reversals = <domain.RefundRecord>[
+        for (final leg in paidLegs) _voidRecord(orderVoid, leg.id, leg.amountMinor),
+        if (credit != null && credit.isPositive) _voidRecord(orderVoid, null, credit),
+      ];
+      if (reversals.isNotEmpty) {
+        final entries = await getLedgerEntriesForOrder(order.id);
+        await appendLedgerBatch(OrderReversalJournal(entries).buildVoid(orderVoid).entries);
+      }
+      for (final reversal in reversals) {
+        await _insertRefundRecord(reversal);
+      }
+      for (final leg in paidLegs) {
+        await updatePaymentLeg(
+          PaymentLegFsm.applyTransition(
+            leg: leg,
+            next: PaymentLegState.reversed,
+            incomingSeq: leg.serverEventSeq + 1,
+            updatedAtServerMs: orderVoid.createdAtServerMs,
+            batchStatus: BatchStatus.open,
+          ),
+        );
+      }
+      await (_db.update(_db.orders)..where((t) => t.id.equals(order.id))).write(
+        OrdersCompanion(
+          refundableRemainingMinor: const Value<int>(0),
+          version: Value<int>(expectedVersion + 1),
+          status: const Value<OrderStatus>(OrderStatus.voided),
+          updatedAtServerMs: Value<int>(orderVoid.createdAtServerMs),
+        ),
+      );
+    });
+  }
+
+  static String _voidKey(OrderVoid orderVoid, String? paymentLegId) =>
+      '${orderVoid.idempotencyKey}:${paymentLegId ?? 'credit'}';
+
+  static domain.RefundRecord _voidRecord(OrderVoid orderVoid, String? legId, Money amountMinor) =>
+      domain.RefundRecord(
+        id: '${orderVoid.id}:${legId ?? 'credit'}',
+        orderId: orderVoid.orderId,
+        paymentLegId: legId,
+        idempotencyKey: _voidKey(orderVoid, legId),
+        amountMinor: amountMinor,
+        reasonCode: orderVoid.reasonCode,
+        authorizedBySupervisorId: orderVoid.authorizedBySupervisorId,
+        gatewayRefundRef: orderVoid.gatewayRefsByLegId[legId],
+        createdAtServerMs: orderVoid.createdAtServerMs,
+      );
+
+  Future<domain.RefundRecord?> _reversalByKey(String idempotencyKey) async {
+    final row = await (_db.select(
+      _db.refundRecords,
+    )..where((t) => t.idempotencyKey.equals(idempotencyKey))).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return domain.RefundRecord(
+      id: row.id,
+      orderId: row.orderId,
+      paymentLegId: row.paymentLegId,
+      idempotencyKey: row.idempotencyKey,
+      amountMinor: Money(row.amountMinor, await _currencies.byCode(row.currencyCode)),
+      reasonCode: row.reasonCode,
+      authorizedBySupervisorId: row.authorizedBySupervisorId,
+      gatewayRefundRef: row.gatewayRefundRef,
+      createdAtServerMs: row.createdAtServerMs,
+    );
+  }
+
+  Future<void> _insertRefundRecord(domain.RefundRecord refund) => _db
+      .into(_db.refundRecords)
+      .insert(
+        RefundRecordsCompanion.insert(
+          id: refund.id,
+          orderId: refund.orderId,
+          paymentLegId: Value<String?>(refund.paymentLegId),
+          idempotencyKey: refund.idempotencyKey,
+          currencyCode: refund.amountMinor.currency.code,
+          amountMinor: refund.amountMinor.minor,
+          reasonCode: refund.reasonCode,
+          authorizedBySupervisorId: refund.authorizedBySupervisorId,
+          gatewayRefundRef: Value<String?>(refund.gatewayRefundRef),
+          createdAtServerMs: refund.createdAtServerMs,
+        ),
+      );
 
   @override
   Future<void> enqueueOfflineItem(domain.OfflineQueueItem item) async {

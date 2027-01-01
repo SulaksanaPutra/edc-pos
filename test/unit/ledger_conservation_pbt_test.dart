@@ -83,7 +83,7 @@ void main() {
               journalBatchId: '$batchId-refund',
               orderId: orderId,
               paymentLegId: legId,
-              tenderType: tender,
+              sourceAccount: LedgerJournalEngine.assetAccountForTender(tender),
               refundAmountMinor: Money(refundAmount, idr),
               taxAdjustmentMinor: Money(taxAdj, idr),
               previousHash: lastHash,

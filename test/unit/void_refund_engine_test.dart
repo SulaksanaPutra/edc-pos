@@ -70,4 +70,27 @@ void main() {
     expect(partialRefund.remainingRefundableMinor, 55500);
     expect(partialRefund.proRataTaxMinor, 5500);
   });
+
+  test('repeated refunds return exactly the tax that was charged', () {
+    var remaining = 100;
+    var taxReturned = 0;
+    for (final amount in <int>[33, 33, 34]) {
+      final result = engine.executeRefund(
+        batchOpen: false,
+        expectedVersion: 1,
+        currentVersion: 1,
+        originalAmountMinor: 100,
+        originalTaxMinor: 11,
+        refundableRemainingMinor: remaining,
+        requestedRefundMinor: amount,
+        recentCardRefundCountInWindow: 0,
+        isCardRail: false,
+      );
+      expect(result.accepted, isTrue);
+      remaining = result.remainingRefundableMinor;
+      taxReturned += result.proRataTaxMinor;
+    }
+    expect(remaining, 0);
+    expect(taxReturned, 11);
+  });
 }

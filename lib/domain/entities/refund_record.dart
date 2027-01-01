@@ -20,24 +20,24 @@ final class RefundRecord extends Equatable {
     return RefundRecord(
       id: _req<String>(json, 'id'),
       orderId: _req<String>(json, 'orderId'),
-      paymentLegId: _req<String>(json, 'paymentLegId'),
+      paymentLegId: _opt<String>(json, 'paymentLegId'),
       idempotencyKey: _req<String>(json, 'idempotencyKey'),
       amountMinor: Money(_req<int>(json, 'amountMinor'), currency),
       reasonCode: StructuredReasonCode.fromWireValue(_req<String>(json, 'reasonCode')),
       authorizedBySupervisorId: _req<String>(json, 'authorizedBySupervisorId'),
-      gatewayRefundRef: _req<String>(json, 'gatewayRefundRef'),
+      gatewayRefundRef: _opt<String>(json, 'gatewayRefundRef'),
       createdAtServerMs: _req<int>(json, 'createdAtServerMs'),
     );
   }
 
   final String id;
   final String orderId;
-  final String paymentLegId;
+  final String? paymentLegId;
   final String idempotencyKey;
   final Money amountMinor;
   final StructuredReasonCode reasonCode;
   final String authorizedBySupervisorId;
-  final String gatewayRefundRef;
+  final String? gatewayRefundRef;
   final int createdAtServerMs;
 
   RefundRecord copyWith({
@@ -93,6 +93,8 @@ final class RefundRecord extends Equatable {
     ];
   }
 }
+
+T? _opt<T>(Map<String, Object?> json, String key) => json[key] == null ? null : _req<T>(json, key);
 
 T _req<T>(Map<String, Object?> json, String key) {
   final value = json[key];

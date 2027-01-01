@@ -2,19 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pos/adapters/database/wal_repository_exceptions.dart';
 import 'package:pos/core/constants/pos_invariants.dart';
 import 'package:pos/core/utils/fault_injection_registry.dart';
-import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/offline_queue_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
-import 'package:pos/domain/enums/account_code.dart';
-import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/offline_replay_status.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/refund_void_guard.dart';
+import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/application/pin_attempt_log.dart';
 import 'package:pos/features/boot_shift/application/pin_attempt_scope.dart';
@@ -167,18 +165,6 @@ void main() {
     final leg = await sellByCard(48000);
     final version = (await store.orders()).single.version;
     Future<void> refund(int number, int amountMinor, int expectedVersion) {
-      LedgerEntry entry(int line, AccountCode account, Money debit, Money credit) => LedgerEntry(
-        id: 'refund-$number-$line',
-        journalBatchId: 'refund-$number',
-        orderId: leg.orderId,
-        paymentLegId: leg.id,
-        accountCode: account,
-        debitMinor: debit,
-        creditMinor: credit,
-        entryType: LedgerEntryType.refund,
-        entryHash: 'refund-hash-$number-$line',
-        createdAtServerMs: 1,
-      );
       final amount = Money(amountMinor, idr);
       return store.wal.applyRefundWithOcc(
         refund: RefundRecord(
@@ -193,10 +179,6 @@ void main() {
           createdAtServerMs: 1,
         ),
         expectedVersion: expectedVersion,
-        ledgerEntries: <LedgerEntry>[
-          entry(1, AccountCode.grossSales, amount, zeroIdr),
-          entry(2, AccountCode.merchantClearing, zeroIdr, amount),
-        ],
       );
     }
 
@@ -205,6 +187,8 @@ void main() {
     await expectLater(refund(3, 8001, version + 1), throwsA(isA<ConcurrentRefundException>()));
     await refund(4, 8000, version + 1);
     expect((await store.orders()).single.refundableRemainingMinor, zeroIdr);
+    final books = await store.wal.getLedgerEntriesForOrder(leg.orderId);
+    expect(LedgerJournalEngine.verifyLedger(books, currency: idr).errors, isEmpty);
     await store.bookedSales();
   });
 

@@ -297,7 +297,8 @@ class AppRouteCoordinator extends ChangeNotifier {
       mdrMinor: pricing?.mdrMinor ?? Money.zero(currency),
       depositPaidMinor: pricing?.depositPaidMinor,
       totalMinor: Money(amountMinor, currency),
-      refundableRemainingMinor: Money(amountMinor, currency),
+      refundableRemainingMinor:
+          Money(amountMinor, currency) + (pricing?.depositPaidMinor ?? Money.zero(currency)),
       status: OrderStatus.locked,
       version: 1,
       createdAtServerMs: wallMs,

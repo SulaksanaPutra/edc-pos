@@ -20,7 +20,7 @@ Schema version 6 adds the column, rebuilds `ledger_entries`, and keeps the exist
 
 ## Limits
 
-- Credit is used once. What is left when the bill closes is not returned. This is an assumption to confirm with a real venue.
+- Credit is used once. What is left when the bill closes is not returned. Credit that was used comes back when the bill is voided or fully refunded (`ADR-0008`). This is an assumption to confirm with a real venue.
 - Credit covers tax and service too. This is also an assumption.
 - When a bill with credit also has a payment, the booking is claimed after the payment. If that call fails, the backend still shows the credit as unused.
 

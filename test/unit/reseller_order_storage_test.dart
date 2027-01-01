@@ -17,6 +17,7 @@ import 'package:pos/domain/enums/operator_role.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
+import 'package:pos/domain/enums/structured_reason_code.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/domain/value_objects/money.dart';
@@ -362,6 +363,65 @@ void main() {
       (await updatedWal.getLedgerEntriesForOrder('POS-2')).map((entry) => entry.paymentLegId),
       everyElement(isNull),
     );
+    expect(await updated.pragmaDao.selectRows('PRAGMA foreign_key_check'), isEmpty);
+  });
+
+  test('refunds are kept, and new ones can have no payment, after the update', () async {
+    final folder = await Directory.systemTemp.createTemp('pos_migration');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/pos.sqlite');
+
+    final old = PosDatabase(NativeDatabase(file));
+    final oldWal = WalDao(old);
+    await seedStore(old);
+    await oldWal.insertOperatorIfAbsent(_cashier);
+    await oldWal.saveShiftSession(_shift);
+    final order = _order('POS-1', shiftId: 'shift-1');
+    final leg = _leg(order, PaymentLegState.paid);
+    await oldWal.commitOrderAndLegs(
+      order: order,
+      lineItems: const <OrderLineItem>[],
+      legs: <PaymentLeg>[leg],
+    );
+    final table = (await old.pragmaDao.selectRows(
+      "SELECT sql FROM sqlite_master WHERE name = 'refund_records'",
+    )).single['sql']!.toString();
+    final oldTable = table
+        .replaceFirst('"payment_leg_id" TEXT NULL', '"payment_leg_id" TEXT NOT NULL')
+        .replaceFirst('"gateway_refund_ref" TEXT NULL', '"gateway_refund_ref" TEXT NOT NULL');
+    expect('NULL'.allMatches(oldTable).length, 'NOT NULL'.allMatches(oldTable).length);
+    final oldRefund =
+        "INSERT INTO refund_records VALUES ('r-1', 'POS-1', '${leg.id}', 'key-1', 'IDR', 1000, "
+        "'${StructuredReasonCode.customerCancellation.wireValue}', '${_cashier.id}', 'ref-1', 5)";
+    for (final statement in <String>[
+      'DROP TABLE refund_records',
+      oldTable,
+      oldRefund,
+      'PRAGMA user_version = 6',
+    ]) {
+      await old.pragmaDao.executeStatement(statement);
+    }
+    await old.close();
+
+    final updated = PosDatabase(NativeDatabase(file));
+    addTearDown(updated.close);
+    final kept = await updated.select(updated.refundRecords).getSingle();
+    expect((kept.id, kept.paymentLegId, kept.gatewayRefundRef), ('r-1', leg.id, 'ref-1'));
+    await updated
+        .into(updated.refundRecords)
+        .insert(
+          RefundRecordsCompanion.insert(
+            id: 'r-2',
+            orderId: 'POS-1',
+            idempotencyKey: 'key-2',
+            currencyCode: 'IDR',
+            amountMinor: 500,
+            reasonCode: StructuredReasonCode.customerCancellation,
+            authorizedBySupervisorId: _cashier.id,
+            createdAtServerMs: 6,
+          ),
+        );
+    expect(await updated.select(updated.refundRecords).get(), hasLength(2));
     expect(await updated.pragmaDao.selectRows('PRAGMA foreign_key_check'), isEmpty);
   });
 }

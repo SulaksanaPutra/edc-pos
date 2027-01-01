@@ -7,6 +7,7 @@ import 'package:pos/domain/entities/offline_queue_item.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
+import 'package:pos/domain/entities/order_void.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/refund_record.dart';
 import 'package:pos/domain/entities/shift_session.dart';
@@ -50,11 +51,8 @@ abstract interface class WalRepositoryPort {
   Future<void> updatePaymentLeg(PaymentLeg leg);
   Future<void> appendLedgerBatch(List<LedgerEntry> entries);
   Future<List<LedgerEntry>> getLedgerEntriesForOrder(String orderId);
-  Future<void> applyRefundWithOcc({
-    required RefundRecord refund,
-    required int expectedVersion,
-    required List<LedgerEntry> ledgerEntries,
-  });
+  Future<void> applyRefundWithOcc({required RefundRecord refund, required int expectedVersion});
+  Future<void> applyVoidWithOcc({required OrderVoid orderVoid, required int expectedVersion});
   Future<void> enqueueOfflineItem(OfflineQueueItem item);
   Future<List<OfflineQueueItem>> getOfflineQueue();
   Future<OfflineCapSnapshot> getOfflineCapSnapshot({

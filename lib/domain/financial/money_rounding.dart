@@ -43,6 +43,13 @@ abstract final class MoneyRounding {
   static Money cashRoundingDelta(Money preRoundingTotalMinor, Money step) =>
       roundToStepHalfEven(preRoundingTotalMinor, step) - preRoundingTotalMinor;
 
+  static int proportionalShare({required int total, required int part, required int whole}) {
+    if (whole <= 0 || part < 0 || part > whole) {
+      throw ArgumentError('part $part must be between 0 and a positive whole, got $whole');
+    }
+    return (BigInt.from(total) * BigInt.from(part) ~/ BigInt.from(whole)).toInt();
+  }
+
   static List<Money> allocateByWeights(Money totalMinor, List<int> weights) {
     if (weights.isEmpty) {
       throw ArgumentError.value(weights, 'weights', 'must not be empty');

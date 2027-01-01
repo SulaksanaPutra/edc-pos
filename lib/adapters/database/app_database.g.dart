@@ -6552,9 +6552,9 @@ class $RefundRecordsTable extends RefundRecords
   late final GeneratedColumn<String> paymentLegId = GeneratedColumn<String>(
     'payment_leg_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES payment_legs (id) ON DELETE RESTRICT',
     ),
@@ -6618,9 +6618,9 @@ class $RefundRecordsTable extends RefundRecords
   late final GeneratedColumn<String> gatewayRefundRef = GeneratedColumn<String>(
     'gateway_refund_ref',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _createdAtServerMsMeta = const VerificationMeta(
     'createdAtServerMs',
@@ -6673,8 +6673,6 @@ class $RefundRecordsTable extends RefundRecords
         _paymentLegIdMeta,
         paymentLegId.isAcceptableOrUnknown(data['payment_leg_id']!, _paymentLegIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_paymentLegIdMeta);
     }
     if (data.containsKey('idempotency_key')) {
       context.handle(
@@ -6716,8 +6714,6 @@ class $RefundRecordsTable extends RefundRecords
         _gatewayRefundRefMeta,
         gatewayRefundRef.isAcceptableOrUnknown(data['gateway_refund_ref']!, _gatewayRefundRefMeta),
       );
-    } else if (isInserting) {
-      context.missing(_gatewayRefundRefMeta);
     }
     if (data.containsKey('created_at_server_ms')) {
       context.handle(
@@ -6747,7 +6743,7 @@ class $RefundRecordsTable extends RefundRecords
       paymentLegId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}payment_leg_id'],
-      )!,
+      ),
       idempotencyKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}idempotency_key'],
@@ -6773,7 +6769,7 @@ class $RefundRecordsTable extends RefundRecords
       gatewayRefundRef: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}gateway_refund_ref'],
-      )!,
+      ),
       createdAtServerMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at_server_ms'],
@@ -6792,24 +6788,24 @@ class $RefundRecordsTable extends RefundRecords
 class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
   final String id;
   final String orderId;
-  final String paymentLegId;
+  final String? paymentLegId;
   final String idempotencyKey;
   final String currencyCode;
   final int amountMinor;
   final StructuredReasonCode reasonCode;
   final String authorizedBySupervisorId;
-  final String gatewayRefundRef;
+  final String? gatewayRefundRef;
   final int createdAtServerMs;
   const RefundRecordRow({
     required this.id,
     required this.orderId,
-    required this.paymentLegId,
+    this.paymentLegId,
     required this.idempotencyKey,
     required this.currencyCode,
     required this.amountMinor,
     required this.reasonCode,
     required this.authorizedBySupervisorId,
-    required this.gatewayRefundRef,
+    this.gatewayRefundRef,
     required this.createdAtServerMs,
   });
   @override
@@ -6817,7 +6813,9 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['order_id'] = Variable<String>(orderId);
-    map['payment_leg_id'] = Variable<String>(paymentLegId);
+    if (!nullToAbsent || paymentLegId != null) {
+      map['payment_leg_id'] = Variable<String>(paymentLegId);
+    }
     map['idempotency_key'] = Variable<String>(idempotencyKey);
     map['currency_code'] = Variable<String>(currencyCode);
     map['amount_minor'] = Variable<int>(amountMinor);
@@ -6827,7 +6825,9 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
       );
     }
     map['authorized_by_supervisor_id'] = Variable<String>(authorizedBySupervisorId);
-    map['gateway_refund_ref'] = Variable<String>(gatewayRefundRef);
+    if (!nullToAbsent || gatewayRefundRef != null) {
+      map['gateway_refund_ref'] = Variable<String>(gatewayRefundRef);
+    }
     map['created_at_server_ms'] = Variable<int>(createdAtServerMs);
     return map;
   }
@@ -6836,13 +6836,17 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     return RefundRecordsCompanion(
       id: Value(id),
       orderId: Value(orderId),
-      paymentLegId: Value(paymentLegId),
+      paymentLegId: paymentLegId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paymentLegId),
       idempotencyKey: Value(idempotencyKey),
       currencyCode: Value(currencyCode),
       amountMinor: Value(amountMinor),
       reasonCode: Value(reasonCode),
       authorizedBySupervisorId: Value(authorizedBySupervisorId),
-      gatewayRefundRef: Value(gatewayRefundRef),
+      gatewayRefundRef: gatewayRefundRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gatewayRefundRef),
       createdAtServerMs: Value(createdAtServerMs),
     );
   }
@@ -6852,13 +6856,13 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     return RefundRecordRow(
       id: serializer.fromJson<String>(json['id']),
       orderId: serializer.fromJson<String>(json['orderId']),
-      paymentLegId: serializer.fromJson<String>(json['paymentLegId']),
+      paymentLegId: serializer.fromJson<String?>(json['paymentLegId']),
       idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
       currencyCode: serializer.fromJson<String>(json['currencyCode']),
       amountMinor: serializer.fromJson<int>(json['amountMinor']),
       reasonCode: serializer.fromJson<StructuredReasonCode>(json['reasonCode']),
       authorizedBySupervisorId: serializer.fromJson<String>(json['authorizedBySupervisorId']),
-      gatewayRefundRef: serializer.fromJson<String>(json['gatewayRefundRef']),
+      gatewayRefundRef: serializer.fromJson<String?>(json['gatewayRefundRef']),
       createdAtServerMs: serializer.fromJson<int>(json['createdAtServerMs']),
     );
   }
@@ -6868,13 +6872,13 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'orderId': serializer.toJson<String>(orderId),
-      'paymentLegId': serializer.toJson<String>(paymentLegId),
+      'paymentLegId': serializer.toJson<String?>(paymentLegId),
       'idempotencyKey': serializer.toJson<String>(idempotencyKey),
       'currencyCode': serializer.toJson<String>(currencyCode),
       'amountMinor': serializer.toJson<int>(amountMinor),
       'reasonCode': serializer.toJson<StructuredReasonCode>(reasonCode),
       'authorizedBySupervisorId': serializer.toJson<String>(authorizedBySupervisorId),
-      'gatewayRefundRef': serializer.toJson<String>(gatewayRefundRef),
+      'gatewayRefundRef': serializer.toJson<String?>(gatewayRefundRef),
       'createdAtServerMs': serializer.toJson<int>(createdAtServerMs),
     };
   }
@@ -6882,24 +6886,24 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
   RefundRecordRow copyWith({
     String? id,
     String? orderId,
-    String? paymentLegId,
+    Value<String?> paymentLegId = const Value.absent(),
     String? idempotencyKey,
     String? currencyCode,
     int? amountMinor,
     StructuredReasonCode? reasonCode,
     String? authorizedBySupervisorId,
-    String? gatewayRefundRef,
+    Value<String?> gatewayRefundRef = const Value.absent(),
     int? createdAtServerMs,
   }) => RefundRecordRow(
     id: id ?? this.id,
     orderId: orderId ?? this.orderId,
-    paymentLegId: paymentLegId ?? this.paymentLegId,
+    paymentLegId: paymentLegId.present ? paymentLegId.value : this.paymentLegId,
     idempotencyKey: idempotencyKey ?? this.idempotencyKey,
     currencyCode: currencyCode ?? this.currencyCode,
     amountMinor: amountMinor ?? this.amountMinor,
     reasonCode: reasonCode ?? this.reasonCode,
     authorizedBySupervisorId: authorizedBySupervisorId ?? this.authorizedBySupervisorId,
-    gatewayRefundRef: gatewayRefundRef ?? this.gatewayRefundRef,
+    gatewayRefundRef: gatewayRefundRef.present ? gatewayRefundRef.value : this.gatewayRefundRef,
     createdAtServerMs: createdAtServerMs ?? this.createdAtServerMs,
   );
   RefundRecordRow copyWithCompanion(RefundRecordsCompanion data) {
@@ -6972,13 +6976,13 @@ class RefundRecordRow extends DataClass implements Insertable<RefundRecordRow> {
 class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
   final Value<String> id;
   final Value<String> orderId;
-  final Value<String> paymentLegId;
+  final Value<String?> paymentLegId;
   final Value<String> idempotencyKey;
   final Value<String> currencyCode;
   final Value<int> amountMinor;
   final Value<StructuredReasonCode> reasonCode;
   final Value<String> authorizedBySupervisorId;
-  final Value<String> gatewayRefundRef;
+  final Value<String?> gatewayRefundRef;
   final Value<int> createdAtServerMs;
   final Value<int> rowid;
   const RefundRecordsCompanion({
@@ -6997,24 +7001,22 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
   RefundRecordsCompanion.insert({
     required String id,
     required String orderId,
-    required String paymentLegId,
+    this.paymentLegId = const Value.absent(),
     required String idempotencyKey,
     required String currencyCode,
     required int amountMinor,
     required StructuredReasonCode reasonCode,
     required String authorizedBySupervisorId,
-    required String gatewayRefundRef,
+    this.gatewayRefundRef = const Value.absent(),
     required int createdAtServerMs,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        orderId = Value(orderId),
-       paymentLegId = Value(paymentLegId),
        idempotencyKey = Value(idempotencyKey),
        currencyCode = Value(currencyCode),
        amountMinor = Value(amountMinor),
        reasonCode = Value(reasonCode),
        authorizedBySupervisorId = Value(authorizedBySupervisorId),
-       gatewayRefundRef = Value(gatewayRefundRef),
        createdAtServerMs = Value(createdAtServerMs);
   static Insertable<RefundRecordRow> custom({
     Expression<String>? id,
@@ -7047,13 +7049,13 @@ class RefundRecordsCompanion extends UpdateCompanion<RefundRecordRow> {
   RefundRecordsCompanion copyWith({
     Value<String>? id,
     Value<String>? orderId,
-    Value<String>? paymentLegId,
+    Value<String?>? paymentLegId,
     Value<String>? idempotencyKey,
     Value<String>? currencyCode,
     Value<int>? amountMinor,
     Value<StructuredReasonCode>? reasonCode,
     Value<String>? authorizedBySupervisorId,
-    Value<String>? gatewayRefundRef,
+    Value<String?>? gatewayRefundRef,
     Value<int>? createdAtServerMs,
     Value<int>? rowid,
   }) {
@@ -15953,13 +15955,13 @@ typedef $$RefundRecordsTableCreateCompanionBuilder =
     RefundRecordsCompanion Function({
       required String id,
       required String orderId,
-      required String paymentLegId,
+      Value<String?> paymentLegId,
       required String idempotencyKey,
       required String currencyCode,
       required int amountMinor,
       required StructuredReasonCode reasonCode,
       required String authorizedBySupervisorId,
-      required String gatewayRefundRef,
+      Value<String?> gatewayRefundRef,
       required int createdAtServerMs,
       Value<int> rowid,
     });
@@ -15967,13 +15969,13 @@ typedef $$RefundRecordsTableUpdateCompanionBuilder =
     RefundRecordsCompanion Function({
       Value<String> id,
       Value<String> orderId,
-      Value<String> paymentLegId,
+      Value<String?> paymentLegId,
       Value<String> idempotencyKey,
       Value<String> currencyCode,
       Value<int> amountMinor,
       Value<StructuredReasonCode> reasonCode,
       Value<String> authorizedBySupervisorId,
-      Value<String> gatewayRefundRef,
+      Value<String?> gatewayRefundRef,
       Value<int> createdAtServerMs,
       Value<int> rowid,
     });
@@ -16001,9 +16003,9 @@ final class $$RefundRecordsTableReferences
     $_aliasNameGenerator(db.refundRecords.paymentLegId, db.paymentLegs.id),
   );
 
-  $$PaymentLegsTableProcessedTableManager get paymentLegId {
-    final $_column = $_itemColumn<String>('payment_leg_id')!;
-
+  $$PaymentLegsTableProcessedTableManager? get paymentLegId {
+    final $_column = $_itemColumn<String>('payment_leg_id');
+    if ($_column == null) return null;
     final manager = $$PaymentLegsTableTableManager(
       $_db,
       $_db.paymentLegs,
@@ -16391,13 +16393,13 @@ class $$RefundRecordsTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> orderId = const Value.absent(),
-                Value<String> paymentLegId = const Value.absent(),
+                Value<String?> paymentLegId = const Value.absent(),
                 Value<String> idempotencyKey = const Value.absent(),
                 Value<String> currencyCode = const Value.absent(),
                 Value<int> amountMinor = const Value.absent(),
                 Value<StructuredReasonCode> reasonCode = const Value.absent(),
                 Value<String> authorizedBySupervisorId = const Value.absent(),
-                Value<String> gatewayRefundRef = const Value.absent(),
+                Value<String?> gatewayRefundRef = const Value.absent(),
                 Value<int> createdAtServerMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RefundRecordsCompanion(
@@ -16417,13 +16419,13 @@ class $$RefundRecordsTableTableManager
               ({
                 required String id,
                 required String orderId,
-                required String paymentLegId,
+                Value<String?> paymentLegId = const Value.absent(),
                 required String idempotencyKey,
                 required String currencyCode,
                 required int amountMinor,
                 required StructuredReasonCode reasonCode,
                 required String authorizedBySupervisorId,
-                required String gatewayRefundRef,
+                Value<String?> gatewayRefundRef = const Value.absent(),
                 required int createdAtServerMs,
                 Value<int> rowid = const Value.absent(),
               }) => RefundRecordsCompanion.insert(
