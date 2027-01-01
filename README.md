@@ -1,15 +1,18 @@
 # EDC POS
 
-A point-of-sale app for tablets and handheld card terminals. Customers can check
-out by themselves, and staff can run the register, take payments, and close the
-day. Built with Flutter.
+A point-of-sale app for all-in-one EDC devices and tablets. An all-in-one EDC is a
+handheld Android card terminal with its own screen, card reader, and receipt printer,
+such as the PAX A920 or Sunmi V2s. Customers can check out by themselves, staff can run
+the register, take payments, and close the day, and resellers can sell the store's
+bookings for a commission. Built with Flutter.
 
-[![Demo: booking, coupon, QR payment, and card payment in two stores](docs/media/edc-pos-demo.webp)](docs/media/edc-pos-demo.mp4)
+[![Demo: a reseller sells a booking, the customer checks in with a coupon and pays by card, then the same app runs as a salon](docs/media/edc-pos-demo.webp)](docs/media/edc-pos-demo.mp4)
 
-**[Watch the demo video](docs/media/edc-pos-demo.mp4)** (1:08, no sound). It shows
-one codebase running as a coffee shop and as a salon. The phone, card terminal,
-printer, and bank in the video are simulated, and some steps are sped up or slowed
-down.
+**[Watch the demo video](docs/media/edc-pos-demo.mp4)** (2:06, no sound), recorded on
+a tablet. It follows one booking: a reseller sells it and takes part of the payment,
+then the customer checks in at the store, uses a coupon, and pays the rest by card. It
+ends with the same codebase running as a salon. The phone, card terminal, printer, and
+bank in the video are simulated. Waiting time is cut, and some steps are sped up.
 
 ## What it does
 
@@ -27,9 +30,39 @@ down.
 - Open a shift, and void or refund a sale with supervisor approval
 - Compare register, card terminal, and bank totals at the end of the day
 
+**For resellers** (coffee shop only)
+
+- Sign in with a reseller code and PIN, without opening a shift
+- Book a date and time for a customer. The store's booking hours come from the
+  backend, and times that have passed are hidden
+- Take full payment, any part of it, or nothing until check-in
+- See today's sales, and the commission for each one, in My Sales
+
 | Register | End of Day |
 | --- | --- |
 | ![Cashier register with a basket and total](tools/screenshots/landscape/default/register/catalog/register_default.png) | ![End of Day screen showing totals that do not match](tools/screenshots/landscape/default/supervisor/end_of_day/supervisor_eod_variance.png) |
+
+| Reseller booking | My Sales |
+| --- | --- |
+| ![Reseller booking form with part of the price paid now](tools/screenshots/landscape/default/reseller/booking_form/reseller_booking_form_part.png) | ![My Sales screen with the commission for each sale](tools/screenshots/landscape/default/reseller/my_sales/my_sales_default.png) |
+
+## Devices
+
+The same app and features run on both. The layout follows the screen width.
+
+| Device | Layout | Card reader and printer |
+| --- | --- | --- |
+| All-in-one EDC | Portrait, one column | Built into the device |
+| Tablet | Landscape, with the basket beside the products | Separate devices, connected to the tablet |
+
+On an all-in-one EDC:
+
+| Register | Card payment | Receipt |
+| --- | --- | --- |
+| ![Register on a handheld EDC screen](tools/screenshots/portrait/default/register/catalog/register_mobile_default.png) | ![Waiting for a card on a handheld EDC screen](tools/screenshots/portrait/default/payment/edc_card/edc_card_waiting.png) | ![Payment confirmed on a handheld EDC screen](tools/screenshots/portrait/default/receipt/confirmed/receipt_confirmed_default.png) |
+
+The screens are ready for both, but real card readers and printers are not connected
+yet. See [Production build](#production-build).
 
 ## What makes it interesting
 
@@ -39,7 +72,8 @@ down.
 - **19 failure scenarios have tests**, including power loss mid-payment, late QR
   payments, and an unplugged card terminal. See [`test/integration/`](test/integration).
 - **One codebase, many stores.** Each store has its own look, wording, and
-  features. Currency, tax, and rounding come from the backend, never from the code.
+  features. Currency, tax, rounding, and booking hours come from the backend, never from
+  the code.
 - **Exact money.** Amounts are whole numbers in the smallest unit and always carry
   their currency. The ledger is hash-chained so changes can be detected.
 - **Rules are checked by scripts.** Architecture, money, security, and design rules
@@ -56,7 +90,9 @@ Each build serves one store, chosen with `TENANT_ID`.
 | `lumina` | Lumina Salon & Spa | IDR | PPN (VAT) 11% |
 
 These values come from the mock backend in
-[`tools/mockoon/bff_mockoon.json`](tools/mockoon/bff_mockoon.json).
+[`tools/mockoon/bff_mockoon.json`](tools/mockoon/bff_mockoon.json). To change the
+booking hours, edit `bookingHours` there. Times are in minutes after midnight, so
+`480` is 08:00 and `1440` is 00:00.
 
 ## Run it locally
 
@@ -81,6 +117,10 @@ cp .env.example .env.local
 This starts the mock backend on port 3001, the device simulator on port 3002, and
 then the app. Open <http://localhost:3002> to use the simulated card terminal, QR
 payment phone, receipt printer, and the booking and coupon phones.
+
+To try the reseller side, hold down the welcome text for a second, enter the
+supervisor PIN `123456`, choose **Continue as Reseller**, and sign in with code `RS-001` and
+PIN `123456`. These only work with the mock backend.
 
 To run the salon, set `TENANT_ID=lumina` in `.env.local` and start it again.
 
@@ -129,7 +169,7 @@ flowchart LR
 | `lib/domain/` | Money, pricing, payment states, and the ledger |
 | `lib/ports/` | Interfaces to the outside world |
 | `lib/adapters/` | Database, card terminal, payment gateway, printer, and security |
-| `lib/features/` | Shift start, register, payment, receipt, supervisor, and failure testing |
+| `lib/features/` | Shift start, register, payment, receipt, reseller, supervisor, and failure testing |
 | `lib/tenants/` | What each store changes |
 | `lib/core/` | Dependency setup, routes, design tokens, text, and shared UI |
 | `tools/` | Run script, mock backend, device simulator, and screenshots |
