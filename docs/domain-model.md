@@ -163,12 +163,12 @@ stateDiagram-v2
 
 | Event | Debit Account (`DR`) | Credit Account (`CR`) | Amount |
 |---|---|---|---|
-| **Capture (Cash)** | `1010-CASH` | `4010-GROSS_SALES` | `netTaxable` (portion) + `tax` |
+| **Capture (Cash)** | `1010-CASH` | `4010-GROSS_SALES` | `leg.amountMinor` |
 | **Capture (Card/QRIS/Wallet)** | `1020-MERCHANT_CLEARING` | `4010-GROSS_SALES` | `leg.amountMinor` |
 | **Tax Accrual** | `4010-GROSS_SALES` | `2010-TAX_PAYABLE` | `taxMinor` (pro-rata via Hare-Niemeyer across legs) |
 | **MDR Expense (Internal)** | `5010-MDR_EXPENSE` | `1020-MERCHANT_CLEARING` | `leg.mdrMinor` (when `> 0`) |
-| **Cash Rounding (`+delta`)** | `1010-CASH` | `5020-ROUNDING_ADJ` | `abs(cashRoundingMinor)` when `> 0` |
-| **Cash Rounding (`-delta`)** | `5020-ROUNDING_ADJ` | `1010-CASH` | `abs(cashRoundingMinor)` when `< 0` |
+| **Cash Rounding (`+delta`)** | `4010-GROSS_SALES` | `5020-ROUNDING_ADJ` | `abs(cashRoundingMinor)` when `> 0` |
+| **Cash Rounding (`-delta`)** | `5020-ROUNDING_ADJ` | `4010-GROSS_SALES` | `abs(cashRoundingMinor)` when `< 0` |
 | **Hold (Split Leg 1 Reserve)** | `1030-WALLET_ESCROW` | `2020-UNSETTLED_HOLD` | `leg.amountMinor` |
 | **Hold Commit (On Final Leg Paid)** | `2020-UNSETTLED_HOLD` | `4010-GROSS_SALES` | `leg.amountMinor` |
 | **Release Hold (Compensation)** | `2020-UNSETTLED_HOLD` | `1030-WALLET_ESCROW` | `leg.amountMinor` |

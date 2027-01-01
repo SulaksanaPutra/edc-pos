@@ -1,9 +1,9 @@
 import 'package:pos/domain/entities/ledger_entry.dart';
+import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
-import 'package:pos/domain/enums/account_code.dart';
-import 'package:pos/domain/enums/ledger_entry_type.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/ledger/ledger_journal_engine.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 
@@ -12,29 +12,51 @@ final class SinglePaymentCompleter {
 
   final WalRepositoryPort _walRepository;
 
-  static List<LedgerEntry> captureEntries(PaymentLeg leg, {required int createdAtServerMs}) {
-    final zero = Money.zero(leg.amountMinor.currency);
-    LedgerEntry entry(int number, AccountCode account, Money debit, Money credit) => LedgerEntry(
-      id: 'led-${leg.orderId}-$number',
-      journalBatchId: 'batch-${leg.orderId}',
-      orderId: leg.orderId,
-      paymentLegId: leg.id,
-      accountCode: account,
-      debitMinor: debit,
-      creditMinor: credit,
-      entryType: LedgerEntryType.capture,
-      entryHash: 'hash-${leg.orderId}-$number',
-      createdAtServerMs: createdAtServerMs,
-    );
-    return <LedgerEntry>[
-      entry(
-        1,
-        leg.tenderType == TenderType.cash ? AccountCode.cash : AccountCode.merchantClearing,
-        leg.amountMinor,
-        zero,
-      ),
-      entry(2, AccountCode.grossSales, zero, leg.amountMinor),
-    ];
+  static const LedgerJournalEngine _engine = LedgerJournalEngine();
+
+  Future<List<LedgerEntry>> _saleEntries(Order order, PaymentLeg leg) async {
+    final booking = order.resellerBooking;
+    if (booking != null && booking.dueAtCheckInMinor.isPositive) {
+      return _engine
+          .buildCaptureBatch(
+            journalBatchId: 'batch-${order.id}',
+            orderId: order.id,
+            paymentLegId: leg.id,
+            tenderType: leg.tenderType,
+            amountMinor: leg.amountMinor,
+            previousHash: LedgerJournalEngine.genesisHash,
+            createdAtServerMs: leg.updatedAtServerMs,
+          )
+          .entries;
+    }
+    return _engine
+        .buildCompleteSaleBatch(
+          journalBatchId: 'batch-${order.id}',
+          orderId: order.id,
+          paymentLegId: leg.id,
+          tenderType: leg.tenderType,
+          captureAmountMinor: leg.amountMinor,
+          taxMinor: order.taxMinor,
+          mdrMinor: leg.tenderType == TenderType.cash
+              ? Money.zero(leg.amountMinor.currency)
+              : order.mdrMinor,
+          cashRoundingMinor: order.cashRoundingMinor,
+          cashRoundingStep: await _cashRoundingStep(order),
+          previousHash: LedgerJournalEngine.genesisHash,
+          createdAtServerMs: leg.updatedAtServerMs,
+        )
+        .entries;
+  }
+
+  Future<Money> _cashRoundingStep(Order order) async {
+    if (order.cashRoundingMinor.isZero) {
+      return order.cashRoundingMinor;
+    }
+    final config = await _walRepository.getTerminalConfig();
+    if (config == null) {
+      throw StateError('Store settings must be loaded before recording a rounded payment.');
+    }
+    return config.moneySettings.cashRoundingStep;
   }
 
   Future<bool> completePaidLeg(PaymentLeg paidLeg) async {
@@ -44,9 +66,7 @@ final class SinglePaymentCompleter {
     if (isSinglePayment) {
       final ledger = await _walRepository.getLedgerEntriesForOrder(order.id);
       if (ledger.isEmpty) {
-        await _walRepository.appendLedgerBatch(
-          captureEntries(paidLeg, createdAtServerMs: paidLeg.updatedAtServerMs),
-        );
+        await _walRepository.appendLedgerBatch(await _saleEntries(order, paidLeg));
       }
       if (order.status == OrderStatus.locked) {
         await _walRepository.markOrderPaid(

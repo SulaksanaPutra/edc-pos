@@ -73,12 +73,12 @@ abstract final class LedgerJournalLines {
     final isPositive = cashRoundingMinor.isPositive;
     return <LedgerLineSpec>[
       LedgerLineSpec.debit(
-        accountCode: isPositive ? AccountCode.cash : AccountCode.roundingAdj,
+        accountCode: isPositive ? AccountCode.grossSales : AccountCode.roundingAdj,
         amountMinor: absDelta,
         entryType: LedgerEntryType.cashRounding,
       ),
       LedgerLineSpec.credit(
-        accountCode: isPositive ? AccountCode.roundingAdj : AccountCode.cash,
+        accountCode: isPositive ? AccountCode.roundingAdj : AccountCode.grossSales,
         amountMinor: absDelta,
         entryType: LedgerEntryType.cashRounding,
       ),
