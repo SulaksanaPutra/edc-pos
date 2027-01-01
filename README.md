@@ -1,95 +1,174 @@
-# POS (`pos`)
+# EDC POS
 
-POS Self-Healing Enterprise mPOS & EDC Orchestration Engine built with Flutter, BLoC, Drift/SQLCipher, and a Hexagonal (Ports & Adapters) architecture.
+A point-of-sale app for tablets and handheld card terminals. Customers can check
+out by themselves, and staff can run the register, take payments, and close the
+day. Built with Flutter.
 
-## Prerequisites
+[![Demo: booking, coupon, QR payment, and card payment in two stores](docs/media/edc-pos-demo.webp)](docs/media/edc-pos-demo.mp4)
 
-- **Flutter & Dart**: Dart SDK `^3.9.2` (see `pubspec.yaml`)
-- **Target Platform**: Android or iOS device/emulator/simulator (uses native `sqlite3` / `sqlcipher_flutter_libs` via `package:drift/native.dart`)
+**[Watch the demo video](docs/media/edc-pos-demo.mp4)** (1:08, no sound). It shows
+one codebase running as a coffee shop and as a salon. The phone, card terminal,
+printer, and bank in the video are simulated, and some steps are sped up or slowed
+down.
 
-Install dependencies:
+## What it does
+
+**For customers**
+
+- Scan a QR code to load a booking, with the paid deposit already taken off
+- Scan a QR code to apply a coupon
+- Pay by card, QRIS, or virtual account
+- Get a printed or digital receipt
+
+**For staff**
+
+- Take cash, or split one order across several payments
+- Hold an order and finish it later
+- Open a shift, and void or refund a sale with supervisor approval
+- Compare register, card terminal, and bank totals at the end of the day
+
+| Register | End of Day |
+| --- | --- |
+| ![Cashier register with a basket and total](tools/screenshots/landscape/default/register/catalog/register_default.png) | ![End of Day screen showing totals that do not match](tools/screenshots/landscape/default/supervisor/end_of_day/supervisor_eod_variance.png) |
+
+## What makes it interesting
+
+- **Payments survive failures.** Every card or gateway charge is saved on the
+  device before it is sent. After a power loss, the app finds the unfinished
+  payment and settles it. Tapping twice charges once.
+- **19 failure scenarios have tests**, including power loss mid-payment, late QR
+  payments, and an unplugged card terminal. See [`test/integration/`](test/integration).
+- **One codebase, many stores.** Each store has its own look, wording, and
+  features. Currency, tax, and rounding come from the backend, never from the code.
+- **Exact money.** Amounts are whole numbers in the smallest unit and always carry
+  their currency. The ledger is hash-chained so changes can be detected.
+- **Rules are checked by scripts.** Architecture, money, security, and design rules
+  run on every pull request. See [AGENTS.md](AGENTS.md).
+- **English and Indonesian**, switchable in the app.
+
+## Stores
+
+Each build serves one store, chosen with `TENANT_ID`.
+
+| `TENANT_ID` | Store | Currency | Tax |
+| --- | --- | --- | --- |
+| `default` | Dummy Store (coffee shop) | USD | Sales tax 8.25% |
+| `lumina` | Lumina Salon & Spa | IDR | PPN (VAT) 11% |
+
+These values come from the mock backend in
+[`tools/mockoon/bff_mockoon.json`](tools/mockoon/bff_mockoon.json).
+
+## Run it locally
+
+You need:
+
+- Flutter 3.35.x (Dart 3.9.2 or later)
+- Node.js, for the mock backend and the device simulator
+- An Android emulator or iOS simulator
 
 ```bash
 flutter pub get
 ```
 
-Verify a target device or emulator is available:
-
 ```bash
-flutter devices
+cp .env.example .env.local
 ```
 
-## Running the App
-
-> **Note:** `lib/main.dart` is the default Flutter template placeholder. Always specify `-t lib/main_staging.dart` or `-t lib/main_production.dart`.
->
-> `TENANT_ID` is mandatory (`default` or `lumina`). Each build serves one tenant; without it the app only shows a setup message.
-
-### Staging (Recommended for Local Development & QA)
-
-`lib/main_staging.dart` wires `registerStagingDependencies()` (`lib/core/di/staging_di_registrar.dart`), which provides:
-
-- In-memory Drift database (`NativeDatabase.memory()`) synced from `BFF_BASE_URL` via `BffSyncAdapter` (e.g., local Mockoon server from `tools/mockoon/bff_mockoon.json`)
-- Simulated EDC, ESC/POS printer, payment gateway, attestation, and connectivity adapters
-- `FakeDualClock`
-- Staging `/chaos` route (`Chaos Console`), enabled by default in non-release builds (`ENABLE_CHAOS` defaults to `true`)
-
 ```bash
-flutter run -t lib/main_staging.dart --dart-define=TENANT_ID=default
+./tools/run.sh staging
 ```
 
-To run staging with chaos injection disabled:
+This starts the mock backend on port 3001, the device simulator on port 3002, and
+then the app. Open <http://localhost:3002> to use the simulated card terminal, QR
+payment phone, receipt printer, and the booking and coupon phones.
+
+To run the salon, set `TENANT_ID=lumina` in `.env.local` and start it again.
+
+Other useful commands:
+
+| Command | What it does |
+| --- | --- |
+| `./tools/run.sh` | Opens a menu with every option |
+| `./tools/run.sh simulator` | Starts the mock backend and device simulator only |
+| `./tools/run.sh restart-all` | Restarts both |
+| `./tools/run.sh staging-no-chaos` | Runs the app without the failure-testing screen |
+| `./tools/run.sh demo` | Plays the end-to-end tests slowly, hands-free |
+
+## Production build
 
 ```bash
-flutter run -t lib/main_staging.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
+flutter build apk --release -t lib/main_production.dart --dart-define=TENANT_ID=default --dart-define=BFF_BASE_URL=https://your-backend.example --dart-define=ENABLE_CHAOS=false
 ```
 
-### Production
+The production build uses an encrypted database (SQLCipher) and leaves out the
+failure-testing screen and all simulated devices.
 
-`lib/main_production.dart` wires `registerProductionDependencies()` (`lib/core/di/production_di_registrar.dart`), which uses SQLCipher-encrypted storage (`pos_production.sqlite`), platform/Cloud BFF adapters, `SystemDualClock`, and strips `chaos_console` and all simulated adapters.
+> **Not ready for real payments yet.** The Android card terminal and receipt
+> printer connections are placeholders that report "not configured". A real device
+> needs its vendor SDK added in
+> [`android/app/src/main/kotlin/com/pos/mpos/bridge/`](android/app/src/main/kotlin/com/pos/mpos/bridge).
+> iOS has no hardware connection.
 
-```bash
-flutter run -t lib/main_production.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
+## How it is built
+
+The business rules are plain Dart and know nothing about Flutter, the database, or
+the network. They talk to the outside through ports, and adapters do the real work.
+That is why simulated devices can be swapped for real ones.
+
+```mermaid
+flowchart LR
+  UI["Screens and BLoCs<br/>lib/features"] --> Domain["Business rules<br/>lib/domain"]
+  UI --> Ports["Ports<br/>lib/ports"]
+  Adapters["Adapters<br/>lib/adapters"] -. implement .-> Ports
+  Adapters --> Outside["Database, backend,<br/>card terminal, printer"]
+  Tenants["Stores<br/>lib/tenants"] -. customize .-> UI
 ```
 
-Build a release APK:
+| Folder | Contents |
+| --- | --- |
+| `lib/domain/` | Money, pricing, payment states, and the ledger |
+| `lib/ports/` | Interfaces to the outside world |
+| `lib/adapters/` | Database, card terminal, payment gateway, printer, and security |
+| `lib/features/` | Shift start, register, payment, receipt, supervisor, and failure testing |
+| `lib/tenants/` | What each store changes |
+| `lib/core/` | Dependency setup, routes, design tokens, text, and shared UI |
+| `tools/` | Run script, mock backend, device simulator, and screenshots |
+| `verifications/` | The automated rule checks |
 
-```bash
-flutter build apk --release -t lib/main_production.dart --dart-define=TENANT_ID=default --dart-define=ENABLE_CHAOS=false
-```
+Main libraries: `flutter_bloc`, `drift` with SQLCipher, `go_router`, `get_it`, and
+`dio`.
 
-## Project Structure
-
-- `lib/domain/` & `lib/ports/` — Pure Dart domain logic, FSMs, and port interfaces
-- `lib/adapters/` — Concrete database, EDC, gateway, printer, and security adapters
-- `lib/core/` — Dependency injection, routing (`lib/core/routing/routes.dart`), theme tokens, and shared UI
-- `lib/features/` — Feature modules:
-  - `boot_shift` (`/boot`)
-  - `pos_register` (`/register`)
-  - `payment_execution` (`/payment`)
-  - `receipt_offline` (`/receipt`)
-  - `supervisor_console` (`/supervisor`)
-  - `chaos_console` (`/chaos`, staging-only)
-
-## Testing & Verification
-
-Run standard Flutter tests and static analysis:
+## Tests and checks
 
 ```bash
 flutter analyze
+```
+
+```bash
 flutter test
 ```
 
-For the full deterministic Tier 1 & Tier 2 verification gates (architecture, design tokens, financial invariants, security, coding style, golden tests, and production chaos-strip audit), see [AGENTS.md](AGENTS.md) and [verifications/README.md](verifications/README.md):
-
 ```bash
 dart run verifications/tier1/run_tier1_local.dart --strict
-dart run verifications/tier1/verify_self_test.dart
-dart run verifications/tier2/golden_audit_runner.dart
 ```
 
-Run this once after cloning so that `git push` runs the Tier 1 gate first (about 2 minutes):
+| Check | Command |
+| --- | --- |
+| Full rule check, also run on every pull request | `./tools/run.sh tier1-strict` |
+| Screens match the approved images | `./tools/run.sh golden` |
+| Failure scenarios | `dart run verifications/tier3/run_chaos_scenarios.dart` |
+| End-to-end tests on a device | `./tools/run.sh e2e` |
+
+Run this once after cloning, so `git push` runs the full rule check first:
 
 ```bash
 ./tools/run.sh install-hooks
 ```
+
+## More documentation
+
+- [System design](docs/specs/00%20-%20POS%20Master%20Architecture%20%26%20System%20Spec.md)
+- [Architecture decisions](docs/adr)
+- [Domain model](docs/domain-model.md) and [screen contracts](docs/ui-contract.md)
+- [Glossary](docs/glossary.md)
+- [Rules for contributors and AI agents](AGENTS.md)
