@@ -2920,6 +2920,15 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _depositPaidMinorMeta = const VerificationMeta('depositPaidMinor');
+  @override
+  late final GeneratedColumn<int> depositPaidMinor = GeneratedColumn<int>(
+    'deposit_paid_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _totalMinorMeta = const VerificationMeta('totalMinor');
   @override
   late final GeneratedColumn<int> totalMinor = GeneratedColumn<int>(
@@ -3002,6 +3011,7 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     taxMinor,
     cashRoundingMinor,
     mdrMinor,
+    depositPaidMinor,
     totalMinor,
     refundableRemainingMinor,
     status,
@@ -3156,6 +3166,12 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     } else if (isInserting) {
       context.missing(_mdrMinorMeta);
     }
+    if (data.containsKey('deposit_paid_minor')) {
+      context.handle(
+        _depositPaidMinorMeta,
+        depositPaidMinor.isAcceptableOrUnknown(data['deposit_paid_minor']!, _depositPaidMinorMeta),
+      );
+    }
     if (data.containsKey('total_minor')) {
       context.handle(
         _totalMinorMeta,
@@ -3285,6 +3301,10 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
         DriftSqlType.int,
         data['${effectivePrefix}mdr_minor'],
       )!,
+      depositPaidMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deposit_paid_minor'],
+      ),
       totalMinor: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}total_minor'],
@@ -3341,6 +3361,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   final int taxMinor;
   final int cashRoundingMinor;
   final int mdrMinor;
+  final int? depositPaidMinor;
   final int totalMinor;
   final int refundableRemainingMinor;
   final OrderStatus status;
@@ -3368,6 +3389,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     required this.taxMinor,
     required this.cashRoundingMinor,
     required this.mdrMinor,
+    this.depositPaidMinor,
     required this.totalMinor,
     required this.refundableRemainingMinor,
     required this.status,
@@ -3416,6 +3438,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     map['tax_minor'] = Variable<int>(taxMinor);
     map['cash_rounding_minor'] = Variable<int>(cashRoundingMinor);
     map['mdr_minor'] = Variable<int>(mdrMinor);
+    if (!nullToAbsent || depositPaidMinor != null) {
+      map['deposit_paid_minor'] = Variable<int>(depositPaidMinor);
+    }
     map['total_minor'] = Variable<int>(totalMinor);
     map['refundable_remaining_minor'] = Variable<int>(refundableRemainingMinor);
     {
@@ -3457,6 +3482,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       taxMinor: Value(taxMinor),
       cashRoundingMinor: Value(cashRoundingMinor),
       mdrMinor: Value(mdrMinor),
+      depositPaidMinor: depositPaidMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(depositPaidMinor),
       totalMinor: Value(totalMinor),
       refundableRemainingMinor: Value(refundableRemainingMinor),
       status: Value(status),
@@ -3489,6 +3517,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       taxMinor: serializer.fromJson<int>(json['taxMinor']),
       cashRoundingMinor: serializer.fromJson<int>(json['cashRoundingMinor']),
       mdrMinor: serializer.fromJson<int>(json['mdrMinor']),
+      depositPaidMinor: serializer.fromJson<int?>(json['depositPaidMinor']),
       totalMinor: serializer.fromJson<int>(json['totalMinor']),
       refundableRemainingMinor: serializer.fromJson<int>(json['refundableRemainingMinor']),
       status: serializer.fromJson<OrderStatus>(json['status']),
@@ -3521,6 +3550,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       'taxMinor': serializer.toJson<int>(taxMinor),
       'cashRoundingMinor': serializer.toJson<int>(cashRoundingMinor),
       'mdrMinor': serializer.toJson<int>(mdrMinor),
+      'depositPaidMinor': serializer.toJson<int?>(depositPaidMinor),
       'totalMinor': serializer.toJson<int>(totalMinor),
       'refundableRemainingMinor': serializer.toJson<int>(refundableRemainingMinor),
       'status': serializer.toJson<OrderStatus>(status),
@@ -3551,6 +3581,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     int? taxMinor,
     int? cashRoundingMinor,
     int? mdrMinor,
+    Value<int?> depositPaidMinor = const Value.absent(),
     int? totalMinor,
     int? refundableRemainingMinor,
     OrderStatus? status,
@@ -3582,6 +3613,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     taxMinor: taxMinor ?? this.taxMinor,
     cashRoundingMinor: cashRoundingMinor ?? this.cashRoundingMinor,
     mdrMinor: mdrMinor ?? this.mdrMinor,
+    depositPaidMinor: depositPaidMinor.present ? depositPaidMinor.value : this.depositPaidMinor,
     totalMinor: totalMinor ?? this.totalMinor,
     refundableRemainingMinor: refundableRemainingMinor ?? this.refundableRemainingMinor,
     status: status ?? this.status,
@@ -3621,6 +3653,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           ? data.cashRoundingMinor.value
           : this.cashRoundingMinor,
       mdrMinor: data.mdrMinor.present ? data.mdrMinor.value : this.mdrMinor,
+      depositPaidMinor: data.depositPaidMinor.present
+          ? data.depositPaidMinor.value
+          : this.depositPaidMinor,
       totalMinor: data.totalMinor.present ? data.totalMinor.value : this.totalMinor,
       refundableRemainingMinor: data.refundableRemainingMinor.present
           ? data.refundableRemainingMinor.value
@@ -3659,6 +3694,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           ..write('taxMinor: $taxMinor, ')
           ..write('cashRoundingMinor: $cashRoundingMinor, ')
           ..write('mdrMinor: $mdrMinor, ')
+          ..write('depositPaidMinor: $depositPaidMinor, ')
           ..write('totalMinor: $totalMinor, ')
           ..write('refundableRemainingMinor: $refundableRemainingMinor, ')
           ..write('status: $status, ')
@@ -3691,6 +3727,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     taxMinor,
     cashRoundingMinor,
     mdrMinor,
+    depositPaidMinor,
     totalMinor,
     refundableRemainingMinor,
     status,
@@ -3722,6 +3759,7 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           other.taxMinor == this.taxMinor &&
           other.cashRoundingMinor == this.cashRoundingMinor &&
           other.mdrMinor == this.mdrMinor &&
+          other.depositPaidMinor == this.depositPaidMinor &&
           other.totalMinor == this.totalMinor &&
           other.refundableRemainingMinor == this.refundableRemainingMinor &&
           other.status == this.status &&
@@ -3751,6 +3789,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
   final Value<int> taxMinor;
   final Value<int> cashRoundingMinor;
   final Value<int> mdrMinor;
+  final Value<int?> depositPaidMinor;
   final Value<int> totalMinor;
   final Value<int> refundableRemainingMinor;
   final Value<OrderStatus> status;
@@ -3779,6 +3818,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     this.taxMinor = const Value.absent(),
     this.cashRoundingMinor = const Value.absent(),
     this.mdrMinor = const Value.absent(),
+    this.depositPaidMinor = const Value.absent(),
     this.totalMinor = const Value.absent(),
     this.refundableRemainingMinor = const Value.absent(),
     this.status = const Value.absent(),
@@ -3808,6 +3848,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     required int taxMinor,
     required int cashRoundingMinor,
     required int mdrMinor,
+    this.depositPaidMinor = const Value.absent(),
     required int totalMinor,
     required int refundableRemainingMinor,
     required OrderStatus status,
@@ -3854,6 +3895,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Expression<int>? taxMinor,
     Expression<int>? cashRoundingMinor,
     Expression<int>? mdrMinor,
+    Expression<int>? depositPaidMinor,
     Expression<int>? totalMinor,
     Expression<int>? refundableRemainingMinor,
     Expression<String>? status,
@@ -3883,6 +3925,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       if (taxMinor != null) 'tax_minor': taxMinor,
       if (cashRoundingMinor != null) 'cash_rounding_minor': cashRoundingMinor,
       if (mdrMinor != null) 'mdr_minor': mdrMinor,
+      if (depositPaidMinor != null) 'deposit_paid_minor': depositPaidMinor,
       if (totalMinor != null) 'total_minor': totalMinor,
       if (refundableRemainingMinor != null) 'refundable_remaining_minor': refundableRemainingMinor,
       if (status != null) 'status': status,
@@ -3914,6 +3957,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Value<int>? taxMinor,
     Value<int>? cashRoundingMinor,
     Value<int>? mdrMinor,
+    Value<int?>? depositPaidMinor,
     Value<int>? totalMinor,
     Value<int>? refundableRemainingMinor,
     Value<OrderStatus>? status,
@@ -3943,6 +3987,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       taxMinor: taxMinor ?? this.taxMinor,
       cashRoundingMinor: cashRoundingMinor ?? this.cashRoundingMinor,
       mdrMinor: mdrMinor ?? this.mdrMinor,
+      depositPaidMinor: depositPaidMinor ?? this.depositPaidMinor,
       totalMinor: totalMinor ?? this.totalMinor,
       refundableRemainingMinor: refundableRemainingMinor ?? this.refundableRemainingMinor,
       status: status ?? this.status,
@@ -4018,6 +4063,9 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     if (mdrMinor.present) {
       map['mdr_minor'] = Variable<int>(mdrMinor.value);
     }
+    if (depositPaidMinor.present) {
+      map['deposit_paid_minor'] = Variable<int>(depositPaidMinor.value);
+    }
     if (totalMinor.present) {
       map['total_minor'] = Variable<int>(totalMinor.value);
     }
@@ -4065,6 +4113,7 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
           ..write('taxMinor: $taxMinor, ')
           ..write('cashRoundingMinor: $cashRoundingMinor, ')
           ..write('mdrMinor: $mdrMinor, ')
+          ..write('depositPaidMinor: $depositPaidMinor, ')
           ..write('totalMinor: $totalMinor, ')
           ..write('refundableRemainingMinor: $refundableRemainingMinor, ')
           ..write('status: $status, ')
@@ -5865,9 +5914,9 @@ class $LedgerEntriesTable extends LedgerEntries
   late final GeneratedColumn<String> paymentLegId = GeneratedColumn<String>(
     'payment_leg_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES payment_legs (id) ON DELETE RESTRICT',
     ),
@@ -5989,8 +6038,6 @@ class $LedgerEntriesTable extends LedgerEntries
         _paymentLegIdMeta,
         paymentLegId.isAcceptableOrUnknown(data['payment_leg_id']!, _paymentLegIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_paymentLegIdMeta);
     }
     if (data.containsKey('currency_code')) {
       context.handle(
@@ -6056,7 +6103,7 @@ class $LedgerEntriesTable extends LedgerEntries
       paymentLegId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}payment_leg_id'],
-      )!,
+      ),
       accountCode: $LedgerEntriesTable.$converteraccountCode.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -6105,7 +6152,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
   final String id;
   final String journalBatchId;
   final String orderId;
-  final String paymentLegId;
+  final String? paymentLegId;
   final AccountCode accountCode;
   final String currencyCode;
   final int debitMinor;
@@ -6117,7 +6164,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     required this.id,
     required this.journalBatchId,
     required this.orderId,
-    required this.paymentLegId,
+    this.paymentLegId,
     required this.accountCode,
     required this.currencyCode,
     required this.debitMinor,
@@ -6132,7 +6179,9 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     map['id'] = Variable<String>(id);
     map['journal_batch_id'] = Variable<String>(journalBatchId);
     map['order_id'] = Variable<String>(orderId);
-    map['payment_leg_id'] = Variable<String>(paymentLegId);
+    if (!nullToAbsent || paymentLegId != null) {
+      map['payment_leg_id'] = Variable<String>(paymentLegId);
+    }
     {
       map['account_code'] = Variable<String>(
         $LedgerEntriesTable.$converteraccountCode.toSql(accountCode),
@@ -6156,7 +6205,9 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
       id: Value(id),
       journalBatchId: Value(journalBatchId),
       orderId: Value(orderId),
-      paymentLegId: Value(paymentLegId),
+      paymentLegId: paymentLegId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paymentLegId),
       accountCode: Value(accountCode),
       currencyCode: Value(currencyCode),
       debitMinor: Value(debitMinor),
@@ -6173,7 +6224,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
       id: serializer.fromJson<String>(json['id']),
       journalBatchId: serializer.fromJson<String>(json['journalBatchId']),
       orderId: serializer.fromJson<String>(json['orderId']),
-      paymentLegId: serializer.fromJson<String>(json['paymentLegId']),
+      paymentLegId: serializer.fromJson<String?>(json['paymentLegId']),
       accountCode: serializer.fromJson<AccountCode>(json['accountCode']),
       currencyCode: serializer.fromJson<String>(json['currencyCode']),
       debitMinor: serializer.fromJson<int>(json['debitMinor']),
@@ -6190,7 +6241,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
       'id': serializer.toJson<String>(id),
       'journalBatchId': serializer.toJson<String>(journalBatchId),
       'orderId': serializer.toJson<String>(orderId),
-      'paymentLegId': serializer.toJson<String>(paymentLegId),
+      'paymentLegId': serializer.toJson<String?>(paymentLegId),
       'accountCode': serializer.toJson<AccountCode>(accountCode),
       'currencyCode': serializer.toJson<String>(currencyCode),
       'debitMinor': serializer.toJson<int>(debitMinor),
@@ -6205,7 +6256,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     String? id,
     String? journalBatchId,
     String? orderId,
-    String? paymentLegId,
+    Value<String?> paymentLegId = const Value.absent(),
     AccountCode? accountCode,
     String? currencyCode,
     int? debitMinor,
@@ -6217,7 +6268,7 @@ class LedgerEntryRow extends DataClass implements Insertable<LedgerEntryRow> {
     id: id ?? this.id,
     journalBatchId: journalBatchId ?? this.journalBatchId,
     orderId: orderId ?? this.orderId,
-    paymentLegId: paymentLegId ?? this.paymentLegId,
+    paymentLegId: paymentLegId.present ? paymentLegId.value : this.paymentLegId,
     accountCode: accountCode ?? this.accountCode,
     currencyCode: currencyCode ?? this.currencyCode,
     debitMinor: debitMinor ?? this.debitMinor,
@@ -6297,7 +6348,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
   final Value<String> id;
   final Value<String> journalBatchId;
   final Value<String> orderId;
-  final Value<String> paymentLegId;
+  final Value<String?> paymentLegId;
   final Value<AccountCode> accountCode;
   final Value<String> currencyCode;
   final Value<int> debitMinor;
@@ -6324,7 +6375,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
     required String id,
     required String journalBatchId,
     required String orderId,
-    required String paymentLegId,
+    this.paymentLegId = const Value.absent(),
     required AccountCode accountCode,
     required String currencyCode,
     required int debitMinor,
@@ -6336,7 +6387,6 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
   }) : id = Value(id),
        journalBatchId = Value(journalBatchId),
        orderId = Value(orderId),
-       paymentLegId = Value(paymentLegId),
        accountCode = Value(accountCode),
        currencyCode = Value(currencyCode),
        debitMinor = Value(debitMinor),
@@ -6378,7 +6428,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerEntryRow> {
     Value<String>? id,
     Value<String>? journalBatchId,
     Value<String>? orderId,
-    Value<String>? paymentLegId,
+    Value<String?>? paymentLegId,
     Value<AccountCode>? accountCode,
     Value<String>? currencyCode,
     Value<int>? debitMinor,
@@ -12705,6 +12755,7 @@ typedef $$OrdersTableCreateCompanionBuilder =
       required int taxMinor,
       required int cashRoundingMinor,
       required int mdrMinor,
+      Value<int?> depositPaidMinor,
       required int totalMinor,
       required int refundableRemainingMinor,
       required OrderStatus status,
@@ -12735,6 +12786,7 @@ typedef $$OrdersTableUpdateCompanionBuilder =
       Value<int> taxMinor,
       Value<int> cashRoundingMinor,
       Value<int> mdrMinor,
+      Value<int?> depositPaidMinor,
       Value<int> totalMinor,
       Value<int> refundableRemainingMinor,
       Value<OrderStatus> status,
@@ -12960,6 +13012,11 @@ class $$OrdersTableFilterComposer extends Composer<_$PosDatabase, $OrdersTable> 
 
   ColumnFilters<int> get mdrMinor =>
       $composableBuilder(column: $table.mdrMinor, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get depositPaidMinor => $composableBuilder(
+    column: $table.depositPaidMinor,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalMinor =>
       $composableBuilder(column: $table.totalMinor, builder: (column) => ColumnFilters(column));
@@ -13236,6 +13293,11 @@ class $$OrdersTableOrderingComposer extends Composer<_$PosDatabase, $OrdersTable
   ColumnOrderings<int> get mdrMinor =>
       $composableBuilder(column: $table.mdrMinor, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get depositPaidMinor => $composableBuilder(
+    column: $table.depositPaidMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get totalMinor =>
       $composableBuilder(column: $table.totalMinor, builder: (column) => ColumnOrderings(column));
 
@@ -13388,6 +13450,9 @@ class $$OrdersTableAnnotationComposer extends Composer<_$PosDatabase, $OrdersTab
 
   GeneratedColumn<int> get mdrMinor =>
       $composableBuilder(column: $table.mdrMinor, builder: (column) => column);
+
+  GeneratedColumn<int> get depositPaidMinor =>
+      $composableBuilder(column: $table.depositPaidMinor, builder: (column) => column);
 
   GeneratedColumn<int> get totalMinor =>
       $composableBuilder(column: $table.totalMinor, builder: (column) => column);
@@ -13636,6 +13701,7 @@ class $$OrdersTableTableManager
                 Value<int> taxMinor = const Value.absent(),
                 Value<int> cashRoundingMinor = const Value.absent(),
                 Value<int> mdrMinor = const Value.absent(),
+                Value<int?> depositPaidMinor = const Value.absent(),
                 Value<int> totalMinor = const Value.absent(),
                 Value<int> refundableRemainingMinor = const Value.absent(),
                 Value<OrderStatus> status = const Value.absent(),
@@ -13664,6 +13730,7 @@ class $$OrdersTableTableManager
                 taxMinor: taxMinor,
                 cashRoundingMinor: cashRoundingMinor,
                 mdrMinor: mdrMinor,
+                depositPaidMinor: depositPaidMinor,
                 totalMinor: totalMinor,
                 refundableRemainingMinor: refundableRemainingMinor,
                 status: status,
@@ -13694,6 +13761,7 @@ class $$OrdersTableTableManager
                 required int taxMinor,
                 required int cashRoundingMinor,
                 required int mdrMinor,
+                Value<int?> depositPaidMinor = const Value.absent(),
                 required int totalMinor,
                 required int refundableRemainingMinor,
                 required OrderStatus status,
@@ -13722,6 +13790,7 @@ class $$OrdersTableTableManager
                 taxMinor: taxMinor,
                 cashRoundingMinor: cashRoundingMinor,
                 mdrMinor: mdrMinor,
+                depositPaidMinor: depositPaidMinor,
                 totalMinor: totalMinor,
                 refundableRemainingMinor: refundableRemainingMinor,
                 status: status,
@@ -15359,7 +15428,7 @@ typedef $$LedgerEntriesTableCreateCompanionBuilder =
       required String id,
       required String journalBatchId,
       required String orderId,
-      required String paymentLegId,
+      Value<String?> paymentLegId,
       required AccountCode accountCode,
       required String currencyCode,
       required int debitMinor,
@@ -15374,7 +15443,7 @@ typedef $$LedgerEntriesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> journalBatchId,
       Value<String> orderId,
-      Value<String> paymentLegId,
+      Value<String?> paymentLegId,
       Value<AccountCode> accountCode,
       Value<String> currencyCode,
       Value<int> debitMinor,
@@ -15408,9 +15477,9 @@ final class $$LedgerEntriesTableReferences
     $_aliasNameGenerator(db.ledgerEntries.paymentLegId, db.paymentLegs.id),
   );
 
-  $$PaymentLegsTableProcessedTableManager get paymentLegId {
-    final $_column = $_itemColumn<String>('payment_leg_id')!;
-
+  $$PaymentLegsTableProcessedTableManager? get paymentLegId {
+    final $_column = $_itemColumn<String>('payment_leg_id');
+    if ($_column == null) return null;
     final manager = $$PaymentLegsTableTableManager(
       $_db,
       $_db.paymentLegs,
@@ -15740,7 +15809,7 @@ class $$LedgerEntriesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> journalBatchId = const Value.absent(),
                 Value<String> orderId = const Value.absent(),
-                Value<String> paymentLegId = const Value.absent(),
+                Value<String?> paymentLegId = const Value.absent(),
                 Value<AccountCode> accountCode = const Value.absent(),
                 Value<String> currencyCode = const Value.absent(),
                 Value<int> debitMinor = const Value.absent(),
@@ -15768,7 +15837,7 @@ class $$LedgerEntriesTableTableManager
                 required String id,
                 required String journalBatchId,
                 required String orderId,
-                required String paymentLegId,
+                Value<String?> paymentLegId = const Value.absent(),
                 required AccountCode accountCode,
                 required String currencyCode,
                 required int debitMinor,

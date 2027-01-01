@@ -172,6 +172,9 @@ final class ReceiptStringsEn extends ReceiptStrings {
   String get printDeposit => 'Deposit Paid';
 
   @override
+  String get printCredit => 'Booking Credit';
+
+  @override
   String get printTotal => 'TOTAL';
 
   @override

@@ -230,6 +230,7 @@ class Orders extends Table {
   IntColumn get taxMinor => integer()();
   IntColumn get cashRoundingMinor => integer()();
   IntColumn get mdrMinor => integer()();
+  IntColumn get depositPaidMinor => integer().nullable()();
   IntColumn get totalMinor => integer()();
   IntColumn get refundableRemainingMinor => integer()();
   TextColumn get status => text().map(orderStatusConverter)();
@@ -301,7 +302,7 @@ class LedgerEntries extends Table {
   TextColumn get journalBatchId => text()();
   TextColumn get orderId => text().references(Orders, #id, onDelete: KeyAction.restrict)();
   TextColumn get paymentLegId =>
-      text().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
+      text().nullable().references(PaymentLegs, #id, onDelete: KeyAction.restrict)();
   TextColumn get accountCode => text().map(accountCodeConverter)();
   TextColumn get currencyCode =>
       text().references(Currencies, #code, onDelete: KeyAction.restrict)();

@@ -29,6 +29,8 @@ import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/fsm/payment_leg_fsm.dart';
 import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/domain/value_objects/notice.dart';
+import 'package:pos/domain/value_objects/result.dart';
 import 'package:pos/features/payment_execution/application/saved_payment.dart';
 import 'package:pos/features/register/application/cart_order_builder.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
@@ -36,6 +38,7 @@ import 'package:pos/features/reseller/application/reseller_booking_draft.dart';
 import 'package:pos/features/supervisor_console/application/shift_sales.dart';
 import 'package:pos/features/supervisor_console/application/transaction_history_entry.dart';
 import 'package:pos/features/supervisor_console/application/transaction_status.dart';
+import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 import 'package:uuid/uuid.dart';
 
@@ -65,7 +68,6 @@ class AppRouteCoordinator extends ChangeNotifier {
   String? lastOrderId;
   int? lastPaidAmountMinor;
   int? lastCashTenderedMinor;
-  int lastDepositPaidMinor = 0;
   Booking? lastBooking;
   PaymentMethodKind? lastPaymentMethod;
   Order? lastOrder;
@@ -240,12 +242,40 @@ class AppRouteCoordinator extends ChangeNotifier {
     int cashRoundingMinor = 0,
   }) async {
     final wallMs = clock.serverSyncedMs;
-    final cart = pendingCartState;
-    final pricing = cart?.pricing;
     final currency = moneySettings.currency;
     final orderId = await claimOrderId(walRepository, clock);
 
-    final order = Order(
+    final order = _buildLockedOrder(
+      orderId: orderId,
+      amountMinor: amountMinor,
+      cashRoundingMinor: cashRoundingMinor,
+      wallMs: wallMs,
+    );
+    final leg = PaymentLeg(
+      id: 'leg-$orderId-1',
+      orderId: orderId,
+      legIndex: 1,
+      idempotencyKey: idempotencyKey,
+      tenderType: tenderType,
+      amountMinor: Money(amountMinor, currency),
+      fsmState: PaymentLegState.inFlight,
+      fsmRank: PaymentLegState.inFlight.rank,
+      serverEventSeq: 0,
+      createdAtServerMs: wallMs,
+      updatedAtServerMs: wallMs,
+    );
+    return SavedPayment(order: order, leg: leg, lineItems: _buildOrderLineItems(orderId));
+  }
+
+  Order _buildLockedOrder({
+    required String orderId,
+    required int amountMinor,
+    required int cashRoundingMinor,
+    required int wallMs,
+  }) {
+    final pricing = pendingCartState?.pricing;
+    final currency = moneySettings.currency;
+    return Order(
       id: orderId,
       receiptNumber: '#$orderId',
       shiftId: _accessMode.isReseller ? null : shiftId,
@@ -265,6 +295,7 @@ class AppRouteCoordinator extends ChangeNotifier {
       taxMinor: pricing?.taxMinor ?? Money.zero(currency),
       cashRoundingMinor: Money(cashRoundingMinor, currency),
       mdrMinor: pricing?.mdrMinor ?? Money.zero(currency),
+      depositPaidMinor: pricing?.depositPaidMinor,
       totalMinor: Money(amountMinor, currency),
       refundableRemainingMinor: Money(amountMinor, currency),
       status: OrderStatus.locked,
@@ -272,38 +303,97 @@ class AppRouteCoordinator extends ChangeNotifier {
       createdAtServerMs: wallMs,
       updatedAtServerMs: wallMs,
     );
-    final leg = PaymentLeg(
-      id: 'leg-$orderId-1',
+  }
+
+  List<OrderLineItem> _buildOrderLineItems(String orderId) {
+    final currency = moneySettings.currency;
+    final cartItems = pendingCartState?.items ?? const <CartLineItem>[];
+    return List<OrderLineItem>.unmodifiable(<OrderLineItem>[
+      for (var index = 0; index < cartItems.length; index++)
+        OrderLineItem(
+          id: '$orderId-line-${index + 1}',
+          orderId: orderId,
+          catalogItemId: cartItems[index].catalogItemId,
+          sku: cartItems[index].sku,
+          name: cartItems[index].name,
+          unitPriceMinor: Money(cartItems[index].unitPriceMinor, currency),
+          quantity: cartItems[index].quantity,
+          lineTotalMinor: Money(cartItems[index].lineTotalMinor, currency),
+          customNote: cartItems[index].customNote,
+        ),
+    ]);
+  }
+
+  Future<Notice?> closeBillWithNothingDue({
+    required WalRepositoryPort walRepository,
+    required BookingCheckInPort checkInPort,
+    required DualClock clock,
+    required CartState cart,
+  }) async {
+    if (cart.isEmpty || cart.totalMinor != 0 || _accessMode.isReseller) {
+      throw StateError('Only a bill with nothing left to pay can be closed without a payment.');
+    }
+    pendingCartState = cart;
+    final wallMs = clock.serverSyncedMs;
+    final orderId = await claimOrderId(walRepository, clock);
+    final order = _buildLockedOrder(
       orderId: orderId,
-      legIndex: 1,
-      idempotencyKey: idempotencyKey,
-      tenderType: tenderType,
-      amountMinor: Money(amountMinor, currency),
-      fsmState: PaymentLegState.inFlight,
-      fsmRank: PaymentLegState.inFlight.rank,
-      serverEventSeq: 0,
-      createdAtServerMs: wallMs,
-      updatedAtServerMs: wallMs,
+      amountMinor: 0,
+      cashRoundingMinor: 0,
+      wallMs: wallMs,
     );
-    final cartItems = cart?.items ?? const <CartLineItem>[];
-    return SavedPayment(
+    final lineItems = _buildOrderLineItems(orderId);
+    await walRepository.commitOrderAndLegs(
       order: order,
-      leg: leg,
-      lineItems: List<OrderLineItem>.unmodifiable(<OrderLineItem>[
-        for (var index = 0; index < cartItems.length; index++)
-          OrderLineItem(
-            id: '$orderId-line-${index + 1}',
-            orderId: orderId,
-            catalogItemId: cartItems[index].catalogItemId,
-            sku: cartItems[index].sku,
-            name: cartItems[index].name,
-            unitPriceMinor: Money(cartItems[index].unitPriceMinor, currency),
-            quantity: cartItems[index].quantity,
-            lineTotalMinor: Money(cartItems[index].lineTotalMinor, currency),
-            customNote: cartItems[index].customNote,
-          ),
-      ]),
+      lineItems: lineItems,
+      legs: const <PaymentLeg>[],
     );
+    final booking = cart.activeBooking;
+    if (booking != null) {
+      final claimed = await checkInPort.confirmCheckIn(
+        bookingCode: booking.bookingCode,
+        orderId: orderId,
+      );
+      if (claimed case Err(:final error)) {
+        await walRepository.cancelLockedOrder(
+          order.copyWith(
+            status: OrderStatus.cancelled,
+            version: order.version + 1,
+            updatedAtServerMs: wallMs,
+          ),
+        );
+        pendingCartState = null;
+        return Notice.fromError(error);
+      }
+    }
+    await SinglePaymentCompleter(
+      walRepository,
+    ).completeWithNothingDue(order, paidAtServerMs: wallMs);
+    lastOrderId = orderId;
+    lastPaidAmountMinor = 0;
+    lastCashTenderedMinor = null;
+    lastBooking = booking;
+    lastPaymentMethod = PaymentMethodKind.nothingDue;
+    lastOrder = order.copyWith(status: OrderStatus.paid, version: order.version + 1);
+    lastOrderItems = lineItems;
+    lastSplitLegs = const <PaymentLeg>[];
+    lastApprovalCode = null;
+    lastMaskedPan = null;
+    recordedHistory.insert(
+      0,
+      TransactionHistoryEntry(
+        orderId: orderId,
+        rrn: '-',
+        authCode: '-',
+        maskedPan: '-',
+        paymentMethod: PaymentMethodKind.nothingDue,
+        status: TransactionStatus.settled,
+        amountMinor: 0,
+      ),
+    );
+    pendingCartState = null;
+    notifyListeners();
+    return null;
   }
 
   Future<void> recordAndPersistPayment({
@@ -336,7 +426,6 @@ class AppRouteCoordinator extends ChangeNotifier {
     lastOrderId = orderId;
     lastPaidAmountMinor = amountMinor;
     lastCashTenderedMinor = cashTenderedMinor;
-    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
     lastPaymentMethod = PaymentMethodKind.fromTender(tenderType);
     lastSplitLegs = const <PaymentLeg>[];
@@ -411,11 +500,9 @@ class AppRouteCoordinator extends ChangeNotifier {
   }
 
   void recordCompletedSaga({required Order order, required List<PaymentLeg> legs}) {
-    final currency = order.totalMinor.currency;
     lastOrderId = order.id;
     lastPaidAmountMinor = order.totalMinor.minor;
     lastCashTenderedMinor = null;
-    lastDepositPaidMinor = pendingCartState?.depositPaidMinor ?? 0;
     lastBooking = pendingCartState?.activeBooking;
     lastPaymentMethod = PaymentMethodKind.split;
     lastSplitLegs = List<PaymentLeg>.unmodifiable(legs);
@@ -430,22 +517,8 @@ class AppRouteCoordinator extends ChangeNotifier {
       firstIntent ??= leg.gatewayIntentId;
     }
 
-    final cartItems = pendingCartState?.items ?? const <CartLineItem>[];
     lastOrder = order;
-    lastOrderItems = List<OrderLineItem>.unmodifiable(<OrderLineItem>[
-      for (var index = 0; index < cartItems.length; index++)
-        OrderLineItem(
-          id: '${order.id}-line-${index + 1}',
-          orderId: order.id,
-          catalogItemId: cartItems[index].catalogItemId,
-          sku: cartItems[index].sku,
-          name: cartItems[index].name,
-          unitPriceMinor: Money(cartItems[index].unitPriceMinor, currency),
-          quantity: cartItems[index].quantity,
-          lineTotalMinor: Money(cartItems[index].lineTotalMinor, currency),
-          customNote: cartItems[index].customNote,
-        ),
-    ]);
+    lastOrderItems = _buildOrderLineItems(order.id);
     lastApprovalCode = firstApproval;
     lastMaskedPan = firstPan;
 

@@ -11,6 +11,7 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
+import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/ledger_entry_type.dart';
@@ -102,13 +103,14 @@ const Order _lockedOrder = Order(
   shiftId: 'shift-1',
   operatorId: 'op-1',
   tax: idrTax,
-  subtotalMinor: Money(100000, idr),
+  subtotalMinor: Money(120000, idr),
   discountMode: DiscountMode.none,
   discountMinor: zeroIdr,
-  netTaxableMinor: Money(100000, idr),
+  netTaxableMinor: Money(120000, idr),
   taxMinor: Money(11000, idr),
   cashRoundingMinor: zeroIdr,
   mdrMinor: zeroIdr,
+  depositPaidMinor: Money(20000, idr),
   totalMinor: Money(111000, idr),
   refundableRemainingMinor: Money(111000, idr),
   status: OrderStatus.locked,
@@ -155,10 +157,15 @@ void main() {
     final legs = await dao.getLegsForOrder(_lockedOrder.id);
     expect(legs.map((leg) => leg.fsmState), everyElement(PaymentLegState.paid));
     expect(legs, hasLength(2));
-    final captures = (await dao.getLedgerEntriesForOrder(
-      _lockedOrder.id,
-    )).where((entry) => entry.entryType == LedgerEntryType.capture);
+    final entries = await dao.getLedgerEntriesForOrder(_lockedOrder.id);
+    final captures = entries.where((entry) => entry.entryType == LedgerEntryType.capture);
     expect(captures, hasLength(4));
+    final deposits = entries.where((entry) => entry.entryType == LedgerEntryType.depositUse);
+    expect(deposits.map((entry) => entry.accountCode), <AccountCode>[
+      AccountCode.customerDeposits,
+      AccountCode.grossSales,
+    ]);
+    expect(deposits.first.debitMinor, _lockedOrder.depositPaidMinor);
     expect(
       LedgerJournalEngine.verifyLedger(bloc.state.ledgerEntries, currency: idr).isValid,
       isTrue,

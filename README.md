@@ -26,6 +26,7 @@ bank in the video are simulated. Waiting time is cut, and some steps are sped up
 **For staff**
 
 - Take cash, or split one order across several payments
+- Use a prepaid booking as credit on the bill, and close the bill when nothing is left to pay
 - Hold an order and finish it later
 - Open a shift, and void or refund a sale with supervisor approval
 - Compare register, card terminal, and bank totals at the end of the day

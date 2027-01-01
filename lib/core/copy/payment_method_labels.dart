@@ -9,6 +9,7 @@ extension PaymentMethodLabels on CommonStrings {
     PaymentMethodKind.virtualAccount => virtualAccount,
     PaymentMethodKind.edcCard => edcCard,
     PaymentMethodKind.split => splitTender,
+    PaymentMethodKind.nothingDue => nothingDue,
   };
 
   String tender(TenderType type) => paymentMethod(PaymentMethodKind.fromTender(type));

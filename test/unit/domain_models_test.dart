@@ -44,8 +44,9 @@ void main() {
       expect(PaymentLegState.paid.isTerminal, isFalse);
     });
 
-    test('AccountCode defines canonical 8-account Chart of Accounts', () {
-      expect(AccountCode.values.length, equals(8));
+    test('AccountCode defines the canonical 9-account Chart of Accounts', () {
+      expect(AccountCode.values.length, equals(9));
+      expect(AccountCode.customerDeposits.wireValue, equals('2030-CUSTOMER_DEPOSITS'));
       expect(AccountCode.cash.wireValue, equals('1010-CASH'));
       expect(AccountCode.roundingAdj.wireValue, equals('5020-ROUNDING_ADJ'));
       expect(AccountCode.fromWireValue('2010-TAX_PAYABLE'), equals(AccountCode.taxPayable));

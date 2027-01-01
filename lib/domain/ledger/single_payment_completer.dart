@@ -1,6 +1,7 @@
 import 'package:pos/domain/entities/ledger_entry.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
 import 'package:pos/domain/ledger/ledger_journal_engine.dart';
@@ -26,6 +27,7 @@ final class SinglePaymentCompleter {
             amountMinor: leg.amountMinor,
             previousHash: LedgerJournalEngine.genesisHash,
             createdAtServerMs: leg.updatedAtServerMs,
+            creditAccount: AccountCode.customerDeposits,
           )
           .entries;
     }
@@ -36,6 +38,7 @@ final class SinglePaymentCompleter {
           paymentLegId: leg.id,
           tenderType: leg.tenderType,
           captureAmountMinor: leg.amountMinor,
+          depositMinor: order.depositPaidMinor,
           taxMinor: order.taxMinor,
           mdrMinor: leg.tenderType == TenderType.cash
               ? Money.zero(leg.amountMinor.currency)
@@ -57,6 +60,30 @@ final class SinglePaymentCompleter {
       throw StateError('Store settings must be loaded before recording a rounded payment.');
     }
     return config.moneySettings.cashRoundingStep;
+  }
+
+  Future<void> completeWithNothingDue(Order lockedOrder, {required int paidAtServerMs}) async {
+    final entries = _engine
+        .buildDepositUseBatch(
+          journalBatchId: 'batch-${lockedOrder.id}',
+          orderId: lockedOrder.id,
+          paymentLegId: null,
+          depositMinor: lockedOrder.depositPaidMinor ?? Money.zero(lockedOrder.totalMinor.currency),
+          taxMinor: lockedOrder.taxMinor,
+          previousHash: LedgerJournalEngine.genesisHash,
+          createdAtServerMs: paidAtServerMs,
+        )
+        .entries;
+    if (entries.isNotEmpty) {
+      await _walRepository.appendLedgerBatch(entries);
+    }
+    await _walRepository.markOrderPaid(
+      lockedOrder.copyWith(
+        status: OrderStatus.paid,
+        version: lockedOrder.version + 1,
+        updatedAtServerMs: paidAtServerMs,
+      ),
+    );
   }
 
   Future<bool> completePaidLeg(PaymentLeg paidLeg) async {

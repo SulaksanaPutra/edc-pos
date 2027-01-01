@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pos/core/capabilities/context/register_capability_context.dart';
 import 'package:pos/core/capabilities/contracts/register_header_action_capability.dart';
+import 'package:pos/core/copy/strings/pos_strings.dart';
+import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
@@ -65,6 +67,14 @@ final class BookingLookupCapability implements RegisterHeaderActionCapability {
   ) async {
     final cart = capabilityContext.cartGateway;
     final current = cart.current.activeBooking;
+    if (cart.current.heldBookingCodes.contains(booking.bookingCode)) {
+      PosToast.show(
+        buildContext,
+        message: buildContext.strings.register.bookingAlreadyHeld(booking.bookingCode),
+        tone: PosToastTone.warning,
+      );
+      return;
+    }
     final isConfirmed = await ReplaceBookingModal.confirmIfNeeded(
       context: buildContext,
       current: current,
@@ -81,6 +91,13 @@ final class BookingLookupCapability implements RegisterHeaderActionCapability {
       await applied;
     }
     if (!buildContext.mounted) {
+      return;
+    }
+    if (booking.hasCredit) {
+      PosToast.show(
+        buildContext,
+        message: buildContext.strings.register.creditAdded(booking.guestName),
+      );
       return;
     }
     capabilityContext.onCheckoutRequested?.call();

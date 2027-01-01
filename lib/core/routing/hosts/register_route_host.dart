@@ -46,6 +46,7 @@ import 'package:pos/features/payment_execution/application/payment_method_policy
 import 'package:pos/features/payment_execution/presentation/widgets/choose_payment_method_modal.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_modal.dart';
 import 'package:pos/features/register/application/bloc_register_cart_gateway.dart';
+import 'package:pos/features/register/application/register_mode_policy.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
@@ -61,6 +62,7 @@ import 'package:pos/features/reseller/presentation/bloc/reseller_booking_form_bl
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_created_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_booking_form_modal.dart';
 import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
+import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -87,6 +89,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   int _exceptionCount = 0;
   int _offlineCount = 0;
   bool _isSessionMenuOpen = false;
+  bool _isClosingBill = false;
   String _storeName = '';
   String _registerLabel = '';
   String _terminalId = '';
@@ -716,7 +719,42 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
         return;
       }
     }
+    final policy = RegisterModePolicy.fromAccessMode(widget.coordinator.accessMode);
+    if (policy.canCloseWithNothingDue && !cartState.isEmpty && cartState.totalMinor == 0) {
+      await _closeBillWithNothingDue(innerContext, cartState);
+      return;
+    }
     _openChoosePaymentModal(innerContext, cartState);
+  }
+
+  Future<void> _closeBillWithNothingDue(BuildContext innerContext, CartState cartState) async {
+    if (_isClosingBill) {
+      return;
+    }
+    _isClosingBill = true;
+    final Notice? problem;
+    try {
+      problem = await widget.coordinator.closeBillWithNothingDue(
+        walRepository: widget.locator<WalRepositoryPort>(),
+        checkInPort: widget.locator<BookingCheckInPort>(),
+        clock: widget.locator<DualClock>(),
+        cart: cartState,
+      );
+    } finally {
+      _isClosingBill = false;
+    }
+    if (!innerContext.mounted) {
+      return;
+    }
+    if (problem != null) {
+      PosToast.show(
+        innerContext,
+        message: innerContext.strings.notices.text(problem),
+        tone: PosToastTone.warning,
+      );
+      return;
+    }
+    innerContext.go(Routes.receipt);
   }
 
   void _openChoosePaymentModal(BuildContext innerContext, CartState cartState) {

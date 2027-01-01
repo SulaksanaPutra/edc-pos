@@ -70,6 +70,8 @@ The top status row maintains visibility of system health, active operator identi
 
   - **Vouchers & Points:** Deductions rendered in negative values with rule annotations.
 
+  - **Booking Credit:** Money the guest paid before the visit, such as a seat with a minimum spend. It is subtracted after tax and the amount to pay stops at zero. Shows the guest, the booking code, and the credit left.
+
   - **MDR / Payment Surcharge:** Calculated dynamically when surcharge-bearing rails are selected.
 
   - **Grand Total:** Highlighted display in integer minor units.
@@ -91,6 +93,8 @@ The orchestrator manages compound settlement configurations:
 
 - **Lock Order & Pay (Primary CTA):** Enforces single-flight locking, validates that remaining balance is zero, and dispatches the execution intent.
 
+- **Close Bill:** Replaces the primary CTA when nothing is left to pay, for example when booking credit covers the whole bill. Not available to resellers. It saves the order and opens the receipt without a payment screen. Split payment is disabled.
+
 - **Hold Order:** Serializes current cart state to local storage with a cashier note and clears the workspace.
 
 - **Clear Cart:** Triggers an atomic reset of all line items, active holds, and applied vouchers.
@@ -102,6 +106,15 @@ The orchestrator manages compound settlement configurations:
 1.  The cashier enters items into the cart via physical barcode scanning, tapping catalog tiles, or entering ad-hoc amounts on the keypad.
 
 2.  The UI thread dispatches mutations to the in-memory cart store, recalculating the line item total, taxes, and applied promotions synchronously in integer minor units.
+
+3.  To use booking credit, the cashier looks up the booking and adds it to the bill. It adds no line item. A bill can be held with its credit, for example as an open tab for one seat. For a seat paid at Rp 2.000.000:
+
+| Line | Amount |
+|----|----|
+| Food and drinks | Rp 2.350.000 |
+| Tax & Service 17.59% | Rp 413.365 |
+| Booking credit | -Rp 2.000.000 |
+| **To pay** | **Rp 763.365** |
 
 ## Step 2: Split-Tender Configuration
 

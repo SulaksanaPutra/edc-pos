@@ -23,12 +23,14 @@ This glossary defines the canonical domain, accounting, hardware, and resilience
 
 - **Banker's Rounding (Round-Half-to-Even)**: Deterministic integer rounding rule used for basis-point tax/MDR calculations (`(amount * bps) / 10000`) where exact `.5` midpoints round to the nearest even integer, eliminating systematic upward rounding bias.
 - **Batch (`SettlementBatch`)**: The grouping of unsettled electronic transactions on a terminal/acquirer prior to End-of-Day batch settlement. `batch_status == OPEN` permits zero-fee **Void**; `batch_status == SETTLED` requires a **Refund**.
+- **Booking Credit (`creditMinor`)**: Money a guest paid before the visit that can be spent on the bill, such as a seat with a minimum spend. It adds no line item, covers the bill after tax, and is used once (`ADR-0007`).
 - **Chart of Accounts (CoA)**: The canonical numeric+semantic account registry enforced across all `LedgerEntry` rows:
   - `1010-CASH` — Physical register cash drawer
   - `1020-MERCHANT_CLEARING` — Acquirer / gateway receivable clearing account
   - `1030-WALLET_ESCROW` — Customer loyalty / store-wallet escrow balance
   - `2010-TAX_PAYABLE` — Accrued tax liability
   - `2020-UNSETTLED_HOLD` — Pending split-tender reservation liability
+  - `2030-CUSTOMER_DEPOSITS` — Money customers paid before their visit
   - `4010-GROSS_SALES` — Recognized net sales revenue
   - `5010-MDR_EXPENSE` — Internal Merchant Discount Rate / gateway interchange fee (merchant-borne; zero customer surcharge)
   - `5020-ROUNDING_ADJ` — Cash rounding adjustment gain/loss (cash rounding)

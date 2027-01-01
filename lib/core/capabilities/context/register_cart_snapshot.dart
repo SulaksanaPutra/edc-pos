@@ -10,6 +10,7 @@ final class RegisterCartSnapshot extends Equatable {
     required this.heldOrdersCount,
     this.appliedCoupon,
     this.activeBooking,
+    this.heldBookingCodes = const <String>{},
   });
 
   final bool isEmpty;
@@ -18,6 +19,7 @@ final class RegisterCartSnapshot extends Equatable {
   final int heldOrdersCount;
   final AppliedCoupon? appliedCoupon;
   final Booking? activeBooking;
+  final Set<String> heldBookingCodes;
 
   @override
   List<Object?> get props => <Object?>[
@@ -27,5 +29,6 @@ final class RegisterCartSnapshot extends Equatable {
     heldOrdersCount,
     appliedCoupon,
     activeBooking,
+    heldBookingCodes,
   ];
 }

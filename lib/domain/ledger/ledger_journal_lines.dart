@@ -10,6 +10,7 @@ abstract final class LedgerJournalLines {
   static List<LedgerLineSpec> capture({
     required TenderType tenderType,
     required Money amountMinor,
+    AccountCode creditAccount = AccountCode.grossSales,
   }) {
     requirePositive(amountMinor, 'amountMinor');
     return <LedgerLineSpec>[
@@ -19,9 +20,26 @@ abstract final class LedgerJournalLines {
         entryType: LedgerEntryType.capture,
       ),
       LedgerLineSpec.credit(
-        accountCode: AccountCode.grossSales,
+        accountCode: creditAccount,
         amountMinor: amountMinor,
         entryType: LedgerEntryType.capture,
+      ),
+    ];
+  }
+
+  static List<LedgerLineSpec> depositUse(Money depositMinor) {
+    requireNonNegative(depositMinor, 'depositMinor');
+    if (depositMinor.isZero) return const <LedgerLineSpec>[];
+    return <LedgerLineSpec>[
+      LedgerLineSpec.debit(
+        accountCode: AccountCode.customerDeposits,
+        amountMinor: depositMinor,
+        entryType: LedgerEntryType.depositUse,
+      ),
+      LedgerLineSpec.credit(
+        accountCode: AccountCode.grossSales,
+        amountMinor: depositMinor,
+        entryType: LedgerEntryType.depositUse,
       ),
     ];
   }

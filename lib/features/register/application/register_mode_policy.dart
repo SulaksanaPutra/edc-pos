@@ -8,6 +8,7 @@ final class RegisterModePolicy {
     required this.canSplitPayment,
     required this.canUseCustomKeypad,
     required this.canViewTaxBreakdown,
+    required this.canCloseWithNothingDue,
     required this.cartTitle,
     required this.clearCartLabel,
     required this.primaryCheckoutLabel,
@@ -32,6 +33,7 @@ final class RegisterModePolicy {
         canSplitPayment: true,
         canUseCustomKeypad: true,
         canViewTaxBreakdown: true,
+        canCloseWithNothingDue: true,
         cartTitle: copy.cartTitle,
         clearCartLabel: copy.clearCartLabel,
         primaryCheckoutLabel: copy.chargeLabel,
@@ -46,6 +48,7 @@ final class RegisterModePolicy {
         canSplitPayment: false,
         canUseCustomKeypad: false,
         canViewTaxBreakdown: false,
+        canCloseWithNothingDue: true,
         cartTitle: copy.selfCheckoutCartTitle,
         clearCartLabel: copy.selfCheckoutClearCartLabel,
         primaryCheckoutLabel: copy.selfCheckoutChargeLabel,
@@ -60,6 +63,7 @@ final class RegisterModePolicy {
         canSplitPayment: false,
         canUseCustomKeypad: false,
         canViewTaxBreakdown: true,
+        canCloseWithNothingDue: false,
         cartTitle: copy.cartTitle,
         clearCartLabel: copy.clearCartLabel,
         primaryCheckoutLabel: copy.chargeLabel,
@@ -77,6 +81,7 @@ final class RegisterModePolicy {
     canSplitPayment: true,
     canUseCustomKeypad: true,
     canViewTaxBreakdown: true,
+    canCloseWithNothingDue: true,
     cartTitle: 'Current Order',
     clearCartLabel: 'Clear Cart',
     primaryCheckoutLabel: 'Charge',
@@ -92,6 +97,7 @@ final class RegisterModePolicy {
     canSplitPayment: false,
     canUseCustomKeypad: false,
     canViewTaxBreakdown: false,
+    canCloseWithNothingDue: true,
     cartTitle: 'Your Basket',
     clearCartLabel: 'Start Over',
     primaryCheckoutLabel: 'Pay Now',
@@ -107,6 +113,7 @@ final class RegisterModePolicy {
     canSplitPayment: false,
     canUseCustomKeypad: false,
     canViewTaxBreakdown: true,
+    canCloseWithNothingDue: false,
     cartTitle: 'Current Order',
     clearCartLabel: 'Clear Cart',
     primaryCheckoutLabel: 'Charge',
@@ -121,6 +128,7 @@ final class RegisterModePolicy {
   final bool canSplitPayment;
   final bool canUseCustomKeypad;
   final bool canViewTaxBreakdown;
+  final bool canCloseWithNothingDue;
   final String cartTitle;
   final String clearCartLabel;
   final String primaryCheckoutLabel;

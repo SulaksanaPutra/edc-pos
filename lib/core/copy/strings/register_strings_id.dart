@@ -49,6 +49,24 @@ final class RegisterStringsId extends RegisterStrings {
   String get balanceDue => 'Sisa Bayar';
 
   @override
+  String get bookingCredit => 'Kredit Booking';
+
+  @override
+  String creditLeft(String amount) => 'Sisa kredit: $amount';
+
+  @override
+  String get addCreditToBill => 'Pakai Kredit di Bill';
+
+  @override
+  String creditAdded(String guest) => 'Kredit $guest ditambahkan';
+
+  @override
+  String bookingAlreadyHeld(String code) => '$code sudah dipakai di order lain yang disimpan.';
+
+  @override
+  String get closeBill => 'Tutup Bill';
+
+  @override
   String removeItemNamed(String name) => 'Hapus Item $name';
 
   @override

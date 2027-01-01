@@ -56,7 +56,25 @@ final class CheckoutSagaProgress {
   Future<void> saveLeg(int index, {required int createdAtServerMs}) async {
     final leg = legs[index];
     await _walRepository.updatePaymentLeg(leg);
-    final batch = await _recordMissingBatch(index, leg, createdAtServerMs);
+    _addBatch(await _recordMissingBatch(index, leg, createdAtServerMs));
+    final depositMinor = order.depositPaidMinor;
+    if (depositMinor != null &&
+        depositMinor.isPositive &&
+        isFullyPaid &&
+        !_hasEntry(LedgerEntryType.depositUse)) {
+      _addBatch(
+        await _ledgerWriter.recordDepositUse(
+          order: order,
+          leg: leg,
+          depositMinor: depositMinor,
+          previousHash: lastHash,
+          createdAtServerMs: createdAtServerMs,
+        ),
+      );
+    }
+  }
+
+  void _addBatch(LedgerBatchResult? batch) {
     if (batch == null) return;
     entries.addAll(batch.entries);
     lastHash = batch.lastHash;

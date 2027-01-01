@@ -128,6 +128,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
       canSplitPayment: base.canSplitPayment && (widget.allowSplitPayment ?? true),
       canUseCustomKeypad: base.canUseCustomKeypad,
       canViewTaxBreakdown: base.canViewTaxBreakdown,
+      canCloseWithNothingDue: base.canCloseWithNothingDue,
       cartTitle: base.cartTitle,
       clearCartLabel: base.clearCartLabel,
       primaryCheckoutLabel: base.primaryCheckoutLabel,

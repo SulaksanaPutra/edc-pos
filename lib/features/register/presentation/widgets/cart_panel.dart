@@ -78,7 +78,7 @@ class CartPanel extends StatelessWidget {
                   policy: resolvedPolicy,
                   orderNumber: orderNumber,
                   heldOrdersCount: state.heldOrdersCount,
-                  hasItems: hasItems,
+                  canClear: hasItems || state.activeBooking != null,
                   headerActionWidgets: cartHeaderActionWidgets,
                   onOpenHeldOrders: resolvedPolicy.canHoldOrders ? onOpenHeldOrders : null,
                   onClearCart: () {
@@ -146,7 +146,7 @@ class _CartPanelHeader extends StatelessWidget {
     required this.policy,
     required this.orderNumber,
     required this.heldOrdersCount,
-    required this.hasItems,
+    required this.canClear,
     required this.onClearCart,
     this.headerActionWidgets,
     this.onOpenHeldOrders,
@@ -155,7 +155,7 @@ class _CartPanelHeader extends StatelessWidget {
   final RegisterModePolicy policy;
   final String orderNumber;
   final int heldOrdersCount;
-  final bool hasItems;
+  final bool canClear;
   final List<Widget>? headerActionWidgets;
   final VoidCallback? onOpenHeldOrders;
   final VoidCallback onClearCart;
@@ -211,7 +211,7 @@ class _CartPanelHeader extends StatelessWidget {
           SizedBox(width: Spacing.xs),
           PosTextButton(
             key: const ValueKey<String>('cart-clear-btn'),
-            onPressed: hasItems ? onClearCart : null,
+            onPressed: canClear ? onClearCart : null,
             foregroundColor: PosColors.onErrorContainer,
             label: policy.clearCartLabel,
           ),

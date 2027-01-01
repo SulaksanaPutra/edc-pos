@@ -47,7 +47,16 @@ class BookingDetailsCard extends StatelessWidget {
             SizedBox(height: Spacing.xs),
             _MetaRow(label: context.strings.register.arrivalTime, value: timeLabel),
           ],
-          if (booking.totalAmountMinor.isPositive) ...<Widget>[
+          if (booking.hasCredit) ...<Widget>[
+            SizedBox(height: Spacing.sm),
+            Divider(height: 1, color: PosColors.outlineVariant),
+            SizedBox(height: Spacing.sm),
+            _AmountRow(
+              label: context.strings.register.bookingCredit,
+              amountMinor: booking.availableForBillMinor.minor,
+              emphasize: true,
+            ),
+          ] else if (booking.totalAmountMinor.isPositive) ...<Widget>[
             SizedBox(height: Spacing.sm),
             Divider(height: 1, color: PosColors.outlineVariant),
             SizedBox(height: Spacing.sm),

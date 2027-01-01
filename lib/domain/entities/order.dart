@@ -33,6 +33,7 @@ final class Order extends Equatable {
     this.heldBooking,
     this.resellerId,
     this.resellerBooking,
+    this.depositPaidMinor,
   }) : assert(
          (shiftId == null) != (resellerId == null),
          'An order belongs to either a shift or a reseller.',
@@ -42,6 +43,7 @@ final class Order extends Equatable {
     final heldCoupon = _opt<Map<String, Object?>>(json, 'heldCoupon');
     final heldBooking = _opt<Map<String, Object?>>(json, 'heldBooking');
     final resellerBooking = _opt<Map<String, Object?>>(json, 'resellerBooking');
+    final depositPaidMinor = _opt<int>(json, 'depositPaidMinor');
     final shiftId = _opt<String>(json, 'shiftId');
     final resellerId = _opt<String>(json, 'resellerId');
     if ((shiftId == null) == (resellerId == null)) {
@@ -67,6 +69,7 @@ final class Order extends Equatable {
       taxMinor: Money(_req<int>(json, 'taxMinor'), currency),
       cashRoundingMinor: Money(_req<int>(json, 'cashRoundingMinor'), currency),
       mdrMinor: Money(_req<int>(json, 'mdrMinor'), currency),
+      depositPaidMinor: depositPaidMinor == null ? null : Money(depositPaidMinor, currency),
       totalMinor: Money(_req<int>(json, 'totalMinor'), currency),
       refundableRemainingMinor: Money(_req<int>(json, 'refundableRemainingMinor'), currency),
       status: OrderStatus.fromWireValue(_req<String>(json, 'status')),
@@ -93,6 +96,7 @@ final class Order extends Equatable {
   final Money taxMinor;
   final Money cashRoundingMinor;
   final Money mdrMinor;
+  final Money? depositPaidMinor;
   final Money totalMinor;
   final Money refundableRemainingMinor;
   final OrderStatus status;
@@ -115,6 +119,7 @@ final class Order extends Equatable {
     Money? taxMinor,
     Money? cashRoundingMinor,
     Money? mdrMinor,
+    Money? depositPaidMinor,
     Money? totalMinor,
     Money? refundableRemainingMinor,
     OrderStatus? status,
@@ -140,6 +145,7 @@ final class Order extends Equatable {
       taxMinor: taxMinor ?? this.taxMinor,
       cashRoundingMinor: cashRoundingMinor ?? this.cashRoundingMinor,
       mdrMinor: mdrMinor ?? this.mdrMinor,
+      depositPaidMinor: depositPaidMinor ?? this.depositPaidMinor,
       totalMinor: totalMinor ?? this.totalMinor,
       refundableRemainingMinor: refundableRemainingMinor ?? this.refundableRemainingMinor,
       status: status ?? this.status,
@@ -168,6 +174,7 @@ final class Order extends Equatable {
       'taxMinor': taxMinor.minor,
       'cashRoundingMinor': cashRoundingMinor.minor,
       'mdrMinor': mdrMinor.minor,
+      'depositPaidMinor': depositPaidMinor?.minor,
       'totalMinor': totalMinor.minor,
       'refundableRemainingMinor': refundableRemainingMinor.minor,
       'status': status.wireValue,
@@ -197,6 +204,7 @@ final class Order extends Equatable {
       taxMinor,
       cashRoundingMinor,
       mdrMinor,
+      depositPaidMinor,
       totalMinor,
       refundableRemainingMinor,
       status,

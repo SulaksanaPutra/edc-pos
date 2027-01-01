@@ -216,20 +216,17 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   );
 
   void _onBookingApplied(CartBookingApplied event, Emitter<CartState> emit) {
-    if (!event.booking.hasBalanceDue) {
+    final booking = event.booking;
+    if (!booking.hasBalanceDue && !booking.hasCredit) {
       return emit(state.copyWith(errorMessage: 'This booking has no balance due.'));
     }
     _emitRecalculated(
       emit,
-      items: _builder.applyBookingLines(
-        state.items,
-        event.booking,
-        previousBooking: state.activeBooking,
-      ),
-      discountMode: DiscountMode.none,
-      clearAppliedCoupon: true,
+      items: _builder.applyBookingLines(state.items, booking, previousBooking: state.activeBooking),
+      discountMode: booking.hasCredit ? null : DiscountMode.none,
+      clearAppliedCoupon: !booking.hasCredit,
       clearCouponErrorMessage: true,
-      activeBooking: event.booking,
+      activeBooking: booking,
     );
   }
 
@@ -288,7 +285,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final nextMode = discountMode ?? state.discountMode;
     final nextCoupon = clearAppliedCoupon ? null : (appliedCoupon ?? state.appliedCoupon);
     final candidateBooking = clearActiveBooking ? null : (activeBooking ?? state.activeBooking);
-    final effectiveBooking = nextItems.isEmpty ? null : candidateBooking;
+    final canKeepBooking = nextItems.isNotEmpty || (candidateBooking?.hasCredit ?? false);
+    final effectiveBooking = canKeepBooking ? candidateBooking : null;
     emit(
       state.copyWith(
         items: List<CartLineItem>.unmodifiable(nextItems),

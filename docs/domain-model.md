@@ -167,6 +167,8 @@ stateDiagram-v2
 | **Capture (Card/QRIS/Wallet)** | `1020-MERCHANT_CLEARING` | `4010-GROSS_SALES` | `leg.amountMinor` |
 | **Tax Accrual** | `4010-GROSS_SALES` | `2010-TAX_PAYABLE` | `taxMinor` (pro-rata via Hare-Niemeyer across legs) |
 | **MDR Expense (Internal)** | `5010-MDR_EXPENSE` | `1020-MERCHANT_CLEARING` | `leg.mdrMinor` (when `> 0`) |
+| **Part Payment for a Later Visit** | `1010-CASH` or `1020-MERCHANT_CLEARING` | `2030-CUSTOMER_DEPOSITS` | `leg.amountMinor`, with no tax until the visit |
+| **Deposit or Credit Used** | `2030-CUSTOMER_DEPOSITS` | `4010-GROSS_SALES` | `order.depositPaidMinor` |
 | **Cash Rounding (`+delta`)** | `4010-GROSS_SALES` | `5020-ROUNDING_ADJ` | `abs(cashRoundingMinor)` when `> 0` |
 | **Cash Rounding (`-delta`)** | `5020-ROUNDING_ADJ` | `4010-GROSS_SALES` | `abs(cashRoundingMinor)` when `< 0` |
 | **Hold (Split Leg 1 Reserve)** | `1030-WALLET_ESCROW` | `2020-UNSETTLED_HOLD` | `leg.amountMinor` |

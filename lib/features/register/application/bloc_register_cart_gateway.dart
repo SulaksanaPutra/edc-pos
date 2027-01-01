@@ -19,6 +19,10 @@ final class BlocRegisterCartGateway implements RegisterCartGateway {
       heldOrdersCount: state.heldOrdersCount,
       appliedCoupon: state.appliedCoupon,
       activeBooking: state.activeBooking,
+      heldBookingCodes: <String>{
+        for (final order in state.heldOrders)
+          if (order.heldBooking case final booking?) booking.bookingCode,
+      },
     );
   }
 

@@ -107,7 +107,6 @@ class _ReceiptRouteHostState extends State<ReceiptRouteHost> {
       booking: widget.coordinator.lastBooking,
       maskedPan: widget.coordinator.lastMaskedPan,
       approvalCode: widget.coordinator.lastApprovalCode,
-      depositPaidMinor: Money(widget.coordinator.lastDepositPaidMinor, currency),
       cashTenderedMinor: switch (widget.coordinator.lastCashTenderedMinor) {
         final tendered? => Money(tendered, currency),
         null => null,

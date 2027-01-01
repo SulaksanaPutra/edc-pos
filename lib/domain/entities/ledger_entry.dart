@@ -9,13 +9,13 @@ final class LedgerEntry extends Equatable {
     required this.id,
     required this.journalBatchId,
     required this.orderId,
-    required this.paymentLegId,
     required this.accountCode,
     required this.debitMinor,
     required this.creditMinor,
     required this.entryType,
     required this.entryHash,
     required this.createdAtServerMs,
+    this.paymentLegId,
   });
 
   factory LedgerEntry.fromJson(Map<String, Object?> json, Currency currency) {
@@ -23,7 +23,7 @@ final class LedgerEntry extends Equatable {
       id: _req<String>(json, 'id'),
       journalBatchId: _req<String>(json, 'journalBatchId'),
       orderId: _req<String>(json, 'orderId'),
-      paymentLegId: _req<String>(json, 'paymentLegId'),
+      paymentLegId: json['paymentLegId'] == null ? null : _req<String>(json, 'paymentLegId'),
       accountCode: AccountCode.fromWireValue(_req<String>(json, 'accountCode')),
       debitMinor: Money(_req<int>(json, 'debitMinor'), currency),
       creditMinor: Money(_req<int>(json, 'creditMinor'), currency),
@@ -36,7 +36,7 @@ final class LedgerEntry extends Equatable {
   final String id;
   final String journalBatchId;
   final String orderId;
-  final String paymentLegId;
+  final String? paymentLegId;
   final AccountCode accountCode;
   final Money debitMinor;
   final Money creditMinor;

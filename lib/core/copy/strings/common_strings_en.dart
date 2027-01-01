@@ -58,6 +58,9 @@ final class CommonStringsEn extends CommonStrings {
   String get splitTender => 'Split Tender';
 
   @override
+  String get nothingDue => 'No Payment Due';
+
+  @override
   String get scanWord => 'Scan';
 
   @override

@@ -58,6 +58,9 @@ final class CommonStringsId extends CommonStrings {
   String get splitTender => 'Split Payment';
 
   @override
+  String get nothingDue => 'Tidak Ada Tagihan';
+
+  @override
   String get scanWord => 'Scan';
 
   @override

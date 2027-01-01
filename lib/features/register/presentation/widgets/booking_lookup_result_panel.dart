@@ -51,10 +51,12 @@ class BookingLookupResultPanel extends StatelessWidget {
             label: context.strings.common.done,
             onPressed: onDone,
           ),
-        ] else if (booking.hasBalanceDue) ...<Widget>[
+        ] else if (booking.hasBalanceDue || booking.hasCredit) ...<Widget>[
           PosPrimaryButton(
             key: const ValueKey<String>('booking-proceed-payment-btn'),
-            label: context.strings.register.proceedToPayment,
+            label: booking.hasCredit
+                ? context.strings.register.addCreditToBill
+                : context.strings.register.proceedToPayment,
             onPressed: onProceedToPayment,
           ),
           SizedBox(height: Spacing.sm),

@@ -135,8 +135,27 @@ function verifyCouponQrPayload(session, rawQrPayload) {
   return { ok: true };
 }
 
+function seatCreditBooking(bookingCode, guestName, creditMinor, notes) {
+  return [
+    bookingCode,
+    {
+      bookingCode,
+      guestName,
+      totalAmountMinor: creditMinor,
+      paidAmountMinor: creditMinor,
+      remainingBalanceMinor: 0,
+      creditMinor,
+      status: 'paid',
+      items: [],
+      scheduledTimeLabel: '11:00 WITA',
+      notes,
+    },
+  ];
+}
+
 function createDefaultBookings() {
   return new Map([
+    seatCreditBooking('BK-4C8S-2N6R', 'Maya Hartono', simMoney.units(2), 'Table 7, minimum spend paid online'),
     [
       'BK-7F4K-9M2P',
       {

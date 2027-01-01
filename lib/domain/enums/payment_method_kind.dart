@@ -5,7 +5,8 @@ enum PaymentMethodKind {
   qris('QRIS'),
   virtualAccount('Virtual Account'),
   edcCard('EDC Card'),
-  split('Split Tender');
+  split('Split Tender'),
+  nothingDue('No Payment Due');
 
   const PaymentMethodKind(this.wireValue);
 

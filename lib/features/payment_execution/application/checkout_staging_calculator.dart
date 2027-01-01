@@ -203,6 +203,7 @@ final class CheckoutStagingCalculator {
       taxMinor: cart.pricing.taxMinor,
       cashRoundingMinor: Money(state.cashRoundingMinor, settings.currency),
       mdrMinor: cart.pricing.mdrMinor,
+      depositPaidMinor: cart.pricing.depositPaidMinor,
       totalMinor: Money(state.orderTotalMinor, settings.currency),
       refundableRemainingMinor: Money(state.orderTotalMinor, settings.currency),
       status: OrderStatus.locked,

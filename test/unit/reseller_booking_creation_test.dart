@@ -17,6 +17,7 @@ import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/reseller_booking_request.dart';
 import 'package:pos/domain/entities/reseller_session.dart';
+import 'package:pos/domain/enums/account_code.dart';
 import 'package:pos/domain/enums/app_language.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/notice_code.dart';
@@ -223,6 +224,41 @@ void main() {
         },
       ],
     });
+  });
+
+  test('a part payment is kept as a deposit until the visit', () async {
+    const request = ResellerBookingRequest(
+      guestName: 'Test Customer',
+      scheduledAtMs: 1900000000000,
+      scheduledTimeLabel: '17 Mar 2030, 09:00',
+      totalMinor: Money(300000, idr),
+      paymentPlan: ResellerPaymentPlan.partial,
+      dueNowMinor: _price,
+    );
+    final order = Order.fromJson(<String, Object?>{
+      ..._order.toJson(),
+      'id': 'RS-2',
+      'receiptNumber': '#RS-2',
+      'taxMinor': 1000,
+      'resellerBooking': request.toJson(),
+    }, idr);
+    final leg = _leg.copyWith(
+      id: 'leg-RS-2',
+      orderId: 'RS-2',
+      idempotencyKey: 'key-RS-2',
+      fsmState: PaymentLegState.paid,
+      fsmRank: PaymentLegState.paid.rank,
+    );
+    await wal.commitOrderAndLegs(
+      order: order,
+      lineItems: const <OrderLineItem>[],
+      legs: <PaymentLeg>[leg],
+    );
+    await SinglePaymentCompleter(wal).completePaidLeg(leg);
+    expect(
+      (await wal.getLedgerEntriesForOrder('RS-2')).map((entry) => entry.accountCode),
+      <AccountCode>[AccountCode.merchantClearing, AccountCode.customerDeposits],
+    );
   });
 
   for (final state in <PaymentLegState>[PaymentLegState.failed, PaymentLegState.expired]) {

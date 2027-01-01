@@ -36,7 +36,7 @@ final class LedgerJournalEngine {
     required String id,
     required String journalBatchId,
     required String orderId,
-    required String paymentLegId,
+    required String? paymentLegId,
     required AccountCode accountCode,
     required Money debitMinor,
     required Money creditMinor,
@@ -75,13 +75,39 @@ final class LedgerJournalEngine {
     required Money amountMinor,
     required String previousHash,
     required int createdAtServerMs,
+    AccountCode creditAccount = AccountCode.grossSales,
   }) => _commit(
     journalBatchId: journalBatchId,
     orderId: orderId,
     paymentLegId: paymentLegId,
     previousHash: previousHash,
     createdAtServerMs: createdAtServerMs,
-    lines: LedgerJournalLines.capture(tenderType: tenderType, amountMinor: amountMinor),
+    lines: LedgerJournalLines.capture(
+      tenderType: tenderType,
+      amountMinor: amountMinor,
+      creditAccount: creditAccount,
+    ),
+  );
+
+  LedgerBatchResult buildDepositUseBatch({
+    required String journalBatchId,
+    required String orderId,
+    required String? paymentLegId,
+    required Money depositMinor,
+    required Money taxMinor,
+    required String previousHash,
+    required int createdAtServerMs,
+  }) => _commit(
+    journalBatchId: journalBatchId,
+    orderId: orderId,
+    paymentLegId: paymentLegId,
+    previousHash: previousHash,
+    createdAtServerMs: createdAtServerMs,
+    lines: <LedgerLineSpec>[
+      ...LedgerJournalLines.depositUse(depositMinor),
+      ...LedgerJournalLines.taxAccrual(taxMinor),
+    ],
+    currencyWhenEmpty: depositMinor.currency,
   );
 
   LedgerBatchResult buildTaxAccrualBatch({
@@ -91,24 +117,15 @@ final class LedgerJournalEngine {
     required Money taxMinor,
     required String previousHash,
     required int createdAtServerMs,
-  }) {
-    final lines = LedgerJournalLines.taxAccrual(taxMinor);
-    if (lines.isEmpty) {
-      return LedgerBatchResult(
-        entries: const <LedgerEntry>[],
-        lastHash: previousHash,
-        currency: taxMinor.currency,
-      );
-    }
-    return _commit(
-      journalBatchId: journalBatchId,
-      orderId: orderId,
-      paymentLegId: paymentLegId,
-      previousHash: previousHash,
-      createdAtServerMs: createdAtServerMs,
-      lines: lines,
-    );
-  }
+  }) => _commit(
+    journalBatchId: journalBatchId,
+    orderId: orderId,
+    paymentLegId: paymentLegId,
+    previousHash: previousHash,
+    createdAtServerMs: createdAtServerMs,
+    lines: LedgerJournalLines.taxAccrual(taxMinor),
+    currencyWhenEmpty: taxMinor.currency,
+  );
 
   LedgerBatchResult buildMdrExpenseBatch({
     required String journalBatchId,
@@ -117,24 +134,15 @@ final class LedgerJournalEngine {
     required Money mdrMinor,
     required String previousHash,
     required int createdAtServerMs,
-  }) {
-    final lines = LedgerJournalLines.mdrExpense(mdrMinor);
-    if (lines.isEmpty) {
-      return LedgerBatchResult(
-        entries: const <LedgerEntry>[],
-        lastHash: previousHash,
-        currency: mdrMinor.currency,
-      );
-    }
-    return _commit(
-      journalBatchId: journalBatchId,
-      orderId: orderId,
-      paymentLegId: paymentLegId,
-      previousHash: previousHash,
-      createdAtServerMs: createdAtServerMs,
-      lines: lines,
-    );
-  }
+  }) => _commit(
+    journalBatchId: journalBatchId,
+    orderId: orderId,
+    paymentLegId: paymentLegId,
+    previousHash: previousHash,
+    createdAtServerMs: createdAtServerMs,
+    lines: LedgerJournalLines.mdrExpense(mdrMinor),
+    currencyWhenEmpty: mdrMinor.currency,
+  );
 
   LedgerBatchResult buildCashRoundingBatch({
     required String journalBatchId,
@@ -144,24 +152,15 @@ final class LedgerJournalEngine {
     required Money cashRoundingStep,
     required String previousHash,
     required int createdAtServerMs,
-  }) {
-    final lines = LedgerJournalLines.cashRounding(cashRoundingMinor, cashRoundingStep);
-    if (lines.isEmpty) {
-      return LedgerBatchResult(
-        entries: const <LedgerEntry>[],
-        lastHash: previousHash,
-        currency: cashRoundingMinor.currency,
-      );
-    }
-    return _commit(
-      journalBatchId: journalBatchId,
-      orderId: orderId,
-      paymentLegId: paymentLegId,
-      previousHash: previousHash,
-      createdAtServerMs: createdAtServerMs,
-      lines: lines,
-    );
-  }
+  }) => _commit(
+    journalBatchId: journalBatchId,
+    orderId: orderId,
+    paymentLegId: paymentLegId,
+    previousHash: previousHash,
+    createdAtServerMs: createdAtServerMs,
+    lines: LedgerJournalLines.cashRounding(cashRoundingMinor, cashRoundingStep),
+    currencyWhenEmpty: cashRoundingMinor.currency,
+  );
 
   LedgerBatchResult buildHoldBatch({
     required String journalBatchId,
@@ -268,6 +267,7 @@ final class LedgerJournalEngine {
     required Money cashRoundingStep,
     required String previousHash,
     required int createdAtServerMs,
+    Money? depositMinor,
   }) => _commit(
     journalBatchId: journalBatchId,
     orderId: orderId,
@@ -276,6 +276,7 @@ final class LedgerJournalEngine {
     createdAtServerMs: createdAtServerMs,
     lines: <LedgerLineSpec>[
       ...LedgerJournalLines.capture(tenderType: tenderType, amountMinor: captureAmountMinor),
+      if (depositMinor != null) ...LedgerJournalLines.depositUse(depositMinor),
       ...LedgerJournalLines.taxAccrual(taxMinor),
       ...LedgerJournalLines.mdrExpense(mdrMinor),
       ...LedgerJournalLines.cashRounding(cashRoundingMinor, cashRoundingStep),
@@ -285,17 +286,27 @@ final class LedgerJournalEngine {
   LedgerBatchResult _commit({
     required String journalBatchId,
     required String orderId,
-    required String paymentLegId,
+    required String? paymentLegId,
     required String previousHash,
     required int createdAtServerMs,
     required List<LedgerLineSpec> lines,
-  }) => LedgerHashChain.commitBatch(
-    idFactory: _idFactory,
-    journalBatchId: journalBatchId,
-    orderId: orderId,
-    paymentLegId: paymentLegId,
-    previousHash: previousHash,
-    createdAtServerMs: createdAtServerMs,
-    lines: lines,
-  );
+    Currency? currencyWhenEmpty,
+  }) {
+    if (lines.isEmpty && currencyWhenEmpty != null) {
+      return LedgerBatchResult(
+        entries: const <LedgerEntry>[],
+        lastHash: previousHash,
+        currency: currencyWhenEmpty,
+      );
+    }
+    return LedgerHashChain.commitBatch(
+      idFactory: _idFactory,
+      journalBatchId: journalBatchId,
+      orderId: orderId,
+      paymentLegId: paymentLegId,
+      previousHash: previousHash,
+      createdAtServerMs: createdAtServerMs,
+      lines: lines,
+    );
+  }
 }

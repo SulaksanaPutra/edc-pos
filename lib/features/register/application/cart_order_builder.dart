@@ -26,6 +26,9 @@ final class CartOrderBuilder {
       : booking.remainingBalanceMinor.minor;
 
   List<CartLineItem> buildBookingLineItems(Booking booking) {
+    if (booking.hasCredit) {
+      return const <CartLineItem>[];
+    }
     if (booking.items.isNotEmpty) {
       return booking.items
           .map(
@@ -61,7 +64,7 @@ final class CartOrderBuilder {
     Booking booking, {
     Booking? previousBooking,
   }) {
-    final previousSkus = previousBooking == null
+    final previousSkus = previousBooking == null || previousBooking.hasCredit
         ? const <String>{}
         : <String>{
             if (previousBooking.items.isEmpty) 'BOOKING-PKG',
@@ -104,7 +107,7 @@ final class CartOrderBuilder {
       hasCashTender: false,
       mdrBasisPoints: mdrBasisPoints,
       appliedCoupon: appliedCoupon,
-      depositPaidMinor: activeBooking?.paidAmountMinor,
+      depositPaidMinor: activeBooking?.availableForBillMinor,
       settings: settings,
     );
   }

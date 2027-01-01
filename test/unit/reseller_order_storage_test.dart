@@ -18,6 +18,7 @@ import 'package:pos/domain/enums/order_status.dart';
 import 'package:pos/domain/enums/payment_leg_state.dart';
 import 'package:pos/domain/enums/shift_status.dart';
 import 'package:pos/domain/enums/tender_type.dart';
+import 'package:pos/domain/ledger/single_payment_completer.dart';
 import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/boot_shift/presentation/bloc/boot_recovery_bloc.dart';
 import 'package:pos/features/supervisor_console/application/end_of_day_totals_loader.dart';
@@ -225,13 +226,15 @@ void main() {
     final table = (await old.pragmaDao.selectRows(
       "SELECT sql FROM sqlite_master WHERE name = 'orders'",
     )).single['sql']!.toString();
-    final columns = (await old.pragmaDao.selectRows(
-      'PRAGMA table_info(orders)',
-    )).map((row) => row['name']).where((name) => !'$name'.startsWith('reseller_')).join(', ');
+    final columns = (await old.pragmaDao.selectRows('PRAGMA table_info(orders)'))
+        .map((row) => row['name'])
+        .where((name) => !'$name'.startsWith('reseller_') && name != 'deposit_paid_minor')
+        .join(', ');
     final oldTable = table
         .replaceFirst(RegExp(', "reseller_id"[^,]*'), '')
         .replaceFirst(RegExp(', "reseller_booking_json"[^,]*'), '')
         .replaceFirst(RegExp(', "reseller_booking_code"[^,]*'), '')
+        .replaceFirst(RegExp(', "deposit_paid_minor"[^,]*'), '')
         .replaceFirst(RegExp(r', CHECK \(.*reseller_id.*?\)\)'), '')
         .replaceFirst('"shift_id" TEXT NULL', '"shift_id" TEXT NOT NULL')
         .replaceFirst('"orders"', '"orders_v2"');
@@ -282,6 +285,7 @@ void main() {
     for (final statement in <String>[
       'ALTER TABLE orders DROP COLUMN reseller_booking_json',
       'ALTER TABLE orders DROP COLUMN reseller_booking_code',
+      'ALTER TABLE orders DROP COLUMN deposit_paid_minor',
       'ALTER TABLE terminal_configs DROP COLUMN booking_hours_json',
       'PRAGMA user_version = 3',
     ]) {
@@ -297,5 +301,67 @@ void main() {
     expect((await WalDao(updated).getTerminalConfig())?.bookingHours, isNull);
     await seedStore(updated);
     expect((await WalDao(updated).getTerminalConfig())?.bookingHours, testBookingHours);
+  });
+
+  test('ledger rows are kept, and new ones can have no payment, after the update', () async {
+    final folder = await Directory.systemTemp.createTemp('pos_migration');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/pos.sqlite');
+
+    final old = PosDatabase(NativeDatabase(file));
+    final oldWal = WalDao(old);
+    await seedStore(old);
+    await oldWal.insertOperatorIfAbsent(_cashier);
+    await oldWal.saveShiftSession(_shift);
+    final order = _order('POS-1', shiftId: 'shift-1');
+    final leg = _leg(order, PaymentLegState.paid);
+    await oldWal.commitOrderAndLegs(
+      order: order,
+      lineItems: const <OrderLineItem>[],
+      legs: <PaymentLeg>[leg],
+    );
+    await SinglePaymentCompleter(oldWal).completePaidLeg(leg);
+    final saved = await oldWal.getLedgerEntriesForOrder('POS-1');
+    expect(saved, isNotEmpty);
+    final table = (await old.pragmaDao.selectRows(
+      "SELECT sql FROM sqlite_master WHERE name = 'ledger_entries'",
+    )).single['sql']!.toString();
+    final oldTable = table
+        .replaceFirst('"payment_leg_id" TEXT NULL', '"payment_leg_id" TEXT NOT NULL')
+        .replaceFirst('"ledger_entries"', '"ledger_old"');
+    expect(oldTable, contains('"payment_leg_id" TEXT NOT NULL'));
+    for (final statement in <String>[
+      'PRAGMA foreign_keys = OFF',
+      oldTable,
+      'INSERT INTO ledger_old SELECT * FROM ledger_entries',
+      'DROP TABLE ledger_entries',
+      'ALTER TABLE ledger_old RENAME TO ledger_entries',
+      'ALTER TABLE orders DROP COLUMN deposit_paid_minor',
+      'PRAGMA user_version = 5',
+    ]) {
+      await old.pragmaDao.executeStatement(statement);
+    }
+    await old.close();
+
+    final updated = PosDatabase(NativeDatabase(file));
+    addTearDown(updated.close);
+    final updatedWal = WalDao(updated);
+    expect(await updatedWal.getLedgerEntriesForOrder('POS-1'), saved);
+    final credit = _order(
+      'POS-2',
+      shiftId: 'shift-1',
+    ).copyWith(depositPaidMinor: const Money(5000, idr), status: OrderStatus.locked);
+    await updatedWal.commitOrderAndLegs(
+      order: credit,
+      lineItems: const <OrderLineItem>[],
+      legs: const <PaymentLeg>[],
+    );
+    await SinglePaymentCompleter(updatedWal).completeWithNothingDue(credit, paidAtServerMs: 9);
+    expect((await updatedWal.getOrderById('POS-2'))?.status, OrderStatus.paid);
+    expect(
+      (await updatedWal.getLedgerEntriesForOrder('POS-2')).map((entry) => entry.paymentLegId),
+      everyElement(isNull),
+    );
+    expect(await updated.pragmaDao.selectRows('PRAGMA foreign_key_check'), isEmpty);
   });
 }

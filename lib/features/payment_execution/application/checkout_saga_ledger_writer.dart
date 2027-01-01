@@ -113,6 +113,26 @@ final class CheckoutSagaLedgerWriter {
     return LedgerBatchResult(entries: entries, lastHash: hash, currency: leg.amountMinor.currency);
   }
 
+  Future<LedgerBatchResult> recordDepositUse({
+    required Order order,
+    required PaymentLeg leg,
+    required Money depositMinor,
+    required String previousHash,
+    required int createdAtServerMs,
+  }) async {
+    final batch = _engine.buildDepositUseBatch(
+      journalBatchId: _uuid.v7(),
+      orderId: order.id,
+      paymentLegId: leg.id,
+      depositMinor: depositMinor,
+      taxMinor: Money.zero(depositMinor.currency),
+      previousHash: previousHash,
+      createdAtServerMs: createdAtServerMs,
+    );
+    await _walRepository.appendLedgerBatch(batch.entries);
+    return batch;
+  }
+
   Future<LedgerBatchResult> recordCapture({
     required Order order,
     required PaymentLeg leg,

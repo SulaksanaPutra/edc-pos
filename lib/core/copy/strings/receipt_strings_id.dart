@@ -171,6 +171,9 @@ final class ReceiptStringsId extends ReceiptStrings {
   String get printDeposit => 'Deposit Dibayar';
 
   @override
+  String get printCredit => 'Kredit Booking';
+
+  @override
   String get printTotal => 'TOTAL';
 
   @override

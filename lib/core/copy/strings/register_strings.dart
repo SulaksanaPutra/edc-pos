@@ -15,6 +15,12 @@ abstract class RegisterStrings {
   String get arrivalTime;
   String get depositPaid;
   String get balanceDue;
+  String get bookingCredit;
+  String creditLeft(String amount);
+  String get addCreditToBill;
+  String creditAdded(String guest);
+  String bookingAlreadyHeld(String code);
+  String get closeBill;
   String removeItemNamed(String name);
   String get removeItem;
   String get helpItemWontScan;

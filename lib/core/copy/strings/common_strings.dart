@@ -18,6 +18,7 @@ abstract class CommonStrings {
   String get virtualAccount;
   String get edcCard;
   String get splitTender;
+  String get nothingDue;
   String get scanWord;
   String get online;
   String get offline;

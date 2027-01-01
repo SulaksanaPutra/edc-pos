@@ -29,9 +29,11 @@ final class ShiftSalesLoader {
       rrn: legs.map((leg) => leg.edcReference ?? leg.gatewayIntentId).nonNulls.firstOrNull ?? '-',
       authCode: legs.map((leg) => leg.approvalCode).nonNulls.firstOrNull ?? '-',
       maskedPan: legs.map((leg) => leg.maskedPan).nonNulls.firstOrNull ?? '-',
-      paymentMethod: legs.length == 1
-          ? PaymentMethodKind.fromTender(legs.single.tenderType)
-          : PaymentMethodKind.split,
+      paymentMethod: switch (legs) {
+        [] => PaymentMethodKind.nothingDue,
+        [final leg] => PaymentMethodKind.fromTender(leg.tenderType),
+        [_, _, ...] => PaymentMethodKind.split,
+      },
       status: switch (order.status) {
         OrderStatus.partiallyRefunded => TransactionStatus.partiallyRefunded,
         OrderStatus.voided => TransactionStatus.voided,

@@ -158,6 +158,7 @@ void main() {
     await _seedShift(previous);
     await previous.customStatement('ALTER TABLE orders DROP COLUMN held_coupon_json');
     await previous.customStatement('ALTER TABLE orders DROP COLUMN held_booking_json');
+    await previous.customStatement('ALTER TABLE orders DROP COLUMN deposit_paid_minor');
     await previous.customStatement('ALTER TABLE terminal_configs DROP COLUMN booking_hours_json');
     await previous.customStatement('PRAGMA user_version = 1');
     await previous.close();

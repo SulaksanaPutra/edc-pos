@@ -61,7 +61,7 @@ final class _FakeHeldRepo implements HeldOrderRepositoryPort {
 void main() {
   for (final viewport in const <Size>[Size(1180, 820), Size(390, 844)]) {
     testWidgets(
-      'displays live tax breakdown and expands canonical 8-account CoA table at ${viewport.width.toInt()}x${viewport.height.toInt()}',
+      'displays live tax breakdown and expands the CoA table at ${viewport.width.toInt()}x${viewport.height.toInt()}',
       (tester) async {
         tester.view.physicalSize = viewport;
         tester.view.devicePixelRatio = 1.0;

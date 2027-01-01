@@ -39,7 +39,7 @@ part 'app_database.g.dart';
 class PosDatabase extends _$PosDatabase {
   PosDatabase(super.executor, {this.keyStore, this.targetSchemaVersion = currentSchemaVersion});
 
-  static const int currentSchemaVersion = 5;
+  static const int currentSchemaVersion = 6;
 
   final SqlCipherKeyStore? keyStore;
   final int targetSchemaVersion;
@@ -85,6 +85,7 @@ class PosDatabase extends _$PosDatabase {
               orders.resellerId,
               orders.resellerBookingJson,
               orders.resellerBookingCode,
+              orders.depositPaidMinor,
             ],
           ),
         );
@@ -94,6 +95,12 @@ class PosDatabase extends _$PosDatabase {
       }
       if (from < 5 && to >= 5) {
         await migrator.addColumn(terminalConfigs, terminalConfigs.bookingHoursJson);
+      }
+      if (from < 6 && to >= 6) {
+        if (from >= 3) {
+          await migrator.addColumn(orders, orders.depositPaidMinor);
+        }
+        await migrator.alterTable(TableMigration(ledgerEntries));
       }
     },
   );

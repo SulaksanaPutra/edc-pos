@@ -49,6 +49,24 @@ final class RegisterStringsEn extends RegisterStrings {
   String get balanceDue => 'Balance Due';
 
   @override
+  String get bookingCredit => 'Booking Credit';
+
+  @override
+  String creditLeft(String amount) => 'Credit left: $amount';
+
+  @override
+  String get addCreditToBill => 'Add Credit to Bill';
+
+  @override
+  String creditAdded(String guest) => 'Credit added for $guest';
+
+  @override
+  String bookingAlreadyHeld(String code) => '$code is already on a held order.';
+
+  @override
+  String get closeBill => 'Close Bill';
+
+  @override
   String removeItemNamed(String name) => 'Remove Item $name';
 
   @override

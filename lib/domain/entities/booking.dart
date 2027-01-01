@@ -17,6 +17,7 @@ final class Booking extends Equatable {
     this.items = const <BookingLineItem>[],
     this.scheduledTimeLabel,
     this.notes,
+    this.creditMinor,
   });
 
   factory Booking.fromJson(Map<String, Object?> json, Currency currency) {
@@ -33,7 +34,11 @@ final class Booking extends Equatable {
     final remainingRaw = _opt<int>(json, 'remainingBalanceMinor');
     final computedRemaining = totalAmountMinor - paidAmountMinor;
     final remainingBalanceMinor = remainingRaw ?? (computedRemaining > 0 ? computedRemaining : 0);
-    if (totalAmountMinor < 0 || paidAmountMinor < 0 || remainingBalanceMinor < 0) {
+    final creditMinor = _opt<int>(json, 'creditMinor');
+    if (totalAmountMinor < 0 ||
+        paidAmountMinor < 0 ||
+        remainingBalanceMinor < 0 ||
+        (creditMinor ?? 0) < 0) {
       throw const FormatException('Booking amounts must not be negative');
     }
     final statusRaw = _req<String>(json, 'status').trim();
@@ -54,6 +59,7 @@ final class Booking extends Equatable {
       items: items,
       scheduledTimeLabel: _optNonEmptyString(json, 'scheduledTimeLabel'),
       notes: _optNonEmptyString(json, 'notes'),
+      creditMinor: creditMinor == null ? null : Money(creditMinor, currency),
     );
   }
 
@@ -66,9 +72,13 @@ final class Booking extends Equatable {
   final List<BookingLineItem> items;
   final String? scheduledTimeLabel;
   final String? notes;
+  final Money? creditMinor;
 
   bool get hasBalanceDue => remainingBalanceMinor.isPositive && status.canCheckIn;
   bool get isReadyForFreeCheckIn => remainingBalanceMinor.isZero && status.canCheckIn;
+
+  bool get hasCredit => (creditMinor?.isPositive ?? false) && isReadyForFreeCheckIn;
+  Money get availableForBillMinor => hasCredit ? creditMinor ?? paidAmountMinor : paidAmountMinor;
 
   Booking copyWith({
     BookingStatus? status,
@@ -86,6 +96,7 @@ final class Booking extends Equatable {
       items: items ?? this.items,
       scheduledTimeLabel: scheduledTimeLabel,
       notes: notes,
+      creditMinor: creditMinor,
     );
   }
 
@@ -99,6 +110,7 @@ final class Booking extends Equatable {
     'items': items.map((item) => item.toJson()).toList(growable: false),
     'scheduledTimeLabel': scheduledTimeLabel,
     'notes': notes,
+    'creditMinor': creditMinor?.minor,
   };
 
   @override
@@ -112,6 +124,7 @@ final class Booking extends Equatable {
     items,
     scheduledTimeLabel,
     notes,
+    creditMinor,
   ];
 }
 

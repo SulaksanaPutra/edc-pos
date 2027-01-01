@@ -29,6 +29,7 @@ Across `docs/specs/00`, `02`, `04`, `05`, `06`, `07` and Stitch prototypes `02C`
      - `1030-WALLET_ESCROW`
      - `2010-TAX_PAYABLE`
      - `2020-UNSETTLED_HOLD`
+     - `2030-CUSTOMER_DEPOSITS` (see `ADR-0007`)
      - `4010-GROSS_SALES`
      - `5010-MDR_EXPENSE`
      - `5020-ROUNDING_ADJ`

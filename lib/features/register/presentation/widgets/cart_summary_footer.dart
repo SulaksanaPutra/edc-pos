@@ -10,6 +10,7 @@ import 'package:pos/core/ui/primitives/pos_primary_button.dart';
 import 'package:pos/core/ui/primitives/pos_secondary_button.dart';
 import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/enums/access_mode.dart';
+import 'package:pos/domain/value_objects/money.dart';
 import 'package:pos/features/register/application/register_mode_policy.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
 import 'package:pos/features/register/presentation/widgets/coupon_redeem_bar.dart';
@@ -52,6 +53,7 @@ class CartSummaryFooter extends StatelessWidget {
     final copy = context.posCopy;
     final resolvedPolicy = policy ?? RegisterModePolicy.fromAccessMode(accessMode);
     final showSplit = resolvedPolicy.canSplitPayment && (allowSplitPayment ?? true);
+    final isNothingDue = hasItems && state.totalMinor == 0;
     final totalStyle = isCompact ? PosTypography.displayLgMobile : PosTypography.displayLg;
 
     final secondaryActions = <Widget>[
@@ -69,9 +71,9 @@ class CartSummaryFooter extends StatelessWidget {
         PosSecondaryButton(
           key: const ValueKey<String>('cart-split-payment-btn'),
           label: copy.splitPaymentLabel,
-          isEnabled: hasItems,
+          isEnabled: hasItems && !isNothingDue,
           isExpanded: true,
-          onPressed: hasItems ? onSplitPayment : null,
+          onPressed: hasItems && !isNothingDue ? onSplitPayment : null,
         ),
     ];
 
@@ -132,7 +134,7 @@ class CartSummaryFooter extends StatelessWidget {
               PosCurrencyText(amountMinor: state.taxMinor, style: PosTypography.bodyMd),
             ],
           ),
-          if (state.depositPaidMinor > 0) ...<Widget>[
+          if (state.depositPaidMinor > 0 || (state.activeBooking?.hasCredit ?? false)) ...<Widget>[
             SizedBox(height: Spacing.xs),
             _DepositPaidRow(amountMinor: state.depositPaidMinor, booking: state.activeBooking),
           ],
@@ -179,7 +181,9 @@ class CartSummaryFooter extends StatelessWidget {
           ],
           PosPrimaryButton(
             key: const ValueKey<String>('cart-charge-btn'),
-            label: resolvedPolicy.primaryCheckoutLabel,
+            label: isNothingDue && resolvedPolicy.canCloseWithNothingDue
+                ? context.strings.register.closeBill
+                : resolvedPolicy.primaryCheckoutLabel,
             isEnabled: hasItems,
             enableTapGuard: false,
             onPressed: hasItems ? onCharge : null,
@@ -199,6 +203,9 @@ class _DepositPaidRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeBooking = booking;
+    final credit = activeBooking == null || !activeBooking.hasCredit
+        ? null
+        : activeBooking.availableForBillMinor;
     return Row(
       key: const ValueKey<String>('cart-deposit-paid-row'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,7 +216,9 @@ class _DepositPaidRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                context.strings.register.depositPaid,
+                credit == null
+                    ? context.strings.register.depositPaid
+                    : context.strings.register.bookingCredit,
                 style: PosTypography.bodyMd.copyWith(color: PosColors.onSurfaceVariant),
               ),
               if (activeBooking != null) ...<Widget>[
@@ -219,6 +228,16 @@ class _DepositPaidRow extends StatelessWidget {
                   style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              if (credit != null) ...<Widget>[
+                SizedBox(height: Spacing.xxs),
+                Text(
+                  key: const ValueKey<String>('cart-credit-left'),
+                  context.strings.register.creditLeft(
+                    (credit - Money(amountMinor, credit.currency)).format(),
+                  ),
+                  style: PosTypography.labelMd.copyWith(color: PosColors.onSurfaceVariant),
                 ),
               ],
             ],

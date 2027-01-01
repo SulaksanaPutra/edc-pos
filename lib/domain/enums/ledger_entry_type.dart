@@ -3,6 +3,7 @@ enum LedgerEntryType {
   taxAccrual('taxAccrual'),
   mdrExpense('mdrExpense'),
   cashRounding('cashRounding'),
+  depositUse('depositUse'),
   hold('hold'),
   releaseHold('releaseHold'),
   voidTransaction('voidTransaction'),

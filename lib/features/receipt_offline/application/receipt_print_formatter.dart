@@ -47,7 +47,6 @@ abstract final class ReceiptPrintFormatter {
     Booking? booking,
     String? maskedPan,
     String? approvalCode,
-    Money? depositPaidMinor,
     Money? cashTenderedMinor,
     DateTime? timestamp,
     int? lineWidth,
@@ -107,11 +106,15 @@ abstract final class ReceiptPrintFormatter {
       if (order.taxMinor.isPositive) {
         lines.add('${order.tax.displayLabel} | ${order.taxMinor.format()}');
       }
+      final depositPaidMinor = order.depositPaidMinor;
       if (depositPaidMinor != null && depositPaidMinor.isPositive) {
+        final depositLabel = booking != null && booking.hasCredit
+            ? strings.printCredit
+            : strings.printDeposit;
         final bookingSuffix = booking != null
             ? ' (${booking.guestName} · ${booking.bookingCode})'
             : '';
-        lines.add('${strings.printDeposit}$bookingSuffix | -${depositPaidMinor.format()}');
+        lines.add('$depositLabel$bookingSuffix | -${depositPaidMinor.format()}');
       }
       if (!order.cashRoundingMinor.isZero) {
         lines.add(
