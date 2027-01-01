@@ -25,6 +25,7 @@ class OpenShiftScreen extends StatelessWidget {
     this.onScanOperatorBadge,
     this.onAuthenticated,
     this.onGuestSelfCheckout,
+    this.onResellerSignIn,
     this.onLanguageTap,
   });
 
@@ -35,6 +36,7 @@ class OpenShiftScreen extends StatelessWidget {
   final ValueChanged<ShiftSession>? onAuthenticated;
 
   final VoidCallback? onGuestSelfCheckout;
+  final VoidCallback? onResellerSignIn;
   final VoidCallback? onLanguageTap;
 
   void _handleHealthTap(BuildContext context, OpenShiftState state) {
@@ -123,6 +125,7 @@ class OpenShiftScreen extends StatelessWidget {
           onSelectPriorDropFloat: () => bloc.add(const OpenShiftPriorDropFloatSelected()),
           onCustomFloatChanged: (amount) => bloc.add(OpenShiftOpeningFloatChanged(amount)),
           onGuestSelfCheckout: onGuestSelfCheckout,
+          onResellerSignIn: onResellerSignIn,
         );
 
         final openShiftCta = PosPrimaryButton(

@@ -8,6 +8,7 @@ import 'package:pos/core/routing/routes.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/value_objects/notice.dart';
 import 'package:pos/features/supervisor_console/application/shift_sales_loader.dart';
@@ -39,7 +40,7 @@ Future<void> resumeOpenShift(
       return;
     }
     coordinator
-      ..isGuestSelfCheckout = false
+      ..accessMode = AccessMode.cashierAdmin
       ..terminalConfig = config
       ..restoreShiftSales(sales);
     if (context.mounted) {

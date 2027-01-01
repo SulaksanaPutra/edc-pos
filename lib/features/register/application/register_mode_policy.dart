@@ -22,6 +22,7 @@ final class RegisterModePolicy {
       return switch (mode) {
         AccessMode.cashierAdmin => cashierAdmin,
         AccessMode.selfCheckout => selfCheckout,
+        AccessMode.reseller => reseller,
       };
     }
     return switch (mode) {
@@ -52,6 +53,20 @@ final class RegisterModePolicy {
         emptyCartTitle: copy.selfCheckoutEmptyCartTitle,
         emptyCartMessage: copy.selfCheckoutEmptyCartMessage,
         searchHint: copy.selfCheckoutSearchHint,
+      ),
+      AccessMode.reseller => RegisterModePolicy(
+        showOrderNumber: true,
+        canHoldOrders: false,
+        canSplitPayment: false,
+        canUseCustomKeypad: false,
+        canViewTaxBreakdown: true,
+        cartTitle: copy.cartTitle,
+        clearCartLabel: copy.clearCartLabel,
+        primaryCheckoutLabel: copy.chargeLabel,
+        mobileDockLabel: copy.mobileDockLabel,
+        emptyCartTitle: copy.emptyCartTitle,
+        emptyCartMessage: copy.emptyCartMessage,
+        searchHint: copy.searchHint,
       ),
     };
   }
@@ -84,6 +99,21 @@ final class RegisterModePolicy {
     emptyCartTitle: 'Scan your first item to begin',
     emptyCartMessage: 'Scan a barcode or tap an item on the left to add it to your basket.',
     searchHint: 'Search items or scan barcode',
+  );
+
+  static const RegisterModePolicy reseller = RegisterModePolicy(
+    showOrderNumber: true,
+    canHoldOrders: false,
+    canSplitPayment: false,
+    canUseCustomKeypad: false,
+    canViewTaxBreakdown: true,
+    cartTitle: 'Current Order',
+    clearCartLabel: 'Clear Cart',
+    primaryCheckoutLabel: 'Charge',
+    mobileDockLabel: 'Review Cart',
+    emptyCartTitle: 'No items in cart',
+    emptyCartMessage: 'Select a product to start an order.',
+    searchHint: 'Search items or SKU',
   );
 
   final bool showOrderNumber;

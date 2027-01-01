@@ -33,6 +33,7 @@ void main(List<String> args) {
     'receipt_offline',
     'supervisor_console',
     'chaos_console',
+    'reseller',
   };
   const allowedSliceDirs = {'application', 'capabilities', 'presentation'};
   const allowedPresentationDirs = {'bloc', 'screens', 'widgets'};

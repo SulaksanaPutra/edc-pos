@@ -209,9 +209,9 @@ void main() {
     coordinator.clearSession();
     expect(session.language, AppLanguage.english);
 
-    coordinator.isGuestSelfCheckout = true;
+    coordinator.accessMode = AccessMode.selfCheckout;
     await coordinator.selectLanguage(AppLanguage.indonesian);
-    coordinator.isGuestSelfCheckout = false;
+    coordinator.accessMode = AccessMode.cashierAdmin;
     expect(session.language, AppLanguage.english);
   });
 

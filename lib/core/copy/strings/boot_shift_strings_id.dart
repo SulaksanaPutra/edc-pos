@@ -22,6 +22,9 @@ final class BootShiftStringsId extends BootShiftStrings {
   String get continueAsGuest => 'Lanjut sebagai Tamu';
 
   @override
+  String get signInAsReseller => 'Masuk sebagai Reseller';
+
+  @override
   String get editFloat => 'Ubah Modal Awal';
 
   @override
@@ -91,6 +94,9 @@ final class BootShiftStringsId extends BootShiftStrings {
 
   @override
   String get roleGuest => 'Tamu';
+
+  @override
+  String get roleReseller => 'Reseller';
 
   @override
   String get terminalHealth => 'Kondisi Terminal';

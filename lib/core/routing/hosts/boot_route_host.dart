@@ -8,6 +8,7 @@ import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/routing/hosts/app_route_coordinator.dart';
 import 'package:pos/core/routing/hosts/boot_recovery_helper.dart';
 import 'package:pos/core/routing/hosts/language_picker_helper.dart';
+import 'package:pos/core/routing/hosts/reseller_sign_in_helper.dart';
 import 'package:pos/core/routing/hosts/shift_resume_helper.dart';
 import 'package:pos/core/routing/hosts/split_payment_helper.dart';
 import 'package:pos/core/routing/hosts/terminal_health_sheet_helper.dart';
@@ -16,6 +17,7 @@ import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/core/ui/overlays/pos_toast.dart';
 import 'package:pos/core/ui/shells/barcode_and_qr_scanner_modal.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/notice_code.dart';
 import 'package:pos/domain/enums/shift_status.dart';
@@ -166,7 +168,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
       }
 
       widget.coordinator
-        ..isGuestSelfCheckout = true
+        ..accessMode = AccessMode.selfCheckout
         ..activeShift = shift
         ..activeOperator = guestOperator
         ..terminalConfig = config;
@@ -202,6 +204,9 @@ class _BootRouteHostState extends State<BootRouteHost> {
               unawaited(showTerminalHealthSheet(context, widget.locator, widget.coordinator)),
           onLanguageTap: () => unawaited(showLanguagePicker(context, widget.coordinator)),
           onGuestSelfCheckout: () => unawaited(_enterGuestSelfCheckout(context)),
+          onResellerSignIn: allowsResellerSales(widget.locator)
+              ? () => unawaited(signInReseller(context, widget.locator, widget.coordinator))
+              : null,
           onScanOperatorBadge: (scanContext) async {
             final operators = await widget.locator<WalRepositoryPort>().getActiveOperators();
             if (!scanContext.mounted) {
@@ -218,7 +223,7 @@ class _BootRouteHostState extends State<BootRouteHost> {
           },
           onAuthenticated: (shift) async {
             widget.coordinator
-              ..isGuestSelfCheckout = false
+              ..accessMode = AccessMode.cashierAdmin
               ..activeShift = shift;
             final wal = widget.locator<WalRepositoryPort>();
             widget.coordinator.terminalConfig = await wal.getTerminalConfig();

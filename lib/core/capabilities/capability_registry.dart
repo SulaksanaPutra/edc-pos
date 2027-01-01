@@ -137,6 +137,7 @@ final class CapabilityRegistry {
   ActiveTenantCapabilities resolveActiveCapabilities({
     required List<String> enabledIds,
     required bool allowSplitPayment,
+    bool allowResellerSales = false,
     bool requirePaymentRail = true,
   }) {
     validateEnabledIds(enabledIds);
@@ -155,6 +156,7 @@ final class CapabilityRegistry {
       catalogCard: resolveCatalogCard(normalizedIds),
       enabledPaymentRails: rails,
       allowSplitPayment: allowSplitPayment,
+      allowResellerSales: allowResellerSales,
     );
   }
 

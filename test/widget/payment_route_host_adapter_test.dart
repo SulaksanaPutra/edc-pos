@@ -28,6 +28,7 @@ import 'package:pos/domain/entities/booking.dart';
 import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
 import 'package:pos/domain/entities/shift_session.dart';
+import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/domain/enums/batch_status.dart';
 import 'package:pos/domain/enums/discount_mode.dart';
 import 'package:pos/domain/enums/exception_status.dart';
@@ -511,13 +512,13 @@ void main() {
   });
 
   test('a self-checkout guest can never start a split payment', () {
-    final coordinator = AppRouteCoordinator()..isGuestSelfCheckout = true;
+    final coordinator = AppRouteCoordinator()..accessMode = AccessMode.selfCheckout;
     addTearDown(coordinator.dispose);
     coordinator.setPendingCart(_cartWithTotal(48000), TenderType.edcCard, isSplit: true);
     expect(coordinator.isSplitCheckout, isFalse);
 
     coordinator
-      ..isGuestSelfCheckout = false
+      ..accessMode = AccessMode.cashierAdmin
       ..setPendingCart(_cartWithTotal(48000), TenderType.edcCard, isSplit: true);
     expect(coordinator.isSplitCheckout, isTrue);
   });

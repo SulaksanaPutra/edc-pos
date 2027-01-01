@@ -99,6 +99,7 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
   return registry.resolveActiveCapabilities(
     enabledIds: tenantProfile.enabledCapabilities,
     allowSplitPayment: tenantProfile.allowSplitPayment,
+    allowResellerSales: tenantProfile.allowResellerSales,
   );
 }
 

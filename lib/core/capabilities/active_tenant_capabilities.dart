@@ -13,6 +13,7 @@ final class ActiveTenantCapabilities {
   const ActiveTenantCapabilities({
     required this.enabledPaymentRails,
     required this.allowSplitPayment,
+    required this.allowResellerSales,
     this.searchActions = const <RegisterSearchActionCapability>[],
     this.headerActions = const <RegisterHeaderActionCapability>[],
     this.workspaceTabs = const <RegisterWorkspaceTabCapability>[],
@@ -31,6 +32,7 @@ final class ActiveTenantCapabilities {
   final CatalogCardCapability? catalogCard;
   final List<PaymentRailCapability> enabledPaymentRails;
   final bool allowSplitPayment;
+  final bool allowResellerSales;
 
   ActiveTenantCapabilities forAccessMode(AccessMode accessMode) {
     List<T> allowed<T extends PosCapability>(List<T> capabilities) => capabilities
@@ -47,7 +49,8 @@ final class ActiveTenantCapabilities {
       cartFooterActions: allowed(cartFooterActions),
       catalogCard: card != null && card.allowedAccessModes.contains(accessMode) ? card : null,
       enabledPaymentRails: allowed(enabledPaymentRails),
-      allowSplitPayment: allowSplitPayment,
+      allowSplitPayment: allowSplitPayment && accessMode.isCashierAdmin,
+      allowResellerSales: allowResellerSales,
     );
   }
 }

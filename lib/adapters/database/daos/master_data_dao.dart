@@ -101,6 +101,18 @@ class MasterDataDao {
     });
   }
 
+  Future<void> saveReseller(Operator reseller) async {
+    await _db.transaction(() async {
+      final existing = await (_db.select(
+        _db.operators,
+      )..where((row) => row.id.equals(reseller.id))).getSingleOrNull();
+      if (existing != null && existing.role != OperatorRole.reseller) {
+        throw StateError('A store account already uses this reseller ID.');
+      }
+      await _upsertOperator(reseller);
+    });
+  }
+
   Future<TerminalConfig?> _readTerminalConfig() async {
     final row = await (_db.select(_db.terminalConfigs)..limit(1)).getSingleOrNull();
     return row == null ? null : terminalConfigFromRow(row);

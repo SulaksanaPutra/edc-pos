@@ -76,7 +76,9 @@ enum NoticeCode {
   recoveryUnreachable('RECOVERY_UNREACHABLE'),
   recoveryDeferred('RECOVERY_DEFERRED'),
   bookingListUnavailable('BOOKING_LIST_UNAVAILABLE'),
-  bookingListUnreadable('BOOKING_LIST_UNREADABLE');
+  bookingListUnreadable('BOOKING_LIST_UNREADABLE'),
+  resellerSignInRefused('RESELLER_SIGN_IN_REFUSED'),
+  resellerSignInUnavailable('RESELLER_SIGN_IN_UNAVAILABLE');
 
   const NoticeCode(this.wireValue);
 

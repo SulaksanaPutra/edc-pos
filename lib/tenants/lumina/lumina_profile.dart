@@ -94,5 +94,6 @@ abstract final class LuminaProfile {
       'rail_edc_card',
     ],
     allowSplitPayment: false,
+    allowResellerSales: false,
   );
 }

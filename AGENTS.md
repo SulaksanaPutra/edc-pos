@@ -338,8 +338,13 @@ route to `openRoutes` unless guests may see it.
   commission amounts in `lib/**`. The backend calculates commission and its
   totals; the app only shows them.
 - **SEC-09** (`flutter test test/widget/tenant_guest_access_test.dart`):
-  Requires split payment and cash to be unavailable to self-checkout guests for
-  every registered tenant.
+  Requires split payment and cash to be unavailable to self-checkout guests and
+  resellers for every registered tenant.
+- **SEC-10**
+  (`verifications/tier1/security/verify_access_mode_allow_list.dart`): Bans
+  negated self-checkout, guest, and reseller checks, and catch-all cases in
+  `AccessMode` switches, in `lib/**`. Name who may use a feature
+  (`isCashierAdmin`, `allowedAccessModes`) so a new mode starts with no access.
 - **DB-10** (`verifications/tier1/db/verify_bff_error_copy.dart`): Bans raw
   `DioException` text in every adapter, in `catch` blocks and in functions that
   take the exception.

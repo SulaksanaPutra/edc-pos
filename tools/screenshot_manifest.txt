@@ -81,6 +81,9 @@ screenshots/default/register/search/register_search_keyboard_open.png
 screenshots/default/register/session_menu/cashier_session_popover.png
 screenshots/default/register/sku_scanner/sku_scanner_modal_default.png
 screenshots/default/register/sku_scanner/sku_scanner_modal_keyboard_open.png
+screenshots/default/reseller/session_menu/reseller_session_popover.png
+screenshots/default/reseller/sign_in/reseller_sign_in_default.png
+screenshots/default/reseller/sign_in/reseller_sign_in_refused.png
 screenshots/default/self_checkout/assistance/self_checkout_assistance_default.png
 screenshots/default/self_checkout/assistance/self_checkout_assistance_requested.png
 screenshots/default/self_checkout/register/self_checkout_register_default.png

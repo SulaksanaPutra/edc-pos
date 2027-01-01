@@ -76,6 +76,14 @@ criteria:
     constraint: must_have
     tier: 1
     verifier: "cmd:flutter test test/widget/tenant_guest_access_test.dart"
-    question: "For every registered tenant, are self-checkout guests blocked from split payment and cash?"
+    question: "For every registered tenant, are self-checkout guests and resellers blocked from split payment and cash?"
     evidence_required: "Exit code 0 from flutter test test/widget/tenant_guest_access_test.dart"
     anti_gaming_note: "Iterates TenantResolver.registeredModules, so new tenants are covered automatically."
+
+  - id: SEC-10
+    constraint: must_have
+    tier: 1
+    verifier: verifications/tier1/security/verify_access_mode_allow_list.dart
+    question: "Does every access check name who may use a feature, instead of who may not?"
+    evidence_required: "Exit code 0 from dart run verifications/tier1/security/verify_access_mode_allow_list.dart"
+    anti_gaming_note: "Bans negated self-checkout, guest, and reseller checks in lib/**, != comparisons with those modes, and AccessMode switches with a catch-all case, so a new access mode starts with no access."

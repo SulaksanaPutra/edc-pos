@@ -4,8 +4,8 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/primitives/pos_count_badge.dart';
 import 'package:pos/core/ui/primitives/pos_pressable.dart';
 
-class CashierSessionActionTile extends StatelessWidget {
-  const CashierSessionActionTile({
+class PosMenuTile extends StatelessWidget {
+  const PosMenuTile({
     required this.icon,
     required this.label,
     required this.onTap,

@@ -27,6 +27,7 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/terminal_config.dart';
 import 'package:pos/domain/enums/access_mode.dart';
@@ -108,6 +109,9 @@ import 'package:pos/features/register/presentation/widgets/hold_order_modal.dart
 import 'package:pos/features/register/presentation/widgets/replace_booking_modal.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
 import 'package:pos/features/register/presentation/widgets/sku_scanner_modal.dart';
+import 'package:pos/features/reseller/presentation/bloc/reseller_sign_in_bloc.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
 import 'package:pos/features/supervisor_console/application/coa_ledger_line.dart';
 import 'package:pos/features/supervisor_console/application/exception_desk_item.dart';
 import 'package:pos/features/supervisor_console/application/supervisor_tab.dart';
@@ -125,6 +129,7 @@ import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
 import 'package:pos/ports/payment_gateway_port.dart';
 import 'package:pos/ports/receipt_printer_port.dart';
+import 'package:pos/ports/reseller_account_port.dart';
 import 'package:pos/ports/wal_repository_port.dart';
 import 'package:pos/tenants/lumina/domain/entities/lumina_booking.dart';
 import 'package:pos/tenants/lumina/features/register/presentation/bloc/lumina_booking_lookup_bloc.dart';
@@ -624,6 +629,16 @@ const _seedShift = ShiftSession(
   openedAtMonotonicMs: 1000,
 );
 
+final class _RefusingResellerAccounts implements ResellerAccountPort {
+  @override
+  Future<Result<ResellerSession>> signIn({
+    required String resellerCode,
+    required String pin,
+  }) async => Err<ResellerSession>(
+    ResultError(code: NoticeCode.resellerSignInRefused.wireValue, message: 'Refused'),
+  );
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -777,6 +792,7 @@ void main() {
             onAuthenticated: (_) {},
             onOpenTerminalHealth: () {},
             onGuestSelfCheckout: () {},
+            onResellerSignIn: () {},
           ),
         ),
       ),
@@ -2178,6 +2194,61 @@ void main() {
         kSessionPop,
         'screenshots/default/register/session_menu/cashier_session_popover.png',
       );
+
+      final kResellerPop = GlobalKey();
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kResellerPop,
+          child: Scaffold(
+            backgroundColor: PosColors.surfaceSubtle,
+            body: ResellerSessionPopover(
+              anchorRect: const Rect.fromLTWH(20, 16, 200, 48),
+              resellerName: 'Test Reseller',
+              onClose: () {},
+              onSignOut: () {},
+            ),
+          ),
+        ),
+      );
+      await _capture(
+        tester,
+        kResellerPop,
+        'screenshots/default/reseller/session_menu/reseller_session_popover.png',
+      );
+
+      final kResellerSignIn = GlobalKey();
+      final resellerSignInBloc = ResellerSignInBloc(accounts: _RefusingResellerAccounts());
+      await tester.pumpWidget(
+        _wrapScreen(
+          boundaryKey: kResellerSignIn,
+          child: Scaffold(
+            backgroundColor: PosColors.surfaceSubtle,
+            body: Center(
+              child: BlocProvider<ResellerSignInBloc>.value(
+                value: resellerSignInBloc,
+                child: const ResellerSignInModal(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _capture(
+        tester,
+        kResellerSignIn,
+        'screenshots/default/reseller/sign_in/reseller_sign_in_default.png',
+      );
+      resellerSignInBloc.add(const ResellerSignInCodeChanged('RS-123'));
+      for (var i = 0; i < ResellerSignInState.pinLength; i++) {
+        resellerSignInBloc.add(const ResellerSignInPinDigitPressed('0'));
+      }
+      resellerSignInBloc.add(const ResellerSignInSubmitted());
+      await tester.pumpAndSettle();
+      await _capture(
+        tester,
+        kResellerSignIn,
+        'screenshots/default/reseller/sign_in/reseller_sign_in_refused.png',
+      );
+      await tester.runAsync(resellerSignInBloc.close);
 
       cartSku.add(CartItemAdded(_seedCatalog[0]));
       await tester.pump();

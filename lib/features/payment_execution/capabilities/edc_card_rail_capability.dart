@@ -26,7 +26,7 @@ final class EdcCardRailCapability implements PaymentRailCapability {
 
   @override
   String title(PaymentRailContext context) => switch (context.accessMode) {
-    AccessMode.cashierAdmin => context.paymentStrings.edcCardChipOrTap,
+    AccessMode.cashierAdmin || AccessMode.reseller => context.paymentStrings.edcCardChipOrTap,
     AccessMode.selfCheckout => context.paymentStrings.card,
   };
 

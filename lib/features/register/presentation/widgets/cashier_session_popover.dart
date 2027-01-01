@@ -6,10 +6,10 @@ import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/overlays/pos_anchored_popover.dart';
 import 'package:pos/core/ui/primitives/pos_currency_text.dart';
 import 'package:pos/core/ui/primitives/pos_inset_container.dart';
+import 'package:pos/core/ui/primitives/pos_menu_tile.dart';
 import 'package:pos/core/ui/primitives/pos_smooth_step_switcher.dart';
 import 'package:pos/core/ui/primitives/pos_status_pill.dart';
 import 'package:pos/features/register/application/staging_chaos_tap_detector.dart';
-import 'package:pos/features/register/presentation/widgets/cashier_session_action_tile.dart';
 
 class CashierSessionPopover extends StatelessWidget {
   const CashierSessionPopover({
@@ -179,27 +179,27 @@ class CashierSessionPopover extends StatelessWidget {
             animateSize: false,
             slide: false,
             child: exitGuestCallback != null
-                ? CashierSessionActionTile(
+                ? PosMenuTile(
                     key: const ValueKey<String>('session-action-exit-guest'),
                     icon: LucideIcons.logOut,
                     label: context.strings.register.exitSelfCheckout,
                     onTap: exitGuestCallback,
                   )
-                : CashierSessionActionTile(
+                : PosMenuTile(
                     key: const ValueKey<String>('session-action-lock'),
                     icon: LucideIcons.lock,
                     label: context.strings.register.lockTerminal,
                     onTap: onLockTerminal,
                   ),
           ),
-          CashierSessionActionTile(
+          PosMenuTile(
             key: const ValueKey<String>('session-action-supervisor'),
             icon: LucideIcons.userCog,
             label: context.strings.register.supervisorEod,
             badgeCount: exceptionCount,
             onTap: onOpenSupervisorConsole,
           ),
-          CashierSessionActionTile(
+          PosMenuTile(
             key: const ValueKey<String>('session-action-diagnostics'),
             icon: LucideIcons.heartPulse,
             label: context.strings.register.systemDiagnostics,
@@ -210,7 +210,7 @@ class CashierSessionPopover extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: Spacing.xs),
               child: Divider(height: 1, color: PosColors.outlineVariant),
             ),
-            CashierSessionActionTile(
+            PosMenuTile(
               key: const ValueKey<String>('session-action-chaos'),
               icon: LucideIcons.flaskConical,
               label: 'Chaos Fault Console',

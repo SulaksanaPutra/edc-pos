@@ -17,7 +17,7 @@ final class CustomKeypadCapability implements RegisterWorkspaceTabCapability {
   String label(RegisterCapabilityContext context) => context.copy.keypadTabLabel;
 
   @override
-  bool isVisible(RegisterCapabilityContext context) => !context.accessMode.isSelfCheckout;
+  bool isVisible(RegisterCapabilityContext context) => context.accessMode.isCashierAdmin;
 
   @override
   Widget buildWorkspace(BuildContext buildContext, RegisterCapabilityContext capabilityContext) {

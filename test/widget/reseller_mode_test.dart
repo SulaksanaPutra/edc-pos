@@ -1,0 +1,225 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pos/adapters/database/app_database.dart';
+import 'package:pos/adapters/database/daos/wal_dao.dart';
+import 'package:pos/core/di/staging_di_registrar.dart';
+import 'package:pos/core/routing/payment_nav_guard.dart';
+import 'package:pos/core/routing/router.dart';
+import 'package:pos/core/routing/routes.dart';
+import 'package:pos/core/tenants/pos_tenant_module.dart';
+import 'package:pos/core/ui/app.dart';
+import 'package:pos/core/utils/language_session.dart';
+import 'package:pos/core/utils/session_context.dart';
+import 'package:pos/domain/entities/catalog_item.dart';
+import 'package:pos/domain/entities/operator.dart';
+import 'package:pos/domain/enums/app_language.dart';
+import 'package:pos/domain/enums/operator_role.dart';
+import 'package:pos/domain/value_objects/money.dart';
+import 'package:pos/features/boot_shift/presentation/screens/open_shift_screen.dart';
+import 'package:pos/features/register/presentation/screens/register_screen.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_sign_in_modal.dart';
+import 'package:pos/features/supervisor_console/presentation/screens/supervisor_console_screen.dart';
+import 'package:pos/ports/master_data_sync_port.dart';
+import 'package:pos/tenants/default/default_module.dart';
+import 'package:pos/tenants/lumina/lumina_module.dart';
+
+import '../unit/support/store_money_fixtures.dart';
+import '../unit/support/stub_bff.dart';
+
+const Operator _cashier = Operator(
+  id: 'OP-1',
+  displayName: 'Test Cashier',
+  shortName: 'Cashier',
+  role: OperatorRole.staff,
+  pinHash: 'sha256:staff_demo',
+);
+
+const CatalogItem _tour = CatalogItem(
+  id: 'tour-1',
+  sku: 'TOUR-1',
+  name: 'Sunrise Walk',
+  categoryId: 'tours',
+  categoryName: 'Tours',
+  unitPriceMinor: Money(150000, idr),
+);
+
+typedef _App = ({GoRouter router, PosDatabase db, GetIt locator});
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 150));
+  }
+}
+
+Future<_App> _pumpBoot(
+  WidgetTester tester, {
+  PosTenantModule tenant = DefaultModule.instance,
+  Size size = const Size(1180, 820),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final sl = GetIt.asNewInstance();
+  final db = PosDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  await seedStore(
+    db,
+    operators: const <Operator>[_cashier],
+    catalogItems: const <CatalogItem>[_tour],
+  );
+  final bff = StubBff((options) {
+    final data = options.data;
+    final isCorrect = data is Map<String, Object?> && data['pin'] == '123456';
+    return isCorrect
+        ? (
+            statusCode: 201,
+            body: <String, Object?>{
+              'accessToken': 'token-1',
+              'resellerId': 'reseller-01',
+              'displayName': 'Test Reseller',
+              'shortName': 'Reseller T',
+            },
+          )
+        : (statusCode: 401, body: <String, Object?>{});
+  });
+  await registerStagingDependencies(
+    tenant: tenant,
+    locator: sl,
+    databaseOverride: db,
+    bffDioOverride: bff.dio,
+    deferInitialSync: true,
+  );
+  final router = createPosRouter(
+    navGuard: sl<PaymentNavGuard>(),
+    environmentLabel: 'STAGING',
+    chaosEnabled: false,
+    locator: sl,
+  );
+  await tester.pumpWidget(
+    PosApp(
+      router: router,
+      environmentLabel: 'STAGING',
+      chaosEnabled: false,
+      sessionContext: sl<SessionContext>(),
+      languageSession: sl<LanguageSession>(),
+      masterDataSync: sl<MasterDataSyncPort>(),
+      copy: tenant.profile.copy,
+    ),
+  );
+  await _settle(tester);
+  return (router: router, db: db, locator: sl);
+}
+
+Finder _key(String value) => find.byKey(ValueKey<String>(value));
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+  await _settle(tester);
+}
+
+Future<void> _signIn(WidgetTester tester, {String pin = '123456'}) async {
+  await _tap(tester, _key('reseller-sign-in-cta'));
+  await tester.enterText(
+    find.descendant(of: _key('reseller-code-input'), matching: find.byType(TextField)),
+    'RS-001',
+  );
+  await _enterPin(tester, pin);
+}
+
+Future<void> _enterPin(WidgetTester tester, String pin) async {
+  for (final digit in pin.split('')) {
+    await tester.tap(
+      find.descendant(of: find.byType(ResellerSignInModal), matching: _key('keypad-digit-$digit')),
+    );
+    await tester.pump();
+  }
+  await _tap(tester, _key('reseller-sign-in-submit'));
+}
+
+void main() {
+  testWidgets('a reseller signs in and out without a shift or a cash float', (tester) async {
+    final app = await _pumpBoot(tester);
+
+    await _signIn(tester);
+    expect(find.byType(RegisterScreen), findsOneWidget);
+    expect(find.textContaining('Reseller T'), findsOneWidget);
+    expect(await WalDao(app.db).getActiveShift(), isNull);
+
+    await _tap(tester, find.textContaining('Reseller T'));
+    expect(find.text('Test Reseller'), findsOneWidget);
+    expect(_key('session-action-lock'), findsNothing);
+    expect(_key('session-action-supervisor'), findsNothing);
+    expect(_key('session-action-diagnostics'), findsNothing);
+
+    await _tap(tester, _key('session-action-reseller-sign-out'));
+    expect(find.byType(OpenShiftScreen), findsOneWidget);
+    expect(app.locator<SessionContext>().activeOperator, isNull);
+  });
+
+  testWidgets('the cart works, but store-only actions are hidden', (tester) async {
+    final app = await _pumpBoot(tester);
+    await _signIn(tester);
+
+    await _tap(tester, find.text('Sunrise Walk').first);
+    expect(tester.widget<RegisterScreen>(find.byType(RegisterScreen)).allowSplitPayment, isFalse);
+    expect(_key('cart-split-payment-btn'), findsNothing);
+    expect(_key('cart-hold-order-btn'), findsNothing);
+    expect(_key('cart-held-badge-trigger'), findsNothing);
+    expect(_key('pos-keypad-slot'), findsNothing);
+
+    await _tap(tester, _key('cart-charge-btn'));
+    expect(_key('tender-option-rail_qris'), findsOneWidget);
+    expect(_key('tender-option-rail_virtual_account'), findsOneWidget);
+    expect(_key('tender-option-rail_cash'), findsNothing);
+    expect(_key('tender-option-rail_edc_card'), findsNothing);
+
+    app.router.go(Routes.supervisor);
+    await _settle(tester);
+    expect(find.byType(SupervisorConsoleScreen), findsNothing);
+  });
+
+  testWidgets('a wrong PIN is refused, clears the PIN, and can be tried again', (tester) async {
+    await _pumpBoot(tester, size: const Size(390, 844));
+
+    await _signIn(tester, pin: '000000');
+    expect(find.text('The reseller code or PIN is not correct.'), findsOneWidget);
+    expect(find.byType(RegisterScreen), findsNothing);
+
+    await _enterPin(tester, '123456');
+    expect(find.byType(RegisterScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a reseller who signed in before is not in the cashier list', (tester) async {
+    await _pumpBoot(tester);
+    await _signIn(tester);
+    await _tap(tester, find.textContaining('Reseller T'));
+    await _tap(tester, _key('session-action-reseller-sign-out'));
+
+    await _tap(tester, _key('operator-dropdown'));
+    expect(find.text('Test Cashier'), findsWidgets);
+    expect(find.text('Test Reseller'), findsNothing);
+  });
+
+  testWidgets('the sign-in is shown in Indonesian', (tester) async {
+    final app = await _pumpBoot(tester);
+    app.locator<LanguageSession>().selectForGuest(AppLanguage.indonesian);
+    await _settle(tester);
+
+    expect(find.text('Masuk sebagai Reseller'), findsOneWidget);
+    await _tap(tester, _key('reseller-sign-in-cta'));
+    expect(find.text('Masuk Reseller'), findsOneWidget);
+    expect(find.text('Kode reseller'), findsOneWidget);
+  });
+
+  testWidgets('the lumina store does not offer reseller sign-in', (tester) async {
+    await _pumpBoot(tester, tenant: LuminaModule.instance);
+
+    expect(_key('guest-self-checkout-cta'), findsOneWidget);
+    expect(_key('reseller-sign-in-cta'), findsNothing);
+  });
+}

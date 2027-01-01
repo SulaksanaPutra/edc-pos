@@ -1,7 +1,8 @@
 enum OperatorRole {
   staff('staff'),
   supervisor('supervisor'),
-  guest('guest');
+  guest('guest'),
+  reseller('reseller');
 
   const OperatorRole(this.wireValue);
 

@@ -106,5 +106,6 @@ String _operatorRoleLabel(BootShiftStrings strings, OperatorRole role) {
     OperatorRole.staff => strings.roleStaff,
     OperatorRole.supervisor => strings.roleSupervisor,
     OperatorRole.guest => strings.roleGuest,
+    OperatorRole.reseller => strings.roleReseller,
   };
 }

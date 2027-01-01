@@ -16,6 +16,7 @@ final class QrisRailCapability implements PaymentRailCapability {
   Set<AccessMode> get allowedAccessModes => const <AccessMode>{
     AccessMode.cashierAdmin,
     AccessMode.selfCheckout,
+    AccessMode.reseller,
   };
 
   @override
@@ -26,7 +27,7 @@ final class QrisRailCapability implements PaymentRailCapability {
 
   @override
   String title(PaymentRailContext context) => switch (context.accessMode) {
-    AccessMode.cashierAdmin => context.paymentStrings.dynamicQris,
+    AccessMode.cashierAdmin || AccessMode.reseller => context.paymentStrings.dynamicQris,
     AccessMode.selfCheckout => context.commonStrings.qris,
   };
 

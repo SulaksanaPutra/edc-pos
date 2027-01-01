@@ -108,5 +108,8 @@ final class NoticeStringsId extends NoticeStrings {
     NoticeCode.bookingListUnavailable =>
       'Daftar appointment hari ini belum bisa dimuat. Coba lagi.',
     NoticeCode.bookingListUnreadable => 'Daftar appointment hari ini tidak terbaca. Coba lagi.',
+    NoticeCode.resellerSignInRefused => 'Kode reseller atau PIN salah.',
+    NoticeCode.resellerSignInUnavailable =>
+      'Belum bisa masuk sekarang. Cek koneksi, lalu coba lagi.',
   };
 }

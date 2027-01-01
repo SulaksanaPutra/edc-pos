@@ -1,6 +1,7 @@
 enum AccessMode {
   selfCheckout('SELF_CHECKOUT'),
-  cashierAdmin('CASHIER_ADMIN');
+  cashierAdmin('CASHIER_ADMIN'),
+  reseller('RESELLER');
 
   const AccessMode(this.wireValue);
 
@@ -15,4 +16,5 @@ enum AccessMode {
 
   bool get isSelfCheckout => this == AccessMode.selfCheckout;
   bool get isCashierAdmin => this == AccessMode.cashierAdmin;
+  bool get isReseller => this == AccessMode.reseller;
 }

@@ -16,6 +16,7 @@ final class VirtualAccountRailCapability implements PaymentRailCapability {
   Set<AccessMode> get allowedAccessModes => const <AccessMode>{
     AccessMode.cashierAdmin,
     AccessMode.selfCheckout,
+    AccessMode.reseller,
   };
 
   @override

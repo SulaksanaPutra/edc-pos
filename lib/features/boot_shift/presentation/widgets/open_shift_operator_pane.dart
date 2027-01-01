@@ -21,6 +21,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
     required this.onSelectPriorDropFloat,
     required this.onCustomFloatChanged,
     this.onGuestSelfCheckout,
+    this.onResellerSignIn,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class OpenShiftOperatorPane extends StatelessWidget {
   final VoidCallback onSelectPriorDropFloat;
   final ValueChanged<int> onCustomFloatChanged;
   final VoidCallback? onGuestSelfCheckout;
+  final VoidCallback? onResellerSignIn;
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +108,15 @@ class OpenShiftOperatorPane extends StatelessWidget {
               label: context.strings.bootShift.continueAsGuest,
               isExpanded: true,
               onPressed: state.isSubmitting ? null : onGuest,
+            ),
+          ],
+          if (onResellerSignIn case final VoidCallback onReseller) ...<Widget>[
+            SizedBox(height: Spacing.sm),
+            PosSecondaryButton(
+              key: const ValueKey<String>('reseller-sign-in-cta'),
+              label: context.strings.bootShift.signInAsReseller,
+              isExpanded: true,
+              onPressed: state.isSubmitting ? null : onReseller,
             ),
           ],
         ],

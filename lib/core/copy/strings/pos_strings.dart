@@ -20,6 +20,9 @@ import 'package:pos/core/copy/strings/receipt_strings_id.dart';
 import 'package:pos/core/copy/strings/register_strings.dart';
 import 'package:pos/core/copy/strings/register_strings_en.dart';
 import 'package:pos/core/copy/strings/register_strings_id.dart';
+import 'package:pos/core/copy/strings/reseller_strings.dart';
+import 'package:pos/core/copy/strings/reseller_strings_en.dart';
+import 'package:pos/core/copy/strings/reseller_strings_id.dart';
 import 'package:pos/core/copy/strings/scanner_strings.dart';
 import 'package:pos/core/copy/strings/scanner_strings_en.dart';
 import 'package:pos/core/copy/strings/scanner_strings_id.dart';
@@ -38,6 +41,7 @@ final class PosStrings extends ThemeExtension<PosStrings> {
     required this.payment,
     required this.receipt,
     required this.register,
+    required this.reseller,
     required this.scanner,
     required this.supervisor,
   });
@@ -56,6 +60,7 @@ final class PosStrings extends ThemeExtension<PosStrings> {
     payment: PaymentStringsEn(),
     receipt: ReceiptStringsEn(),
     register: RegisterStringsEn(),
+    reseller: ResellerStringsEn(),
     scanner: ScannerStringsEn(),
     supervisor: SupervisorStringsEn(),
   );
@@ -69,6 +74,7 @@ final class PosStrings extends ThemeExtension<PosStrings> {
     payment: PaymentStringsId(),
     receipt: ReceiptStringsId(),
     register: RegisterStringsId(),
+    reseller: ResellerStringsId(),
     scanner: ScannerStringsId(),
     supervisor: SupervisorStringsId(),
   );
@@ -81,6 +87,7 @@ final class PosStrings extends ThemeExtension<PosStrings> {
   final PaymentStrings payment;
   final ReceiptStrings receipt;
   final RegisterStrings register;
+  final ResellerStrings reseller;
   final ScannerStrings scanner;
   final SupervisorStrings supervisor;
 

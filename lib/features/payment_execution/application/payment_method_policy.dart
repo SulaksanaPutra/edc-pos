@@ -13,6 +13,7 @@ final class PaymentMethodPolicy {
     return switch (mode) {
       AccessMode.cashierAdmin => cashierAdmin,
       AccessMode.selfCheckout => selfCheckout,
+      AccessMode.reseller => reseller,
     };
   }
 
@@ -30,23 +31,30 @@ final class PaymentMethodPolicy {
     showOrderNumberCaption: false,
   );
 
+  static const PaymentMethodPolicy reseller = PaymentMethodPolicy(
+    accessMode: AccessMode.reseller,
+    allowCash: false,
+    allowSplitPayment: false,
+    showOrderNumberCaption: true,
+  );
+
   final AccessMode accessMode;
   final bool allowCash;
   final bool allowSplitPayment;
   final bool showOrderNumberCaption;
 
   String modalTitle(PaymentStrings strings) => switch (accessMode) {
-    AccessMode.cashierAdmin => strings.choosePaymentMethod,
+    AccessMode.cashierAdmin || AccessMode.reseller => strings.choosePaymentMethod,
     AccessMode.selfCheckout => strings.selectPaymentMethod,
   };
 
   String edcCardTitle(PaymentStrings strings) => switch (accessMode) {
-    AccessMode.cashierAdmin => strings.edcCardChipOrTap,
+    AccessMode.cashierAdmin || AccessMode.reseller => strings.edcCardChipOrTap,
     AccessMode.selfCheckout => strings.card,
   };
 
   String qrisTitle(PaymentStrings strings) => switch (accessMode) {
-    AccessMode.cashierAdmin => strings.dynamicQris,
+    AccessMode.cashierAdmin || AccessMode.reseller => strings.dynamicQris,
     AccessMode.selfCheckout => 'QRIS',
   };
 

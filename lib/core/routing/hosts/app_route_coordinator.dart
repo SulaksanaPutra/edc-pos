@@ -11,6 +11,7 @@ import 'package:pos/domain/entities/operator.dart';
 import 'package:pos/domain/entities/order.dart';
 import 'package:pos/domain/entities/order_line_item.dart';
 import 'package:pos/domain/entities/payment_leg.dart';
+import 'package:pos/domain/entities/reseller_session.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
 import 'package:pos/domain/entities/shift_session.dart';
 import 'package:pos/domain/entities/store_money_settings.dart';
@@ -54,6 +55,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   AccessMode _accessMode;
   String? _approvedBySupervisorId;
   SelfCheckoutSession? _activeSelfCheckoutSession;
+  ResellerSession? _resellerSession;
   CartState? pendingCartState;
   TenderType selectedTender = TenderType.cash;
   bool isSplitCheckout = false;
@@ -126,16 +128,27 @@ class AppRouteCoordinator extends ChangeNotifier {
   }
 
   bool get isGuestSelfCheckout => _accessMode.isSelfCheckout;
-  set isGuestSelfCheckout(bool value) {
-    accessMode = value ? AccessMode.selfCheckout : AccessMode.cashierAdmin;
+
+  ResellerSession? get resellerSession => _resellerSession;
+
+  void startResellerSession(ResellerSession session, TerminalConfig config) {
+    clearSession();
+    _resellerSession = session;
+    _accessMode = AccessMode.reseller;
+    sessionContext
+      ..setTerminalConfig(config)
+      ..setActiveOperator(session.reseller);
   }
 
   String get shiftId => activeShift?.id ?? '';
   String get operatorId => activeOperator?.id ?? activeShift?.activeOperatorId ?? '';
 
-  bool get canOpenSupervisorConsole =>
-      _approvedBySupervisorId != null ||
-      (!isGuestSelfCheckout && activeOperator?.role == OperatorRole.supervisor);
+  bool get canOpenSupervisorConsole => switch (_accessMode) {
+    AccessMode.cashierAdmin =>
+      _approvedBySupervisorId != null || activeOperator?.role == OperatorRole.supervisor,
+    AccessMode.selfCheckout => _approvedBySupervisorId != null,
+    AccessMode.reseller => false,
+  };
 
   String get approvingSupervisorId => _approvedBySupervisorId ?? operatorId;
 
@@ -155,6 +168,7 @@ class AppRouteCoordinator extends ChangeNotifier {
     endGuestLanguage();
     _accessMode = AccessMode.cashierAdmin;
     _activeSelfCheckoutSession = null;
+    _resellerSession = null;
     pendingCartState = null;
     sessionContext.clearActiveSession();
   }
@@ -170,7 +184,7 @@ class AppRouteCoordinator extends ChangeNotifier {
   void setPendingCart(CartState cartState, TenderType tender, {bool isSplit = false}) {
     pendingCartState = cartState;
     selectedTender = tender;
-    isSplitCheckout = isSplit && !isGuestSelfCheckout;
+    isSplitCheckout = isSplit && _accessMode.isCashierAdmin;
     notifyListeners();
   }
 
@@ -219,7 +233,8 @@ class AppRouteCoordinator extends ChangeNotifier {
     final order = Order(
       id: orderId,
       receiptNumber: '#$orderId',
-      shiftId: shiftId,
+      shiftId: _accessMode.isReseller ? null : shiftId,
+      resellerId: _resellerSession?.reseller.id,
       operatorId: operatorId,
       subtotalMinor: pricing?.subtotalMinor ?? Money(amountMinor, currency),
       discountMode: pricing?.discountMode ?? DiscountMode.none,

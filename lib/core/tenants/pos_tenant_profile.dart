@@ -9,6 +9,7 @@ final class PosTenantProfile {
     required this.enabledCapabilities,
     this.tokens = PosTokenResolver.defaults,
     this.allowSplitPayment = true,
+    this.allowResellerSales = true,
   });
 
   final String id;
@@ -17,4 +18,5 @@ final class PosTenantProfile {
   final LocalizedPosCopy copy;
   final List<String> enabledCapabilities;
   final bool allowSplitPayment;
+  final bool allowResellerSales;
 }

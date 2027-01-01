@@ -26,7 +26,7 @@ final class HeldOrdersCapability implements CartHeaderActionCapability, CartFoot
   Set<AccessMode> get allowedAccessModes => const <AccessMode>{AccessMode.cashierAdmin};
 
   @override
-  bool isVisible(RegisterCapabilityContext context) => !context.accessMode.isSelfCheckout;
+  bool isVisible(RegisterCapabilityContext context) => context.accessMode.isCashierAdmin;
 
   @override
   Widget buildTrigger(BuildContext buildContext, RegisterCapabilityContext capabilityContext) {

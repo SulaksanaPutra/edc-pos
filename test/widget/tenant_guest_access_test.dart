@@ -83,5 +83,21 @@ void main() {
       expect(guestTenders, isNotEmpty);
       expect(guestTenders, isNot(contains(TenderType.cash)));
     });
+
+    test('${profile.id}: resellers cannot split a payment or take cash or card', () {
+      final capabilities = buildActiveTenantCapabilities(
+        storeSettings: const FixedStoreSettings(),
+        tenant: module,
+      ).forAccessMode(AccessMode.reseller);
+
+      expect(capabilities.allowSplitPayment, isFalse);
+      expect(
+        capabilities.enabledPaymentRails.map((rail) => rail.tenderType),
+        everyElement(isIn(const <TenderType>[TenderType.qris, TenderType.virtualAccount])),
+      );
+      if (capabilities.allowResellerSales) {
+        expect(capabilities.enabledPaymentRails, isNotEmpty);
+      }
+    });
   }
 }

@@ -26,7 +26,7 @@ final class CashRailCapability implements PaymentRailCapability {
 
   @override
   PaymentRailAvailability evaluateAvailability(PaymentRailContext context) {
-    if (context.accessMode.isSelfCheckout) {
+    if (!context.accessMode.isCashierAdmin) {
       return PaymentRailAvailability.hidden;
     }
     return PaymentRailAvailability.available;

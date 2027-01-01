@@ -19,6 +19,7 @@ final class SkuScannerCapability implements RegisterSearchActionCapability {
   Set<AccessMode> get allowedAccessModes => const <AccessMode>{
     AccessMode.cashierAdmin,
     AccessMode.selfCheckout,
+    AccessMode.reseller,
   };
 
   @override

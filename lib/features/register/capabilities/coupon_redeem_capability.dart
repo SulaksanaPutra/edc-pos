@@ -24,6 +24,7 @@ final class CouponRedeemCapability implements CartAddonCapability {
   Set<AccessMode> get allowedAccessModes => const <AccessMode>{
     AccessMode.cashierAdmin,
     AccessMode.selfCheckout,
+    AccessMode.reseller,
   };
 
   @override

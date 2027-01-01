@@ -54,6 +54,7 @@ import 'package:pos/features/register/presentation/widgets/calculation_details_p
 import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/register/presentation/widgets/register_workspace_tab_item.dart';
 import 'package:pos/features/register/presentation/widgets/self_checkout_assistance_modal.dart';
+import 'package:pos/features/reseller/presentation/widgets/reseller_session_popover.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/held_order_repository_port.dart';
 import 'package:pos/ports/master_data_sync_port.dart';
@@ -342,6 +343,11 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     }
     _isSessionMenuOpen = true;
     const anchorRect = Rect.fromLTWH(20, 28, 200, 48);
+    if (widget.coordinator.accessMode.isReseller) {
+      await _openResellerMenu(context, anchorRect);
+      _isSessionMenuOpen = false;
+      return;
+    }
     final operator = widget.coordinator.activeOperator;
     final shift = widget.coordinator.activeShift;
     final clock = widget.locator<DualClock>();
@@ -361,7 +367,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
           uptimeLabel: uptime,
           openingFloatMinor: shift?.openingFloatMinor.minor ?? 0,
           exceptionCount: _exceptionCount,
-          enableChaosEntry: widget.chaosEnabled && !widget.coordinator.isGuestSelfCheckout,
+          enableChaosEntry: widget.chaosEnabled && widget.coordinator.accessMode.isCashierAdmin,
           onClose: () => Navigator.of(dialogContext).pop(),
           onExitGuestSelfCheckout: widget.coordinator.isGuestSelfCheckout
               ? () {
@@ -392,6 +398,24 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
     } finally {
       _isSessionMenuOpen = false;
     }
+  }
+
+  Future<void> _openResellerMenu(BuildContext context, Rect anchorRect) {
+    final reseller = widget.coordinator.resellerSession?.reseller;
+    return PosAnchoredPopover.present<void>(
+      context: context,
+      closeSemanticLabel: context.strings.register.closeSessionMenu,
+      builder: (dialogContext) => ResellerSessionPopover(
+        anchorRect: anchorRect,
+        resellerName: reseller?.displayName ?? '-',
+        onClose: () => Navigator.of(dialogContext).pop(),
+        onSignOut: () {
+          Navigator.of(dialogContext).pop();
+          widget.coordinator.clearSession();
+          context.go(Routes.boot);
+        },
+      ),
+    );
   }
 
   Future<void> _exitGuestSelfCheckout(BuildContext context) async {
@@ -435,6 +459,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
   }
 
   Future<void> _openSupervisorWithRbac(BuildContext context) async {
+    if (widget.coordinator.accessMode.isReseller) {
+      return;
+    }
     if (widget.coordinator.canOpenSupervisorConsole) {
       context.go(Routes.supervisor);
       return;
@@ -502,6 +529,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
       child: Builder(
         builder: (innerContext) {
           final isGuest = widget.coordinator.isGuestSelfCheckout;
+          final canSeeStoreActivity = widget.coordinator.accessMode.isCashierAdmin;
+          void openTerminalHealth() =>
+              unawaited(showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator));
           final tenantCaps = widget.locator.isRegistered<ActiveTenantCapabilities>()
               ? widget.locator<ActiveTenantCapabilities>().forAccessMode(
                   widget.coordinator.accessMode,
@@ -578,8 +608,8 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 ? context.strings.register.guest
                 : (widget.coordinator.activeOperator?.shortName ?? '-'),
             orderNumber: nextOrderNumber,
-            exceptionCount: _exceptionCount,
-            offlineQueuedCount: _offlineCount,
+            exceptionCount: canSeeStoreActivity ? _exceptionCount : 0,
+            offlineQueuedCount: canSeeStoreActivity ? _offlineCount : 0,
             headerActionWidgets: headerActions,
             extraWorkspaceTabs: workspaceTabs,
             cartHeaderActionWidgets: cartHeaderActions,
@@ -592,7 +622,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             onLanguageTap: () => unawaited(showLanguagePicker(innerContext, widget.coordinator)),
             onCartCleared: widget.coordinator.endGuestLanguage,
             onSessionTap: () => unawaited(_openSessionMenu(innerContext)),
-            onTitleTap: widget.chaosEnabled && !isGuest
+            onTitleTap: widget.chaosEnabled && widget.coordinator.accessMode.isCashierAdmin
                 ? () => innerContext.go(Routes.chaos)
                 : null,
             onExceptionTap: () => unawaited(_openSupervisorWithRbac(innerContext)),
@@ -609,15 +639,9 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
                 ),
               ),
             ),
-            onSystemStatusTap: () => unawaited(
-              showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
-            ),
-            onEdcStatusTap: () => unawaited(
-              showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
-            ),
-            onPrinterStatusTap: () => unawaited(
-              showTerminalHealthSheet(innerContext, widget.locator, widget.coordinator),
-            ),
+            onSystemStatusTap: canSeeStoreActivity ? openTerminalHealth : null,
+            onEdcStatusTap: canSeeStoreActivity ? openTerminalHealth : null,
+            onPrinterStatusTap: canSeeStoreActivity ? openTerminalHealth : null,
             onScanBarcode: activeSearchAction != null
                 ? () => activeSearchAction!.onTrigger(innerContext, capabilityContext)
                 : null,

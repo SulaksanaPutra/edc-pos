@@ -4035,6 +4035,31 @@ class CardBloc extends Bloc<E, S> {
         expectPass: expectPass,
       );
     }
+    for (final (name, source, expectPass) in const [
+      ('rejects a negated guest check', 'final ok = !context.accessMode.isSelfCheckout;', false),
+      ('rejects a check that is not true', 'final ok = mode.isReseller == false;', false),
+      ('rejects a not-equal mode', 'final ok = mode != AccessMode.selfCheckout;', false),
+      (
+        'rejects a catch-all mode case',
+        'final ok = switch (mode) { AccessMode.reseller => false, _ => true };',
+        false,
+      ),
+      (
+        'allows naming who has access',
+        'final ok = mode.isCashierAdmin;\n'
+            'final label = mode.isSelfCheckout ? 1 : 2;\n'
+            'final all = switch (mode) { AccessMode.reseller => false, '
+            'AccessMode.cashierAdmin || AccessMode.selfCheckout => true };',
+        true,
+      ),
+    ]) {
+      await runCase(
+        name: 'SEC-10 $name',
+        verifier: 'verifications/tier1/security/verify_access_mode_allow_list.dart',
+        files: {'lib/features/a/application/a.dart': source},
+        expectPass: expectPass,
+      );
+    }
     for (final (name, path, content, isCompressed, expectPass) in const [
       (
         'rejects compressed chaos code',
