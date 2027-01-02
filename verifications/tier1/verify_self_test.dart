@@ -4060,6 +4060,79 @@ class CardBloc extends Bloc<E, S> {
         expectPass: expectPass,
       );
     }
+    await runCase(
+      name: 'ARCH-22 allows valid anchor, superseded doc, and matching design tokens',
+      verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
+      files: {
+        'verifications/checklists/a.yaml':
+            'aspect: a\nspec_anchor: "docs/design/main.md"\npath_triggers:\n  - "lib/**"\ncriteria:\n  - id: ARCH-01\n    tier: 1\n    verifier: x.dart\n',
+        'docs/design/main.md':
+            '```yaml\ncolors:\n  primary: "#0071E3"\n  on-error: "#1D1D1F"\ntypography:\n  display-lg:\n    fontFamily: "Alata"\n```\n',
+        'docs/design/old.md':
+            '> **Status:** Superseded by [main.md](main.md).\n\nScreen 06 dark mode.\n',
+        'lib/core/theme/pos_palette.dart':
+            'final class PosPalette {\n  const PosPalette({\n    this.primary = const Color(0xFF0071E3),\n    this.onError = const Color(0xFFFFFFFF),\n  });\n}\n',
+        'lib/core/theme/tokens.dart':
+            "final class PosTypeScale {\n  const PosTypeScale({\n    this.displayFontFallback = const <String>['Alata'],\n  });\n}\n",
+      },
+      expectPass: true,
+    );
+    await runCase(
+      name: 'ARCH-22 rejects missing checklist spec_anchor',
+      verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
+      files: {
+        'verifications/checklists/a.yaml':
+            'aspect: a\nspec_anchor: "docs/missing.md"\npath_triggers:\n  - "lib/**"\ncriteria:\n  - id: ARCH-01\n    tier: 1\n    verifier: x.dart\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-22 rejects overlapping active docs in docs/design',
+      verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
+      files: {
+        'docs/design/main.md': '# Main\n',
+        'docs/design/other.md': '# Other\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-22 rejects duplicate spec numeric prefix',
+      verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
+      files: {
+        'docs/specs/00 - A.md': '# A\n',
+        'docs/specs/00 - B.md': '# B\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-22 rejects canonical design color drift from PosPalette',
+      verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
+      files: {
+        'docs/design/main.md': '```yaml\ncolors:\n  primary: "#123456"\n```\n',
+        'lib/core/theme/pos_palette.dart':
+            'final class PosPalette {\n  const PosPalette({\n    this.primary = const Color(0xFF0071E3),\n  });\n}\n',
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-22 rejects canonical design font drift from tokens.dart',
+      verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
+      files: {
+        'docs/design/main.md':
+            '```yaml\ntypography:\n  display-lg:\n    fontFamily: "Inter"\n```\n',
+        'lib/core/theme/tokens.dart':
+            "final class PosTypeScale {\n  const PosTypeScale({\n    this.displayFontFallback = const <String>['Alata'],\n  });\n}\n",
+      },
+      expectPass: false,
+    );
+    await runCase(
+      name: 'ARCH-22 rejects Screen 06 dark mode in active design doc',
+      verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
+      files: {
+        'docs/design/main.md': 'Generate Screen 06 with a dark-mode inspector.\n',
+      },
+      expectPass: false,
+    );
     for (final (name, path, content, isCompressed, expectPass) in const [
       (
         'rejects compressed chaos code',

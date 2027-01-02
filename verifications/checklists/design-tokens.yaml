@@ -1,6 +1,6 @@
 aspect: design-tokens
 schema_version: "1.0"
-spec_anchor: "docs/00-design-system.md"
+spec_anchor: "docs/design/edc_pos_design_system.md"
 path_triggers:
   - "lib/core/theme/**"
   - "lib/core/ui/**"

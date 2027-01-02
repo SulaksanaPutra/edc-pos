@@ -552,15 +552,22 @@ class ChecklistCriterion {
 }
 
 class ChecklistSpec {
-  ChecklistSpec({required this.aspect, required this.pathTriggers, required this.criteria});
+  ChecklistSpec({
+    required this.aspect,
+    required this.pathTriggers,
+    required this.criteria,
+    this.specAnchor = '',
+  });
 
   final String aspect;
   final List<String> pathTriggers;
   final List<ChecklistCriterion> criteria;
+  final String specAnchor;
 }
 
 ChecklistSpec parseChecklistYaml(String content) {
   var aspect = '';
+  var specAnchor = '';
   final triggers = <String>[];
   final criteria = <ChecklistCriterion>[];
 
@@ -602,6 +609,11 @@ ChecklistSpec parseChecklistYaml(String content) {
       section = '';
       continue;
     }
+    if (line.startsWith('spec_anchor:')) {
+      specAnchor = unquote(line.substring('spec_anchor:'.length));
+      section = '';
+      continue;
+    }
     if (line.startsWith('path_triggers:')) {
       section = 'path_triggers';
       continue;
@@ -633,5 +645,10 @@ ChecklistSpec parseChecklistYaml(String content) {
     throw const FormatException('Checklist needs an aspect, path_triggers, and criteria.');
   }
 
-  return ChecklistSpec(aspect: aspect, pathTriggers: triggers, criteria: criteria);
+  return ChecklistSpec(
+    aspect: aspect,
+    pathTriggers: triggers,
+    criteria: criteria,
+    specAnchor: specAnchor,
+  );
 }

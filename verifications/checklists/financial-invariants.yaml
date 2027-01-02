@@ -1,6 +1,6 @@
 aspect: financial-invariants
 schema_version: "1.0"
-spec_anchor: "docs/07-drift-sqlcipher-wal-fsm-blueprint.md"
+spec_anchor: "docs/specs/07 - Database Schema (Drift_SQLCipher) & Dart FSM Code Blueprint.md"
 path_triggers:
   - "lib/domain/**"
   - "lib/adapters/**"

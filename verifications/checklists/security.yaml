@@ -1,6 +1,6 @@
 aspect: security
 schema_version: "1.0"
-spec_anchor: "docs/08-sandbox-hal-integration-guide.md"
+spec_anchor: "docs/specs/08 - Sandbox API & Simulated Hardware HAL Integration Guide.md"
 path_triggers:
   - "lib/**"
   - "test/widget/tenant_guest_access_test.dart"

@@ -1,6 +1,6 @@
 aspect: coding-style
 schema_version: "1.0"
-spec_anchor: "docs/09-flutter-bootstrap-and-verification-gate.md#part-4"
+spec_anchor: "docs/specs/09 - Flutter Bootstrap, Primitive Widget Catalog & Deterministic Verification Gate.md"
 path_triggers:
   - "**/*.dart"
   - "test/**/*_pbt_test.dart"

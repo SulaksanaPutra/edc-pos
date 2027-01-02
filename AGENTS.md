@@ -369,6 +369,7 @@ route to `openRoutes` unless guests may see it.
 - **STY-24** (`verifications/tier1/style/verify_widget_decomposition.dart`): Bans `_build*` widget helper methods (transition builders excepted) and hand-written `part` files in `lib/**`.
 - **TOK-14** (`verifications/tier1/tokens/verify_token_resolver.dart`): Tenants only override design tokens that exist in `PosTokenSet`, inside their `*_profile.dart`. Bans tenant-made tokens. To add a token, add it to `lib/core/theme/tokens.dart` for every tenant first. Every token must read `PosTokenResolver`, and `lib/main*.dart` must activate the tenant's tokens before `PosApp`.
 - **ARCH-21** (`verifications/tier1/arch/verify_tenant_component_interface.dart`): Every tenant component must follow the interface of the default component it replaces: the same contracts, and the same inputs for the widget it draws. A tenant cannot add a component that has no default.
+- **ARCH-22** (`verifications/tier1/arch/verify_doc_consistency.dart`): Validates checklist `spec_anchor` paths exist on disk, rejects duplicate `docs/specs/` numeric prefixes and multiple active `docs/design/*.md` docs (non-canonical docs must carry a `Status: Superseded` header with a valid replacement link in the first 10 lines), and cross-checks canonical design doc palette hexes, font families, and Screen 06 light mode against `lib/core/theme/`.
 
 Rules scoped to `lib/{features,domain,ports,adapters}/**` also apply to the
 mirrored `lib/tenants/*/{features,domain,ports,adapters}/**` folders through
