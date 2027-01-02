@@ -5,6 +5,7 @@ import 'package:pos/core/tenants/pos_tenant_module.dart';
 import 'package:pos/core/tenants/pos_tenant_profile.dart';
 import 'package:pos/ports/booking_check_in_port.dart';
 import 'package:pos/ports/store_settings_port.dart';
+import 'package:pos/tenants/senja/features/register/capabilities/senja_product_card_capability.dart';
 import 'package:pos/tenants/senja/senja_profile.dart';
 
 final class SenjaModule implements PosTenantModule {
@@ -20,9 +21,7 @@ final class SenjaModule implements PosTenantModule {
     required GetIt locator,
     required StoreSettingsPort storeSettings,
     Dio? bffDio,
-  }) {
-    return const <PosCapability>[];
-  }
+  }) => const <PosCapability>[SenjaProductCardCapability()];
 
   @override
   BookingCheckInPort? createBookingCheckInPort({

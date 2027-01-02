@@ -53,10 +53,10 @@ class PosFilterChip extends StatelessWidget {
 
     return switch (style) {
       PosFilterChipStyle.primarySoft => _FilterChipPalette(
-        background: PosColors.primaryContainer,
-        border: PosColors.primary,
+        background: PosColors.selected,
+        border: PosColors.selectedBorder,
         borderWidth: 1.5,
-        foreground: PosColors.onPrimaryContainer,
+        foreground: PosColors.onSelected,
       ),
       PosFilterChipStyle.highContrastInk => _FilterChipPalette(
         background: PosColors.onSurface,

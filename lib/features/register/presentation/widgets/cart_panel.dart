@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:pos/core/capabilities/contracts/cart_items_capability.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/tokens.dart';
 import 'package:pos/core/ui/layout/pos_focus_scoped_keyboard_padding.dart';
@@ -13,10 +14,10 @@ import 'package:pos/core/ui/primitives/pos_pressable.dart';
 import 'package:pos/core/ui/primitives/pos_text_button.dart';
 import 'package:pos/domain/enums/access_mode.dart';
 import 'package:pos/features/register/application/register_mode_policy.dart';
+import 'package:pos/features/register/capabilities/cart_items_capability.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
 import 'package:pos/features/register/presentation/bloc/cart_state.dart';
-import 'package:pos/features/register/presentation/widgets/cart_line_row.dart';
 import 'package:pos/features/register/presentation/widgets/cart_summary_footer.dart';
 import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.dart';
 
@@ -37,6 +38,7 @@ class CartPanel extends StatelessWidget {
     this.cartAddonWidgets,
     this.cartFooterActionWidgets,
     this.allowSplitPayment,
+    this.cartItems,
   });
 
   final AccessMode accessMode;
@@ -49,6 +51,7 @@ class CartPanel extends StatelessWidget {
   final List<Widget>? cartAddonWidgets;
   final List<Widget>? cartFooterActionWidgets;
   final bool? allowSplitPayment;
+  final CartItemsCapability? cartItems;
   final VoidCallback? onHoldOrder;
   final VoidCallback? onCartCleared;
   final VoidCallback onSplitPayment;
@@ -64,11 +67,8 @@ class CartPanel extends StatelessWidget {
         final bloc = context.read<CartBloc>();
         final hasItems = !state.isEmpty;
 
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: PosColors.surfaceContainer,
-            border: Border(left: BorderSide(color: PosColors.outlineVariant)),
-          ),
+        return _CartPanelFrame(
+          isFramed: !isCompact && Radii.panel > 0,
           child: PosFocusScopedKeyboardPadding(
             enabled: !isCompact,
             child: Column(
@@ -88,25 +88,7 @@ class CartPanel extends StatelessWidget {
                 ),
                 Expanded(
                   child: hasItems
-                      ? ListView.separated(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: Spacing.md,
-                            vertical: Spacing.xs,
-                          ),
-                          itemCount: state.items.length,
-                          separatorBuilder: (context, index) =>
-                              Divider(height: 1, color: PosColors.outlineVariant),
-                          itemBuilder: (context, index) {
-                            final line = state.items[index];
-                            return CartLineRow(
-                              key: ValueKey<String>('cart-line-${line.id}'),
-                              lineItem: line,
-                              onIncrement: () => bloc.add(CartItemIncremented(line.id)),
-                              onDecrement: () => bloc.add(CartItemDecremented(line.id)),
-                              onRemove: () => bloc.add(CartItemRemoved(line.id)),
-                            );
-                          },
-                        )
+                      ? (cartItems ?? const CartItemsListCapability()).buildItems(context)
                       : PosEmptyState(
                           icon: LucideIcons.shoppingCart,
                           title: resolvedPolicy.emptyCartTitle,
@@ -137,6 +119,38 @@ class CartPanel extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _CartPanelFrame extends StatelessWidget {
+  const _CartPanelFrame({required this.isFramed, required this.child});
+
+  final bool isFramed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = BorderSide(color: PosColors.outlineVariant);
+    if (!isFramed) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: PosColors.surfaceContainer,
+          border: Border(left: side),
+        ),
+        child: child,
+      );
+    }
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.fromBorderSide(side),
+        borderRadius: Radii.panelRadius,
+      ),
+      child: ClipRRect(
+        borderRadius: Radii.panelRadius,
+        child: ColoredBox(color: PosColors.surfaceContainer, child: child),
+      ),
     );
   }
 }

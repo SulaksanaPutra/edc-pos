@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pos/core/capabilities/contracts/cart_items_capability.dart';
+import 'package:pos/core/capabilities/contracts/catalog_card_capability.dart';
 import 'package:pos/core/copy/localized_pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
 import 'package:pos/core/theme/theme.dart';
@@ -97,9 +99,12 @@ import 'package:pos/features/receipt_offline/presentation/widgets/offline_queue_
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_fault_recovery_card.dart';
 import 'package:pos/features/receipt_offline/presentation/widgets/printer_switch_modal.dart';
 import 'package:pos/features/register/application/bloc_register_cart_gateway.dart';
+import 'package:pos/features/register/capabilities/cart_table_capability.dart';
 import 'package:pos/features/register/presentation/bloc/booking_lookup_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/cart_event.dart';
+import 'package:pos/features/register/presentation/bloc/cart_table_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_table_event.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_bloc.dart';
 import 'package:pos/features/register/presentation/bloc/catalog_event.dart';
 import 'package:pos/features/register/presentation/bloc/coupon_redeem_bloc.dart';
@@ -107,6 +112,8 @@ import 'package:pos/features/register/presentation/bloc/custom_amount_keypad_blo
 import 'package:pos/features/register/presentation/screens/register_screen.dart';
 import 'package:pos/features/register/presentation/widgets/booking_lookup_modal.dart';
 import 'package:pos/features/register/presentation/widgets/calculation_details_popover.dart';
+import 'package:pos/features/register/presentation/widgets/cart_table_item_popover.dart';
+import 'package:pos/features/register/presentation/widgets/cart_table_item_view.dart';
 import 'package:pos/features/register/presentation/widgets/cashier_session_popover.dart';
 import 'package:pos/features/register/presentation/widgets/coupon_redeem_modal.dart';
 import 'package:pos/features/register/presentation/widgets/custom_amount_keypad_pane.dart';
@@ -155,8 +162,10 @@ import 'package:pos/tenants/lumina/features/register/presentation/bloc/lumina_bo
 import 'package:pos/tenants/lumina/features/register/presentation/widgets/lumina_booking_lookup_modal.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
 import 'package:pos/tenants/lumina/ports/lumina_booking_port.dart';
+import 'package:pos/tenants/senja/features/register/capabilities/senja_product_card_capability.dart';
 import 'package:pos/tenants/senja/senja_profile.dart';
 
+import 'unit/support/cart_table_fixtures.dart';
 import 'unit/support/end_of_day_fixtures.dart';
 import 'unit/support/store_money_fixtures.dart';
 
@@ -1627,6 +1636,9 @@ void main() {
         ThemeData? theme,
         String storeName = 'Dummy Store',
         Booking? booking,
+        List<CatalogItem>? cartItems,
+        CatalogCardCapability? catalogCard,
+        CartItemsCapability? cartItemsView,
         Future<void> Function(CartBloc cart, CatalogBloc cat)? afterPump,
       }) async {
         _setViewport(tester, size);
@@ -1651,6 +1663,7 @@ void main() {
           operatorId: _seedCashier.id,
         )..add(const CartStarted());
 
+        cartItems?.map(CartItemAdded.new).forEach(cartBloc.add);
         if (addCartItems && catalog.length >= 2) {
           cartBloc
             ..add(CartItemAdded(catalog[0]))
@@ -1686,6 +1699,8 @@ void main() {
                 onTaxInfoPressed: () {},
                 onHoldOrder: () {},
                 keypadChild: const CustomAmountKeypadPane(),
+                catalogCard: catalogCard,
+                cartItems: cartItemsView,
                 onSplitPayment: () {},
                 onCharge: () {},
               ),
@@ -1744,6 +1759,74 @@ void main() {
         tester,
         kSeatCredit,
         'screenshots/senja/register/catalog/register_seat_credit.png',
+      );
+
+      final senjaScene = mockSenjaScene();
+      final senjaMenu = mockSenjaMenu();
+      await cacheSenjaImages(tester, senjaScene);
+      final senjaTable = CartTableBloc(tablePort: FakeCartTablePort(senjaScene));
+      addTearDown(senjaTable.close);
+      senjaTable.add(const CartTableLoadRequested());
+      await tester.pump();
+      CatalogItem dish(String sku) => senjaMenu.firstWhere((item) => item.sku == sku);
+      Future<void> captureTable(
+        String path,
+        List<String> skus, {
+        Future<void> Function()? open,
+      }) async {
+        final key = GlobalKey();
+        await pumpRegister(
+          key,
+          size: _defaultSize,
+          catalog: senjaMenu,
+          addCartItems: false,
+          theme: PosTheme.build(copy: SenjaProfile.profile.copy.english),
+          storeName: 'Kolam Senja',
+          cartItems: <CatalogItem>[for (final sku in skus) dish(sku)],
+          catalogCard: const SenjaProductCardCapability(),
+          cartItemsView: CartTableCapability(table: senjaTable),
+        );
+        await open?.call();
+        await _capture(tester, key, path);
+      }
+
+      const fullTable = <String>[
+        'CKT-NEG',
+        'CKT-SPR',
+        'BEV-IPA',
+        'FD-SLI',
+        'FD-FRI',
+        'BTL-CHP',
+        'CKT-NEG',
+      ];
+      await captureTable(
+        'screenshots/senja/register/table/register_table_one_item.png',
+        const <String>['CKT-NEG'],
+      );
+      await captureTable(
+        'screenshots/senja/register/table/register_table_three_items.png',
+        const <String>['CKT-SPR', 'BEV-IPA', 'FD-FRI'],
+      );
+      await captureTable('screenshots/senja/register/table/register_table_full.png', fullTable);
+      await captureTable(
+        'screenshots/senja/register/table/register_table_more_items.png',
+        const <String>[...fullTable, 'ENTRY', 'CKT-MAR'],
+      );
+      await captureTable(
+        'screenshots/senja/register/table/register_table_entry.png',
+        const <String>['ENTRY', 'CKT-MAR', 'CKT-WHI', 'FD-FRI'],
+      );
+      await captureTable(
+        'screenshots/senja/register/table/register_table_item_popover.png',
+        fullTable,
+        open: () async {
+          if (_isPortrait) {
+            return;
+          }
+          await tester.tap(find.byType(CartTableItemView).last, warnIfMissed: false);
+          await tester.pumpAndSettle();
+          expect(find.byType(CartTableItemPopover), findsOneWidget);
+        },
       );
       PosTokenResolver.activate(PosTokenResolver.defaults);
 

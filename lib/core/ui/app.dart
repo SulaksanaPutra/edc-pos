@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pos/core/copy/localized_pos_copy.dart';
@@ -127,10 +128,18 @@ class _LocalizedApp extends StatelessWidget {
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: app.router,
-      builder: (context, child) => StoreSettingsGate(
-        sessionContext: app.sessionContext,
-        masterDataSync: app.masterDataSync,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarBrightness: theme.brightness,
+          statusBarIconBrightness: theme.brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark,
+        ),
+        child: StoreSettingsGate(
+          sessionContext: app.sessionContext,
+          masterDataSync: app.masterDataSync,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

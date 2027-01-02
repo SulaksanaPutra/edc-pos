@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:pos/adapters/gateway/bff_image_url_mapper.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/self_checkout_session.dart';
@@ -129,7 +130,10 @@ final class SelfCheckoutBffAdapter implements SelfCheckoutSessionPort {
             categoryId: (itemJson['category_id'] as String?) ?? '',
             categoryName: (itemJson['category_name'] as String?) ?? '',
             unitPriceMinor: Money(unitPriceMinor, currency),
-            thumbnailUrl: itemJson['thumbnail_url'] as String?,
+            thumbnailUrl: resolveBffImageUrl(
+              _dio.options.baseUrl,
+              itemJson['thumbnail_url'] as String?,
+            ),
           ),
         );
       }

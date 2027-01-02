@@ -89,6 +89,7 @@ abstract final class LuminaProfile {
     enabledCapabilities: <String>[
       'lumina_booking_lookup',
       'lumina_product_card',
+      'cart_items',
       'coupon_redeem',
       'rail_qris',
       'rail_edc_card',

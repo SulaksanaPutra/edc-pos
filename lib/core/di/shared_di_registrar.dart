@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/held_order_dao.dart';
 import 'package:pos/adapters/database/daos/order_reversal_dao.dart';
+import 'package:pos/adapters/gateway/cart_table_bff_adapter.dart';
 import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/capability_registry.dart';
 import 'package:pos/core/capabilities/contracts/pos_capability.dart';
@@ -24,11 +25,15 @@ import 'package:pos/features/payment_execution/capabilities/qris_rail_capability
 import 'package:pos/features/payment_execution/capabilities/virtual_account_rail_capability.dart';
 import 'package:pos/features/receipt_offline/application/receipt_print_formatter.dart';
 import 'package:pos/features/register/capabilities/booking_lookup_capability.dart';
+import 'package:pos/features/register/capabilities/cart_items_capability.dart';
+import 'package:pos/features/register/capabilities/cart_table_capability.dart';
 import 'package:pos/features/register/capabilities/coupon_redeem_capability.dart';
 import 'package:pos/features/register/capabilities/custom_keypad_capability.dart';
 import 'package:pos/features/register/capabilities/held_orders_capability.dart';
 import 'package:pos/features/register/capabilities/product_card_capability.dart';
 import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
+import 'package:pos/features/register/presentation/bloc/cart_table_bloc.dart';
+import 'package:pos/features/register/presentation/bloc/cart_table_event.dart';
 import 'package:pos/ports/booking_port.dart';
 import 'package:pos/ports/coupon_port.dart';
 import 'package:pos/ports/order_reversal_port.dart';
@@ -71,6 +76,16 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
     );
   }
 
+  final isCartTableEnabled = tenantProfile.enabledCapabilities.contains('cart_table');
+  final cartTable = CartTableBloc(
+    tablePort: isCartTableEnabled && bffDio != null
+        ? CartTableBffAdapter(dio: bffDio, tenantId: tenantProfile.id)
+        : null,
+  );
+  if (isCartTableEnabled) {
+    cartTable.add(const CartTableLoadRequested());
+  }
+
   final defaultCapabilities = <PosCapability>[
     const SkuScannerCapability(),
     BookingLookupCapability(
@@ -81,6 +96,8 @@ ActiveTenantCapabilities buildActiveTenantCapabilities({
     const HeldOrdersCapability(),
     CouponRedeemCapability(couponPort: couponPort),
     const ProductCardCapability(),
+    const CartItemsListCapability(),
+    CartTableCapability(table: cartTable),
     const EdcCardRailCapability(),
     const QrisRailCapability(),
     const VirtualAccountRailCapability(),

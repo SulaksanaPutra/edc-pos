@@ -136,7 +136,7 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                                   ? DecoratedBox(
                                       key: const ValueKey<String>('coupon-qr-ready'),
                                       decoration: BoxDecoration(
-                                        color: PosColors.surface,
+                                        color: PosColors.codeBackground,
                                         borderRadius: Radii.cardRadius,
                                       ),
                                       child: Padding(
@@ -145,14 +145,14 @@ class _CouponRedeemModalState extends State<CouponRedeemModal> {
                                           key: const ValueKey<String>('coupon-session-qr-code'),
                                           data: session.qrPayload,
                                           size: 164,
-                                          backgroundColor: PosColors.surface,
+                                          backgroundColor: PosColors.codeBackground,
                                           eyeStyle: QrEyeStyle(
                                             eyeShape: QrEyeShape.square,
-                                            color: PosColors.onSurface,
+                                            color: PosColors.codeForeground,
                                           ),
                                           dataModuleStyle: QrDataModuleStyle(
                                             dataModuleShape: QrDataModuleShape.square,
-                                            color: PosColors.onSurface,
+                                            color: PosColors.codeForeground,
                                           ),
                                         ),
                                       ),

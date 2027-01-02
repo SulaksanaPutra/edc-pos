@@ -175,7 +175,9 @@ class _SearchFieldState extends State<PosSearchField> {
             label: widget.scanSemanticLabel ?? context.strings.common.scanCode,
             excludeSemantics: true,
             child: Material(
-              color: widget.enabled ? PosColors.primary : PosColors.primary.withValues(alpha: 0.4),
+              color: widget.enabled
+                  ? PosColors.scanAction
+                  : PosColors.scanAction.withValues(alpha: 0.4),
               borderRadius: Radii.controlRadius,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -189,7 +191,7 @@ class _SearchFieldState extends State<PosSearchField> {
                     child: Icon(
                       LucideIcons.scanQrCode,
                       size: PosIconSize.xl,
-                      color: PosColors.onPrimary,
+                      color: PosColors.onScanAction,
                     ),
                   ),
                 ),

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:pos/adapters/database/app_database.dart';
 import 'package:pos/adapters/database/daos/master_data_dao.dart';
 import 'package:pos/adapters/database/wal_repository_exceptions.dart';
+import 'package:pos/adapters/gateway/bff_image_url_mapper.dart';
 import 'package:pos/core/time/dual_clock.dart';
 import 'package:pos/domain/entities/catalog_item.dart';
 import 'package:pos/domain/entities/catalog_item_category.dart';
@@ -366,7 +367,10 @@ final class BffSyncAdapter implements MasterDataSyncPort {
           ...raw,
           'categoryId': raw['categoryId'] ?? raw['category_id'],
           'categoryName': raw['categoryName'] ?? raw['category_name'],
-          'thumbnailUrl': raw['thumbnailUrl'] ?? raw['thumbnail_url'],
+          'thumbnailUrl': resolveBffImageUrl(
+            _dio.options.baseUrl,
+            (raw['thumbnailUrl'] ?? raw['thumbnail_url']) as String?,
+          ),
         };
         result.add(CatalogItem.fromJson(normalized, currency));
       }

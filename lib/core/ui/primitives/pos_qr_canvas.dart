@@ -77,7 +77,7 @@ class PosQrCanvas extends StatelessWidget {
       label: resolvedSemanticLabel,
       child: DecoratedBox(
         key: const ValueKey<String>('pos-qr-quiet-zone'),
-        decoration: BoxDecoration(color: PosColors.surface, borderRadius: Radii.cardRadius),
+        decoration: BoxDecoration(color: PosColors.codeBackground, borderRadius: Radii.cardRadius),
         child: Padding(
           padding: EdgeInsets.all(resolvedQuietZone),
           child: SizedBox(
@@ -90,12 +90,15 @@ class PosQrCanvas extends StatelessWidget {
                   data: data,
                   size: resolvedSize,
                   padding: EdgeInsets.zero,
-                  backgroundColor: PosColors.surface,
+                  backgroundColor: PosColors.codeBackground,
                   errorCorrectionLevel: errorLevel,
-                  eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PosColors.onSurface),
+                  eyeStyle: QrEyeStyle(
+                    eyeShape: QrEyeShape.square,
+                    color: PosColors.codeForeground,
+                  ),
                   dataModuleStyle: QrDataModuleStyle(
                     dataModuleShape: QrDataModuleShape.square,
-                    color: PosColors.onSurface,
+                    color: PosColors.codeForeground,
                   ),
                 ),
                 if (showCenterShieldBadge && !isExpired)

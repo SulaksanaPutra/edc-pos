@@ -138,6 +138,7 @@ final class PosRadiusScale {
     this.card = 16,
     this.sheet = 20,
     this.heroCard = 24,
+    this.panel = 0,
     this.pill = 9999,
   });
 
@@ -146,6 +147,7 @@ final class PosRadiusScale {
   final double card;
   final double sheet;
   final double heroCard;
+  final double panel;
   final double pill;
 }
 
@@ -353,6 +355,26 @@ abstract final class PosColors {
   static Color get errorContainer => PosTokenResolver.active.palette.errorContainer;
   static Color get onErrorContainer => PosTokenResolver.active.palette.onErrorContainer;
   static Color get scrim => PosTokenResolver.active.palette.scrim;
+  static Color get selected => PosTokenResolver.active.palette.selected ?? primaryContainer;
+  static Color get selectedBorder => PosTokenResolver.active.palette.selectedBorder ?? primary;
+  static Color get onSelected => PosTokenResolver.active.palette.onSelected ?? onPrimaryContainer;
+  static Color get selectedSegment =>
+      PosTokenResolver.active.palette.selectedSegment ?? surfaceContainer;
+  static Color get offline => PosTokenResolver.active.palette.offline ?? warningContainer;
+  static Color get onOffline => PosTokenResolver.active.palette.onOffline ?? onWarning;
+  static Color get shadow => PosTokenResolver.active.palette.shadow ?? onSurface;
+  static Color get codeBackground => PosTokenResolver.active.palette.codeBackground ?? surface;
+  static Color get codeForeground => PosTokenResolver.active.palette.codeForeground ?? onSurface;
+  static Color get cameraBackdrop => PosTokenResolver.active.palette.cameraBackdrop ?? onSurface;
+  static Color get onCameraBackdrop =>
+      PosTokenResolver.active.palette.onCameraBackdrop ?? onPrimary;
+  static Color get onCameraBackdropVariant =>
+      PosTokenResolver.active.palette.onCameraBackdropVariant ?? surfaceSubtle;
+  static Color get scanAction => PosTokenResolver.active.palette.scanAction ?? primary;
+  static Color get onScanAction => PosTokenResolver.active.palette.onScanAction ?? onPrimary;
+  static Color get popover => PosTokenResolver.active.palette.popover ?? surfaceContainer;
+  static Color get popoverEdge => PosTokenResolver.active.palette.popoverEdge;
+  static Color get popoverBorder => PosTokenResolver.active.palette.popoverBorder ?? outlineVariant;
 }
 
 abstract final class PosTypography {
@@ -407,6 +429,7 @@ abstract final class Radii {
   static double get card => PosTokenResolver.active.radii.card;
   static double get sheet => PosTokenResolver.active.radii.sheet;
   static double get heroCard => PosTokenResolver.active.radii.heroCard;
+  static double get panel => PosTokenResolver.active.radii.panel;
   static double get pill => PosTokenResolver.active.radii.pill;
 
   static BorderRadius get smRadius => BorderRadius.all(Radius.circular(sm));
@@ -414,6 +437,7 @@ abstract final class Radii {
   static BorderRadius get cardRadius => BorderRadius.all(Radius.circular(card));
   static BorderRadius get sheetRadius => BorderRadius.all(Radius.circular(sheet));
   static BorderRadius get heroCardRadius => BorderRadius.all(Radius.circular(heroCard));
+  static BorderRadius get panelRadius => BorderRadius.all(Radius.circular(panel));
   static BorderRadius get pillRadius => BorderRadius.all(Radius.circular(pill));
 }
 
@@ -437,7 +461,7 @@ abstract final class PosShadows {
 
   static List<BoxShadow> _elevated(double alpha) => List<BoxShadow>.unmodifiable(<BoxShadow>[
     BoxShadow(
-      color: PosColors.onSurface.withValues(alpha: alpha),
+      color: PosColors.shadow.withValues(alpha: alpha),
       blurRadius: PosTokenResolver.active.shadows.blurRadius,
       offset: PosTokenResolver.active.shadows.offset,
     ),

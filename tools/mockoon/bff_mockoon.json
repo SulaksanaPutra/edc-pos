@@ -185,7 +185,7 @@
         },
         {
           "uuid": "857fffb2-04b8-5836-8028-3d3deb77025b",
-          "body": "[\n  {\n    \"id\": \"snj-entry\",\n    \"sku\": \"ENTRY\",\n    \"name\": \"Entry with One Drink\",\n    \"category_id\": \"cat-entry\",\n    \"category_name\": \"Entry\",\n    \"unitPriceMinor\": 212603,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-sun\",\n    \"sku\": \"CKT-SUN\",\n    \"name\": \"Sunset Spritz\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 165000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-coc\",\n    \"sku\": \"CKT-COC\",\n    \"name\": \"Coconut Mojito\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 155000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-bev-coc\",\n    \"sku\": \"BEV-COC\",\n    \"name\": \"Fresh Young Coconut\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 65000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-bev-kom\",\n    \"sku\": \"BEV-KOM\",\n    \"name\": \"Ginger Kombucha\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 75000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-bev-bin\",\n    \"sku\": \"BEV-BIN\",\n    \"name\": \"Cold Lager\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 70000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-nas\",\n    \"sku\": \"FD-NAS\",\n    \"name\": \"Nasi Goreng Kampung\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 145000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-tac\",\n    \"sku\": \"FD-TAC\",\n    \"name\": \"Grilled Fish Tacos\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 165000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-sal\",\n    \"sku\": \"FD-SAL\",\n    \"name\": \"Papaya Salad\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 110000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-piz\",\n    \"sku\": \"FD-PIZ\",\n    \"name\": \"Margherita Pizza\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 175000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-btl-ros\",\n    \"sku\": \"BTL-ROS\",\n    \"name\": \"Rosé Bottle\",\n    \"category_id\": \"cat-bottles\",\n    \"category_name\": \"Bottles\",\n    \"unitPriceMinor\": 1150000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-btl-spk\",\n    \"sku\": \"BTL-SPK\",\n    \"name\": \"Sparkling Wine Bottle\",\n    \"category_id\": \"cat-bottles\",\n    \"category_name\": \"Bottles\",\n    \"unitPriceMinor\": 1350000,\n    \"thumbnail_url\": null,\n    \"stockCount\": 999,\n    \"isActive\": true\n  }\n]",
+          "body": "[\n  {\n    \"id\": \"snj-entry\",\n    \"sku\": \"ENTRY\",\n    \"name\": \"Entry with One Drink\",\n    \"category_id\": \"cat-entry\",\n    \"category_name\": \"Entry\",\n    \"unitPriceMinor\": 212603,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/entry_with_drink_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-neg\",\n    \"sku\": \"CKT-NEG\",\n    \"name\": \"Classic Negroni\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 175000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/classic_negroni_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-spr\",\n    \"sku\": \"CKT-SPR\",\n    \"name\": \"Aperol Spritz\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 165000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/aperol_spritz_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-mar\",\n    \"sku\": \"CKT-MAR\",\n    \"name\": \"Margarita\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 165000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/margarita_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-ckt-whi\",\n    \"sku\": \"CKT-WHI\",\n    \"name\": \"Whiskey Sour\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 170000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/whiskey_sour_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-bev-ipa\",\n    \"sku\": \"BEV-IPA\",\n    \"name\": \"Craft IPA\",\n    \"category_id\": \"cat-drinks\",\n    \"category_name\": \"Cocktails & Drinks\",\n    \"unitPriceMinor\": 95000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/craft_ipa_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-sli\",\n    \"sku\": \"FD-SLI\",\n    \"name\": \"Wagyu Club Sliders\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 195000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/wagyu_sliders_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-fd-fri\",\n    \"sku\": \"FD-FRI\",\n    \"name\": \"Truffle Fries\",\n    \"category_id\": \"cat-food\",\n    \"category_name\": \"Food\",\n    \"unitPriceMinor\": 95000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/truffle_fries_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  },\n  {\n    \"id\": \"snj-btl-chp\",\n    \"sku\": \"BTL-CHP\",\n    \"name\": \"Prestige Champagne\",\n    \"category_id\": \"cat-bottles\",\n    \"category_name\": \"Bottles\",\n    \"unitPriceMinor\": 2450000,\n    \"thumbnail_url\": \"/v1/tenants/senja/images/prestige_champagne_photo.jpg\",\n    \"stockCount\": 999,\n    \"isActive\": true\n  }\n]",
           "latency": 0,
           "statusCode": 200,
           "label": "Catalog Items (senja)",
@@ -1698,6 +1698,73 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "f97e873d-8272-553a-9b4c-fffa5d74162e",
+      "type": "http",
+      "documentation": "Fetch the table image and the size of each menu item on it (table width = 1000)",
+      "method": "get",
+      "endpoint": "v1/tenants/senja/table-scene",
+      "responses": [
+        {
+          "uuid": "6daf51cb-42e4-5c1f-ae40-70adde4cbe49",
+          "body": "{\n  \"table\": {\n    \"imageUrl\": \"/v1/tenants/senja/images/table.png\",\n    \"width\": 1000,\n    \"height\": 309,\n    \"surfaceTop\": 14,\n    \"surfaceBottom\": 244\n  },\n  \"items\": [\n    {\n      \"sku\": \"CKT-NEG\",\n      \"imageUrl\": \"/v1/tenants/senja/images/classic_negroni.png\",\n      \"width\": 132,\n      \"height\": 169\n    },\n    {\n      \"sku\": \"CKT-SPR\",\n      \"imageUrl\": \"/v1/tenants/senja/images/aperol_spritz.png\",\n      \"width\": 179,\n      \"height\": 314\n    },\n    {\n      \"sku\": \"CKT-MAR\",\n      \"imageUrl\": \"/v1/tenants/senja/images/margarita.png\",\n      \"width\": 160,\n      \"height\": 182\n    },\n    {\n      \"sku\": \"CKT-WHI\",\n      \"imageUrl\": \"/v1/tenants/senja/images/whiskey_sour.png\",\n      \"width\": 124,\n      \"height\": 176\n    },\n    {\n      \"sku\": \"BEV-IPA\",\n      \"imageUrl\": \"/v1/tenants/senja/images/craft_ipa.png\",\n      \"width\": 100,\n      \"height\": 322\n    },\n    {\n      \"sku\": \"FD-SLI\",\n      \"imageUrl\": \"/v1/tenants/senja/images/wagyu_sliders.png\",\n      \"width\": 353,\n      \"height\": 239\n    },\n    {\n      \"sku\": \"FD-FRI\",\n      \"imageUrl\": \"/v1/tenants/senja/images/truffle_fries.png\",\n      \"width\": 234,\n      \"height\": 213\n    },\n    {\n      \"sku\": \"BTL-CHP\",\n      \"imageUrl\": \"/v1/tenants/senja/images/prestige_champagne.png\",\n      \"width\": 258,\n      \"height\": 388\n    }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Table Scene (senja)",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "bc1d2e72-6092-5588-bf66-afb5cab3a74d",
+      "type": "http",
+      "documentation": "Fetch a Kolam Senja table or menu image from assets/senja",
+      "method": "get",
+      "endpoint": "v1/tenants/senja/images/:file",
+      "responses": [
+        {
+          "uuid": "43629a6a-9601-53de-a184-cbeca48bb5b8",
+          "body": "",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Image (senja)",
+          "headers": [],
+          "bodyType": "FILE",
+          "filePath": "assets/senja/{{urlParam 'file'}}",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": true,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -1788,6 +1855,14 @@
     {
       "type": "route",
       "uuid": "10000001-0000-4000-8000-000000000101"
+    },
+    {
+      "type": "route",
+      "uuid": "f97e873d-8272-553a-9b4c-fffa5d74162e"
+    },
+    {
+      "type": "route",
+      "uuid": "bc1d2e72-6092-5588-bf66-afb5cab3a74d"
     }
   ],
   "proxyMode": false,

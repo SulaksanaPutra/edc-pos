@@ -72,10 +72,20 @@ A tenant can also replace the content of the catalog card. Implement
 `CatalogCardCapability` in
 `lib/tenants/<tenant>/features/register/capabilities/<tenant>_product_card_capability.dart`,
 register it in the tenant module, and list its id in `enabledCapabilities` in
-place of `product_card`. `ProductTile` keeps the tap, haptics, size, and screen
+place of `product_card`. The cart lines work the same way through
+`CartItemsCapability` (`cart_items`). A store can enable `cart_table` instead to
+show the cart as dishes on a table. Positions come from `CartTableLayout`, and
+the pictures and their sizes come from `GET /v1/tenants/<id>/table-scene`. It
+shows the normal list on phones and when the table cannot load. Kolam Senja
+uses it. `ProductTile` keeps the tap, haptics, size, and screen
 reader label for every tenant. Every tenant component must follow the interface
 of the default one it replaces (`ARCH-21`), and a tenant can only override
 tokens that already exist (`TOK-14`).
+
+A store may use a dark palette, as Kolam Senja does. `PosTheme` picks the
+brightness from `surface`. Draw payment and booking codes with
+`PosColors.codeForeground` on `PosColors.codeBackground`, and shadows with
+`PosColors.shadow`, so they still work in the dark.
 
 - **Color Tokens (`PosColors`):**
   - Surfaces & Borders: `surface` / canvas `#F5F5F7`, `surfaceContainer`

@@ -2,6 +2,7 @@ import 'package:pos/core/capabilities/active_tenant_capabilities.dart';
 import 'package:pos/core/capabilities/contracts/cart_addon_capability.dart';
 import 'package:pos/core/capabilities/contracts/cart_footer_action_capability.dart';
 import 'package:pos/core/capabilities/contracts/cart_header_action_capability.dart';
+import 'package:pos/core/capabilities/contracts/cart_items_capability.dart';
 import 'package:pos/core/capabilities/contracts/catalog_card_capability.dart';
 import 'package:pos/core/capabilities/contracts/payment_rail_capability.dart';
 import 'package:pos/core/capabilities/contracts/pos_capability.dart';
@@ -18,6 +19,7 @@ final class CapabilityRegistry {
     this.cartAddons = const <String, CartAddonCapability>{},
     this.cartFooterActions = const <String, CartFooterActionCapability>{},
     this.catalogCards = const <String, CatalogCardCapability>{},
+    this.cartItems = const <String, CartItemsCapability>{},
     this.paymentRails = const <String, PaymentRailCapability>{},
   });
 
@@ -30,6 +32,7 @@ final class CapabilityRegistry {
     final cartAddons = <String, CartAddonCapability>{};
     final cartFooterActions = <String, CartFooterActionCapability>{};
     final catalogCards = <String, CatalogCardCapability>{};
+    final cartItems = <String, CartItemsCapability>{};
     final paymentRails = <String, PaymentRailCapability>{};
 
     for (final capability in capabilities) {
@@ -70,6 +73,10 @@ final class CapabilityRegistry {
         catalogCards[id] = c;
         matchedSlot = true;
       }
+      if (capability case final CartItemsCapability c) {
+        cartItems[id] = c;
+        matchedSlot = true;
+      }
       if (capability case final PaymentRailCapability c) {
         paymentRails[id] = c;
         matchedSlot = true;
@@ -90,6 +97,7 @@ final class CapabilityRegistry {
       cartAddons: cartAddons,
       cartFooterActions: cartFooterActions,
       catalogCards: catalogCards,
+      cartItems: cartItems,
       paymentRails: paymentRails,
     );
   }
@@ -101,6 +109,7 @@ final class CapabilityRegistry {
   final Map<String, CartAddonCapability> cartAddons;
   final Map<String, CartFooterActionCapability> cartFooterActions;
   final Map<String, CatalogCardCapability> catalogCards;
+  final Map<String, CartItemsCapability> cartItems;
   final Map<String, PaymentRailCapability> paymentRails;
 
   Set<String> get registeredIds => <String>{
@@ -111,6 +120,7 @@ final class CapabilityRegistry {
     ...cartAddons.keys,
     ...cartFooterActions.keys,
     ...catalogCards.keys,
+    ...cartItems.keys,
     ...paymentRails.keys,
   };
 
@@ -154,6 +164,7 @@ final class CapabilityRegistry {
       cartAddons: resolveCartAddons(normalizedIds),
       cartFooterActions: resolveCartFooterActions(normalizedIds),
       catalogCard: resolveCatalogCard(normalizedIds),
+      cartItems: resolveCartItems(normalizedIds),
       enabledPaymentRails: rails,
       allowSplitPayment: allowSplitPayment,
       allowResellerSales: allowResellerSales,
@@ -213,6 +224,20 @@ final class CapabilityRegistry {
       );
     }
     return cards.isEmpty ? null : cards.first;
+  }
+
+  CartItemsCapability? resolveCartItems(List<String> enabledIds) {
+    final views = <CartItemsCapability>[
+      for (final id in enabledIds)
+        if (cartItems[id] case final capability?) capability,
+    ];
+    if (views.length > 1) {
+      throw StateError(
+        'Tenant must enable only one cart items view. Enabled: '
+        '${views.map((c) => c.id).join(', ')}',
+      );
+    }
+    return views.isEmpty ? null : views.first;
   }
 
   List<PaymentRailCapability> resolvePaymentRails(List<String> enabledIds) {

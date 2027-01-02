@@ -1499,7 +1499,8 @@ async function handleProxy(req, res, url) {
       headers: req.headers,
       bodyBuffer: reqBuffer,
     });
-    const resText = upstream.bodyBuffer.toString('utf8');
+    const isImage = String(upstream.headers['content-type'] || '').startsWith('image/');
+    const resText = isImage ? '[image]' : upstream.bodyBuffer.toString('utf8');
     const resJson = parseJsonSafe(resText);
 
     const hasQrisPayload = addQrisPayload(method, url.pathname, reqJson, resJson);

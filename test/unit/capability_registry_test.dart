@@ -8,17 +8,22 @@ import 'package:pos/features/payment_execution/capabilities/cash_rail_capability
 import 'package:pos/features/payment_execution/capabilities/edc_card_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/qris_rail_capability.dart';
 import 'package:pos/features/payment_execution/capabilities/virtual_account_rail_capability.dart';
+import 'package:pos/features/register/capabilities/cart_items_capability.dart';
+import 'package:pos/features/register/capabilities/cart_table_capability.dart';
 import 'package:pos/features/register/capabilities/product_card_capability.dart';
 import 'package:pos/features/register/capabilities/sku_scanner_capability.dart';
+import 'package:pos/features/register/presentation/bloc/cart_table_bloc.dart';
 import 'package:pos/tenants/default/default_module.dart';
 import 'package:pos/tenants/default/default_profile.dart';
 import 'package:pos/tenants/lumina/features/register/capabilities/lumina_product_card_capability.dart';
 import 'package:pos/tenants/lumina/lumina_module.dart';
 import 'package:pos/tenants/lumina/lumina_profile.dart';
+import 'package:pos/tenants/senja/senja_module.dart';
 import 'package:pos/tenants/senja/senja_profile.dart';
 import 'package:pos/tenants/tenant_resolver.dart';
 
 import 'support/store_money_fixtures.dart';
+import 'support/stub_bff.dart';
 
 final class _OrphanCapability implements PosCapability {
   const _OrphanCapability(this.id);
@@ -138,6 +143,7 @@ void main() {
     expect(caps.cartAddons.map((c) => c.id).toList(), <String>['coupon_redeem']);
     expect(caps.cartFooterActions.map((c) => c.id).toList(), <String>['held_orders']);
     expect(caps.catalogCard?.id, 'product_card');
+    expect(caps.cartItems?.id, 'cart_items');
     expect(caps.allowSplitPayment, isTrue);
   });
 
@@ -157,10 +163,53 @@ void main() {
       expect(caps.cartFooterActions, isEmpty);
       for (final mode in AccessMode.values) {
         expect(caps.forAccessMode(mode).catalogCard?.id, 'lumina_product_card');
+        expect(caps.forAccessMode(mode).cartItems?.id, 'cart_items');
       }
       expect(caps.allowSplitPayment, isFalse);
     },
   );
+
+  test('senja shows its own cart items view and card in every mode', () {
+    final caps = buildActiveTenantCapabilities(
+      storeSettings: const FixedStoreSettings(),
+      tenant: SenjaModule.instance,
+    );
+    for (final mode in AccessMode.values) {
+      expect(caps.forAccessMode(mode).cartItems?.id, 'cart_table');
+      expect(caps.forAccessMode(mode).catalogCard?.id, 'senja_product_card');
+    }
+  });
+
+  test('only a store that shows the table asks the backend for it', () async {
+    for (final tenant in TenantResolver.registeredModules) {
+      final bff = StubBff((_) => null);
+      buildActiveTenantCapabilities(
+        storeSettings: const FixedStoreSettings(),
+        tenant: tenant,
+        bffDio: bff.dio,
+      );
+      await pumpEventQueue();
+      expect(
+        bff.requests.map((request) => request.path).where((path) => path.contains('table-scene')),
+        tenant.profile.id == 'senja' ? <String>['/v1/tenants/senja/table-scene'] : isEmpty,
+        reason: tenant.profile.id,
+      );
+    }
+  });
+
+  test('CapabilityRegistry rejects two enabled cart items views', () {
+    final table = CartTableBloc(tablePort: null);
+    addTearDown(table.close);
+    final views = CapabilityRegistry.fromCapabilities(<PosCapability>[
+      const CartItemsListCapability(),
+      CartTableCapability(table: table),
+    ]);
+    expect(
+      () => views.resolveCartItems(const <String>['cart_items', 'cart_table']),
+      throwsA(isA<StateError>()),
+    );
+    expect(views.resolveCartItems(const <String>[]), isNull);
+  });
 
   test('CapabilityRegistry rejects two enabled catalog cards', () {
     final cards = CapabilityRegistry.fromCapabilities(const <PosCapability>[

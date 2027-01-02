@@ -634,6 +634,7 @@ class _RegisterRouteHostState extends State<RegisterRouteHost> {
             cartFooterActionWidgets: cartFooterActions,
             allowSplitPayment: tenantCaps?.allowSplitPayment,
             catalogCard: tenantCaps?.catalogCard,
+            cartItems: tenantCaps?.cartItems,
             onRequestAssistance: () => unawaited(_openAssistanceModal(innerContext)),
             onStaffLogin: () => unawaited(_openStaffOverrideUnlock(innerContext)),
             onLanguageTap: () => unawaited(showLanguagePicker(innerContext, widget.coordinator)),

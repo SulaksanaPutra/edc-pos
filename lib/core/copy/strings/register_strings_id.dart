@@ -73,6 +73,12 @@ final class RegisterStringsId extends RegisterStrings {
   String get removeItem => 'Hapus Item';
 
   @override
+  String get allItems => 'Semua item';
+
+  @override
+  String moreItems(int count) => '+$count lagi';
+
+  @override
   String get helpItemWontScan => 'Item Tidak Bisa Di-scan';
 
   @override

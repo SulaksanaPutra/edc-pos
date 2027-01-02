@@ -111,8 +111,8 @@ class PosSegmentedControl<T> extends StatelessWidget {
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? PosColors.surfaceContainer
-                                      : PosColors.surfaceContainer.withValues(alpha: 0),
+                                      ? PosColors.selectedSegment
+                                      : PosColors.selectedSegment.withValues(alpha: 0),
                                   borderRadius: Radii.smRadius,
                                   border: Border.all(
                                     color: isSelected

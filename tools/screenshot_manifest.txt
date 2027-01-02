@@ -115,3 +115,9 @@ screenshots/default/supervisor/transactions/transaction_void_result.png
 screenshots/lumina/register/booking_lookup/booking_lookup_modal_default.png
 screenshots/lumina/register/booking_lookup/booking_lookup_modal_empty.png
 screenshots/senja/register/catalog/register_seat_credit.png
+screenshots/senja/register/table/register_table_entry.png
+screenshots/senja/register/table/register_table_full.png
+screenshots/senja/register/table/register_table_item_popover.png
+screenshots/senja/register/table/register_table_more_items.png
+screenshots/senja/register/table/register_table_one_item.png
+screenshots/senja/register/table/register_table_three_items.png

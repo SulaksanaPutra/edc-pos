@@ -13,6 +13,7 @@ abstract final class DefaultProfile {
       'coupon_redeem',
       'custom_keypad',
       'product_card',
+      'cart_items',
       'rail_edc_card',
       'rail_qris',
       'rail_virtual_account',

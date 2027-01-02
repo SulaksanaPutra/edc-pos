@@ -28,6 +28,23 @@ final class PosPalette {
     this.errorContainer = const Color(0xFFFFF1F0),
     this.onErrorContainer = const Color(0xFF991B1B),
     this.scrim = const Color(0x661D1D1F),
+    this.popoverEdge = const Color(0x00000000),
+    this.selected,
+    this.selectedBorder,
+    this.onSelected,
+    this.selectedSegment,
+    this.offline,
+    this.onOffline,
+    this.shadow,
+    this.codeBackground,
+    this.codeForeground,
+    this.cameraBackdrop,
+    this.onCameraBackdrop,
+    this.onCameraBackdropVariant,
+    this.scanAction,
+    this.onScanAction,
+    this.popover,
+    this.popoverBorder,
   });
 
   final Color surface;
@@ -56,4 +73,21 @@ final class PosPalette {
   final Color errorContainer;
   final Color onErrorContainer;
   final Color scrim;
+  final Color popoverEdge;
+  final Color? selected;
+  final Color? selectedBorder;
+  final Color? onSelected;
+  final Color? selectedSegment;
+  final Color? offline;
+  final Color? onOffline;
+  final Color? shadow;
+  final Color? codeBackground;
+  final Color? codeForeground;
+  final Color? cameraBackdrop;
+  final Color? onCameraBackdrop;
+  final Color? onCameraBackdropVariant;
+  final Color? scanAction;
+  final Color? onScanAction;
+  final Color? popover;
+  final Color? popoverBorder;
 }

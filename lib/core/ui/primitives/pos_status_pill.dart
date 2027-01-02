@@ -62,10 +62,10 @@ class PosStatusPill extends StatelessWidget {
         foreground: PosColors.onErrorContainer,
       ),
       StatusTone.offline => _StatusPalette(
-        background: PosColors.warningContainer,
+        background: PosColors.offline,
         border: PosColors.outline,
         dot: PosColors.warning,
-        foreground: PosColors.onWarning,
+        foreground: PosColors.onOffline,
       ),
       StatusTone.info => _StatusPalette(
         background: PosColors.primaryContainer,

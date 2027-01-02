@@ -939,7 +939,7 @@ class _StatusDropdownButton extends StatelessWidget {
         PosColors.error,
         PosColors.onErrorContainer,
       ),
-      StatusTone.offline => (PosColors.warningContainer, PosColors.outline, PosColors.onWarning),
+      StatusTone.offline => (PosColors.offline, PosColors.outline, PosColors.onOffline),
       StatusTone.info => (
         PosColors.primaryContainer,
         PosColors.primary,

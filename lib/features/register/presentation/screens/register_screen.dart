@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pos/core/capabilities/contracts/cart_items_capability.dart';
 import 'package:pos/core/capabilities/contracts/catalog_card_capability.dart';
 import 'package:pos/core/copy/pos_copy.dart';
 import 'package:pos/core/copy/strings/pos_strings.dart';
@@ -62,6 +63,7 @@ class RegisterScreen extends StatefulWidget {
     this.cartFooterActionWidgets,
     this.allowSplitPayment,
     this.catalogCard,
+    this.cartItems,
   });
 
   final String storeName;
@@ -104,6 +106,7 @@ class RegisterScreen extends StatefulWidget {
   final List<Widget>? cartFooterActionWidgets;
   final bool? allowSplitPayment;
   final CatalogCardCapability? catalogCard;
+  final CartItemsCapability? cartItems;
 
   @override
   State<RegisterScreen> createState() => _PosRegisterScreenState();
@@ -155,6 +158,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
             cartAddonWidgets: widget.cartAddonWidgets,
             cartFooterActionWidgets: widget.cartFooterActionWidgets,
             allowSplitPayment: widget.allowSplitPayment,
+            cartItems: widget.cartItems,
             onOpenHeldOrders: widget.onOpenHeldOrders,
             onOpenCouponModal: widget.onOpenCouponModal,
             onTaxInfoPressed: widget.onTaxInfoPressed,
@@ -240,6 +244,7 @@ class _PosRegisterScreenState extends State<RegisterScreen> {
         cartAddonWidgets: widget.cartAddonWidgets,
         cartFooterActionWidgets: widget.cartFooterActionWidgets,
         allowSplitPayment: widget.allowSplitPayment,
+        cartItems: widget.cartItems,
         onOpenHeldOrders: widget.onOpenHeldOrders,
         onOpenCouponModal: widget.onOpenCouponModal,
         onTaxInfoPressed: widget.onTaxInfoPressed,

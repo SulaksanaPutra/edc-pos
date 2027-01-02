@@ -23,31 +23,33 @@ abstract final class PosTheme {
     PosStrings strings = PosStrings.english,
   }) {
     final palette = PosTokenResolver.active.palette;
-    final colorScheme = ColorScheme.fromSeed(seedColor: palette.primary).copyWith(
-      primary: palette.primary,
-      onPrimary: palette.onPrimary,
-      primaryContainer: palette.primaryContainer,
-      onPrimaryContainer: palette.onPrimaryContainer,
-      surface: palette.surface,
-      onSurface: palette.onSurface,
-      onSurfaceVariant: palette.onSurfaceVariant,
-      surfaceContainerLowest: palette.surfaceContainer,
-      surfaceContainerLow: palette.surface,
-      surfaceContainer: palette.surfaceContainer,
-      surfaceContainerHigh: palette.surfaceSubtle,
-      surfaceContainerHighest: palette.surfaceSubtle,
-      outline: palette.outline,
-      outlineVariant: palette.outlineVariant,
-      error: palette.error,
-      onError: palette.onError,
-      errorContainer: palette.errorContainer,
-      onErrorContainer: palette.onErrorContainer,
-      scrim: palette.scrim,
-    );
+    final brightness = ThemeData.estimateBrightnessForColor(palette.surface);
+    final colorScheme = ColorScheme.fromSeed(seedColor: palette.primary, brightness: brightness)
+        .copyWith(
+          primary: palette.primary,
+          onPrimary: palette.onPrimary,
+          primaryContainer: palette.primaryContainer,
+          onPrimaryContainer: palette.onPrimaryContainer,
+          surface: palette.surface,
+          onSurface: palette.onSurface,
+          onSurfaceVariant: palette.onSurfaceVariant,
+          surfaceContainerLowest: palette.surfaceContainer,
+          surfaceContainerLow: palette.surface,
+          surfaceContainer: palette.surfaceContainer,
+          surfaceContainerHigh: palette.surfaceSubtle,
+          surfaceContainerHighest: palette.surfaceSubtle,
+          outline: palette.outline,
+          outlineVariant: palette.outlineVariant,
+          error: palette.error,
+          onError: palette.onError,
+          errorContainer: palette.errorContainer,
+          onErrorContainer: palette.onErrorContainer,
+          scrim: palette.scrim,
+        );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: palette.surface,
       canvasColor: palette.surface,

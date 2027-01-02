@@ -23,6 +23,8 @@ abstract class RegisterStrings {
   String get closeBill;
   String removeItemNamed(String name);
   String get removeItem;
+  String get allItems;
+  String moreItems(int count);
   String get helpItemWontScan;
   String get helpPayment;
   String get helpOther;

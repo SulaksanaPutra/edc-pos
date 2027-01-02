@@ -198,17 +198,24 @@ class PosAnchoredPopover extends StatelessWidget {
                     constraints: BoxConstraints(maxHeight: maxCardHeight),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: PosColors.surfaceContainer,
+                        color: PosColors.popover,
                         borderRadius: Radii.cardRadius,
-                        border: Border.all(color: PosColors.outlineVariant),
+                        border: Border.all(color: PosColors.popoverBorder),
                         boxShadow: PosShadows.popover,
                       ),
-                      child: ClipRRect(
-                        borderRadius: Radii.cardRadius,
-                        child: Material(
-                          color: PosColors.surfaceContainer,
-                          surfaceTintColor: Colors.transparent,
-                          child: body,
+                      child: DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(
+                          borderRadius: Radii.cardRadius,
+                          border: Border.all(color: PosColors.popoverEdge),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: Radii.cardRadius,
+                          child: Material(
+                            color: PosColors.popover,
+                            surfaceTintColor: Colors.transparent,
+                            child: body,
+                          ),
                         ),
                       ),
                     ),
@@ -229,11 +236,11 @@ class PosAnchoredPopover extends StatelessWidget {
           maxHeight: viewport.height * mobileMaxHeightFactor,
         ),
         child: Material(
-          color: PosColors.surfaceContainer,
+          color: PosColors.popover,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
-            side: BorderSide(color: PosColors.outlineVariant),
+            side: BorderSide(color: PosColors.popoverBorder),
           ),
           clipBehavior: Clip.antiAlias,
           child: SafeArea(top: false, child: body),
@@ -259,10 +266,10 @@ class _PopoverCaretPainter extends CustomPainter {
       ..close();
 
     final fillPaint = Paint()
-      ..color = PosColors.surfaceContainer
+      ..color = PosColors.popover
       ..style = PaintingStyle.fill;
     final borderPaint = Paint()
-      ..color = PosColors.outlineVariant
+      ..color = PosColors.popoverBorder
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 

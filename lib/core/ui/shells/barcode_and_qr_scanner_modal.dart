@@ -528,7 +528,7 @@ class _ScannerViewfinder extends StatelessWidget {
       child: ClipRRect(
         borderRadius: Radii.controlRadius,
         child: DecoratedBox(
-          decoration: BoxDecoration(color: PosColors.onSurface),
+          decoration: BoxDecoration(color: PosColors.cameraBackdrop),
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -540,7 +540,7 @@ class _ScannerViewfinder extends StatelessWidget {
                       ScannerErrorFallback(error: error, fallbackHint: fallbackHint),
                 )
               else
-                ColoredBox(color: PosColors.onSurface),
+                ColoredBox(color: PosColors.cameraBackdrop),
               if (useMockViewfinder || controller == null)
                 _ReticleOverlay(useMockViewfinder: useMockViewfinder, guideLabel: guideLabel)
               else
@@ -622,7 +622,7 @@ class _ReticleOverlay extends StatelessWidget {
                       ? PosAnimatedIcon(
                           LucideIcons.scanQrCode,
                           size: PosIconSize.xxl,
-                          color: PosColors.surfaceSubtle,
+                          color: PosColors.onCameraBackdropVariant,
                           loop: true,
                         )
                       : null,
@@ -637,7 +637,7 @@ class _ReticleOverlay extends StatelessWidget {
                 child: Text(
                   guideLabel,
                   textAlign: TextAlign.center,
-                  style: PosTypography.labelSm.copyWith(color: PosColors.onPrimary),
+                  style: PosTypography.labelSm.copyWith(color: PosColors.onCameraBackdrop),
                 ),
               ),
             ),
@@ -697,7 +697,7 @@ class ScannerErrorFallback extends StatelessWidget {
     final message = isPermissionDenied ? context.strings.scanner.permissionMessage(hint) : hint;
 
     return ColoredBox(
-      color: PosColors.onSurface,
+      color: PosColors.cameraBackdrop,
       child: Center(
         child: Padding(
           padding: EdgeInsets.all(Spacing.lg),
@@ -707,19 +707,19 @@ class ScannerErrorFallback extends StatelessWidget {
               PosAnimatedIcon(
                 isPermissionDenied ? LucideIcons.cameraOff : LucideIcons.videoOff,
                 size: PosIconSize.xxl,
-                color: PosColors.surfaceSubtle,
+                color: PosColors.onCameraBackdropVariant,
               ),
               SizedBox(height: Spacing.sm),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: PosTypography.titleMd.copyWith(color: PosColors.onPrimary),
+                style: PosTypography.titleMd.copyWith(color: PosColors.onCameraBackdrop),
               ),
               SizedBox(height: Spacing.xs),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: PosTypography.labelMd.copyWith(color: PosColors.surfaceSubtle),
+                style: PosTypography.labelMd.copyWith(color: PosColors.onCameraBackdropVariant),
               ),
             ],
           ),
