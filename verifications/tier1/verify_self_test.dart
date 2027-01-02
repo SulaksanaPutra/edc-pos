@@ -4089,19 +4089,13 @@ class CardBloc extends Bloc<E, S> {
     await runCase(
       name: 'ARCH-22 rejects overlapping active docs in docs/design',
       verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
-      files: {
-        'docs/design/main.md': '# Main\n',
-        'docs/design/other.md': '# Other\n',
-      },
+      files: {'docs/design/main.md': '# Main\n', 'docs/design/other.md': '# Other\n'},
       expectPass: false,
     );
     await runCase(
       name: 'ARCH-22 rejects duplicate spec numeric prefix',
       verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
-      files: {
-        'docs/specs/00 - A.md': '# A\n',
-        'docs/specs/00 - B.md': '# B\n',
-      },
+      files: {'docs/specs/00 - A.md': '# A\n', 'docs/specs/00 - B.md': '# B\n'},
       expectPass: false,
     );
     await runCase(
@@ -4128,9 +4122,7 @@ class CardBloc extends Bloc<E, S> {
     await runCase(
       name: 'ARCH-22 rejects Screen 06 dark mode in active design doc',
       verifier: 'verifications/tier1/arch/verify_doc_consistency.dart',
-      files: {
-        'docs/design/main.md': 'Generate Screen 06 with a dark-mode inspector.\n',
-      },
+      files: {'docs/design/main.md': 'Generate Screen 06 with a dark-mode inspector.\n'},
       expectPass: false,
     );
     for (final (name, path, content, isCompressed, expectPass) in const [

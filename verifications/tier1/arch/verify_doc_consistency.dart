@@ -113,9 +113,7 @@ List<File> _checkDesignDocOverlap(String root, List<GateViolation> violations) {
       final linkMatch = _markdownLinkRx.firstMatch(head);
       if (linkMatch != null) {
         final rawTarget = Uri.decodeComponent(linkMatch.group(1)!);
-        final resolved = rawTarget.startsWith('/')
-            ? rawTarget
-            : '${file.parent.path}/$rawTarget';
+        final resolved = rawTarget.startsWith('/') ? rawTarget : '${file.parent.path}/$rawTarget';
         if (!File(resolved).existsSync()) {
           violations.add(
             GateViolation(
