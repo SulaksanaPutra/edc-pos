@@ -6,12 +6,13 @@ such as the PAX A920 or Sunmi V2s. Customers can check out by themselves, staff 
 the register, take payments, and close the day, and resellers can sell the store's
 bookings for a commission. Built with Flutter.
 
-[![Demo: a reseller sells a booking, the customer checks in with a coupon and pays by card, then the same app runs as a salon](docs/media/edc-pos-demo.webp)](docs/media/edc-pos-demo.mp4)
+[![Demo: a reseller sells a booking, the customer checks in with a coupon and pays by card, then the same app runs as a salon and as a pool club](docs/media/edc-pos-demo.webp)](docs/media/edc-pos-demo.mp4)
 
-**[Watch the demo video](docs/media/edc-pos-demo.mp4)** (2:06, no sound), recorded on
+**[Watch the demo video](docs/media/edc-pos-demo.mp4)** (2:34, no sound), recorded on
 a tablet. It follows one booking: a reseller sells it and takes part of the payment,
 then the customer checks in at the store, uses a coupon, and pays the rest by card. It
-ends with the same codebase running as a salon. The phone, card terminal, printer, and
+ends with the same codebase running as a salon, and as a pool club where the order
+appears on a table. The phone, card terminal, printer, and
 bank in the video are simulated. Waiting time is cut, and some steps are sped up.
 
 ## What it does
@@ -95,6 +96,13 @@ These values come from the mock backend in
 [`tools/mockoon/bff_mockoon.json`](tools/mockoon/bff_mockoon.json). To change the
 booking hours, edit `bookingHours` there. Times are in minutes after midnight, so
 `480` is 08:00 and `1440` is 00:00.
+
+Kolam Senja has a dark look and shows the order as dishes on a table. Tap a dish to
+change how many or remove it. Phones show the normal list. The table, its pictures, and
+their sizes come from the mock backend, with the images in
+[`tools/mockoon/assets/senja/`](tools/mockoon/assets/senja).
+
+![Kolam Senja register with the order shown on a table](docs/media/kolam-senja-register.png)
 
 ## Run it locally
 
